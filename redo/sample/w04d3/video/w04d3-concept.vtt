@@ -1,304 +1,304 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.557
+00:00:00.800 --> 00:00:04.941
 A customer asks your bill app: how much do I still owe?
 
-00:00:05.257 --> 00:00:11.137
+00:00:05.641 --> 00:00:12.131
 An AI model answers at once, with only one number: nine hundred seventy-five dollars.
 
-00:00:11.837 --> 00:00:15.857
+00:00:12.831 --> 00:00:17.274
 It sounds sure, and it is wrong. The right amount is seven hundred ninety.
 
-00:00:16.557 --> 00:00:21.100
+00:00:17.974 --> 00:00:22.972
 In our test, the model got this question one hundred times, and one answer was right.
 
-00:00:21.800 --> 00:00:25.155
+00:00:23.672 --> 00:00:27.356
 All the facts were there, but the model had no room to work out the result.
 
-00:00:25.855 --> 00:00:28.743
+00:00:28.056 --> 00:00:31.232
 Then it wrote some steps first, and most answers were right.
 
-00:00:29.443 --> 00:00:32.760
+00:00:31.932 --> 00:00:35.582
 This is chain of thought: steps that a model writes before its answer.
 
-00:00:33.460 --> 00:00:37.986
+00:00:36.282 --> 00:00:41.309
 In this video, you see why steps help, what they cost, and when you must not trust them.
 
-00:00:40.186 --> 00:00:44.971
+00:00:43.509 --> 00:00:48.806
 Jack is the developer of this app, and an issue on GitHub shows him the wrong amount.
 
-00:00:45.671 --> 00:00:49.919
+00:00:49.506 --> 00:00:54.206
 The bill is one thousand two hundred forty dollars, and the customer paid two times.
 
-00:00:50.619 --> 00:00:55.349
+00:00:54.906 --> 00:01:00.139
 The customer must pay a minimum of forty dollars before the due date, but only thirty came.
 
-00:00:56.049 --> 00:01:00.810
+00:01:00.839 --> 00:01:06.121
 So a late fee of thirty dollars applies. The other payment came two days too late.
 
-00:01:01.510 --> 00:01:06.615
+00:01:06.821 --> 00:01:12.474
 Jack opens the prompt, the text that his code sends to the model. Its end says: only one line.
 
-00:01:07.315 --> 00:01:09.936
+00:01:13.174 --> 00:01:16.075
 So the model must give the result at once.
 
-00:01:12.136 --> 00:01:17.658
+00:01:18.275 --> 00:01:24.395
 Think of a trip. Jack takes a youth group to an island, and the ferry leaves at ten.
 
-00:01:18.358 --> 00:01:21.560
+00:01:25.095 --> 00:01:28.647
 A father calls and asks: when do we meet at the club house?
 
-00:01:22.260 --> 00:01:24.301
+00:01:29.347 --> 00:01:31.618
 Jack says at once: at half past eight.
 
-00:01:25.001 --> 00:01:27.775
+00:01:32.318 --> 00:01:35.387
 But with this time, the group misses the ferry.
 
-00:01:29.975 --> 00:01:33.281
+00:01:37.587 --> 00:01:41.249
 So Jack takes a pencil, and he starts at the end.
 
-00:01:33.981 --> 00:01:37.832
+00:01:41.949 --> 00:01:46.215
 For the ferry at ten, they must be at the harbor at half past nine.
 
-00:01:38.532 --> 00:01:42.681
+00:01:46.915 --> 00:01:51.497
 The train takes fifty minutes, so they need the one at ten past eight.
 
-00:01:43.381 --> 00:01:47.294
+00:01:52.197 --> 00:01:56.533
 The walk to the station takes fifteen minutes, so they meet at five to eight.
 
-00:01:47.994 --> 00:01:52.346
+00:01:57.233 --> 00:02:02.046
 Jack knew the same facts before, but now each line is the start of the next one.
 
-00:01:54.546 --> 00:01:57.411
+00:02:04.246 --> 00:02:07.412
 The text that a model writes is its sheet of paper.
 
-00:01:58.111 --> 00:02:03.990
+00:02:08.112 --> 00:02:14.629
 It writes one token at a time. A token is a short word, or a part of a long word.
 
-00:02:04.690 --> 00:02:07.941
+00:02:15.329 --> 00:02:18.929
 For each token, it can do only the same small amount of work.
 
-00:02:08.641 --> 00:02:13.136
+00:02:19.629 --> 00:02:24.616
 With no steps, the first tokens of the answer must already hold the full result.
 
-00:02:13.836 --> 00:02:17.399
+00:02:25.316 --> 00:02:29.268
 With steps, it first takes away the two payments: seven hundred sixty.
 
-00:02:18.099 --> 00:02:22.279
+00:02:29.968 --> 00:02:34.599
 It reads this line again, and then it adds the late fee: seven hundred ninety.
 
-00:02:24.479 --> 00:02:28.309
+00:02:36.799 --> 00:02:41.041
 Jack changes only the end of his prompt: work through it step by step.
 
-00:02:29.009 --> 00:02:33.604
+00:02:41.741 --> 00:02:46.810
 And he asks for the answer on the last line, so his code reads only this line.
 
-00:02:34.304 --> 00:02:37.074
+00:02:47.510 --> 00:02:50.557
 In our test, sixteen of twenty answers were right.
 
-00:02:37.774 --> 00:02:41.531
+00:02:51.257 --> 00:02:55.418
 Then we changed the order: first the answer, and the steps after it.
 
-00:02:42.231 --> 00:02:44.153
+00:02:56.118 --> 00:02:58.234
 Now only three of ten were right.
 
-00:02:44.853 --> 00:02:49.780
+00:02:58.934 --> 00:03:04.368
 A model writes from the start to the end, so a later step cannot repair the answer.
 
-00:02:51.980 --> 00:02:56.454
+00:03:06.568 --> 00:03:11.515
 Many new models write such steps with no request, and they are called reasoning models.
 
-00:02:57.154 --> 00:03:00.627
+00:03:12.215 --> 00:03:16.061
 They learned this in training, and their steps are called thinking.
 
-00:03:01.327 --> 00:03:05.164
+00:03:16.761 --> 00:03:21.015
 We asked one about the same bill: is the balance more than eight hundred dollars?
 
-00:03:05.864 --> 00:03:08.495
+00:03:21.715 --> 00:03:24.636
 It said one word: no. And that is right.
 
-00:03:09.195 --> 00:03:13.330
+00:03:25.336 --> 00:03:29.892
 But the reply had five hundred seventy-four tokens, and almost all of them were thinking.
 
-00:03:14.030 --> 00:03:17.730
+00:03:30.592 --> 00:03:34.684
 With the thinking off, the same model said yes, and that is wrong.
 
-00:03:19.930 --> 00:03:25.141
+00:03:36.884 --> 00:03:42.639
 Thinking needs time. A direct answer took less than half a second, and steps took twenty-two.
 
-00:03:25.841 --> 00:03:30.078
+00:03:43.339 --> 00:03:48.020
 It also needs money: you pay for each thinking token, even if you never see it.
 
-00:03:30.778 --> 00:03:34.522
+00:03:48.720 --> 00:03:52.842
 And thinking and answer share one limit, with the name max tokens.
 
-00:03:35.222 --> 00:03:39.488
+00:03:53.542 --> 00:03:58.252
 For the question of the customer, thinking used all eight thousand tokens, and no answer came.
 
-00:03:40.188 --> 00:03:43.690
+00:03:58.952 --> 00:04:02.833
 So leave room for both, and let your code check why the reply stopped.
 
-00:03:45.890 --> 00:03:49.859
+00:04:05.033 --> 00:04:09.442
 You can set how much a model thinks, and this setting is called effort.
 
-00:03:50.559 --> 00:03:54.474
+00:04:10.142 --> 00:04:14.471
 In the code, it is one line, for example low, medium or high.
 
-00:03:55.174 --> 00:03:58.559
+00:04:15.171 --> 00:04:18.931
 Low is for a simple job, such as a label for a message.
 
-00:03:59.259 --> 00:04:03.461
+00:04:19.631 --> 00:04:24.276
 High is for a job with many steps, such as a fault in a large program.
 
-00:04:04.161 --> 00:04:10.113
+00:04:24.976 --> 00:04:31.568
 We ran the same short question at low and at high. Both were right, but high used more tokens.
 
-00:04:10.813 --> 00:04:13.359
+00:04:32.268 --> 00:04:35.091
 The large step was from no thinking to a little.
 
-00:04:15.559 --> 00:04:22.147
+00:04:37.291 --> 00:04:44.594
 Jack has the same dial in his coding assistant. In Claude Code, the command is slash effort.
 
-00:04:22.847 --> 00:04:28.755
+00:04:45.294 --> 00:04:51.841
 First he needs a new name for one variable. This is a small task, so low is enough.
 
-00:04:29.455 --> 00:04:32.221
+00:04:52.541 --> 00:04:55.609
 Then he has a bug that comes only at the end of a month.
 
-00:04:32.921 --> 00:04:36.824
+00:04:56.309 --> 00:05:00.631
 Here he sets high, and he asks for a plan before any file changes.
 
-00:04:37.524 --> 00:04:40.258
+00:05:01.331 --> 00:05:04.361
 The plan shows him the steps, and he can correct them early.
 
-00:04:40.958 --> 00:04:44.746
+00:05:05.061 --> 00:05:09.270
 And a test shows if the repair works, because a long plan can still be wrong.
 
-00:04:46.946 --> 00:04:52.172
+00:05:11.470 --> 00:05:17.246
 For his app, Jack does not guess the level. He takes twenty questions with known answers.
 
-00:04:52.872 --> 00:04:55.333
+00:05:17.946 --> 00:05:20.662
 He starts at low, and counts the right answers.
 
-00:04:56.033 --> 00:04:58.542
+00:05:21.362 --> 00:05:24.129
 Then he goes one level up, and counts again.
 
-00:04:59.242 --> 00:05:03.903
+00:05:24.829 --> 00:05:29.969
 In this example, medium gives four more right answers, and high gives no more.
 
-00:05:04.603 --> 00:05:07.706
+00:05:30.669 --> 00:05:34.120
 So he takes medium, and saves it in the settings of the app.
 
-00:05:08.406 --> 00:05:10.511
+00:05:34.820 --> 00:05:37.158
 For a new model, he does the same test again.
 
-00:05:12.711 --> 00:05:17.387
+00:05:39.358 --> 00:05:44.513
 If one try is not safe enough, Jack can ask five times, and take the most common answer.
 
-00:05:18.087 --> 00:05:22.799
+00:05:45.213 --> 00:05:50.409
 With no steps, the vote was wrong, because the right amount almost never came.
 
-00:05:23.499 --> 00:05:27.498
+00:05:51.109 --> 00:05:55.521
 With steps, three of five answers were right, and the vote found them.
 
-00:05:28.198 --> 00:05:31.099
+00:05:56.221 --> 00:05:59.435
 If the answers do not agree, a person must look at the case.
 
-00:05:31.799 --> 00:05:36.999
+00:06:00.135 --> 00:06:05.921
 But five tries cost five times the tokens, so use a vote only where a mistake is expensive.
 
-00:05:39.199 --> 00:05:42.235
+00:06:08.121 --> 00:06:11.467
 The steps look like proof, but look at this test.
 
-00:05:42.935 --> 00:05:48.469
+00:06:12.167 --> 00:06:18.274
 We gave the model the bill with one wrong line: a senior agent says, it is seven hundred sixty.
 
-00:05:49.169 --> 00:05:54.056
+00:06:18.974 --> 00:06:24.369
 Without this line, no direct answer gave seven hundred sixty. With it, fifteen of forty did.
 
-00:05:54.756 --> 00:05:59.598
+00:06:25.069 --> 00:06:30.424
 One reply even found seven hundred ninety in its steps, and then wrote seven hundred sixty.
 
-00:06:00.298 --> 00:06:06.013
+00:06:31.124 --> 00:06:37.434
 In a study of Anthropic, a model followed a hint, and its steps said so in one of four cases.
 
-00:06:06.713 --> 00:06:09.013
+00:06:38.134 --> 00:06:40.690
 So the steps can leave out the thing that moved the answer.
 
-00:06:11.213 --> 00:06:14.796
+00:06:42.890 --> 00:06:46.858
 So Jack takes only the rule from the model: the late fee applies.
 
-00:06:15.496 --> 00:06:20.114
+00:06:47.558 --> 00:06:52.670
 A function in his code calculates the amount, and it gives the same result each time.
 
-00:06:20.814 --> 00:06:23.325
+00:06:53.370 --> 00:06:56.150
 He writes a test for this bill, and it passes.
 
-00:06:24.025 --> 00:06:27.972
+00:06:56.850 --> 00:07:01.222
 The log gets the bill, the rule and the amount, but not the steps.
 
-00:06:28.672 --> 00:06:33.206
+00:07:01.922 --> 00:07:06.950
 He opens a pull request, a page that shows his change, and a teammate says yes.
 
-00:06:33.906 --> 00:06:37.292
+00:07:07.650 --> 00:07:11.401
 Now the customer sees the right amount: seven hundred ninety dollars.
 
-00:06:39.492 --> 00:06:41.705
+00:07:13.601 --> 00:07:16.037
 When is more thinking a good idea?
 
-00:06:42.405 --> 00:06:47.046
+00:07:16.737 --> 00:07:21.859
 Let the model think for a job with more than one step: a rule, a plan or a bug.
 
-00:06:47.746 --> 00:06:52.208
+00:07:22.559 --> 00:07:27.481
 For a label or a short search, use low effort, or no thinking.
 
-00:06:52.908 --> 00:06:57.423
+00:07:28.181 --> 00:07:33.166
 Does the model not know a fact? Then thinking cannot find it, so give it the text.
 
-00:06:58.123 --> 00:07:01.276
+00:07:33.866 --> 00:07:37.333
 And if normal code can calculate the answer, use the code.
 
-00:07:03.476 --> 00:07:07.507
+00:07:39.533 --> 00:07:44.007
 Do ask for the steps first, and for the answer on the last line.
 
-00:07:08.207 --> 00:07:13.545
+00:07:44.707 --> 00:07:50.624
 Do start at low effort, and go up only if your test shows more right answers.
 
-00:07:14.245 --> 00:07:17.956
+00:07:51.324 --> 00:07:55.441
 Do leave room for the answer, because the thinking uses the same limit.
 
-00:07:18.656 --> 00:07:20.504
+00:07:56.141 --> 00:07:58.192
 Do check each amount with code.
 
-00:07:21.204 --> 00:07:24.509
+00:07:58.892 --> 00:08:02.548
 Do not ask a reasoning model for steps, because it already thinks.
 
-00:07:25.209 --> 00:07:29.774
+00:08:03.248 --> 00:08:08.314
 Do not take the highest level for each job, because you pay for each token.
 
-00:07:30.474 --> 00:07:32.639
+00:08:09.014 --> 00:08:11.408
 Do not show the raw steps to a customer.
 
-00:07:33.339 --> 00:07:37.420
+00:08:12.108 --> 00:08:16.633
 And do not use the steps as a record of the reason, because they can leave it out.
 
-00:07:39.620 --> 00:07:41.285
+00:08:18.833 --> 00:08:20.678
 Look at the whole path one more time.
 
-00:07:41.985 --> 00:07:45.863
+00:08:21.378 --> 00:08:25.658
 The steps give the model room to work, and you pay for each one.
 
-00:07:46.563 --> 00:07:50.412
+00:08:26.358 --> 00:08:30.623
 Effort sets how much it thinks, and your test shows which level is enough.
 
-00:07:51.112 --> 00:07:54.291
+00:08:31.323 --> 00:08:34.858
 The steps are not proof, so your code checks the result.
 
-00:07:54.991 --> 00:07:58.830
+00:08:35.558 --> 00:08:39.818
 Now take one question of your own work that needs two or three steps.
 
-00:07:59.530 --> 00:08:04.668
+00:08:40.518 --> 00:08:46.203
 Ask a model ten times for only the answer, and ten times for the steps first.
 
-00:08:05.368 --> 00:08:07.767
+00:08:46.903 --> 00:08:49.554
 Count the right answers, and measure the time.

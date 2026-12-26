@@ -1,8 +1,7 @@
-/* Step 1, the opening, in the studio look: the prompt is a thick white plate with four rules on it. One rule turns to clay, slides out and is gone, and the alarm on the phone of Sam names a payment that does not exist. Behind the plate, the places of the older copies are empty.
-   Then four versions stand side by side, and the sign "live" goes from the new one back to the old one. */
+/* Step 1, the opening in three parts: Sam in the office at night, the window with an alarm that names a payment that does not exist, and behind the scene the prompt with four rules. One rule falls out and is gone. At the title there are three versions, and version 2 with all its rules comes back to the front.
+   k.plate3 and k.live3 draw the versions of the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, INK = '#1B2438';
-  var A0 = { x: 1000, y: 312, z: -170, ry: -62, rx: 3 }, A = { x: 946, y: 312, ry: -34, rx: 3 }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var k = KIT, S = k.S, t = k.studio, sc, INK = '#1B2438';
   // a plate = one version of a prompt: a solid slab with its name and lines of text. k.plate3(id, 'v3', w, h, color, lines, d). lines: [[width 0 to 1, color], ...]
   k.plate3 = function (id, name, w, h, kind, lines, d, right) {
     var g = Math.min(26, (h - 62) / Math.max(1, lines.length)), dark = kind === 'blue' || kind === 'clay';
@@ -10,46 +9,32 @@
   };
   // the small sign that stands on the live version
   k.live3 = function (id) { return t.solid(id, 'live', 74, 34, 'mint', { d: 14, r: 15, fs: 22 }); };
+  // ---- the opening. One sheet has a title line (HEAD high) and four rules; TAB = the visible part of a sheet that lies behind
+  var RULES = ['Use only the ticket', 'No fact? Say “unknown”', 'Issue: 15 words', 'Reply as JSON'], HEAD = 54, PITCH = 88, RH = 76, TAB = 44, SH = HEAD + 4 * PITCH + 4, OLD = [['Page loads slowly', 'Repaired'], ['Disk is almost full', 'Repaired']];
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y;
+    return T.t(x, y, 'Alarms of the app', 23, { b: 1 }) + OLD.map(function (q, i) { var v = y + 44 + i * 94; return T.svg(T.box(x, v, w, 82, 13, '#E8EFFA', 1.2) + T.tick(x + 27, v + 58, 9)) + T.t(x + 16, v + 10, q[0], 23) + T.row(x + 44, v + 44, 28, q[1], 20.5, { c: '#2F7D55', b: 1 }); }).join('')
+      + T.g('new', T.svg(T.box(x, y + 232, w, 116, 13, '#F6D5CB', 1.2)) + T.t(x + 16, y + 244, 'New alarm', 20.5, { c: T.MUT }) + T.t(x + 16, y + 274, 'Check the', 24, { b: 1 }) + T.t(x + 16, y + 306, 'payment app', 24, { b: 2, c: T.CLAY }))
+      + T.g('nf', T.svg(T.cross(x + 14, y + 384, 13)) + T.row(x + 38, y + 370, 28, 'No such payment', 22, { b: 1, c: T.CLAY })) + T.g('cw', T.svg(T.cross(x + 14, y + 426, 13)) + T.row(x + 38, y + 412, 28, 'A customer waits', 22, { b: 1, c: T.CLAY })) + T.g('nt', T.svg(T.cross(x + 14, y + 468, 13)) + T.row(x + 38, y + 454, 28, 'No test stopped it', 22, { b: 1, c: T.CLAY }));
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 122, two = y + 2 * TAB;
+    var sheet = function (id, v, name, fill) { return T.bar(id, x, v, w, SH, '', { fill: fill || '#FFFFFF', r: 14 }) + T.g(id + 'h', T.row(x + 18, v, HEAD, name, 24, { b: 1 })); }, rule = function (id, v, i, c) { return T.bar(id, x + 12, v + HEAD + i * PITCH, w - 24, RH, RULES[i], { fill: c || '#C6D9F6', z: 22 }); };
+    return T.top('h1', '', 'Rules for the model') + T.top('h2', '', 'One rule is gone', T.CLAY) + T.top('h3', '', 'No old copy', T.CLAY) + T.top('h4', '', 'Each version stays') + T.top('h5', '', 'Back to version 2')
+      + T.g('p1', sheet('p1s', y, 'Prompt 1')) + T.g('p3', sheet('p3s', y + TAB, 'Prompt 3', '#F6D5CB')) + T.g('p2', sheet('p2s', two, 'Prompt 2') + RULES.map(function (q, i) { return rule('w' + i, two, i); }).join(''))
+      + T.g('f', sheet('fs', y, 'The prompt') + T.g('f3', T.row(x + 18, y, HEAD, 'Prompt 3', 24, { b: 1 })) + T.g('hole', T.svg('<rect x="' + (x + 12) + '" y="' + (y + HEAD + PITCH) + '" width="' + (w - 24) + '" height="' + RH + '" rx="11" fill="none" stroke="' + T.CLAY + '" stroke-width="2" stroke-dasharray="9 7"/>')) + [0, 2, 3].map(function (i) { return rule('r' + i, y, i); }).join(''))
+      + T.g('r1', T.bar('r1a', x + 12, y + HEAD + PITCH, w - 24, RH, '', { fill: '#C6D9F6' }) + T.bar('r1c', x + 12, y + HEAD + PITCH, w - 24, RH, '', { fill: '#F6D5CB' }) + T.row(x + 30, y + HEAD + PITCH, RH, RULES[1], 22), x + w / 2, y + HEAD + PITCH + RH / 2);
+  };
+  sc = k.scr({ id: 'p5', pair: 'sam-office', clean: 1, tag: 'Sam, developer', title: 'Pager', sad: [2, '@looks'], three: [0], off: [6, '@prompt'], ray: [1, '@alarm'], body: body, panel: panel });
+  sc.play('new', { in: 1 }, [[1, '@alarm', {}, 320, 100]]); sc.play('nf', { in: 1 }, [[2, '@payment', {}, 320, 100]]); sc.play('cw', { in: 1 }, [[2, '@customer', {}, 320, 100]]); sc.play('nt', { in: 1 }, [[5, '@no', {}, 320, 100]]);
+  [['h1', 0, 0, 4, '@took'], ['h2', 4, '@took', 5, '@old'], ['h3', 5, '@old', 6, '@change'], ['h4', 6, '@change', 7, '@back'], ['h5', 7, '@back']].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, (q[1] ? [[q[1], q[2], { o: 1 }, 260, -100]] : []).concat(q[3] ? [[q[3], q[4], { o: 0 }, 160, 100]] : [])); });
+  [0, 2, 3].forEach(function (i) { sc.play('r' + i, {}, [[3, '@rules', { x: 8 }, 220, 100 - i * 180], [3, '@rules', { x: 0 }, 260]]); });
+  sc.play('r1', {}, [[3, '@rules', { x: 8 }, 220, -80], [3, '@rules', { x: 0 }, 260], [4, '@took', { x: 14 }, 260, 200], [4, '@took', { x: 0, y: 3 * PITCH + 12 }, 620], [5, '@old', { y: 3 * PITCH + 40, o: 0 }, 320]]); sc.fade('r1c', 0, [[4, '@took', 1]]); sc.play('hole', { o: 0 }, [[4, '@took', { o: 1 }, 260, -100]]);
+  // the title: the sheet goes down, two older versions come out behind it; then version 2 and version 3 change their places
+  sc.play('f', {}, [[6, '@change', { y: 2 * TAB }, 600], [7, '@back', { x: 40, o: 0 }, 300, 500]]); sc.fade('fsh', 1, [[6, '@change', 0, 140, 100]]); sc.play('f3', { o: 0 }, [[6, '@change', { o: 1 }, 240]]);
+  sc.play('p1', { y: 2 * TAB, o: 0 }, [[6, '@change', { o: 1 }, 40, -400], [6, '@change', { y: 0 }, 560]]); sc.play('p2', { y: 0, o: 0 }, [[6, '@change', { o: 1 }, 40, -400], [6, '@change', { y: -TAB }, 420], [7, '@back', { y: 0 }, 500, 400]]); sc.play('p3', { y: TAB, o: 0 }, [[7, '@back', { o: 1 }, 40, 300], [7, '@back', { y: 0 }, 460]]);
+  RULES.forEach(function (q, i) { sc.play('w' + i, { o: 0 }, [[7, '@back', { o: 1 }, 200, 500]]); });
   S[1] = function () {
-    var s = t.light(), SAM = Object.assign({}, k.CAST.Sam, { pose: 'phone' }), RULES = ['Use only the ticket', 'Fact missing? “unknown”', 'Issue: 15 words', 'Reply as JSON'], W = 396, H = 416, i;
-    var ry = function (i) { return -H / 2 + 116 + i * 78; };
-    s += t.person('p5p', SAM, { on: 0, off: 6 }, HERE) + t.person('p5q', Object.assign({}, SAM, { mood: 'sad' }), { on: 2, off: 6, wait: '@number' }, HERE);
-    s += t.tag(96, 604, 'Sam', 'developer', { on: 1, off: 6, wait: '@sam' });
-    // the empty places of the older copies, the plate, its rules
-    var ghost = function (id) { return '<div class="a" id="' + id + '" style="left:' + -W / 2 + 'px;top:' + -H / 2 + 'px;width:' + W + 'px;height:' + H + 'px;border-radius:40px;border:4px dashed #D98A77;box-sizing:border-box"></div>'; };
-    var slot = '<div class="a" id="p5h" style="left:-166px;top:-31px;width:332px;height:62px;border-radius:22px;border:3px dashed #D98A77;box-sizing:border-box;background:rgba(219,131,109,.07)"></div>';
-    var plate = t.card('p5w', '', { kind: 'you', w: W, h: H, r: 40, d: 56 }).replace(/<\/div>$/, '<div class="a t" style="left:32px;top:24px;font-size:31px;font-weight:750;color:' + INK + '">The prompt</div></div>');
-    s += t.scene(t.caustic('p5f', 600, 96) + ghost('p5g2') + ghost('p5g1') + plate + slot + RULES.map(function (q, i) { return t.card('p5r' + i, q, { kind: 'me', fs: 25, w: 332, h: 62, r: 22, d: 16, pad: 20 }); }).join('') + t.card('p5x', RULES[1], { kind: 'hot', fs: 25, w: 332, h: 62, r: 22, d: 16, pad: 20 }), { on: 0, off: 6 }, 'p5c');
-    s += t.sheet(352, 76, 330, 178, 'Alarm of the app', { on: 1, off: 6, wait: '@alarm' }) + t.words(384, 138, 34, ['Check payment'], { on: 1, off: 6, wait: '@check' }) + t.words(384, 173, 34, ['number'], { on: 1, off: 6, wait: '@number' }) + t.words(516, 173, 34, ['app'], { on: 1, off: '2@number', wait: '@app#2' }) + t.words(516, 173, 34, ['app'], { on: 2, off: 6, wait: '@number' }, '#C15E4A');
-    s += t.stamp(500, 238, 'Not found', { on: 2, off: 6, wait: '@looks' });
-    s += t.note(958, 590, 'The rules for the AI model', { on: 3, off: 5, wait: '@rules' }) + t.note(958, 590, 'No older copy', { on: 5, off: 6, wait: '@old' });
-    // the versions
-    var VK = ['white', 'white', 'sky', 'blue'], VX = [770, 868, 966, 1064];
-    s += t.scene(t.shade('p5u', 620, 80, .18) + VX.map(function (x, i) { return k.plate3('p5v' + i, 'v' + (i + 1), 250, 330, VK[i], [[.9], [.7], [.82], [.6], [.88], [.74]], 34, 1); }).join('') + k.live3('p5l'), { on: 6, wait: 0 }, 'p5d');
-    s += t.name(84, 86, ['Prompt', 'versions'], ['Each change is a new copy,', 'and the old one stays'], { on: 6, wait: '@prompt' }, '@each', 116);
-    s += t.promise(92, 478, [['Keep prompts as code', '@keep'], ['Test each change', '@test'], ['Go back', '@back']], 7);
-    var hide = [0, { x: 0, y: 0, o: 0 }], foot = function (P) { return { x: 640 + (P.x - 640) * 1.2 - 10, y: 302 + 300 * 1.2, z: -300, s: 1.2 }; }, on = function (i, m) { return t.on(A, Object.assign({ x: 0, y: ry(i), z: 17 }, m)); };
-    var vp = function (i, m) { return Object.assign({ x: VX[i] + 6, y: 330, z: i * 30 - 60, ry: -46, rx: 3 }, m); }, lv = function (i, m) { var p = vp(i); return Object.assign({ x: p.x + 20, y: 140, z: p.z + 40, ry: -20 }, m); };
-    function base(P, gone, old) {
-      t.move('p5w', false, [[0, P]]); t.move('p5f', false, [[0, foot(P)]]); RULES.forEach(function (q, i) { t.move('p5r' + i, false, [i === 1 && gone ? hide : [0, t.on(P, { x: 0, y: ry(i), z: 17 })]]); });
-      t.move('p5x', false, [hide]); t.move('p5h', false, [gone ? [0, on(1, { z: 2 })] : hide]); [1, 2].forEach(function (n) { t.move('p5g' + n, false, [old ? [0, t.on(A, { x: 0, y: 0, z: -70 - n * 66 })] : hide]); });
-    }
-    function rack(liveAt) { VX.forEach(function (x, i) { t.move('p5v' + i, false, [[0, vp(i)]]); }); t.move('p5l', false, [[0, lv(liveAt)]]); t.move('p5u', false, [[0, { x: 940, y: 560, z: -80 }]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(A0); rack(3); },
-      1: function (mv) { base(A); rack(3); var all = [['p5w', 0, 0, 0]].concat(RULES.map(function (q, i) { return ['p5r' + i, 0, ry(i), 17]; })); all.forEach(function (q) { var m = { x: q[1], y: q[2], z: q[3] }; t.move(q[0], mv, [[0, t.on(A0, m), t.OUT], [420, t.on(mid(.45), m), 'linear'], [900, t.on(mid(.82), m), t.OUT], [1600, t.on(A, m)]]); }); t.move('p5f', mv, [[0, Object.assign(foot(A0), { s: .8 }), t.OUT], [1600, foot(A)]]);
-        if (mv) { ['p5p', 'p5q'].forEach(function (id) { t.sway(id, 40000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); t.sway('p5c', 40000, [[0, {}, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1 }]]); } },
-      2: function () { base(A); rack(3); },
-      3: function (mv) { base(A); rack(3); RULES.forEach(function (q, i) { var a = Math.max(20, L(3, '@rules', 0)) + i * 150, p = on(i); t.move('p5r' + i, mv, [[0, p], [a, p, t.OUT], [a + 220, on(i, { z: 64 }), t.IO], [a + 560, p]]); }); },
-      // the rule comes out of the plate, turns to clay and is gone
-      4: function (mv) { base(A, 1); rack(3); if (!mv) return; var p = on(1), a = Math.max(20, L(4, '@took', 200)), e = Object.assign({}, on(1, { z: 150 }), { x: p.x - 130 }), m = Object.assign({}, on(1, { z: 140 }), { x: p.x - 65 }), head = [[0, p], [a, p, t.OUT], [a + 520, on(1, { z: 130 }), t.IN], [a + 1020, m, t.OUT]], way = head.concat([[a + 1500, e, t.IN], [a + 2300, { x: p.x - 330, y: p.y + 190, z: 260, ry: -10, rz: -14, s: .9 }]]);
-        // the blue card goes by its size when the clay card is there: if not, it comes back when the clay card fades
-        t.move('p5r1', true, head.concat([[a + 1030, Object.assign({}, m, { s: .001 })], [a + 1040, Object.assign({}, m, { s: .001 })]])); t.tint('p5r1', 'p5x', way, a + 700, 320); fadeOut('p5x', a + 2050, 300); t.move('p5h', true, [[0, on(1, { z: 2, o: 0 })], [a + 200, on(1, { z: 2, o: 0 })], [a + 600, on(1, { z: 2 })]]); },
-      5: function (mv) { base(A, 1, 1); rack(3); if (mv) { [1, 2].forEach(function (n) { var a = Math.max(20, L(5, '@old', 300)) + n * 220, e = t.on(A, { x: 0, y: 0, z: -70 - n * 66 }), f = t.on(A, { x: 0, y: 0, z: -40, o: 0 }); t.move('p5g' + n, true, [[0, f], [a, f, t.OUT], [a + 620, e]]); }); } },
-      6: function (mv) { base(A, 1, 1); rack(3); if (mv) { VX.forEach(function (x, i) { var a = 250 + i * 330, f = vp(i, { x: vp(i).x + 260, z: 160, o: 0 }); t.move('p5v' + i, true, [[0, f], [a, f, t.OUT], [a + 640, vp(i)]]); }); t.move('p5l', true, t.drop(lv(3), 1900, 560, 90)); t.move('p5u', true, [[0, { x: 940, y: 560, z: -80, o: 0 }], [300, { x: 940, y: 560, z: -80, o: 0 }], [1300, { x: 940, y: 560, z: -80 }]]); } },
-      7: function (mv) { base(A, 1, 1); rack(2); if (mv) { var a = Math.max(20, L(7, '@back', 200)), p = lv(3), e = lv(2); t.move('p5l', true, [[0, p], [a, p, t.OUT], [a + 340, Object.assign({}, e, { x: (p.x + e.x) / 2, y: 92 }), t.IN], [a + 760, e]]); } }
-    } };
-    function mid(f) { return { x: A0.x + (A.x - A0.x) * f, y: 312, z: A0.z * (1 - f), ry: A0.ry + (A.ry - A0.ry) * f, rx: 3 }; }
-    function fadeOut(id, a, ms) { k.el(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * k.RATE, delay: a * k.RATE, fill: 'forwards' }); }
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Prompt', 'versions'], ['Each change is a new copy,', 'and the old one stays'], { on: 6, wait: '@prompt+300' }, '@each', 104) + t.promise(92, 452, [['Keep prompts as code', '@keep'], ['Test each change', '@test'], ['Go back', '@back']], 7) };
   };
 })();

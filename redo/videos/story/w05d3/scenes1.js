@@ -12,13 +12,15 @@
     s += w.ide(R, 292, V, 306, 'config.toml', { on: 3, wait: '@version' }, 'the last change');
     [['[pages]', 1, 0, 3], ['model = ' + C.s('"nomic-embed-text"'), 2, 0, 3, ['5@pages', '5@old']], ['', 3, 0, 3], ['[questions]', 4, 0, 3], ['model = ' + C.s('"nomic-embed-text"'), 5, 'del', 3, ['4@another']], ['model = ' + C.s('"embeddinggemma-2"'), 5, 'add', 4, ['4@new', '4@name']]].forEach(function (q, i) { if (q[0]) s += w.src(R + 12, y(i) + 14, V - 24, q[1], q[0], { on: q[3], now: q[4] || [], wait: q[3] === 4 ? '@new' : '@version' }, q[2]); });
     s += part(label(X + W / 2, 440, 'Two different names'), { on: 5, now: ['5@old'], wait: '@old' }) + w.note(X, 634, 'Example names and numbers', { on: 2, wait: '@says' });
-    return { s: s, dy: 6 };
+    var A2 = { x: 470, y: 250, rx: -14 }, put2 = function (y) { v.move('a2', false, [[0, y ? A2 : Object.assign({}, A2, { o: 0 })]]); };
+    s += v.scene(v.solid('a2', 'Help bot', 280, 104, 'blue', { d: 50, fs: 34, r: 20 }), { on: 0, off: '2@issue' }, 'q2c', d.CAM);
+    return { s: s, dy: 6, go: d.go(5, function (n) { put2(n >= 1); }, { 1: function () { v.move('a2', true, v.drop(A2, L(1, '@runs', -100), 640, 140)); } }) };
   };
 
   // step 3: one number in two libraries
   S[3] = function () {
     var s = '', G = { x: 288, y: 372, f: 1.02 }, T = { x: 992, y: 372, f: 1.02 }, c4 = t.shelf(G, 2, 84), t4 = t.shelf(T, 2, 84);
-    s += t.fig({ x: 640, y: 462, f: 1.3 }, 0, 0, { on: 0, now: ['1@sam', '3@he'] }, k.CAST.Sam) + t.tag(640, 502, 'Sam', { on: 0, now: ['1@sam'] });
+    s += t.fig({ x: 640, y: 486, f: 1.3 }, 0, 0, { on: 0, now: ['1@sam', '3@he'] }, k.CAST.Sam) + t.tag(640, 526, 'Sam', { on: 0, now: ['1@sam'] });
     s += t.room(G, { on: 0 }, Object.assign({ fs: 20 }, t.CITY), ['1@libraries', '2@library']) + t.tag(G.x, 574, 'City library', { on: 2, now: ['2@city'], wait: '@city' }) + t.ring(G, 2, { on: 2, wait: '@stands' }) + t.tag(0, 134, 'Shelf 40: water taps', { on: 2, now: ['2@forty'], wait: '@stands' }, { left: 230, from: [c4[0] + 16, 154], to: [c4[0] + 16, c4[1]] });
     s += part('<rect class="hl" x="597" y="285" width="86" height="66" rx="16"/><rect class="sheet" x="604" y="292" width="72" height="52" rx="6"/>' + text(640, 326, '40', { a: 'middle', s: t.bold }), KP({ on: 2, now: ['2@forty', '3@forty', '5@number'], wait: '@forty' })) + t.go('M484,318 H580', [594, 318], { on: 2, wait: '@forty' });
     s += t.room(T, { on: 0 }, Object.assign({ fs: 20 }, t.TOWN), ['1@libraries', '3@town']) + t.tag(T.x, 574, 'Library of his town', { on: 3, now: ['3@town'], wait: '@town' }) + t.go('M688,318 H784', [798, 318], { on: 3, wait: '@walks' });
@@ -61,7 +63,7 @@
     s += w.paper(X, 112, W, 262, 'Score of each chunk', NAVY, { on: 3, now: ['3@score'], wait: '@score' }) + R.map(function (q, i) { return w.row(X, 208 + i * 44, W, q[0], '', { on: 3, now: i ? [] : ['3@higher'], wait: L(3, '@score', 0) + i * 160 }) + part(text(X + W - 24, 208 + i * 44, q[1], { a: 'end', s: w.bold }), KP({ on: 3, off: '6@score', wait: L(3, '@score', 0) + 200 + i * 160 })) + part(text(X + W - 24, 208 + i * 44, 'noise', { a: 'end', c: 'badt' }), KP({ on: 6, wait: '@score+450' })); }).join('');
     s += part(label(0, 134, 'Can I skip the late fee?', null, { left: 754 }), { on: 2, now: ['2@question'], wait: '@question' });
     s += w.card(X, 398, W, ['Old model: 768 numbers', 'New model: 768 numbers'], { on: 5, now: ['5@both', '5@compare'], wait: '@both' }, BAD) + part(label(0, 538, 'Same length: no error', null, { left: X }), { on: 5, now: ['5@still'], wait: '@still' });
-    s += w.chip(X, 580, 632, 'ERROR: different vector dimensions 768 and 1536', { on: 7, now: ['7@error'], wait: '@another' });
+    s += w.chip(X, 588, 632, 'ERROR: different vector dimensions 768 and 1536', { on: 7, now: ['7@error'], wait: '@another' });
     s += part(label(960, 614, 'One model'), { on: 2, off: 4, now: ['2@model'], wait: '@model' }) + part(label(960, 614, 'Another model'), { on: 4, now: ['4@another'], wait: '@another+400' });
     s += v.scene(F.html, { on: 0 }, 'f6c', d.CAM);
     var A = function (r, o) { return F.arrow(r, o ? {} : { o: 0 }); };
@@ -107,14 +109,14 @@
     s += part(text(1184, 192, '1 million vectors: 3 GB', { a: 'end' }), KP({ on: 2, now: ['2@three'], wait: '@three' })) + part(text(1184, 262, '1 million vectors: 12 GB', { a: 'end' }), KP({ on: 3, now: ['3@four'], wait: '@four' }));
     s += part(label(0, 514, 'Index in Postgres: 2,000 numbers at most', null, { left: X }), { on: 4, now: ['4@index', '4@two'], wait: '@index' }) + part(label(0, 514, 'It does not fit', null, { left: 804 }), { on: 5, off: 6, now: ['5@fit'], wait: '@fit' });
     s += w.card(X, 545, 440, ['Ask for fewer numbers', 'dimensions = 1536'], { on: 6, now: ['6@fewer'], wait: '@ask' }, GREEN) + w.card(X + 468, 545, 516, ['Half the space for each number', 'halfvec: up to 4,000 numbers'], { on: 6, now: ['6@half'], wait: '@store' }, NAVY);
-    s += v.scene(v.solid('a9', '768 numbers', wd(768), H, 'sky', { d: 40, fs: 22 }) + v.glass('g9', wd(2000) + 26, H + 34, '', { d: 74, r: 22, e: 7, step: 4 }) + v.solid('b9', '3,072 numbers', wd(2000) - 4, H, 'blue', { d: 40, fs: 24 }) + v.solid('c9', '', wd(1072), H, 'blue', { d: 40 }) + v.solid('x9', 'Too long', wd(1072), H, 'clay', { d: 40, fs: 24 }) + v.solid('m9', '1,536 numbers', wd(1536), H, 'mint', { d: 40, fs: 24 }), { on: 0 }, 'q9c', d.CAM);
+    s += v.scene(v.solid('a9', '768 numbers', wd(768), H, 'sky', { d: 40, fs: 22 }) + v.glass('g9', wd(2000) + 26, H + 34, '', { d: 74, r: 22, e: 7, step: 4 }) + v.solid('b9', '3,072 numbers', wd(2000) - 4, H, 'blue', { d: 40, fs: 24 }) + v.solid('n9', '2,000 numbers', wd(2000) - 4, H, 'blue', { d: 40, fs: 24 }) + v.solid('c9', '', wd(1072), H, 'blue', { d: 40 }) + v.solid('x9', 'Too long', wd(1072), H, 'clay', { d: 40, fs: 24 }) + v.solid('m9', '1,536 numbers', wd(1536), H, 'mint', { d: 40, fs: 24 }), { on: 0 }, 'q9c', d.CAM);
     var T1 = 192, T2 = 320, one = function (id, y, P) { v.move(id, false, [[0, y ? P : Object.assign({}, P, { o: 0 })]]); }, inn = { z: -16 }, FL = { x: 1010, y: 452, z: 30, rx: -13, ry: -6, rz: 9, s: .96 };
-    return { s: s, dy: 6, go: d.go(6, function (n) { one('a9', n >= 1, at(0, 768, T1)); one('g9', n >= 4, TR); one('b9', n >= 3 && n < 6, at(0, 2000, n < 5 ? T2 : GY, n < 5 ? {} : inn)); one('c9', n >= 3 && n < 5, at(2000, 1072, T2)); one('x9', n === 5, FL); one('m9', n >= 6, at(0, 1536, GY, inn)); }, {
+    return { s: s, dy: 6, go: d.go(6, function (n) { one('a9', n >= 1, at(0, 768, T1)); one('g9', n >= 4, TR); one('b9', n >= 3 && n < 5, at(0, 2000, T2)); one('n9', n === 5, at(0, 2000, GY, inn)); one('c9', n >= 3 && n < 5, at(2000, 1072, T2)); one('x9', n === 5, FL); one('m9', n >= 6, at(0, 1536, GY, inn)); }, {
       1: function () { v.move('a9', true, v.slide(at(0, 768, T1), 300, 700, -260)); },
       3: function () { var a = L(3, '@three', 0); v.move('b9', true, v.slide(at(0, 2000, T2), a, 800, 420)); v.move('c9', true, v.slide(at(2000, 1072, T2), a, 800, 420)); },
       4: function () { var a = L(4, '@index', 0), U0 = Object.assign({}, TR, { ry: -40, z: -160, o: 0 }); v.move('g9', true, [[0, U0], [a, U0, v.OUT], [a + 900, TR]]); },
-      5: function () { var a = 200, A = at(0, 2000, T2), Z = at(0, 2000, GY, inn), c = at(2000, 1072, T2), e = at(2000, 1072, GY, inn), b = Math.max(a + 1100, L(5, '@fit', -200)); v.move('b9', true, [[0, A], [a, A, v.IO], [a + 900, Z]]); v.move('c9', true, [[0, c], [a, c, v.IO], [a + 900, e], [b, e], [b + 1, Object.assign({}, e, { s: .001 })]]); v.move('x9', true, [[0, Object.assign({}, e, { o: 0 })], [b - 1, Object.assign({}, e, { o: 0 })], [b, e, v.IO], [b + 300, Object.assign({}, e, { x: e.x + 14, y: e.y - 16, z: 50 }), v.IN], [b + 760, FL]]); },
-      6: function () { var a = L(6, '@fewer', 0), Z = at(0, 2000, GY, inn); v.move('b9', true, [[0, Z], [a, Z, v.IN], [a + 420, Object.assign({}, Z, { y: Z.y - 110, o: 0 })]]); v.move('m9', true, v.drop(at(0, 1536, GY, inn), a + 380, 620)); }
+      5: function () { var a = 200, A = at(0, 2000, T2), Z = at(0, 2000, GY, inn), c = at(2000, 1072, T2), e = at(2000, 1072, GY, inn), b = Math.max(a + 1100, L(5, '@fit', -200)); d.swap('b9', 'n9', [[0, A], [a, A, v.IO], [a + 900, Z], [b, Z], [b + 60, Z]], b); v.move('c9', true, [[0, c], [a, c, v.IO], [a + 900, e], [b, e], [b + 1, Object.assign({}, e, { s: .001 })]]); v.move('x9', true, [[0, Object.assign({}, e, { o: 0 })], [b - 1, Object.assign({}, e, { o: 0 })], [b, e, v.IO], [b + 300, Object.assign({}, e, { x: e.x + 14, y: e.y - 16, z: 50 }), v.IN], [b + 760, FL]]); },
+      6: function () { var a = L(6, '@fewer', 0), Z = at(0, 2000, GY, inn); v.move('n9', true, [[0, Z], [a, Z, v.IN], [a + 420, Object.assign({}, Z, { y: Z.y - 110, o: 0 })]]); v.move('m9', true, v.drop(at(0, 1536, GY, inn), a + 380, 620)); }
     }) };
   };
 })();

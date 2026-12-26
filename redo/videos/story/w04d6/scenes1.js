@@ -11,14 +11,14 @@
     s += w.issue(IX, 106, W, 226, 'Bot names a wrong fee', 64, { on: 2, now: ['2@issue'], wait: '@wrong' }, { by: 'this morning', repo: 'bill-app / support' }) + w.comment(IX + 16, 236, W - 32, 'support', [['We have no fee of', '$29', { on: 2, now: ['2@fee'], wait: '@issue' }, '#8E4636']], { on: 2, wait: '@issue' });
     s += w.ide(IX, 356, W + 412, 190, 'bot.py', { on: 3, now: ['3@prompt'], wait: '@opens' }, 'Python') + w.src(IX + 12, 438, W + 388, 1, 'PROMPT = ' + C2.s('"You are a friendly support bot. "'), { on: 3, now: ['4@friendly'], wait: '@prompt' }) + w.src(IX + 12, 476, W + 388, 2, '         ' + C2.s('"Answer in one sentence."'), { on: 3, now: ['4@answer'], wait: '@prompt' });
     s += part(k.cross(IX + 14, 590) + text(IX + 40, 598, 'No fee in the prompt', { s: t.bold + ';fill:' + BAD }), KP({ on: 5, wait: '@nothing' })) + w.ltag('It does not say so', IX + 330, 590, { on: 6, now: ['6@tell'], wait: '@not#2' });
-    s += w.paper(DX, 106, DW, 226, 'What the model gets', '#5B7195', { on: 3, wait: '@text' }) + [['Who you are', '@friendly', 4, 1], ['How to answer', '@answer', 4, 1], ['The late fee', '@fee', 5, 0]].map(function (q, i) { var y = 206 + i * 42, o = { on: q[2], wait: q[1] }; return w.txt(DX + 62, y + 8, q[0], o) + (q[3] ? w.ok(DX + 36, y, o) : w.no(DX + 36, y, o)); }).join('');
+    s += w.paper(DX, 106, DW, 226, 'What the model gets', '#5B7195', { on: 4, wait: 0 }) + [['Who you are', '@friendly', 4, 1], ['How to answer', '@answer', 4, 1], ['The late fee', '@fee', 5, 0]].map(function (q, i) { var y = 206 + i * 42, o = { on: q[2], wait: q[1] }; return w.txt(DX + 62, y + 8, q[0], o) + (q[3] ? w.ok(DX + 36, y, o) : w.no(DX + 36, y, o)); }).join('');
     return { s: s, dy: 4 };
   };
 
   // step 3: the chatbot of the airline
   S[3] = function () {
     var s = '', PX = 88, MX = 400, MW = 784;
-    s += w.phone(PX, 106, 250, { on: 0, now: ['2@chatbot'] }, { name: 'Airline chat' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'Do I get the discount after a death in the family?', o: { on: 2, wait: '@customer' } }, { t: 'Book first, and ask for it later.', o: { on: 3, now: ['3@later'], wait: '@book' } }]);
+    s += w.phone(PX, 106, 250, { on: 0, now: ['2@chatbot'] }, { name: 'Airline chat' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'Do I get the discount after a death in the family?', o: { on: 1, wait: '@airline' } }, { t: 'Book first, and ask for it later.', o: { on: 3, now: ['3@later'], wait: '@book' } }]);
     s += w.paper(MX, 106, MW, 150, 'The real policy', '#7FA487', { on: 4, now: ['4@policy'], wait: '@real' }) + w.no(MX + 38, 212, { on: 4, wait: '@not' }) + w.txt(MX + 66, 220, 'Not after the flight is booked', { on: 4, wait: '@not' }, B);
     s += w.paper(MX, 284, MW, 190, 'The order of the tribunal', '#C07F6E', { on: 5, now: ['5@tribunal'], wait: '@tribunal' }) + w.txt(MX + 26, 386, 'The airline pays', { on: 5, wait: '@airline' }) + w.txt(MX + MW - 28, 386, 'about 650 Canadian dollars', { on: 5, wait: '@six' }, { a: 'end', s: t.bold + ';fill:' + BAD }) + w.txt(MX + 26, 436, 'And also', { on: 5, wait: '@plus' }) + w.txt(MX + MW - 28, 436, 'interest and fees', { on: 5, wait: '@plus' }, { a: 'end' });
     s += w.ltag('The company pays for what its bot says', MX, 530, { on: 6, now: ['6@company'], wait: '@company' }) + w.note(MX, 604, 'A real case of 2024. The chat is shortened, in our words.', { on: 3, wait: '@book' });
@@ -51,7 +51,7 @@
   // step 6: people at the left, the app at the right
   S[6] = function () {
     var s = w.txt(230, 140, 'At the newspaper', { on: 0 }, B) + w.txt(746, 140, 'In your app', { on: 1, wait: '@app' }, B);
-    [['Reporter', 'The model', 2, '@reporter', '@model', 'model', draw('Figure', 160, 240, 1.05, t.REP)], ['Papers of the bus company', 'Your sources', 3, '@papers', '@sources', 'doc', draw('PaperPile', 160, 322, 1.3, { n: 5 })], ['Words of the editor', 'The rules in your prompt', 4, '@editor', '@rules', 'chat', draw('Figure', 160, 436, 1.05, t.EDI)], ['Fact checker', 'Your code', 5, '@checker', '@code', 'code', draw('Figure', 160, 536, 1.05, t.FAC)]].forEach(function (q, i) {
+    [['Reporter', 'The model', 2, '@reporter', '@model', 'model', k.ink.portrait(160, 242, .88, 'Daniel', 1, {})], ['Papers of the bus company', 'Your sources', 3, '@papers', '@sources', 'doc', draw('PaperPile', 160, 322, 1.3, { n: 5 })], ['Words of the editor', 'The rules in your prompt', 4, '@editor', '@rules', 'chat', k.ink.portrait(160, 438, .88, 'Mia', 1, {})], ['Fact checker', 'Your code', 5, '@checker', '@code', 'code', k.ink.portrait(160, 536, .88, 'Zoe', 1, {})]].forEach(function (q, i) {
       var y = 204 + i * 98;
       s += part(q[6], KP({ on: 0 })) + part('<rect class="hl" x="216" y="' + (y - 28) + '" width="330" height="56" rx="10"/>' + text(230, y + 8, q[0]), KP({ on: 0, now: [q[2] + q[3]] })) + w.ar('M566,' + y + ' H668', [680, y], { on: q[2], wait: q[4] });
       s += part('<rect class="hl" x="690" y="' + (y - 36) + '" width="440" height="72" rx="13"/><rect class="sheet" x="696" y="' + (y - 30) + '" width="428" height="60" rx="11"/>' + k.icon(q[5], 728, y, 1.1) + text(760, y + 8, q[1], B), KP({ on: q[2], now: [q[2] + q[4]], wait: q[4] }));
@@ -63,11 +63,11 @@
   // step 7: the next word, and the exam
   S[7] = function () {
     var s = '', WY = 176, CY = 318, words = [['The', 92], ['late', 98], ['fee', 88], ['is', 72]], x = 96, I = [], a = L(2, '@writes');
-    words.forEach(function (q, i) { I.push({ k: 'w' + i, t: q[0], w: q[1], h: 66, c: 'white', fs: 28, d: 44, p: { x: x + q[1] / 2, y: WY }, b: 2, at: a + i * 330, way: 'drop', up: 60 }); x += q[1] + 14; });
+    words.forEach(function (q, i) { I.push({ k: 'w' + i, t: q[0], w: q[1], h: 66, c: 'white', fs: 28, d: 44, p: { x: x + q[1] / 2, y: WY }, b: 2, at: a + i * 330, way: 'drop', up: 12 }); x += q[1] + 14; });
     var SX = x + 66, C = [['$25', 0], ['$30', 1], ['$29', 2], ['$35', 3]];
     s += w.txt(X, 122, 'The sentence until now', { on: 0 }, B) + part('<rect x="' + (SX - 60) + '" y="' + (WY - 34) + '" width="120" height="68" rx="14" fill="#fff" stroke="#8DA3C4" stroke-width="2.4" stroke-dasharray="8 7"/>' + text(SX, WY + 9, '?', { a: 'middle', s: 'font-size:30px;font-weight:700;fill:#66728C' }), KP({ on: 1, off: '4@comes', wait: '@why' }));
     s += w.txt(X, 262, 'Words that are likely here', { on: 3, wait: '@price' }, B) + w.note(1184, 326, 'Example words', { on: 3, wait: '@price' }, 'end') + w.txt(700, 262, 'Not likely', { on: 3, wait: '@likely' }, { s: t.bold });
-    C.forEach(function (q, i) { I.push({ k: 'c' + i, t: q[0], w: 116, h: 66, c: 'sky', fs: 28, d: 44, p: { x: 154 + i * 134, y: CY }, b: 3, at: L(3, '@price') + i * 160, way: 'drop', up: 60, hop: [[4, L(4, '@price') + i * 90]] }); });
+    C.forEach(function (q, i) { I.push({ k: 'c' + i, t: q[0], w: 116, h: 66, c: 'sky', fs: 28, d: 44, p: { x: 154 + i * 134, y: CY }, b: 3, at: L(3, '@price') + i * 160, way: 'drop', up: 12, hop: [[4, L(4, '@price') + i * 90]] }); });
     I.push({ k: 'n', t: '“I do not know”', w: 236, h: 66, c: 'slate', fs: 25, d: 44, p: { x: 818, y: CY }, b: 3, at: L(3, '@likely'), way: 'side', dx: 160 }, { k: 'g', t: '$29', w: 116, h: 66, c: 'clay', fs: 28, d: 44, p: { x: SX, y: WY }, b: 4, at: L(4, '@comes'), way: [154 + 2 * 134, CY], hop: [[7, L(7, '@guess#2')]] });
     s += w.ltag('With a source, or without one', SX + 90, WY, { on: 4, now: ['4@without'], wait: '@with' });
     s += part('<path d="M96,386 H1184" stroke="#D5DEEC" stroke-width="1.6"/>', KP({ on: 5, wait: 0 })) + w.txt(X, 432, 'Training makes a guess stronger', { on: 5, now: ['5@training'], wait: '@training' }, B) + w.note(1184, 432, 'Source: OpenAI, 2025', { on: 5, wait: '@open' }, 'end');
@@ -83,7 +83,7 @@
     s += w.ltag('Grounding: a text that you gave', X, 470, { on: 5, now: ['5@grounding'], wait: '@grounding' });
     s += w.card(X, 520, W, ['Many pages?', 'A search finds the right ones first. Lesson: Why RAG'], { on: 7, now: ['7@search'], wait: '@many' });
     s += w.tag('Its source: late-fees', R, 590, { on: 6, now: ['6@source'], wait: '@see' });
-    var D = k.blocks('g8', [{ k: 'r', t: 'Rule: only from these', w: 330, h: 74, c: 'violet', fs: 25, d: 80, p: { x: R, y: 512 }, b: 4, at: L(4, '@rule'), way: 'side', dx: 200 }, { k: 's', t: 'late-fees: $30', w: 330, h: 100, c: 'sand', fs: 30, d: 80, p: { x: R, y: 414 }, b: 2, at: L(2, '@rules'), way: [440, 230], hop: [[3, L(3, '@thirty')], [5, L(5, '@stands')]] }, { k: 'a', t: '$30', w: 330, h: 124, c: 'blue', fs: 62, d: 80, p: { x: R, y: 288 }, b: 5, at: L(5, '@answer'), way: 'drop', up: 120, hop: [[6, L(6, '@thirty')]] }], { on: 0 }, [2000, '70% 45%']);
+    var D = k.blocks('g8', [{ k: 'r', t: 'Rule: only from these', w: 330, h: 74, c: 'violet', fs: 25, d: 80, p: { x: R, y: 512 }, b: 4, at: L(4, '@rule'), way: 'side', dx: 200 }, { k: 's', t: 'late-fees: $30', w: 330, h: 100, c: 'sand', fs: 30, d: 80, p: { x: R, y: 414 }, b: 2, at: L(2, '@rules'), way: 'side', dx: 180, hop: [[3, L(3, '@thirty')], [5, L(5, '@stands')]] }, { k: 'a', t: '$30', w: 330, h: 124, c: 'blue', fs: 62, d: 80, p: { x: R, y: 288 }, b: 5, at: L(5, '@answer'), way: 'drop', up: 120, hop: [[6, L(6, '@thirty')]] }], { on: 0 }, [2000, '70% 45%']);
     s += w.txt(R, 176, 'The answer stands on it', { on: 5, wait: '@stands' }, { a: 'middle', s: t.bold });
     return { s: s + D.s, go: D.all(7) };
   };

@@ -22,30 +22,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same text, read again and again |  | 38 s |
-| 2 | The usage page |  | 27 s |
-| 3 | You pay for tokens | Flat | 26 s |
-| 4 | Each question sends the full chat | Flat | 26 s |
-| 5 | The cash book of the shop | Both | 28 s |
-| 6 | A mistake in line one | Both | 23 s |
-| 7 | How a model reads | Flat | 26 s |
-| 8 | The prompt cache | Both | 24 s |
-| 9 | Five calls on our computer | Software | 31 s |
-| 10 | Print the usage of each call |  | 31 s |
-| 11 | The time in the first line |  | 29 s |
-| 12 | Move the time to the end |  | 30 s |
-| 13 | The price of one chat | Flat | 24 s |
-| 14 | What the cache saves | Flat | 23 s |
-| 15 | Why the customer waits | Flat | 28 s |
-| 16 | Cache, batch, or a small model |  | 36 s |
-| 17 | Dos and don’ts |  | 37 s |
-| 18 | The whole picture, and your turn |  | 31 s |
+| 1 | The same text, read again and again |  | 41 s |
+| 2 | The usage page |  | 29 s |
+| 3 | You pay for tokens | Flat | 28 s |
+| 4 | Each question sends the full chat | Flat | 28 s |
+| 5 | The cash book of the shop | Both | 31 s |
+| 6 | A mistake in line one | Both | 25 s |
+| 7 | How a model reads | Flat | 28 s |
+| 8 | The prompt cache | Both | 26 s |
+| 9 | Five calls on our computer | Software | 33 s |
+| 10 | Print the usage of each call |  | 34 s |
+| 11 | The time in the first line |  | 32 s |
+| 12 | Move the time to the end |  | 33 s |
+| 13 | The price of one chat | Flat | 26 s |
+| 14 | What the cache saves | Flat | 25 s |
+| 15 | Why the customer waits | Flat | 30 s |
+| 16 | Cache, batch, or a small model |  | 39 s |
+| 17 | Dos and don’ts |  | 40 s |
+| 18 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:38.
+Total: about 9:21.
 
 ### 1. The same text, read again and again
 
-**Picture:** Kate, and a row of thick cards, the messages of one chat. A reader of glass goes along the row from the first card to the last, again for each new question. The counter runs, and an invoice comes. Then the name of the topic.
+**Picture:** Kate, a developer, and stairs of blocks. Each column is what the model reads for one question: a copy of the full column before it, and one new block. The first line lies at the bottom of each column and turns clay: read twenty times. The invoice is four times higher than the plan. Then the name: with a cache, only the new block of each column has the full price.
 
 1. Kate has an app with a chat, and an AI model reads the chat and writes the answers.
 2. For each new question, the model reads the full chat again, from the first line.

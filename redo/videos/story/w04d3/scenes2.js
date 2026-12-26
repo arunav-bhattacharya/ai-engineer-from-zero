@@ -7,7 +7,7 @@
   // step 10: the same setting in Claude Code: a small task at low, a bug at high with a plan and a test
   S[10] = function () {
     var s = '', X = 96, W = 680, IX = X + 14, IW = W - 28, R = 800, RW = 384;
-    s += w.claude(X, 106, W, 510, { on: 0, now: ['1@claude'] }, { cwd: '~/bill-app' });
+    s += w.who('Jack', 640, 420, 2.6, { on: 0, off: '1@assistant', now: ['1@jack'] }) + w.claude(X, 106, W, 510, { on: 1, now: ['1@claude'], wait: '@assistant' }, { cwd: '~/bill-app' });
     s += w.you(IX, 246, IW, '/effort low', { on: 1, now: ['1@slash', '2@low'], wait: '@slash' }) + w.you(IX, 284, IW, 'rename total to balance', { on: 2, now: ['2@name'], wait: '@name' }) + w.did(IX, 322, IW, 'Edit', 'bill.py', { on: 2, wait: '@enough' });
     s += w.you(IX, 374, IW, '/effort high', { on: 4, now: ['4@high'], wait: '@high' }) + w.you(IX, 412, IW, 'find the month-end bug, plan first', { on: 4, now: ['4@plan'], wait: '@plan' });
     ['1. Write a test for the last day', '2. Find the date that fails', '3. Repair it, and run the test'].forEach(function (q, i) { s += (i ? w.out : w.says)(IX, 450 + i * 34, IW, q, { on: 5, now: ['5@steps'], wait: L(5, '@plan', 0) + i * 260 }); });
@@ -27,20 +27,20 @@
     s += w.ide(X, 366, W, 112, 'settings.yaml', { on: 5, now: ['5@settings'], wait: '@takes' }) + w.src(X + 12, 442, W - 24, 1, C.k('effort') + ': medium', { on: 5, now: ['5@medium'], wait: '@medium' });
     s += w.duo(X, 506, W, 'A new model', 'The same test again', { on: 6, now: ['6@new'], wait: '@new' }, '#84749B');
     function rest(n) { v.move('l11f', false, [[0, { x: 876, y: 534, z: -70, o: n > 1 ? 1 : 0 }]]); [2, 3, 4].forEach(function (b, i) { v.move('l11' + i, false, [[0, n >= b ? at(i) : gone]]); }); }
-    var go = {}; [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (m) { rest(n); if (n > 1 && n < 5) v.move('l11' + (n - 2), m, v.drop(at(n - 2), L(n, ['@counts', '@counts', '@high'][n - 2], 200), 640, 130)); }; });
+    var go = {}; [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (m) { rest(n); if (n > 1 && n < 5) v.move('l11' + (n - 2), m, v.drop(at(n - 2), L(n, ['@counts', '@counts', '@high'][n - 2], 200), 640, 30)); }; });
     return { s: s, dy: 0, go: go };
   };
 
   // step 12: five answers, one vote. The answers are one run of the lab script
   S[12] = function () {
     var s = '', Y = [222, 400], A = [['965', '1,275', '1,215', '890', '890'], ['790', '790', '760', '790', '760']], T = [Y[0], Y[1]].map(function (y) { return { x: 1094, y: y, rx: -13, ry: -8 }; }), at = function (r, i) { return { x: 372 + i * 122, y: Y[r], z: 0, rx: -13, ry: -8 }; }, vp = function (r) { return v.on(T[r], { x: 0, y: 1, z: -14 }); }, gone = { x: 600, y: 0, o: 0 }, h = '';
-    A.forEach(function (row, r) { row.forEach(function (q, i) { h += v.solid('v' + r + i, q, 106, 62, r ? (q === '790' ? 'blue' : 'slate') : 'clay', { d: 44, fs: 25, r: 13 }); }); h += v.glass('v' + r + 'g', 176, 104, '', { d: 66, r: 24, e: 7 }) + v.solid('v' + r + 'w', r ? '790' : '890', 128, 68, r ? 'blue' : 'clay', { d: 42, fs: 29, r: 13 }); });
+    A.forEach(function (row, r) { row.forEach(function (q, i) { h += v.solid('u' + r + i, '?', 106, 62, 'white', { d: 44, fs: 27, r: 13 }) + v.solid('v' + r + i, q, 106, 62, r ? (q === '790' ? 'blue' : 'slate') : 'clay', { d: 44, fs: 25, r: 13 }); }); h += v.glass('v' + r + 'g', 176, 104, '', { d: 66, r: 24, e: 7 }) + v.solid('v' + r + 'w', r ? '790' : '890', 128, 68, r ? 'blue' : 'clay', { d: 42, fs: 29, r: 13 }); });
     s += w.txt(96, Y[0] + 8, 'No steps', { on: 0, now: [] }, B) + w.txt(96, Y[1] + 8, 'With steps', { on: 0, now: [] }, B) + w.txt(616, 138, 'Five tries', { on: 1, now: ['1@five'], wait: '@five' }, { a: 'middle', s: 'font-weight:650' }) + w.txt(1094, 138, 'The vote', { on: 1, now: ['1@common'], wait: '@common' }, { a: 'middle', s: 'font-weight:650' });
     s += v.scene(h, { on: 0 }, 'v12s', [2600, '55% 44%']);
     s += w.txt(1094, Y[0] + 84, 'wrong', { on: 2, wait: '@wrong' }, { a: 'middle', s: WRONG.s }) + w.txt(1094, Y[1] + 84, 'right: 3 of 5', { on: 3, wait: '@found' }, { a: 'middle', s: RIGHT.s });
     s += w.duo(96, 528, 530, 'The answers do not agree?', 'A person looks at the case', { on: 4, now: ['4@person'], wait: '@agree' }, '#84749B') + w.duo(654, 528, 530, 'Five tries, five times the tokens', 'Only where a mistake is expensive', { on: 5, now: ['5@five#2'], wait: '@cost' }, RED);
-    function rest(n) { [0, 1].forEach(function (r) { v.move('v' + r + 'g', false, [[0, T[r]]]); A[r].forEach(function (q, i) { v.move('v' + r + i, false, [[0, n >= r + 2 ? at(r, i) : gone]]); }); v.move('v' + r + 'w', false, [[0, n >= r + 2 ? vp(r) : gone]]); }); }
-    var go = {}; [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (m) { rest(n); if (!m || n < 2 || n > 3) return; var r = n - 2, z = L(n, r ? '@found' : '@wrong', 0); A[r].forEach(function (q, i) { v.move('v' + r + i, true, v.drop(at(r, i), 100 + i * 230, 520, 90)); });
+    function rest(n) { [0, 1].forEach(function (r) { v.move('v' + r + 'g', false, [[0, T[r]]]); A[r].forEach(function (q, i) { v.move('v' + r + i, false, [[0, n >= r + 2 ? at(r, i) : gone]]); v.move('u' + r + i, false, [[0, n > 0 && n < r + 2 ? at(r, i) : gone]]); }); v.move('v' + r + 'w', false, [[0, n >= r + 2 ? vp(r) : gone]]); }); }
+    var go = {}; [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (m) { rest(n); if (n === 1 && m) [0, 1].forEach(function (r) { A[r].forEach(function (q, i) { v.move('u' + r + i, true, v.drop(at(r, i), L(1, '@five', 0) + i * 230, 520, 30)); }); }); if (!m || n < 2 || n > 3) return; var r = n - 2, z = L(n, r ? '@found' : '@wrong', 0); A[r].forEach(function (q, i) { v.move('v' + r + i, true, v.drop(at(r, i), 100 + i * 230, 520, 30)); });
       var win = r ? 0 : 3, p = at(r, win); z = Math.max(z, 1750); v.move('v' + r + 'w', true, [[0, Object.assign({}, p, { z: 30, s: .86, o: 0 })], [z - 420, Object.assign({}, p, { z: 30, s: .86, o: 0 }), v.IO], [z + 120, { x: (p.x + 1094) / 2, y: Y[r] - 84, z: 110, rx: -10, ry: -8 }, v.IN], [z + 560, vp(r)]]); }; });
     return { s: s, dy: 0, go: go };
   };
@@ -73,9 +73,9 @@
 
   // step 15: when to let a model think
   S[15] = function () {
-    var s = '', X = 146, W = 500, RX = 760, RW = 424;
+    var X = 146, W = 500, RX = 760, RW = 424, s = w.who('Jack', 640, 420, 2.6, { on: 0, off: 2, now: [] }) + w.ltag('Let the model think?', 720, 210, { on: 1, off: 2, now: ['1@thinking'], wait: '@thinking' });
     [['A job with some steps', 'A rule, a plan or a bug', 'Let it think', 'Your test finds the level', 2, '@job', '@think', NAVY], ['A label, a short search', 'Only one step', 'Low effort, or off', 'Fast, and it costs less', 3, '@label', '@low', NAVY], ['It does not know a fact', 'Such as a new fee', 'Give it the text', 'Thinking adds no facts', 4, '@fact', '@text', NAVY], ['Code can calculate it', 'Such as this balance', 'Use the code', 'The same result each time', 5, '@normal', '@use', GREEN]].forEach(function (r, i) { var y = 112 + i * 124;
-      s += w.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: 200 + i * 250 }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7] === GREEN ? GREEN : '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7] === GREEN ? '#7FA487' : NAVY); });
+      s += w.num(112, y + 47, i + 1, { on: 2, wait: 200 + i * 150 }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7] === GREEN ? GREEN : '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7] === GREEN ? '#7FA487' : NAVY); });
     return { s: s, dy: 2 };
   };
 

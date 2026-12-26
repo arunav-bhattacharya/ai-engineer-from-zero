@@ -10,6 +10,7 @@
     s += w.txt(96, 128, 'Tokens that each turn sends', { on: 0, now: ['1@sends'] }, B) + part('<path d="M' + X + ',' + BY + ' H' + (X + 30 * g) + '" stroke="#8793AC" stroke-width="2"/>', KP({ on: 0 }));
     for (i = 0; i < 30; i++) { n = 560 + 310 * i; h = n * F; s += part('<rect x="' + (X + i * g + 3) + '" y="' + (BY - h) + '" width="' + (g - 7) + '" height="' + h + '" rx="3" fill="' + (i < 12 ? '#A9B5CD' : '#D9A698') + '"/>', KP(i ? { on: 3, now: [], wait: L(3, '@adds') + i * 90 } : { on: 1, now: ['2@first'], wait: '@bot' })); }
     [[0, 'Turn 1'], [12, 'Turn 13'], [29, 'Turn 30']].forEach(function (q, j) { s += part(text(X + q[0] * g + 16, BY + 30, q[1], { a: 'middle' }), KP({ on: [1, 4, 3][j], now: j === 1 ? ['4@thirteen'] : [], wait: ['@bot', '@thirteen', '@answer'][j] })); });
+    s += t.duo(230, 200, 560, 'The model remembers nothing', 'So the whole chat goes out again', { on: 1, off: 3, now: ['1@nothing', '1@whole'], wait: '@remembers' }, '#8DA3C4', 0, { on: 1, off: 3, wait: '@whole' });
     s += part(text(X - 6, BY - 40, '560', { s: w.bold }), KP({ on: 2, off: '3@adds', wait: '@five' })) + part(label(0, 250, '+310 for each turn', null, { left: 230 }), { on: 3, now: ['3@three'], wait: '@three' }) + part(text(X + 29 * g + 30, BY - 392, '9,550', { a: 'end', s: w.bold }), KP({ on: 3, wait: '@answer' }));
     s += part('<path d="M' + (X - 14) + ',' + (BY - 4096 * F) + ' H' + (X + 30 * g + 6) + '" stroke="' + BAD + '" stroke-width="3" stroke-dasharray="9 6"/>', KP({ on: 4, now: ['4@window'], wait: '@larger' })) + w.txt(96, BY - 4096 * F - 14, 'Window: 4,096', { on: 4, wait: '@window' }, w.BAD);
     s += w.block(96, 578, 230, 50, 'The rules', '#F6E9E3', '#C79C8C', { on: 5, now: ['5@rules'], wait: '@cuts' }) + part('<path d="M108,603 H314" stroke="' + BAD + '" stroke-width="3"/>', KP({ on: 5, wait: '@start' })) + w.block(338, 578, 420, 50, 'The chat and the question', SAND[0], SAND[1], { on: 5, wait: '@cuts' }) + w.txt(784, 611, 'The model never got the rule', { on: 6, now: ['6@never'], wait: '@model' }, w.BAD);
@@ -33,7 +34,7 @@
     });
     s += v.scene(v.glass('g11w', 216, GH, '', { d: 60, r: 22, e: 7 }) + B11.map(function (b, i) { return v.solid('g11' + b[0], b[1], 178, Z, b[2], { d: 34, fs: 22, r: 10 }) + (i > 0 && i < 4 ? v.solid('g11x' + i, b[1], 178, Z, 'slate', { d: 34, fs: 29, r: 10 }) : ''); }).join('') + v.solid('g11a', 'Room for reply', 178, 84, 'mint', { d: 34, fs: 22, r: 10 }), { on: 0 }, 'g11', [2200, '80% 30%']);
     s += w.txt(R, 566, 'Before', { on: 4, wait: '@ten' }, { c: 'k' }) + w.txt(1184, 566, '9,717 tokens', { on: 4, now: ['4@ten'], wait: '@ten' }, { a: 'end', s: w.bold }) + w.txt(R, 602, 'After', { on: 5, wait: '@three' }, { c: 'k' }) + w.txt(1184, 602, '3,270 tokens', { on: 5, now: ['5@three'], wait: '@three' }, { a: 'end', s: w.G.s });
-    s += w.ok(R + 12, 638, { on: 6, wait: '@closes' }) + w.txt(R + 38, 646, 'Ticket 2 is closed', { on: 6, now: ['6@closes'], wait: '@closes' }, w.G);
+    s += w.ok(R + 12, 634, { on: 6, wait: '@closes' }) + w.txt(R + 38, 642, 'Ticket 2 is closed', { on: 6, now: ['6@closes'], wait: '@closes' }, w.G);
     return { s: s, dy: -6, go: t.act(6, list) };
   };
 
@@ -41,9 +42,10 @@
   S[12] = function () {
     var s = '', X = 96, W = 1088, ln = function (y, h, o) { return w.cmd(X + 12, y, W - 24, h, o); }, T0 = 'Don’t forget your credit card bill is due this Friday!', T1 = ['Don’t forget your credit card bill is due this Friday!', 'Don’t forget to send your credit card bill by Friday so you avoid any …', 'Hey, remember your credit card bill comes due this Friday!'];
     s += t.duo(X, 104, 532, 'Temperature', 'A setting for the chances', { on: 0, now: ['2@temperature'] }, NAVY, 0, { on: 1, wait: '@chances' }) + t.duo(X + 556, 104, 532, 'Low value', 'The best token wins almost each time', { on: 3, now: ['3@low'], wait: '@low' }, EDGE, 0, { on: 3, wait: '@best' });
+    s += t.duo(X, 224, W, 'Ticket 3: the same question, two answers', 'So the fault is at the pick', { on: 1, off: 3, now: ['1@ticket', '1@pick'], wait: '@ticket' }, BAD, 0, { on: 1, off: 3, wait: '@pick' });
     s += w.term(X, 224, W, 182, 'Three runs at temperature 0', { on: 3, now: ['4@zero'], wait: '@win' }) + [0, 1, 2].map(function (i) { return ln(294 + i * 38, (i + 1) + '. ' + T0, { on: 4, now: ['4@one'], wait: L(4, '@three') + i * 300 }); }).join('') + part(label(0, 246, 'One answer', null, { right: 1160 }), { on: 4, now: ['4@one'], wait: '@answer' });
     s += w.term(X, 430, W, 182, 'Three runs at temperature 1.5', { on: 5, now: ['5@higher'], wait: 0 }) + T1.map(function (h, i) { return ln(500 + i * 38, (i + 1) + '. ' + h, { on: 5, now: ['5@different'], wait: L(5, '@gets') + i * 300 }); }).join('') + part(label(0, 452, 'Three answers', null, { right: 1160 }), { on: 5, now: ['5@three'], wait: '@different' });
-    s += w.txt(1184, 640, 'Ticket 3: a low value', { on: 6, now: ['6@low'], wait: '@low' }, { a: 'end', s: w.G.s }) + w.note(X, 640, 'Real runs (qwen3.5:4b), one line shortened', { on: 4, wait: '@answer' });
+    s += w.txt(1184, 637, 'Ticket 3: a low value', { on: 6, now: ['6@low'], wait: '@low' }, { a: 'end', s: w.G.s }) + w.note(X, 640, 'Real runs (qwen3.5:4b), one line shortened', { on: 4, wait: '@answer' });
     return { s: s };
   };
 
@@ -68,8 +70,8 @@
       ['Is a company fact wrong?', 'Or the model does not know it', 'Yes', 'Give it the right page', 'No setting can add a fact', 4, 5, '@known', '@give', '@setting', GREEN],
       ['Is only the result strange?', 'The cost or the answer', 'Yes', 'Use the path', 'Find the stop, then measure', 6, 7, '@cost', '@use', '@stop', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
@@ -81,6 +83,7 @@
   S[15] = function () {
     var s = '', X = 96, W = 560, Y = 104, R = 700, RW = 484, FN = [['count_tokens', '1'], ['cost', '1'], ['notes_that_fit', '2'], ['attention', '3'], ['softmax', '4'], ['top_p', '5'], ['cosine', '']];
     s += w.ide(X, Y, W, 372, 'rebuild.py', { on: 2, now: ['2@file'], wait: 0 }) + FN.map(function (f, i) { var o = { on: 2, now: i < 2 ? ['3@write'] : [], wait: L(2, '@seven') + i * 160 }; return w.src(X + 12, Y + 80 + i * 40, W - 24, i + 1, C.k('def') + ' ' + C.f(f[0]) + '(…): ...', o); }).join('');
+    s += t.duo(X, 104, W, 'Three tickets are closed', 'The next one comes soon', { on: 1, off: 2, now: ['1@tickets'], wait: '@three' }, GREEN, 0, { on: 1, off: 2, wait: '@next' });
     s += w.term(X, 500, W, 126, 'Terminal', { on: 3, now: ['3@script'], wait: '@memory' }) + w.cmd(X + 12, 568, W - 24, '$ uv run python w02/check_rebuild.py', { on: 3, now: ['3@script'], wait: '@script' }) + w.cmd(X + 12, 602, W - 24, '2 of 7 ok', { on: 3, now: ['3@wrong'], wait: '@tells' });
     s += t.duo(R, 104, RW, 'By heart', 'The next ticket comes with no notes', { on: 0, now: ['1@learn'] }, NAVY, 0, { on: 1, wait: '@notes' });
     s += w.txt(R, 262, 'Questions of all stops, mixed', { on: 4, now: ['4@mixed'], wait: '@questions' }, B) + ['Price?', 'Rule?', 'Answer?', 'Speed?'].map(function (q, i) { return w.block(R + i * 122, 282, 112, 52, q, i % 2 ? SAND[0] : CLS[0], i % 2 ? SAND[1] : CLS[1], { on: 4, now: [], wait: L(4, '@questions') + i * 200 }); }).join('');
@@ -101,10 +104,10 @@
       ['Change two things at one time', 'You do not know what helped', 8, '@change', '@know']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

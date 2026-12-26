@@ -73,7 +73,7 @@
     s += t.net(1066, 196, .92, 'm3', { on: 0, now: ['1@model'] }, 'Local model') + t.ar('M966,196 H852', [840, 196], { on: 1, wait: '@back' }, GREEN, { a: 180 });
     s += t.ltag('1  The answer', 850, 356, { on: 2, now: ['2@first'], wait: '@first' }) + t.ltag('2  Why it stopped', 850, 404, { on: 3, now: ['3@second'], wait: '@second' }) + t.ltag('3  The tokens', 850, 452, { on: 4, now: ['4@third'], wait: '@third' });
     s += t.txt(X, 510, 'Question: 19 tokens', { on: 5, wait: '@nineteen' }, B) + t.cells(X + 270, 502, 19, 'blue', { on: 5, wait: '@nineteen' }, 20, 24) + t.txt(X, 554, 'Answer: 17 tokens', { on: 5, wait: '@seventeen' }, B) + t.cells(X + 270, 546, 17, 'ok', { on: 5, wait: '@seventeen' }, 20, 24);
-    s += t.card(850, 500, 334, ['Paid service', 'a key, and a price for tokens'], { on: 6, now: ['6@paid'], wait: '@paid' }) + t.note(X, 612, 'Real run on our computer', { on: 5, wait: '@nineteen' });
+    s += t.card(850, 500, 334, ['Paid service', 'a key, a price for tokens'], { on: 6, now: ['6@paid'], wait: '@paid' }) + t.note(X, 612, 'Real run on our computer', { on: 5, wait: '@nineteen' });
     return { s: s, go: { 1: function (mv) { if (mv) k.pulse('m3', mv, [0]); } } };
   };
 
@@ -91,11 +91,12 @@
   };
 
   S[9] = function () {
-    var s = '', X = 96, W = 1088, ln = [['client = llm.claude_client()', 1, '@call', []], ['resp = client.messages.create(', 2, '@function', ['2@function']], ['    model=llm.claude_model(),', 4, '@name', ['4@model']], ['    max_tokens=' + nu('1024') + ',', 5, '@cap', ['5@tokens']], ['    messages=[{' + st('"role"') + ': ' + st('"user"') + ', ' + st('"content"') + ': QUESTION}],', 4, '@list', ['4@messages']], [')', 2, '@function', []]];
+    var s = '', X = 96, W = 1088, ln = [['client = llm.claude_client()', 1, '@max', []], ['resp = client.messages.create(', 2, '@function', ['2@function']], ['    model=llm.claude_model(),', 4, '@name', ['4@model']], ['    max_tokens=' + nu('1024') + ',', 5, '@cap', ['5@tokens']], ['    messages=[{' + st('"role"') + ': ' + st('"user"') + ', ' + st('"content"') + ': QUESTION}],', 4, '@list', ['4@messages']], [')', 2, '@function', []]];
     s += t.code(X, 112, W, 'first_call.py (shortened)', ln.map(function (l) { return [l[0], { on: l[1], wait: l[2], now: l[3] }]; }), { on: 0, now: ['1@call'] }, 0, 40);
     s += w4.src(700, 282, 380, 0, '<tspan fill="#93A89F"># The local model</tspan>', { on: 4, wait: '@model' }) + w4.src(700, 322, 380, 0, '<tspan fill="#93A89F"># The cap: not more than this</tspan>', { on: 5, wait: '@cap' });
     var y = 536, f = [['Code of Max', 96, 184, 0, 0], ['Claude SDK', 366, 184, 2, '@sdk'], ['Web request', 636, 184, 2, '@web']];
     s += f.map(function (q) { return t.block(q[1], y - 32, q[2], 64, q[0], '#fff', '#AEB8CB', { on: q[3], wait: q[4], now: q[4] ? [q[3] + q[4]] : [] }); }).join('') + t.net(1010, y - 10, .66, 'm6', { on: 3, now: ['3@model'], wait: '@local' }, 'Local model');
+    s += t.block(366, y - 32, 330, 64, 'chat(): only the text', '#fff', '#AEB8CB', { on: 1, off: 2, now: ['1@chat', '1@text'], wait: '@chat' }) + t.ar('M290,' + y + ' H342', [354, y], { on: 1, off: 2, wait: '@chat' });
     s += t.ar('M290,' + y + ' H342', [354, y], { on: 2, wait: '@sdk' }) + t.ar('M560,' + y + ' H612', [624, y], { on: 2, wait: '@web' }) + t.ar('M830,' + y + ' H916', [928, y], { on: 3, wait: '@goes' });
     return { s: s, go: { 3: function (mv) { if (mv) k.pulse('m6', mv, [L(3, '@model')]); } } };
   };

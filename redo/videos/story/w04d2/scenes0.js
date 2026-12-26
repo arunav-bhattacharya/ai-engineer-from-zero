@@ -1,38 +1,29 @@
-/* Step 1, the opening: five commit messages in five forms, as solid cards that lie across each other. One good message lands on top, and all cards take its form. Then two of them get a clay tag: a ticket that does not exist. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: Jack at his laptop, the window of the AI assistant, and behind the scene four commit messages, each in another form. One good message comes on top, and all others take its form. Then its ticket is copied too, and these tickets do not exist. At the end, code takes them away. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, CW = 420, CH = 56, CX = 930, RX = 4, RY = -16;
-  var JACK = Object.assign({}, k.CAST.Jack, { pose: 'type' }), HERE = { x: 182, y: 1000, z: 9.4 }, GONE = { x: 0, y: 0, o: 0 };
-  // text before (one rule), its width, its place in the mess; text after (one example); the ticket that nobody gave
-  var M = [['Fix crash in search', 268, -70, -6, 'slate', 'fix(search): handle empty text'], ['feat: Add CSV export', 290, 60, 5, 'sand', 'feat(export): save bills as CSV'], ['rename get_all', 214, -96, 4, 'mint', 'feat(api): rename get_all'], ['Correct the install command', 356, 36, -5, 'violet', 'feat(install): fix page', 'PAY-102'], ['Fix reminder time', 250, -40, 6, 'sand', 'feat(mail): send at 9 am', 'PAY-62']];
-  var Y = function (i) { return 224 + i * 76; }, mess = function (i) { return { x: CX + M[i][2], y: Y(i) - 26 + (i % 2) * 10, z: i * 6, rx: RX, ry: RY, rz: M[i][3] }; }, P = { x: CX, y: 376, rx: RX, ry: RY };
-  var row = function (i) { return t.on(P, { x: 0, y: Y(i) - 376, z: 0 }); }, TOP = t.on(P, { x: 0, y: 128 - 376, z: 26 }), tag = function (i) { return t.on(P, { x: CW / 2 + 2, y: Y(i) - 376 - 6, z: 34 }); };
-  function left(id, txt, w, c, fs) { return t.solid(id, txt, w, CH, c, { d: 20, fs: fs || 23, r: 16 }); }
+  var k = KIT, S = k.S, t = k.studio, sc;
+  // the message before, the kind, the text after, the ticket that nobody gave
+  var ROWS = [['Fix crash in search', 'fix', 'Empty search'], ['feat: Add CSV export', 'feat', 'Save as CSV'], ['correct the install page', 'feat', 'Install page', 'PAY-102'], ['Reminder time!!', 'feat', 'Send at nine', 'PAY-62']], TICK = [2, 3], H = 64, PITCH = 76, FIRST = 150;
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, C = [[0, 58], [64, 174], [244, w - 244]], cell = function (id, c, v, s, o) { return T.bar(id, x + C[c][0], v, C[c][1], H, s, Object.assign({ mid: 1, z: 21, b: 1, r: 10 }, o)); };
+    return T.top('h1', '', '4 messages, 4 forms') + T.top('h2', '', 'One form for all') + T.top('h3', '', '2 invented tickets', T.CLAY) + T.top('h4', '', 'Code checks the tickets')
+      + T.g('no', T.svg('<rect x="' + x + '" y="' + (y + 32) + '" width="' + w + '" height="' + H + '" rx="11" fill="none" stroke="' + T.MUT + '" stroke-width="1.6" stroke-dasharray="8 7"/>') + T.t(x + 2, y, 'What the model gets', 21, { c: T.MUT }) + T.row(x + 18, y + 32, H, 'Only rules, no example', 22, { c: T.MUT }))
+      + T.g('e', T.t(x + 2, y, 'The good message', 21, { c: T.MUT }) + ['feat', 'Delete a card', 'PAY-57'].map(function (q, c) { return cell('e' + c, c, y + 32, q, { fill: T.BLUE, c: '#fff' }); }).join(''))
+      + T.t(x + 2, y + FIRST - 32, 'The messages of the model', 21, { c: T.MUT })
+      + ROWS.map(function (r, i) { var v = y + FIRST + i * PITCH; return T.g('m' + i, T.bar('mb' + i, x, v, w, H, '', { fill: '#F3F6FB' }) + T.bar('mc' + i, x, v, w, H, '', { fill: '#F6D5CB' }) + T.row(x + 18, v, H, r[0], 23)) + cell('k' + i, 0, v, r[1], { fill: '#C6D9F6' }) + cell('x' + i, 1, v, r[2], { fill: '#C6D9F6' }) + (r[3] ? cell('t' + i, 2, v, r[3], { fill: '#F6D5CB', c: T.CLAY }) : ''); }).join('');
+  };
+  sc = k.scr({ id: 'c1', pair: 'jack-office', clean: 1, tag: 'Jack, developer', title: 'AI assistant', sad: [4, '@wrong'], three: [0], off: [6, '@called'], ray: [1, '@jack'], panel: panel,
+    chat: [{ me: ['Write the', 'commit messages.'], on: [0] }, { from: 'AI assistant', it: ['Done: 4 messages.'], on: [1, '@note'] }, { bad: 'No script can read it', on: [2, '@another'] }, { me: ['Do it', 'like this one.'], on: [3, '@shows'] }, { ok: '4 changes in the list', on: [3, '@same'] }, { bad: '2 wrong tickets', on: [4, '@wrong'] }, { ok: 'The log has no error', on: [5, '@no'] }] });
+  sc.play('h1', {}, [[3, '@same', { o: 0 }, 160, 300]]); sc.play('h2', { o: 0 }, [[3, '@same', { o: 1 }, 260, 100], [4, '@wrong', { o: 0 }, 160, 300]]); sc.play('h3', { o: 0 }, [[4, '@wrong', { o: 1 }, 260, 100], [7, '@code', { o: 0 }, 160, 300]]); sc.play('h4', { o: 0 }, [[7, '@code', { o: 1 }, 260, 100]]);
+  sc.play('no', {}, [[3, '@good', { o: 0 }, 200, 400]]); sc.play('e', { y: -14, o: 0 }, [[3, '@good', { y: 0, o: 1 }, 380, 300], [6, '@examples', { y: -8 }, 240, 100], [6, '@examples', { y: 0 }, 300]]);
+  ROWS.forEach(function (r, i) {
+    var from = -(FIRST - 32 + i * PITCH);
+    sc.fade('mc' + i, 0, [[2, '@another', 1, 320, 200 - i * 180]]);
+    sc.play('m' + i, {}, [[1, '@note', { y: -8 }, 220, 100 - i * 130], [1, '@note', { y: 0 }, 300], [3, '@all', { o: 0 }, 260, 300 - i * 200]]);
+    // the form comes down from the good message
+    [['k', 0], ['x', 90]].forEach(function (q) { sc.play(q[0] + i, { y: from, o: 0 }, [[3, '@all', { o: 1 }, 80, 160 - i * 200 - q[1]], [3, '@all', { y: 0 }, 560]].concat(q[0] === 'k' ? [[5, '@form', { y: -8 }, 220, 100 - i * 70], [5, '@form', { y: 0 }, 300]] : [])); });
+  });
+  TICK.forEach(function (i, j) { sc.play('t' + i, { y: -(FIRST - 32 + i * PITCH), o: 0 }, [[4, '@ticket', { o: 1 }, 80, 300 - j * 420], [4, '@ticket', { y: 0 }, 620], [5, '@accident', { y: -10 }, 240, 100 - j * 140], [5, '@accident', { y: 0 }, 300], [7, '@code', { o: 0 }, 320, -200 - j * 200]]); });
   S[1] = function () {
-    var s = t.light();
-    s += t.person('c1p', JACK, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, JACK, { mood: 'sad' }), { on: 4, off: '6@called', wait: '@wrong' }, HERE) + t.tag(84, 604, 'Jack', 'developer', { on: 1, off: '6@called', wait: '@jack' });
-    s += t.scene(t.shade('c1f', 640, 80, .14) + M.map(function (m, i) { return left('c1m' + i, m[0], m[1], m[4]) + left('c1n' + i, m[5], CW, 'sky'); }).join('') + left('c1e', 'feat(cards): delete an old card (PAY-57)', CW + 44, 'blue', 22) + [3, 4].map(function (i) { return t.solid('c1t' + i, M[i][6], 132, 46, 'clay', { d: 18, fs: 23, r: 14 }); }).join(''), { on: 0 }, 'c1c');
-    s += t.says(318, 44, ['Write the', 'commit message'], { on: 1, off: 3, wait: '@write' }, { size: 28, tail: 34 }) + t.says(318, 44, ['Do it', 'like this one'], { on: 3, off: '6@called', wait: '@shows' }, { size: 28, tail: 34 });
-    s += t.sheet(346, 196, 280, 176, 'List of changes', { on: 2, off: '6@called', wait: '@script' });
-    s += t.words(378, 268, 42, ['No match'], { on: 2, off: 3, wait: '@another' }) + t.words(378, 268, 42, ['5 changes'], { on: 3, off: '6@called', wait: '@same' });
-    s += t.stamp(500, 340, 'Wrong', { on: 4, off: '6@called', wait: '@wrong' }) + t.log(372, 426, '0 errors', { on: 5, off: '6@called', wait: '@no' });
-    s += t.name(84, 86, ['Few-shot', 'examples'], ['Solved examples', 'in the text for a model'], { on: 6, wait: '@called' }, '@examples#2', 108);
-    s += t.promise(92, 452, [['What one example does', '@one'], ['Which examples you need', '@which'], ['Where only code helps', '@code']], 7);
-    // n: the end of sentence n
-    function rest(n) { M.forEach(function (m, i) { t.move('c1m' + i, false, [[0, n < 3 ? mess(i) : GONE]]); t.move('c1n' + i, false, [[0, n < 3 ? GONE : row(i)]]); }); t.move('c1e', false, [[0, n < 3 ? GONE : TOP]]); [3, 4].forEach(function (i) { t.move('c1t' + i, false, [[0, n < 4 ? GONE : tag(i)]]); }); t.move('c1f', false, [[0, { x: CX + 10, y: 628, z: -200 }]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) {
-        rest(1); if (!mv) return; M.forEach(function (m, i) { t.move('c1m' + i, true, t.slide(mess(i), 200 + i * 420, 620, 340)); });
-        t.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); });
-      },
-      2: function (mv) { rest(2); if (mv) M.forEach(function (m, i) { var p = mess(i), a = L(2, '@another', 0) + i * 110; t.move('c1m' + i, true, [[0, p], [a, p, t.OUT], [a + 240, Object.assign({}, p, { z: p.z + 60, rz: p.rz * 1.7 }), t.IO], [a + 760, p]]); }); },
-      3: function (mv) {      // the good message lands, and each card turns over into its form
-        rest(3); if (!mv) return; var a = L(3, '@shows', 0), b = L(3, '@all', 0); t.move('c1e', true, t.drop(TOP, a, 680, 130));
-        M.forEach(function (m, i) { var p = mess(i), q = row(i), h = b + i * 170, mid = Object.assign({}, q, { rx: 90, z: 40 }); t.move('c1m' + i, true, [[0, p], [h, p, t.IO], [h + 330, mid], [h + 331, { x: -3000, y: 0 }]]); t.move('c1n' + i, true, [[0, { x: -3000, y: 0 }], [h + 330, { x: -3000, y: 0 }], [h + 331, Object.assign({}, mid, { rx: -90 }), t.OUT], [h + 760, q]]); });
-      },
-      4: function (mv) { rest(4); if (mv) [3, 4].forEach(function (i, j) { t.move('c1t' + i, true, t.drop(tag(i), L(4, '@ticket', 0) + j * 420, 620, 110)); }); },
-      5: function (mv) { rest(5); if (mv) [3, 4].forEach(function (i) { var p = tag(i), a = L(5, '@accident', -100); t.move('c1t' + i, true, [[0, p], [a, p, t.OUT], [a + 300, Object.assign({}, p, { z: p.z + 70 }), t.IO], [a + 820, p]]); }); },
-      6: function () { rest(6); }, 7: function () { rest(7); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Few-shot', 'examples'], ['Solved examples', 'in the text for a model'], { on: 6, wait: '@called+300' }, '@examples#2', 104) + t.promise(92, 452, [['What one example does', '@one'], ['Which examples you need', '@which'], ['Where only code helps', '@code']], 7) };
   };
 })();

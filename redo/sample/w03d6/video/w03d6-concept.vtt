@@ -1,325 +1,325 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.563
+00:00:00.800 --> 00:00:06.063
 Kate has an app with a chat, and an AI model reads the chat and writes the answers.
 
-00:00:06.263 --> 00:00:10.502
+00:00:06.763 --> 00:00:11.443
 For each new question, the model reads the full chat again, from the first line.
 
-00:00:11.202 --> 00:00:16.364
+00:00:12.143 --> 00:00:17.863
 After twenty questions, it read the first line twenty times, and Kate paid for each time.
 
-00:00:17.064 --> 00:00:20.216
+00:00:18.563 --> 00:00:22.049
 At the end of the month, the invoice is four times higher than her plan.
 
-00:00:20.916 --> 00:00:24.177
+00:00:22.749 --> 00:00:26.362
 And her customers wait, because a long answer takes time too.
 
-00:00:24.877 --> 00:00:30.994
+00:00:27.062 --> 00:00:33.835
 This is about cost, about latency, which is the wait, and about caching: to keep finished work.
 
-00:00:31.694 --> 00:00:35.517
+00:00:34.535 --> 00:00:38.760
 You see what you pay for, how a cache cuts the price, and what breaks it.
 
-00:00:37.717 --> 00:00:41.931
+00:00:40.960 --> 00:00:45.628
 Kate is a developer, and she builds the support chat for the tea shop of her family.
 
-00:00:42.631 --> 00:00:46.627
+00:00:46.328 --> 00:00:50.754
 This morning, she opens the usage page of the company that runs the model.
 
-00:00:47.327 --> 00:00:51.340
+00:00:51.454 --> 00:00:55.881
 The plan for this month was one hundred dollars, and the page shows four hundred.
 
-00:00:52.040 --> 00:00:57.275
+00:00:56.581 --> 00:01:02.379
 The number of customers is the same, and the model is the same, but the chats are longer.
 
-00:00:57.975 --> 00:01:01.707
+00:01:03.079 --> 00:01:07.216
 In the table, one number is very large: the input tokens.
 
-00:01:03.907 --> 00:01:07.590
+00:01:09.416 --> 00:01:13.473
 The company counts tokens: a token is a word or a piece of a word.
 
-00:01:08.290 --> 00:01:10.628
+00:01:14.173 --> 00:01:16.729
 Input tokens are the ones that the model reads.
 
-00:01:11.328 --> 00:01:13.672
+00:01:17.429 --> 00:01:20.012
 Output tokens are the ones that the model writes.
 
-00:01:14.772 --> 00:01:20.923
+00:01:21.012 --> 00:01:27.815
 On one Claude model, one million input tokens cost two dollars, and one million output tokens ten.
 
-00:01:21.623 --> 00:01:25.103
+00:01:28.515 --> 00:01:32.352
 So one token that it writes costs as much as five that it reads.
 
-00:01:25.803 --> 00:01:27.944
+00:01:33.052 --> 00:01:35.397
 These are example prices, because prices change.
 
-00:01:30.144 --> 00:01:32.100
+00:01:37.597 --> 00:01:39.738
 A model does not remember the chat.
 
-00:01:32.800 --> 00:01:36.690
+00:01:40.438 --> 00:01:44.728
 So with each new question, the program of the shop sends the full chat again.
 
-00:01:37.390 --> 00:01:41.295
+00:01:45.428 --> 00:01:49.741
 The first question sends one thousand three hundred tokens, with the instructions of the shop.
 
-00:01:41.995 --> 00:01:46.657
+00:01:50.441 --> 00:01:55.582
 The second one sends one thousand nine hundred, because the first question and its answer go too.
 
-00:01:47.357 --> 00:01:49.852
+00:01:56.282 --> 00:01:59.032
 Question twenty sends twelve thousand seven hundred.
 
-00:01:50.552 --> 00:01:53.777
+00:01:59.732 --> 00:02:03.312
 All together, the model reads one hundred forty thousand tokens.
 
-00:01:55.977 --> 00:01:58.461
+00:02:05.512 --> 00:02:08.267
 In the shop, Kate has a cash book on paper.
 
-00:01:59.161 --> 00:02:02.490
+00:02:08.967 --> 00:02:12.650
 A bookkeeper writes it for her, and he gets paid by the hour.
 
-00:02:03.190 --> 00:02:08.549
+00:02:13.350 --> 00:02:19.299
 Each line has an amount and the new balance: the money in the cash box after this line.
 
-00:02:09.249 --> 00:02:12.434
+00:02:19.999 --> 00:02:23.537
 A new sale of twelve dollars goes on the last line.
 
-00:02:13.134 --> 00:02:16.719
+00:02:24.237 --> 00:02:28.213
 He takes the last balance, two hundred thirty, and adds twelve.
 
-00:02:17.419 --> 00:02:21.451
+00:02:28.913 --> 00:02:33.379
 That is one sum, because the balance of all the lines above is already there.
 
-00:02:23.651 --> 00:02:26.356
+00:02:35.579 --> 00:02:38.555
 One evening, Kate finds a mistake in line one.
 
-00:02:27.056 --> 00:02:29.951
+00:02:39.255 --> 00:02:42.440
 The day started with ninety dollars, not with one hundred.
 
-00:02:30.651 --> 00:02:33.556
+00:02:43.140 --> 00:02:46.349
 Now each balance below this line is wrong too.
 
-00:02:34.256 --> 00:02:37.640
+00:02:47.049 --> 00:02:50.780
 So the bookkeeper must work them all out again, from top to bottom.
 
-00:02:38.940 --> 00:02:41.934
+00:02:52.180 --> 00:02:55.467
 The change is small, but Kate pays for all these hours.
 
-00:02:42.634 --> 00:02:45.056
+00:02:56.167 --> 00:02:58.830
 A change in the last line costs almost nothing.
 
-00:02:47.256 --> 00:02:51.351
+00:03:01.030 --> 00:03:05.563
 A model works in the same order, from the first token to the last.
 
-00:02:52.051 --> 00:02:54.680
+00:03:06.263 --> 00:03:09.165
 For each token, it works out a set of numbers.
 
-00:02:55.780 --> 00:03:01.620
+00:03:10.265 --> 00:03:16.734
 These numbers depend only on the tokens before, as a balance depends only on the lines above.
 
-00:03:02.320 --> 00:03:06.274
+00:03:17.434 --> 00:03:21.816
 So when new text comes at the end, all the numbers before it are still right.
 
-00:03:06.974 --> 00:03:11.072
+00:03:22.516 --> 00:03:27.051
 But if nobody keeps them, the model must work them all out again for each question.
 
-00:03:13.272 --> 00:03:16.114
+00:03:29.251 --> 00:03:32.396
 So the server can keep the numbers for some minutes.
 
-00:03:16.814 --> 00:03:18.668
+00:03:33.096 --> 00:03:35.155
 This is called a prompt cache.
 
-00:03:19.368 --> 00:03:22.553
+00:03:35.855 --> 00:03:39.381
 The prompt is all the text that the program sends to the model.
 
-00:03:23.253 --> 00:03:26.958
+00:03:40.081 --> 00:03:44.191
 A cache keeps finished work, so that nobody must do it again.
 
-00:03:27.658 --> 00:03:30.427
+00:03:44.891 --> 00:03:47.954
 In the cash book, this is the column with the balances.
 
-00:03:31.127 --> 00:03:34.833
+00:03:48.654 --> 00:03:52.748
 The cache does not keep answers: the model writes each answer new.
 
-00:03:37.033 --> 00:03:41.538
+00:03:54.948 --> 00:03:59.926
 We tried this on our computer, with a small model and a list of two hundred rules.
 
-00:03:42.238 --> 00:03:47.591
+00:04:00.626 --> 00:04:06.555
 Each call sent the same rules, almost four thousand tokens, and a new question at the end.
 
-00:03:48.291 --> 00:03:52.728
+00:04:07.255 --> 00:04:12.179
 The first two calls read all of it, and each one took more than four seconds.
 
-00:03:53.428 --> 00:03:58.079
+00:04:12.879 --> 00:04:18.035
 Call three read only twenty-one new tokens, and the rest came from the cache.
 
-00:03:58.779 --> 00:04:00.426
+00:04:18.735 --> 00:04:20.567
 It took less than one second.
 
-00:04:01.126 --> 00:04:05.070
+00:04:21.267 --> 00:04:25.626
 So a cache saves most of the work, if the start of the text is the same.
 
-00:04:07.270 --> 00:04:11.718
+00:04:27.826 --> 00:04:32.758
 In the app of Kate, the start is the same too. So does her cache work?
 
-00:04:12.418 --> 00:04:17.204
+00:04:33.458 --> 00:04:38.748
 Each answer of the model has a small part with the name usage, and it holds these numbers.
 
-00:04:17.904 --> 00:04:22.633
+00:04:39.448 --> 00:04:44.673
 She adds two lines to her program, so that each call writes its usage into the log.
 
-00:04:23.333 --> 00:04:26.786
+00:04:45.373 --> 00:04:49.194
 Then she asks four questions in the chat, and she looks at the log.
 
-00:04:27.486 --> 00:04:31.603
+00:04:49.894 --> 00:04:54.447
 The number for the cache is zero, or almost zero, in each line.
 
-00:04:32.303 --> 00:04:35.639
+00:04:55.147 --> 00:04:58.830
 So the server reads the full text new, each time.
 
-00:04:37.839 --> 00:04:42.248
+00:05:01.030 --> 00:05:05.929
 So why does the cache not work? Kate opens the file with the prompt.
 
-00:04:42.948 --> 00:04:47.293
+00:05:06.629 --> 00:05:11.452
 The first line has the time, and this line is different in each call.
 
-00:04:47.993 --> 00:04:51.613
+00:05:12.152 --> 00:05:16.156
 It is the mistake in line one again: nothing below it can stay.
 
-00:04:52.313 --> 00:04:54.469
+00:05:16.856 --> 00:05:19.249
 We put the time at the top of our test too.
 
-00:04:55.169 --> 00:04:59.563
+00:05:19.949 --> 00:05:24.825
 Then each of the five calls read all the tokens, and took about five seconds.
 
-00:05:00.263 --> 00:05:04.174
+00:05:25.525 --> 00:05:29.865
 A cache only works when the start is exactly the same, letter by letter.
 
-00:05:06.374 --> 00:05:10.435
+00:05:32.065 --> 00:05:36.548
 Kate moves the time from the first line to the last message, next to the new question.
 
-00:05:11.135 --> 00:05:15.714
+00:05:37.248 --> 00:05:42.291
 Now the text that never changes comes first: the instructions and the long documents.
 
-00:05:16.414 --> 00:05:19.629
+00:05:42.991 --> 00:05:46.526
 Then comes the chat until now, and the new question goes last.
 
-00:05:20.329 --> 00:05:22.820
+00:05:47.226 --> 00:05:49.972
 The start that stays the same is called the prefix.
 
-00:05:23.520 --> 00:05:27.972
+00:05:50.672 --> 00:05:55.592
 She asks the same four questions again, and now the log shows large numbers for the cache.
 
-00:05:28.672 --> 00:05:33.959
+00:05:56.292 --> 00:06:02.138
 On Claude, the call also needs one setting, cache control. Without it, nothing is kept.
 
-00:05:36.159 --> 00:05:38.038
+00:06:04.338 --> 00:06:06.401
 Now work out the price of this chat.
 
-00:05:38.738 --> 00:05:42.268
+00:06:07.101 --> 00:06:11.002
 The model reads for twenty-eight cents, and it writes for only six cents.
 
-00:05:42.968 --> 00:05:45.389
+00:06:11.702 --> 00:06:14.379
 That is thirty-four cents for one chat.
 
-00:05:46.089 --> 00:05:48.664
+00:06:15.079 --> 00:06:17.915
 A chat with one question costs about half a cent.
 
-00:05:49.364 --> 00:05:54.429
+00:06:18.615 --> 00:06:24.212
 So twenty questions do not cost twenty times more, they cost sixty times more.
 
-00:05:55.129 --> 00:05:57.763
+00:06:24.912 --> 00:06:27.832
 Most of this money pays for text that the model read before.
 
-00:05:59.963 --> 00:06:02.295
+00:06:30.032 --> 00:06:32.590
 The company also has a price for the cache.
 
-00:06:02.995 --> 00:06:08.047
+00:06:33.290 --> 00:06:38.879
 To write into it costs a little more than normal input: two dollars fifty, and not two dollars.
 
-00:06:08.747 --> 00:06:10.880
+00:06:39.579 --> 00:06:41.923
 To read from it costs only ten cents.
 
-00:06:11.580 --> 00:06:15.872
+00:06:42.623 --> 00:06:47.360
 So the input of the long chat falls from twenty-eight cents to less than five.
 
-00:06:16.572 --> 00:06:20.319
+00:06:48.060 --> 00:06:52.212
 With the answers, the chat costs about ten cents, and not thirty-four.
 
-00:06:22.519 --> 00:06:24.655
+00:06:54.412 --> 00:06:56.779
 The customers also have to wait for the answer.
 
-00:06:25.355 --> 00:06:29.040
+00:06:57.479 --> 00:07:01.564
 Our small model read about four thousand tokens in less than five seconds.
 
-00:06:29.740 --> 00:06:34.928
+00:07:02.264 --> 00:07:08.022
 But it needed three and a half seconds to write only two hundred forty-nine, one after the other.
 
-00:06:35.628 --> 00:06:38.919
+00:07:08.722 --> 00:07:12.371
 So one written token took as long as twelve that it read.
 
-00:06:39.619 --> 00:06:44.260
+00:07:13.071 --> 00:07:18.210
 Some models also think before they answer, and these hidden tokens are output too.
 
-00:06:44.960 --> 00:06:47.438
+00:07:18.910 --> 00:07:21.658
 So ask for a short answer, for example two sentences.
 
-00:06:49.638 --> 00:06:54.358
+00:07:23.858 --> 00:07:29.093
 When do you use which one? First: do many calls start with the same long text?
 
-00:06:55.058 --> 00:07:00.537
+00:07:29.793 --> 00:07:35.851
 Then use the cache, but on Claude it often lives for only five minutes after its last use.
 
-00:07:01.237 --> 00:07:04.930
+00:07:36.551 --> 00:07:40.642
 Second: does nobody wait for the answer, for example at night?
 
-00:07:05.630 --> 00:07:10.268
+00:07:41.342 --> 00:07:46.476
 Then send all the calls as one batch: it can take a day, and it costs half the price.
 
-00:07:10.968 --> 00:07:14.501
+00:07:47.176 --> 00:07:51.089
 Third: is the work easy, for example a label for a message?
 
-00:07:15.201 --> 00:07:18.416
+00:07:51.789 --> 00:07:55.344
 Then try a small model, because it can cost twenty times less.
 
-00:07:19.116 --> 00:07:22.379
+00:07:56.044 --> 00:07:59.646
 And if your prompts are short and your chats are few, change nothing.
 
-00:07:24.579 --> 00:07:29.053
+00:08:01.846 --> 00:08:06.795
 Do write the usage of each call into your log, because the invoice comes too late.
 
-00:07:29.753 --> 00:07:32.050
+00:08:07.495 --> 00:08:10.030
 Do put the text that never changes first.
 
-00:07:32.750 --> 00:07:37.548
+00:08:10.730 --> 00:08:16.042
 Do ask for a short answer, because each written token costs more and takes longer.
 
-00:07:38.248 --> 00:07:42.116
+00:08:16.742 --> 00:08:21.027
 Do look at the price for a full chat, and not for one question.
 
-00:07:42.816 --> 00:07:47.733
+00:08:21.727 --> 00:08:27.173
 Do not put a time, a name or a number of a request into the first line.
 
-00:07:48.433 --> 00:07:53.399
+00:08:27.873 --> 00:08:33.366
 Do not change old messages in the chat, because all the text after the change is read new.
 
-00:07:54.099 --> 00:07:58.412
+00:08:34.066 --> 00:08:38.846
 And do not trust a cache that you did not measure, because it fails with no error.
 
-00:08:00.612 --> 00:08:04.575
+00:08:41.046 --> 00:08:45.434
 So this is one call: the part that stays the same comes from the cache.
 
-00:08:05.275 --> 00:08:10.059
+00:08:46.134 --> 00:08:51.446
 The model reads only the new text at the full price, and then it writes the answer.
 
-00:08:10.759 --> 00:08:14.716
+00:08:52.146 --> 00:08:56.534
 The usage goes into your log, and it shows if the cache works.
 
-00:08:15.416 --> 00:08:19.762
+00:08:57.234 --> 00:09:02.048
 Now open your own program, and look at the first line of the prompt.
 
-00:08:20.462 --> 00:08:23.721
+00:09:02.748 --> 00:09:06.349
 If a date or a name changes there, move it to the end.
 
-00:08:24.421 --> 00:08:28.363
+00:09:07.049 --> 00:09:11.432
 Then ask two questions, and see if the number for the cache goes up.

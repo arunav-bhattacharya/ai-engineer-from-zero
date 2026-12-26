@@ -35,10 +35,10 @@
     function rest(n) { v.move('h9w', false, [[0, G]]); v.move('h9s', false, [[0, { x: G.x, y: G.y + 196, z: -160 }]]); [0, 1, 2, 3].forEach(function (i) { v.move('h9' + i, false, [[0, i === 0 && n > 1 || i === 1 && n > 2 ? GONE : at(i)]]); }); v.move('h9x', false, [[0, n > 1 ? FA : GONE]]); v.move('h9y', false, [[0, n > 2 ? FB : GONE]]); v.move('h9m', false, [[0, n > 6 ? at(1) : GONE]]); }
     function out(mv, a, b, i, F, t0) { if (!mv) return; var q = at(i), way = v.fall(q, F, t0, 1000); way.splice(3, 0, [t0 + 520, { x: X + 190, y: 430, z: 190, rx: -9, ry: -11, rz: F.rz, s: .84 }, v.IN]); swap('h9' + a, 'h9' + b, way, 2); }
     var go = {}; [0, 4, 5, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[1] = function (mv) { rest(1); sway('h9cam', mv); };
+    go[1] = function (mv) { rest(1); sway('h9cam', mv); if (mv) [0, 1].forEach(function (i) { var q = at(i), a = L(1, '@drop'), u = Object.assign({}, q, { z: q.z + 150 }); v.move('h9' + i, true, [[0, q], [a, q, v.IO], [a + 320, u, v.IO], [a + 1500, u, v.IO], [a + 1850, q]]); }); };
     go[2] = function (mv) { rest(2); out(mv, '0', 'x', 0, FA, L(2, '@goes')); };
     go[3] = function (mv) { rest(3); out(mv, '1', 'y', 1, FB, L(3, '@together')); };
-    go[7] = function (mv) { rest(7); v.move('h9m', mv, v.drop(at(1), L(7, '@summary'), 700, 260)); };
+    go[7] = function (mv) { rest(7); v.move('h9m', mv, v.drop(at(1), L(7, '@summary'), 700, 90)); };
     return { s: s, dy: 2, go: go };
   };
 
@@ -51,7 +51,7 @@
     var G = { x: 318, y: 346, rx: -13, ry: -8 }, Q = v.on(G, { x: -104, y: 0, z: -14 }), A = v.on(G, { x: 104, y: 0, z: -14 }), H = { x: 940, y: 352, z: 0, rx: -13, ry: -8, rz: -4 };
     s += v.scene(v.glass('w9w', 440, 92, '', { d: 62, r: 22, e: 6 }) + v.solid('w9q', 'Question', 196, 64, 'sky', { fs: 24, d: 40 }) + v.solid('w9a', 'Full answer', 196, 64, 'mint', { fs: 24, d: 40 }) + v.solid('w9h', 'Half an answer', 220, 64, 'mint', { fs: 24, d: 40 }) + v.solid('w9x', 'Half an answer', 220, 64, 'clay', { fs: 24, d: 40 }), { on: 0 }, 'w9cam', CAM);
     s += part('<rect class="sheet" x="' + X + '" y="448" width="1088" height="70" rx="12"/>' + text(X + 28, 492, 'The customer reads:', B), KP({ on: 4, now: ['4@customer'], wait: 0 })) + w.txt(X + 290, 492, 'Yes, you can pay later, but it costs a fee of $39.', { on: 4, wait: '@fee' });
-    s += part('<rect x="' + X + '" y="540" width="1088" height="98" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(X + 26, 580, 'Your turn', B), KP({ on: 5, now: [], wait: '@turn' })) + k.num(X + 180, 572, 1, { on: 5, wait: '@find' }) + w.txt(X + 208, 580, 'Find each place that adds a message to a history', { on: 5, wait: '@find' }) + k.num(X + 180, 614, 2, { on: 6, wait: '@stop' }) + w.txt(X + 208, 622, 'Stop the network in the middle of an answer, and look at the list', { on: 6, wait: '@stop' });
+    s += part('<rect x="' + X + '" y="536" width="1088" height="110" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(X + 26, 580, 'Your turn', B), KP({ on: 5, now: [], wait: '@turn' })) + k.num(X + 180, 572, 1, { on: 5, wait: '@find' }) + w.txt(X + 208, 580, 'Find each place that adds a message to a history', { on: 5, wait: '@find' }) + k.num(X + 180, 614, 2, { on: 6, wait: '@stop' }) + w.txt(X + 208, 622, 'Stop the network in the middle of an answer, and look at the list', { on: 6, wait: '@stop' });
     function rest(n) { v.move('w9w', false, [[0, G]]); v.move('w9q', false, [[0, Q]]); v.move('w9a', false, [[0, n > 1 ? A : GONE]]); v.move('w9h', false, [[0, GONE]]); v.move('w9x', false, [[0, n > 2 ? H : GONE]]); }
     var go = {}; [0, 4, 5, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
     go[1] = function (mv) { rest(1); sway('w9cam', mv); };

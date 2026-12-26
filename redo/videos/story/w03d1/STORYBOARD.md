@@ -20,30 +20,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The reply is empty |  | 34 s |
-| 2 | An empty reply |  | 22 s |
-| 3 | One hour, two kinds of paper | 3D | 20 s |
-| 4 | The hour is over | 3D | 24 s |
-| 5 | The model has rough paper too |  | 30 s |
-| 6 | One request | Flat | 30 s |
-| 7 | One reply | Flat | 31 s |
-| 8 | One file knows the differences |  | 35 s |
-| 9 | One call with an SDK | Flat | 29 s |
-| 10 | Read each line | Flat | 32 s |
-| 11 | Sixty tokens of notes |  | 31 s |
-| 12 | Two ways to repair it |  | 34 s |
-| 13 | Read a block by its type | Flat | 25 s |
-| 14 | An old line stops the script |  | 35 s |
-| 15 | A key is your choice | Flat | 31 s |
-| 16 | When to use which way |  | 38 s |
-| 17 | Dos and don’ts |  | 45 s |
-| 18 | The whole picture, and your turn | Flat | 24 s |
+| 1 | The reply is empty |  | 37 s |
+| 2 | An empty reply |  | 23 s |
+| 3 | One hour, two kinds of paper | 3D | 22 s |
+| 4 | The hour is over | 3D | 26 s |
+| 5 | The model has rough paper too |  | 33 s |
+| 6 | One request | Flat | 33 s |
+| 7 | One reply | Flat | 34 s |
+| 8 | One file knows the differences |  | 38 s |
+| 9 | One call with an SDK | Flat | 32 s |
+| 10 | Read each line | Flat | 35 s |
+| 11 | Sixty tokens of notes |  | 33 s |
+| 12 | Two ways to repair it |  | 37 s |
+| 13 | Read a block by its type | Flat | 27 s |
+| 14 | An old line stops the script |  | 38 s |
+| 15 | A key is your choice | Flat | 34 s |
+| 16 | When to use which way |  | 42 s |
+| 17 | Dos and don’ts |  | 49 s |
+| 18 | The whole picture, and your turn | Flat | 25 s |
 
-Total: about 9:10.
+Total: about 9:57.
 
 ### 1. The reply is empty
 
-**Picture:** A solid machine, the AI model, prints a long strip of notes for itself. A blade, the limit, cuts the strip before the answer comes out. The customer sees an empty reminder. Then the name, API call, and the promise.
+**Picture:** A customer, and a board for the text of the AI model with a post at its end, the limit. The model writes notes to itself until the board is full. The answer comes last, finds no place, turns to clay and falls down. The reminder of the customer is empty. Then the name, API call, and the promise.
 
 1. Your app asks an AI model for one short line: a reminder to pay a bill.
 2. The model works for some seconds, and it writes a lot of text.

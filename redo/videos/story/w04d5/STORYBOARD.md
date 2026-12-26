@@ -22,29 +22,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One rule less, a wrong message |  | 40 s |
-| 2 | The right form, the wrong fact |  | 35 s |
-| 3 | Three questions with no answer |  | 24 s |
-| 4 | The only recipe card |  | 26 s |
-| 5 | A second card |  | 23 s |
-| 6 | The same steps for a prompt |  | 24 s |
-| 7 | The prompt moves into the repo |  | 29 s |
-| 8 | Fill all slots one time |  | 29 s |
-| 9 | An empty slot must stop the code |  | 22 s |
-| 10 | The version and the hash in the log |  | 29 s |
-| 11 | Change a copy, not the live text |  | 28 s |
-| 12 | Saved tickets with the right answer |  | 28 s |
-| 13 | The test stops version four |  | 25 s |
-| 14 | Repair, switch, and a way back |  | 29 s |
-| 15 | When do you need all this? |  | 28 s |
-| 16 | Dos and don’ts |  | 44 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 1 | One rule less, a wrong message |  | 44 s |
+| 2 | The right form, the wrong fact |  | 38 s |
+| 3 | Three questions with no answer |  | 26 s |
+| 4 | The only recipe card |  | 28 s |
+| 5 | A second card |  | 25 s |
+| 6 | The same steps for a prompt |  | 26 s |
+| 7 | The prompt moves into the repo |  | 31 s |
+| 8 | Fill all slots one time |  | 32 s |
+| 9 | An empty slot must stop the code |  | 24 s |
+| 10 | The version and the hash in the log |  | 31 s |
+| 11 | Change a copy, not the live text |  | 31 s |
+| 12 | Saved tickets with the right answer |  | 30 s |
+| 13 | The test stops version four |  | 28 s |
+| 14 | Repair, switch, and a way back |  | 31 s |
+| 15 | When do you need all this? |  | 31 s |
+| 16 | Dos and don’ts |  | 48 s |
+| 17 | The whole picture, and your turn |  | 37 s |
 
-Total: about 8:17.
+Total: about 9:00.
 
 ### 1. One rule less, a wrong message
 
-**Picture:** Sam with the phone, and a thick white plate with the rules of the prompt. One rule slides out and is gone. The alarm turns to clay. Behind the plate is no older copy. Then versions stand side by side in a rack.
+**Picture:** Sam at night, and an alarm that names a payment that does not exist. Behind the scene, the prompt with its four rules: one rule falls out and is gone, and there is no old copy. Then three versions stand one behind the other, and version two with all its rules comes back to the front.
 
 1. At night, an alarm of the app wakes Sam, a developer. It says: check payment number app.
 2. No payment has such a number. Sam looks for nothing, and a customer waits.

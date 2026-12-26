@@ -23,30 +23,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Six seconds of nothing |  | 37 s |
-| 2 | Six empty seconds |  | 25 s |
-| 3 | The model was busy |  | 28 s |
-| 4 | The list on the phone |  | 24 s |
-| 5 | That is all |  | 17 s |
-| 6 | The same question as a stream |  | 29 s |
-| 7 | One event is two lines |  | 33 s |
-| 8 | From the start to the end mark |  | 26 s |
-| 9 | Daniel changes the server |  | 26 s |
-| 10 | First test: the terminal |  | 27 s |
-| 11 | The browser still waits |  | 31 s |
-| 12 | One line in the proxy |  | 32 s |
-| 13 | The line drops |  | 29 s |
-| 14 | Two hundred, and then a break |  | 31 s |
-| 15 | Ask for the end mark |  | 30 s |
-| 16 | When do you need a stream? |  | 35 s |
-| 17 | Dos and don’ts |  | 41 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 1 | Six seconds of nothing |  | 41 s |
+| 2 | Six empty seconds |  | 27 s |
+| 3 | The model was busy |  | 30 s |
+| 4 | The list on the phone |  | 26 s |
+| 5 | That is all |  | 19 s |
+| 6 | The same question as a stream |  | 32 s |
+| 7 | One event is two lines |  | 36 s |
+| 8 | From the start to the end mark |  | 28 s |
+| 9 | Daniel changes the server |  | 28 s |
+| 10 | First test: the terminal |  | 29 s |
+| 11 | The browser still waits |  | 33 s |
+| 12 | One line in the proxy |  | 34 s |
+| 13 | The line drops |  | 32 s |
+| 14 | Two hundred, and then a break |  | 34 s |
+| 15 | Ask for the end mark |  | 33 s |
+| 16 | When do you need a stream? |  | 38 s |
+| 17 | Dos and don’ts |  | 45 s |
+| 18 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:49.
+Total: about 9:34.
 
 ### 1. Six seconds of nothing
 
-**Picture:** A person looks at a phone with an empty screen while the seconds count. The person leaves. The words were ready behind a closed gate. Then the gate opens, and the words go one by one.
+**Picture:** A phone with an empty chat counts six seconds, and the customer goes away. The words were ready and waited behind a gate in the server. Then the gate goes up, and the words jump into the phone one by one. The line breaks, and the last piece is missing.
 
 1. A customer asks your chat a question, and then nothing happens.
 2. One second, two, three, four, five, six: the screen stays empty.

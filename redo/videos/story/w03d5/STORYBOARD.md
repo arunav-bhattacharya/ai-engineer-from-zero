@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The customer who paid two times |  | 33 s |
-| 2 | Two faults in one evening |  | 36 s |
-| 3 | The busy line and the wrong number |  | 22 s |
-| 4 | The shop has the order already |  | 32 s |
-| 5 | Ask who must act |  | 33 s |
-| 6 | One status, two errors |  | 34 s |
-| 7 | The server says how long |  | 30 s |
-| 8 | Wait longer, and not together |  | 28 s |
-| 9 | A burst empties the bucket |  | 29 s |
-| 10 | Did the payment happen? |  | 41 s |
-| 11 | Three ways to try again |  | 31 s |
-| 12 | Tries multiply |  | 29 s |
-| 13 | One layer, with limits |  | 33 s |
-| 14 | Test it with a server that fails |  | 31 s |
-| 15 | Try again, correct it, or stop? |  | 33 s |
-| 16 | Dos and don’ts |  | 46 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | The customer who paid two times |  | 35 s |
+| 2 | Two faults in one evening |  | 39 s |
+| 3 | The busy line and the wrong number |  | 24 s |
+| 4 | The shop has the order already |  | 35 s |
+| 5 | Ask who must act |  | 35 s |
+| 6 | One status, two errors |  | 37 s |
+| 7 | The server says how long |  | 32 s |
+| 8 | Wait longer, and not together |  | 31 s |
+| 9 | A burst empties the bucket |  | 32 s |
+| 10 | Did the payment happen? |  | 45 s |
+| 11 | Three ways to try again |  | 34 s |
+| 12 | Tries multiply |  | 32 s |
+| 13 | One layer, with limits |  | 35 s |
+| 14 | Test it with a server that fails |  | 34 s |
+| 15 | Try again, correct it, or stop? |  | 36 s |
+| 16 | Dos and don’ts |  | 50 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:11.
+Total: about 9:59.
 
 ### 1. The customer who paid two times
 
-**Picture:** A customer with a phone, and a solid machine, the payment service. The payment goes in, and the reply falls down on its way back. The app sends the payment again, and a second one comes out in clay. Then the name of the topic.
+**Picture:** A customer, and a bridge with two ways between Your app and the Payment service. The payment of 62.40 dollars goes over the upper way and lands. The reply Paid comes back over the lower way, a plank breaks, and the reply falls down in clay. The app says No reply, then Try again, and a second payment lands in clay: paid two times, 0 errors. Then the name, Retries.
 
 1. A customer pays a bill in your app: sixty-two dollars and forty cents.
 2. The money moves, but the reply of the payment service gets lost on its way back.

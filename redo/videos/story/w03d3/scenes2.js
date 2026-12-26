@@ -35,7 +35,7 @@
     var G = { x: 322, y: 238, rx: -13, ry: -8 }, on = function (x, yy) { return k.studio.on(G, { x: x, y: yy, z: -14 }); }, off = L(4, '@switches', 0), I = [{ k: 'g', glass: 1, w: 440, h: 148, p: G, b: 0 }];
     for (i = 0; i < 16; i++) { var gx = -182 + (i % 8) * 52, gy = -34 + Math.floor(i / 8) * 68; I.push({ k: 'e' + i, t: '', w: 44, h: 54, c: 'sky', d: 28, p: on(gx, gy), b: 2, at: L(2, '@collects', 0) + i * 130, way: [130, 232], off: [4, off + 300 + (7 - i % 8) * 70, 640, 232 + gy] }); }
     [-130, 0, 130].forEach(function (x, j) { I.push({ k: 'o' + j, t: '', w: 44, h: 54, c: 'blue', d: 28, p: on(x, 0), b: 5, at: L(5, '@first', 0) + (2 - j) * 260, way: [130, 232], hop: [[6, L(6, '@pass', 0) + (2 - j) * 160]] }); });
-    I.push({ k: 't', t: '', w: 16, h: 168, c: 'clay', d: 60, p: { x: 556, y: 232, z: 10 }, b: 0, hop: [[3, L(3, '@wait', 0)]], off: [4, off, 556, 90] });
+    I.push({ k: 't', t: '', w: 16, h: 168, c: 'clay', d: 60, p: { x: 556, y: 232, z: 10 }, b: 1, at: L(1, '@on', 0), up: 60, hop: [[3, L(3, '@wait', 0)]], off: [4, off, 556, 90] });
     var D = k.blocks('b12', I, { on: 0 }, [2600, '25% 35%']);
     s += w.txt(X, 134, 'The buffer: on', { on: 0, off: '4@switches', now: ['1@buffer'] }, B) + w.txt(X, 134, 'The buffer: off', { on: 4, wait: '@switches' }, w.G) + D.s + w.txt(X, 350, '4,000 characters: 150 events', { on: 2, off: '4@switches', now: ['2@four'], wait: '@four' }, B);
     s += w.ltag('A web page: good', X, 404, { on: 3, now: ['3@useful'], wait: '@useful' }) + w.tag('A stream: it waits', 440, 404, { on: 3, now: ['3@wait'], wait: '@stream' });
@@ -52,13 +52,13 @@
     s += t.dash(98, 562, 364, 38, '', { on: 4, wait: '@tenth' }, RED);
     s += w.ltag('What if the line drops?', 540, 150, { on: 1, now: ['1@drops'], wait: '@what' }) + w.ltag('The test closes the line after step 9', 540, 220, { on: 2, now: ['2@closes'], wait: '@closes' }) + w.ltag('It looks complete', 540, 290, { on: 3, now: ['3@complete'], wait: '@complete' });
     s += part(sheet(540, 340, 644, 132) + '<path d="M540,352 v108" stroke="' + RED + '" stroke-width="4" stroke-linecap="round"/>' + text(566, 380, '10. Ventilate and settle', B), KP({ on: 4, now: ['4@tenth', '5@open'], wait: '@tenth' })) + part(text(566, 418, 'Open the windows for 24 to 48 hours'), KP({ on: 5, wait: '@open' })) + part(text(566, 452, 'before the baby moves in.'), KP({ on: 5, wait: '@before' })) + w.note(1166, 380, 'Real answer, shortened', { on: 5, wait: '@open' }, 'end');
-    s += w.who({ top: '#C9A3A0', topD: '#AE8582', hair: '#7A4330', cut: 'pony', wears: 'cardigan', pants: '#4B5A70', pantsD: '#3C495C' }, 590, 600, 1.0, { on: 6, now: ['6@customer'], wait: 0 }, { pose: 'phone' }, 0) + w.txt(650, 560, 'The customer', { on: 6, wait: 0 }, B) + w.txt(650, 594, 'sees no error', { on: 6, now: ['6@nothing'], wait: '@nothing' });
+    s += w.who({ who: 'cu17', top: '#C9A3A0', topD: '#AE8582', hair: '#7A4330', cut: 'pony', wears: 'cardigan', pants: '#4B5A70', pantsD: '#3C495C' }, 590, 600, 1.0, { on: 6, now: ['6@customer'], wait: 0 }, { pose: 'phone' }, 0) + w.txt(650, 560, 'The customer', { on: 6, wait: 0 }, B) + w.txt(650, 594, 'sees no error', { on: 6, now: ['6@nothing'], wait: '@nothing' });
     return { s: s };
   };
 
   S[14] = function () {
     var s = '', y = 172, i, XB = 980, tb = function (x, ttl, on, w, rows, now) { return t.paper(x, 300, 540, 196, ttl, '#8793AC', { on: on, wait: w }) + rows.map(function (r, j) { var yy = 398 + j * 54; return part(k.hi(x + 12, yy, 516) + text(x + 28, yy + 8, r[0]) + '<text class="mono" text-anchor="end" x="' + (x + 512) + '" y="' + (yy + 8) + '">' + r[1] + '</text>', KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); }).join(''); };
-    s += part(sheet(85, y - 48, 200, 96) + text(185, y - 6, 'Status', { a: 'middle' }) + '<text x="185" y="' + (y + 30) + '" text-anchor="middle" style="font-size:30px;font-weight:650;fill:#4F7A59">200</text>', KP({ on: 0, now: ['1@status', '2@hundred', '3@status'] })) + part(label(185, 250, 'All is well'), { on: 2, now: ['2@well'], off: 3, wait: '@well' });
+    s += part(sheet(85, y - 48, 200, 96) + text(185, y - 6, 'Status', { a: 'middle' }) + '<text x="185" y="' + (y + 30) + '" text-anchor="middle" style="font-size:30px;font-weight:650;fill:#4F7A59">200</text>', KP({ on: 0, now: ['1@status', '2@hundred', '3@status'] })) + part(label(185, 250, 'All is well'), { on: 2, now: ['2@well'], off: 3, wait: '@well' }) + w.ltag('Can it show the break?', 320, 178, { on: 1, off: 3, now: ['1@break'], wait: '@show' });
     s += part('<path class="wire" pathLength="1" d="M296,' + y + ' H978" stroke="#8793AC" stroke-width="2.4"/>', { on: 3, cls: 'draw keep', wait: '@stream' });
     s += t.note(330, y + 56, 'The steps of the answer', { on: 3, wait: '@word' });
     s += part(label(XB, 250, 'The break'), { on: 4, now: ['4@after'], wait: '@after' });
@@ -88,7 +88,7 @@
 
   // step 16: who reads the answer
   S[16] = function () {
-    return { s: h.ask3([['Does a person wait?', 'A chat, a coding assistant', 'Yes', 'Use a stream', 'The person reads at once', 2, 3, '@screen', '@stream', '@chat'], ['Does a program read it?', 'For example as JSON', 'Yes', 'Wait for the end', 'Half of a file has no use', 4, 5, '@json', '@wait', '@half'], ['Does the model think first?', 'It writes thoughts, then the answer', 'Yes', 'A stream is not enough', 'First word: after a minute', 6, 7, '@thoughts', '@stream', '@first', 'Also ask']], '@who') + w.ltag('Show that the model works', 752, 612, { on: 8, now: ['8@show'], wait: '@show' }) };
+    return { s: h.ask3([['Does a person wait?', 'A chat, a coding assistant', 'Yes', 'Use a stream', 'The person reads at once', 2, 3, '@screen', '@stream', '@chat'], ['Does a program read it?', 'For example as JSON', 'Yes', 'Wait for the end', 'Half of a file has no use', 4, 5, '@json', '@wait', '@half'], ['Does the model think first?', 'It writes thoughts, then the answer', 'Yes', 'A stream is not enough', 'First word: after a minute', 6, 7, '@thoughts', '@stream', '@first', 'Also ask']], '@call') + w.ltag('Show that the model works', 752, 612, { on: 8, now: ['8@show'], wait: '@show' }) };
   };
 
   // step 17: dos and don'ts

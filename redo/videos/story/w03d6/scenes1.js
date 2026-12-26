@@ -1,17 +1,18 @@
 /* Steps 2 to 9 */
 (function () {
-  var k = KIT, S = k.S, t = k.t3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, w = k.work, d = k.d3, KP = w.KP, C = k.tokd;
+  var k = KIT, S = k.S, t = k.t3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, w = k.work, d = k.d3, KP = w.KP, C = k.tokd, v = k.studio, GONE = { x: 0, y: 0, o: 0 };
   function bubble(x, y, w, m, right) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (m * 18 + 18) + '" rx="10" fill="' + (right ? '#DCE6F6' : '#F0EDE6') + '"/>' + t.lines(x + 14, y + 14, w - 28, m, 18, right ? '#A9BCDD' : '#CFC8BA'); }
 
   // step 2: the usage page
   S[2] = function () {
     var s = '', X = 372, W = 812, bar = function (y, n, v, m, c, o) { return part('<rect class="hl" x="' + (X + 14) + '" y="' + (y - 27) + '" width="' + (W - 28) + '" height="54" rx="10"/>' + text(X + 32, y + 8, n) + t.bar(X + 200, y, v, 1, c, 30, 0) + text(X + W - 32, y + 8, m, { a: 'end', s: bold }), KP(o)); };
     s += k.person('Kate', 214, 420, 2.3, { on: 0, now: ['1@kate', '2@she'] });
-    s += w.win(X, 110, W, 482, 'Usage of this month', 'data', { on: 0, now: ['2@usage'] });
-    s += bar(206, 'Plan', 110, '$100', '#A9B5CD', { on: 1, now: ['3@plan'], wait: '@support' }) + bar(262, 'This month', 440, '$400', '#C07F6E', { on: 3, now: ['3@four'], wait: '@shows' });
+    s += d.duo(X, 190, 560, 'Support chat of the tea shop', 'An AI model writes the answers', { on: 1, off: 2, now: ['1@support'], wait: '@support' }, NAVY, 0, { on: 1, off: 2, wait: '@tea' });
+    s += w.win(X, 110, W, 482, 'Usage of this month', 'data', { on: 2, now: ['2@usage'], wait: '@opens' });
+    s += bar(206, 'Plan', 110, '$100', '#A9B5CD', { on: 2, now: ['3@plan'], wait: '@company' }) + bar(262, 'This month', 440, '$400', '#C07F6E', { on: 3, now: ['3@four'], wait: '@shows' });
     s += part('<path d="M' + (X + 32) + ',306 H' + (X + W - 32) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 4 })) + w.ok(X + 46, 344, { on: 4, wait: '@customers' }) + w.txt(X + 72, 352, 'Customers: the same', { on: 4, wait: '@customers' }) + w.ok(X + 336, 344, { on: 4, wait: '@model' }) + w.txt(X + 362, 352, 'Model: the same', { on: 4, wait: '@model' }) + w.tag('Chats: longer', X + 680, 344, { on: 4, now: ['4@longer'], wait: '@chats' });
     s += w.txt(X + 32, 422, 'Tokens', { on: 5, wait: '@table' }, B) + w.txt(X + W - 32, 422, 'Price', { on: 5, wait: '@table' }, { a: 'end', s: bold }) + bar(464, 'Input', 356, '165 million: $329', t.IN, { on: 5, now: ['5@input'], wait: '@table' }) + bar(520, 'Output', 77, '7 million: $71', t.AC, { on: 5, now: [], wait: '@table+200' });
-    s += w.note(X + W, 626, 'Example numbers', { on: 1, wait: '@support' }, 'end');
+    s += w.note(X + W, 626, 'Example numbers', { on: 2, wait: '@company' }, 'end');
     return { s: s };
   };
 
@@ -31,7 +32,7 @@
   S[5] = function () {
     var s = t.shop({ on: 1, wait: 0 }), y6 = t.RY(6);
     s += t.kate({ on: 1, now: ['1@kate'], wait: 0 }) + t.keeper({ on: 2, now: ['2@bookkeeper', '5@he'], wait: '@bookkeeper' }) + t.tagKate({ on: 1, now: ['1@kate'], wait: 0 }) + t.tagKeeper({ on: 2, now: ['2@bookkeeper', '5@he'], wait: '@bookkeeper' });
-    s += t.page({ on: 1, wait: '@cash' }) + [0, 1, 2, 3, 4, 5].map(function (i) { return t.row(i, { on: 3, now: i === 5 ? ['5@takes'] : [], wait: L(3, '@line', 0) + i * 150 }); }).join('');
+    s += t.page({ on: 1, wait: '@cash' }) + [0, 1, 2, 3, 4, 5].map(function (i) { return t.row(i, { on: 2, now: i === 5 ? ['5@takes'] : [], wait: L(2, '@writes', 0) + i * 240 }, { balance: 0 }) + t.cell(t.BX, i, String(t.BOOK[i][2]), '', { on: 3, wait: L(3, '@balance', 0) + i * 200 }); }).join('');
     s += t.row(6, { on: 4, now: ['4@sale'], wait: '@sale' }, { balance: 0 }) + t.cell(t.BX, 6, '242', GREEN, { on: 5, wait: '@adds+500' });
     s += part(label(0, 612, '230 + 12: one sum', null, { left: 650 }), { on: 5, now: ['5@adds', '6@one'], wait: '@adds' }) + part(label(0, 612, 'By the hour', null, { left: 434 }), { on: 2, now: ['2@hour'], wait: '@hour' });
     s += part('<rect x="' + (t.BX - 82) + '" y="' + (t.RY(0) - 24) + '" width="96" height="' + (5 * 45 + 48) + '" rx="9" fill="none" stroke="' + NAVY + '" stroke-width="2.2"/>', { on: 6, cls: 'keep', wait: '@balance' });
@@ -66,10 +67,15 @@
   // step 9: the real run
   S[9] = function () {
     var s = '', R = [[3928, '3,928', 0], [3931, '3,931', 0], [21, '21', '3,912'], [17, '17', '3,912'], [20, '20', '3,912']], y = function (i) { return 246 + i * 56; }, X = 250, W = 560, on = [3, 3, 4, 4, 4], at = ['@first', '@two', '@three', '@rest', '@rest'];
-    s += part(k.paper(96, 106, 1094, 414, '5 calls, the same 200 rules, a new question each time', '#5B7195'), { on: 1, cls: 'keep', wait: '@tried' });
-    s += part([['Read new', NAVY], ['From the cache', '#A9CAC6']].map(function (q, i) { var x = 250 + i * 176; return '<rect x="' + x + '" y="186" width="22" height="22" rx="5" fill="' + q[1] + '"/>' + text(x + 32, 205.2, q[0], { c: 'k' }); }).join('') + text(1166, 205.2, 'Time', { a: 'end', c: 'k' }), { on: 2, cls: 'keep', wait: '@sent' });
+    s += part(k.paper(96, 106, 1094, 414, '5 calls, the same 200 rules, a new question each time', '#5B7195'), { on: 3, cls: 'keep', wait: 0 });
+    s += part([['Read new', NAVY], ['From the cache', '#A9CAC6']].map(function (q, i) { var x = 250 + i * 176; return '<rect x="' + x + '" y="186" width="22" height="22" rx="5" fill="' + q[1] + '"/>' + text(x + 32, 205.2, q[0], { c: 'k' }); }).join('') + text(1166, 205.2, 'Time', { a: 'end', c: 'k' }), { on: 3, cls: 'keep', wait: 0 });
     s += R.map(function (r, i) { var v = r[0] / 3940, w = Math.max(8, W * v); return part('<rect class="hl" x="108" y="' + (y(i) - 26) + '" width="1070" height="52" rx="8"/>' + text(122, y(i) + 8.2, 'Call ' + (i + 1)) + '<rect x="' + X + '" y="' + (y(i) - 14) + '" width="' + w + '" height="28" rx="5" fill="' + NAVY + '"/>' + (r[2] ? '<rect x="' + (X + w + 2) + '" y="' + (y(i) - 14) + '" width="' + (W - w - 2) + '" height="28" rx="5" fill="#A9CAC6"/>' : '') + text(X + W + 18, y(i) + 8.2, r[1] + (r[2] ? ' new' : ''), { s: bold }), { on: on[i], now: i < 3 ? [on[i] + at[i], '5@second'].slice(0, i === 2 ? 2 : 1) : [], cls: 'keep', wait: i > 2 ? L(4, '@rest', 0) + 500 + (i - 3) * 260 : at[i] }) + part(text(1166, y(i) + 8.2, r[2] ? 'under 1 s' : 'over 4 s', { a: 'end', s: r[2] ? 'fill:' + GREEN : 'fill:' + BAD }), { on: i > 1 ? 5 : on[i], cls: 'keep', wait: i > 1 ? '@less' : '@seconds' }); }).join('');
     s += part(label(0, 570, 'The same start: most of the work is saved', null, { left: 96 }), { on: 6, now: ['6@cache'], wait: '@saves' }) + part(t.small(96, 626, 'Real run of a small model on our computer'), { on: 3, cls: 'keep', wait: '@seconds' });
-    return { s: s };
+    // sentences 1 and 2: what one call sends: the rules, and a new question at the end
+    var P = function (x) { return { x: x, y: 250, rx: -14, ry: -8 }; }, B9 = [['c9r', 400, 1, '@list'], ['c9q', 790, 2, '@new'], ['c9m', 1040, 1, '@small']], rest = function (n) { B9.forEach(function (q) { v.move(q[0], false, [[0, n >= q[2] ? P(q[1]) : GONE]]); }); };
+    s += v.scene(v.solid('c9r', '200 rules', 580, 110, 'violet', { d: 70, fs: 36, r: 16 }) + v.solid('c9q', 'Question', 180, 110, 'blue', { d: 70, fs: 30, r: 16 }) + v.solid('c9m', 'Small model', 220, 150, 'slate', { d: 90, fs: 30, r: 16 }), { on: 1, off: 3, wait: 0 }, 'c9c', [2600, '45% 48%']);
+    s += part(label(400, 360, 'The same each time: almost 4,000 tokens'), { on: 2, off: 3, now: ['2@same'], wait: '@same' }) + part(label(790, 360, 'New each time'), { on: 2, off: 3, now: ['2@new'], wait: '@new' });
+    var into = function (q, mv) { if (mv) v.move(q[0], true, v.slide(P(q[1]), L(q[2], q[3], -100), 620, 160)); };
+    return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); into(B9[0], mv); into(B9[2], mv); }, 2: function (mv) { rest(2); into(B9[1], mv); }, 3: function () { rest(3); }, 4: function () { rest(4); }, 5: function () { rest(5); }, 6: function () { rest(6); } } };
   };
 })();

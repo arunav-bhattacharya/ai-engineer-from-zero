@@ -70,6 +70,7 @@
     s += part(text(X, 142, 'The same question, two calls', B), KP({ on: 0 }));
     var line = function (y, name, o) { return part(text(X, y, name, B), KP(o)); };
     s += line(204, 'Stream', { on: 1, wait: '@stream' }) + part('<rect x="' + X + '" y="222" width="' + 6 * U + '" height="46" rx="9" fill="#fff" stroke="#B9C1D0" stroke-width="1.6"/>', KP({ on: 1, wait: '@stream' }));
+    s += ['Clear', 'the', 'space', 'Remove', 'all'].map(function (q, j) { return part('<rect x="' + (X + 10 + j * 115) + '" y="228" width="108" height="34" rx="8" fill="#DCE5F4"/>' + text(X + 64 + j * 115, 253, q, { a: 'middle' }), KP({ on: 2, off: '3@first', wait: L(2, '@sends') + j * 330 })); }).join('');
     s += part('<rect x="' + (X + 5) + '" y="222" width="' + (6 * U - 5) + '" height="46" rx="9" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.6"/>' + text(x(3), 253, 'The customer reads', { a: 'middle' }), KP({ on: 4, wait: '@customer' }));
     s += part('<rect x="' + (X + 1) + '" y="214" width="6" height="62" rx="3" fill="' + NAVY + '"/>', KP({ on: 3, wait: '@first' })) + part(label(0, 310, 'First words: under 0.5 s', null, { left: X }), { on: 3, now: ['3@less'], wait: '@less' }) + part(label(0, 310, 'Time to first token', null, { left: X + k.tw('First words: under 0.5 s') + 48 }), { on: 4, now: ['4@time'], wait: '@time' });
     s += line(388, 'Blocking call', { on: 5, wait: '@both' }) + part('<rect x="' + X + '" y="406" width="' + 6 * U + '" height="46" rx="9" fill="#F1F3F7" stroke="#B9C1D0" stroke-width="1.6" stroke-dasharray="7 6"/>' + text(x(3), 437, 'Empty screen', { a: 'middle', c: 'k' }), KP({ on: 5, wait: '@both' })) + part('<rect x="' + (x(6) - 7) + '" y="398" width="6" height="62" rx="3" fill="' + NAVY + '"/>', KP({ on: 5, wait: '@last' }));
@@ -116,14 +117,14 @@
   S[9] = function () {
     var s = '', X = 96, W = 734, U = W - 24, y = function (i) { return 190 + i * 40; }, f = C2.f, K = C2.k, q = C2.s;
     s += w.ide(X, 108, W, 484, 'server.py', { on: 0, now: ['1@server'] }, 'Python');
-    s += w.src(X + 12, y(0), U, 12, '@app.' + f('get') + '(' + q('"/chat"') + ')', { on: 0 }) + w.src(X + 12, y(1), U, 13, K('async def') + ' ' + f('chat') + '(q: str):', { on: 0 });
+    s += w.src(X + 12, y(0), U, 12, '@app.' + f('get') + '(' + q('"/chat"') + ')', { on: 0, now: ['1@fastapi'] }) + w.src(X + 12, y(1), U, 13, K('async def') + ' ' + f('chat') + '(q: str):', { on: 0 });
     s += w.src(X + 12, y(2), U, 14, '    answer = ' + K('await') + ' ' + f('ask') + '(q)', { on: 0, now: ['2@waits'], off: '4@stream' }) + w.src(X + 12, y(2), U, 14, '    answer = ' + K('await') + ' ' + f('ask') + '(q)', { on: 4, wait: '@stream' }, 'del');
     s += w.src(X + 12, y(3), U, 15, '    ' + K('return') + ' answer.text', { on: 0, now: ['2@returns'], off: '4@stream' }) + w.src(X + 12, y(3), U, 15, '    ' + K('return') + ' answer.text', { on: 4, wait: '@stream' }, 'del');
     s += w.src(X + 12, y(4), U, 14, '    events = ' + K('await') + ' ' + f('ask') + '(q, stream=' + K('True') + ')', { on: 4, now: ['4@stream'], wait: '@stream' }, 'add');
     s += w.src(X + 12, y(5), U, 15, '    ' + K('async def') + ' ' + f('pieces') + '():', { on: 5, wait: '@passes' }, 'add') + w.src(X + 12, y(6), U, 16, '        ' + K('async for') + ' e ' + K('in') + ' events:', { on: 5, now: ['5@piece'], wait: L(5, '@passes') + 200 }, 'add') + w.src(X + 12, y(7), U, 17, '            ' + K('yield') + ' ' + f('to_event') + '(e)', { on: 5, now: ['5@yield'], wait: L(5, '@passes') + 400 }, 'add');
     s += w.src(X + 12, y(8), U, 18, '    ' + K('return') + ' ' + f('StreamingResponse') + '(' + f('pieces') + '(),', { on: 6, wait: '@format' }, 'add') + w.src(X + 12, y(9), U, 19, '        media_type=' + q('"text/event-stream"') + ')', { on: 6, now: ['6@event'], wait: L(6, '@format') + 200 }, 'add');
     s += w.ltag('Waits for the full text', 850, y(2) + 20, { on: 2, now: ['2@waits'], off: '4@stream', wait: '@waits' });
-    s += h.num(850, y(4), 1, { on: 4, wait: '@stream' }) + w.ltag('Ask for a stream', 880, y(4), { on: 4, now: ['4@asks'], wait: '@stream' }) + h.num(850, y(6) + 20, 2, { on: 5, wait: '@passes' }) + w.ltag('Pass each piece on', 880, y(6) + 20, { on: 5, now: ['5@piece'], wait: '@passes' }) + h.num(850, y(8) + 20, 3, { on: 6, wait: '@format' }) + w.ltag('Name the format', 880, y(8) + 20, { on: 6, now: ['6@names'], wait: '@format' });
+    s += h.num(850, y(4), 1, { on: 3, wait: '@three' }) + w.ltag('Ask for a stream', 880, y(4), { on: 4, now: ['4@asks'], wait: '@stream' }) + h.num(850, y(6) + 20, 2, { on: 3, wait: L(3, '@three') + 250 }) + w.ltag('Pass each piece on', 880, y(6) + 20, { on: 5, now: ['5@piece'], wait: '@passes' }) + h.num(850, y(8) + 20, 3, { on: 3, wait: L(3, '@three') + 500 }) + w.ltag('Name the format', 880, y(8) + 20, { on: 6, now: ['6@names'], wait: '@format' });
     return { s: s + w.note(X, 622, 'Short form of the code. The page has the full file.', { on: 1, wait: 0 }) };
   };
 })();

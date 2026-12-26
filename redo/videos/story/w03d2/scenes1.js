@@ -42,7 +42,7 @@
     var X = 96, CC = [X + 124, X + 420, X + 700], H = 86, Y = 112, r = function (pic, a, b, d, n, wa, wb, wc) { return [function (y) { return part(pic(y), KP({ on: 0 })) + part(text(CC[0], y + 8, a), KP({ on: 0, now: [n + wa] })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [d, { on: n, wait: wc }]]; };
     var sheet = function (c, n, x0) { x0 = n === 1 ? 10 : 0; return function (y) { return [0, 1, 2].slice(0, n).map(function (i) { return '<rect x="' + (X + 34 + x0 + i * 9) + '" y="' + (y - 26 + i * 5) + '" width="34" height="44" rx="4" fill="#fff" stroke="' + c + '" stroke-width="2"/><path d="M' + (X + 41 + x0 + i * 9) + ',' + (y - 13 + i * 5) + ' h20 m-20,10 h20 m-20,10 h12" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>'; }).join(''); }; };
     var s = t.grid(X, Y, 1088, 58, H, CC, [['At the clinic', { on: 0 }], ['In the app', { on: 1, wait: '@place' }], ['What it does', { on: 1, wait: '@place+300' }]], [
-      r(function (y) { return draw('Figure', X + 60, y + 30, .74, h.DOC2); }, 'The doctor on duty', 'The model', 'Reads and answers', 2, '@doctor', '@model', '@model+300'),
+      r(function (y) { return k.ink.portrait(X + 60, y + 27, .62, 'cu13', 1, {}); }, 'The doctor on duty', 'The model', 'Reads and answers', 2, '@doctor', '@model', '@model+300'),
       r(sheet('#5E86B0', 3), 'The file', 'The list', 'Goes with each call', 3, '@file', '@list', '@sends'),
       r(sheet('#6F87AB', 1), 'One note', 'One message', 'A question or a reply', 4, '@note', '@message', '@chat'),
       r(function (y) { return k.icon ? '<g transform="translate(' + (X + 62) + ' ' + y + ') scale(1.6)">' + k.icon('data', 0, 0) + '</g>' : ''; }, 'The clinic', 'Your code', 'Keeps the list', 5, '@clinic', '@code', '@keeps'),

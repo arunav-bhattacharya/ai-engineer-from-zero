@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three complaints, no error |  | 38 s |
-| 2 | Three tickets and no error |  | 26 s |
-| 3 | One path with five stops |  | 24 s |
-| 4 | Stop one: tokens |  | 23 s |
-| 5 | Stop two: the window |  | 23 s |
-| 6 | Stop three: attention |  | 22 s |
-| 7 | Stops four and five: scores, one pick |  | 27 s |
-| 8 | Which stop has the fault? |  | 30 s |
-| 9 | Ticket one: the cost |  | 29 s |
-| 10 | Ticket two: the lost rule |  | 28 s |
-| 11 | Keep the rules, drop old messages |  | 26 s |
-| 12 | Ticket three: two answers |  | 27 s |
-| 13 | Numbers for a first estimate |  | 29 s |
-| 14 | When to use the path, and when not |  | 27 s |
-| 15 | Learn the path from memory |  | 33 s |
-| 16 | Dos and don’ts |  | 38 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | Three complaints, no error |  | 42 s |
+| 2 | Three tickets and no error |  | 29 s |
+| 3 | One path with five stops |  | 26 s |
+| 4 | Stop one: tokens |  | 25 s |
+| 5 | Stop two: the window |  | 25 s |
+| 6 | Stop three: attention |  | 24 s |
+| 7 | Stops four and five: scores, one pick |  | 30 s |
+| 8 | Which stop has the fault? |  | 32 s |
+| 9 | Ticket one: the cost |  | 32 s |
+| 10 | Ticket two: the lost rule |  | 31 s |
+| 11 | Keep the rules, drop old messages |  | 28 s |
+| 12 | Ticket three: two answers |  | 30 s |
+| 13 | Numbers for a first estimate |  | 32 s |
+| 14 | When to use the path, and when not |  | 29 s |
+| 15 | Learn the path from memory |  | 36 s |
+| 16 | Dos and don’ts |  | 41 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:01.
+Total: about 8:42.
 
 ### 1. Three complaints, no error
 
-**Picture:** Helen and a long white machine with five closed doors, her support bot. Questions go in at the left, wrong results come out at the right and fall on the floor. Then the doors open and show the five stops.
+**Picture:** Helen, a developer, and her support bot, a closed case. Three complaints stick on its door, and the log shows no error. Then the door opens and shows the five stops, one below the other, and each complaint goes to its stop.
 
 1. Your support bot worked well for a long time, but today three complaints come in.
 2. One question in Hindi costs you four times as much as the same question in English.

@@ -7,6 +7,7 @@
     var s = '', X = 96, W = 1088, G = [['2797', '0', '36'], ['2848', '6', '24'], ['2886', '10', '23'], ['2923', '12', '23']], y = function (i) { return 406 + i * 37; };
     s += w.ide(X, 110, W, 180, 'shop_chat.py', { on: 0, now: ['3@program'] }, 'Python') + w.src(X + 12, 186, W - 24, 1, 'reply = client.messages.' + C.f('create') + '(' + C.n('**call') + ')', { on: 0, now: ['2@answer'] });
     s += w.src(X + 12, 222, W - 24, 2, 'u = reply.usage', { on: 3, now: ['3@lines'], wait: '@adds' }, 'add') + w.src(X + 12, 258, W - 24, 3, C.f('print') + '(' + C.s('"new"') + ', u.input_tokens, ' + C.s('"cached"') + ', u.cache_read_input_tokens)', { on: 3, now: ['3@lines'], wait: '@adds+250' }, 'add');
+    s += d.duo(X, 306, 620, 'The same start in each call', 'Does her cache work?', { on: 1, off: 3, now: ['1@same'], wait: '@same' }, NAVY, 0, { on: 1, off: 3, wait: '@work' });
     s += w.term(X, 306, 620, 246, 'Terminal', { on: 3, now: ['4@log'], wait: '@log' }) + w.cmd(X + 12, 370, 596, '$ uv run python shop_chat.py', { on: 3, now: [], wait: '@log' });
     s += G.map(function (g, i) { return w.cmd(X + 12, y(i) + 2, 596, 'new ' + g[0] + '   cached ' + g[1], { on: 4, now: ['5@zero'], wait: L(4, '@questions', 0) + i * 330 }, 1); }).join('');
     s += d.duo(740, 306, 444, 'input_tokens', 'Read new, at the full price', { on: 2, now: ['2@usage', '6@new'], wait: '@usage' }, t.IN) + d.duo(740, 424, 444, 'cache_read_input_tokens', 'Taken from the cache', { on: 2, now: ['2@numbers', '5@cache'], wait: '@numbers' }, '#5E9698');
@@ -17,9 +18,10 @@
   // step 11: the time in the first line
   S[11] = function () {
     var s = '', X = 96, W = 560, R = 680, RW = 504, y = function (i) { return 188 + i * 40; }, N = ['', C.s('"You are the support chat …"'), C.s('"Rule 1: …"'), C.s('"Rule 2: …"')], P = ['You are the support chat …', 'Rule 1: …', 'Rule 2: …', 'The chat until now'], py = function (i) { return 426 + i * 37; };
-    s += w.ide(X, 110, W, 226, 'prompt.py', { on: 0, now: ['1@file'] }, 'Python') + w.src(X + 12, y(0), W - 24, 1, C.k('f') + C.s('"Time: ') + '{now}' + C.s('"'), { on: 1, now: ['2@first', '3@mistake'], wait: '@prompt' }, 'bad') + [1, 2, 3].map(function (i) { return w.src(X + 12, y(i), W - 24, i + 1, N[i], { on: 1, now: [], wait: L(1, '@prompt', 0) + i * 120 }); }).join('');
-    s += part('<rect class="sheet" x="' + X + '" y="356" width="' + W + '" height="238" rx="12"/>' + text(X + 24, 394, 'What the server gets', B), KP({ on: 2, wait: '@time' })) + part(text(X + 24, py(0) + 8, 'Time: 10:41:07', { s: bold }), KP({ on: 2, off: '2@different', wait: '@time' })) + part(text(X + 24, py(0) + 8, 'Time: 10:41:52', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@different' }));
+    s += w.ide(X, 110, W, 226, 'prompt.py', { on: 1, now: ['1@file'], wait: '@opens' }, 'Python') + w.src(X + 12, y(0), W - 24, 1, C.k('f') + C.s('"Time: ') + '{now}' + C.s('"'), { on: 1, now: ['2@first', '3@mistake'], wait: '@file' }, 'bad') + [1, 2, 3].map(function (i) { return w.src(X + 12, y(i), W - 24, i + 1, N[i], { on: 1, now: [], wait: L(1, '@file', 0) + i * 120 }); }).join('');
+    s += part('<rect class="sheet" x="' + X + '" y="356" width="' + W + '" height="248" rx="12"/>' + text(X + 24, 394, 'What the server gets', B), KP({ on: 2, wait: '@time' })) + part(text(X + 24, py(0) + 8, 'Time: 10:41:07', { s: bold }), KP({ on: 2, off: '2@different', wait: '@time' })) + part(text(X + 24, py(0) + 8, 'Time: 10:41:52', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@different' }));
     s += P.map(function (q, i) { return part(text(X + 24, py(i + 1) + 8, q), KP({ on: 2, off: '3@below', wait: L(2, '@time', 0) + i * 100 })) + part(text(X + 24, py(i + 1) + 8, q, { s: 'fill:' + BAD }) + k.xmark(X + W - 34, py(i + 1)), KP({ on: 3, wait: L(3, '@below', 0) + i * 180 })); }).join('');
+    s += w.tag('Why does the cache not work?', 640, 420, { on: 1, off: 2, now: ['1@why'], wait: '@why' });
     s += part(k.paper(R, 110, RW, 340, 'Our test with the time at the top', '#C07F6E'), KP({ on: 4, wait: '@time' })) + [0, 1, 2, 3, 4].map(function (i) { var yy = 210 + i * 50; return part('<rect class="hl" x="' + (R + 12) + '" y="' + (yy - 23) + '" width="' + (RW - 24) + '" height="46" rx="8"/>' + text(R + 26, yy + 8, 'Call ' + (i + 1)) + t.bar(R + 110, yy, 236, 1, NAVY, 26, 0), KP({ on: 5, now: ['5@all'], wait: L(5, '@each', 0) + i * 200 })) + part(text(R + RW - 26, yy + 8, 'about 5 s', { a: 'end', s: 'fill:' + BAD }), KP({ on: 5, wait: L(5, '@five#2', 200) + i * 120 })); }).join('');
     s += w.txt(R, 492, 'Each call read all 3,950 tokens again', { on: 5, wait: '@tokens' }) + w.tag('Exactly the same start, letter by letter', R + RW / 2, 546, { on: 6, now: ['6@same'], wait: '@exactly' }) + w.note(R + RW, 610, 'Real run on our computer', { on: 5, wait: '@tokens' }, 'end');
     return { s: s };
@@ -59,7 +61,7 @@
 
   // step 16: the choice
   S[16] = function () {
-    var s = d.when([['Do many calls start the same?', 'With the same long text', 'Yes', 'Prompt cache', 'Lives 5 minutes after each use', 1, 2, '@same', '@cache', '@five', 'No'], ['Does nobody wait?', 'For example at night', 'Yes', 'Batch', 'Half the price, up to a day', 3, 4, '@night', '@batch', '@half', 'No'], ['Is the work easy?', 'For example a label', 'Yes', 'Small model', 'Can cost 20 times less', 5, 6, '@label', '@small', '@twenty']]);
+    var s = d.when([['Do many calls start the same?', 'With the same long text', 'Yes', 'Prompt cache', 'Lives 5 minutes after each use', 1, 2, '@same', '@cache', '@five', 'Then ask'], ['Does nobody wait?', 'For example at night', 'Yes', 'Batch', 'Half the price, up to a day', 3, 4, '@night', '@batch', '@half', 'Then ask'], ['Is the work easy?', 'For example a label', 'Yes', 'Small model', 'Can cost 20 times less', 5, 6, '@label', '@small', '@twenty']]);
     s += w.tag('Short prompts and few chats: change nothing', 640, 548, { on: 7, now: ['7@nothing'], wait: '@short' });
     return { s: s };
   };

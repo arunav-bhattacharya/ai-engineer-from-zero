@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An answer with nothing under it |  | 35 s |
-| 2 | A fee that nobody wrote |  | 29 s |
-| 3 | A promise costs money |  | 27 s |
-| 4 | A reporter needs papers |  | 24 s |
-| 5 | The fact checker |  | 19 s |
-| 6 | Each person in your app |  | 24 s |
-| 7 | Why a model guesses |  | 34 s |
-| 8 | Give the model the facts |  | 33 s |
-| 9 | Give the model a way out |  | 29 s |
-| 10 | Ask for the quote first |  | 32 s |
-| 11 | The check in code |  | 33 s |
-| 12 | Exact values come from a tool |  | 29 s |
-| 13 | Count three results |  | 43 s |
-| 14 | How much check do you need? |  | 34 s |
-| 15 | Dos and don’ts |  | 41 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | An answer with nothing under it |  | 38 s |
+| 2 | A fee that nobody wrote |  | 31 s |
+| 3 | A promise costs money |  | 29 s |
+| 4 | A reporter needs papers |  | 25 s |
+| 5 | The fact checker |  | 20 s |
+| 6 | Each person in your app |  | 26 s |
+| 7 | Why a model guesses |  | 36 s |
+| 8 | Give the model the facts |  | 36 s |
+| 9 | Give the model a way out |  | 31 s |
+| 10 | Ask for the quote first |  | 35 s |
+| 11 | The check in code |  | 36 s |
+| 12 | Exact values come from a tool |  | 32 s |
+| 13 | Count three results |  | 47 s |
+| 14 | How much check do you need? |  | 37 s |
+| 15 | Dos and don’ts |  | 44 s |
+| 16 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:18.
+Total: about 9:01.
 
 ### 1. An answer with nothing under it
 
-**Picture:** A customer asks the bot for the late fee. The answer 29 dollars stands in the air like a solid block, but the place of its source under it is empty. It falls. Then the source goes under a new answer, and it stands.
+**Picture:** A customer asks the bot for the late fee. The answer 29 dollars stands on a high stand with the sign support bot. The front of the stand falls off: it is empty, no source. The answer turns to clay and drops to the ground. Then the fee rules go into the stand, and a new answer stands on them.
 
 1. A customer asks your support bot: what is your late fee?
 2. The bot says twenty-nine dollars. It sounds sure, so the customer believes it.

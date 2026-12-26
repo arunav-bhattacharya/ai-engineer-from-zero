@@ -1,361 +1,361 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.325
+00:00:00.800 --> 00:00:05.794
 Jack builds one part of a language model, the kind of AI that writes text.
 
-00:00:06.025 --> 00:00:12.169
+00:00:06.494 --> 00:00:13.274
 He sends in three words: dog bites man. The model works with numbers, so each word is one row.
 
-00:00:12.869 --> 00:00:17.224
+00:00:13.974 --> 00:00:18.772
 A new table comes out. It has the right size, and the program shows no error.
 
-00:00:17.924 --> 00:00:21.370
+00:00:19.472 --> 00:00:23.270
 But look at the colors: each row now has the numbers of two words.
 
-00:00:22.070 --> 00:00:24.943
+00:00:23.970 --> 00:00:27.149
 So the model trains for hours, and it learns nothing.
 
-00:00:25.643 --> 00:00:30.076
+00:00:27.849 --> 00:00:32.735
 This part is the decoder block: a language model sends each text through many of them.
 
-00:00:30.776 --> 00:00:35.320
+00:00:33.435 --> 00:00:38.480
 In this video, you build one, find this silent fault, and write a test that catches it.
 
-00:00:37.520 --> 00:00:43.117
+00:00:40.679 --> 00:00:46.898
 The team of Jack runs a language model on its own server, and he wants to know what is inside.
 
-00:00:43.817 --> 00:00:48.563
+00:00:47.598 --> 00:00:52.855
 So he writes this block from scratch, and he trains a very small model with it.
 
-00:00:49.263 --> 00:00:52.989
+00:00:53.555 --> 00:00:57.690
 The number that measures the mistakes is the loss, and it must fall.
 
-00:00:53.689 --> 00:00:57.285
+00:00:58.390 --> 00:01:02.372
 But the loss stays the same, and the terminal shows no error.
 
-00:00:57.985 --> 00:00:59.782
+00:01:03.072 --> 00:01:05.065
 So Jack does not know where to look.
 
-00:01:01.982 --> 00:01:06.737
+00:01:07.265 --> 00:01:12.517
 Perhaps a table in the code has the wrong size, so Jack checks the sizes first.
 
-00:01:07.437 --> 00:01:11.521
+00:01:13.217 --> 00:01:17.718
 His text has three tokens: the small pieces of text that a model reads.
 
-00:01:12.221 --> 00:01:14.459
+00:01:18.418 --> 00:01:20.883
 The model keeps eight numbers for each token.
 
-00:01:15.159 --> 00:01:18.397
+00:01:21.583 --> 00:01:25.144
 So the text is a table with three rows and eight columns.
 
-00:01:19.097 --> 00:01:23.229
+00:01:25.844 --> 00:01:30.396
 Python shows this size with one word, shape: three, eight.
 
-00:01:23.929 --> 00:01:26.611
+00:01:31.096 --> 00:01:34.050
 With a text of two tokens, the shape is two, eight.
 
-00:01:27.311 --> 00:01:31.113
+00:01:34.750 --> 00:01:38.958
 A shape is only the size of a table. It says nothing about the numbers in it.
 
-00:01:33.313 --> 00:01:37.207
+00:01:41.158 --> 00:01:45.464
 A table goes into the block, and a table of the same size comes out.
 
-00:01:37.907 --> 00:01:41.368
+00:01:46.164 --> 00:01:50.000
 So the output of one block can go directly into the next one.
 
-00:01:42.068 --> 00:01:44.426
+00:01:50.700 --> 00:01:53.316
 The first part of the block is attention.
 
-00:01:45.126 --> 00:01:48.492
+00:01:54.016 --> 00:01:57.753
 In attention, each token takes information from the tokens before it.
 
-00:01:49.192 --> 00:01:54.391
+00:01:58.453 --> 00:02:04.219
 Two heads do this side by side, and a head is one small copy of attention.
 
-00:01:55.091 --> 00:01:59.741
+00:02:04.919 --> 00:02:10.073
 The two heads share the work, so each head gets four of the eight numbers of each token.
 
-00:02:00.441 --> 00:02:05.141
+00:02:10.773 --> 00:02:15.979
 Jack must cut the table for the two heads, and this is the place of his mistake.
 
-00:02:07.341 --> 00:02:10.367
+00:02:18.179 --> 00:02:21.537
 The same mistake can happen at the front desk of a hotel.
 
-00:02:11.067 --> 00:02:15.288
+00:02:22.238 --> 00:02:26.907
 Three guests fill in two sheets each: a food sheet and a room sheet.
 
-00:02:15.988 --> 00:02:19.412
+00:02:27.607 --> 00:02:31.402
 All six sheets lie in one stack, guest after guest.
 
-00:02:20.112 --> 00:02:25.147
+00:02:32.102 --> 00:02:37.680
 The clerk cuts the stack in the middle: three sheets for the kitchen, and three for the desk.
 
-00:02:25.847 --> 00:02:30.179
+00:02:38.380 --> 00:02:43.175
 The number is right, but the kitchen has a room sheet, and one food sheet is missing.
 
-00:02:32.379 --> 00:02:36.485
+00:02:45.375 --> 00:02:49.926
 So the clerk starts again, and gives each guest a row of two sheets.
 
-00:02:37.185 --> 00:02:41.771
+00:02:50.626 --> 00:02:55.723
 Then the clerk takes the first column for the kitchen, and the second column for the desk.
 
-00:02:42.471 --> 00:02:47.033
+00:02:56.423 --> 00:03:01.484
 Now the kitchen has all the food sheets, and the desk has all the room sheets.
 
-00:02:49.233 --> 00:02:52.710
+00:03:03.684 --> 00:03:07.507
 Jack uses reshape, a function that cuts a table into a new shape.
 
-00:02:53.410 --> 00:02:57.013
+00:03:08.207 --> 00:03:12.186
 His line asks for two heads, three tokens and four numbers.
 
-00:02:57.713 --> 00:03:01.700
+00:03:12.886 --> 00:03:17.282
 The computer keeps the numbers in one long row, token after token.
 
-00:03:02.400 --> 00:03:06.728
+00:03:17.982 --> 00:03:22.762
 So reshape cuts this long row in the middle, and each head gets twelve numbers.
 
-00:03:07.428 --> 00:03:11.339
+00:03:23.462 --> 00:03:27.788
 The first head gets all of token one, and then the first half of token two.
 
-00:03:12.039 --> 00:03:13.830
+00:03:28.488 --> 00:03:30.456
 It gets nothing of token three.
 
-00:03:14.530 --> 00:03:18.676
+00:03:31.156 --> 00:03:35.739
 The shape is right, so no error comes, but the numbers are in the wrong place.
 
-00:03:20.876 --> 00:03:22.663
+00:03:37.939 --> 00:03:39.915
 The code needs the same two steps.
 
-00:03:23.363 --> 00:03:27.588
+00:03:40.615 --> 00:03:45.288
 A guest is a token, and a sheet is one half of its eight numbers.
 
-00:03:28.288 --> 00:03:31.849
+00:03:45.988 --> 00:03:49.918
 First, reshape to three tokens, two halves, four numbers.
 
-00:03:32.549 --> 00:03:34.648
+00:03:50.618 --> 00:03:52.933
 Now each row is still one token.
 
-00:03:35.348 --> 00:03:39.021
+00:03:53.633 --> 00:03:57.691
 Then swap the first two axes, and an axis is one direction of the table.
 
-00:03:39.721 --> 00:03:44.307
+00:03:58.391 --> 00:04:03.475
 The first head gets the first half of each token, and the second head gets the second half.
 
-00:03:45.007 --> 00:03:49.642
+00:04:04.175 --> 00:04:09.329
 The wrong line had the same shape: two, three, four. Only now the numbers are right.
 
-00:03:51.842 --> 00:03:56.573
+00:04:11.529 --> 00:04:16.755
 Another bug can hide in the next lines, so Jack follows the numbers through the block.
 
-00:03:57.273 --> 00:04:02.048
+00:04:17.455 --> 00:04:22.735
 A head gives each pair of tokens a score: how much does one token need the other?
 
-00:04:02.748 --> 00:04:04.695
+00:04:23.435 --> 00:04:25.568
 Three tokens give a table of nine scores.
 
-00:04:05.395 --> 00:04:09.448
+00:04:26.268 --> 00:04:30.721
 A token must not see the tokens after it, so the code closes these cells.
 
-00:04:10.148 --> 00:04:14.247
+00:04:31.421 --> 00:04:35.944
 Then a function called softmax changes each row into parts that add up to one.
 
-00:04:14.947 --> 00:04:19.761
+00:04:36.644 --> 00:04:41.971
 For example, token three takes six tenths from token two and three tenths from token one.
 
-00:04:20.461 --> 00:04:23.059
+00:04:42.671 --> 00:04:45.520
 The last tenth comes from token three itself.
 
-00:04:23.759 --> 00:04:26.749
+00:04:46.220 --> 00:04:49.533
 With these parts, the head mixes the numbers of the tokens.
 
-00:04:28.949 --> 00:04:32.125
+00:04:51.733 --> 00:04:55.248
 Now attention has a result, and it does not replace the input.
 
-00:04:32.825 --> 00:04:34.111
+00:04:55.948 --> 00:04:57.362
 It adds the result to the input.
 
-00:04:35.111 --> 00:04:41.066
+00:04:58.362 --> 00:05:04.944
 For example, the input is two, the result is one tenth, and the output is two point one.
 
-00:04:41.766 --> 00:04:43.228
+00:05:05.644 --> 00:05:07.242
 This is called a residual connection.
 
-00:04:43.928 --> 00:04:47.682
+00:05:07.942 --> 00:05:12.089
 So the first text is not lost, also after thirty-two blocks.
 
-00:04:48.382 --> 00:04:53.686
+00:05:12.789 --> 00:05:18.661
 And before each part, a norm keeps the numbers in a stable range, not too big and not too small.
 
-00:04:55.886 --> 00:04:58.573
+00:05:20.861 --> 00:05:23.830
 The second part of the block is the feed-forward network.
 
-00:04:59.273 --> 00:05:04.085
+00:05:24.530 --> 00:05:29.856
 It works on each token alone: eight numbers become sixteen, and then eight again.
 
-00:05:04.785 --> 00:05:09.061
+00:05:30.556 --> 00:05:35.286
 The team of Jack runs a real model: Llama three, with eight billion parameters.
 
-00:05:09.761 --> 00:05:13.742
+00:05:35.986 --> 00:05:40.368
 Parameters are the numbers that a model learns, and they fill the memory of the server.
 
-00:05:14.442 --> 00:05:16.921
+00:05:41.068 --> 00:05:43.806
 In each block, attention has about forty-two million of them.
 
-00:05:17.621 --> 00:05:21.458
+00:05:44.506 --> 00:05:48.764
 The feed-forward network has about one hundred and seventy-six million, four times as many.
 
-00:05:23.658 --> 00:05:26.620
+00:05:50.964 --> 00:05:54.249
 After the last block, the model needs the next token.
 
-00:05:27.320 --> 00:05:31.377
+00:05:54.949 --> 00:05:59.445
 It takes the row of the last token, and it gives a score to each token that it knows.
 
-00:05:32.077 --> 00:05:35.480
+00:06:00.145 --> 00:06:03.905
 The small model knows ten tokens, so the row has ten scores.
 
-00:05:36.180 --> 00:05:39.632
+00:06:04.605 --> 00:06:08.431
 Then a second softmax changes the scores into probabilities.
 
-00:05:40.332 --> 00:05:44.070
+00:06:09.131 --> 00:06:13.279
 Temperature, the setting that you know from an API, acts only here.
 
-00:05:44.770 --> 00:05:46.954
+00:06:13.979 --> 00:06:16.408
 It does not change the softmax inside attention.
 
-00:05:49.154 --> 00:05:52.947
+00:06:18.608 --> 00:06:22.777
 One part is still missing: attention does not see the order of the tokens.
 
-00:05:53.647 --> 00:05:58.420
+00:06:23.477 --> 00:06:28.738
 Dog bites man, and man bites dog: the same three tokens give the same scores.
 
-00:05:59.120 --> 00:06:02.638
+00:06:29.438 --> 00:06:33.313
 Two numbers make a point, and the model can turn a point by an angle.
 
-00:06:03.338 --> 00:06:07.581
+00:06:34.013 --> 00:06:38.686
 So it turns the numbers of each token, and the angle grows with the position.
 
-00:06:08.281 --> 00:06:12.162
+00:06:39.386 --> 00:06:43.662
 Attention compares two tokens, and only the difference of their angles counts.
 
-00:06:12.862 --> 00:06:17.252
+00:06:44.362 --> 00:06:49.196
 Take positions five and three, and then one hundred and five and one hundred and three.
 
-00:06:17.952 --> 00:06:21.531
+00:06:49.896 --> 00:06:53.843
 Both pairs are two steps apart, so both get the same score.
 
-00:06:22.231 --> 00:06:23.536
+00:06:54.543 --> 00:06:56.002
 This method is called RoPE.
 
-00:06:25.736 --> 00:06:30.490
+00:06:58.202 --> 00:07:03.468
 Jack knows each step of the block now, so he can test his code with four questions.
 
-00:06:31.190 --> 00:06:32.927
+00:07:04.168 --> 00:07:06.085
 First: do the shapes fit?
 
-00:06:33.627 --> 00:06:38.512
+00:07:06.785 --> 00:07:12.192
 Yes, and this is the easy case, because Python stops with an error when they do not fit.
 
-00:06:39.212 --> 00:06:41.945
+00:07:12.892 --> 00:07:15.914
 Second: does each head hold the right numbers?
 
-00:06:42.645 --> 00:06:47.583
+00:07:16.614 --> 00:07:22.089
 He takes one token that he knows, and he compares its first half with the row in head one.
 
-00:06:48.283 --> 00:06:52.508
+00:07:22.789 --> 00:07:27.470
 An assert does this, and an assert stops the program when something is false.
 
-00:06:53.208 --> 00:06:55.618
+00:07:28.170 --> 00:07:30.829
 With the old line, the test fails at once.
 
-00:06:56.318 --> 00:06:57.728
+00:07:31.529 --> 00:07:33.086
 With the two steps, it passes.
 
-00:06:59.928 --> 00:07:03.063
+00:07:35.286 --> 00:07:38.769
 Third: does each row of the softmax add up to one?
 
-00:07:03.763 --> 00:07:07.982
+00:07:39.469 --> 00:07:44.140
 No, because his softmax runs down the columns, and not along the rows.
 
-00:07:08.682 --> 00:07:11.803
+00:07:44.840 --> 00:07:48.292
 He changes this setting, and each row adds up to one.
 
-00:07:12.503 --> 00:07:14.601
+00:07:48.992 --> 00:07:51.313
 Fourth: can a token see a later token?
 
-00:07:15.301 --> 00:07:19.458
+00:07:52.013 --> 00:07:56.614
 Yes, because Jack forgot to close these cells, and now he adds the line.
 
-00:07:20.158 --> 00:07:22.959
+00:07:57.314 --> 00:08:00.415
 So he had three bugs, and not one of them gave an error.
 
-00:07:23.659 --> 00:07:26.958
+00:08:01.115 --> 00:08:04.762
 Jack trains the small model again, and now the loss falls.
 
-00:07:29.158 --> 00:07:31.046
+00:08:06.962 --> 00:08:09.051
 Do you need this in your daily work?
 
-00:07:31.746 --> 00:07:35.180
+00:08:09.751 --> 00:08:13.549
 Do you only send texts to the API of a provider?
 
-00:07:35.880 --> 00:07:39.840
+00:08:14.249 --> 00:08:18.657
 Then you need no shapes, and this picture of a block is enough.
 
-00:07:40.540 --> 00:07:42.596
+00:08:19.357 --> 00:08:21.633
 Do you run a model on your own server?
 
-00:07:43.296 --> 00:07:47.787
+00:08:22.333 --> 00:08:27.319
 Then read its config file, because these sizes tell you how much memory it needs.
 
-00:07:48.487 --> 00:07:51.410
+00:08:28.019 --> 00:08:31.258
 Do you change the code of a model, or train one?
 
-00:07:52.110 --> 00:07:55.915
+00:08:31.958 --> 00:08:36.169
 Then write the shape next to each line, and test the values too.
 
-00:07:58.115 --> 00:08:01.089
+00:08:38.369 --> 00:08:41.671
 A few rules help with each table of numbers.
 
-00:08:01.789 --> 00:08:04.707
+00:08:42.371 --> 00:08:45.608
 Start with three tokens, because you can check them by eye.
 
-00:08:05.407 --> 00:08:08.344
+00:08:46.308 --> 00:08:49.554
 Write the shape as a comment next to each line.
 
-00:08:09.044 --> 00:08:12.988
+00:08:50.254 --> 00:08:54.628
 Test one value that you know, because a right shape can hold wrong numbers.
 
-00:08:13.688 --> 00:08:16.469
+00:08:55.328 --> 00:08:58.412
 Say for each softmax what adds up to one.
 
-00:08:17.169 --> 00:08:21.486
+00:08:59.112 --> 00:09:03.902
 Do not use reshape to swap two axes, because it only cuts the row again.
 
-00:08:22.186 --> 00:08:25.395
+00:09:04.602 --> 00:09:08.160
 Do not wait for an error, because most of these bugs are quiet.
 
-00:08:26.095 --> 00:08:29.213
+00:09:08.860 --> 00:09:12.329
 And do not start a long training before the small test passes.
 
-00:08:31.413 --> 00:08:32.727
+00:09:14.529 --> 00:09:15.981
 So this is the whole picture.
 
-00:08:33.427 --> 00:08:37.661
+00:09:16.681 --> 00:09:21.367
 Three tokens go in as a table, and each head gets one half of each token.
 
-00:08:38.361 --> 00:08:43.414
+00:09:22.067 --> 00:09:27.666
 Attention mixes the tokens, and the feed-forward network works on each one alone.
 
-00:08:44.114 --> 00:08:48.123
+00:09:28.366 --> 00:09:32.807
 Each part adds its result, and a table of the same size comes out.
 
-00:08:48.823 --> 00:08:49.994
+00:09:33.506 --> 00:09:34.801
 Now it is your turn.
 
-00:08:50.694 --> 00:08:54.559
+00:09:35.501 --> 00:09:39.778
 Find one reshape in your own code or in the script of this lesson.
 
-00:08:55.259 --> 00:08:58.586
+00:09:40.478 --> 00:09:44.163
 Which value do you know, and where must it be after the cut?
 
-00:08:59.286 --> 00:09:00.566
+00:09:44.863 --> 00:09:46.274
 Write one assert for it.

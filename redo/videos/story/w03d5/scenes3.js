@@ -16,9 +16,9 @@
     // the permits: they drop in, a burst takes all of them, then one comes back each second
     function rest(n) { v.move('b9w', false, [[0, G]]); v.move('b9s', false, [[0, { x: G.x, y: G.y + 142, z: -120 }]]); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, false, [[0, n === 2 || n === 3 || n > 4 ? at(i) : GONE]]); }); }
     return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); sway('b9cam', mv); },
-      2: function (mv) { rest(2); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(2, '@permits') + i * 170, 560, 190)); }); }, 3: function () { rest(3); },
+      2: function (mv) { rest(2); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(2, '@permits') + i * 170, 560, 110)); }); }, 3: function () { rest(3); },
       4: function (mv) { rest(4); if (mv) [4, 3, 2, 1, 0].forEach(function (i, j) { var q = at(i), t0 = L(4, '@thirty') + j * 110; v.move('b9' + i, true, [[0, q], [t0, q, v.IO], [t0 + 260, Object.assign({}, q, { y: q.y - 150, z: 60 }), v.IN], [t0 + 620, { x: 500, y: 214, z: 60, s: .6, o: 0 }]]); }); v.glow('b9wr', mv, L(4, '@only'), 1600); },
-      5: function (mv) { rest(5); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(5, '@thirty') + i * 420, 520, 190)); }); }, 6: function () { rest(6); } } };
+      5: function (mv) { rest(5); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(5, '@thirty') + i * 420, 520, 110)); }); }, 6: function () { rest(6); } } };
   };
 
   S[10] = function () {
@@ -46,7 +46,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 640, R = 770, M = [['The library', 'client = anthropic.Anthropic()', 3, 2, '@library', '@three', '3 requests'], ['A loop', 'for attempt in range(3):', 9, 3, '@loop', '@nine', '3 × 3 = 9'], ['The workflow engine', 'RetryPolicy(maximum_attempts=3)', 27, 4, '@workflow', '@seven', '3 × 3 × 3 = 27']];
     M.forEach(function (q, i) { var y = 112 + i * 138;
-      s += w.ide(X, y, W, 116, q[0], { on: q[3], now: [q[3] + q[4]], wait: q[4] }) + w.src(X + 12, y + 84, W - 24, 1, q[1], { on: q[3], now: [q[3] + q[5]], wait: q[4] });
+      s += w.ide(X, y, W, 116, q[0], { on: q[3], now: [q[3] + q[4]], wait: i ? q[4] : L(2, '@library') + 450 }) + w.src(X + 12, y + 84, W - 24, 1, q[1], { on: q[3], now: [q[3] + q[5]], wait: i ? q[4] : L(2, '@library') + 450 });
       s += w.txt(R, y + 34, q[6], { on: q[3], now: [], wait: q[5] }, B); });
     s += w.txt(X, 150, 'Where does the code try again?', { on: 0, off: '2@library' }, { s: 'font-weight:700;font-size:30px' }) + k.squares(X, 190, 27, 27, 34, CLAY, { on: 0, off: '2@library' }) + w.txt(X, 280, '27 requests for one question', { on: 0, off: '2@library' }, w.BAD) + w.who('Victor', 1080, 460, 1.6, { on: 0, off: '2@library', now: [1] });
     s += [0, 1, 2].map(function (i) { return w.ok(X + W - 34, 134 + i * 138, { on: 5, wait: 300 + i * 200 }); }).join('');

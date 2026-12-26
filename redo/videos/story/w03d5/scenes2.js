@@ -32,7 +32,7 @@
       [5, '@check', '+', 'if is_spend_limit(error): stop_and_tell()', 'A check for the limit', 5, '@stops'],
       [6, '@key', '+', 'headers={"Idempotency-Key": bill.key}', 'The key of the payment', 6, '@line']];
     s += w.win(X, 112, W, 454, 'What changes in the code', 'code', { on: 0, now: [] }) + r.map(function (q, i) { var y = 180 + i * 62, p = q[2] === '+';
-      return part('<rect class="hl" x="' + (X + 14) + '" y="' + (y - 4) + '" width="' + (W - 28) + '" height="56" rx="10"/><rect x="' + (X + 20) + '" y="' + y + '" width="' + (W - 40) + '" height="48" rx="7" fill="' + (p ? '#DDEEDD' : '#F6E1DC') + '"/>' + k.mono(X + 34, y + 31, q[2] + ' ' + q[3]), KP({ on: p ? q[0] : 0, now: [q[0] + q[1]], wait: p ? q[1] : 0 })) + (q[4] ? w.txt(R, y + 32, q[4], { on: q[5], wait: q[6] }, B) : ''); }).join('');
+      return part('<rect class="hl" x="' + (X + 14) + '" y="' + (y - 4) + '" width="' + (W - 28) + '" height="56" rx="10"/><rect x="' + (X + 20) + '" y="' + y + '" width="' + (W - 40) + '" height="48" rx="7" fill="' + (p ? '#DDEEDD' : '#F6E1DC') + '"/>' + k.mono(X + 34, y + 31, q[2] + ' ' + q[3]), KP({ on: p ? q[0] : 0, now: [q[0] + q[1]], wait: p ? q[1] : 0 })) + (q[4] ? w.txt(R, y + 32, q[4], { on: q[5], wait: q[5] === 3 ? L(3, '@two') + 450 : q[6] }, B) : ''); }).join('');
     s += w.txt(R, 212, 'The library stays', { on: 1, off: '3@two', wait: '@library' }, B) + part(k.note(R, 246, 'Not 10 minutes'), KP({ on: 4, now: [], wait: '@ten' })).replace('y="246"', 'y="236"');
     s += w.txt(X, 610, 'One layer, two limits, one check, one key', { on: 6, wait: '@line' }, { s: 'font-weight:700;font-size:26px' });
     return { s: s, dy: 2 };
@@ -63,7 +63,7 @@
       ['Is the account at its limit?', 'The 429 with one more line', 'Stop, and tell a person', 'No second try', 4, '@account', '@stop', '@person', CLAY],
       ['Does the last try fail too?', 'The limit is reached', 'Use a second model', 'Or show a clear message', 5, '@last', '@second', '@message', '#8DA3C4']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
-      s += k.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: i ? L(1, '@three') + i * 200 : 0 }) + k.duo(X, y, W, r[0], r[1], { on: i ? r[4] : 1, now: [r[4] + r[5]], wait: i ? 0 : '@questions' }, '#8DA3C4');
+      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@you', 0) + i * 200 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4] + r[5]], wait: L(1, '@ask', 0) + i * 380 }, '#8DA3C4');
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, i === 2 ? CLAY : NAVY) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[8], {}, { on: r[4], wait: Math.max(L(r[4], r[6]) + 200, L(r[4], r[7])) }); });
     s += w.block(X, 570, 300, 54, 'The log of your app', BLUE[0], BLUE[1], { on: 1, now: ['1@log'], wait: '@log' }, 'code') + w.block(X + 324, 570, 420, 54, 'A review of code that calls a server', BLUE[0], BLUE[1], { on: 6, now: ['6@review'], wait: '@review' });
     return { s: s, dy: 0 };
@@ -88,7 +88,7 @@
     Q.forEach(function (q, i) { var y = 112 + i * 109, m = y + 47; s += k.duo(790, y, 394, q[0], q[1], { on: 1, now: [q[2] + q[3]], wait: 700 + i * 200 }, q[5]) + w.ar(i === 1 ? 'M652,' + m + ' H766' : 'M652,268 C716,268 706,' + m + ' 766,' + m, [778, m], { on: q[2], wait: q[3] }, i === 2 ? CLAY : NAVY); });
     s += w.txt(X, 366, 'One layer, with a limit', { on: 2, wait: '@layer' }, B);
     s += part('<rect class="sheet" x="' + X + '" y="448" width="1088" height="76" rx="12"/>' + text(X + 28, 494, 'Each payment', B), KP({ on: 4, now: ['4@payment'], wait: 0 })) + w.chip(X + 210, 486, 262, 'BILL-2040:day-28', { on: 4, now: ['4@key'], wait: '@key' }) + w.txt(X + 500, 494, 'The customer pays one time', { on: 4, wait: '@customer' }, w.G) + w.ok(X + 1040, 486, { on: 4, wait: '@one#2' });
-    s += part('<rect x="' + X + '" y="544" width="1088" height="96" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(X + 26, 584, 'Your turn', B), KP({ on: 5, now: [], wait: '@turn' })) + k.num(X + 180, 576, 1, { on: 5, wait: '@search' }) + w.txt(X + 208, 584, 'Search your code for “except Exception”', { on: 5, wait: '@search' }) + k.num(X + 180, 618, 2, { on: 6, wait: '@each' }) + w.txt(X + 208, 626, 'For each place, write down who must act', { on: 6, wait: '@each' });
+    s += part('<rect x="' + X + '" y="540" width="1088" height="108" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(X + 26, 584, 'Your turn', B), KP({ on: 5, now: [], wait: '@turn' })) + k.num(X + 180, 576, 1, { on: 5, wait: '@search' }) + w.txt(X + 208, 584, 'Search your code for “except Exception”', { on: 5, wait: '@search' }) + k.num(X + 180, 618, 2, { on: 6, wait: '@each' }) + w.txt(X + 208, 626, 'For each place, write down who must act', { on: 6, wait: '@each' });
     return { s: s, dy: 0 };
   };
 })();

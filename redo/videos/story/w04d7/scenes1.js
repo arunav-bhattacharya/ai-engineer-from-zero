@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.z, O = t.O, N = t.N, A = t.A, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, tok = k.tokd, w4 = k.work, C = k.tokd, part = k.part, text = k.text, label = k.label, KP = t.KP, v = k.studio, bold = 'font-weight:650';
   var BLUE = '#8DA3C4', TEAL = '#5E9698', SAGE = '#93AB90', PLUM = '#84749B', BADT = 'font-weight:650;fill:#8E4636';
-  var W = k.w4 = { HELP: { top: '#8A93A8', topD: '#6F788D', hair: '#A9865C', cut: 'short', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' }, BOY: { top: '#93AB90', topD: '#748D72', hair: '#6B4A35', pants: '#3F4B66', pantsD: '#323D56', bag: '#8DA3C4' }, DOC: { coat: 1, steth: 1, hair: '#7E7A78', cut: 'crop', pants: '#53606F', pantsD: '#434E5B' } };
+  var W = k.w4 = { HELP: { top: '#8A93A8', topD: '#6F788D', hair: '#A9865C', cut: 'short', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' }, BOY: { top: '#93AB90', topD: '#748D72', hair: '#6B4A35', pants: '#3F4B66', pantsD: '#323D56', bag: '#8DA3C4' }, DOC: { who: 'cu13', coat: 1, steth: 1, hair: '#7E7A78', cut: 'crop', pants: '#53606F', pantsD: '#434E5B' } };
   W.ticket = function (x, y, o, w) { return t.paper(x, y, w || 420, 164, 'Ticket 11', TEAL, o) + t.txt(x + 24, y + 98, 'Someone changed the email on my', o) + t.txt(x + 24, y + 132, "account. Now I can't log in.", o); };
   // the front desk of the school: a room, the desk with the helper, the boy, Grace
   W.desk = function (g, h, b, gr) { var p = t.at(g, 22, 2); return t.room('CityOffice', g, 104, 66, A()) + k.part(k.halo(p[0], p[1] - 14, 50, 28) + k.draw('PhoneDesk', p[0], p[1], g.f * 1.1, { who: W.HELP }), t.KP(h)) + (b ? t.thing('Pupil', g, -22, -44, b, Object.assign({}, W.BOY), 24) : '') + (gr ? t.who('Helen', g, -84, -26, gr) : ''); };
@@ -30,7 +30,7 @@
     s += w4.tag('Exactly one label', 905, 604, { on: 3, now: ['3@one'], wait: '@one' }) + w4.tag('No rule: a guess', 331, 604, { on: 5, now: ['5@guess'], wait: '@guess' });
     var g5 = L(5, '@guess');
     return { s: s, go: k.d3(5, [['u3a', [[0, GA]]], ['u3b', [[0, GB]]], ['u3n', [[0, v.on(GA, { x: 0, y: 116, z: 8 })]]], ['u3m', [[0, v.on(GB, { x: 0, y: 116, z: 8 })]]],
-      ['u3t', [[0, MID], [2, up(780, 236), 'go', L(2, '@login') - 300, 700], [2, up(1060, 236), 'go', L(2, '@fraud') - 400, 700, up(780, 236)], [3, MID, 'go', L(3, '@one') - 200, 700], [5, IN, 'go', g5, 800], [5, 0, 'cut', g5 + 900]]], ['u3x', [[5, IN, 'in', g5 + 860]]]], { 2: function (mv) { v.glow('u3ar', mv, L(2, '@login'), 1300); v.glow('u3br', mv, L(2, '@fraud'), 1500); if (mv) twoWay(); } }) };
+      ['u3t', [[0, MID], [2, up(780, 236), 'go', L(2, '@login') - 300, 700], [2, up(1060, 236), 'go', L(2, '@fraud') - 400, 700, up(780, 236)], [3, MID, 'go', L(3, '@one') - 200, 700], [5, IN, 'go', g5, 800], [5, 0, 'cut', g5 + 900]]], ['u3x', [[5, IN, 'in', g5 + 860]]]], { 2: function (mv) { v.glow('u3ar', mv, L(2, '@login'), 1300); v.glow('u3br', mv, L(2, '@fraud'), 1000); if (mv) twoWay(); } }) };
     // two ways in one sentence: first over the one box, then over the other
     function twoWay() { var a = L(2, '@login') - 300, b = Math.max(a + 900, L(2, '@fraud') - 400), P = up(780, 236), Q = up(1060, 236); v.move('u3t', true, [[0, MID], [a, MID, v.IO], [a + 700, P], [b, P, v.IO], [b + 700, Q]]); }
   };

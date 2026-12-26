@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The model copies too much |  | 40 s |
-| 2 | A hundred messages, many forms |  | 37 s |
-| 3 | One finished box |  | 22 s |
-| 4 | A bear in each box |  | 24 s |
-| 5 | The same in the prompt |  | 31 s |
-| 6 | One solved example |  | 33 s |
-| 7 | Why one example is enough |  | 27 s |
-| 8 | The accidents come too |  | 31 s |
-| 9 | What a model takes from examples |  | 28 s |
-| 10 | One more example is not enough |  | 29 s |
-| 11 | Which examples to pick |  | 28 s |
-| 12 | Two places for the examples |  | 31 s |
-| 13 | How many examples? | Flat | 30 s |
-| 14 | What examples repair, and what not |  | 41 s |
-| 15 | When to use examples |  | 27 s |
-| 16 | Dos and don’ts |  | 34 s |
-| 17 | The whole picture, and your turn |  | 25 s |
+| 1 | The model copies too much |  | 44 s |
+| 2 | A hundred messages, many forms |  | 41 s |
+| 3 | One finished box |  | 24 s |
+| 4 | A bear in each box |  | 27 s |
+| 5 | The same in the prompt |  | 34 s |
+| 6 | One solved example |  | 36 s |
+| 7 | Why one example is enough |  | 29 s |
+| 8 | The accidents come too |  | 34 s |
+| 9 | What a model takes from examples |  | 30 s |
+| 10 | One more example is not enough |  | 31 s |
+| 11 | Which examples to pick |  | 30 s |
+| 12 | Two places for the examples |  | 33 s |
+| 13 | How many examples? | Flat | 32 s |
+| 14 | What examples repair, and what not |  | 44 s |
+| 15 | When to use examples |  | 29 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:38.
+Total: about 9:23.
 
 ### 1. The model copies too much
 
-**Picture:** Jack, and five commit messages as solid cards in five forms. One good message lands as a pattern, and all cards take its form. Then two of them turn to clay: they have a ticket number that nobody gave. The name of the topic.
+**Picture:** Jack at his laptop asks an AI assistant for commit messages. Behind the scene, four messages have four forms. One good message comes on top, and all others take its form. Then its ticket is copied too, and two of these tickets do not exist. At the end, code takes them away.
 
 1. Jack lets an AI model write a short note for each change in his code: the commit message.
 2. A script must read these messages, but each one has another form, and more rules do not help.

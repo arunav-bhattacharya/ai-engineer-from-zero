@@ -21,27 +21,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The half answer |  | 37 s |
-| 2 | Ten lines, and one bad turn |  | 33 s |
-| 3 | The interpreter on the telephone |  | 31 s |
-| 4 | The desk is the chat loop |  | 32 s |
-| 5 | Two files, two jobs |  | 28 s |
-| 6 | An answer in pieces |  | 32 s |
-| 7 | Six steps in each turn |  | 32 s |
-| 8 | Before the first word, or after it |  | 31 s |
-| 9 | Four ways to end badly |  | 34 s |
-| 10 | Break it on purpose |  | 30 s |
-| 11 | Old messages go out in pairs |  | 40 s |
-| 12 | Find the strange answer later |  | 30 s |
-| 13 | When is this loop enough? |  | 35 s |
-| 14 | Dos and don’ts |  | 45 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | The half answer |  | 41 s |
+| 2 | Ten lines, and one bad turn |  | 36 s |
+| 3 | The interpreter on the telephone |  | 34 s |
+| 4 | The desk is the chat loop |  | 35 s |
+| 5 | Two files, two jobs |  | 31 s |
+| 6 | An answer in pieces |  | 35 s |
+| 7 | Six steps in each turn |  | 34 s |
+| 8 | Before the first word, or after it |  | 34 s |
+| 9 | Four ways to end badly |  | 37 s |
+| 10 | Break it on purpose |  | 33 s |
+| 11 | Old messages go out in pairs |  | 43 s |
+| 12 | Find the strange answer later |  | 33 s |
+| 13 | When is this loop enough? |  | 38 s |
+| 14 | Dos and don’ts |  | 50 s |
+| 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:22.
+Total: about 9:05.
 
 ### 1. The half answer
 
-**Picture:** A customer with a phone, a glass tube that brings the words from the AI model, and the reply in the chat. The tube breaks, and the words about the fee fall on the floor. The next answer is wrong. Then the name of the lesson.
+**Picture:** A customer, and the answer of the app on a sheet of paper. The words come one by one. The network drops, the sheet tears, and the lower half falls down in clay: but it costs 39 dollars. The upper half goes into the history as if it is complete, and the next answer is wrong. Then the name: the full sheet stands in the history.
 
 1. A customer asks the chat of your app: can I pay my bill after the due date?
 2. An AI model writes the answer word by word: yes, you can pay later.

@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One right answer in a hundred |  | 40 s |
-| 2 | The wrong amount in an issue |  | 33 s |
-| 3 | When do we meet? |  | 18 s |
-| 4 | With a pencil |  | 26 s |
-| 5 | Why steps help a model |  | 31 s |
-| 6 | Steps first, answer last |  | 28 s |
-| 7 | Models that think first |  | 28 s |
-| 8 | What the thinking costs |  | 26 s |
-| 9 | Effort is the dial |  | 30 s |
-| 10 | The same dial in your editor |  | 32 s |
-| 11 | Find your level with a test |  | 26 s |
-| 12 | Five tries, one vote |  | 27 s |
-| 13 | Steps are not proof |  | 33 s |
-| 14 | The model finds the rule, the code calculates |  | 29 s |
-| 15 | When to let a model think |  | 24 s |
-| 16 | Dos and don’ts |  | 37 s |
-| 17 | The whole path, and your turn |  | 31 s |
+| 1 | One right answer in a hundred |  | 44 s |
+| 2 | The wrong amount in an issue |  | 35 s |
+| 3 | When do we meet? |  | 20 s |
+| 4 | With a pencil |  | 28 s |
+| 5 | Why steps help a model |  | 33 s |
+| 6 | Steps first, answer last |  | 30 s |
+| 7 | Models that think first |  | 31 s |
+| 8 | What the thinking costs |  | 29 s |
+| 9 | Effort is the dial |  | 33 s |
+| 10 | The same dial in your editor |  | 35 s |
+| 11 | Find your level with a test |  | 28 s |
+| 12 | Five tries, one vote |  | 29 s |
+| 13 | Steps are not proof |  | 35 s |
+| 14 | The model finds the rule, the code calculates |  | 31 s |
+| 15 | When to let a model think |  | 26 s |
+| 16 | Dos and don’ts |  | 40 s |
+| 17 | The whole path, and your turn |  | 34 s |
 
-Total: about 8:18.
+Total: about 9:01.
 
 ### 1. One right answer in a hundred
 
-**Picture:** A customer asks how much is left to pay. The model must jump from the question to the answer in one leap, and the ball falls into the gap. Then steps rise in the gap, and the ball goes over them to the right amount.
+**Picture:** A customer in a cafe asks how much is left to pay, and the phone gives a wrong amount. Behind the scene, a ball jumps from the question up to the answer and falls back, again and again. Then three steps with small results fill the way, and the ball goes up over them to the right amount.
 
 1. A customer asks your bill app: how much do I still owe?
 2. An AI model answers at once, with only one number: nine hundred seventy-five dollars.

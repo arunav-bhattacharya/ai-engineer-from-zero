@@ -22,30 +22,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rows that mix |  | 37 s |
-| 2 | The code runs, and learns nothing |  | 25 s |
-| 3 | A shape |  | 32 s |
-| 4 | One block, two heads |  | 35 s |
-| 5 | One stack of sheets |  | 25 s |
-| 6 | A row for each guest |  | 17 s |
-| 7 | The direct cut |  | 32 s |
-| 8 | Two steps in the code |  | 32 s |
-| 9 | A score for each pair |  | 38 s |
-| 10 | Add, do not replace |  | 27 s |
-| 11 | The larger half |  | 28 s |
-| 12 | From the last block to the next token |  | 26 s |
-| 13 | The order of the tokens |  | 37 s |
-| 14 | The full job: test the values |  | 35 s |
-| 15 | The full job: two more quiet bugs |  | 30 s |
-| 16 | When do you need this? |  | 30 s |
-| 17 | Dos and don’ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 32 s |
+| 1 | The rows that mix |  | 41 s |
+| 2 | The code runs, and learns nothing |  | 27 s |
+| 3 | A shape |  | 35 s |
+| 4 | One block, two heads |  | 38 s |
+| 5 | One stack of sheets |  | 28 s |
+| 6 | A row for each guest |  | 19 s |
+| 7 | The direct cut |  | 35 s |
+| 8 | Two steps in the code |  | 34 s |
+| 9 | A score for each pair |  | 41 s |
+| 10 | Add, do not replace |  | 29 s |
+| 11 | The larger half |  | 31 s |
+| 12 | From the last block to the next token |  | 28 s |
+| 13 | The order of the tokens |  | 40 s |
+| 14 | The full job: test the values |  | 38 s |
+| 15 | The full job: two more quiet bugs |  | 32 s |
+| 16 | When do you need this? |  | 32 s |
+| 17 | Dos and don’ts |  | 37 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 9:12.
+Total: about 9:59.
 
 ### 1. The rows that mix
 
-**Picture:** Jack, and a large block. Three rows go in, each word in its own color. The rows come out with two words mixed, and no error comes. Then the name of the topic.
+**Picture:** Jack at his desk, the window with his test, and behind the scene his block of a language model. Three rows go in, one for each word. Three rows come out, but each one has the pieces of two words. Then the name of the topic, and the pieces go to their right places.
 
 1. Jack builds one part of a language model, the kind of AI that writes text.
 2. He sends in three words: dog bites man. The model works with numbers, so each word is one row.

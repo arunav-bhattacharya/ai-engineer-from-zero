@@ -63,7 +63,7 @@
   var ball = function (id, c) { return '<div class="a" id="' + id + '" style="left:-29px;top:-29px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 34% 28%,' + c + ')"></div>'; };
   var BLUE = '#B5D2FF 0%,#5B91E6 44%,#2F62BC 100%', CLAY = '#F0B3A2 0%,#CF6D57 46%,#994433 100%';
   k.gap = { T: T, FLOOR: FLOOR, html: function (id, balls, fs) {
-      var tow = T.map(function (q) { var H = FLOOR - q[3]; return v.solid(id + q[0], '', q[2], H, q[4], { d: 104, r: 20 }).replace(/<\/div>$/, '<div class="a" style="left:0;top:20px;width:' + q[2] + 'px;text-align:center;font-size:' + (fs || 24) + 'px;font-weight:700;color:#1B2C52"><span class="t">' + q[5] + '</span></div></div>'); }).join('');
+      var tow = T.map(function (q) { var H = FLOOR - q[3]; return v.solid(id + q[0], '', q[2], H, q[4], { d: 104, r: 20 }).replace(/<\/div>$/, '<div class="a" style="left:0;top:20px;width:' + q[2] + 'px;text-align:center;font-size:' + (fs || 22) + 'px;font-weight:600;color:#1B2C52"><span class="t">' + q[5] + '</span></div></div>'); }).join('');
       return v.shade(id + 'f', 760, 120, .17) + '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + tow + balls.map(function (b) { return ball(id + b[0], b[1] ? CLAY : BLUE); }).join('') + '</div>'; },
     mid: function (i) { var q = T[i]; return { x: q[1], y: (q[3] + FLOOR) / 2, z: 0 }; },
     top: function (i, up) { var q = T[i]; return { x: q[1], y: q[3] - 35 - (up || 0), z: -50 }; },

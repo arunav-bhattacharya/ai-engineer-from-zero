@@ -1,33 +1,25 @@
-/* Step 1, the opening, in the studio look: a question of a customer becomes a thick arrow on a floor with help pages. It points to the right page. Then a teammate changes the model, the arrow swings to another page and turns to clay, and the answer is wrong. */
+/* Step 1, the opening in three parts: a customer at a river, the phone with the help bot, and behind the scene the search. The block "Model A" holds an arrow, the question. It points to the right page, Late fees. Then a teammate puts "Model B" in its place, but only for the questions:
+   the arrow swings to the page Debit card, and the answer is wrong. At the title model A comes back, and the arrow points to the right page again. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, d = k.d3;
-  var N = { x: 950, y: 398, rx: 56, s: .73 }, A0 = { x: 990, y: 410, z: -240, rx: 74, s: .73 }, C = { x: 948, y: 376, rx: 56, s: .74 };
-  var CUSTOMER = { pose: 'phone', top: '#C08A6B', topD: '#A47356', hair: '#D9B98A', cut: 'bob', skin: '#EBC3A4', skinD: '#D6A985', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var k = KIT, S = k.S, t = k.studio, PAGES = [['Late fees', 'Skip one a year'], ['AutoPay', 'It pays each bill'], ['Debit card', '$3 a payment']], RH = 122, G = 14, UP = -41, DOWN = 41, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, h = 3 * RH + 2 * G, cx = x + 68, cy = y + h / 2, px = x + 222, z = y + h + G;
+    var arrow = function (c) { return T.svg('<path d="M' + cx + ' ' + (cy - 13) + 'h108v-19l40 32l-40 32v-19h-108z" fill="' + c + '" stroke="' + T.INK + '" stroke-width="1.4" stroke-linejoin="round"/>'); }, hub = function (id, s, fill, c) { return T.bar(id, cx - 58, cy - 32, 116, 64, s, { fill: fill, c: c, mid: 1, z: 24, b: 1 }); };
+    return T.top('h1', '', 'The question is an arrow') + T.top('h2', '', 'A new model', T.CLAY) + T.top('h3', '', 'The same model again')
+      + T.svg(T.box(x, y, 136, h, 14, '#F3F6FB', 1.2)) + T.t(x, y + 18, 'Model for<br>questions', 22, { w: 136, al: 'center' })
+      + PAGES.map(function (q, i) { var v = y + i * (RH + G); return T.bar('p' + i, px, v, w - 222, RH, '', { fill: '#F3F6FB', r: 13 }) + (i === 0 ? T.bar('good', px, v, w - 222, RH, '', { fill: '#CFE8DF', r: 13 }) : i === 2 ? T.bar('bad', px, v, w - 222, RH, '', { fill: '#F6D5CB', r: 13 }) : '') + T.t(px + 14, v + 26, q[0], 25, { b: 2 }) + T.t(px + 14, v + 66, q[1], 20.5); }).join('')
+      + T.g('arr', arrow(T.BLUE) + T.g('red', arrow('#B24A31')), cx, cy) + hub('ma', 'Model A', T.BLUE, '#fff') + hub('mb', 'Model B', '#C6D9F6')
+      + T.bar('z0', x, z, w, 66, '', { fill: '#F3F6FB' }) + T.bar('z1', x, z, w, 66, '', { fill: '#F6D5CB' }) + T.bar('z2', x, z, w, 66, '', { fill: '#CFE8DF' }) + T.row(x + 18, z, 66, 'Answer', 22, { c: T.MUT }) + T.g('a1', T.row(x + 104, z, 66, 'You pay $3 with a card', 24, { b: 1, c: T.CLAY })) + T.g('a2', T.row(x + 104, z, 66, 'Yes, one time each year', 24, { b: 1 }));
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu12-bank', clean: 1, tag: 'Customer', app: 'Help bot', sad: [5, '@wrong#2'], three: [2, '@small'], off: [6, '@embedding'], panel: panel,
+    chat: [{ me: ['Can I skip', 'the late fee?'], on: [1, '@can'] }, { from: 'Help bot', it: ['You pay $3', 'with a card.'], think: [1, '@fee'], on: [5, '@gives'] }, { bad: 'Wrong', on: [5, '@answer'] }] });
+  sc.play('h1', {}, [[3, '@changes', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@changes', { o: 1 }, 300, -200], [7, '@keep', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[7, '@keep', { o: 1 }, 300, -200]]);
+  sc.play('arr', { rz: UP, s: .05, o: 0 }, [[2, '@question', { s: .8, o: 1 }, 500], [2, '@points', { s: 1 }, 400], [4, '@arrow', { rz: DOWN }, 1100], [7, '@same', { rz: UP }, 900, 200]]);
+  sc.fade('red', 0, [[4, '@arrow', 1, 400, -500], [7, '@same', 0, 400, -200]]); sc.fade('good', 0, [[2, '@points', 1, 300, -300], [4, '@arrow', 0], [7, '@same', 1, 300, -500]]); sc.fade('bad', 0, [[4, '@points', 1, 300, 200], [7, '@same', 0]]);
+  sc.play('ma', {}, [[3, '@changes', { y: 150, rz: 14, o: 0 }, 480, 100], [7, '@keep', { y: -130, rz: 0 }, 20, -300], [7, '@keep', { y: 0, o: 1 }, 460, -420]]);
+  sc.play('mb', { y: -130, o: 0 }, [[3, '@changes', { y: 0, o: 1 }, 460, -480], [7, '@keep', { y: 150, rz: 14, o: 0 }, 480, 100]]);
+  sc.fade('z1', 0, [[5, '@gives', 1], [7, '@same', 0, 300, -500]]); sc.fade('a1', 0, [[5, '@gives', 1], [7, '@same', 0, 160, -400]]); sc.fade('z2', 0, [[7, '@same', 1, 300, -500]]); sc.fade('a2', 0, [[7, '@same', 1, 300, -600]]);
   S[1] = function () {
-    var F = d.floor('c1w', N, d.arrow('c1a', 330, 40, 'blue') + d.arrow('c1x', 330, 40, 'clay') + d.piece('c1m', 96, 96, 58, 24, 'sky', '') + d.piece('c1n', 96, 96, 58, 24, 'violet', '')), s = t.light(), g0 = F.deg(0), g1 = F.deg(1);
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 5, off: 6, wait: '@wrong#2' }, HERE);
-    s += t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene(F.html, { on: 0 }, 'c1c');
-    s += t.says(306, 44, ['Can I skip', 'the late fee?'], { on: 1, off: 6, wait: '@can' }, { size: 30, tail: 34 });
-    s += t.note(968, 618, 'The model for questions', { on: 2, off: 3, wait: '@model' }) + t.note(968, 618, 'A new model for questions', { on: 3, off: 6, wait: '@changes+500' });
-    s += t.sheet(384, 202, 298, 186, 'Help bot', { on: 5, off: 6, wait: '@bot' }, 1) + t.words(414, 268, 42, ['You pay $3', 'with a card'], { on: 5, off: 6, wait: '@answer' });
-    s += t.stamp(556, 178, 'Wrong', { on: 5, off: 6, wait: '@answer+300' }) + t.log(410, 410, 'app.log: 0 errors', { on: 5, off: 6, wait: '@no' });
-    s += t.name(84, 86, ['Embedding', 'models'], ['They turn a text into numbers', 'that stand for its meaning'], { on: 6, wait: '@embedding' }, '@numbers', 104);
-    s += t.promise(92, 470, [['Choose one', '@choose'], ['Call it in the right way', '@call'], ['Keep both sides the same', '@keep']], 7);
-    var MZ = { x: F.foot[0], y: F.foot[1], z: 60 }, hide = function (P, m) { return Object.assign({}, P, m, { o: 0 }); };
-    function rest(P, o) { F.rest({ P: P, bad: o.bad, none: o.none }); t.move('c1a', false, [[0, F.arrow(o.r === undefined ? g0 : o.r, o.a ? {} : { o: 0 })]]); t.move('c1x', false, [[0, F.arrow(g1, o.x ? {} : { o: 0 })]]); t.move('c1m', false, [[0, o.m ? MZ : hide(MZ)]]); t.move('c1n', false, [[0, o.n ? MZ : hide(MZ)]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, { none: 1 }); },
-      1: function (mv) { rest(N, {}); if (!mv) return; t.move('c1w', true, [[0, A0, t.OUT], [1700, N]]); F.up(500);
-        t.sway('c1c', 35000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 35000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(N, { a: 1, m: 1 }); if (!mv) return; var a = L(2, '@model', 0), b = L(2, '@arrow', -100); t.move('c1m', true, [[0, hide(MZ, { z: 320 })], [Math.max(100, a - 300), hide(MZ, { z: 320 }), t.IN], [a + 260, MZ, t.OUT], [a + 360, Object.assign({}, MZ, { z: 72 }), t.IN], [a + 460, MZ]]);
-        t.move('c1a', true, [[0, F.arrow(-90, { s: .1, o: 0 })], [b, F.arrow(-90, { s: .1, o: 0 }), t.OUT], [b + 200, F.arrow(-90, { s: .5 }), t.OUT], [b + 700, F.arrow(-90), t.IO], [b + 1500, F.arrow(g0 - 5), t.IO], [b + 1850, F.arrow(g0)]]); },
-      3: function (mv) { rest(N, { a: 1, n: 1 }); if (!mv) return; var a = L(3, '@changes', 0); t.move('c1m', true, [[0, MZ], [a, MZ, t.IO], [a + 650, Object.assign({}, MZ, { z: 330, x: MZ.x - 190 })], [a + 850, hide(MZ, { z: 380, x: MZ.x - 260 })]]); t.move('c1n', true, [[0, hide(MZ, { z: 380, x: MZ.x + 260 })], [a + 450, hide(MZ, { z: 380, x: MZ.x + 260 }), t.OUT], [a + 750, Object.assign({}, MZ, { z: 250, x: MZ.x + 120 }), t.IN], [a + 1250, MZ]]); },
-      4: function (mv) { rest(N, { x: 1, n: 1, bad: 1 }); if (!mv) return; var a = L(4, '@points', -300), way = [[0, F.arrow(g0)], [a, F.arrow(g0), t.IO], [a + 1300, F.arrow(g1 + 7), t.IO], [a + 1700, F.arrow(g1)]]; d.swap('c1a', 'c1x', way, a + 650); F.turn(1, a + 1500); },
-      5: function (mv) { rest(N, { x: 1, n: 1, bad: 1 }); if (mv) hop(L(5, '@wrong', 0)); },
-      6: function (mv) { rest(C, { x: 1, n: 1, bad: 1 }); t.move('c1w', mv, [[0, N], [330, N, t.IO], [1380, C]]); },
-      7: function (mv) { rest(C, { x: 1, n: 1, bad: 1 }); if (mv) hop(L(7, '@keep', 0)); }
-    } };
-    function hop(a) { var A = F.sign(1); t.move('c1wsc', true, [[0, A], [a, A, t.IO], [a + 300, Object.assign({}, A, { z: A.z + 40 }), t.IO], [a + 700, A]]); }
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Embedding', 'models'], ['They turn a text into numbers', 'that stand for its meaning'], { on: 6, wait: '@embedding+300' }, '@numbers', 104) + t.promise(92, 462, [['Choose one', '@choose'], ['Call it in the right way', '@call'], ['Keep both sides the same', '@keep']], 7) };
   };
 })();

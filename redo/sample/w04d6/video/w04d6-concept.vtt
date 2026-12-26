@@ -1,325 +1,325 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.094
+00:00:00.800 --> 00:00:04.445
 A customer asks your support bot: what is your late fee?
 
-00:00:04.794 --> 00:00:08.911
+00:00:05.145 --> 00:00:09.716
 The bot says twenty-nine dollars. It sounds sure, so the customer believes it.
 
-00:00:09.611 --> 00:00:14.717
+00:00:10.416 --> 00:00:16.067
 But this is not your real fee. The AI model behind the bot made the number up.
 
-00:00:15.417 --> 00:00:18.479
+00:00:16.767 --> 00:00:20.153
 It had no source for this number, and no error comes.
 
-00:00:19.179 --> 00:00:23.755
+00:00:20.853 --> 00:00:25.928
 This is a hallucination: an answer that sounds right, but no source supports it.
 
-00:00:24.455 --> 00:00:27.773
+00:00:26.628 --> 00:00:30.301
 The cure is a source under each answer, and a check in your code.
 
-00:00:28.473 --> 00:00:33.202
+00:00:31.001 --> 00:00:36.237
 In this video, you see why a model guesses, how to give it sources, and how to check its answer.
 
-00:00:35.402 --> 00:00:40.194
+00:00:38.437 --> 00:00:43.745
 Victor is a developer, and he builds the support bot of an app that pays bills.
 
-00:00:40.894 --> 00:00:45.051
+00:00:44.445 --> 00:00:49.046
 This morning, the wrong fee waits for him as an issue on GitHub.
 
-00:00:45.751 --> 00:00:49.284
+00:00:49.746 --> 00:00:53.659
 He opens the prompt, which is the text that his code sends to the model.
 
-00:00:49.984 --> 00:00:54.534
+00:00:54.359 --> 00:00:59.402
 The prompt says: you are a friendly support bot, and answer in one sentence.
 
-00:00:55.234 --> 00:00:56.950
+00:01:00.102 --> 00:01:02.018
 It says nothing about a fee.
 
-00:00:57.650 --> 00:01:01.458
+00:01:02.718 --> 00:01:06.937
 The model does not know that a fact is missing, and it does not tell anybody.
 
-00:01:03.658 --> 00:01:06.962
+00:01:09.137 --> 00:01:12.762
 Can one wrong answer hurt a company? It happened to an airline.
 
-00:01:07.662 --> 00:01:11.304
+00:01:13.462 --> 00:01:17.485
 The chatbot of Air Canada talked to a customer after a death in the family.
 
-00:01:12.004 --> 00:01:15.333
+00:01:18.185 --> 00:01:21.844
 It said: book the flight first, and ask for the discount later.
 
-00:01:16.033 --> 00:01:18.243
+00:01:22.544 --> 00:01:24.969
 The real policy did not allow this.
 
-00:01:18.943 --> 00:01:24.259
+00:01:25.669 --> 00:01:31.542
 A tribunal, a kind of court, made the airline pay about six hundred fifty dollars, plus fees.
 
-00:01:24.959 --> 00:01:27.595
+00:01:32.242 --> 00:01:35.141
 So the company pays for what its bot says.
 
-00:01:29.795 --> 00:01:34.743
+00:01:37.341 --> 00:01:42.830
 For the cure, think of a newspaper: a reporter must write about the new price of the bus.
 
-00:01:35.443 --> 00:01:39.097
+00:01:43.530 --> 00:01:47.592
 With an empty desk, he can only write what sounds right.
 
-00:01:39.797 --> 00:01:43.740
+00:01:48.292 --> 00:01:52.664
 So the editor gives him the papers of the bus company, and two rules.
 
-00:01:44.440 --> 00:01:46.456
+00:01:53.364 --> 00:01:55.607
 Write only what is in these papers.
 
-00:01:47.156 --> 00:01:50.613
+00:01:56.307 --> 00:02:00.135
 And if they do not say it, write that they do not say it.
 
-00:01:52.813 --> 00:01:55.797
+00:02:02.335 --> 00:02:05.640
 One more person works at the newspaper: the fact checker.
 
-00:01:56.497 --> 00:02:01.177
+00:02:06.340 --> 00:02:11.519
 The reporter gives her his text with two quotes, and she looks for each one in the papers.
 
-00:02:01.877 --> 00:02:04.595
+00:02:12.219 --> 00:02:15.227
 She finds the first quote, word for word.
 
-00:02:05.295 --> 00:02:09.008
+00:02:15.927 --> 00:02:20.030
 The second quote is not there, so the text does not go to print.
 
-00:02:11.208 --> 00:02:14.167
+00:02:22.230 --> 00:02:25.497
 Now each of these people gets a place in your app.
 
-00:02:14.867 --> 00:02:16.415
+00:02:26.197 --> 00:02:27.897
 The reporter is the model.
 
-00:02:17.115 --> 00:02:21.168
+00:02:28.597 --> 00:02:33.060
 The papers are your sources: help pages, rules, or rows of a database.
 
-00:02:21.868 --> 00:02:24.490
+00:02:33.760 --> 00:02:36.644
 The words of the editor are the rules in your prompt.
 
-00:02:25.190 --> 00:02:26.925
+00:02:37.344 --> 00:02:39.248
 The fact checker is your code.
 
-00:02:27.625 --> 00:02:32.836
+00:02:39.948 --> 00:02:45.714
 One thing is different: a reporter knows when he invents a quote, but a model often does not.
 
-00:02:35.036 --> 00:02:37.650
+00:02:47.914 --> 00:02:50.812
 Why does the model not say that it does not know?
 
-00:02:38.350 --> 00:02:42.624
+00:02:51.512 --> 00:02:56.256
 A model writes one word after the other, and each time it takes a word that is likely.
 
-00:02:43.324 --> 00:02:47.300
+00:02:56.956 --> 00:03:01.354
 After the words, the late fee is, a price is very likely.
 
-00:02:48.000 --> 00:02:50.942
+00:03:02.054 --> 00:03:05.317
 So a price comes, with a source or without one.
 
-00:02:51.642 --> 00:02:55.469
+00:03:06.017 --> 00:03:10.255
 And training makes this stronger, as Open AI wrote in an article.
 
-00:02:56.169 --> 00:03:01.285
+00:03:10.955 --> 00:03:16.625
 Think of an exam: an empty answer gets no point, but a guess can get one.
 
-00:03:01.985 --> 00:03:05.748
+00:03:17.325 --> 00:03:21.492
 So a model learns to guess, and a guess sounds the same as a fact.
 
-00:03:07.948 --> 00:03:10.257
+00:03:23.692 --> 00:03:26.237
 The first repair takes away the need to guess.
 
-00:03:10.957 --> 00:03:15.204
+00:03:26.937 --> 00:03:31.625
 Victor puts the fee rules into the prompt, and each piece gets a name, an id.
 
-00:03:15.904 --> 00:03:19.998
+00:03:32.325 --> 00:03:36.866
 Here the source says: a late fee of thirty dollars applies after the due date.
 
-00:03:20.698 --> 00:03:24.230
+00:03:37.566 --> 00:03:41.461
 Then he adds one rule: answer only from these sources.
 
-00:03:24.930 --> 00:03:28.430
+00:03:42.161 --> 00:03:46.039
 This is called grounding: the answer stands on a text that you gave.
 
-00:03:29.130 --> 00:03:32.338
+00:03:46.739 --> 00:03:50.272
 Now the bot says thirty dollars, and Victor can see the source.
 
-00:03:33.038 --> 00:03:38.158
+00:03:50.972 --> 00:03:56.661
 With many pages, a search must find the right ones first. The lesson Why RAG shows this.
 
-00:03:40.358 --> 00:03:42.770
+00:03:58.861 --> 00:04:01.516
 A customer asks: can I pay in euros?
 
-00:03:43.470 --> 00:03:47.219
+00:04:02.216 --> 00:04:06.351
 No source says anything about euros, so the model can guess again.
 
-00:03:47.919 --> 00:03:52.207
+00:04:07.051 --> 00:04:11.786
 Victor gives it exact words for this case: I do not have that information.
 
-00:03:52.907 --> 00:03:55.719
+00:04:12.486 --> 00:04:15.592
 Now the model has a way out that is not a guess.
 
-00:03:56.419 --> 00:03:59.909
+00:04:16.292 --> 00:04:20.150
 His code looks for these words, and it sends the customer to a person.
 
-00:04:00.609 --> 00:04:02.777
+00:04:20.850 --> 00:04:23.245
 It also writes the question to a log.
 
-00:04:03.477 --> 00:04:06.067
+00:04:23.945 --> 00:04:26.800
 This log shows which help page is missing.
 
-00:04:08.267 --> 00:04:11.183
+00:04:29.000 --> 00:04:32.230
 How does Victor know that the model really used the source?
 
-00:04:11.883 --> 00:04:16.780
+00:04:32.930 --> 00:04:38.352
 He asks for two things: first the exact sentence from the source, and then the answer.
 
-00:04:17.480 --> 00:04:22.616
+00:04:39.052 --> 00:04:44.761
 The reply is JSON, a text with named fields, so his code can read it.
 
-00:04:23.316 --> 00:04:27.043
+00:04:45.461 --> 00:04:49.592
 Look at one reply: the quote is the sentence about the thirty dollars.
 
-00:04:27.743 --> 00:04:28.945
+00:04:50.292 --> 00:04:51.630
 The answer comes after it.
 
-00:04:29.645 --> 00:04:32.936
+00:04:52.330 --> 00:04:55.972
 The model must copy the words first, so the answer builds on them.
 
-00:04:33.636 --> 00:04:37.570
+00:04:56.672 --> 00:05:01.026
 But this is still only text from a model, and a quote can be invented too.
 
-00:04:39.770 --> 00:04:41.301
+00:05:03.226 --> 00:05:04.922
 So the code checks each quote.
 
-00:04:42.001 --> 00:04:46.646
+00:05:05.622 --> 00:05:10.773
 It makes both texts small letters, and then it looks for the quote in the sources.
 
-00:04:47.346 --> 00:04:49.967
+00:05:11.473 --> 00:05:14.385
 If each quote is there, the customer sees the answer.
 
-00:04:50.667 --> 00:04:54.476
+00:05:15.085 --> 00:05:19.302
 If one quote is missing, the code blocks the answer and sends the way out.
 
-00:04:55.176 --> 00:04:58.172
+00:05:20.002 --> 00:05:23.323
 Victor tests this with three replies that he wrote by hand.
 
-00:04:58.872 --> 00:05:01.767
+00:05:24.023 --> 00:05:27.241
 The real quote passes, and the invented quote is blocked.
 
-00:05:02.467 --> 00:05:06.633
+00:05:27.941 --> 00:05:32.563
 The third quote has other words with the same meaning, and it is blocked too.
 
-00:05:07.333 --> 00:05:09.740
+00:05:33.263 --> 00:05:35.925
 So ask for short, exact quotes.
 
-00:05:11.940 --> 00:05:14.843
+00:05:38.125 --> 00:05:41.349
 What if a customer asks: how much do I owe?
 
-00:05:15.543 --> 00:05:19.382
+00:05:42.049 --> 00:05:46.300
 This amount is in no help page, and it is different for each customer.
 
-00:05:20.082 --> 00:05:24.037
+00:05:47.000 --> 00:05:51.380
 Here a tool helps: a function in your code that the model can ask for.
 
-00:05:25.137 --> 00:05:29.695
+00:05:52.080 --> 00:05:57.134
 The function reads the amount from the database, and the model only writes the sentence.
 
-00:05:30.395 --> 00:05:34.542
+00:05:57.834 --> 00:06:02.436
 Some people change a setting instead, the temperature, so that the words are less random.
 
-00:05:35.242 --> 00:05:38.987
+00:06:03.136 --> 00:06:07.284
 This does not help: the same wrong answer only comes back more often.
 
-00:05:41.187 --> 00:05:44.116
+00:06:09.484 --> 00:06:12.725
 Victor has a repair, but is the bot really better now?
 
-00:05:44.816 --> 00:05:49.366
+00:06:13.425 --> 00:06:18.457
 He writes a small test: some questions that the sources answer, and some that they do not.
 
-00:05:50.066 --> 00:05:52.323
+00:06:19.157 --> 00:06:21.659
 Each reply goes into one of three groups.
 
-00:05:53.023 --> 00:05:57.425
+00:06:22.359 --> 00:06:27.236
 Correct: the right answer, or an honest I do not know when no source has the fact.
 
-00:05:58.125 --> 00:06:01.652
+00:06:27.936 --> 00:06:31.847
 No answer: the bot gave up, but a source had the fact.
 
-00:06:02.352 --> 00:06:04.413
+00:06:32.547 --> 00:06:34.829
 Wrong: this is the group that costs money.
 
-00:06:05.113 --> 00:06:10.397
+00:06:35.529 --> 00:06:41.373
 Why count it alone? Open AI compared two models with nearly the same share of right answers.
 
-00:06:11.097 --> 00:06:15.880
+00:06:42.073 --> 00:06:47.372
 One was wrong on twenty-six percent, and the other one on seventy-five: it almost never gave up.
 
-00:06:16.580 --> 00:06:21.488
+00:06:48.072 --> 00:06:53.508
 When his test shows no wrong answer, Victor merges the change, and he closes the issue.
 
-00:06:23.688 --> 00:06:26.547
+00:06:55.708 --> 00:06:58.875
 How much of this do you need? Ask three questions.
 
-00:06:27.247 --> 00:06:33.237
+00:06:59.575 --> 00:07:06.203
 Is a wrong answer cheap, as with ideas for a title? Then read it yourself, and add nothing.
 
-00:06:33.937 --> 00:06:37.300
+00:07:06.903 --> 00:07:10.628
 Does a customer act on it, as with a fee or a rule?
 
-00:06:38.000 --> 00:06:40.745
+00:07:11.328 --> 00:07:14.388
 Then use sources, a way out, and the check of the quotes.
 
-00:06:41.445 --> 00:06:45.438
+00:07:15.088 --> 00:07:19.518
 Is it an exact value, such as an amount, a date or an order number?
 
-00:06:46.138 --> 00:06:48.789
+00:07:20.218 --> 00:07:23.159
 Then take it from your system, never from the model.
 
-00:06:49.489 --> 00:06:54.959
+00:07:23.859 --> 00:07:29.933
 The same rule helps when an assistant writes code with you: open the file, and run the test.
 
-00:06:57.159 --> 00:06:58.888
+00:07:32.133 --> 00:07:34.038
 Now some dos and don'ts.
 
-00:06:59.588 --> 00:07:03.894
+00:07:34.738 --> 00:07:39.512
 Do give each source an id, so that you can find the text behind an answer.
 
-00:07:04.594 --> 00:07:07.690
+00:07:40.212 --> 00:07:43.654
 Do allow the model to say that it does not know.
 
-00:07:08.390 --> 00:07:11.995
+00:07:44.354 --> 00:07:48.347
 Do check each quote in code, before a person reads the answer.
 
-00:07:12.695 --> 00:07:16.353
+00:07:49.047 --> 00:07:53.099
 Do run the test again after each change of the prompt or the model.
 
-00:07:17.053 --> 00:07:19.514
+00:07:53.799 --> 00:07:56.521
 Do not trust an answer because it sounds sure.
 
-00:07:20.214 --> 00:07:25.433
+00:07:57.221 --> 00:08:02.995
 Do not hope that one line in the prompt is enough, such as: do not invent facts.
 
-00:07:26.133 --> 00:07:29.906
+00:08:03.695 --> 00:08:07.865
 Do not only ask the model if its answer is true, because it can guess again.
 
-00:07:30.606 --> 00:07:34.909
+00:08:08.565 --> 00:08:13.335
 And do not count only the right answers, because the wrong ones cost money.
 
-00:07:37.109 --> 00:07:39.677
+00:08:15.535 --> 00:08:18.379
 Look at the whole picture one more time.
 
-00:07:40.377 --> 00:07:44.346
+00:08:19.079 --> 00:08:23.493
 Your code puts the sources, the rules and the question into the prompt.
 
-00:07:45.046 --> 00:07:47.775
+00:08:24.193 --> 00:08:27.214
 The model copies a quote, and then it answers.
 
-00:07:48.475 --> 00:07:52.603
+00:08:27.914 --> 00:08:32.478
 Your code looks for the quote: the answer goes to the customer, or the way out does.
 
-00:07:53.303 --> 00:07:57.836
+00:08:33.178 --> 00:08:38.207
 You cannot remove each wrong answer, but now you can stop many of them.
 
-00:07:58.536 --> 00:08:02.625
+00:08:38.907 --> 00:08:43.440
 Now take a bot of your own, and ask it for a fact that you never gave it.
 
-00:08:03.325 --> 00:08:07.525
+00:08:44.140 --> 00:08:48.797
 Then add one source and the way out, and ask the same question again.

@@ -19,29 +19,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The ticket in the wrong box |  | 34 s |
-| 2 | The wrong queue |  | 26 s |
-| 3 | Two labels fit |  | 18 s |
-| 4 | The boy with a headache |  | 26 s |
-| 5 | A written rule |  | 18 s |
-| 6 | The rules in the prompt |  | 27 s |
-| 7 | Tickets with known answers |  | 22 s |
-| 8 | Read the reply |  | 23 s |
-| 9 | Eighteen of twenty |  | 21 s |
-| 10 | Count fraud alone |  | 31 s |
-| 11 | Read the misses |  | 32 s |
-| 12 | Three prompts, one change |  | 30 s |
-| 13 | Is one ticket better? |  | 22 s |
-| 14 | What real tickets need |  | 31 s |
-| 15 | When to use such a classifier |  | 35 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The ticket in the wrong box |  | 37 s |
+| 2 | The wrong queue |  | 28 s |
+| 3 | Two labels fit |  | 20 s |
+| 4 | The boy with a headache |  | 28 s |
+| 5 | A written rule |  | 19 s |
+| 6 | The rules in the prompt |  | 29 s |
+| 7 | Tickets with known answers |  | 24 s |
+| 8 | Read the reply |  | 25 s |
+| 9 | Eighteen of twenty |  | 22 s |
+| 10 | Count fraud alone |  | 34 s |
+| 11 | Read the misses |  | 35 s |
+| 12 | Three prompts, one change |  | 32 s |
+| 13 | Is one ticket better? |  | 24 s |
+| 14 | What real tickets need |  | 33 s |
+| 15 | When to use such a classifier |  | 38 s |
+| 16 | Dos and don'ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 7:41.
+Total: about 8:20.
 
 ### 1. The ticket in the wrong box
 
-**Picture:** A machine, the AI model, sorts tickets into three boxes of glass: Fees, Fraud, Passwords. The ticket about the changed email goes past Fraud into Passwords, others fall on it, and it turns to clay. Then the name, Classifier, and the promise.
+**Picture:** A beam with the words AI model stands on three bins: Fees, Fraud, Passwords. The ticket about the changed email slides past Fraud and drops into Passwords. Two others drop on it, and it turns to clay. The bin Fraud shows the empty place. Then the name, Classifier, and the promise.
 
 1. A customer writes to your support app: someone changed my email, and now I cannot log in.
 2. An AI model reads each ticket and puts it into one box. This one goes into the wrong box.

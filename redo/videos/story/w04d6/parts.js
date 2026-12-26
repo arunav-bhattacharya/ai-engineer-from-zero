@@ -42,9 +42,9 @@
     return P.room(x, y, U, V, H, P.T.navy, b, w, null);
   };
   t.N = { x: 392, y: 398, f: 1.45 };
-  t.REP = { top: '#B98D5E', topD: '#9A7248', hair: '#5B4032', cut: 'short', wears: 'shirt', pants: '#4A5568', pantsD: '#3A4456' };
-  t.EDI = { top: '#5F7F78', topD: '#4A6761', hair: '#6E3B2A', cut: 'bun', wears: 'blazer', skin: '#C99B7C', skinD: '#B08566', pants: '#465069', pantsD: '#394259' };
-  t.FAC = { top: '#8E78A8', topD: '#745F8E', hair: '#241D1B', cut: 'long', skin: '#8A5F47', skinD: '#744D38', wears: 'jumper' };
+  t.REP = { who: 'Daniel', top: '#B98D5E', topD: '#9A7248', hair: '#5B4032', cut: 'short', wears: 'shirt', pants: '#4A5568', pantsD: '#3A4456' };
+  t.EDI = { who: 'Mia', top: '#5F7F78', topD: '#4A6761', hair: '#6E3B2A', cut: 'bun', wears: 'blazer', skin: '#C99B7C', skinD: '#B08566', pants: '#465069', pantsD: '#394259' };
+  t.FAC = { who: 'Zoe', top: '#8E78A8', topD: '#745F8E', hair: '#241D1B', cut: 'long', skin: '#8A5F47', skinD: '#744D38', wears: 'jumper' };
   t.news = function (o) { return KIT.part(k.under(t.N.x, t.N.y, 118, 70, t.N.f) + k.draw('NewsRoom', t.N.x, t.N.y, t.N.f), t.KP(o)); };
   t.thing = function (name, u, v, o, f, hx, hy) { var p = at(t.N, u, v), F = t.N.f; return k.solid(k.draw(name, p[0], p[1], F, f || {}), o, k.halo(p[0], p[1] + 4, (hx || 44) * F, (hy || 24) * F)); };
 })();

@@ -25,7 +25,7 @@
     s += t.harbour(H, 'f3', { on: 1, wait: '@island' }, ['1@ferry'], { wait: '@ferry' }) + part(label(950, 442, 'The ferry leaves at 10:00'), { on: 1, now: ['1@ten'], wait: '@ten' });
     s += k.person('', 650, 560, 1.14, { on: 2, now: ['2@father'], wait: '@father' }, Object.assign({ pose: 'phone', flip: 1, tag: 'A father' }, t.DAD)) + t.say(646, 404, 'When do we meet?', 650, { on: 2, now: ['2@when'], wait: '@when' });
     s += t.say(a[0], 236, 'At half past eight.', a[0], { on: 3, now: ['3@half'], wait: '@half' }) + part(k.halo(900, 556, 74, 74) + k.draw('WallClock', 900, 556, .98, { h: 8, m: 30 }), { on: 3, now: ['3@half'], wait: '@half' }) + part(text(992, 550, '8:30', B) + text(992, 582, 'He says it at once'), KP({ on: 3, wait: '@eight' }));
-    s += k.solid([[p3, t.KID], [p1, { top: '#5E9698', topD: '#47787B', hair: '#4A3325' }], [p2, { top: '#8DA3C4', topD: '#6E86AB', hair: '#33302F', skin: '#8F6750', skinD: '#7C5743', bag: '#8E9F66' }]].map(function (z) { return k.draw('Pupil', z[0][0], z[0][1], .5, z[1]); }).join(''), { on: 4, now: ['4@group'], wait: '@group' }, k.halo(p1[0], p1[1], 60, 30)) + part(k.cross(950 + 240, 330), KP({ on: 4, wait: '@misses' }));
+    s += k.solid([[p3, 'Max'], [p1, 'Emma'], [p2, 'Mia']].map(function (z) { return k.draw('Figure', z[0][0], z[0][1], .72, { who: z[1] }); }).join(''), { on: 4, now: ['4@group'], wait: '@group' }, k.halo(p1[0], p1[1], 60, 30)) + part(k.cross(950 + 240, 330), KP({ on: 4, wait: '@misses' }));
     return { s: s, go: { 0: function () { k.fly('f3', false, [[0, [0, 0], 1]]); }, 3: function () { k.fly('f3', false, [[0, [0, 0], 1]]); }, 4: function (mv) { var w = L(4, '@misses') - 500; k.fly('f3', mv, [[0, [0, 0], 1], [Math.max(100, w), [0, 0], 1, 'ease-in-out'], [Math.max(100, w) + 1500, [70 * H.f, 35 * H.f], 1]]); } } };
   };
 
@@ -72,13 +72,13 @@
     var s = '', TP = { x: 640, y: 402, rx: -14, ry: -5 }, TW = 1040, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, T2 = { x: 226, y: 574, rx: -14, ry: -5 }, a2 = v.on(T2, { x: 0, y: 1, z: -14 }), gone = { x: 640, y: 0, o: 0 };
     s += w.duo(96, 112, 420, 'Reasoning model', 'It writes steps with no request', { on: 0, now: ['1@reasoning'] }) + w.duo(536, 112, 300, 'Thinking', 'Its own steps', { on: 2, now: ['2@thinking'], wait: '@steps' }, '#84749B') + w.duo(856, 112, 328, 'From its training', 'No setting in the prompt', { on: 2, now: ['2@training'], wait: '@learned' });
     s += w.ltag('Is the balance more than $800?', 96, 250, { on: 3, now: ['3@balance'], wait: '@same' }) + w.txt(1184, 300, 'One reply: 574 tokens', { on: 5, now: ['5@tokens'], wait: '@five' }, { a: 'end', s: 'font-weight:650' }) + w.txt(96, 300, 'Thinking on', { on: 1, wait: '@steps' }, B);
-    s += v.scene(v.shade('q7f', 1040, 50, .15) + v.glass('q7w', TW, 120, '', { d: 76, r: 26, e: 7 }) + v.solid('q7t', 'Thinking', 890, 82, 'violet', { d: 48, fs: 30, r: 14 }) + v.solid('q7a', 'No', 92, 82, 'mint', { d: 48, fs: 30, r: 14 }), { on: 1, wait: '@steps' }, 'q7s', [2600, '50% 55%']);
+    s += v.scene(v.shade('q7f', 1040, 50, .15) + v.glass('q7w', TW, 120, '', { d: 76, r: 26, e: 7 }) + [0, 1, 2].map(function (i) { return v.solid('q7c' + i, 'Step ' + (i + 1), 210, 82, 'violet', { d: 48, fs: 28, r: 14 }); }).join('') + v.solid('q7t', 'Thinking', 890, 82, 'violet', { d: 48, fs: 30, r: 14 }) + v.solid('q7a', 'No', 92, 82, 'mint', { d: 48, fs: 30, r: 14 }), { on: 1, wait: '@steps' }, 'q7s', [2600, '50% 55%']);
     s += w.txt(96, 502, 'Thinking off', { on: 6, wait: '@off' }, B) + v.scene(v.glass('q7v', 230, 92, '', { d: 66, r: 24, e: 7 }) + v.solid('q7y', 'Yes', 130, 58, 'clay', { d: 38, fs: 28, r: 12 }), { on: 6, wait: '@off' }, 'q7u', [2600, '18% 78%']);
     s += w.txt(376, 564, '1 token, and wrong:', { on: 6, wait: '@wrong' }, WRONG) + w.txt(376, 598, 'the balance is $790', { on: 6, wait: '@wrong' });
-    function rest(n) { v.move('q7f', false, [[0, { x: 640, y: 476, z: -60 }]]); v.move('q7w', false, [[0, TP]]); v.move('q7t', false, [[0, n > 3 ? at(-58) : gone]]); v.move('q7a', false, [[0, n > 3 ? at(444) : gone]]); v.move('q7v', false, [[0, T2]]); v.move('q7y', false, [[0, n > 5 ? a2 : gone]]); }
-    var go = {}; [0, 1, 2, 3, 5].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[4] = function (m) { rest(4); if (!m) return; v.move('q7t', true, v.slide(at(-58), 0, 900, 420)); v.move('q7a', true, v.drop(at(444), Math.max(900, L(4, '@no', 0)))); };
-    go[6] = function (m) { rest(6); v.move('q7y', m, v.drop(a2, L(6, '@yes', 0), 560, 90)); };
+    function rest(n) { [0, 1, 2].forEach(function (i) { v.move('q7c' + i, false, [[0, n === 1 || n === 2 ? at(-398 + i * 222) : gone]]); }); v.move('q7f', false, [[0, { x: 640, y: 476, z: -60 }]]); v.move('q7w', false, [[0, TP]]); v.move('q7t', false, [[0, n > 3 ? at(-58) : gone]]); v.move('q7a', false, [[0, n > 3 ? at(444) : gone]]); v.move('q7v', false, [[0, T2]]); v.move('q7y', false, [[0, n > 5 ? a2 : gone]]); }
+    var go = {}; [0, 1, 2, 3, 5].forEach(function (n) { go[n] = function (m) { rest(n); if (n === 1 && m) [0, 1, 2].forEach(function (i) { v.move('q7c' + i, true, v.drop(at(-398 + i * 222), L(1, '@steps', 0) + 500 + i * 420, 520, 30)); }); }; });
+    go[4] = function (m) { rest(4); if (!m) return; v.move('q7t', true, v.slide(at(-58), 0, 900, 420)); v.move('q7a', true, v.drop(at(444), Math.max(900, L(4, '@no', 0)), 560, 30)); };
+    go[6] = function (m) { rest(6); v.move('q7y', m, v.drop(a2, L(6, '@yes', 0), 560, 20)); };
     return { s: s, dy: 0, go: go };
   };
 

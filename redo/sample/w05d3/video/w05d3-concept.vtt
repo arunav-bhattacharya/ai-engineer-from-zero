@@ -1,283 +1,283 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.203
+00:00:00.800 --> 00:00:05.672
 A customer asks the help bot of your bill app: can I skip the late fee?
 
-00:00:05.903 --> 00:00:11.806
+00:00:06.372 --> 00:00:12.914
 A small AI model turns the question into an arrow, and the arrow points to the right help page.
 
-00:00:12.506 --> 00:00:15.812
+00:00:13.614 --> 00:00:17.271
 Then a teammate changes this model, but only for the questions.
 
-00:00:16.512 --> 00:00:20.391
+00:00:17.971 --> 00:00:22.264
 Now the arrow of the same question points to the page about debit cards.
 
-00:00:21.091 --> 00:00:25.685
+00:00:22.964 --> 00:00:28.052
 The bot reads the wrong page and gives a wrong answer, and no error appears.
 
-00:00:26.386 --> 00:00:31.297
+00:00:28.752 --> 00:00:34.203
 You need to know embedding models: they turn a text into numbers that stand for its meaning.
 
-00:00:31.997 --> 00:00:36.063
+00:00:34.903 --> 00:00:39.411
 In this video, you choose one, call it in the right way, and keep both sides the same.
 
-00:00:38.263 --> 00:00:42.956
+00:00:41.611 --> 00:00:46.811
 Sam is a developer, and he runs this help bot for a company with an app for bills.
 
-00:00:43.656 --> 00:00:47.450
+00:00:47.511 --> 00:00:51.709
 An issue on GitHub says that the bot reads wrong pages since yesterday.
 
-00:00:48.150 --> 00:00:52.016
+00:00:52.409 --> 00:00:56.694
 All tests pass, so Sam compares the code with the last version.
 
-00:00:52.716 --> 00:00:56.399
+00:00:57.394 --> 00:01:01.479
 One line is new: the model for the questions has another name.
 
-00:00:57.099 --> 00:00:59.386
+00:01:02.179 --> 00:01:04.722
 The model for the pages is still the old one.
 
-00:01:01.586 --> 00:01:04.031
+00:01:06.922 --> 00:01:09.630
 Sam knows this mistake from two libraries.
 
-00:01:04.731 --> 00:01:10.009
+00:01:10.330 --> 00:01:16.173
 In the big city library, he finds a book about water taps, and it stands on shelf forty.
 
-00:01:10.709 --> 00:01:15.069
+00:01:16.873 --> 00:01:21.701
 Then he goes to the small library of his own town, and he walks to shelf forty.
 
-00:01:15.769 --> 00:01:18.597
+00:01:22.401 --> 00:01:25.545
 The shelf is there, but it is full of cook books.
 
-00:01:19.297 --> 00:01:24.019
+00:01:26.245 --> 00:01:31.480
 Each library has its own system, so a number works only in the library that gave it.
 
-00:01:26.219 --> 00:01:28.372
+00:01:33.680 --> 00:01:36.063
 Now put the real parts in their places.
 
-00:01:29.072 --> 00:01:33.455
+00:01:36.763 --> 00:01:41.617
 The library is the embedding model, because it gives each text a place.
 
-00:01:34.155 --> 00:01:38.969
+00:01:42.317 --> 00:01:47.651
 The number of the shelf is the list of numbers that the model gives, and its name is vector.
 
-00:01:39.669 --> 00:01:43.786
+00:01:48.351 --> 00:01:52.910
 The two libraries are the two models: one for the pages, and one for the questions.
 
-00:01:44.486 --> 00:01:48.785
+00:01:53.610 --> 00:01:58.362
 One thing is different: nobody can explain what each number of a vector means.
 
-00:01:50.985 --> 00:01:55.048
+00:02:00.562 --> 00:02:05.041
 What does an embedding model do? A text goes in, and a vector comes out.
 
-00:01:55.748 --> 00:02:00.778
+00:02:05.741 --> 00:02:11.292
 This one gives seven hundred sixty-eight numbers, for three words and also for three paragraphs.
 
-00:02:01.478 --> 00:02:04.810
+00:02:11.992 --> 00:02:15.665
 It writes no words, and it is much smaller than a chat model.
 
-00:02:05.510 --> 00:02:10.936
+00:02:16.365 --> 00:02:22.353
 The same text gets the same vector, so Sam sends each page only one time and saves the result.
 
-00:02:11.636 --> 00:02:16.719
+00:02:23.053 --> 00:02:28.689
 A long page is first cut into chunks, short pieces of text, and each chunk gets its own vector.
 
-00:02:18.919 --> 00:02:23.967
+00:02:30.889 --> 00:02:36.457
 Think of a vector as an arrow: texts with a similar meaning point in a similar direction.
 
-00:02:24.667 --> 00:02:28.946
+00:02:37.157 --> 00:02:41.881
 With one model, the question about the late fee points almost like the chunk about late fees.
 
-00:02:29.646 --> 00:02:33.986
+00:02:42.581 --> 00:02:47.374
 The search gives each chunk a score: the closer the directions, the higher the score.
 
-00:02:34.686 --> 00:02:39.038
+00:02:48.074 --> 00:02:52.872
 Another model has its own directions, so its arrow means nothing for these chunks.
 
-00:02:39.738 --> 00:02:44.795
+00:02:53.572 --> 00:02:59.157
 Both models of Sam give seven hundred sixty-eight numbers, so the database can still compare them.
 
-00:02:45.495 --> 00:02:49.413
+00:02:59.857 --> 00:03:04.182
 The search always gives a best chunk, but now its score is only noise.
 
-00:02:50.113 --> 00:02:54.845
+00:03:04.882 --> 00:03:10.100
 Only a vector of another length stops the database with an error, and you see the fault at once.
 
-00:02:57.045 --> 00:03:02.406
+00:03:12.300 --> 00:03:18.229
 The model is not the only thing that must match. Some models also need a label before each text.
 
-00:03:03.106 --> 00:03:08.564
+00:03:18.929 --> 00:03:24.972
 This model learned with two labels: search document for a chunk, and search query for a question.
 
-00:03:09.264 --> 00:03:14.945
+00:03:25.672 --> 00:03:31.952
 Why? A question is short, and it asks. The chunk with the answer is longer, and it tells.
 
-00:03:15.645 --> 00:03:19.030
+00:03:32.652 --> 00:03:36.392
 The labels show the model that these two different texts belong together.
 
-00:03:19.730 --> 00:03:24.590
+00:03:37.092 --> 00:03:42.467
 Sam leaves out the label of the question as a test: the score goes down, and no error appears.
 
-00:03:25.290 --> 00:03:28.539
+00:03:43.167 --> 00:03:46.765
 Each model has its own rule, so read its page before you use it.
 
-00:03:30.739 --> 00:03:33.463
+00:03:48.965 --> 00:03:51.957
 Where does the model run? You have two ways.
 
-00:03:34.163 --> 00:03:37.276
+00:03:52.657 --> 00:03:56.099
 You can run it on your own computer, with a program such as Ollama.
 
-00:03:37.976 --> 00:03:41.800
+00:03:56.799 --> 00:04:01.014
 Then a call costs nothing, and your text stays with you.
 
-00:03:42.500 --> 00:03:47.489
+00:04:01.714 --> 00:04:07.220
 Or you rent a model over the internet, and you pay for each token, a small piece of text.
 
-00:03:48.189 --> 00:03:53.060
+00:04:07.920 --> 00:04:13.296
 That is cheap too: ten thousand help pages cost about sixteen cents with a small model.
 
-00:03:53.760 --> 00:03:58.321
+00:04:13.996 --> 00:04:19.037
 The real cost is time, because with a new model, you must make all vectors again.
 
-00:04:00.521 --> 00:04:04.653
+00:04:21.237 --> 00:04:25.796
 Each model gives vectors of one length, and a longer vector takes more space.
 
-00:04:05.353 --> 00:04:10.019
+00:04:26.496 --> 00:04:31.645
 One million vectors of the small model need about three gigabytes in the database Postgres.
 
-00:04:10.719 --> 00:04:15.255
+00:04:32.345 --> 00:04:37.353
 A large model gives three thousand seventy-two numbers, and this is four times the space.
 
-00:04:15.955 --> 00:04:20.422
+00:04:38.053 --> 00:04:42.994
 An index makes the search fast, but in Postgres it takes two thousand numbers at most.
 
-00:04:21.122 --> 00:04:23.575
+00:04:43.694 --> 00:04:46.392
 So the long vector does not fit into the index.
 
-00:04:24.275 --> 00:04:28.671
+00:04:47.092 --> 00:04:51.949
 Ask the model for fewer numbers, or store each one in half the space, with less precision.
 
-00:04:30.871 --> 00:04:34.241
+00:04:54.149 --> 00:04:57.863
 Sam can also make a vector shorter himself, to save space.
 
-00:04:34.941 --> 00:04:38.918
+00:04:58.563 --> 00:05:02.945
 Some models put the most useful meaning into the first numbers, so he can cut off the rest.
 
-00:04:39.618 --> 00:04:45.137
+00:05:03.645 --> 00:05:09.747
 But a cut has a catch. Take a very small vector: three and four. Its arrow has the length five.
 
-00:04:45.837 --> 00:04:50.848
+00:05:10.447 --> 00:05:15.981
 The fastest score only multiplies and adds, and it is right only for arrows with the length one.
 
-00:04:51.548 --> 00:04:57.226
+00:05:16.681 --> 00:05:22.956
 So divide both numbers by five. This is called normalize: same direction, but the length is one.
 
-00:04:57.926 --> 00:05:02.601
+00:05:23.656 --> 00:05:28.821
 Now cut off the second number. The arrow is too short: its length is only zero point six.
 
-00:05:03.301 --> 00:05:07.380
+00:05:29.521 --> 00:05:34.028
 So normalize again after each cut, or you cannot compare the scores.
 
-00:05:09.580 --> 00:05:13.479
+00:05:36.228 --> 00:05:40.542
 Back to the issue. Sam wants a search that nobody can break with one line.
 
-00:05:14.179 --> 00:05:17.083
+00:05:41.242 --> 00:05:44.454
 Question one: which model is right for this bot?
 
-00:05:17.783 --> 00:05:22.225
+00:05:45.154 --> 00:05:50.065
 The questions of customers are private, so the model must run on a server of the company.
 
-00:05:22.925 --> 00:05:29.010
+00:05:50.765 --> 00:05:57.500
 Then Sam writes six real questions, each with its right chunk, and a small script tests the model.
 
-00:05:29.710 --> 00:05:31.511
+00:05:58.200 --> 00:06:00.194
 It finds the right chunk for all six.
 
-00:05:32.211 --> 00:05:36.249
+00:06:00.894 --> 00:06:05.370
 Six are enough for a start, but for a real choice, take twenty to fifty.
 
-00:05:38.449 --> 00:05:42.435
+00:06:07.570 --> 00:06:11.985
 Question two: how do both sides always use the same model?
 
-00:05:43.135 --> 00:05:46.255
+00:06:12.685 --> 00:06:16.141
 Sam writes the name of the model and its two labels into one file.
 
-00:05:46.955 --> 00:05:51.248
+00:06:16.841 --> 00:06:21.593
 The script for the pages and the code for the questions both read this one file.
 
-00:05:51.948 --> 00:05:55.466
+00:06:22.293 --> 00:06:26.190
 Question three: how does he see which model made a vector?
 
-00:05:56.166 --> 00:06:00.872
+00:06:26.890 --> 00:06:32.098
 The table in the database gets two new columns: the model and the label of each vector.
 
-00:06:01.572 --> 00:06:05.383
+00:06:32.798 --> 00:06:37.031
 If they are different from the file, the bot stops with a clear error.
 
-00:06:07.583 --> 00:06:12.234
+00:06:39.231 --> 00:06:44.362
 First, Sam puts the old name back, and the question finds the page about late fees again.
 
-00:06:12.934 --> 00:06:16.358
+00:06:45.062 --> 00:06:48.847
 Question four: what if the team wants the new model later?
 
-00:06:17.058 --> 00:06:22.210
+00:06:49.547 --> 00:06:55.236
 Then a script makes all vectors again in a new table, and the bot still uses the old table.
 
-00:06:22.910 --> 00:06:26.994
+00:06:55.936 --> 00:07:00.440
 The same test questions run on both tables, and only a better result goes live.
 
-00:06:27.694 --> 00:06:33.032
+00:07:01.140 --> 00:07:07.045
 Sam opens a pull request, a page on GitHub that shows his change, and a teammate says yes.
 
-00:06:35.232 --> 00:06:38.728
+00:07:09.245 --> 00:07:13.124
 Which kind of model do you take? Ask four questions.
 
-00:06:39.428 --> 00:06:44.435
+00:07:13.824 --> 00:07:19.370
 Is your text private, or do you want to start today? Run a small model on your own computer.
 
-00:06:45.135 --> 00:06:49.790
+00:07:20.070 --> 00:07:25.230
 Do you not want to run a server? Rent a model, and first check the rules for your data.
 
-00:06:50.490 --> 00:06:54.723
+00:07:25.930 --> 00:07:30.615
 Do your users write in many languages? Test a model that learned many languages.
 
-00:06:55.423 --> 00:06:59.768
+00:07:31.315 --> 00:07:36.128
 Do people search for an exact bill number? Then a normal database query is enough.
 
-00:07:01.968 --> 00:07:04.056
+00:07:38.328 --> 00:07:40.624
 A few rules keep your vectors useful.
 
-00:07:04.756 --> 00:07:09.727
+00:07:41.324 --> 00:07:46.803
 Use the same model and the same labels on both sides, because each model has its own directions.
 
-00:07:10.427 --> 00:07:14.722
+00:07:47.503 --> 00:07:52.252
 Save the name of the model with the vectors, so that you know what made them.
 
-00:07:15.422 --> 00:07:19.465
+00:07:52.952 --> 00:07:57.421
 Normalize after each cut, because the fastest score needs the length one.
 
-00:07:20.165 --> 00:07:24.615
+00:07:58.121 --> 00:08:03.034
 Do not choose a model only from a public ranking, because your questions are different.
 
-00:07:25.315 --> 00:07:29.528
+00:08:03.734 --> 00:08:08.391
 Do not take long vectors without a test, because more numbers are not always better.
 
-00:07:30.228 --> 00:07:33.637
+00:08:09.091 --> 00:08:12.851
 Do not send private text to a rented model before your company says yes.
 
-00:07:35.837 --> 00:07:37.369
+00:08:15.051 --> 00:08:16.742
 Look at the whole picture one more time.
 
-00:07:38.069 --> 00:07:43.079
+00:08:17.442 --> 00:08:22.991
 Each chunk goes through the embedding model with its label, and its vector goes into the database.
 
-00:07:43.779 --> 00:07:48.378
+00:08:23.691 --> 00:08:28.788
 The question goes through the same model with the other label. The search finds the best chunk.
 
-00:07:49.078 --> 00:07:54.941
+00:08:29.488 --> 00:08:35.987
 Use one model with its labels on both sides, or your bot reads wrong pages without an error.
 
-00:07:55.641 --> 00:08:00.240
+00:08:36.687 --> 00:08:41.780
 Now open a project with such a search, and find the name of the model on both sides.
 
-00:08:00.940 --> 00:08:05.901
+00:08:42.480 --> 00:08:47.962
 Write this name next to your vectors, and add one test that compares the two names.

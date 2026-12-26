@@ -1,328 +1,328 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.909
+00:00:00.800 --> 00:00:06.450
 Your app asks an AI model for one short line: a reminder to pay a bill.
 
-00:00:06.609 --> 00:00:09.902
+00:00:07.150 --> 00:00:10.790
 The model works for some seconds, and it writes a lot of text.
 
-00:00:10.602 --> 00:00:15.307
+00:00:11.491 --> 00:00:16.691
 But your customer opens the reminder, and it is empty. Your app shows no error.
 
-00:00:16.007 --> 00:00:21.045
+00:00:17.391 --> 00:00:22.964
 The model used its space for notes to itself, and a length limit stopped it before the answer.
 
-00:00:21.745 --> 00:00:26.953
+00:00:23.664 --> 00:00:29.424
 You find the cause in the API call: one request from your code, and one reply from the model.
 
-00:00:27.653 --> 00:00:32.334
+00:00:30.124 --> 00:00:35.303
 In this video, you send one call, read each part of the reply, and repair an empty answer.
 
-00:00:34.534 --> 00:00:39.030
+00:00:37.503 --> 00:00:42.487
 This happened to Max, a developer: his team builds an app that pays bills.
 
-00:00:39.730 --> 00:00:44.315
+00:00:43.187 --> 00:00:48.270
 His function is small: it sends one bill to the model, and it gives back the text.
 
-00:00:45.015 --> 00:00:49.152
+00:00:48.970 --> 00:00:53.545
 He runs it for a water bill, and the terminal shows only an empty line.
 
-00:00:49.852 --> 00:00:53.557
+00:00:54.245 --> 00:00:58.360
 The program came to its normal end, so nothing tells him where to look.
 
-00:00:55.757 --> 00:00:58.385
+00:01:00.560 --> 00:01:03.459
 Max knows this problem from an exam at his evening school.
 
-00:00:59.085 --> 00:01:02.829
+00:01:04.159 --> 00:01:08.289
 The exam takes one hour, and each student gets two kinds of paper.
 
-00:01:03.529 --> 00:01:07.438
+00:01:08.989 --> 00:01:13.295
 The rough paper is for notes: first ideas, and small calculations.
 
-00:01:08.138 --> 00:01:09.807
+00:01:13.995 --> 00:01:15.817
 The answer sheet is for the answer.
 
-00:01:10.507 --> 00:01:13.287
+00:01:16.517 --> 00:01:19.599
 At the end, the teacher reads only the answer sheet.
 
-00:01:15.487 --> 00:01:18.546
+00:01:21.799 --> 00:01:25.190
 Max starts with his notes, because the first question is hard.
 
-00:01:19.246 --> 00:01:22.310
+00:01:25.890 --> 00:01:29.280
 He fills the rough paper with one idea after the other.
 
-00:01:23.010 --> 00:01:25.779
+00:01:29.980 --> 00:01:33.029
 His notes are good, but they use the whole hour.
 
-00:01:26.479 --> 00:01:29.375
+00:01:33.729 --> 00:01:36.942
 The teacher takes the answer sheet, and it is empty.
 
-00:01:30.075 --> 00:01:31.956
+00:01:37.642 --> 00:01:39.724
 She writes on it: the time is over.
 
-00:01:32.656 --> 00:01:36.731
+00:01:40.424 --> 00:01:44.939
 So the sheet is empty for one reason: he had no time left.
 
-00:01:38.931 --> 00:01:43.459
+00:01:47.139 --> 00:01:52.166
 Many models also make notes before they answer, and this is called thinking.
 
-00:01:44.159 --> 00:01:49.685
+00:01:52.866 --> 00:01:59.001
 The code of Max sets a cap, a limit for the length of the reply: this is the hour.
 
-00:01:50.385 --> 00:01:54.218
+00:01:59.701 --> 00:02:03.947
 The notes and the answer share the cap, so the notes can use all of it.
 
-00:01:54.918 --> 00:01:57.511
+00:02:04.647 --> 00:02:07.527
 Then the answer is empty, like the sheet of Max.
 
-00:01:58.211 --> 00:02:02.782
+00:02:08.227 --> 00:02:13.292
 The reply also says why the model stopped, but Max did not read this part.
 
-00:02:03.482 --> 00:02:06.425
+00:02:13.992 --> 00:02:17.248
 To find it, he looks at one model call from close up.
 
-00:02:08.625 --> 00:02:11.087
+00:02:19.448 --> 00:02:22.173
 A model call begins with one web request.
 
-00:02:11.787 --> 00:02:17.213
+00:02:22.873 --> 00:02:28.883
 The code of Max sends a small text in the format JSON: names, and a value for each name.
 
-00:02:17.913 --> 00:02:21.611
+00:02:29.583 --> 00:02:33.690
 The first name is model: the exact name of the model that must answer.
 
-00:02:22.311 --> 00:02:26.602
+00:02:34.390 --> 00:02:39.142
 The second name is messages, a list with each message of the chat.
 
-00:02:27.302 --> 00:02:31.315
+00:02:39.842 --> 00:02:44.288
 Each message has a role, which says who wrote it, and the content, its text.
 
-00:02:32.015 --> 00:02:35.827
+00:02:44.988 --> 00:02:49.215
 This request goes to a local model on his own computer, so it costs nothing.
 
-00:02:38.027 --> 00:02:41.657
+00:02:51.415 --> 00:02:55.435
 The model sends a JSON text back, and Max reads three parts of it.
 
-00:02:42.357 --> 00:02:45.578
+00:02:56.135 --> 00:02:59.689
 The first part is the answer: a short reminder to pay the bill.
 
-00:02:46.278 --> 00:02:52.100
+00:03:00.389 --> 00:03:06.817
 The second part is the finish reason, also called the stop reason: it says why the model stopped.
 
-00:02:52.800 --> 00:02:57.005
+00:03:07.517 --> 00:03:12.153
 The third part is the usage: it counts tokens, small pieces of text.
 
-00:02:57.705 --> 00:03:01.650
+00:03:12.853 --> 00:03:17.193
 This call used nineteen tokens for the question and seventeen for the answer.
 
-00:03:02.350 --> 00:03:06.736
+00:03:17.893 --> 00:03:22.737
 A paid service works the same way, but it needs a key, and each token has a price.
 
-00:03:08.936 --> 00:03:13.137
+00:03:24.937 --> 00:03:29.590
 A provider is a company or a program that runs models, and Max can use three.
 
-00:03:13.837 --> 00:03:17.963
+00:03:30.290 --> 00:03:34.836
 Ollama runs the local model, and OpenAI and Claude are paid services.
 
-00:03:18.663 --> 00:03:23.175
+00:03:35.536 --> 00:03:40.506
 OpenAI and Claude use different formats for a request, and Ollama understands both.
 
-00:03:23.875 --> 00:03:28.332
+00:03:41.206 --> 00:03:46.121
 Must each script know these differences? No, because Max puts them into one helper file.
 
-00:03:29.032 --> 00:03:32.396
+00:03:46.821 --> 00:03:50.531
 Each of his scripts calls one function in this file, with the name chat.
 
-00:03:33.096 --> 00:03:36.448
+00:03:51.231 --> 00:03:54.937
 One setting picks the provider, and without a setting it is the local model.
 
-00:03:37.148 --> 00:03:41.188
+00:03:55.637 --> 00:04:00.106
 When Max wants another provider, he changes this setting, and his scripts stay the same.
 
-00:03:43.388 --> 00:03:49.100
+00:04:02.306 --> 00:04:08.599
 The function chat gives only the text back, so to see the whole reply, Max makes one call himself.
 
-00:03:49.800 --> 00:03:55.201
+00:04:09.299 --> 00:04:15.270
 He uses the SDK of Claude: a library that puts the web request into a normal function.
 
-00:03:55.901 --> 00:04:00.217
+00:04:15.970 --> 00:04:20.729
 The call still goes to the local model, because Ollama accepts the format of Claude.
 
-00:04:00.917 --> 00:04:04.309
+00:04:21.429 --> 00:04:25.169
 Max gives the function the name of the model and the list of messages.
 
-00:04:05.009 --> 00:04:10.006
+00:04:25.869 --> 00:04:31.383
 He also gives it a cap, with the name max tokens: the model cannot write more tokens than this.
 
-00:04:12.206 --> 00:04:16.197
+00:04:33.583 --> 00:04:37.975
 Max asks a new question, and the script prints each part of the reply.
 
-00:04:16.897 --> 00:04:20.382
+00:04:38.675 --> 00:04:42.537
 The reply is a list of content blocks, and each block has a type.
 
-00:04:21.082 --> 00:04:25.080
+00:04:43.237 --> 00:04:47.651
 This reply has one block, and its type is text: that is the answer.
 
-00:04:25.780 --> 00:04:30.326
+00:04:48.351 --> 00:04:53.369
 The stop reason is end turn, so the model came to the end of its answer.
 
-00:04:31.026 --> 00:04:35.071
+00:04:54.069 --> 00:04:58.539
 The call used twenty-five tokens for the input and thirty-seven for the output.
 
-00:04:35.771 --> 00:04:41.469
+00:04:59.239 --> 00:05:05.544
 A paid service also puts an ID on each reply, and its support asks for this ID after an error.
 
-00:04:43.669 --> 00:04:48.422
+00:05:07.744 --> 00:05:12.998
 Now Max runs his reminder function again, and he prints the same parts of the reply.
 
-00:04:49.122 --> 00:04:52.936
+00:05:13.698 --> 00:05:17.910
 This reply has one block, but its type is thinking, and not text.
 
-00:04:53.636 --> 00:04:57.444
+00:05:18.610 --> 00:05:22.803
 The stop reason is max tokens, so the cap stopped the model.
 
-00:04:58.144 --> 00:05:02.208
+00:05:23.503 --> 00:05:27.995
 The cap in his function is only sixty tokens, and the notes used all sixty.
 
-00:05:02.908 --> 00:05:06.497
+00:05:28.695 --> 00:05:32.663
 No token stayed for the answer, so the answer has zero characters.
 
-00:05:07.197 --> 00:05:11.483
+00:05:33.363 --> 00:05:38.099
 That is the empty line in the terminal, and nothing in his code looked at the stop reason.
 
-00:05:13.683 --> 00:05:18.574
+00:05:40.299 --> 00:05:45.712
 Max can repair this in two ways: set a larger cap, or turn the thinking off.
 
-00:05:19.274 --> 00:05:23.979
+00:05:46.412 --> 00:05:51.616
 First he tries a cap of three hundred tokens, but this model writes long notes and uses all of it.
 
-00:05:24.679 --> 00:05:28.020
+00:05:52.316 --> 00:05:56.020
 Then he turns the thinking off, and he sets the old cap of sixty.
 
-00:05:28.720 --> 00:05:31.937
+00:05:56.720 --> 00:06:00.285
 Now the reminder is there, and it needs only twenty-one tokens.
 
-00:05:32.637 --> 00:05:36.509
+00:06:00.985 --> 00:06:05.274
 A short reminder needs no long notes, so Max keeps this repair.
 
-00:05:37.209 --> 00:05:42.087
+00:06:05.974 --> 00:06:11.377
 He also adds a check: if the stop reason is max tokens, the function raises an error.
 
-00:05:42.787 --> 00:05:45.241
+00:06:12.077 --> 00:06:14.796
 So the next empty reply cannot hide.
 
-00:05:47.441 --> 00:05:51.973
+00:06:16.996 --> 00:06:22.018
 Old code often takes the first block of the reply and reads its text.
 
-00:05:52.673 --> 00:05:54.855
+00:06:22.718 --> 00:06:25.123
 This works when the answer is the only block.
 
-00:05:55.555 --> 00:06:00.713
+00:06:25.823 --> 00:06:31.535
 But when the model thinks first, the first block is the thinking, and it has no text field.
 
-00:06:01.413 --> 00:06:03.501
+00:06:32.235 --> 00:06:34.552
 Then the old line fails with an error.
 
-00:06:04.201 --> 00:06:09.422
+00:06:35.252 --> 00:06:41.040
 The better line looks at the type of each block, and it takes only the blocks of type text.
 
-00:06:11.622 --> 00:06:15.733
+00:06:43.240 --> 00:06:47.783
 Then Max tries an old script for Claude from a tutorial, and it stops with an error.
 
-00:06:16.433 --> 00:06:21.132
+00:06:48.483 --> 00:06:53.679
 One line sets the temperature, a number for how much chance the model uses for each token.
 
-00:06:21.832 --> 00:06:27.372
+00:06:54.379 --> 00:07:00.508
 Each request to Claude carries a date, the API version: it says which rules the server uses.
 
-00:06:28.072 --> 00:06:33.102
+00:07:01.208 --> 00:07:06.766
 The current rules have no temperature, so the SDK of Claude does not accept this line.
 
-00:06:33.802 --> 00:06:37.750
+00:07:07.466 --> 00:07:11.834
 It raises a type error, and it stops the call before a request leaves the computer.
 
-00:06:38.450 --> 00:06:43.988
+00:07:12.534 --> 00:07:18.657
 The repair is small: Max deletes the line, and he writes the tone that he wants into his message.
 
-00:06:46.188 --> 00:06:50.750
+00:07:20.857 --> 00:07:25.927
 The reminder of Max needs no key, because its model is on his own computer.
 
-00:06:51.450 --> 00:06:56.675
+00:07:26.627 --> 00:07:32.421
 A paid service has larger models, but it needs a key: a password that can spend your money.
 
-00:06:57.375 --> 00:07:02.728
+00:07:33.121 --> 00:07:39.063
 So first, set a spend limit for each month. Then a loop that does not stop cannot cost much.
 
-00:07:03.428 --> 00:07:08.973
+00:07:39.763 --> 00:07:45.904
 Then type the key as hidden input into one terminal window, and it is gone when the window closes.
 
-00:07:09.673 --> 00:07:14.359
+00:07:46.604 --> 00:07:51.779
 And never write a key into a file, because a line that you delete stays in the Git history.
 
-00:07:16.559 --> 00:07:21.247
+00:07:53.979 --> 00:07:59.176
 You meet a model call in a function of your app, or in a script that runs each night.
 
-00:07:21.947 --> 00:07:26.628
+00:07:59.876 --> 00:08:05.058
 You also read a reply in a log, when a customer reports an empty text.
 
-00:07:27.328 --> 00:07:30.081
+00:08:05.758 --> 00:08:08.812
 Which way fits your code? Ask three questions.
 
-00:07:30.781 --> 00:07:34.802
+00:08:09.512 --> 00:08:13.965
 Can normal code do the job, such as a reminder with a fixed text?
 
-00:07:35.502 --> 00:07:37.177
+00:08:14.665 --> 00:08:16.523
 If yes, you need no model.
 
-00:07:37.877 --> 00:07:40.033
+00:08:17.223 --> 00:08:19.600
 Do you need only the text of the answer?
 
-00:07:40.733 --> 00:07:43.998
+00:08:20.300 --> 00:08:23.923
 If yes, call the function chat in your helper file.
 
-00:07:44.698 --> 00:07:47.624
+00:08:24.623 --> 00:08:27.869
 Do you need the stop reason, the blocks or the tokens?
 
-00:07:48.324 --> 00:07:51.722
+00:08:28.569 --> 00:08:32.349
 If yes, make the call with the SDK, and read the whole reply.
 
-00:07:53.922 --> 00:07:57.121
+00:08:34.549 --> 00:08:38.107
 Some habits save you hours with model calls.
 
-00:07:57.821 --> 00:08:02.737
+00:08:38.807 --> 00:08:44.255
 Read the stop reason before you use the text, because an empty answer gives no error.
 
-00:08:03.437 --> 00:08:07.403
+00:08:44.955 --> 00:08:49.348
 Write the tokens of each call to your log, because they are the cost.
 
-00:08:08.103 --> 00:08:11.476
+00:08:50.048 --> 00:08:53.785
 Keep the name of the model in one place, because the names change.
 
-00:08:12.176 --> 00:08:16.629
+00:08:54.485 --> 00:08:59.429
 Set a spend limit before the first paid call, because a loop can send many calls.
 
-00:08:17.329 --> 00:08:21.999
+00:09:00.129 --> 00:09:05.319
 Do not set a small cap for a model that thinks first, or the notes use all of it.
 
-00:08:22.699 --> 00:08:26.636
+00:09:06.019 --> 00:09:10.385
 Do not take the first block by its position, because it can be the thinking.
 
-00:08:27.336 --> 00:08:31.867
+00:09:11.085 --> 00:09:16.105
 Do not copy the settings of an old tutorial, because the rules change with each version.
 
-00:08:32.567 --> 00:08:36.154
+00:09:16.805 --> 00:09:20.781
 And do not write a key into a file, because Git keeps it.
 
-00:08:38.354 --> 00:08:41.058
+00:09:22.981 --> 00:09:25.947
 One model call is one request and one reply.
 
-00:08:41.758 --> 00:08:46.609
+00:09:26.647 --> 00:09:32.001
 Before you use a reply, look at three things: the block types, the stop reason, and the tokens.
 
-00:08:47.309 --> 00:08:52.628
+00:09:32.701 --> 00:09:38.567
 Is the answer empty, and the stop reason is max tokens? Then the thinking used the cap.
 
-00:08:53.328 --> 00:08:55.700
+00:09:39.267 --> 00:09:41.886
 Now make the helper file, and run your first call.
 
-00:08:56.400 --> 00:08:59.317
+00:09:42.586 --> 00:09:45.795
 Then ask for each reply: why did the model stop?

@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot that reads the wrong page |  | 38 s |
-| 2 | One line in a config file |  | 24 s |
-| 3 | Shelf forty in two libraries |  | 25 s |
-| 4 | Each part gets its place |  | 25 s |
-| 5 | What the model does |  | 28 s |
-| 6 | Two models, two directions |  | 39 s |
-| 7 | A label before each text |  | 34 s |
-| 8 | Run it, or rent it |  | 30 s |
-| 9 | How long is a vector? |  | 31 s |
-| 10 | After a cut, normalize |  | 39 s |
-| 11 | The full job: choose a model |  | 29 s |
-| 12 | The full job: one place for the name |  | 30 s |
-| 13 | The full job: a safe change |  | 28 s |
-| 14 | Which model, and when? |  | 27 s |
-| 15 | Dos and don’ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The bot that reads the wrong page |  | 42 s |
+| 2 | One line in a config file |  | 26 s |
+| 3 | Shelf forty in two libraries |  | 27 s |
+| 4 | Each part gets its place |  | 27 s |
+| 5 | What the model does |  | 31 s |
+| 6 | Two models, two directions |  | 42 s |
+| 7 | A label before each text |  | 37 s |
+| 8 | Run it, or rent it |  | 33 s |
+| 9 | How long is a vector? |  | 33 s |
+| 10 | After a cut, normalize |  | 43 s |
+| 11 | The full job: choose a model |  | 32 s |
+| 12 | The full job: one place for the name |  | 32 s |
+| 13 | The full job: a safe change |  | 30 s |
+| 14 | Which model, and when? |  | 30 s |
+| 15 | Dos and don’ts |  | 37 s |
+| 16 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:15.
+Total: about 8:58.
 
 ### 1. The bot that reads the wrong page
 
-**Picture:** A floor with four help pages and one thick arrow. The arrow points to the page about late fees. A teammate changes the model, the arrow swings to the page about debit cards, and the bot gives a wrong answer. Then the name of the topic.
+**Picture:** A signpost with a block on its pole, model A, and three help pages. The arrow of the question points to the page about late fees. A teammate puts model B on the pole, the arrow swings to the page about the debit card, and the bot gives a wrong answer. Then the name of the topic. At the end model A is back, and the arrow is right again.
 
 1. A customer asks the help bot of your bill app: can I skip the late fee?
 2. A small AI model turns the question into an arrow, and the arrow points to the right help page.
