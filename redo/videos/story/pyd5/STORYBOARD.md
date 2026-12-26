@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The screen stays empty |  | 38 s |
-| 2 | Read the error from the bottom |  | 31 s |
-| 3 | Breakfast for one |  | 28 s |
-| 4 | What each part means |  | 20 s |
-| 5 | Catch the error that you expect |  | 33 s |
-| 6 | Give the problem a name |  | 26 s |
-| 7 | Close what you open |  | 26 s |
-| 8 | A bad answer is not an error |  | 30 s |
-| 9 | An answer that comes too late |  | 31 s |
-| 10 | Try again, and wait longer |  | 29 s |
-| 11 | Some errors never get better |  | 30 s |
-| 12 | Three calls wait together |  | 30 s |
-| 13 | The word that you must not forget |  | 27 s |
-| 14 | The full job |  | 27 s |
-| 15 | Do you need async? |  | 28 s |
-| 16 | Dos and don’ts |  | 37 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 1 | The screen stays empty |  | 40 s |
+| 2 | Read the error from the bottom |  | 32 s |
+| 3 | Breakfast for one |  | 29 s |
+| 4 | What each part means |  | 21 s |
+| 5 | Catch the error that you expect |  | 35 s |
+| 6 | Give the problem a name |  | 27 s |
+| 7 | Close what you open |  | 27 s |
+| 8 | A bad answer is not an error |  | 32 s |
+| 9 | An answer that comes too late |  | 32 s |
+| 10 | Try again, and wait longer |  | 30 s |
+| 11 | Some errors never get better |  | 31 s |
+| 12 | Three calls wait together |  | 31 s |
+| 13 | The word that you must not forget |  | 28 s |
+| 14 | The full job |  | 28 s |
+| 15 | Do you need async? |  | 29 s |
+| 16 | Dos and don’ts |  | 39 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:25.
+Total: about 8:46.
 
 ### 1. The screen stays empty
 

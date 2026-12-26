@@ -1,247 +1,247 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.187
+00:00:00.800 --> 00:00:06.470
 A customer writes: I think I was overcharged for water. This is work for the team for disputes.
 
-00:00:06.987 --> 00:00:11.967
+00:00:07.170 --> 00:00:12.408
 But an AI model sorts the messages, and it puts this one into the queue for other things.
 
-00:00:12.667 --> 00:00:18.056
+00:00:13.108 --> 00:00:18.783
 Zoe, the developer, tested her instructions for the model, the prompt. All twenty messages passed.
 
-00:00:18.756 --> 00:00:21.894
+00:00:19.483 --> 00:00:22.780
 So why does the next customer land in the wrong queue?
 
-00:00:22.594 --> 00:00:28.651
+00:00:23.480 --> 00:00:29.845
 The prompt learned the test, and not the job. You need a prompt experiment with a sealed test.
 
-00:00:29.351 --> 00:00:33.826
+00:00:30.545 --> 00:00:35.256
 In this video, you learn which messages can judge a prompt, when to stop, and how to go back.
 
-00:00:36.026 --> 00:00:41.807
+00:00:37.456 --> 00:00:43.534
 The prompt is a file in Git, like code. It tells the model which team gets which message.
 
-00:00:42.507 --> 00:00:45.329
+00:00:44.234 --> 00:00:47.188
 In the first test, seven of twenty messages failed.
 
-00:00:46.029 --> 00:00:49.809
+00:00:47.888 --> 00:00:51.854
 So Zoe copied a phrase from each of them into the prompt, together with its queue.
 
-00:00:50.509 --> 00:00:55.841
+00:00:52.554 --> 00:00:58.171
 One phrase is: overcharged on the internet. After that, the test says twenty of twenty.
 
-00:00:56.541 --> 00:01:00.967
+00:00:58.871 --> 00:01:03.517
 But the new customer writes: overcharged for water. This phrase is not in the prompt.
 
-00:01:03.167 --> 00:01:06.559
+00:01:05.717 --> 00:01:09.281
 Zoe takes twenty messages that the prompt never saw.
 
-00:01:07.259 --> 00:01:12.886
+00:01:09.981 --> 00:01:15.891
 The old prompt gets thirteen of them right. The prompt with the copied phrases gets thirteen too.
 
-00:01:13.586 --> 00:01:16.384
+00:01:16.591 --> 00:01:19.515
 So all this work changed nothing for the customers.
 
-00:01:17.084 --> 00:01:19.592
+00:01:20.215 --> 00:01:22.855
 Messages that shaped a prompt cannot judge it.
 
-00:01:20.292 --> 00:01:25.226
+00:01:23.555 --> 00:01:28.733
 These numbers come from a small lab. Simple code plays the model there, so each run is the same.
 
-00:01:27.426 --> 00:01:32.583
+00:01:30.933 --> 00:01:36.365
 Think of how you learned to drive a car. First, you had an exercise sheet with questions.
 
-00:01:33.283 --> 00:01:36.543
+00:01:37.065 --> 00:01:40.492
 You saw each mistake, and you read why it was wrong.
 
-00:01:37.243 --> 00:01:40.642
+00:01:41.192 --> 00:01:44.763
 Then came a practice test. It showed only your score.
 
-00:01:41.342 --> 00:01:45.645
+00:01:45.463 --> 00:01:49.978
 The real test had questions that you never saw, and you took it one time.
 
-00:01:46.345 --> 00:01:48.950
+00:01:50.678 --> 00:01:53.406
 Nobody gives you a license for a good exercise sheet.
 
-00:01:51.150 --> 00:01:56.631
+00:01:55.606 --> 00:02:01.369
 Zoe makes three sets: the first twenty messages, the twenty new ones, and twenty more.
 
-00:01:57.331 --> 00:02:02.466
+00:02:02.069 --> 00:02:07.447
 The exercise sheet is the repair set. She reads each failure, and she changes the prompt.
 
-00:02:03.166 --> 00:02:08.066
+00:02:08.147 --> 00:02:13.283
 The practice test is the choice set. It compares versions, and she sees only the scores.
 
-00:02:08.766 --> 00:02:12.535
+00:02:13.983 --> 00:02:17.926
 The real test is the holdout. It stays sealed until one version wins.
 
-00:02:14.735 --> 00:02:18.095
+00:02:20.126 --> 00:02:23.661
 Why does Zoe not read the failures in the choice set?
 
-00:02:18.795 --> 00:02:23.412
+00:02:24.361 --> 00:02:29.223
 A message that she reads gives her an idea, and this idea goes into the prompt.
 
-00:02:24.112 --> 00:02:28.242
+00:02:29.923 --> 00:02:34.270
 Then this set is a second exercise sheet, and it can judge nothing.
 
-00:02:28.942 --> 00:02:34.720
+00:02:34.970 --> 00:02:41.054
 The holdout is for one decision only. The code opens it one time, and it refuses a second look.
 
-00:02:35.420 --> 00:02:38.608
+00:02:41.754 --> 00:02:45.114
 What you read in a set decides what it can still prove.
 
-00:02:40.808 --> 00:02:46.065
+00:02:47.314 --> 00:02:52.827
 Zoe has a second idea. She writes one short example for each queue, and no copied phrases.
 
-00:02:46.765 --> 00:02:51.486
+00:02:53.527 --> 00:02:58.489
 She starts the run in the terminal. It compares both ideas with the old prompt, on the choice set.
 
-00:02:52.186 --> 00:02:55.910
+00:02:59.189 --> 00:03:03.081
 The copied phrases get thirteen, like the old prompt, so this idea is out.
 
-00:02:56.610 --> 00:02:58.967
+00:03:03.781 --> 00:03:06.258
 The short examples get nineteen.
 
-00:02:59.667 --> 00:03:04.759
+00:03:06.958 --> 00:03:12.309
 An example shows the model what a dispute is. A copied phrase only shows one message.
 
-00:03:06.959 --> 00:03:10.796
+00:03:14.509 --> 00:03:18.559
 With only twenty messages, one more right answer can be luck.
 
-00:03:11.496 --> 00:03:16.929
+00:03:19.259 --> 00:03:24.987
 So Zoe sets a margin before the first run. A new version must win by at least two messages.
 
-00:03:17.629 --> 00:03:21.795
+00:03:25.687 --> 00:03:30.075
 Why before? After the run, each small gain looks like a good reason.
 
-00:03:22.495 --> 00:03:26.841
+00:03:30.775 --> 00:03:35.353
 But two of twenty can still be luck. For a small gain, she needs many more messages.
 
-00:03:29.041 --> 00:03:34.467
+00:03:37.553 --> 00:03:43.237
 An experiment can go on and on. With one more idea each day, some version wins by luck.
 
-00:03:35.167 --> 00:03:41.501
+00:03:43.937 --> 00:03:50.589
 So Zoe sets two more limits. The first one is three rounds, and a round is one such comparison.
 
-00:03:42.201 --> 00:03:47.166
+00:03:51.289 --> 00:03:56.490
 After many rounds, the prompt fits the choice set too well: she keeps what scores well there.
 
-00:03:47.866 --> 00:03:51.236
+00:03:57.190 --> 00:04:00.734
 The second one is money: one dollar for the full experiment.
 
-00:03:51.936 --> 00:03:55.984
+00:04:01.434 --> 00:04:05.703
 The code checks this before each call, and it stops when the money is not enough.
 
-00:03:58.184 --> 00:04:03.972
+00:04:07.903 --> 00:04:13.973
 The prompt with the examples is the best one now. In the second round, Zoe tries two more ideas.
 
-00:04:04.672 --> 00:04:07.657
+00:04:14.673 --> 00:04:17.800
 A friendlier tone gets nineteen, the same as before.
 
-00:04:08.357 --> 00:04:13.200
+00:04:18.500 --> 00:04:23.583
 Then she takes out one line: when you are not sure, answer other. The score falls to sixteen.
 
-00:04:13.900 --> 00:04:18.824
+00:04:24.283 --> 00:04:29.450
 So nothing wins, and the prompt with the examples stays. The holdout stays closed.
 
-00:04:19.524 --> 00:04:23.063
+00:04:30.150 --> 00:04:33.848
 She writes this down. The next person does not try the same ideas again.
 
-00:04:25.263 --> 00:04:29.347
+00:04:36.048 --> 00:04:40.347
 Can the prompt with the examples go live? Now Zoe opens the holdout.
 
-00:04:30.047 --> 00:04:35.539
+00:04:41.047 --> 00:04:46.829
 It gets nineteen of twenty, and the old prompt gets thirteen. The gain is real in this lab.
 
-00:04:36.239 --> 00:04:41.715
+00:04:47.529 --> 00:04:53.304
 She puts it into the pull request: the change, the scores of all three sets, and the cost.
 
-00:04:42.415 --> 00:04:47.077
+00:04:54.004 --> 00:04:58.913
 A teammate reads it and says yes. Only then does the new prompt go live.
 
-00:04:47.777 --> 00:04:51.800
+00:04:59.613 --> 00:05:03.868
 The old version stays ready, because a prompt can fail in ways that no test knew.
 
-00:04:54.000 --> 00:04:59.910
+00:05:06.068 --> 00:05:12.288
 After the release, customers begin to write: please refund the late fee. This is for the fee team.
 
-00:05:00.610 --> 00:05:05.731
+00:05:12.988 --> 00:05:18.370
 But one example says that refund means a dispute. So the new prompt sends them to the wrong team.
 
-00:05:06.731 --> 00:05:12.698
+00:05:19.070 --> 00:05:25.346
 A small check looks for exactly this. It runs the new and the old prompt on six fresh messages.
 
-00:05:13.398 --> 00:05:17.075
+00:05:26.046 --> 00:05:29.923
 The new one gets one of six right, and the old one gets four.
 
-00:05:17.775 --> 00:05:23.274
+00:05:30.623 --> 00:05:36.415
 This check is called a canary. It looks at the messages of today, and not of the past.
 
-00:05:25.474 --> 00:05:29.474
+00:05:38.615 --> 00:05:42.824
 What does Zoe do first? She does not write a new line in a hurry.
 
-00:05:30.174 --> 00:05:35.341
+00:05:43.524 --> 00:05:48.953
 She switches back to the old prompt. This takes a minute, and no customer waits for her idea.
 
-00:05:36.041 --> 00:05:38.440
+00:05:49.653 --> 00:05:52.177
 Then the six messages go into the repair set.
 
-00:05:39.140 --> 00:05:44.599
+00:05:52.877 --> 00:05:58.635
 Zoe changes the example with the word refund, and the new version goes the same way again.
 
-00:05:45.299 --> 00:05:49.586
+00:05:59.335 --> 00:06:03.849
 It gets all six right. But these six shaped it, so they cannot judge it.
 
-00:05:50.286 --> 00:05:55.973
+00:06:04.549 --> 00:06:10.529
 On six other messages about refunds, it gets five, and the version before it got four.
 
-00:05:56.673 --> 00:06:00.253
+00:06:11.229 --> 00:06:14.997
 That is only one more, so Zoe collects more of these messages first.
 
-00:06:02.453 --> 00:06:06.150
+00:06:17.197 --> 00:06:21.090
 You use this each time when you change a prompt that already works for customers.
 
-00:06:06.850 --> 00:06:11.895
+00:06:21.790 --> 00:06:27.094
 Do you read the failures and then change the prompt? Then test it on other messages.
 
-00:06:12.595 --> 00:06:16.534
+00:06:27.794 --> 00:06:31.936
 Do you compare two or more versions? Then set the margin first.
 
-00:06:17.234 --> 00:06:22.297
+00:06:32.636 --> 00:06:37.969
 Does a wrong answer cost money? Then keep a sealed set, and let a person approve.
 
-00:06:22.997 --> 00:06:28.431
+00:06:38.669 --> 00:06:44.388
 Is it only a first try, with no customers? Then a few examples and your own eyes are enough.
 
-00:06:30.631 --> 00:06:35.416
+00:06:46.588 --> 00:06:51.628
 Keep each version of the prompt in Git, because you want to go back in one minute.
 
-00:06:36.116 --> 00:06:41.598
+00:06:52.328 --> 00:06:58.102
 Show the count beside each score, because two mistakes in twenty are not two in a thousand.
 
-00:06:42.298 --> 00:06:46.487
+00:06:58.802 --> 00:07:03.218
 Take messages from real customers, because your own examples are too clean.
 
-00:06:47.187 --> 00:06:52.601
+00:07:03.918 --> 00:07:09.622
 Do not copy phrases from failed messages into the prompt, because they help only these messages.
 
-00:06:53.301 --> 00:06:57.039
+00:07:10.322 --> 00:07:14.261
 Do not open the holdout to have a quick look, because then it is not sealed.
 
-00:06:57.739 --> 00:07:01.143
+00:07:14.961 --> 00:07:18.561
 Do not delete a result with no winner, because somebody tries it again.
 
-00:07:03.343 --> 00:07:07.442
+00:07:20.761 --> 00:07:25.078
 With the short examples, the message about the water bill lands in the right queue.
 
-00:07:08.142 --> 00:07:12.774
+00:07:25.778 --> 00:07:30.658
 And if somebody says that all tests pass, Zoe asks: which tests?
 
-00:07:13.474 --> 00:07:18.182
+00:07:31.358 --> 00:07:36.321
 Now it is your turn. Take a prompt of your own, and write ten new messages for it.
 
-00:07:18.882 --> 00:07:21.726
+00:07:37.021 --> 00:07:40.022
 Do not change the prompt before you see the score.
 
-00:07:22.426 --> 00:07:26.303
+00:07:40.722 --> 00:07:44.804
 Is it lower than your old score? Then your prompt learned the test.

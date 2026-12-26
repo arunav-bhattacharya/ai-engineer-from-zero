@@ -26,7 +26,7 @@
     s += w.txt(X, 362, 'A payment, two tries', { on: 4, now: ['4@payment'], wait: '@payment' }, B) + w.ar('M664,434 H846', [860, 434], { on: 6, wait: '@sees' });
     s += t.duo(X, 506, 530, 'The answer is lost, you try again', 'The partner can pay two times', { on: 5, now: ['5@lost'], wait: '@lost' }, BAD, 0, { on: 5, wait: '@two' }) + t.duo(X + 558, 506, 530, 'One unique key for this payment', 'The partner sees the repeat', { on: 6, now: ['6@unique'], wait: '@unique' }, GREEN, 0, { on: 6, wait: '@repeat' });
     var list = [{ id: 'g11g', at: function () { return { x: 640, y: 262, z: -220 }; } }]; BL.forEach(function (b, i) { list.push({ id: 'g11a' + i, at: function (n) { return n > 0 && n < b[1] && q(i); }, m: (function () { var m = { 1: function () { return v.drop(q(i), L(1, '@each', 0) + i * 120, 560, 120); } }; m[b[1]] = function () { return t.goes(q(i), L(b[1], b[2], 0)); }; return m; })() }, { id: 'g11b' + i, at: function (n) { return n >= b[1] && q(i); }, m: (function () { var m = {}; m[b[1]] = function () { var a = L(b[1], b[2], 0); return t.comes(q(i), a, [[a + 260, mix(q(i), { y: 180, z: 24 }), v.IO], [a + 640, q(i)]]); }; return m; })() }); });
-    list.push({ id: 'g11p', at: function (n) { return n > 3 && K1; }, m: { 4: function () { return v.drop(K1, L(4, '@payment', 0), 640, 130); } } }, { id: 'g11q', at: function (n) { return n > 4 && K2; }, m: { 5: function () { return v.slide(K2, L(5, '@again', 0), 700, -240); }, 6: function () { return hop(K2, L(6, '@key', 0), 12); } } }, { id: 'g11o', at: function (n) { return n > 5 && ONE; }, m: { 6: function () { return v.drop(ONE, L(6, '@sees', 0), 640, 130); } } });
+    list.push({ id: 'g11p', at: function (n) { return n > 3 && K1; }, m: { 4: function () { return v.slide(K1, L(4, '@payment', 0), 700, -160); } } }, { id: 'g11q', at: function (n) { return n > 4 && K2; }, m: { 5: function () { return v.slide(K2, L(5, '@again', 0), 700, -240); }, 6: function () { return hop(K2, L(6, '@key', 0), 12); } } }, { id: 'g11o', at: function (n) { return n > 5 && ONE; }, m: { 6: function () { return v.slide(ONE, L(6, '@sees', 0), 700, 160); } } });
     return { s: s, dy: -4, go: t.act(6, list) };
   };
 
@@ -64,8 +64,8 @@
       ['Many slow calls that wait?', 'For example, calls to a model', 'Yes', 'async and gather', 'They wait together', 4, 5, '@many', '@async', '@gather', GREEN],
       ['Is it slow to calculate?', 'It does not wait', 'Yes', 'More processes', 'async does not help', 6, 7, '@calculates', '@processes', '@help', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }

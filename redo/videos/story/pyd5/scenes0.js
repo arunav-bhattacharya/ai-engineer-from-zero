@@ -1,41 +1,41 @@
-/* Step 1, the opening, in the studio look: the support screen is a solid board with three places. The first answer lands, the second one is an error, and the board falls flat with all that it holds. At the name of the topic, the board stands again, three answers come at the same time, the bad one goes back and comes again in green. */
+/* Step 1, the opening in three parts: a customer in her kitchen at night, the phone with her call to the support team, and behind the scene the support screen with a place for each payment. The second answer is an error, the script stops, and all rows fall out of the screen.
+   At the title the rows stand there again, the error gets a second try, and all three answers are there. */
 (function () {
-  var k = KIT, S = k.S, t = k.so, v = k.studio, L = k.when, mix = t.mix;
-  var CUSTOMER = { pose: 'phone', top: '#B0757C', topD: '#935C64', hair: '#241D1B', cut: 'long', skin: '#9A6B50', pants: '#3F4B66', pantsD: '#323D56' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 850, y: 404, z: -200, rx: -8, ry: -40, s: .84 }, A = { x: 826, y: 404, rx: -10, ry: -14, s: .92 }, Z = { x: 948, y: 318, rx: -10, ry: -16, s: .82 }, F0 = { x: 826, y: 560, z: -60, rx: -64, ry: -4, s: .92 };
+  var k = KIT, S = k.S, t = k.studio, sc, P = 128, H = 114, ROW = [['Payment 1', 'Settled'], ['Payment 2', 'Pending'], ['Payment 3', 'Settled']];
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, by = y + 3 * P + 8, bh = 84;
+    var foot = function (id, c, s, col, m) { return T.g(id, T.svg(T.box(x, by, w, bh, 14, c, 1.4) + (m ? m(x + 34, by + bh / 2, 15) : '')) + T.row(x + 64, by, bh, s, 25, { b: 1, c: col })); };
+    return T.top('h0', '', 'The support screen') + T.top('h1', '', 'The script stopped', T.CLAY) + T.top('h3', '', 'Catch the error') + T.top('h2', '3', 'answers together')
+      + T.g('em', T.svg(T.dash(x, y, w, 2 * P + H, 15, '#A03E28')) + T.t(x + 20, y + 134, 'Empty', 72, { b: 2, c: T.CLAY, w: w - 40, al: 'center' }))
+      + ROW.map(function (q, i) {
+        var v = y + i * P, st = function (id, s, c) { return T.g(id + i, T.row(x + 24, v + 58, 40, s, 28, { b: 2, c: c })); }, bg = function (id, c) { return T.bar(id + i, x, v, w, H, '', { fill: c, r: 15 }); };
+        return T.g('r' + i, bg('w', '#F3F6FB') + bg('g', '#CFE8DF') + (i === 1 ? bg('e', '#F6D5CB') : '') + T.row(x + 24, v + 14, 36, q[0], 23, { c: T.MUT })
+          + T.g('n' + i, T.row(x + 24, v + 58, 40, 'No answer yet', 25, { c: T.MUT })) + T.g('a' + i, T.row(x + 24, v + 58, 40, 'We ask the partner', 25, { c: T.BLUE, b: 1 })) + st('o', q[1], '#23614A') + T.g('ot' + i, T.svg(T.tick(x + w - 42, v + H / 2, 20))) + (i === 1 ? st('x', '503: busy', T.CLAY) + T.g('xt', T.svg(T.cross(x + w - 42, v + H / 2, 20))) : ''));
+      }).join('')
+      + foot('f2', '#DCE5F2', 'One call after the other', '', function (X, Y) { return '<path d="M' + (X - 12) + ' ' + Y + 'h24m-9 -9l9 9l-9 9" fill="none" stroke="' + T.BLUE + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'; }) + foot('f0', '#F6D5CB', 'Answer 1 is lost too', T.CLAY, T.cross) + foot('f1', T.BLUE, 'A limit, and a second try', '#fff', function (X, Y) { return '<path d="M' + (X + 11) + ' ' + (Y - 7) + 'a13 13 0 1 0 2 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M' + (X + 13) + ' ' + (Y - 16) + 'v11h-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  };
+  // a phone call: spoken words, no chat
+  var body = function (b, T) {
+    return T.call(b, 'Support', '00:05', { end: [5, '@later+450'] }) + T.wave(b.x, b.y + 2, b.w, [[1, '@asks', 1100, 1], [1, '@payments+350', 800], [5, '@please', 1300]])
+      + T.says('s1', b.x, b.y + 64, b.w, 'Customer', ['Where are my', 'three payments?'], { me: 1 }) + T.says('s2', b.x, b.y + 180, b.w, 'Support', ['One moment,', 'please.']) + T.says('s3', b.x, b.y + 296, b.w, 'Support', ['Please call', 'again later.']);
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu12-night', clean: 1, tag: 'Customer', field: false, body: body, ray: [1, '@calls'], sad: [3, '@error'], three: [2, '@support'], off: [6, '@errors'], panel: panel });
+  sc.play('s1', { in: 1 }, [[1, '@asks', {}, 300]]); sc.play('s2', { in: 1 }, [[1, '@payments+350', {}, 300]]); sc.play('s3', { in: 1 }, [[5, '@please', {}, 300]]);
+  // the life of each row: asked, answered, lost, there again
+  ROW.forEach(function (q, i) {
+    sc.play('r' + i, {}, [[4, '@stops', { y: 70, o: 0 }, 420, -(2 - i) * 160], [6, '@errors', { y: 0 }, 20, -500], [6, '@errors', { o: 1 }, 300, -560 - i * 120]]);
+  });
+  sc.play('n0', {}, [[2, '@asks', { o: 0 }, 140]]); sc.play('a0', { o: 0 }, [[2, '@asks', { o: 1 }, 240, -150], [2, '@answer', { o: 0 }, 140]]); sc.play('o0', { o: 0 }, [[2, '@answer', { o: 1 }, 260, -150], [4, '@stays', { o: 0 }, 20], [6, '@async', { o: 1 }, 260, -150]]); sc.play('ot0', { o: 0 }, [[2, '@answer', { o: 1 }, 260, -150], [4, '@stays', { o: 0 }, 20], [6, '@async', { o: 1 }, 260, -150]]);
+  sc.fade('g0', 0, [[2, '@answer', 1, 300], [4, '@stays', 0, 20], [6, '@async', 1, 300]]);
+  sc.play('n1', {}, [[3, '@asks', { o: 0 }, 140]]); sc.play('a1', { o: 0 }, [[3, '@asks', { o: 1 }, 240, -150], [3, '@busy', { o: 0 }, 140], [6, '@errors', { o: 1 }, 20, -300], [6, '@async', { o: 0 }, 140, -150]]);
+  ['x1', 'xt'].forEach(function (id) { sc.play(id, { o: 0 }, [[3, '@busy', { o: 1 }, 260, -150], [4, '@stays', { o: 0 }, 20], [6, '@async', { o: 1 }, 260, -300], [7, '@again', { o: 0 }, 140]]); });
+  sc.fade('e1', 0, [[3, '@busy', 1, 300], [4, '@stays', 0, 20], [6, '@async', 1, 300, -150], [7, '@again', 0, 200]]);
+  ['o1', 'ot1'].forEach(function (id) { sc.play(id, { o: 0 }, [[7, '@again', { o: 1 }, 260, -150]]); }); sc.fade('g1', 0, [[7, '@again', 1, 300]]);
+  sc.play('n2', {}, [[4, '@stays', { o: 0 }, 20]]); sc.play('a2', { o: 0 }, [[6, '@errors', { o: 1 }, 20, -300], [6, '@async', { o: 0 }, 140, -300]]); ['o2', 'ot2'].forEach(function (id) { sc.play(id, { o: 0 }, [[6, '@async', { o: 1 }, 260, -450]]); }); sc.fade('g2', 0, [[6, '@async', 1, 300, -300]]);
+  sc.play('em', { o: 0 }, [[4, '@screen', { o: 1 }, 300], [6, '@errors', { o: 0 }, 200, -200]]);
+  sc.play('f2', {}, [[4, '@stops', { o: 0 }, 200]]); sc.play('f0', { in: 1 }, [[5, '@first', {}, 320], [6, '@errors', { o: 0 }, 200, -200]]); sc.play('f1', { in: 1 }, [[7, '@limit', {}, 320]]);
+  sc.play('h0', {}, [[4, '@stops', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@stops', { o: 1 }, 260, -170], [6, '@errors', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@errors', { o: 1 }, 260, -170], [7, '@again', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[7, '@again', { o: 1 }, 260, -170]]);
   S[1] = function () {
-    var s = v.light(), row = function (id, tx, kind) { return v.solid(id, tx, 380, 78, kind, { d: 36, fs: 33, r: 17 }); };
-    s += v.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + v.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += v.scene(v.shade('c1g', 640, 90, .13) + v.solid('c1f', '', 450, 340, 'slate', { d: 26, r: 30 }) + [0, 1, 2].map(function (i) { return v.solid('c1s' + i, '', 380, 78, t.ICE, { d: 8, r: 17 }); }).join('') + row('c1a', 'P-1001: settled', 'mint') + row('c1b', '503: busy', 'clay') + row('c1q', 'P-1002?', 'sky') + row('c1c', 'P-1002: pending', 'mint') + row('c1d', 'P-1003: settled', 'mint'), { on: 0 }, 'c1c0');
-    s += v.says(326, 44, ['Where are my', 'three payments?'], { on: 1, off: 6, wait: '@asks' }, { size: 30, tail: 40 });
-    s += v.sheet(384, 192, 272, 176, 'Support team', { on: 5, off: 6, wait: '@hears' }, 1) + v.words(416, 254, 42, ['Please call', 'again later'], { on: 5, off: 6, wait: '@please' }) + v.stamp(790, 300, 'Empty screen', { on: 4, off: 5, wait: '@empty' });
-    s += v.name(84, 78, ['Errors, web', 'calls, async'], ['Python code that', 'does not give up'], { on: 6, wait: 150 }, '@python', 92) + v.promise(92, 474, [['Catch each error by its name', '@catch'], ['Set a limit, and try again', '@limit'], ['Let three calls wait together', '@wait']], 7);
-    var HID = { x: 0, y: 0, o: 0 }, SH = function (C) { return { x: C.x, y: C.y + 210 * C.s, z: -260, s: C.s }; }, BD = function (C) { return v.on(C, { x: 0, y: 0, z: -30 }); }, RW = function (C, i, z) { return v.on(C, { x: 0, y: -104 + i * 104, z: z || 6 }); }, IN = function (C, i, z) { return v.on(C, { x: 0, y: -104 + i * 104, z: z || 40 }); }, FAR = function (C, i) { return mix(IN(C, i, 160), { x: C.x + 420, o: 0 }); };
-    var OFF1 = { x: 700, y: 606, z: 60, rx: 18, rz: -14, s: .72 }, OFF2 = { x: 968, y: 600, z: 70, rx: 18, rz: 12, s: .72 };
-    function put(id, P) { v.move(id, false, [[0, P || HID]]); }
-    function base(C) { put('c1g', SH(C)); put('c1f', BD(C)); [0, 1, 2].forEach(function (i) { put('c1s' + i, RW(C, i)); }); ['c1a', 'c1b', 'c1c', 'c1d', 'c1q'].forEach(function (id) { put(id); }); }
-    function flat() { put('c1g', { x: 826, y: 604, z: -260, s: .95 }); put('c1f', F0); [0, 1, 2].forEach(function (i) { put('c1s' + i); }); put('c1a', OFF1); put('c1b', OFF2); ['c1c', 'c1d', 'c1q'].forEach(function (id) { put(id); }); }
-    function full(C) { base(C); put('c1a', IN(C, 0)); put('c1c', IN(C, 1)); put('c1d', IN(C, 2)); }
-    function fly(C, i, a) { var Q = IN(C, i), P = FAR(C, i); return [[0, P], [a, P, v.OUT], [a + 160, mix(P, { o: 1 }), v.OUT], [a + 760, IN(C, i, 90), v.IN], [a + 960, Q]]; }
-    return { s: s, bare: 1, go: {
-      0: function () { base(A0); },
-      1: function (mv) { base(A); if (mv) { [['c1g', SH], ['c1f', BD]].forEach(function (q) { v.move(q[0], true, [[0, q[1](A0), v.IO], [1700, q[1](A)]]); }); [0, 1, 2].forEach(function (i) { v.move('c1s' + i, true, [[0, RW(A0, i), v.IO], [1700, RW(A, i)]]); }); v.sway('c1c0', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); v.sway('c1p', 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); } },
-      2: function (mv) { base(A); put('c1a', IN(A, 0)); if (mv) v.move('c1a', true, fly(A, 0, L(2, '@answer', 0))); },
-      3: function (mv) { base(A); put('c1a', IN(A, 0)); put('c1b', IN(A, 1)); if (mv) { var a = L(3, '@second', -200), Q = IN(A, 1), P = FAR(A, 1), b = Math.max(a + 1500, L(3, '@busy', -500)); v.move('c1q', true, [[0, mix(Q, { o: 0 })], [a, mix(Q, { o: 0 }), v.OUT], [a + 260, IN(A, 1, 70), v.IN], [a + 460, Q], [a + 860, Q, v.IO], [a + 1360, mix(P, { o: 1 }), v.IO], [a + 1500, P]]); v.move('c1b', true, fly(A, 1, b)); } },
-      4: function (mv) {
-        flat(); if (!mv) return; var a = L(4, '@stops', 0);
-        v.move('c1g', true, [[0, SH(A)], [a, SH(A), v.IN], [a + 700, { x: 826, y: 604, z: -260, s: .95 }]]); v.move('c1f', true, [[0, BD(A)], [a, BD(A), 'ease-in'], [a + 640, F0, v.OUT], [a + 780, mix(F0, { rx: -57 }), v.IN], [a + 920, F0]]);
-        [0, 1, 2].forEach(function (i) { v.move('c1s' + i, true, [[0, RW(A, i)], [a, RW(A, i), 'ease-in'], [a + 260, mix(RW(A, i), { o: 0, rx: -40 })]]); });
-        v.move('c1a', true, [[0, IN(A, 0)], [a + 60, IN(A, 0), 'ease-in'], [a + 780, OFF1, v.OUT], [a + 920, mix(OFF1, { y: OFF1.y - 22 }), v.IN], [a + 1080, OFF1]]); v.move('c1b', true, [[0, IN(A, 1)], [a + 60, IN(A, 1), 'ease-in'], [a + 700, OFF2, v.OUT], [a + 840, mix(OFF2, { y: OFF2.y - 18 }), v.IN], [a + 1000, OFF2]]);
-      },
-      5: function (mv) { flat(); if (mv) { var a = L(5, '@first', 0); v.move('c1a', true, [[0, OFF1], [a, OFF1, v.IO], [a + 260, mix(OFF1, { y: OFF1.y - 26 }), v.IO], [a + 640, OFF1]]); } },
-      6: function (mv) {
-        full(Z); if (!mv) return; var g = Math.max(1700, L(6, '@web', 0)), b = g + 1900, HB = IN(Z, 1), P = FAR(Z, 1);
-        v.move('c1g', true, [[0, { x: 826, y: 604, z: -260, s: .95 }], [200, { x: 826, y: 604, z: -260, s: .95 }, v.IO], [1300, SH(Z)]]); v.move('c1f', true, [[0, F0], [200, F0, v.IO], [1300, BD(Z)]]); [0, 1, 2].forEach(function (i) { v.move('c1s' + i, true, [[0, mix(RW(Z, i), { o: 0 })], [1250, mix(RW(Z, i), { o: 0 })], [1450, RW(Z, i)]]); });
-        v.move('c1b', true, [[0, OFF2], [160, OFF2], [420, mix(OFF2, { o: 0 })], [g, mix(OFF2, { o: 0 })], [g + 10, P, v.OUT], [g + 160, mix(P, { o: 1 }), v.OUT], [g + 760, IN(Z, 1, 90), v.IN], [g + 900, HB, v.OUT], [g + 1500, mix(P, { o: 1 }), v.IO], [g + 1700, P]]);
-        v.move('c1a', true, [[0, OFF1], [160, OFF1], [420, mix(OFF1, { o: 0 })], [g, mix(OFF1, { o: 0 })]].concat(fly(Z, 0, g + 10).slice(1))); v.move('c1d', true, fly(Z, 2, g + 20)); v.move('c1c', true, fly(Z, 1, b));
-      },
-      7: function () { full(Z); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Errors, web', 'calls, async'], ['Python code that', 'does not give up'], { on: 6, wait: '@errors+300' }, '@python', 92) + t.promise(92, 462, [['Catch each error by its name', '@catch'], ['Set a limit, and try again', '@limit'], ['Let three calls wait together', '@wait']], 7) };
   };
 })();

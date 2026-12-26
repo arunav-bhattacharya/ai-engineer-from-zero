@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The paper says forty percent |  | 41 s |
-| 2 | Four lines from memory |  | 34 s |
-| 3 | A photo on the menu |  | 24 s |
-| 4 | The menu is your résumé |  | 21 s |
-| 5 | What a run is |  | 31 s |
-| 6 | The full job: a list of runs |  | 31 s |
-| 7 | Three rules |  | 33 s |
-| 8 | How the script finds the forty |  | 33 s |
-| 9 | The full job: one of four lines passes |  | 25 s |
-| 10 | Say when a program made the data |  | 29 s |
-| 11 | A line with no command |  | 30 s |
-| 12 | Does it fit the job? |  | 28 s |
-| 13 | Which gap comes first? |  | 32 s |
-| 14 | Four weeks, and a new run in each |  | 33 s |
-| 15 | Which line goes on the résumé? |  | 26 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | The paper says forty percent |  | 42 s |
+| 2 | Four lines from memory |  | 36 s |
+| 3 | A photo on the menu |  | 25 s |
+| 4 | The menu is your résumé |  | 22 s |
+| 5 | What a run is |  | 32 s |
+| 6 | The full job: a list of runs |  | 32 s |
+| 7 | Three rules |  | 34 s |
+| 8 | How the script finds the forty |  | 35 s |
+| 9 | The full job: one of four lines passes |  | 26 s |
+| 10 | Say when a program made the data |  | 30 s |
+| 11 | A line with no command |  | 32 s |
+| 12 | Does it fit the job? |  | 29 s |
+| 13 | Which gap comes first? |  | 34 s |
+| 14 | Four weeks, and a new run in each |  | 34 s |
+| 15 | Which line goes on the résumé? |  | 27 s |
+| 16 | Dos and don’ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 8:27.
+Total: about 8:48.
 
 ### 1. The paper says forty percent
 
-**Picture:** At the left a hiring engineer with a laptop, in the middle the résumé of Zoe as a thick sheet with four lines, at the right the terminal. He starts the program behind one line. The result does not say 40 percent: the line turns to clay, the other lines turn grey, and the sheet slides away.
+**Picture:** An engineer at his desk, and beside him two windows: the résumé of Zoe and a terminal. He starts the program behind one line. The output says 8 of 8, and not 40 percent: the line turns to clay, and the next résumé comes. Then one window shows the place behind each line, and it is empty. At the title each line gets its command.
 
 1. An engineer reads the résumé of Zoe. One line says: my new search is forty percent better.
 2. The project is public. So he starts the program, to see the number.

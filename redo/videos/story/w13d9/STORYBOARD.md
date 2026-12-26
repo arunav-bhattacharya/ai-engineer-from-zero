@@ -20,35 +20,35 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong person says yes |  | 39 s |
-| 2 | One passcode, one user |  | 25 s |
-| 3 | One code for the door |  | 13 s |
-| 4 | A badge, a list, a rule |  | 23 s |
-| 5 | Each part has its place |  | 27 s |
-| 6 | What is in a token? |  | 28 s |
-| 7 | Anybody can write a body |  | 26 s |
-| 8 | The full job: check the token |  | 33 s |
-| 9 | The full job: find the user |  | 35 s |
-| 10 | A rule for each action |  | 32 s |
-| 11 | A new sign-in for money |  | 25 s |
-| 12 | The full job: attack both versions |  | 27 s |
-| 13 | The full job: restart, and a second yes |  | 27 s |
-| 14 | What your computer cannot prove |  | 31 s |
-| 15 | How much do you need? |  | 26 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The wrong person says yes |  | 42 s |
+| 2 | One passcode, one user |  | 26 s |
+| 3 | One code for the door |  | 14 s |
+| 4 | A badge, a list, a rule |  | 24 s |
+| 5 | Each part has its place |  | 28 s |
+| 6 | What is in a token? |  | 30 s |
+| 7 | Anybody can write a body |  | 27 s |
+| 8 | The full job: check the token |  | 34 s |
+| 9 | The full job: find the user |  | 37 s |
+| 10 | A rule for each action |  | 34 s |
+| 11 | A new sign-in for money |  | 26 s |
+| 12 | The full job: attack both versions |  | 28 s |
+| 13 | The full job: restart, and a second yes |  | 28 s |
+| 14 | What your computer cannot prove |  | 32 s |
+| 15 | How much do you need? |  | 27 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:02.
+Total: about 8:23.
 
 ### 1. The wrong person says yes
 
-**Picture:** A request block: Pay $235.07, waits for Alice. A block Yes, from Bob slides in, and the request turns to clay: Paid. Alice looks at the phone.
+**Picture:** Two phones side by side: Alice and Bob, two testers of the same AI helper, with the same passcode. The helper asks Alice for a yes, and she wants to think. Bob says yes on his phone, his yes goes to the payment of Alice, and the money is gone. At the end, each of them has an own sign-in, and only the yes of Alice pays.
 
-1. Your bill app has an AI helper. It asks for your yes before it pays.
+1. You try out the new AI helper of a bill app. It asks for your yes before it pays.
 2. It wants to pay two hundred and thirty-five dollars, and you need time to think about it.
 3. A minute later, the money is gone. You did not say yes.
 4. Another user said it, and the helper took this yes for your payment.
-5. For the helper, both of you are the same person, because all users share one passcode.
+5. For the helper, both of you are the same person, because all testers share one passcode.
 6. The cure is access control: know who asks, and check what this person can do.
 7. You see how to check a sign-in, how to find the user, and which rule comes before each action.
 

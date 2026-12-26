@@ -1,6 +1,7 @@
-/* Step 1, the opening, in the studio look: a payment waits for the yes of Alice. A yes from another user slides in, and the payment goes out. At the end a gate stands before the payment, and the wrong yes stays outside. */
+/* Step 1, the opening with two phones side by side, and no panel: Alice and Bob try out the same helper with the same passcode. Alice wants to think, Bob says yes, and his yes goes to her payment. The strip below the phones says what the helper sees: one user.
+   At the title a board comes: each of them has an own sign-in, the yes of Bob stops, and only the yes of Alice pays. k.d3 is for other steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
+  var k = KIT, S = k.S, t = k.studio;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
   var blk = function (id, W, H, d, c, inner, r, at) {
     var i, s = '<div class="a d3"' + (id ? ' id="' + id + '"' : '') + ' style="left:' + -W / 2 + 'px;top:' + -H / 2 + 'px;width:' + W + 'px;height:' + H + 'px;' + (at ? 'transform:' + at + ';' : '') + '">', R = 'border-radius:' + (r || 20) + 'px;';
@@ -20,26 +21,49 @@
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   var gone = function (p, a) { return [[0, p], [a, p], [a + 1, P(p, { s: .001 })], [a + 20, { o: 0 }]]; }, come = function (p, a) { return [[0, P(p, { o: 0 })], [a - 1, P(p, { o: 0 })], [a, P(p, { s: .9 }), t.OUT], [a + 260, p]]; };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE, gone: gone, come: come };
-  var WHO = { pose: 'phone', top: '#5B8F7C', topD: '#4A7867', hair: '#A8683C', long: 1, skin: '#E3B99A', skinD: '#C99C7D', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  // ---- the opening
+  var sc, W = 320, PX = [452, 908], TOP = 94, PH = 432, CY = 538, BY = 602, NY = 138;
+  var free = function (b, T) {
+    var chat = function (n, q) { return T.bub('g' + n, q, q.y + 2, ['I ask you before', 'I pay a bill.']) + T.bub('q' + n, q, q.y + 2, ['May I pay $235?']); };
+    var side = function (n, i, who, name, more) { var x = PX[i];
+      return T.g(n, T.svg(k.ink.portrait(x + 74, 84, .48, who, 1, {})) + T.row(x + 106, 40, 46, name, 21.5, { b: 1 }) + T.phone('ph' + n, { x: x, y: TOP, w: W, h: PH }, 'AI helper, trial', function (q) { return chat(n, q) + more(q); })
+        + T.g('c' + n, T.svg(T.box(x + 50, CY, W - 100, 42, 11, '#FFFFFF', 1.3)) + '<div class="a" id="' + T.id('x' + n) + '" style="inset:0">' + T.svg(T.box(x + 50, CY, W - 100, 42, 11, '#F6D5CB', 1.3)) + '</div>' + T.row(x + 60, CY, 42, 'Passcode 7315', 22, { b: 1, w: W - 120, al: 'center' }), x + W / 2, CY + 21)); };
+    var w = PX[1] + W - PX[0], bar = function (id, s, fill, c) { return T.g(id, T.svg(T.box(PX[0], BY, w, 54, 14, fill, 1.2)) + T.row(PX[0] + 26, BY + 9, 36, s, 24, { c: c, b: 1, w: w - 52, al: 'center' })); };
+    var yx = PX[0] + W - 20 - 84;
+    return T.g('ln', T.svg(PX.map(function (x) { return '<path d="M' + (x + W / 2) + ' ' + (CY + 42) + 'V' + BY + '" stroke="' + T.CLAY + '" stroke-width="5"/>'; }).join('')))
+      + side('a', 0, 'Alice', 'Alice, tester', function (q) { return T.bub('ta', q, q.y + 66, ['Let me think.'], 1) + T.note('pa', q.x, q.y + NY, q.w, ['Paid: $235'], 'bad') + T.g('na', T.svg(T.cross(q.x + 14, q.y + NY + 74, 13)) + T.row(q.x + 38, q.y + NY + 60, 28, 'I did not say yes', 22.5, { c: T.CLAY, b: 2 })); })
+      + side('b', 1, 'Daniel', 'Bob, tester', function (q) { return T.bub('yb', q, q.y + 66, ['Yes.'], 1); })
+      + bar('b1', 'Who said yes?', '#DCE5F2') + bar('b2', 'For the helper, both are User 1', '#F6D5CB', T.CLAY)
+      + T.g('ye', T.svg(T.box(yx, TOP + 114 + NY + 6, 76, 37, 12, T.BLUE, 0)) + T.row(yx, TOP + 114 + NY + 6, 37, 'Yes', 22, { w: 76, al: 'center', c: '#fff', b: 1 }), yx + 38, TOP + 114 + NY + 24);
+  };
+  // beside the title: two people, two sign-ins, one rule
+  var fin = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 20, H = 138, ST = 150, py = y + 2 * ST + 6, ph = 286;
+    var man = function (n, i, who, name) { var v = y + i * ST, chip = function (id, s, fill) { return T.g(id, T.svg(T.box(x + 122, v + 74, 172, 44, 11, fill, 1.2)) + T.row(x + 122, v + 74, 44, s, 21.5, { w: 172, al: 'center', b: 1 })); };
+      return T.svg(T.box(x, v, w, H, 14, '#F3F6FB', 1.3) + k.ink.portrait(x + 62, v + 112, 1, who, 1, {})) + T.row(x + 122, v + 20, 44, name, 29, { b: 2 }) + chip('f' + n + '0', 'Passcode 7315', '#FFFFFF') + chip('f' + n + '1', 'Own sign-in', '#CFE8DF'); };
+    var yes = function (id, i, bad) { var v = y + i * ST + 46, u = x + w - 100; return T.g(id, T.svg(T.box(u, v, 80, 46, 13, T.BLUE, 0)) + (bad ? '<div class="a" id="' + T.id(id + 'x') + '" style="inset:0">' + T.svg(T.box(u, v, 80, 46, 13, '#B24A31', 0)) + '</div>' : '') + T.row(u, v, 46, 'Yes', 25, { w: 80, al: 'center', c: '#fff', b: 2 }), u + 40, v + 23); };
+    return man('a', 0, 'Alice', 'Alice') + man('b', 1, 'Daniel', 'Bob')
+      + T.svg(T.box(x, py, w, ph, 14, '#DCE5F2', 1.4)) + '<div class="a" id="' + T.id('fg') + '" style="inset:0">' + T.svg(T.box(x, py, w, ph, 14, '#CFE8DF', 1.4)) + '</div>'
+      + T.row(x + 22, py + 16, 34, 'The payment of Alice', 23) + T.row(x + 22, py + 56, 70, '$235', 62, { b: 2 })
+      + T.svg(T.dash(x + 18, py + 144, w - 36, 54, 11)) + T.bar('fr', x + 18, py + 144, w - 36, 54, 'Rule: only Alice can say yes', { fill: '#FFFFFF', z: 24, b: 1 })
+      + T.g('s0', T.row(x + 22, py + 216, 48, 'Waits for a yes', 26, { b: 1 })) + T.g('s1', T.svg(T.tick(x + 38, py + 240, 15)) + T.row(x + 66, py + 216, 48, 'Paid, with the yes of Alice', 26, { b: 1, c: '#1F5F40' }))
+      + yes('yy', 1, 1) + yes('yx', 0);
+  };
+  sc = k.scr({ id: 'k1', pair: 'alice-phone', clean: 1, tag: 'Alice, tester', sad: [3, '@gone'], three: [0], off: [6, '@access'], ray: [1, '@asks'], free: free, fin: fin });
+  var POP = { s: .82, o: 0 }, UP = { s: 1, o: 1 }, NO = { o: 0 }, ON = { o: 1 };
+  // both phones start with the same line; then the helper asks Alice
+  ['a', 'b'].forEach(function (n) { sc.play('g' + n, POP, [[1, '@asks', UP, 300], n === 'a' ? [2, '@wants', { y: -22, o: 0 }, 200, 100] : [4, '@another', NO, 20, 300]]); });
+  sc.play('qa', POP, [[2, '@pay', UP, 300]]); sc.play('ta', POP, [[2, '@think', UP, 300]]); sc.play('pa', { in: 1 }, [[3, '@gone', {}, 300], [4, '@for', { s: 1.05 }, 200], [4, '@for', { s: 1 }, 260, -200]]); sc.play('na', NO, [[3, '@did', ON, 280]]);
+  // Bob is pale until the story comes to him. A copy of his yes goes to the payment of Alice
+  sc.play('b', { o: .4 }, [[4, '@another', ON, 320, 300]]); sc.play('qb', NO, [[4, '@another', ON, 20, 300]]); sc.play('yb', POP, [[4, '@said', UP, 300, 100]]);
+  sc.play('ye', { x: PX[1] - PX[0], y: 66 - NY + 2, o: 0 }, [[4, '@took', ON, 60, 100], [4, '@took', { x: 0, y: 0 }, 900, 40]]);
+  sc.play('b1', NO, [[3, '@did', ON, 260], [5, '@same', NO, 160]]); sc.play('b2', NO, [[5, '@same', ON, 260]]); sc.play('ln', NO, [[5, '@same', ON, 260]]);
+  ['a', 'b'].forEach(function (n) { sc.fade('x' + n, 0, [[5, '@share', 1, 260]]); sc.play('c' + n, {}, [[5, '@one', { s: 1.08 }, 240], [5, '@passcode', { s: 1 }, 300, -200]]); });
+  // the board
+  ['a', 'b'].forEach(function (n, i) { sc.play('f' + n + '0', {}, [[6, '@know', NO, 160, -i * 160]]); sc.play('f' + n + '1', NO, [[6, '@know', ON, 260, -120 - i * 160]]); });
+  sc.play('fr', NO, [[6, '@check', ON, 280]]); sc.play('yy', {}, [[6, '@this', { y: 96 }, 420], [6, '@can', { y: 0 }, 420, -60]]); sc.fade('yyx', 0, [[6, '@can', 1, 200, 60]]);
+  sc.play('yx', {}, [[7, '@rule', { y: 326 }, 800, 100]]); sc.fade('fg', 0, [[7, '@comes', 1, 300, -380]]); sc.play('s0', {}, [[7, '@comes', NO, 160, -380]]); sc.play('s1', NO, [[7, '@comes', ON, 260, -500]]);
   S[1] = function () {
-    var B = { x: 830, y: 360, ry: -18, rx: 8 }, s = t.light(), tr = {}, on = function (x, y, z, m) { return P(t.on(B, { x: x, y: y, z: z || 0 }), m); }, H0 = function () { return [[0, { o: 0 }]]; };
-    s += t.person('k3p', WHO, { on: 0, off: 6 }, HERE) + t.person('k3q', Object.assign({}, WHO, { mood: 'sad' }), { on: 3, off: 6, wait: '@gone' }, HERE) + t.tag(100, 604, 'Alice', 'customer', { on: 1, off: 6, wait: '@your' });
-    s += t.scene(grp('k3all', t.caustic('k3f', 700, 90) + blk('k3a', 440, 150, 90, t.BLOCK.sky, txt(0, -24, 40, 'Pay $235.07', '#17233F', 750) + txt(0, 30, 27, 'waits for the yes of Alice', '#3F5C8C', 600), 24) + blk('k3b', 440, 150, 90, t.KIND.hot, txt(0, -24, 40, 'Paid: $235.07', '#fff', 750) + txt(0, 30, 27, 'Alice did not say yes', '#FBE3DC', 600), 24) + blk('k3w', 440, 150, 90, t.KIND.hot, txt(0, -24, 40, 'Paid: $235.07', '#fff', 750) + txt(0, 30, 27, 'with the yes of Bob', '#FBE3DC', 600), 24) + blk('k3z', 300, 76, 56, t.WHITE || PALE, txt(0, 0, 30, 'Your yes?', '#17233F', 700), 18) + blk('k3y', 300, 84, 60, t.KIND.me, txt(0, 0, 32, 'Yes, from Bob', '#fff', 700), 20)
-      + blk('k3c', 440, 78, 60, t.BLOCK.sand, txt(0, 0, 29, 'One passcode for all', '#4A3B1E', 700), 18) + blk('k3g', 440, 84, 70, t.BLOCK.mint, txt(0, 0, 32, 'Is it your payment?', '#17382A', 700), 20)), { on: 0 }, 'k3cam');
-    s += t.says(306, 40, ['Let me think.'], { on: 2, off: 3, wait: '@need' }, { size: 28 });
-    s += t.note(830, 610, 'For the helper: Bob = Alice', { on: 5, off: 6, wait: '@both' });
-    s += t.stamp(610, 70, 'Not my yes', { on: 3, off: 6, wait: '@not' });
-    s += t.name(84, 60, ['Access', 'control'], ['Know who asks, and check', 'what this person can do'], { on: 6, wait: '@access' }, '@know', 112) + t.promise(92, 446, [['How to check a sign-in', '@check'], ['How to find the user', '@find'], ['Which rule comes first', '@rule']], 7);
-    var A = on(0, -70, 0), Y = on(60, 92, 60), UP = on(60, 54, 60), C = on(0, 180, 0), G = on(0, 56, 0), OUT = on(0, 172, 80);
-    tr.k3all = { 0: function () { return [[0, { x: 40, z: -120 }]]; }, 1: function () { return [[0, { x: 40, z: -120 }, t.OUT], [1500, {}]]; }, 6: function () { return [[0, {}], [300, {}, t.IO], [1400, { x: 120, y: 20, s: .88 }]]; } };
-    tr.k3f = { 0: function () { return [[0, { x: 836, y: 612, z: -200, s: 1 }]]; } };
-    tr.k3a = { 0: H0, 1: function () { return t.drop(A, 500, 760, 260); }, 2: function () { var a = L(2, '@two', 0); return [[0, A], [a, A, t.IO], [a + 240, P(A, { z: 60, y: A.y - 8 }), t.IO], [a + 640, A]]; }, 3: function () { return gone(A, L(3, '@gone', 0)); }, 6: function () { return come(A, 900); } };
-    tr.k3b = { 0: H0, 3: function () { var a = L(3, '@gone', 0); return [[0, P(A, { o: 0 })], [a - 1, P(A, { o: 0 })], [a, P(A, { rz: -3, z: 50 }), t.OUT], [a + 150, P(A, { rz: 3, z: 40 })], [a + 300, P(A, { rz: -1.5, z: 20 })], [a + 460, A]]; }, 4: function () { return gone(A, L(4, '@took', 0) + 420); } };
-    tr.k3w = { 0: H0, 4: function () { return come(A, L(4, '@took', 0) + 420); }, 6: function () { return gone(A, 900); } };
-    tr.k3y = { 0: H0, 4: function () { var a = L(4, '@another', 0), b = Math.max(a + 760, L(4, '@took', 0)); return t.slide(Y, a, 700, 340).concat([[b, Y, t.IO], [b + 420, UP]]); }, 6: function () { var a = L(6, '@check', 0); return [[0, UP], [900, UP, t.IO], [1500, OUT], [a, OUT, t.IO], [a + 260, P(OUT, { y: OUT.y - 26 }), t.IN], [a + 520, OUT]]; } };
-    tr.k3z = { 0: H0, 1: function () { return t.slide(Y, L(1, '@yes', 0), 640, 280); }, 3: function () { return gone(Y, L(3, '@gone', 0)); } };
-    tr.k3c = { 0: H0, 5: function () { return t.slide(C, L(5, '@passcode', 0) - 500, 660, 280); }, 6: function () { return gone(C, 700); } };
-    tr.k3g = { 0: H0, 6: function () { return t.slide(G, Math.max(1500, L(6, '@know', 0)), 640, 280); } };
-    return { s: s, bare: 1, go: play(tr, 7, { 1: function (mv) { if (!mv) return; t.sway('k3cam', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['k3p', 'k3q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } }) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Access', 'control'], ['Know who asks, and check', 'what this person can do'], { on: 6, wait: '@access+300' }, '@know', 104) + t.promise(92, 474, [['How to check a sign-in', '@check'], ['How to find the user', '@find'], ['Which rule comes first', '@rule']], 7) };
   };
 })();

@@ -18,24 +18,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Twenty of twenty |  | 36 s |
-| 2 | The change that looked good |  | 27 s |
-| 3 | Twenty new messages |  | 24 s |
-| 4 | The way to a license |  | 24 s |
-| 5 | Three sets of messages |  | 22 s |
-| 6 | Why only the score? |  | 27 s |
-| 7 | Two versions, one run |  | 27 s |
-| 8 | How much better is better? |  | 22 s |
-| 9 | Stop before you run out |  | 30 s |
-| 10 | No winner is a result too |  | 27 s |
-| 11 | Break the seal one time |  | 29 s |
-| 12 | A word with a new meaning |  | 32 s |
-| 13 | Go back first, then repair |  | 38 s |
-| 14 | When do you need this? |  | 29 s |
-| 15 | Dos and don'ts |  | 33 s |
-| 16 | Ask which twenty |  | 26 s |
+| 1 | Twenty of twenty |  | 37 s |
+| 2 | The change that looked good |  | 28 s |
+| 3 | Twenty new messages |  | 25 s |
+| 4 | The way to a license |  | 25 s |
+| 5 | Three sets of messages |  | 23 s |
+| 6 | Why only the score? |  | 28 s |
+| 7 | Two versions, one run |  | 28 s |
+| 8 | How much better is better? |  | 23 s |
+| 9 | Stop before you run out |  | 31 s |
+| 10 | No winner is a result too |  | 29 s |
+| 11 | Break the seal one time |  | 30 s |
+| 12 | A word with a new meaning |  | 33 s |
+| 13 | Go back first, then repair |  | 39 s |
+| 14 | When do you need this? |  | 30 s |
+| 15 | Dos and don'ts |  | 35 s |
+| 16 | Ask which twenty |  | 27 s |
 
-Total: about 7:32.
+Total: about 7:51.
 
 ### 1. Twenty of twenty
 

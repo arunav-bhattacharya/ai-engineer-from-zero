@@ -20,8 +20,13 @@
       + T.g('d0', T.row(x + w / 2 - 164, y2 + 26, 96, '100', 80, { b: 2, c: T.CLAY, w: 180, al: 'right' })) + T.g('d1', T.row(x + w / 2 + 18, y2 + 26, 96, '1.5', 80, { b: 2, c: T.CLAY, w: 160 })) + T.g('d2', T.row(x + 20, y2 + 26, 96, '101.5', 80, { b: 2, c: G, w: w - 40, al: 'center' }))
       + wide('ne', y + 230, 56, '#DCE5F2', 'No error', 25) + wide('ck', y + 226, 64, T.BLUE, 'Validation', 29, '#FFFFFF');
   };
-  sc = k.scr({ id: 'c1', pair: 'cu2-lamp', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@fifty'], three: [3, '@code'], off: [5, '@validation'], panel: panel,
-    chat: [{ me: ['I paid $100,', 'and a fee of $1.50.'], on: [1, '@pays'] }, { from: 'Bill app', it: ['Your total is', '$1001.50.'], think: [2, '@bill'], on: [2, '@thousand'] }, { bad: 'Wrong', on: [2, '@fifty'] }] });
+  // the page of the bill: the payment, the fee, and a total that is wrong
+  var body = function (b, T) {
+    var x = b.x, y = b.y, w = b.w, r = { h: 58, z: 23 };
+    return T.t(x, y, 'Your bill', 30, { b: 2 }) + T.t(x, y + 40, 'Power, March', 21, { c: T.MUT }) + T.line('b1', x, y + 82, w, 'Payment', '$100.00', r) + T.line('b2', x, y + 150, w, 'Fee', '$1.50', r) + T.sum('s8', x, y + 226, w, 'Total', '') + T.sum('s9', x, y + 226, w, 'Total', '$1,001.50', { bad: 1 }) + T.mark('wr', x, y + 344, 'Wrong');
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu2-lamp', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@fifty'], three: [3, '@code'], off: [5, '@validation'], panel: panel, field: false, ray: [1, '@customer'], big: { x: 0 }, body: body });
+  sc.play('b1v', { x: -10, o: 0 }, [[1, '@one', { x: 0, o: 1 }, 260]]); sc.play('b2v', { x: -10, o: 0 }, [[1, '@fifty', { x: 0, o: 1 }, 260]]); sc.play('s8', {}, [[2, '@thousand', { o: 0 }, 140, 200]]); sc.play('s9', { o: 0 }, [[2, '@thousand', { o: 1 }, 240, 60]]); sc.play('wr', { in: 1 }, [[2, '@fifty', {}, 300]]);
   sc.play('h0', {}, [[4, '@texts', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@texts', { o: 1 }, 260, -170], [5, '@stops', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@stops', { o: 1 }, 260, -170]]);
   [0, 1].forEach(function (i) {
     sc.play('p' + i, {}, [[4, '@texts', { o: 0 }, 140, -i * 200], [5, '@opens', { o: 1 }, 260, -200 - i * 250]]); sc.play('q' + i, { o: 0 }, [[4, '@texts', { o: 1 }, 260, -150 - i * 200], [5, '@opens', { o: 0 }, 140, -i * 250]]);
