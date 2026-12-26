@@ -103,9 +103,61 @@
       if (fs.some(function (f) { return !f.length; })) throw new Error('a font did not load (Nunito, JetBrains Mono): the page needs the network one time');
       host.innerHTML = Array.from({ length: n }, function (_, i) { cur = i + 1; var q; try { q = S[i + 1](); } catch (e) { setTimeout(function () { throw e; }); q = { s: '' }; } KIT.S[i + 1] = q; return '<svg viewBox="0 0 1280 720" id="s' + i + '">' + (i ? '' : '<defs>' + P.defs + '</defs>') + '<g transform="translate(0 ' + (q.dy || 0) + ')">' + q.s + '</g>' + (q.bare ? '' : top(i + 1, CV.titles[i])) /* last: a block that falls in passes behind the title */ + '</svg>'; }).join('');
       if (KIT.skin) KIT.skin(host);
-      snug(host);
+      snug(host); if (KIT.cues) cues(host);
       set(0, 0, false); window.READY = true;
     });
+    // Cues: a sign on a thing that already stands in the picture, at the word that explains it. From the file parts-cues.js of a film: KIT.cues = { step: [[sentence, 'word', kind, 'words of the thing' or '#id', stay], ...] }
+    // kind: look = a blue frame; bad = a clay frame with a cross (the problem); good = a green frame with a tick (what is right, the cure). stay = 1: it stays as long as the thing; else to the end of the sentence, and 1.6 s at least
+    function cues(host) {
+      var C = { look: '#3F7BD8', bad: '#C4573F', good: '#2F8A5B' }, norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = document.head.appendChild(document.createElement('style'));
+      st.textContent = '#stage *{transition:none!important}#stage .part .in{transform:none!important}';
+      var sign = function (kind, x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="15.5" fill="#fff"/><circle cx="' + x + '" cy="' + y + '" r="13" fill="' + (kind === 'bad' ? '#B24A31' : '#2F7D55') + '"/><path d="' + (kind === 'bad' ? 'm' + (x - 4.7) + ' ' + (y - 4.7) + ' 9.4 9.4m0 -9.4 -9.4 9.4' : 'm' + (x - 6) + ' ' + (y + .5) + ' 4.2 4.2 7.600 -8.600') + '" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'; };
+      Object.keys(KIT.cues).forEach(function (key) {
+        cur = +key; var i = cur - 1, svg = host.children[i], g = svg && svg.querySelector('g[transform]'); if (!g) throw new Error('cues: there is no step ' + key);
+        var m = g.getScreenCTM().inverse(), box = function (e) { var r = e.getBoundingClientRect(), a = new DOMPoint(r.left, r.top).matrixTransform(m), z = new DOMPoint(r.right, r.bottom).matrixTransform(m); return [a.x, a.y, z.x, z.y]; };
+        var chain = function (e) { var q = []; for (var p = e.closest('.part'); p; p = p.parentElement && p.parentElement.closest('.part')) q.push(p); return q; }, last = (TIMES[i] || []).length;
+        var seen = function (e, b) { return chain(e).every(function (p) { return b >= +p.dataset.on && (b < +p.dataset.off || b === +p.dataset.off && +p.dataset.offwait > 0); }); };
+        var leaf = [].filter.call(svg.querySelectorAll('text,.t'), function (e) { return e.textContent.trim() && !e.closest('defs') && chain(e).length; }), words = leaf.map(function (e) { return norm(e.textContent); }), html = [];
+        KIT.cues[key].forEach(function (c) {
+          var b = c[0], kind = c[2], want = norm(c[3]), only = want[0] === '=', e = null, _ = only && (want = want.slice(1)), who = 'cue ' + key + '.' + b + ' "' + c[3] + '"'; if (!C[kind]) throw new Error(who + ': the kind is look, bad or good');
+          if (want[0] === '#') { e = svg.querySelector('[id="' + c[3].slice(1) + '"]'); if (!e || !seen(e, b)) throw new Error(who + ': no such thing in this sentence'); }
+          else { var best = 1e9, nth = /^(.*)##(\d)$/.exec(want), hit = []; if (nth) want = nth[1]; leaf.forEach(function (t, n) { if (words[n].indexOf(want) > -1 && (nth || words[n].length <= best) && seen(t, b)) { if (words[n].length < best && !nth) hit = []; best = words[n].length; hit.push(t); } }); e = hit[nth ? nth[2] - 1 : 0];      // 'by hand?##2' = the second thing with the same words
+            if (!e) throw new Error(who + ': these words are not in the picture in this sentence'); }
+          var w = when(b, '@' + c[1], 120), own = chain(e)[0], L = (TIMES[i] || [])[b - 1], over = c[4] ? +own.dataset.off : b + 1, end = L && L.length ? L[L.length - 1][1] : 0; if (!c[4] && end - w < 1200 && b < last) over = b + 2;
+          over = Math.min(over, +own.dataset.off); var offw = over === +own.dataset.off && own.dataset.offwait ? '" data-offwait="' + own.dataset.offwait : '', head = 'data-on="' + b + '" data-off="' + over + offw + '" data-now="' + b + ':' + w + '" data-wait="' + w + '"', block = e.closest('.sl .a[id]');
+          // the thing itself lights up too, if it does not already in this sentence
+          if (!own.dataset.now.split(' ').some(function (x) { return x && +x.split(':')[0] === b; })) {
+            if (!own.dataset.now) { var Lt = [].map.call(own.querySelectorAll('.lit,.card,.ftab,.btn'), box); [].forEach.call(own.querySelectorAll('text.skn'), function (t) { var z = box(t), tx = (z[0] + z[2]) / 2, ty = (z[1] + z[3]) / 2; if (!Lt.some(function (q) { return tx > q[0] && tx < q[2] && ty > q[1] && ty < q[3]; })) t.classList.remove('skn'); }); }      // words beside a label keep their colour
+            own.dataset.now = (own.dataset.now + ' ' + b + ':' + w).trim();
+          }
+          else own.dataset.now = own.dataset.now.split(' ').map(function (x) { var z = x.split(':'); return +z[0] === b && +z[1] > w ? b + ':' + w : x; }).join(' ');      // it lights up with its sign, and not after it
+          var native = !!own.querySelector('.lit,.halo,.ring,.hl,.card,.pick'), h, B;
+          if (block && !/^s\d+$/.test(block.id) && block.offsetWidth < 900) {      // a block of the studio moves: the sign is a child of it
+            var o = document.createElement('div'); o.className = 'part lk cue'; [['on', b], ['off', over], ['now', ''], ['wait', w]].forEach(function (q) { o.dataset[q[0]] = q[1]; }); if (offw) o.dataset.offwait = own.dataset.offwait; h = block.offsetHeight;
+            o.setAttribute('style', 'position:absolute;inset:-5px;border-radius:17px;box-shadow:0 0 0 3.5px ' + C[kind] + ';transform:translateZ(3px)'); o.innerHTML = kind === 'look' ? '' : '<svg style="position:absolute;right:-13px;top:-15px;overflow:visible" width="32" height="32">' + sign(kind, 16, 16) + '</svg>'; block.appendChild(o); return;
+          }
+          if (kind === 'look' && native && !only) return;      // it has its own highlight
+          // a label that lights up in blue turns to clay or green at that word, until the end of the sentence
+          if (kind !== 'look') { var tb = box(e), pill = [].filter.call(own.querySelectorAll('.lit'), function (r) { var q = box(r); return q[3] - q[1] < 62 && q[0] <= tb[0] + 2 && q[2] >= tb[2] - 2 && q[1] <= tb[1] + 6 && q[3] >= tb[3] - 6; })[0]; if (pill) { var pc = pill.cloneNode(false), pg = document.createElementNS('http://www.w3.org/2000/svg', 'g'), pi = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            pc.removeAttribute('class'); pc.setAttribute('fill', kind === 'bad' ? '#BE5B46' : '#3E9168'); pg.setAttribute('class', 'part keep cue'); [['on', b], ['off', Math.min(b + 1, over)], ['now', b + ':' + w], ['wait', w]].forEach(function (q) { pg.setAttribute('data-' + q[0], q[1]); }); pi.setAttribute('class', 'in'); pi.appendChild(pc); pg.appendChild(pi); pill.after(pg); } }
+          // the frame: the smallest box around the words that holds at most three lines, else the line itself
+          var T = box(e), cx = (T[0] + T[2]) / 2, cy = (T[1] + T[3]) / 2, bw = 1e9; [].forEach.call(own.querySelectorAll('rect'), function (r) { if (r.closest('defs,mask,clipPath,.obj') || /\b(hl|lit|bar)\b/.test(r.getAttribute('class') || '')) return; var q = box(r), W = q[2] - q[0], H = q[3] - q[1];
+            if (W < 40 || H < 24 || W * H >= bw || q[0] > T[0] + 2 || q[2] < T[2] - 2 || cy < q[1] || cy > q[3]) return; if (leaf.filter(function (t) { var z = box(t); return seen(t, b) && z[0] >= q[0] - 2 && z[2] <= q[2] + 2 && (z[1] + z[3]) / 2 > q[1] && (z[1] + z[3]) / 2 < q[3]; }).length > 3) return; bw = W * H; B = q; });
+          B = B ? [B[0] - 3, B[1] - 3, B[2] + 3, B[3] + 3] : [T[0] - 10, T[1] - 4, T[2] + 10, T[3] + 4];
+          if (only && e.getStartPositionOfChar) { var raw = e.textContent.toLowerCase(), n0 = raw.indexOf(want); if (n0 > -1) { var mt = m.multiply(e.getScreenCTM()), pa = e.getStartPositionOfChar(n0).matrixTransform(mt), pz = e.getEndPositionOfChar(n0 + want.length - 1).matrixTransform(mt); B = [pa.x - 6, T[1] - 3, pz.x + 6, T[3] + 3]; } }
+          // a cross or a tick of the film stands there already (beside the words, in the same row of the card, in the corner of the card; now or one sentence later): only the frame, no second sign
+          var row = null, ra = 1e9; [].forEach.call(own.querySelectorAll('rect'), function (r) { if (r.closest('defs,mask,clipPath,.obj') || /\b(hl|lit|bar)\b/.test(r.getAttribute('class') || '')) return; var q = box(r), A = (q[2] - q[0]) * (q[3] - q[1]); if (A < ra && A > (B[2] - B[0]) * (B[3] - B[1]) + 60 && q[0] <= T[0] + 2 && q[2] >= T[2] - 2 && q[1] <= T[1] + 6 && q[3] >= T[3] - 6) { ra = A; row = q; } });
+          var tone = kind === 'bad' ? /#sk(CB6B52|DB836D|E39A86|C0|B2)/i : /#sk(55A97B|7CC29A|8FCBA8|3E|2F)/i, x0 = Math.min(B[0] - 36, row ? row[0] : 1e4), x1 = Math.max(B[2] + 36, row ? row[2] : -1);
+          var has = kind !== 'look' && [].some.call(svg.querySelectorAll('circle'), function (r) { if (r.closest('defs,.cue,.obj,.lit') || !chain(r).length || !seen(r, b) && !seen(r, b + 1) || !tone.test(r.getAttribute('fill') || '')) return false; var q = box(r), W = q[2] - q[0], mx = (q[0] + q[2]) / 2, y = (q[1] + q[3]) / 2; return W > 14 && W < 36 && y > B[1] - 12 && y < B[3] + 12 && mx > x0 && mx < x1; });
+          var others = leaf.filter(function (t) { for (var n = b; n < over && n <= last; n++) if (seen(t, n)) return true; return false; }).map(box), free = function (x, y) { return x > 22 && x < 1258 && others.every(function (z) { return x + 17 < z[0] || x - 17 > z[2] || y + 17 < z[1] || y - 17 > z[3]; }); }, my = (B[1] + B[3]) / 2;
+          var at = [[B[2] - 2, B[1] + 2], [B[2] + 2, my], [B[0] + 2, B[1] + 2], [B[2] - 2, B[3] - 2], [B[0] - 2, my], [B[2] + 20, my], [B[0] - 20, my]].filter(function (q) { return free(q[0], q[1]); })[0] || [B[2] + 20, my], R = Math.min(18, (B[3] - B[1]) / 2);
+          var fr = function (sw, o) { return '<rect x="' + B[0].toFixed(1) + '" y="' + B[1].toFixed(1) + '" width="' + (B[2] - B[0]).toFixed(1) + '" height="' + (B[3] - B[1]).toFixed(1) + '" rx="' + R.toFixed(1) + '" fill="none" stroke="' + C[kind] + '" stroke-width="' + sw + '" opacity="' + o + '"/>'; };
+          html.push('<g class="part keep cue" ' + head + '><g class="in">' + fr(9, .16) + fr(3, .95) + (kind === 'look' || has ? '' : sign(kind, +at[0].toFixed(1), +at[1].toFixed(1))) + '</g></g>');
+        });
+        g.insertAdjacentHTML('beforeend', html.join(''));
+      });
+      st.remove();
+    }
     // A line that ends under 13 units from the right edge of its card gets a hair tighter (at most .5 for each letter), so the margins of a card look even. A text in the middle of its card stays as it is
     function snug(host) {
       var life = function (e) { var a = 0, z = 99; for (var g = e.closest('.part'); g; g = g.parentElement && g.parentElement.closest('.part')) { a = Math.max(a, +g.dataset.on || 0); if (+g.dataset.off) z = Math.min(z, +g.dataset.off); } return [a, z]; };

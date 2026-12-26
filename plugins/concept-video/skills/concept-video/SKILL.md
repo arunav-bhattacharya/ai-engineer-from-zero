@@ -64,6 +64,8 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - Show the screens that the viewer knows from his work as they look: a chat on an iPhone, an issue on GitHub, Claude Code in its own style, a black terminal (`references/style.md`).
 - Then show a developer who meets this problem today, with the tools on the screen. "The video lacks how each concept relates to the daily work of a developer" ended the version that was only an analogy.
 - Give the analogy 10 to 15% of the words, one time. It gives a sense of the topic, no more. `text` measures it.
+- Show with a sign what the voice explains: "Ensure you give visual cues whenever you are explaining something or explaining a problem" (26 December 2026). A red frame with a cross on the problem, a green frame with a tick on the cure or the right result, a blue frame on the thing that the voice names; each at its word (`references/build.md`, Marks). An opening shows what was expected and what is wrong.
+- Show each told action. When the voice says that grandfather takes the book on his lap and reads, the viewer sees exactly this (26 December 2026).
 - Say where a developer meets the topic, how he uses it, and when.
 - Build a hard idea in small steps: the need, the smallest example with real input and output, one change, then the name (`references/story.md`).
 - Say each part in one plain sentence first: what it is, where it runs, what it does.
@@ -73,7 +75,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - End with when to use it, when something simpler is enough, dos and don'ts with a reason, and one thing to do today.
 - If another lesson has a topic, name that lesson and leave the topic out.
 - One main person with a common name. A site with many videos has a small cast (`references/story.md`).
-- Speak at 191.3 words a minute (he slowed it two times on 25 December 2026, each time to 0.95x: 212, 201.4, 191.3) with pauses of 0.7 seconds, and put the quiet score under it. On 26 December he said that the speed of "Dataset engineering" (191.3) is right for all films. A film that he finds slow gets its own `"pace"` in story.json. The viewer must be able to switch the score off, to make it louder or quieter, and to choose another one (`references/setup.md`, "The score"). The player shows this speed as 1x.
+- Speak at about 200 words a minute ("~200 (+/- 2%) words per min is good. Keep it that way", 26 December 2026; set `"pace": 199.2` in `cv.json`, the built-in 191.3 is the older wish) with pauses of 0.7 seconds, and put the quiet score under it. On 26 December he said that the speed of "Dataset engineering" (191.3) is right for all films. A film that he finds slow gets its own `"pace"` in story.json. The viewer must be able to switch the score off, to make it louder or quieter, and to choose another one (`references/setup.md`, "The score"). The player shows this speed as 1x.
 - The thumbnail of each film is the end of its opening, with the name of the topic in large letters.
 - Make one video for each lesson, with chapters, that works on a phone and on a desktop.
 

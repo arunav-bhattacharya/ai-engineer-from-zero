@@ -88,6 +88,24 @@ The last four rows are in `engine/js/real.js`. Use a real screen when the viewer
 
 `python3 $CV DIR objects` makes a sheet of all 3D objects with their names. Look at it before you draw something new.
 
+## Marks: what is wrong, what is right, what do we talk about
+
+After the pictures are drawn, write the file `parts-cues.js` in the folder of the film. It puts a sign on a thing that already stands in the picture; you draw nothing.
+
+```js
+KIT.cues = {
+  8: [[4, 'six', 'bad', '6 of 30', 1], [6, 'code', 'good', 'The code said no', 1]],
+  11: [[3, 'layer', 'look', 'Policy pages', 0]]
+};
+```
+
+Step 8, sentence 4, at the word "six": a red frame and a cross on the words "6 of 30". The last number: 1 = it stays as long as the thing, 0 = to the end of the sentence. `bad` is the problem, `good` is the cure or the right result (green, tick), `look` is a blue frame. A label that lights up in blue turns red or green with its sign. The words are a part of one line in the picture; the shortest line with these words gets the sign. `words##2` is the second such line, `=words` frames only these words of a longer line, `#id` is a block of the studio.
+
+- 12 to 20 marks in a film of 9 minutes, one in a sentence, two at most. The sign sits on the exact thing (the wrong number, the failed line), not on a person or a title.
+- None where the picture already shows a cross, a tick or a red block, and none in step 1: the opening has `cue: { want: [text, [sentence, '@word']], got: [text, [sentence, '@word']] }` in `k.scr`.
+- If there is nothing to put a sign on, the picture misses something: draw it.
+- Look at each mark at the end of its sentence, and 0.5 seconds after its word in the film.
+
 ## A new object
 
 The drawings here are a copy of the shared store (plugin iso-objects). First look at the sheet of objects (`assets/objects.jpg`), then search the store: `iso.py find <words>`. Get the newest drawings with `iso.py pull --video <engine/js>`. In the store a drawing has another name when its name was taken (`Trolley` is `LuggageTrolley` there); `iso.py show` says where it is drawn. All objects have one look, so each one fits. If none fits, the skill iso-objects tells how to draw a new one that does: its `references/look.md`, `drawing.md` and `people.md` have the rules, the ready shapes and an example.
