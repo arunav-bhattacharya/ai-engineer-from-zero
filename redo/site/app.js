@@ -279,7 +279,7 @@
   // A video starts at 0.9x (owner), and one with its pace in the voice at 1x (cvNow below). A choice in the speed menu is kept.
   var VRATES = [0.85, 0.9, 1, 1.2], vrate = +store.get('afz-vrate', 0.9) || 0.9;
   if (VRATES.indexOf(vrate) < 0) vrate = 0.9;
-  // The narration runs at 201.4 words a minute since 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
+  // The narration runs at 191.3 words a minute since the evening of 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
   // before that day has "slow" (build_page.py): the player runs it slower by that part, and the button shows the speed that the learner chose.
   // On a TV (AirPlay, Cast) it asks only for the chosen speed: 0.95 can stop the playback there (owner, 2026-12-25: AirPlay to a Samsung TV failed).
   function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (!v.afzTV && v._cv && v._cv.slow || 1); }

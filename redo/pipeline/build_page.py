@@ -170,7 +170,7 @@ def group_close():
 # Lesson videos (redo/CONCEPT-VIDEOS.md, data in redo/site/concepts.json): one video with chapters for each lesson.
 # Every page gets the list in the order of the course contents (the pages /concepts/ and /core/ show it). A video counts once its
 # files are in the lesson's video/ folder. Nothing loads before play.
-PACE = 201.4   # words a minute of the narration (owner, 2026-12-25). A film with a faster voice plays slower by this part ("slow", app.js) until it is made again
+PACE = 191.3   # words a minute of the narration (owner, 2026-12-25, evening: 0.95x of 201.4, and the page still shows 1x). A film with a faster voice plays slower by this part ("slow", app.js) until it is made again
 _CV = json.load(open(SITE / "concepts.json"))["videos"]
 _ORD = {l: i for i, l in enumerate(l for w in CORE + APPX for l in w["lessons"])}
 PART_OF = {lid: [sec_name(w["week"]), w["title"]] for w in SECS for lid in w["lessons"]}   # the label and the title of the section, for the list
