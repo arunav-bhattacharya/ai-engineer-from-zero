@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The line that nobody sees |  | 41 s |
-| 2 | A test that fails |  | 30 s |
-| 3 | One long text |  | 29 s |
-| 4 | Fifty runs |  | 31 s |
-| 5 | A false letter in the tray |  | 31 s |
-| 6 | The bank stops it |  | 27 s |
-| 7 | Each part has its place |  | 30 s |
-| 8 | Three attacks, three names |  | 40 s |
-| 9 | No full fix |  | 26 s |
-| 10 | The full job: count the powers |  | 36 s |
-| 11 | The full job: write the gate |  | 30 s |
-| 12 | The full job: test the gate |  | 24 s |
-| 13 | The full job: the other way out |  | 38 s |
-| 14 | The same attack on your laptop |  | 41 s |
-| 15 | Three locks for your laptop |  | 40 s |
-| 16 | When do you need a gate? |  | 34 s |
-| 17 | Dos and don’ts |  | 42 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 1 | The line that nobody sees |  | 43 s |
+| 2 | A test that fails |  | 31 s |
+| 3 | One long text |  | 30 s |
+| 4 | Fifty runs |  | 33 s |
+| 5 | A false letter in the tray |  | 32 s |
+| 6 | The bank stops it |  | 28 s |
+| 7 | Each part has its place |  | 31 s |
+| 8 | Three attacks, three names |  | 41 s |
+| 9 | No full fix |  | 27 s |
+| 10 | The full job: count the powers |  | 37 s |
+| 11 | The full job: write the gate |  | 31 s |
+| 12 | The full job: test the gate |  | 25 s |
+| 13 | The full job: the other way out |  | 39 s |
+| 14 | The same attack on your laptop |  | 43 s |
+| 15 | Three locks for your laptop |  | 42 s |
+| 16 | When do you need a gate? |  | 35 s |
+| 17 | Dos and don’ts |  | 44 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:56.
+Total: about 10:21.
 
 ### 1. The line that nobody sees
 
