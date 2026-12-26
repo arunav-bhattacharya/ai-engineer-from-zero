@@ -318,7 +318,7 @@ def build():
         heads = f"text.title{{font-size:36px!important;font-weight:530!important{';font-family:Title,' + chr(39) + font + chr(39) + '!important' if font in TITLE else ''}}}" + (f".sl .big{{font-family:Title,'{font}'!important;font-weight:545!important}}" if font in TITLE else "")
     else: heads = ""
     mono = os.environ.get("CV_MONO") or S.get("mono") or C["mono"]
-    if mono in MONO: face += "".join(f"@font-face{{font-family:'JetBrains Mono';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(("100 599", "600 900"), MONO[mono]))
+    if mono in MONO: face += "".join(f"@font-face{{font-family:'JetBrains Mono';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(("100 474", "475 900") if mono == "DM Mono" else ("100 599", "600 900"), MONO[mono]))
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 {'' if mono in MONO and not web else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}{"" if mono in MONO else "family=JetBrains+Mono:wght@500;700&"}display=swap">'}
 <style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}{heads}</style></head><body><div id="stage"></div>{sec}
