@@ -6,6 +6,7 @@
 //   edge    labels that lie half on the base of a room and half on the page: a hint to look at, not an error
 //   objects a sheet with every 3D object and its name -> objects.png
 //   stills  "1.3,2.6" or "all" -> stills/SS-BB.png (step and sentence, both from 1)
+//   people  style 2: who of the fixed set plays each person without a name, and who has no drawing
 //   poster  the thumbnail of the film: the end of step 1, where the name of the topic stands in large letters -> poster.png, 1920x1080
 //   pdf     one page for each step: its last state in full colour, and its words under it -> storyboard.pdf, for a person who reviews the story before the voice
 if(!process.env.CV_JOB)try{require('os').setPriority(12)}catch(e){}      // a look by hand never slows down a film or a release
@@ -83,6 +84,7 @@ box.innerHTML=`<div class="page cover"><h1>${o.title||document.title}</h1><h2>${
 [...document.querySelectorAll('#stage>svg')].forEach((g,i)=>{const d=document.createElement('div');d.className='page';d.append(g);g.style.opacity=1;d.insertAdjacentHTML('beforeend',`<div class="words">${N[i].map((l,q)=>`<p><i>${q+1}</i>${l.text}</p>`).join('')}</div>${foot(i+2)}`);box.append(d)})},[N,o,font]);
 await rest(p);const w=await p.evaluate(()=>[...document.querySelectorAll('.words')].map((e,i)=>e.scrollWidth>e.clientWidth+2||e.getBoundingClientRect().height>322?i+1:0).filter(Boolean));if(w.length)er.push('the words do not fit on the pages of step '+w);
 await p.pdf({path:W+'/storyboard.pdf',width:'1280px',height:'1060px',printBackground:true,preferCSSPageSize:true});console.log(er.length?[...new Set(er)].join('\n'):W+'/storyboard.pdf');bad=er.length},
+async people(){const p=await b.newPage();await p.goto(DECK_URL);await p.waitForFunction(()=>window.READY,null,{timeout:20000});const [r,g]=await p.evaluate(()=>[window.NODRAW||null,Object.keys(window.PLAYS||{})]);if(!r){console.log('this film has style 1: set "style": 2 in story.json or cv.json');return}const w={};g.forEach(k=>{const [s,top,n,x]=k.split('|'),q=`${top} is played by ${n}${x?'   LOOK: in the story with '+x:''}`;(w[q]=w[q]||[]).push(s)});Object.keys(w).forEach(q=>console.log(`${q}   (step ${w[q].join(', ')})`));const m={};r.forEach(q=>{const k=`step ${q[0]}: ${q[1]}, ${q[2]}${q[3]?', '+q[3]:''}`;m[k]=(m[k]||0)+1});console.log(r.length?'NO DRAWING, the old figure stands there:\n'+Object.keys(m).join('\n'):'every person has a drawing');bad=r.length},
 async poster(){const p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});await p.goto(DECK_URL,{waitUntil:'networkidle'});await p.addStyleTag({content:'*{transition-duration:0s!important;transition-delay:0s!important}'});await p.waitForFunction(()=>window.READY,null,{timeout:20000});await p.evaluate(()=>document.fonts.ready);
 const n=times()[0].lines.length;for(let k=0;k<=n;k++){await p.evaluate(k=>DECK.set(0,k,false),k);await rest(p)}await p.screenshot({path:W+'/poster.png'});},
 async stills(){const er=[];

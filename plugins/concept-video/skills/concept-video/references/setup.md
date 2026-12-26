@@ -26,7 +26,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "work": "../.work/{lesson}",
   "publish": "../web/video/{lesson}",
   "limit_mb": 48,
-  "pace": 201.4,
+  "style": 2,
   "python": {"voice": "~/.cache/concept-video/venv/bin/python"},
   "say": {"SQL": "sequel"},
   "avoid": "\\bchapter \\d+\\b",
@@ -36,6 +36,8 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 }
 ```
 
+- `style`: 2 is the look of all new films: drawn people, drawn openings, titles in the hero colour, the counter without "Step", and the voice at 191.3 words a minute. Without this key a film stays as it was before 25 December 2026, so old films do not change when somebody builds them again. Never mix both in one film: after a change of `style`, run `time`, and film all steps again.
+- `people`: a folder with drawn people of this site only (`references/people.md`).
 - Paths start at the folder of `cv.json`. `{lesson}` and `{slug}` come from `story.json`.
 - Put the work folder into `.gitignore`: it holds the takes and the parts, a few hundred MB for each video. Put `story.json`, `scenes.js` and `parts.js` into git.
 - `shared`: script files of the site that each video loads before its own `parts.js`, for example the looks of the cast.
@@ -54,7 +56,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 - To lose the bar too, let the site open from the Home Screen: a `manifest.webmanifest` with `"display": "standalone"` and `"scope": "/"`, without `start_url` (the icon opens the page where it was made), an `apple-touch-icon` of 180 px, and both links in the head of each page. The controls keep clear of the camera with `env(safe-area-inset-*)`. The progress of the learner is kept apart from the browser, so tell the learner to export and import it.
 - Test the phone with an iPhone user agent and with no full screen for page boxes, then on a real iPhone. Ask where the tester opened it: in a tab or from the Home Screen.
 - Give each video a "Mark as watched" button under the player and a tick in the playlist. The site marks a video after 90%. The learner can also mark it, or take the mark back, and the count changes at once. When the learner takes a mark back, also forget the parts that played. If not, the video is marked again after one second.
-- The pace is already in the voice (201.4 words a minute), so the player starts a concept video at 1x and shows it as 1x: never write 0.9 or 0.95 on the site. When the pace of the site changes, change `pace`, `slowest` and `fastest` by the same part and run `time render publish` again: the takes have the natural speed, so no new voice is necessary. Until a film is made again, the player can run it slower by that part and still show 1x, but never on a TV: with AirPlay or Cast ask only for a speed that the viewer chose, and set 1 before the TV takes the film. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
+- The pace is already in the voice (191.3 words a minute with style 2, 201.4 before), so the player starts a concept video at 1x and shows it as 1x: never write 0.9 or 0.95 on the site. When the pace of the site changes, change `pace`, `slowest` and `fastest` by the same part and run `time render publish` again: the takes have the natural speed, so no new voice is necessary. Until a film is made again, the player can run it slower by that part and still show 1x, but never on a TV: with AirPlay or Cast ask only for a speed that the viewer chose, and set 1 before the TV takes the film. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
 
 ## Many videos
 

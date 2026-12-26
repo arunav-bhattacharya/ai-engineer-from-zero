@@ -11,11 +11,13 @@ A concept video explains one idea so well that a developer who never read the le
 
 Look at the pictures in `assets/frames/` first. They are the style; the words only describe it.
 
-- **The opening hooks the viewer and states the problem.** Step 1 is a scene with real depth and no title, a white studio: the person to whom it happens near the viewer (a customer with a phone, or the developer when the problem is the developer's own), one large object, and one important thing that is blue as long as all is well and turns to clay when it goes wrong. The problem happens in front of the viewer, then the topic gets its name, then a promise says what he can do at the end (`references/opening.md`, `assets/frames/0-the-opening.jpg`).
+- **The opening hooks the viewer and states the problem.** Step 1 is a scene with no title: a drawn person in a real place, the one to whom it happens (a customer with a phone, or the developer when the problem is the developer's own), and one simple thing that is blue as long as all is well and turns to clay when it goes wrong. The problem happens in front of the viewer, then the topic gets its name, then a promise says what he can do at the end (`references/opening.md`, `assets/frames/0-the-opening.jpg`).
 - **The work of a developer is the story.** From step 2 on: one developer, one concrete job, the tools of a normal day on the screen: an issue, a terminal, an editor, a database, a pull request, a trace. Real products have their name and their logo.
 - **The analogy comes one time.** One block of 2 to 4 steps near the start. Then the film stays with the software to the end. His words: "it can just go in one direction, not back and forth". One or two later sentences may look back.
 - **Two worlds, two looks.** The real software is **flat**: windows, cards, code, tables. The analogy is **soft 3D**: a room, a lab, people, all with round corners, a thick base and a soft shadow (`assets/objects.jpg`).
 - **Professional and calm.** White page with a breath of blue, the font Inter, wide margins, a calm Apple material with deep colours, near-black text and a soft shadow for each card and label, straight graphite glass, the blue of the chat for the thing that the voice names, green for a reply, clay for danger. A terminal is black, code stands in a dark editor. An arrow that turns is one smooth curve. No yellow.
+- **People are drawings, from a fixed set.** Grown-up editorial drawings with a thin ink line: large in the opening, a round portrait next to cards and code, standing in the analogy. About 50 people are enough for a whole site; the engine takes them from the set (`references/people.md`).
+- **Titles and counter.** The title of each step has the colour of the hero title. The corner says "4 of 16", without the word Step.
 - **It grows.** The first sentence shows one or two objects. Each new object comes in at its word. The last picture of a step tells the whole step without the voice.
 - **It is not the older look.** Older videos on his sites are isometric from the first frame to the last, or off-white with light code panels. Do not copy them, also when the site is full of them. If a site already has such videos, ask which ones to redo.
 
@@ -43,6 +45,7 @@ python3 $CV DIR new             # a folder with a story.json and a scenes.js to 
 python3 $CV DIR text            # check the words, write STORYBOARD.md for the reader and for him
 python3 $CV DIR pdf             # the storyboard as a PDF with pictures, before any voice
 python3 $CV DIR voice time      # record the voice, set the pace, find the time of each word
+python3 $CV DIR people          # who of the fixed set plays each person without a name, and who has no drawing
 python3 $CV DIR look 3          # stills of step 3 -> look.png; look at each step that you draw
 python3 $CV DIR motion 1,12,15  # frames of a movement in step 1, second 12 to 15, before the film
 python3 $CV DIR check empty     # errors, late objects, overlaps, small text, cards that stand empty
@@ -70,7 +73,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - End with when to use it, when something simpler is enough, dos and don'ts with a reason, and one thing to do today.
 - If another lesson has a topic, name that lesson and leave the topic out.
 - One main person with a common name. A site with many videos has a small cast (`references/story.md`).
-- Speak at 201.4 words a minute (he slowed it from 212 to 0.95x of that on 25 December 2026) with pauses of 0.7 seconds, and put the quiet score under it. The player shows this speed as 1x.
+- Speak at 191.3 words a minute (he slowed it two times on 25 December 2026, each time to 0.95x: 212, 201.4, 191.3) with pauses of 0.7 seconds, and put the quiet score under it. The player shows this speed as 1x.
 - The thumbnail of each film is the end of its opening, with the name of the topic in large letters.
 - Make one video for each lesson, with chapters, that works on a phone and on a desktop.
 
@@ -88,6 +91,9 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - Say a week, a day or a lesson number in the video.
 
 ## When something is different
+
+- **Put `"style": 2` into `cv.json`** (or `story.json`) for each new film. It turns on all of the look of December 2026. An old film without it stays as it was.
+- **He reviews complete films, one at a time** (December 2026): "Film the complete lesson one at a time". Send one, wait for his word, then make the next one. After his yes for a whole site, go on without asking.
 
 - **No voice on this computer** (no Apple Silicon): do all steps except `voice`, and say so. The takes can come from another Mac: copy the folder `voice/`.
 - **The words changed:** `takes` finds each old take whose words are the same, also when the step moved. Only the others are recorded.

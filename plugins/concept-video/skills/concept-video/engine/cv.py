@@ -10,6 +10,7 @@ parts*.js (drawings and layouts that only this video uses).
   voice      record the voice, one take for each step, and cut it into sentences
   time       set the pace, find the time of each word, build the deck, add a pause where a picture needs it
   build      build the deck again after a change in the pictures
+  people     style 2: who of the fixed set plays each person without a name, and who has no drawing
   look A,B   stills of "step.sentence", for example  look 2.1,2.4  or  look 3  or  look all   -> look.png
   motion S,FROM,TO[,FPS]   frames of step S between two times in seconds, on the clock of the film, without a render   -> motion.png
   pdf        the storyboard as a PDF: the last state of each step and its words, before any voice   -> storyboard.pdf
@@ -33,7 +34,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 201.4, "slowest": .798, "fastest": 1.064, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "straight": True, "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -261,13 +262,26 @@ def font_file(f):
     return p.as_uri()
 
 
+def people():
+    """The drawings of the people: assets/people of the plugin, and the folder "people" of cv.json for the people of one site. The addresses are made on the computer that builds the page, so a story works on each Mac."""
+    fig, files = {}, {}
+    for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])]:
+        if (d / "list.json").exists():
+            for k, v in json.loads((d / "list.json").read_text()).items(): fig[k] = [{**q, "src": (d / f"{k}-{i + 1}.webp").as_uri()} for i, q in enumerate(v)]
+        for p in sorted((d / "places").glob("*.webp")): files[p.stem] = p.as_uri()
+    about = {k: v for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])] if (d / "about.json").exists() for k, v in json.loads((d / "about.json").read_text()).items()}
+    words = json.dumps(STEPS, ensure_ascii=False); used = [k for k in fig if re.search(rf"\b{k}\b", words)]      # who has a part of its own in this film does not play a second person
+    return json.dumps({"figures": fig, "files": files, "about": about, "used": used})
+
+
 def build():
     W.mkdir(parents=True, exist_ok=True); js = lambda p: "<script>" + p.read_text().replace("</script", "<\\/script") + "</script>"
     sec = "\n".join(f'<section data-say="{"".join(html.escape(t) + "&#10;" for t in s["lines"])}"></section>' for s in STEPS)      # a line break after each line: a line can have two sentences
     objs = sorted((E / "js").glob("objects-*.js")); own = [C["_at"] / p for p in C["shared"]] + sorted(F.glob("parts*.js")) + sorted(F.glob("scenes*.js"))      # shared: files of the site, for example the cast
     font, page = os.environ.get("CV_FONT") or S.get("font") or C["font"], os.environ.get("CV_PAGE") or S.get("page") or C["page"]
     own_js = {p.resolve() for p in own}; cast = {(C["_at"] / p).resolve() for p in C["shared"]}; tone = os.environ.get("CV_TONE") or S.get("tone") or C["tone"]; bright = TONES.get(tone)
-    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"]), "tone": tone}, ensure_ascii=False)
+    style = int(os.environ.get("CV_STYLE") or S.get("style") or C["style"])      # 2 = the drawn people, the drawn openings and the titles in the hero colour (references/people.md)
+    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"]), "tone": tone, **({"style": style} if style > 1 else {})}, ensure_ascii=False)
     left = [p.name for p in F.glob('*.js') if p.resolve() not in own_js]
     if left: print(f"  not loaded, only scenes*.js and parts*.js are: {' '.join(left)}", flush=True)
     def look_of(p):      # the font and the page colour are settings of the site (cv.json) or of one video (story.json), or CV_FONT and CV_PAGE for one try
@@ -289,7 +303,7 @@ def build():
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}family=JetBrains+Mono:wght@500;700&display=swap">
 <style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}</style></head><body><div id="stage"></div>{sec}
-<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{''.join(map(js2, own))}<script>START()</script></body></html>""")
+<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{f'<script>window.PEOPLE={people()}</script>' + js(E / 'js/ink.js') if style > 1 else ''}{''.join(map(js2, own))}<script>START()</script></body></html>""")
 
 
 def timing():
@@ -342,6 +356,11 @@ def sheet(files, out, cols=3, w=853):
 
 def objects():
     own = [str(p) for p in F.glob("parts*.js") if "PRO.K." in p.read_text() or "P.K" in p.read_text()]; code, out = node(E / "tools.cjs", "objects", W, *([",".join(own)] if own else [])); print(out); return code
+
+
+def nodraw():
+    """style 2: who of the fixed set plays each person without a name, and who has no drawing"""
+    build(); code, out = node(E / "tools.cjs", "people", W); print(out); return code
 
 
 def check():
@@ -463,9 +482,12 @@ if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"): sys.exit(__doc__)
     F = pathlib.Path(sys.argv[1]).expanduser().resolve(); A = sys.argv[2:]; C = config(F)
     if A[0] in ("new", "doctor", "setup"): sys.exit({"new": new, "doctor": doctor, "setup": setup}[A[0]]())
-    S = json.loads((F / "story.json").read_text()); STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
+    S = json.loads((F / "story.json").read_text())
+    if int(os.environ.get("CV_STYLE") or S.get("style") or C["style"]) > 1:      # style 2 speaks at 0.95x of the speed before (owner, 25 December 2026). A site or a film that names its own pace keeps it
+        for k, v in {"pace": 191.3, "slowest": .758, "fastest": 1.011}.items(): C[k] = v if C[k] == BASE[k] else C[k]
+    STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
-    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects}; fail = 0
+    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
     while A:
         st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review") and A and re.match(r"^(all|[\d.,]+)$", A[0]) else []
         if st not in ALL: sys.exit(f"no stage {st}\n{__doc__}")

@@ -41,7 +41,7 @@
   function arrow(d, tip, c, o) { o = o || {}; var a = o.a || 0;
     return '<path class="wire' + (o.dash ? ' dash' : '') + '"' + (o.dash ? '' : ' pathLength="1"') + ' d="' + d + '" stroke="' + c + '" stroke-width="' + (o.w || 2.4) + '"/>' + (tip ? '<path class="tip" d="M0,0 L-13,-6.5 L-10,0 L-13,6.5 Z" transform="translate(' + tip[0] + ' ' + tip[1] + ') rotate(' + a + ')' + (o.k ? ' scale(' + o.k + ')' : '') + '" fill="' + c + '"/>' : ''); }
   function top(k, title) {
-    var s = '<text x="96" y="68" class="title">' + title + '</text><text x="1184" y="62" text-anchor="end" class="step">Step ' + k + ' of ' + TOTAL + '</text>', i;
+    var s = '<text x="96" y="68" class="title">' + title + '</text><text x="1184" y="62" text-anchor="end" class="step">' + (CV.style > 1 ? '' : 'Step ') + k + ' of ' + TOTAL + '</text>', i;
     i = 220; return s + '<g class="own"><rect x="' + (1184 - i) + '" y="75" width="' + i + '" height="6" rx="3" fill="#E4EBF6"/><rect x="' + (1184 - i) + '" y="75" width="' + Math.max(6, i * k / TOTAL).toFixed(1) + '" height="6" rx="3" fill="' + KIT.grad(NAVY) + '"/></g>';
   }
   // a sheet of paper with a coloured top edge, a heading and a rule

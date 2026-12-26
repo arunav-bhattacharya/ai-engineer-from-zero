@@ -1,10 +1,12 @@
 # The look
 
-The frames in `assets/frames/` come from the approved video. Compare your stills with them side by side.
+The frames in `assets/frames/` come from approved videos. Compare your stills with them side by side. Frames 1 to 9 show the material and the layout; their people and their titles are the ones before 25 December 2026. For these two, frames 0, 10 and 11 count.
 
 | Frame | What it shows |
 |---|---|
-| `0-the-opening.jpg` | The opening scene in the white studio: a person near the viewer, one large object of glass, one clay card that falls, the wrong result, then the name of the topic and the promise |
+| `0-the-opening.jpg` | Three openings: a drawn person in a real place, one simple thing, clay for what goes wrong, then the name of the topic and the promise |
+| `10-the-people.jpg` | The fixed set of people |
+| `11-people-in-slides.jpg` | A round portrait next to code, standing people in an analogy, the titles and the counter of style 2 |
 | `1-the-problem.jpg` | The problem at work: an iPhone with the chat, the issue on GitHub, the log, the database |
 | `2-the-analogy-one-time.jpg` | The 3D place of the analogy, and the thing that carries the idea large next to it |
 | `3-each-part-one-card.jpg` | The thing as a 3D diagram: a box of glass with its parts as solid blocks, and one card for each word of the name |
@@ -26,13 +28,13 @@ The frames in `assets/frames/` come from the approved video. Compare your stills
 | A terminal, one command | Black: `k.work.term` with `.cmd`, or `.chip` for one line on the page |
 | Code, a config file | Dark editor: `k.work.ide` with `.src` |
 | A real product | Its logo and its name: `k.logo('github', x, y, size)` (`engine/js/logos.js` has 47; the shapes are free, CC0) |
-| The developer | `k.work.who('Nina', x, y, scale)`; a person may stand next to flat windows |
+| The developer | `k.work.who('Nina', x, y, scale)`: a round portrait with the name (`references/people.md`) |
 | The place of the analogy | 3D from the shared store: `k.draw('Clinic' ...)` |
 | Numbers to compare | Flat bars on one scale: `k.bars` |
 | The same questions for some things | A flat table that fills with the voice: `k.table` |
 | The central thing of the lesson: a window that fills, a stack of layers, a queue, a pipe, a limit | A 3D diagram of glass and solid blocks: `k.studio.glass`, `.solid`, `.drop`, `.slide`, `.fall` (see below) |
 
-Two to four steps show the analogy. All others show software. Step 1, the opening, has a look of its own: the white studio with real depth (`references/opening.md`).
+Two to four steps show the analogy. All others show software. Step 1, the opening, has a look of its own: a drawn person in a real place (`references/opening.md`).
 
 ## 3D diagrams: the central thing of the lesson has a body
 
@@ -95,7 +97,8 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 | 3D objects | Round corners with one measure, a soft light edge on top, walls and bases with a real thickness, one soft shadow below |
 | Against the background | Each object is clear on white. A white thing has a cool grey-blue side and line |
 | Things that rest | 56% of their colour, so the eye goes to the one thing that is named. They stay solid |
-| Corner, top right | "Step 4 of 16" and one thin blue line that grows |
+| Title of a step | The colour of the hero title: black, navy, blue, as wide as the title. "The title of each slide can have a font color style similar to how the hero title is done" (owner, December 2026) |
+| Corner, top right | "4 of 16" and one thin blue line that grows. No word "Step" (owner, December 2026) |
 
 ## Rules for each frame
 
