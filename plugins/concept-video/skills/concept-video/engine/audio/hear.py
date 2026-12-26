@@ -1,6 +1,6 @@
 """hear.py words WORK          words.json: each word of each sentence with its start in ms (speech to text, faster-whisper small.en)
 hear.py listen WORK VIDEO   the finished sound against the script: words, pauses, place of the speech, levels"""
-import difflib, json, os, pathlib, re, subprocess, sys, numpy as np
+import hashlib, difflib, json, os, pathlib, re, subprocess, sys, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 n = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
 def pcm(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
@@ -13,7 +13,7 @@ def model(k):
 def times(a):
     """One listen for each step, not for each sentence: Whisper pays for a window of 30 s each time, also for a sentence of 3 s."""
     W, part = a; T = json.load(open(W / "clip/timeline.json")); m = model(3); out = {}; low = []; gap = 6400                # 0.4 s between the sentences
-    for si in range(part, len(T["scenes"]), 4):
+    for si in part:
         L = T["scenes"][si]["lines"]; A = [pcm(W / "clip/lines" / l["wav"]) for l in L]; at = [0]
         for x in A: at.append(at[-1] + len(x) + gap)
         full = np.zeros(at[-1], np.float32)
@@ -45,10 +45,22 @@ def times(a):
 
 
 def words(w):
-    W = pathlib.Path(w)
-    with ProcessPoolExecutor(4) as ex: R = list(ex.map(times, [(W, k) for k in range(4)]))
-    out = {k: v for o, _ in R for k, v in o.items()}; out = [out[i] for i in range(len(out))]; low = [x for _, l in R for x in l]; json.dump(out, open(W / "words.json", "w"))
-    print(f"{sum(len(r) - 1 for s in out for r in s)} words with a time"); [print(f"CHECK weak match: {a} | heard: {b}") for a, b in low]
+    """The same sound with the same words gives the same times. So each step is heard one time: heard.json keeps its times under a fingerprint of the sound files and the sentences, also on another computer with the same work folder."""
+    W = pathlib.Path(w); T = json.load(open(W / "clip/timeline.json"))["scenes"]; H = W / "heard.json"
+    def key(sc):
+        q = hashlib.sha1()
+        for l in sc["lines"]: q.update((W / "clip/lines" / l["wav"]).read_bytes()); q.update(json.dumps([l["text"], round(l["end"] - l["start"], 3)]).encode())
+        return q.hexdigest()
+    K = [key(sc) for sc in T]
+    try: old = json.loads(H.read_text())
+    except (OSError, ValueError): old = {}
+    todo = [i for i, k in enumerate(K) if k not in old]; m = min(4, len(todo)); R = []
+    if m:
+        with ProcessPoolExecutor(m) as ex: R = list(ex.map(times, [(W, todo[k::m]) for k in range(m)]))
+    for o, l in R:
+        for i, v in o.items(): t = {x["text"] for x in T[i]["lines"]}; old[K[i]] = [v, [x for x in l if x[0] in t]]
+    now = {k: old[k] for k in K}; H.write_text(json.dumps(now)); out = [now[k][0] for k in K]; low = [x for k in K for x in now[k][1]]; json.dump(out, open(W / "words.json", "w"))
+    print(f"{sum(len(r) - 1 for s in out for r in s)} words with a time ({len(todo)} of {len(K)} steps heard now)"); [print(f"CHECK weak match: {a} | heard: {b}") for a, b in low]
 
 
 def part(a):
