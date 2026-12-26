@@ -4,7 +4,7 @@
   var k = KIT, P = PRO, Q = P.Q, T = P.T, draw = P.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, F = 1.25;
   var iso = function (X, Y, K) { return function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [X + K * q[0], Y + K * q[1]]; }; };
   var CX = 400, CY = 400, LX = 1026, LY = 408, at = iso(CX, CY, F), lat = iso(LX, LY, F), AY = 400, A0 = 626, A1 = 856, SX = 640;
-  var DOC = { coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' }, NURSE = { top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1 }, TECH = { coat: 1, top: '#fff', topD: '#C9D1DF', skin: '#A97C5F', skinD: '#946A50', hair: '#2B2523', flip: 1 };
+  var DOC = { who: 'cu13', coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' }, NURSE = { who: 'work', nr: 3, top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1 }, TECH = { coat: 1, top: '#fff', topD: '#C9D1DF', skin: '#A97C5F', skinD: '#946A50', hair: '#2B2523', flip: 1 };
   var dk = at(-44, 0), ni = at(46, -20), nu = at(82, 22), te = lat(24, -16), mc = lat(-37, 31, 58);
   function tube(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M-6,-15 V9 a6,6 0 0 0 12,0 V-15 Z" fill="#fff" stroke="#8793AC" stroke-width="1.5"/><path d="M-4.4,-3 V9 a4.4,4.4 0 0 0 8.8,0 V-3 Z" fill="#A8503F"/><rect x="-7.6" y="-20" width="15.2" height="7" rx="1.6" fill="' + NAVY + '"/></g>'; }
   function seat(x, y, s, who) { return draw('Chair', x + 10 * s, y - 8 * s, s) + draw('Figure', x + 10 * s, y + 6.8 * s, s, Object.assign({ sit: 1, pose: 'type' }, who || DOC)) + draw('Desk', x, y, s); }
