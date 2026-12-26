@@ -20,35 +20,35 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half an answer |  | 42 s |
-| 2 | The log says success |  | 24 s |
-| 3 | The radio and the newspaper |  | 22 s |
-| 4 | The line to the stadium breaks |  | 23 s |
-| 5 | Each part has its place |  | 26 s |
-| 6 | Two endpoints, one bot |  | 26 s |
-| 7 | Check the question first |  | 30 s |
-| 8 | One answer, many events |  | 29 s |
-| 9 | When the reader leaves |  | 25 s |
-| 10 | The status is already gone |  | 30 s |
-| 11 | The full job: tell it in the stream |  | 29 s |
-| 12 | The full job: break it on purpose |  | 29 s |
-| 13 | Done, error, or nothing |  | 27 s |
-| 14 | Three times five |  | 40 s |
-| 15 | The same rule on Quarkus |  | 27 s |
-| 16 | Stream or full answer |  | 26 s |
-| 17 | Dos and don'ts |  | 32 s |
-| 18 | The whole picture, and your turn |  | 28 s |
+| 1 | Half an answer |  | 45 s |
+| 2 | The log says success |  | 25 s |
+| 3 | The radio and the newspaper |  | 23 s |
+| 4 | The line to the stadium breaks |  | 24 s |
+| 5 | Each part has its place |  | 27 s |
+| 6 | Two endpoints, one bot |  | 27 s |
+| 7 | Check the question first |  | 31 s |
+| 8 | One answer, many events |  | 30 s |
+| 9 | When the reader leaves |  | 26 s |
+| 10 | The status is already gone |  | 32 s |
+| 11 | The full job: tell it in the stream |  | 31 s |
+| 12 | The full job: break it on purpose |  | 30 s |
+| 13 | Done, error, or nothing |  | 28 s |
+| 14 | Three times five |  | 42 s |
+| 15 | The same rule on Quarkus |  | 28 s |
+| 16 | Stream or full answer |  | 27 s |
+| 17 | Dos and don'ts |  | 33 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:36.
+Total: about 8:58.
 
 ### 1. Half an answer
 
-**Picture:** Mia, a customer with a phone. At the right a thick server tower with a green light. Solid words fly from the tower to a glass page and build a sentence. The fifth word turns to clay on its way and falls. The light stays green.
+**Picture:** Mia at the tram stop with the help chat of her bill app. The answer stops after four pieces, because the line to the model is cut. She guesses the rest, AutoPay runs earlier, and her account is empty: the payment fails, and a fee comes. The server says 200. At the end, the last piece reports the failure.
 
 1. Mia is a customer. She opens the help chat of your bill app, and asks: when does AutoPay run?
 2. The answer comes word by word: AutoPay runs automatically at the end of.
 3. Then nothing more comes. The AI model lost its connection in the middle of the sentence.
-4. Mia thinks: at the end of the month. This is wrong, and the late payment costs a fee.
+4. Mia thinks: at the end of the month. But it runs earlier, her account is empty, and a fee comes.
 5. And on your side, all looks good. The server says two hundred, the code for success.
 6. This topic is serving: your bot stands behind an address, and apps get their answers from it.
 7. In this video, you see how to send an answer in pieces, how to report a failure, and who retries.

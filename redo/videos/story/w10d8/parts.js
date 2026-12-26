@@ -52,7 +52,7 @@
   t.desk = function (who, x, y, z, o, s) { var p = PRO.Q(0, 0, 4, 22); return part(halo(x, y, 52 * z, 25 * z) + draw('Figure', x + p[0] * z, y + p[1] * z, z, Object.assign({}, who, { flip: 1 })) + draw('Desk', x, y, z, {}) + (s ? label(x, y + 34 * z + 22, s) : ''), o); };
   // ---- the people and the pharmacy of this video
   t.MIA = { top: '#6F87B0', topD: '#586F97', hair: '#5A3A28', cut: 'bob', pants: '#4A5265', pantsD: '#3B4254' };
-  t.PH = { coat: 1, top: '#93AB90', topD: '#DDE1E9', hair: '#2F2624', cut: 'bun', skin: '#A97C5F', skinD: '#946A50', pants: '#5B5348', pantsD: '#4A443B' };
+  t.PH = { who: 'cu13', coat: 1, top: '#93AB90', topD: '#DDE1E9', hair: '#2F2624', cut: 'bun', skin: '#A97C5F', skinD: '#946A50', pants: '#5B5348', pantsD: '#4A443B' };
   t.Y = { x: 440, y: 420, f: 1.78 }; t.at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [t.Y.x + t.Y.f * q[0], t.Y.y + t.Y.f * q[1]]; };
   t.room = function (o, f) { return part(draw('Pharmacy', t.Y.x, t.Y.y, t.Y.f, f || {}), KP(o)); };
   t.put = function (name, u, v, z, m, o, f, id, hw) { var p = t.at(u, v, z), M = t.Y.f * m; return part((id ? '<g id="' + id + '">' : '') + halo(p[0], p[1], (hw || 28) * M, (hw || 28) * M * .48) + draw(name, p[0], p[1], M, f || {}) + (id ? '</g>' : ''), KP(o)); };

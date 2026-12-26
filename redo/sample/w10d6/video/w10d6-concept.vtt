@@ -1,301 +1,301 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.962
+00:00:00.800 --> 00:00:06.807
 Mia is a customer. She opens the help chat of your bill app, and asks: when does AutoPay run?
 
-00:00:07.662 --> 00:00:12.914
+00:00:07.507 --> 00:00:12.020
 The answer comes word by word: AutoPay runs automatically at the end of.
 
-00:00:13.614 --> 00:00:18.265
+00:00:12.720 --> 00:00:17.929
 Then nothing more comes. The AI model lost its connection in the middle of the sentence.
 
-00:00:18.965 --> 00:00:23.373
-Mia thinks: at the end of the month. This is wrong, and the late payment costs a fee.
+00:00:18.629 --> 00:00:24.486
+Mia thinks: at the end of the month. But it runs earlier, her account is empty, and a fee comes.
 
-00:00:24.073 --> 00:00:29.265
+00:00:25.186 --> 00:00:30.268
 And on your side, all looks good. The server says two hundred, the code for success.
 
-00:00:29.965 --> 00:00:34.482
+00:00:30.968 --> 00:00:36.214
 This topic is serving: your bot stands behind an address, and apps get their answers from it.
 
-00:00:35.182 --> 00:00:40.469
+00:00:36.914 --> 00:00:42.820
 In this video, you see how to send an answer in pieces, how to report a failure, and who retries.
 
-00:00:42.669 --> 00:00:46.955
+00:00:45.020 --> 00:00:49.542
 Max is a developer, and he built the server between the app and the model.
 
-00:00:47.655 --> 00:00:51.554
+00:00:50.242 --> 00:00:54.343
 Support opens an issue: the help chat stops in the middle of a sentence.
 
-00:00:52.254 --> 00:00:55.681
+00:00:55.043 --> 00:00:58.646
 Max looks into the access log, the list of all requests.
 
-00:00:56.381 --> 00:01:00.244
+00:00:59.346 --> 00:01:03.405
 The line of Mia says two hundred, and so does each line around it.
 
-00:01:00.944 --> 00:01:03.894
+00:01:04.105 --> 00:01:07.209
 Which request failed? Max cannot see it here.
 
-00:01:06.094 --> 00:01:09.085
+00:01:09.409 --> 00:01:12.561
 Think of a football match, and two ways to follow it.
 
-00:01:09.785 --> 00:01:12.380
+00:01:13.261 --> 00:01:15.995
 The radio tells you each moment when it happens.
 
-00:01:13.080 --> 00:01:16.890
+00:01:16.695 --> 00:01:20.707
 The newspaper brings the full report, but only the next morning.
 
-00:01:17.590 --> 00:01:21.266
+00:01:21.407 --> 00:01:25.279
 At home, you want the radio, because you do not like to wait.
 
-00:01:21.966 --> 00:01:25.766
+00:01:25.979 --> 00:01:29.982
 But a person who writes a book about the match wants the newspaper.
 
-00:01:27.966 --> 00:01:31.089
+00:01:32.182 --> 00:01:35.462
 In the middle of the match, the radio goes quiet.
 
-00:01:31.789 --> 00:01:35.185
+00:01:36.162 --> 00:01:39.735
 Did the match stop? Is it a pause? You cannot know.
 
-00:01:35.885 --> 00:01:38.993
+00:01:40.435 --> 00:01:43.692
 The station cannot take back the words that you heard.
 
-00:01:39.693 --> 00:01:44.384
+00:01:44.392 --> 00:01:49.331
 So a good reporter comes back, and says: we lost the line to the stadium.
 
-00:01:45.084 --> 00:01:48.271
+00:01:50.031 --> 00:01:53.384
 Now you know that something is missing, and you can look for it.
 
-00:01:50.471 --> 00:01:54.733
+00:01:55.584 --> 00:02:00.070
 The radio is a stream: the answer comes in pieces, while the model writes it.
 
-00:01:55.433 --> 00:01:59.601
+00:02:00.770 --> 00:02:05.157
 The newspaper is one complete answer, sent when all of it is there.
 
-00:02:00.301 --> 00:02:04.121
+00:02:05.857 --> 00:02:09.869
 The line to the stadium is the connection from your server to the model.
 
-00:02:04.821 --> 00:02:08.297
+00:02:10.569 --> 00:02:14.232
 A quiet radio is a stream that stops with no message.
 
-00:02:08.997 --> 00:02:13.468
+00:02:14.932 --> 00:02:19.637
 And the reporter who comes back is an error event, a message inside the stream.
 
-00:02:15.668 --> 00:02:19.598
+00:02:21.837 --> 00:02:25.975
 The server of Max has two endpoints, two addresses for the same bot.
 
-00:02:20.298 --> 00:02:24.044
+00:02:26.675 --> 00:02:30.620
 The first one sends a stream, because a person reads while the words come.
 
-00:02:24.744 --> 00:02:28.610
+00:02:31.320 --> 00:02:35.377
 In our test, the first word was there after fifty-seven milliseconds.
 
-00:02:29.310 --> 00:02:33.462
+00:02:36.077 --> 00:02:40.439
 The second one waits for the full answer, and then sends one JSON object.
 
-00:02:34.162 --> 00:02:38.954
+00:02:41.139 --> 00:02:46.207
 That took two point one seconds. It is for programs, because they cannot use half an answer.
 
-00:02:41.154 --> 00:02:43.687
+00:02:48.407 --> 00:02:51.046
 Before the model runs, the server looks at the question.
 
-00:02:44.387 --> 00:02:49.532
+00:02:51.746 --> 00:02:57.147
 Max tests this in the terminal with curl, a small program that sends a request.
 
-00:02:50.232 --> 00:02:54.519
+00:02:57.847 --> 00:03:02.356
 An empty question gets the code four hundred twenty-two: the input is not valid.
 
-00:02:55.219 --> 00:02:58.379
+00:03:03.056 --> 00:03:06.368
 A question with more than two thousand characters gets the same code.
 
-00:02:59.079 --> 00:03:02.882
+00:03:07.068 --> 00:03:11.062
 So a bad question costs nothing, because the model never runs.
 
-00:03:03.582 --> 00:03:08.582
+00:03:11.762 --> 00:03:17.002
 Each good question gets an ID of its own, the request ID. You need it when something fails.
 
-00:03:10.782 --> 00:03:13.010
+00:03:19.202 --> 00:03:21.540
 How does a stream look on its way to the browser?
 
-00:03:13.710 --> 00:03:19.839
+00:03:22.240 --> 00:03:28.688
 It is one HTTP response that stays open, with many small messages in it. Each one is an event.
 
-00:03:20.539 --> 00:03:24.147
+00:03:29.388 --> 00:03:33.180
 The first event says start, and it has the request ID.
 
-00:03:24.847 --> 00:03:29.420
+00:03:33.880 --> 00:03:38.682
 Then come the pieces of the answer. For this question, it was twenty-three events.
 
-00:03:30.120 --> 00:03:31.726
+00:03:39.382 --> 00:03:41.056
 The last event says done.
 
-00:03:32.426 --> 00:03:37.077
+00:03:41.756 --> 00:03:46.635
 The format is called server-sent events. In the browser, you see them in the Network tab.
 
-00:03:39.277 --> 00:03:41.577
+00:03:48.835 --> 00:03:51.259
 Mia can close the page before the end.
 
-00:03:42.277 --> 00:03:47.756
+00:03:51.959 --> 00:03:57.746
 Then nobody reads the answer, but the model still writes, and each word costs time or money.
 
-00:03:48.456 --> 00:03:52.206
+00:03:58.446 --> 00:04:02.409
 So when the reader leaves, the server must close its connection to the model.
 
-00:03:52.906 --> 00:03:56.415
+00:04:03.109 --> 00:04:06.796
 In our test, one long answer took almost twenty seconds.
 
-00:03:57.115 --> 00:04:01.954
+00:04:07.496 --> 00:04:12.586
 Then a reader left after twenty events. The model stopped, and all of it took half a second.
 
-00:04:04.154 --> 00:04:07.536
+00:04:14.786 --> 00:04:18.341
 Back to the broken answer. Why did the server say two hundred?
 
-00:04:08.236 --> 00:04:13.685
+00:04:19.041 --> 00:04:24.771
 Each HTTP response starts with a status code, and only then comes the content.
 
-00:04:14.385 --> 00:04:17.751
+00:04:25.471 --> 00:04:29.015
 In a stream, the server sends the two hundred before the first word.
 
-00:04:18.451 --> 00:04:22.116
+00:04:29.715 --> 00:04:33.573
 Then some pieces go out, and the connection to the model breaks.
 
-00:04:22.816 --> 00:04:27.549
+00:04:34.273 --> 00:04:39.256
 Now the server wants to say five hundred, the code for a failure. But it is too late.
 
-00:04:28.549 --> 00:04:32.007
+00:04:40.356 --> 00:04:43.995
 On a stream, two hundred says only one thing: the answer started.
 
-00:04:34.207 --> 00:04:37.121
+00:04:46.195 --> 00:04:49.266
 So Max tells the failure inside the stream.
 
-00:04:37.821 --> 00:04:43.026
+00:04:49.966 --> 00:04:55.439
 His code sends each piece as an event. Its name is token, the usual word for such a piece.
 
-00:04:43.726 --> 00:04:47.546
+00:04:56.139 --> 00:05:00.169
 If the model fails, the code jumps into the except branch.
 
-00:04:48.246 --> 00:04:51.505
+00:05:00.869 --> 00:05:04.297
 There it writes a line into the log, with the request ID.
 
-00:04:52.205 --> 00:04:57.558
+00:05:04.997 --> 00:05:10.638
 Then it sends one more event, with the name error: the answer stopped early, please retry.
 
-00:04:58.258 --> 00:05:00.867
+00:05:11.338 --> 00:05:14.073
 And only a good answer gets the event with the name done.
 
-00:05:03.067 --> 00:05:06.272
+00:05:16.273 --> 00:05:19.652
 Max does not wait for the next failure. He makes one.
 
-00:05:06.972 --> 00:05:12.469
+00:05:20.352 --> 00:05:26.139
 A small program stands between his server and the model. It cuts each answer after eight pieces.
 
-00:05:13.169 --> 00:05:15.290
+00:05:26.839 --> 00:05:29.069
 He asks the question of Mia again.
 
-00:05:15.990 --> 00:05:19.907
+00:05:29.769 --> 00:05:33.894
 The status is still two hundred, and then come start and eight pieces.
 
-00:05:20.607 --> 00:05:24.399
+00:05:34.594 --> 00:05:38.586
 But now the last event says error, and it has the request ID.
 
-00:05:25.099 --> 00:05:29.427
+00:05:39.286 --> 00:05:43.833
 The log has a line with the same ID, and with the reason: a connection error.
 
-00:05:31.627 --> 00:05:36.969
+00:05:46.033 --> 00:05:51.656
 The page in the browser has a job too: it must look at the end of each stream.
 
-00:05:37.669 --> 00:05:40.416
+00:05:52.356 --> 00:05:55.254
 If the stream ends with done, the answer is complete.
 
-00:05:41.116 --> 00:05:46.245
+00:05:55.954 --> 00:06:01.352
 If it ends with error, the page says so, and shows a button to try again.
 
-00:05:46.945 --> 00:05:52.462
+00:06:02.052 --> 00:06:07.866
 And if it stops with no end event, a connection broke on the way. That is a failure too.
 
-00:05:53.162 --> 00:05:56.100
+00:06:08.566 --> 00:06:11.666
 So Mia never takes half a sentence for an answer.
 
-00:05:58.300 --> 00:06:03.284
+00:06:13.866 --> 00:06:19.093
 Sometimes the model is only busy, and a second try helps. But who makes it?
 
-00:06:03.984 --> 00:06:08.191
+00:06:19.793 --> 00:06:24.214
 The library that calls the model tries again by itself: three calls in all.
 
-00:06:08.891 --> 00:06:14.671
+00:06:24.914 --> 00:06:30.983
 Many teams also run the call in a workflow tool, such as Temporal. It starts a failed call again.
 
-00:06:15.371 --> 00:06:18.810
+00:06:31.683 --> 00:06:35.289
 With five starts there, and three calls in each, you get fifteen.
 
-00:06:19.510 --> 00:06:24.697
+00:06:35.989 --> 00:06:41.454
 We counted this in a test: fifteen calls for one question, to a model that was already busy.
 
-00:06:25.397 --> 00:06:30.532
+00:06:42.154 --> 00:06:47.557
 So let only one of the two retry. With zero retries in the library, five calls are left.
 
-00:06:31.232 --> 00:06:36.318
+00:06:48.257 --> 00:06:53.603
 And do not repeat each error. A request that is too large fails each time.
 
-00:06:38.518 --> 00:06:45.149
+00:06:55.803 --> 00:07:02.765
 Max works with FastAPI, a library for Python. Perhaps your team has Quarkus, in Java or Kotlin.
 
-00:06:45.849 --> 00:06:48.837
+00:07:03.465 --> 00:07:06.594
 We did not run this part. It comes from the documentation.
 
-00:06:49.537 --> 00:06:53.281
+00:07:07.294 --> 00:07:11.216
 The endpoint returns a stream of items. Its type is Multi.
 
-00:06:53.981 --> 00:06:57.992
+00:07:11.916 --> 00:07:16.129
 Your usual error handler does not run there, because a part of the answer is already out.
 
-00:06:58.692 --> 00:07:02.798
+00:07:16.829 --> 00:07:21.126
 So the stream itself must catch the failure, and send one last item with the error.
 
-00:07:04.998 --> 00:07:07.393
+00:07:23.326 --> 00:07:25.856
 When do you need a stream, and when not?
 
-00:07:08.093 --> 00:07:11.039
+00:07:26.556 --> 00:07:29.665
 A person reads a long answer: send a stream.
 
-00:07:11.739 --> 00:07:16.068
+00:07:30.365 --> 00:07:34.923
 A program needs a value from the answer: send one JSON object.
 
-00:07:16.768 --> 00:07:22.068
+00:07:35.623 --> 00:07:41.205
 A filter looks for card numbers in the answer: it must read all of it, so wait for the end.
 
-00:07:22.768 --> 00:07:28.263
+00:07:41.905 --> 00:07:47.693
 And if the answer is one word, such as yes or no, a stream only makes your code longer.
 
-00:07:30.463 --> 00:07:35.150
+00:07:49.893 --> 00:07:54.824
 End each good stream with done, because the reader must know that it is complete.
 
-00:07:35.850 --> 00:07:40.937
+00:07:55.524 --> 00:08:00.881
 Put the request ID into the stream and into the log, because it connects the two.
 
-00:07:41.637 --> 00:07:45.366
+00:08:01.581 --> 00:08:05.500
 Break a stream on purpose in your tests, because it will break one day.
 
-00:07:46.066 --> 00:07:50.452
+00:08:06.200 --> 00:08:10.821
 Do not trust the two hundred of a stream, because it goes out before the first word.
 
-00:07:51.152 --> 00:07:55.354
+00:08:11.521 --> 00:08:15.945
 Do not let the model write for a closed page, because each word costs.
 
-00:07:56.054 --> 00:07:59.789
+00:08:16.645 --> 00:08:20.576
 And do not retry in two layers, because the calls multiply.
 
-00:08:01.989 --> 00:08:03.607
+00:08:22.776 --> 00:08:24.473
 This is the way of one answer.
 
-00:08:04.307 --> 00:08:09.616
+00:08:25.173 --> 00:08:30.767
 The server checks the question, sends the two hundred and the start event, and then the pieces.
 
-00:08:10.316 --> 00:08:13.917
+00:08:31.467 --> 00:08:35.262
 At the end comes done or error, and nobody has to guess.
 
-00:08:14.617 --> 00:08:20.311
+00:08:35.962 --> 00:08:41.954
 Now it is your turn: open the Network tab of a chat that you use, and send a question.
 
-00:08:21.011 --> 00:08:27.061
+00:08:42.654 --> 00:08:49.017
 Look for the events. Then ask of your own bot: what does the user see if the model stops now?

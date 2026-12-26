@@ -23,7 +23,7 @@
   S[3] = function () {
     var C = { x: 392, y: 380, f: 1.42 }, a = function (u, z1) { return t.at(C, u, z1); }, tx = a(-108, 26), own = a(104, 26), kp = a(24, -32), X = 760, W = 424;
     var s = t.pic('StopStreet', C.x, C.y, C.f, { on: 0 }) + t.pic('Taxi', tx[0], tx[1], 1.42, { on: 0, now: ['2@taxi'] }, {}, [54, 26]) + t.pic('Car', own[0], own[1], 1.42, { on: 0, now: ['3@car'] }, { c: 'blue' }, [54, 26]) + part(k.halo(kp[0], kp[1], 38, 18) + k.draw('Figure', kp[0], kp[1], 1.36, Object.assign({}, k.CAST.Kate)), KP({ on: 0, now: ['1@kate'] })) + t.tag('Kate', kp[0] - 10, kp[1] + 84, { on: 0, now: ['1@kate'] });
-    s += t.tag('Taxi', tx[0] + 10, 176, { on: 2, now: ['2@taxi'], wait: '@taxi' }) + t.tag('Her own car', 610, 330, { on: 3, now: ['3@own'], wait: '@own' });
+    s += t.tag('Taxi', tx[0] + 10, 176, { on: 2, now: ['2@taxi'], wait: '@taxi' }) + t.tag('Her own car', 610, 330, { on: 3, now: ['3@own'], wait: '@own' }) + t.tag('No paid passengers', 560, 616, { on: 5, now: ['5@passengers'], wait: '@may' });
     s += w.card(X, 112, W, ['She pays for each ride', 'The driver knows where she goes'], { on: 2, now: ['2@pays', '2@driver'], wait: '@pays' }, NAVY) + w.card(X, 230, W, ['She holds the key', 'Nobody else knows the way'], { on: 3, now: ['3@key', '3@nobody'], wait: '@key' }, GREEN) + w.card(X, 348, W, ['She pays for the garage', 'And for the repairs'], { on: 4, now: ['4@garage', '4@repairs'], wait: '@garage' }, BAD) + w.card(X, 466, W, ['The papers say what is allowed', 'Not each car may take paid guests'], { on: 5, now: ['5@papers', '5@paid'], wait: '@papers' }, NAVY);
     return { s: s };
   };
@@ -58,6 +58,7 @@
   // step 6: three things that open source asks for. Most free models give one
   S[6] = function () {
     var s = '', N = ['Weights', 'Code', 'Training data'], X = [220, 640, 1060], P = function (i, m) { return at(X[i], 252, m); }, B1 = function (i, m) { return at(X[i], 266, m); };
+    s += w.card(464, 190, 352, ['A free model', 'You can download it'], { on: 1, off: '2@three', now: ['1@model'], wait: '@each' }, VIO) + t.tag('Open source?', 640, 134, { on: 1, off: '2@three', now: ['1@open'], wait: '@open' });
     s += part(label(640, 134, 'Open source for AI: three things'), { on: 2, now: ['2@three', '2@rule'], wait: '@three' });
     s += X.map(function (x, i) { return part(k.small(x, 396, ['The numbers', 'To train and to run', 'Enough facts to build it again'][i], 'middle'), KP({ on: 3, wait: ['@weights', '@code', '@information'][i] })); }).join('');
     s += w.card(85, 444, 352, ['Most free models', 'Only the weights'], { on: 4, now: ['4@most', '4@only'], wait: '@most' }, BAD) + w.card(464, 444, 352, ['Like a program', 'You run it, no source code'], { on: 5, now: ['5@program', '5@source'], wait: '@program' }, NAVY) + w.card(843, 444, 341, ['The right name', 'Open weights'], { on: 6, now: ['6@open'], wait: '@name' }, GREEN);
@@ -95,7 +96,7 @@
   S[9] = function () {
     var s = '', N0 = at(222, 262), V1 = at(1040, 190), I1 = at(1040, 400), MV = function (y) { return at(1036, y - 4, { z: -30, s: .78 }); };
     s += part('<path d="M640,120 V540" stroke="#B9C5DA" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round"/>', KP({ on: 2, wait: 0 })) + part(k.small(620, 140, 'Your company', 'end'), KP({ on: 2, wait: 0 })) + part(k.small(660, 140, 'Outside'), KP({ on: 2, wait: 0 }));
-    s += part(label(1040, 296, 'Vendor'), { on: 2, now: ['2@leaves'], wait: '@closed' }) + part(label(462, 526, 'Your computer'), { on: 4, now: ['4@computer'], wait: '@local' }) + part(label(222, 340, 'One note with a name'), { on: 1, now: ['1@note', '1@name'], wait: '@note' });
+    s += part(label(1040, 296, 'Vendor'), { on: 2, now: ['2@leaves'], wait: '@closed' }) + part(label(462, 526, 'Your computer'), { on: 4, now: ['4@computer'], wait: '@local' }) + part(label(204, 340, 'A note with a name'), { on: 1, now: ['1@note', '1@name'], wait: '@note' });
     s += w.card(720, 344, 464, ['Many vendors: no training on it', 'But they can keep it for some weeks'], { on: 3, now: ['3@train', '3@keep'], wait: '@train' }, BAD);
     s += w.card(720, 454, 464, ['With a local model', 'The note stays inside'], { on: 4, now: ['4@stays'], wait: '@stays' }, GREEN) + part(label(640, 590, 'Ask the person for data before the first real text'), { on: 5, now: ['5@ask', '5@before'], wait: '@ask' });
     s += v.scene(v.solid('n9', 'Ana Ruiz', 170, 84, 'sand', { d: 34, fs: 28 }) + v.glass('g9', 230, 170, '', { d: 100, r: 26, e: 8, step: 5 }) + v.solid('m9', 'Ana Ruiz', 170, 84, 'clay', { d: 34, fs: 28 }) + v.glass('h9', 230, 170, '', { d: 100, r: 26, e: 8, step: 5 }) + v.solid('k9', 'Ana Ruiz', 170, 84, 'mint', { d: 34, fs: 28 }), { on: 0 }, 'q9c', d.CAM);
@@ -125,9 +126,9 @@
     s += part(label(330, 396, 'At the vendor'), { on: 2, now: ['2@vendor'], wait: 0 }) + part(label(950, 396, 'On your disk'), { on: 4, now: ['4@disk'], wait: '@weights' }) + part(label(330, 134, 'December 2026: stopped'), { on: 3, now: ['3@december'], wait: '@stopped' });
     s += w.card(85, 448, 536, ['A vendor can stop a service', 'Then you must move'], { on: 2, now: ['2@stop', '2@move'], wait: '@stop' }, BAD) + w.card(648, 448, 536, ['Your file stays, and does not change', 'But nobody repairs it for you'], { on: 4, now: ['4@stay', '5@nobody'], wait: '@stay' }, GREEN) + part(label(916, 588, 'A better model: a new download, a new test'), { on: 5, now: ['5@better', '5@download'], wait: '@better' }) + w.note(85, 594, 'OpenAI: training of your own version', { on: 3, wait: '@openai' });
     s += v.scene(v.glass('g11', 250, 190, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('w11', 'Your version', 190, 88, 'violet', { d: 50, fs: 27 }) + v.solid('x11', 'Your version', 190, 88, 'clay', { d: 50, fs: 27 }) + v.glass('h11', 250, 190, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('u11', 'Weights', 170, 88, 'mint', { d: 50, fs: 29 }), { on: 0 }, 'q11c', d.CAM);
-    return { s: s, dy: 6, go: d.go(5, function (n) { put('g11', n < 3, G); put('w11', n < 3, GW); put('x11', n >= 3, at(326, 296, { rz: 9, z: 20 })); put('h11', n >= 4, D1); put('u11', n >= 4, DW); }, {
+    return { s: s, dy: 6, go: d.go(5, function (n) { put('g11', n < 3, G); put('w11', n < 3, GW); put('x11', n >= 3, at(326, 296, { rz: 0, z: 20 })); put('h11', n >= 4, D1); put('u11', n >= 4, DW); }, {
       1: function () { v.move('g11', true, [[0, at(330, 256, { ry: -50, z: -160 }), v.OUT], [1000, G]]); v.move('w11', true, v.drop(GW, 700, 460, 160)); },
-      3: function () { var a = L(3, '@stopped', 0); v.move('g11', true, [[0, G], [a, G, 'ease-in'], [a + 600, at(330, 90, { z: -40 }), 'ease-in'], [a + 760, at(330, 60, { z: -40, s: .001 })]]); d.swap('w11', 'x11', [[0, GW], [a + 380, GW, 'ease-in'], [a + 800, at(326, 300, { rz: 12, z: 20 }), v.OUT], [a + 1050, at(326, 296, { rz: 9, z: 20 })]], a + 600); },
+      3: function () { var a = L(3, '@stopped', 0); v.move('g11', true, [[0, G], [a, G, 'ease-in'], [a + 600, at(330, 90, { z: -40 }), 'ease-in'], [a + 760, at(330, 60, { z: -40, s: .001 })]]); d.swap('w11', 'x11', [[0, GW], [a + 380, GW, 'ease-in'], [a + 800, at(326, 300, { rz: 0, z: 20 }), v.OUT], [a + 1050, at(326, 296, { rz: 0, z: 20 })]], a + 600); },
       4: function () { var a = L(4, '@weights', 0); v.move('h11', true, v.drop(D1, a, 480, 150)); v.move('u11', true, v.drop(DW, a + 420, 460, 160)); }
     }) };
   };

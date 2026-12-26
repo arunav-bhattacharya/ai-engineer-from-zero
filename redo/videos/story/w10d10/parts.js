@@ -42,7 +42,7 @@
   t.N = { x: 336, y: 402, f: 1.14 };
   t.MIA = KIT.CAST.Mia = { top: '#6F87B0', topD: '#58709A', hair: '#5A3A28', cut: 'bob', wears: 'hoodie', skin: '#E2BFA4', skinD: '#C79E82', pants: '#465069', pantsD: '#394259' };
   t.GUEST = { top: '#8E9F66', topD: '#72824E', hair: '#241D1B', cut: 'short', wears: 'shirt', skin: '#8A5F47', skinD: '#744D38' };
-  t.COOK = { top: '#8792A8', topD: '#6E7B94', hair: '#3A2F2B', cut: 'short', cap: 1 };
+  t.COOK = { who: 'work', nr: 1, top: '#8792A8', topD: '#6E7B94', hair: '#3A2F2B', cut: 'short', cap: 1 };
   t.room = function (name, o) { var N = t.N; return part(k.under(N.x, N.y, 116, 76, N.f) + k.draw(name, N.x, N.y, N.f), KP(o)); };
   // thumb up or down, (x, y) its middle, 24 wide at z = 1
   t.thumb = function (x, y, up, z, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (z || 1) + (up ? '' : ' ' + -(z || 1)) + ') translate(-12 -11)"><path d="M1.5,21 h3.6 V9.4 h-3.6 Z M22.4,10 c0,-1.1 -.9,-2 -2,-2 h-6.3 l.95,-4.57 c.1,-.6 0,-1 -.4,-1.4 L13.6,1 L7,7.6 c-.4,.36 -.6,.86 -.6,1.4 v10 c0,1.1 .9,2 2,2 h9 c.83,0 1.54,-.5 1.84,-1.22 l3,-7.05 c.1,-.23 .16,-.47 .16,-.73 Z" fill="' + (c || '#fff') + '" stroke="' + k.NAVY + '" stroke-width="1.5" stroke-linejoin="round"/></g>'; };

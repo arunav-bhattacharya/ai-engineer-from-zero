@@ -7,6 +7,7 @@
 
   S[10] = function () {
     var s = '';
+    s += w.block(96, 220, 280, 84, 'A change', '#DCE5F4', '#8DA3C4', { on: 1, off: 2, now: ['1@change'], wait: '@change' }) + w.block(500, 220, 280, 84, 'What stops it?', '#E3EFE3', '#7FA487', { on: 1, off: 2, now: ['1@stops'], wait: '@stops' }) + w.block(904, 220, 280, 84, 'A worse bot', '#F6E9E3', '#C79C8C', { on: 1, off: 2, now: ['1@worse'], wait: '@worse' }) + w.ar('M388,262 H476', [488, 262], { on: 1, off: 2, wait: '@change' }) + w.ar('M792,262 H880', [892, 262], { on: 1, off: 2, wait: '@worse' });
     s += w.txt(X, 226, 'Runs now', { on: 2, wait: '@requests' }, B) + w.txt(X, 346, 'The change', { on: 2, wait: '@requests' }, B) + w.ltag('An eval: ten test requests', X, 136, { on: 2, now: ['2@eval'], wait: '@eval' });
     s += w.txt(1184, 226, '7', { on: 4, now: ['4@old'], wait: '@old' }, { a: 'end', s: w.bold }) + w.txt(1184, 346, '7', { on: 4, now: ['4@change'], wait: '@passes' }, { a: 'end', s: w.bold });
     s += w.paper(X, 432, 1088, 150, 'Gate one: is the change worse than the version that runs now?', TE, { on: 3, now: ['3@gate'], wait: '@gate' }) + w.txt(X + 26, 540, 'Allowed: one test fewer', { on: 3, wait: '@compares' }, { c: 'k' }) + w.txt(X + 420, 540, 'Now failing: none', { on: 5, now: ['5@nothing'], wait: '@nothing' }) + w.ok(X + 900, 532, { on: 5, wait: '@opens' }) + w.txt(X + 928, 540, 'open', { on: 5, now: ['5@opens'], wait: '@opens' }, B);
@@ -27,6 +28,7 @@
   // step 12: ten minutes, three times
   S[12] = function () {
     var s = '', A = 96;
+    s += w.block(100, 174, 340, 88, 'Time limit: ?', '#F1F3F7', '#8793AC', { on: 1, off: '3@ten', now: ['1@settings', '3@wait'], wait: '@settings' }) + w.block(466, 174, 340, 88, 'More tries: ?', '#F1F3F7', '#8793AC', { on: 1, off: '4@two', now: ['1@nobody', '4@tries'], wait: '@nobody' });
     s += w.txt(X, 142, 'Mia looks at an empty screen', { on: 2, now: ['2@empty'], wait: '@mia' }, B) + w.ltag('Nobody sees it', 850, 306, { on: 4, now: ['4@nobody'], wait: '@nobody' });
     s += w.txt(X, 398, 'A default: a value that nobody wrote', { on: 5, now: ['5@default'], wait: '@default' }, B);
     s += w.term(X, 430, 1088, 168, 'Terminal of Max', { on: 6, now: [], wait: 0 }) + w.cmd(X + 12, 510, 1064, 'print(anthropic.Anthropic().max_retries, openai.OpenAI().timeout)', { on: 6, wait: '@prints' }) + w.cmd(X + 12, 556, 1064, '2 Timeout(connect=5.0, read=600, write=600, pool=600)', { on: 6, now: ['6@really'], wait: '@values' }, 1);

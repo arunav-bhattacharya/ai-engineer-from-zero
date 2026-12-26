@@ -1,6 +1,7 @@
 {
  "slug": "w10d6-concept",
  "lesson": "w10d6",
+ "style": 2,
  "title": "Serving behind an API (FastAPI, Quarkus)",
  "claim": "The status code goes out before the first word, so a stream must report its own failure: it ends with done or with error, and one layer makes the retries.",
  "idea": "A customer gets half an answer, and the server log says success. A radio report of a match has the same problem: when the line breaks, a good reporter comes back and says so. Max, the developer, builds two endpoints, sends events, reports a failure inside the stream, breaks a stream on purpose, and gives the retries to one layer.",
@@ -82,7 +83,7 @@
  "steps": [
   {
    "title": "Half an answer",
-   "picture": "Mia, a customer with a phone. At the right a thick server tower with a green light. Solid words fly from the tower to a glass page and build a sentence. The fifth word turns to clay on its way and falls. The light stays green.",
+   "picture": "Mia at the tram stop with the help chat of her bill app. The answer stops after four pieces, because the line to the model is cut. She guesses the rest, AutoPay runs earlier, and her account is empty: the payment fails, and a fee comes. The server says 200. At the end, the last piece reports the failure.",
    "open": {
     "problem": "The answer of a bot stops in the middle, and the server still says that all went well.",
     "topic": "Serving",
@@ -92,7 +93,7 @@
     "Mia is a customer. She opens the help chat of your bill app, and asks: when does AutoPay run?",
     "The answer comes word by word: AutoPay runs automatically at the end of.",
     "Then nothing more comes. The AI model lost its connection in the middle of the sentence.",
-    "Mia thinks: at the end of the month. This is wrong, and the late payment costs a fee.",
+    "Mia thinks: at the end of the month. But it runs earlier, her account is empty, and a fee comes.",
     "And on your side, all looks good. The server says two hundred, the code for success.",
     "This topic is serving: your bot stands behind an address, and apps get their answers from it.",
     "In this video, you see how to send an answer in pieces, how to report a failure, and who retries."

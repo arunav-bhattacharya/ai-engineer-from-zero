@@ -100,7 +100,7 @@
   {
    "h": "Four endings, four looks",
    "q": "An answer can also fail, or come from a weak source. How does the customer see this?",
-   "body": "Each ending has its own look, and the `done` or `error` event picks it. In Streamlit, these are different elements:\n\n| Ending | Element | What we saw on our test Mac |\n|---|---|---|\n| Refused | `st.info`, a calm blue note | As the first question of a thread, after 23 to 26 ms, with no model call. Later in a thread, the rewrite runs first: about 0.3 s more |\n| Error | `st.error`, with the request id | `w10/cut_proxy.py` cut the stream after 8 tokens. \"AutoPay runs 2 days before the due\" stayed, and the page showed no thumbs |\n| Weak | `st.warning` | None in our runs, so only the page test shows this warning |\n\nThe [People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) says that \"numeric confidence indicators are risky\". So the warning has no number.\n\nThe caption under the title says that the user chats with an AI. Article 50 of the [EU AI Act](https://artificialintelligenceact.eu/article/50/) asks for this notice (w10d4).",
+   "body": "Each ending has its own look, and the `done` or `error` event picks it. In Streamlit, these are different elements:\n\n| Ending | Element | What we saw on our test Mac |\n|---|---|---|\n| Refused | `st.info`, a calm blue note | In 23 to 26 ms for a first question, with no model call. Later, the rewrite runs first: about 0.3 s more |\n| Error | `st.error`, with the request id | `w10/cut_proxy.py` cut the stream after 8 tokens. \"AutoPay runs 2 days before the due\" stayed, and the page showed no thumbs |\n| Weak | `st.warning` | None in our runs, so only the page test shows this warning |\n\nThe [People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) says that \"numeric confidence indicators are risky\". So the warning has no number.\n\nThe caption under the title says that the user chats with an AI. Article 50 of the [EU AI Act](https://artificialintelligenceact.eu/article/50/) asks for this notice (w10d4).",
    "refs": [
     {
      "title": "Explainability + Trust (People + AI Guidebook)",
@@ -501,7 +501,7 @@
    }
   ]
  },
- "lead": "A customer asks the help chat about football, and gets a sure answer about payments. The bot changed the question, and the page did not say it. In this lesson, you build a chat page that shows what the bot did.",
+ "lead": "The help chat tells a customer that a gift card is fine, but the app does not take it. The page showed no source, so the customer did not see the mistake. In this lesson, you build a chat page that shows what the bot did.",
  "form": "one-video",
  "video": "w10d8-concept"
 }

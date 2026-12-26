@@ -2,8 +2,9 @@
  "slug": "w10d8-concept",
  "lesson": "w10d8",
  "title": "A chat UI with sources and streaming",
+ "style": 2,
  "claim": "A chat page must show how each answer ended and what the bot searched for, so that a person knows what to trust.",
- "idea": "Zoe builds the chat page of a help bot. A football question got a sure answer about payments, because the bot changed the question and the page did not say it. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. The page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.",
+ "idea": "Zoe builds the chat page of a help bot. The bot said that a gift card is fine, but its help page says the opposite, and the page showed no source. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. The page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.",
  "map": [
   [
    "The chat page",
@@ -36,19 +37,19 @@
  },
  "steps": [
   {
-   "title": "The question that changed",
-   "picture": "A customer asks about football. The question goes as a solid block into a glass box, the bot. In the box, another question takes its place, about payments. The answer comes out, sure and with a source, and turns to clay. The name of the topic.",
+   "title": "The gift card that did not work",
+   "picture": "A customer in his workshop asks the help chat for a crypto wallet. The bot says that a gift card is fine, and the pay page does not accept the gift card. Behind the scene: the help page says no, the model turns this around, and the chat page shows no source. At the title, the line of the help page stands below the answer as its source.",
    "open": {
-    "problem": "The bot changes the question of a customer before the search. The answer is about something else, it shows a source, and the page says nothing about the change.",
+    "problem": "The bot has the right help page, and the model turns its text around. The chat page shows no source, so the customer trusts the answer and buys a gift card that the app does not take.",
     "topic": "The chat UI",
     "promise": "You learn how to show the sources, how to stream an answer, and how to find a wrong one."
    },
    "lines": [
-    "A customer asks a help chat two questions about automatic payments, and then one about football.",
-    "The bot wants to help. Before the search, it turns football into a question about payments.",
-    "It searches the help pages, and it finds a good text for the wrong question.",
-    "So the answer talks about payments. It shows a source, and it looks sure.",
-    "The page says nothing about the change, so the customer cannot see the mistake.",
+    "A customer asks the help chat of a bill app: how do I add a crypto wallet?",
+    "The bot says: this is not possible, but a gift card is fine.",
+    "So the customer buys a gift card, and the app does not take it.",
+    "The bot found the right help page, and this page says: you cannot pay with a gift card.",
+    "The AI model turned this around, and the chat page showed no source to check.",
     "This page is the chat UI, the only part of your bot that people see.",
     "You learn how to show the sources, how to stream an answer, and how to find a wrong one."
    ]
@@ -121,14 +122,14 @@
     "So the page sends a thread id with each question. It is the name of this chat.",
     "The server keeps the last six messages of the chat, and a small model call writes a full question.",
     "In three runs, this question was about AutoPay each time, and the search found the right page.",
-    "So this step helps. But it is also the step that changed the football question."
+    "So this step helps. But it can also change a question."
    ]
   },
   {
    "title": "Are the words still there?",
    "picture": "The words of the customer as solid blocks, and the new question. The blocks football and world find no place, and the code takes the first question.",
    "lines": [
-    "The football question came after two questions about AutoPay, in the same chat.",
+    "In one test, we asked about football after two questions about AutoPay, in the same chat.",
     "So the model wrote a question about AutoPay again, in three runs of three.",
     "The cure is a small check in the server code.",
     "Each word of the customer with four letters or more must still be in the new question.",
@@ -166,7 +167,7 @@
    "title": "A vote with a number",
    "picture": "The chat with the wrong answer and the thumbs down, then the terminal with the vote and the record.",
    "lines": [
-    "Another customer asks: how do I add a crypto wallet?",
+    "Now the question from the start comes again: how do I add a crypto wallet?",
     "The bot says: this is not possible, but a gift card is fine. And this is wrong.",
     "The customer clicks thumbs down.",
     "The page sends this vote to the server, together with the trace id of the answer.",

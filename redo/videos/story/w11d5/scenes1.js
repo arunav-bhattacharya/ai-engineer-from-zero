@@ -61,7 +61,7 @@
     s += tagL(700, 602, 'LoRA', { on: 5, now: ['5@lora'], wait: '@lora' }) + tagR(1184, 602, 'Full run: about 2 minutes', { on: 5, now: ['5@minutes'], wait: '@minutes' });
     tr.a7s = { 0: AT({ x: 380, y: 556, z: -110 }) }; tr.a7m = { 0: AT(M) }; tr.a7a = { 0: H0 }; tr.a7b = { 0: H0 };
     var end = function () { v.move('a7a', false, H0()); v.move('a7b', false, [[0, UP]]); };
-    return { s: s, go: D.play(tr, 5, { 4: function (mv) { if (!mv) return end(); var a = L(4, '@add', 0), b = a + 1100, q = A(UP, { s: 1.006 }); v.move('a7a', true, v.drop(UP, a, 700, 200).concat([[b + 270, UP], [b + 271, A(UP, { s: .001 })], [b + 290, { o: 0 }]])); v.move('a7b', true, [[0, A(q, { o: 0 })], [b, A(q, { o: 0 })], [b + 250, q], [b + 480, A(q, { y: HIGH.y }), v.IO], [b + 900, UP]]); }, 5: end }) };
+    return { s: s, go: D.play(tr, 5, { 4: function (mv) { if (!mv) return end(); var a = L(4, '@add', 0), b = a + 1100, q = A(UP, { s: 1.006 }); v.move('a7a', true, v.drop(UP, a, 700, 90).concat([[b + 270, UP], [b + 271, A(UP, { s: .001 })], [b + 290, { o: 0 }]])); v.move('a7b', true, [[0, A(q, { o: 0 })], [b, A(q, { o: 0 })], [b + 250, q], [b + 480, A(q, { y: HIGH.y }), v.IO], [b + 900, UP]]); }, 5: end }) };
   };
 
   // step 8: the settings file

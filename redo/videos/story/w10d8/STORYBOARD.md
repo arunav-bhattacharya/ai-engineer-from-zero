@@ -2,7 +2,7 @@
 
 **Claim:** A chat page must show how each answer ended and what the bot searched for, so that a person knows what to trust.
 
-**The idea:** Zoe builds the chat page of a help bot. A football question got a sure answer about payments, because the bot changed the question and the page did not say it. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. The page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.
+**The idea:** Zoe builds the chat page of a help bot. The bot said that a gift card is fine, but its help page says the opposite, and the page showed no source. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. The page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.
 
 | Real thing | In the story |
 |---|---|
@@ -21,33 +21,33 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The question that changed |  | 39 s |
-| 2 | The page is one Python file |  | 33 s |
-| 3 | The counter of a pharmacy |  | 26 s |
-| 4 | The same on the page |  | 28 s |
-| 5 | Messages with names |  | 34 s |
-| 6 | Each name gets its place |  | 32 s |
+| 1 | The gift card that did not work |  | 42 s |
+| 2 | The page is one Python file |  | 34 s |
+| 3 | The counter of a pharmacy |  | 27 s |
+| 4 | The same on the page |  | 29 s |
+| 5 | Messages with names |  | 36 s |
+| 6 | Each name gets its place |  | 33 s |
 | 7 | And on weekends? |  | 34 s |
-| 8 | Are the words still there? |  | 31 s |
-| 9 | Four endings, four looks |  | 32 s |
-| 10 | Save it before it starts |  | 43 s |
-| 11 | A vote with a number |  | 30 s |
-| 12 | The record shows the wrong step |  | 35 s |
-| 13 | Which page for whom? |  | 29 s |
-| 14 | Dos and don’ts |  | 32 s |
-| 15 | The whole picture, and your turn |  | 30 s |
+| 8 | Are the words still there? |  | 33 s |
+| 9 | Four endings, four looks |  | 33 s |
+| 10 | Save it before it starts |  | 45 s |
+| 11 | A vote with a number |  | 33 s |
+| 12 | The record shows the wrong step |  | 36 s |
+| 13 | Which page for whom? |  | 30 s |
+| 14 | Dos and don’ts |  | 33 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:07.
+Total: about 8:30.
 
-### 1. The question that changed
+### 1. The gift card that did not work
 
-**Picture:** A customer asks about football. The question goes as a solid block into a glass box, the bot. In the box, another question takes its place, about payments. The answer comes out, sure and with a source, and turns to clay. The name of the topic.
+**Picture:** A customer in his workshop asks the help chat for a crypto wallet. The bot says that a gift card is fine, and the pay page does not accept the gift card. Behind the scene: the help page says no, the model turns this around, and the chat page shows no source. At the title, the line of the help page stands below the answer as its source.
 
-1. A customer asks a help chat two questions about automatic payments, and then one about football.
-2. The bot wants to help. Before the search, it turns football into a question about payments.
-3. It searches the help pages, and it finds a good text for the wrong question.
-4. So the answer talks about payments. It shows a source, and it looks sure.
-5. The page says nothing about the change, so the customer cannot see the mistake.
+1. A customer asks the help chat of a bill app: how do I add a crypto wallet?
+2. The bot says: this is not possible, but a gift card is fine.
+3. So the customer buys a gift card, and the app does not take it.
+4. The bot found the right help page, and this page says: you cannot pay with a gift card.
+5. The AI model turned this around, and the chat page showed no source to check.
 6. This page is the chat UI, the only part of your bot that people see.
 7. You learn how to show the sources, how to stream an answer, and how to find a wrong one.
 
@@ -114,13 +114,13 @@ Total: about 8:07.
 3. So the page sends a thread id with each question. It is the name of this chat.
 4. The server keeps the last six messages of the chat, and a small model call writes a full question.
 5. In three runs, this question was about AutoPay each time, and the search found the right page.
-6. So this step helps. But it is also the step that changed the football question.
+6. So this step helps. But it can also change a question.
 
 ### 8. Are the words still there?
 
 **Picture:** The words of the customer as solid blocks, and the new question. The blocks football and world find no place, and the code takes the first question.
 
-1. The football question came after two questions about AutoPay, in the same chat.
+1. In one test, we asked about football after two questions about AutoPay, in the same chat.
 2. So the model wrote a question about AutoPay again, in three runs of three.
 3. The cure is a small check in the server code.
 4. Each word of the customer with four letters or more must still be in the new question.
@@ -155,7 +155,7 @@ Total: about 8:07.
 
 **Picture:** The chat with the wrong answer and the thumbs down, then the terminal with the vote and the record.
 
-1. Another customer asks: how do I add a crypto wallet?
+1. Now the question from the start comes again: how do I add a crypto wallet?
 2. The bot says: this is not possible, but a gift card is fine. And this is wrong.
 3. The customer clicks thumbs down.
 4. The page sends this vote to the server, together with the trace id of the answer.

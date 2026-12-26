@@ -1,34 +1,31 @@
-/* Step 1, the opening, in the studio look: a board with sixty keys, each one is an answer. Only five have a vote, and the dashboard sees only them. At the name of the topic, a wave goes over the board, and the wrong answers rise and turn to clay. */
+/* Step 1, the opening in three parts: a customer at her desk with a letter, the phone with the chat, and behind the scene a board with 100 answers. Only 8 have a vote, so the dashboard shows no problem.
+   At the title the things that people do after an answer count too, and the wrong answers can be seen. */
 (function () {
-  var k = KIT, S = k.S, t = k.so, v = k.studio, L = k.when, mix = t.mix, NC = 10, NR = 6, N = NC * NR, VOTE = [3, 17, 28, 41, 55], BADT = [6, 12, 15, 24, 27, 33, 38, 44, 46, 52, 57, 21], I = [];
-  for (var q0 = 0; q0 < N; q0++) I.push(q0);
-  var CUSTOMER = { pose: 'phone', top: '#4F7F9B', topD: '#3E6780', hair: '#1F1B1A', cut: 'afro', skin: '#7A5240', pants: '#3F4B66', pantsD: '#323D56' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 846, y: 460, z: -220, rx: 62, rz: -34, s: .84 }, A = { x: 850, y: 448, rx: 50, rz: -14, s: .8 }, Z = { x: 940, y: 326, rx: 48, rz: -14, s: .64 };
+  var k = KIT, S = k.S, t = k.studio, N = 100, VOTE = [7, 18, 32, 44, 59, 65, 83, 96], BAD = [4, 13, 26, 29, 37, 41, 52, 60, 68, 74, 81, 95], NEXT = [41, 52, 60], sc;
+  var UP = 'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.310l.95-4.570.03-.32c0-.41-.17-.79-.44-1.060L14.170 1 7.590 7.590C7.220 7.950 7 8.450 7 9v10c0 1.100.9 2 2 2h9c.83 0 1.540-.5 1.840-1.220l3.020-7.050c.09-.23.14-.47.14-.73v-2z';
+  // below the reply in the phone: two thumbs, and the payment that failed
+  var body = function (b, T) {
+    var y = b.y + 222, th = function (x, r) { return '<circle cx="' + x + '" cy="' + (y + 22) + '" r="21" fill="#FFFFFF" stroke="#8496B8" stroke-width="1.4"/><path transform="translate(' + (x - 11) + ' ' + (y + 11) + ') scale(.92)' + (r ? ' rotate(180 12 12)' : '') + '" d="' + UP + '" fill="none" stroke="' + T.INK + '" stroke-width="1.7" stroke-linejoin="round"/>'; };
+    return T.g('th', T.svg(th(b.x + 23, 0) + th(b.x + 75, 1))) + T.g('nv', T.row(b.x + 110, y, 44, 'No vote', 22, { b: 1, c: T.MUT })) + T.g('pf', T.svg(T.box(b.x, y + 70, b.w, 82, 16, '#F6D5CB', 1.2)) + T.t(b.x + 18, y + 82, 'Your bank', 20.5, { c: T.MUT }) + T.t(b.x + 18, y + 110, 'Payment failed', 23, { b: 2, c: T.CLAY }));
+  };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, sx = w / 10, cw = sx - 6, dy = y + 390;
+    var lay = function (id, i, c) { var X = x + (i % 10) * sx + 3, Y = y + Math.floor(i / 10) * 37; return '<div class="a" id="' + T.id(id + i) + '" style="inset:0">' + T.svg(T.box(X, Y, cw, 31, 8, c, 1.1)) + '</div>'; };
+    var all = ''; for (var i = 0; i < N; i++) all += T.box(x + (i % 10) * sx + 3, y + Math.floor(i / 10) * 37, cw, 31, 8, '#EEF3FB', 1.1);
+    var dash = function (id, c, s, n, col) { return T.g(id, T.svg(T.box(x + 3, dy, w - 6, 96, 14, c, 1.3) + T[n](x + w - 44, dy + 48, 20)) + T.t(x + 23, dy + 14, 'Your dashboard', 21, { c: T.MUT }) + T.t(x + 23, dy + 44, s, 28, { b: 2, c: col })); };
+    return T.top('h1', '100', 'answers of your bot') + T.top('h2', '8', 'answers with a vote') + T.top('h3', '', 'What people do next')
+      + T.svg(all) + VOTE.map(function (i) { return lay('v', i, T.BLUE); }).join('') + BAD.map(function (i) { return lay('b', i, '#F6D5CB') + lay('c', i, '#D9806A'); }).join('')
+      + dash('s1', '#CFE8DF', 'No problems', 'tick', '#23614A') + dash('s2', '#C6D9F6', '12 wrong answers', 'tick');
+  };
+  sc = k.scr({ id: 'f1', pair: 'cu5-letters', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your bot', sad: [2, '@fails'], three: [4, '@dashboard'], off: [6, '@cure'], body: body, panel: panel,
+    chat: [{ me: ['When does autopay', 'take the money?'], on: [1, '@asks'] }, { from: 'Your bot', it: ['On the 15th.'], think: [2, '@the'], on: [2, '@wrong'] }] });
+  sc.play('th', { in: 1 }, [[3, '@two', {}]]); sc.play('nv', { in: 1 }, [[3, '@touch', {}]]); sc.play('pf', { in: 1 }, [[2, '@payment', {}]]);
+  sc.play('s1', { in: 1 }, [[4, '@shows', {}], [6, '@people', { o: 0 }, 160, -760]]); sc.play('s2', { o: 0 }, [[6, '@people', { o: 1 }, 260, -900]]);
+  sc.play('h1', {}, [[5, '@eight', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@eight', { o: 1 }, 260, -160], [6, '@things', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@things', { o: 1 }, 260, -160]]);
+  VOTE.forEach(function (i, n) { sc.fade('v' + i, 0, [[5, '@eight', 1, 220, -n * 110]]); });
+  // the next customers get the same wrong date: three pale tiles. With the second kind of feedback all wrong answers stand out, from left to right
+  BAD.forEach(function (i) { var n = NEXT.indexOf(i); sc.fade('b' + i, 0, n > -1 ? [[4, '@next', 1, 260, -n * 420]] : []); sc.fade('c' + i, 0, [[6, '@people', 1, 260, -(i % 10) * 110]]); });
   S[1] = function () {
-    var s = v.light(), key = function (id, kind, tx) { return v.solid(id, tx || '', 56, 50, kind, { d: 26, fs: 26, r: 11 }); };
-    s += v.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 2, off: 6, wait: '@fails' }, HERE) + v.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += v.scene(v.solid('c1f', '', 690, 400, 'slate', { d: 26, r: 26 }) + I.map(function (i) { return key('c1k' + i, VOTE.indexOf(i) < 0 ? t.ICE : 'blue', '') + (BADT.indexOf(i) < 0 ? '' : key('c1x' + i, 'clay')); }).join(''), { on: 0 }, 'c1c', [1700, '60% 45%']);
-    s += v.says(326, 44, ['When does AutoPay', 'take the money?'], { on: 1, off: 6, wait: '@asks' }, { size: 28, tail: 40 });
-    s += v.sheet(384, 192, 336, 128, 'Your bot', { on: 2, off: 4, wait: '@bot' }, 1) + v.words(416, 252, 38, ['On the due date'], { on: 2, off: 4, wait: '@gives' }) + v.stamp(640, 170, 'Wrong', { on: 2, off: 4, wait: '@wrong' }) + v.note(1000, 250, 'Account on that day: $0', { on: 2, off: 4, wait: '@empty' });
-    s += v.sheet(384, 192, 394, 128, 'Your dashboard', { on: 4, off: 6, wait: '@dashboard' }) + v.words(416, 252, 38, ['No problems found'], { on: 4, off: 6, wait: '@shows' }) + v.sure(716, 204, { on: 4, off: 6, wait: '@problem' });
-    s += v.note(980, 612, 'Votes: 5 of 60 answers', { on: 5, off: 6, wait: '@eight' }) + v.note(980, 612, 'No vote', { on: 3, off: 5, wait: '@touch' });
-    s += v.name(84, 78, ['User', 'feedback'], ['Votes, and all the things', 'that people do'], { on: 6, wait: 150 }, '@people', 104) + v.promise(92, 474, [['Read the signals', '@read'], ['Learn why votes mislead', '@why'], ['Turn a signal into a test', '@turn']], 7);
-    var HID = { x: 0, y: 0, o: 0 }, F = function (C) { return v.on(C, { x: 0, y: 0, z: -34 }); }, K = function (C, i, z) { return v.on(C, { x: -288 + (i % NC) * 64, y: -145 + Math.floor(i / NC) * 58, z: z || 0 }); }, UP = function (i) { return VOTE.indexOf(i) < 0 ? 0 : 34; };
-    function put(id, P) { v.move(id, false, [[0, P || HID]]); }
-    function base(C, up) { put('c1f', F(C)); I.forEach(function (i) { put('c1k' + i, K(C, i, up ? UP(i) : 0)); if (BADT.indexOf(i) >= 0) put('c1x' + i); }); }
-    function cured(C) { base(C, 1); BADT.forEach(function (i) { put('c1k' + i); put('c1x' + i, K(C, i, 40)); }); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(A0); },
-      1: function (mv) { base(A); if (mv) { v.move('c1f', true, [[0, F(A0), v.IO], [1700, F(A)]]); I.forEach(function (i) { v.move('c1k' + i, true, [[0, K(A0, i), v.IO], [1700, K(A, i)]]); }); v.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { base(A); if (mv) { var a = L(2, '@wrong', 0), P = K(A, 24); v.move('c1k24', true, [[0, P], [a, P, v.IO], [a + 300, K(A, 24, 60), v.IO], [a + 900, P]]); } },
-      3: function (mv) { base(A); if (mv) { var a = L(3, '@touch', -200), P = K(A, 24); v.move('c1k24', true, [[0, P], [a, P, v.IO], [a + 260, K(A, 24, -16), v.IO], [a + 620, P]]); } },
-      4: function (mv) { base(A); if (mv) { var a = L(4, '@next', 0); [27, 33, 46].forEach(function (i, j) { var P = K(A, i), b = a + j * 420; v.move('c1k' + i, true, [[0, P], [b, P, v.IO], [b + 260, K(A, i, 50), v.IO], [b + 760, P]]); }); } },
-      5: function (mv) { base(A, 1); if (mv) VOTE.forEach(function (i, j) { var a = L(5, '@eight', 0) + j * 150, P = K(A, i); v.move('c1k' + i, true, [[0, P], [a, P, v.OUT], [a + 420, K(A, i, 48), v.IO], [a + 760, K(A, i, 34)]]); }); },
-      6: function (mv) {
-        cured(Z); if (!mv) return; v.move('c1f', true, [[0, F(A)], [300, F(A), v.IO], [1400, F(Z)]]); var g = Math.max(1700, L(6, '@people', -200));
-        I.forEach(function (i) { var c = i % NC, r = Math.floor(i / NC), a = g + c * 130 + r * 40, P = K(A, i, UP(i)), Q = K(Z, i, UP(i)), b = BADT.indexOf(i) >= 0, m = [[0, P], [300, P, v.IO], [1400, Q], [a, Q, v.IO], [a + 220, K(Z, i, UP(i) + 26), v.IO]]; if (!b) { v.move('c1k' + i, true, m.concat([[a + 520, Q]])); return; } var T = K(Z, i, 40); v.move('c1k' + i, true, m.concat([[a + 330, T], [a + 420, mix(T, { o: 0 })]])); v.move('c1x' + i, true, [[0, mix(T, { o: 0 })], [a + 300, mix(T, { o: 0 })], [a + 400, T], [a + 620, K(Z, i, 58), v.IO], [a + 900, T]]); });
-      },
-      7: function () { cured(Z); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['User', 'feedback'], ['Votes, and all the things', 'that people do'], { on: 6, wait: '@cure+700' }, '@things', 104) + t.promise(92, 462, [['Read the signals', '@read'], ['Learn why votes mislead', '@why'], ['Turn a signal into a test', '@turn']], 7) };
   };
 })();

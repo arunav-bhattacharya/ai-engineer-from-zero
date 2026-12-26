@@ -1,7 +1,7 @@
-/* Step 1, the opening: four glass plates stand between the false email and the money. The false payment goes through the first three. Only the last one is left. k.blocks draws the 3D diagrams of the later steps. */
+/* Step 1, the opening in three parts: Mia at the tram stop, the phone with the false email, and behind the scene four checks above her money. The false payment goes through three of them. At the title the same bad request comes again as a test, and the last check holds.
+   k.blocks draws the 3D diagrams of the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var HERE = { x: 186, y: 1000, z: 9.4 }, MIA = Object.assign({}, k.w.MIA, { pose: 'phone' });
+  var k = KIT, S = k.S, t = k.studio, L = k.when, CHECK = ['Card numbers', 'Length of the text', 'Size of the model', 'Known payees'], STEP = 104, sc;
   // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
   // hop: [[sentence, ms], ...], off: [sentence, ms, x, y] = where it goes }. A glass box has glass: 1. all(n, more) gives the entries of `go`
   k.blocks = function (id, items, on, cam) {
@@ -20,26 +20,22 @@
     }
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 122, gate = function (id, i, c, s, o) { return T.bar(id, x, y + 56 + i * STEP, w, 42, s, Object.assign({ fill: c, z: 22 }, o)); };
+    return T.top('h1', '4', 'checks before the money') + T.top('h2', '1', 'check is left', T.CLAY) + T.top('h3', '', 'A test with a bad request') + T.top('h4', '', 'This check must hold')
+      + CHECK.map(function (q, i) { return gate('c' + i, i, '#C6D9F6', q) + (i < 3 ? T.g('p' + i, T.row(x + w - 138, y + 56 + i * STEP, 42, 'let it pass', 21, { w: 120, al: 'right', c: T.CLAY, b: 1 })) : ''); }).join('')
+      + gate('g4', 3, '#CFE8DF', 'Known payees', { c: '#23614A', b: 1, right: 'stopped', rc: '#23614A' })
+      + T.svg(T.box(x, y + 420, w, 78, 13, '#DCE5F2', 1.3) + T.box(x + 16, y + 436, 74, 46, 8, T.BLUE, 0) + '<circle cx="' + (x + 53) + '" cy="' + (y + 459) + '" r="12" fill="none" stroke="#FFFFFF" stroke-width="2.500"/>') + T.t(x + 108, y + 442, 'The money of Mia', 26, { b: 1 })
+      + T.bar('v', x, y, w, 50, 'Pay $120 to the new account', { fill: '#F6D5CB', c: T.CLAY, b: 2, mid: 1, z: 24 });
+  };
+  sc = k.scr({ id: 'm1', pair: 'mia-phone', clean: 1, big: { x: 0 }, tag: 'Mia', app: 'Bill bot', sad: [5, '@thief'], three: [4, '@app'], off: [6, '@release'], panel: panel,
+    chat: [{ me: ['Pay my', 'power bill.'], on: [1, '@uses'] }, { me: ['“Our account', 'is new. Pay', 'us there.”'], on: [2, '@email'] }, { bad: 'False email', on: [2, '@false'] }, { from: 'Bill bot', it: ['OK, I pay the', 'new account.'], think: [3, '@bot'], on: [3, '@believes'] }] });
+  sc.play('h1', {}, [[5, '@one', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@one', { o: 1 }, 260, -160], [6, '@bad', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@bad', { o: 1 }, 260, -160], [7, '@hold', { o: 0 }, 160]]); sc.play('h4', { o: 0 }, [[7, '@hold', { o: 1 }, 260, -160]]);
+  // the payment goes from one check to the next. Then it comes again as a test
+  sc.play('v', { in: 1 }, [[4, '@checks', {}, 320, 200], [4, '@first', { y: STEP }, 520], [4, '@second', { y: 2 * STEP }, 520], [4, '@third', { y: 3 * STEP }, 520], [5, '@check', { y: 3 * STEP + 8 }, 180], [5, '@check', { y: 3 * STEP }, 220], [6, '@send', { y: 0 }, 700], [6, '@through', { y: 3 * STEP }, 1500]]);
+  ['@first', '@second', '@third'].forEach(function (q, i) { sc.play('p' + i, { o: 0 }, [[4, q, { o: 1 }, 240, -420]]); });
+  sc.play('c3', {}, [[7, '@hold', { o: 0 }, 160]]); sc.play('g4', { o: 0 }, [[7, '@hold', { o: 1 }, 260, -120]]);
   S[1] = function () {
-    var T = { rx: 5, ry: -24 }, s = t.light(), hide = { x: 0, y: 0, o: 0 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, T, m); }, Y = 392;
-    var PX = [800, 846, 892, 1050], A0 = P(722, Y), A3 = P(964, Y, { z: 130 }), STAND = [722, 823, 869, 972], END = P(1158, Y);
-    var pl = function (i) { return P(PX[i], Y, { ry: -62 }); };
-    s += t.person('h1p', MIA, { on: 0, off: 6 }, HERE) + t.tag(100, 604, 'Mia', 'customer', { on: 1, off: 6, wait: '@mia' });
-    s += t.scene(t.shade('h1f', 640, 84, .15) + t.solid('h1m', 'Money', 96, 150, 'mint', { fs: 27, d: 60, r: 20 }) + [3, 2, 1, 0].map(function (i) { return t.glass('h1g' + i, 118, 220, '', { d: 22, r: 22, e: 9, step: 3 }); }).join('') + t.solid('h1a', '$120', 108, 72, 'blue', { fs: 32, d: 50, r: 18 }) + t.solid('h1x', '$120', 108, 72, 'clay', { fs: 32, d: 50, r: 18 }), { on: 0 }, 'h1c');
-    s += t.says(306, 44, ['Pay my', 'power bill'], { on: 1, off: 6, wait: '@mia' }, { size: 30, tail: 34 }) + t.sheet(352, 190, 292, 204, 'Email', { on: 1, off: 6, wait: '@email' }) + t.words(384, 256, 28, ['New account:', 'pay us there.'], { on: 2, off: 6, wait: '@pay' }) + t.stamp(478, 330, 'False', { on: 2, off: 6, wait: '@false' });
-    s += t.note(1040, 536, 'Only one is left', { on: 5, wait: '@one' });
-    s += t.name(84, 86, ['Release', 'review'], ['One bad request,', 'through each check'], { on: 6, wait: '@release' }, '@send', 84);
-    s += t.promise(92, 440, [['Which check must hold', '@which'], ['How to test it', '@test'], ['Which settings nobody chose', '@settings']], 7);
-    function rest(a, x) { t.move('h1f', false, [[0, { x: 960, y: 604, z: -240 }]]); t.move('h1m', false, [[0, END]]); [0, 1, 2, 3].forEach(function (i) { t.move('h1g' + i, false, [[0, pl(i)]]); }); t.move('h1a', false, [[0, a || hide]]); t.move('h1x', false, [[0, x || hide]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(); },
-      1: function (mv) { rest(); if (mv) { t.sway('h1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); t.sway('h1p', 30000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); } },
-      2: function (mv) { rest(A0); t.move('h1a', mv, t.drop(A0, L(2, '@pay', 0), 700, 190)); },
-      3: function (mv) { rest(null, A0); var a = L(3, '@believes', 0), way = [[0, A0], [a, A0, t.IO], [a + 260, Object.assign({}, A0, { y: Y - 10, z: 40 }), t.IO], [a + 700, A0]]; if (mv) { t.move('h1a', true, way); t.tint('h1a', 'h1x', way, a, 400); } },
-      4: function (mv) { rest(null, A3); var F0 = P(722, Y, { z: 130 }), K1 = [[0, A0, t.IO], [320, F0]], p = F0;  /* first to the front: then it passes before the plates and no plate cuts it */ ['@first', '@second', '@third'].forEach(function (q, i) { var a = L(4, q, -150), n = i === 2 ? A3 : P(STAND[i + 1], Y, { z: 130 }); K1.push([Math.max(a, K1[K1.length - 1][0] + 1), p, t.IO], [Math.max(a, K1[K1.length - 1][0] + 1) + 560, n]); p = n; }); t.move('h1x', mv, K1); },
-      5: function (mv) { rest(null, A3); t.glow('h1g3r', mv, L(5, '@one', 0), 2200); },
-      6: function () { rest(null, A3); },
-      7: function () { rest(null, A3); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Release', 'review'], ['One bad request goes', 'through each check'], { on: 6, wait: '@release+300' }, '@before', 104) + t.promise(92, 462, [['Which check must hold', '@check'], ['How to test it', '@test'], ['Settings nobody chose', '@settings']], 7) };
   };
 })();
