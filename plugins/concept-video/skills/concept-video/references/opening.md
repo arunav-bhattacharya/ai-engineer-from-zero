@@ -41,7 +41,7 @@ A customer never sees a test result, a label, or the text that the model writes 
 
 ## "Behind the scene" only where something is hidden
 
-[Owner] "Not every opening scene needs to have it. ... Not all will follow the same template." One question decides: **can the person of the scene see this thing?** If not, the panel is right: it shows what the model gets, what the search picks, what the code does. If yes, take another form:
+[Owner] "Not every opening scene needs to have it. ... Not all will follow the same template." One question decides: **can the person of the scene see this thing?** If not, the panel is right: it shows what the model gets, what the search picks, what the code does. If yes, take another form (`assets/frames/13-the-forms.jpg` shows eight real ones):
 
 | Form | When | Example in `example/opening-screen/` |
 |---|---|---|
