@@ -156,8 +156,10 @@
   var voice = Lt.voices.algieba ? 'algieba' : Object.keys(Lt.voices)[0];
   var fmt = function (t) { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
   var NAMES = { algieba: 'Male voice', despina: 'Female voice' };
+  // the sound of the film runs at the same speed as the film itself (fitOf in app.js)
+  var rate = 1, setR = function () { a.defaultPlaybackRate = a.playbackRate = rate * (AFZ.fitOf && /\.mp4$/.test(Lt.voices[voice].src) ? AFZ.fitOf(LID) : 1); };
   function load() {
-    var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
+    var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused; setR();
     if (AFZ.seen) AFZ.seen(a, true);   // count what played in the old voice before the new one loads
     a.afzKey = 'audio:' + LID; a.src = (AFZ.listenSrc ? AFZ.listenSrc(V.src, LID) : V.src) + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
     if (t) a.addEventListener('loadedmetadata', function f() { a.removeEventListener('loadedmetadata', f); a.currentTime = Math.min(t, V.duration - 1); if (was) a.play(); });
@@ -173,7 +175,7 @@
     $('lsTime').textContent = fmt(t) + ' / ' + fmt(V.duration);
   });
   $('lsBar').oninput = function () { a.currentTime = (+this.value / 1000) * Lt.voices[voice].duration; };
-  $('lsRate').onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; a.playbackRate = +b.dataset.rate; [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
+  $('lsRate').onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; rate = +b.dataset.rate; setR(); [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
   function heard() { var e = TR && TR.item('audio', LID); if ($('lsDone')) $('lsDone').hidden = !(e && e.done); }
   if (TR) TR.on(heard);
   AFZ.onScore = function () { var was = a.getAttribute('src'), now = AFZ.listenSrc(Lt.voices[voice].src, LID); if (was && was.split('?')[0] !== now) load(); };   // the score went on or off in a video (app.js)

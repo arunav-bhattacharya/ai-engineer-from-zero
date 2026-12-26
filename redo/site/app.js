@@ -342,10 +342,11 @@
   // A video starts at 0.9x (owner), and one with its pace in the voice at 1x (cvNow below). A choice in the speed menu is kept.
   var VRATES = [0.85, 0.9, 1, 1.1, 1.2, 1.5], vrate = +store.get('afz-vrate', 0.9) || 0.9;
   if (VRATES.indexOf(vrate) < 0) vrate = 0.9;
-  // The narration runs at 191.3 words a minute since the evening of 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
-  // before that day has "slow" (build_page.py): the player runs it slower by that part, and the button shows the speed that the learner chose.
+  // The narration runs at about 200 words a minute (owner, 2026-12-26), and the page shows that as 1x. A film that was recorded at another pace has "fit"
+  // (build_page.py): the player runs it faster or slower by that part, and the button shows the speed that the learner chose. fitOf(lid): the same for its sound alone.
   // On a TV (AirPlay, Cast) it asks only for the chosen speed: 0.95 can stop the playback there (owner, 2026-12-25: AirPlay to a Samsung TV failed).
-  function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (!v.afzTV && v._cv && v._cv.slow || 1); }
+  function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (!v.afzTV && v._cv && v._cv.fit || 1); }
+  function fitOf(lid) { return ((MEDIA.concepts || []).filter(function (c) { return c.lid === lid; })[0] || {}).fit || 1; }
 
   /* ---------------- Small parts that the playlists share: lengths, counts, marks ---------------- */
   // One length as m:ss; a section's or the course's total in words
@@ -871,7 +872,7 @@
       $('aplSub').textContent = AVNAME[v] + ' · ' + mss(V.duration);
       $('aplCh').innerHTML = (V.chapters || []).map(function (c) { return '<button data-t="' + c.t + '"><span>' + esc(c.title) + '</span><small>' + mss(c.t) + '</small></button>'; }).join('');
       seen(apA, true); apA.afzKey = 'audio:' + it.lid;   // count what played of the old track before it goes
-      apA.src = it.base + listenSrc(V.src, it.lid) + vq(it.base); apA.defaultPlaybackRate = apA.playbackRate = apRate;
+      apA.src = it.base + listenSrc(V.src, it.lid) + vq(it.base); apA.afzFit = /\.mp4$/.test(V.src) ? fitOf(it.lid) : 1; apA.defaultPlaybackRate = apA.playbackRate = apRate * apA.afzFit;
       apA.addEventListener('loadedmetadata', function f() {
         apA.removeEventListener('loadedmetadata', f);
         if (t0) apA.currentTime = Math.min(t0, (apA.duration || V.duration) - 1);
@@ -906,7 +907,7 @@
   $('aplNext').onclick = function () { apLoad(apAvail(apI + 1, 1), 0, true); };
   $('aplBar').oninput = function () { var d = apA.duration || 0; if (d) apA.currentTime = (+this.value / 1000) * d; };
   $('aplRate').onclick = function (e) {
-    var b = e.target.closest('[data-rate]'); if (!b) return; apRate = +b.dataset.rate; apA.defaultPlaybackRate = apA.playbackRate = apRate;
+    var b = e.target.closest('[data-rate]'); if (!b) return; apRate = +b.dataset.rate; apA.defaultPlaybackRate = apA.playbackRate = apRate * (apA.afzFit || 1);
     [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
   };
   $('aplCh').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; apA.currentTime = +b.dataset.t; if (apA.paused) { hush('apl'); apA.play(); } };
@@ -1062,5 +1063,5 @@
   } catch (e) {}
   // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment
   var shot = function (s, b) { pause(); setStep(s); st.t = 0; draw(s, Math.max(0, Math.min(NB(s) - 1, b)), false); };
-  window.AFZ ={ listenSrc: listenSrc, hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch, shot: shot, steps: function () { return N; }, beats: function (s) { return NB(s); } };
+  window.AFZ ={ listenSrc: listenSrc, fitOf: fitOf, hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch, shot: shot, steps: function () { return N; }, beats: function (s) { return NB(s); } };
 })();
