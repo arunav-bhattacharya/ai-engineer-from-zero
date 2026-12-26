@@ -28,9 +28,10 @@
   u.when = function (P, last) {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [108, 238, 368, 498];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[7], now: [r[7]], wait: r[8] };
+      var y = Y[i], at = 300 + i * 450, f = { on: 1, now: [r[5]], wait: at },      // all questions stand there from the first sentence on
+         g = { on: r[7], now: [r[7]], wait: r[8] };
       s += u.num(112, y + 47, i + 1, { on: i ? 1 : 0, now: [r[5]], wait: 300 + i * 250 });
-      s += u.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[5], wait: r[6] });
+      s += u.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: 1, wait: at + 150 });
       s += t.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10] || GREEN) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += u.duo(RX, y, RW, r[3], r[4], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[7], wait: r[9] });
       var b = i < P.length - 1 ? P[i + 1][5] : last && last[2]; if (!b) return; var z = { on: b, now: [], wait: 0 };
@@ -44,10 +45,10 @@
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = D.length > 3 ? 112 : 140; o = o || {};
     [['Do', '#E3EFE3', D], ['Do not', '#F6E9E3', N]].forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + c[2].length * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? (o.second || 1) : 0, wait: j ? (o.second ? 0 : 500) : 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + c[2].length * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? (o.second || Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); }))) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H, m = (H - 112) / 2; fit(r[0], W - 76, 1); fit(r[1], W - 76);
-        if (i) s += u.rule(x + 24, y, W - 48, { on: j ? (o.second || 1) : 1, wait: 300 });
+        if (i) s += u.rule(x + 24, y, W - 48, { on: j ? (o.second || Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); }))) : 1, wait: 300 });
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40 + m) : k.tick(x + 35, y + 40 + m)) + text(x + 62, y + 48 + m, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(x + 62, y + 82 + m, r[1], { on: r[5] || r[2], wait: r[4] }, { c: 'k' });
       });
     });
@@ -64,3 +65,5 @@
     return s;
   };
 })();
+/* KIT.low: the studio, but a block falls from a lower place, so that it never covers the title of the step */
+(function () { var st = KIT.studio, o = KIT.low = Object.create(st); o.drop = function (P, at, ms, up) { return st.drop(P, at, ms, Math.max(26, Math.min(up || 150, (P.y || 300) - 165))); }; })();

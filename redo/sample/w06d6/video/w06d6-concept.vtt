@@ -1,271 +1,271 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.136
+00:00:00.800 --> 00:00:06.701
 Olivia builds a new help bot with six new pieces, and each piece passed its own test.
 
-00:00:06.836 --> 00:00:11.748
+00:00:07.401 --> 00:00:12.826
 She puts all of them together. Then the old bot and the new bot get the same ten questions.
 
-00:00:12.448 --> 00:00:18.306
+00:00:13.527 --> 00:00:20.001
 The new bot must win. But it puts the right help text lower in the list, and answers go wrong.
 
-00:00:19.006 --> 00:00:23.342
+00:00:20.701 --> 00:00:25.486
 Six changes came at the same time, so nobody knows which one is the reason.
 
-00:00:24.042 --> 00:00:28.555
+00:00:26.186 --> 00:00:31.179
 The way out is one change at a time, with the same questions before and after it.
 
-00:00:29.255 --> 00:00:34.279
+00:00:31.879 --> 00:00:37.444
 In this video, you compare two bots with two numbers, find the bad change, and read a log.
 
-00:00:36.479 --> 00:00:40.626
-Olivia is a developer, and her team builds the help bot of a bill app.
+00:00:39.644 --> 00:00:45.972
+Go back one day. Olivia is a developer, and her team builds the help bot of a bill app.
 
-00:00:41.326 --> 00:00:46.237
+00:00:46.672 --> 00:00:52.039
 An AI model writes the answers, and a search brings the right texts from the help pages to it.
 
-00:00:46.937 --> 00:00:52.668
+00:00:52.739 --> 00:00:58.904
 Today she opens a pull request with a rewriter, a filter, a new search, a sorter and two gates.
 
-00:00:53.368 --> 00:00:58.300
+00:00:59.604 --> 00:01:04.955
 All small tests are green. Then a teammate writes: is this bot better than the old one?
 
-00:00:59.000 --> 00:01:02.412
+00:01:05.655 --> 00:01:09.354
 Olivia has no answer, because nobody has run the six pieces together.
 
-00:01:04.612 --> 00:01:06.805
+00:01:11.554 --> 00:01:13.963
 Olivia knows this trouble from her kitchen.
 
-00:01:07.505 --> 00:01:12.427
+00:01:14.663 --> 00:01:20.111
 She wanted a better apple cake, so she took new flour, less sugar and more heat.
 
-00:01:13.127 --> 00:01:14.861
+00:01:20.811 --> 00:01:22.716
 The cake came out flat and dry.
 
-00:01:15.561 --> 00:01:19.723
+00:01:23.416 --> 00:01:28.021
 She did not know which change spoiled it, because she made all three on one day.
 
-00:01:21.923 --> 00:01:26.254
+00:01:30.221 --> 00:01:34.999
 So she went back to the old recipe, and the next cake got only the new flour.
 
-00:01:26.954 --> 00:01:30.523
+00:01:35.699 --> 00:01:39.646
 The same four friends ate it, and each friend gave it points.
 
-00:01:31.223 --> 00:01:33.819
+00:01:40.346 --> 00:01:43.235
 The points went up, so the new flour stayed.
 
-00:01:34.519 --> 00:01:38.683
+00:01:43.935 --> 00:01:48.555
 Then came less sugar, and the points went down, so she dropped this change.
 
-00:01:40.883 --> 00:01:43.680
+00:01:50.755 --> 00:01:53.866
 Olivia now does the same with her bot.
 
-00:01:44.380 --> 00:01:48.863
+00:01:54.566 --> 00:01:59.529
 The old recipe is the old bot, and she keeps it, so she can compare.
 
-00:01:49.563 --> 00:01:53.496
+00:02:00.229 --> 00:02:04.593
 The four friends are ten test questions, the same ones for each bot.
 
-00:01:54.196 --> 00:01:57.327
+00:02:05.293 --> 00:02:08.767
 The points are two numbers, and they come from a small program.
 
-00:01:58.027 --> 00:02:00.883
+00:02:09.467 --> 00:02:12.630
 And one change in the recipe is one new piece in the bot.
 
-00:02:03.083 --> 00:02:06.996
+00:02:14.830 --> 00:02:19.169
 But first, follow one question through all pieces of the new bot.
 
-00:02:07.696 --> 00:02:13.484
+00:02:19.869 --> 00:02:26.280
 Helen is a customer, and she asked until when she can pay. Now she types: and on weekends?
 
-00:02:14.184 --> 00:02:18.731
+00:02:26.980 --> 00:02:32.022
 The rewriter makes a full question from it: what about payment deadlines on weekends?
 
-00:02:19.431 --> 00:02:22.534
+00:02:32.722 --> 00:02:36.153
 The filter takes away the pages that a customer must not read.
 
-00:02:23.234 --> 00:02:27.856
+00:02:36.853 --> 00:02:41.973
 Then the new search looks for the same words and for the same meaning, and it brings four texts.
 
-00:02:28.556 --> 00:02:32.562
+00:02:42.673 --> 00:02:47.102
 The texts come from the pages in small pieces, and such a piece is called a chunk.
 
-00:02:34.762 --> 00:02:40.137
+00:02:49.302 --> 00:02:55.250
 Next comes the first gate: does one of these chunks have nearly the same meaning as the question?
 
-00:02:40.837 --> 00:02:44.856
+00:02:55.950 --> 00:03:00.396
 If not, the bot says that it does not know, and the model does no work.
 
-00:02:45.556 --> 00:02:49.045
+00:03:01.096 --> 00:03:04.972
 If yes, the sorter, a second model, can sort the chunks again.
 
-00:02:49.745 --> 00:02:53.488
+00:03:05.672 --> 00:03:09.821
 Then the model writes the answer, and it names the chunks that it used.
 
-00:02:54.188 --> 00:02:58.015
+00:03:10.521 --> 00:03:14.764
 The second gate checks these names, and a false name stops the answer.
 
-00:02:58.715 --> 00:03:02.800
+00:03:15.464 --> 00:03:19.985
 At the end, the bot writes one line about this question into a log.
 
-00:03:05.000 --> 00:03:10.252
+00:03:22.185 --> 00:03:28.000
 How do you give points to a search? Take three questions, and look at the list for each one.
 
-00:03:10.952 --> 00:03:16.520
+00:03:28.700 --> 00:03:34.871
 The right text is in first place, then in second place, and the third list does not have it.
 
-00:03:17.220 --> 00:03:21.648
+00:03:35.571 --> 00:03:40.470
 Number one is the hit rate: how often is the right text in the first four places?
 
-00:03:22.348 --> 00:03:23.938
+00:03:41.170 --> 00:03:42.920
 Here it is two of three.
 
-00:03:24.638 --> 00:03:30.139
+00:03:43.620 --> 00:03:49.704
 Number two also looks at the place: first place gives one point, and second place gives a half.
 
-00:03:30.839 --> 00:03:35.044
+00:03:50.404 --> 00:03:55.061
 The average of these points is the mean reciprocal rank. Here it is one half.
 
-00:03:37.244 --> 00:03:41.945
+00:03:57.261 --> 00:04:02.460
 Now Olivia writes ten questions, and for each one she notes the page with the answer.
 
-00:03:42.645 --> 00:03:45.074
+00:04:03.160 --> 00:04:05.847
 A small program gives them to both searches.
 
-00:03:45.774 --> 00:03:50.072
+00:04:06.547 --> 00:04:11.295
 The hit rate is the same: both searches find the right page for all ten questions.
 
-00:03:50.772 --> 00:03:54.985
+00:04:11.995 --> 00:04:16.655
 But the second number falls, from zero point nine to zero point eight.
 
-00:03:55.685 --> 00:03:59.297
+00:04:17.355 --> 00:04:21.355
 For two questions, the right text moved from first place to second place.
 
-00:03:59.997 --> 00:04:04.474
+00:04:22.055 --> 00:04:27.011
 So the new search did not help with these questions, and the small tests did not show it.
 
-00:04:06.674 --> 00:04:11.052
+00:04:29.211 --> 00:04:34.060
 So Olivia goes back to the old bot, and she adds one piece at a time.
 
-00:04:11.752 --> 00:04:17.463
+00:04:34.760 --> 00:04:41.087
 The rewriter gets five short questions, as from Helen. Before, four worked, and now all five do.
 
-00:04:18.163 --> 00:04:22.925
+00:04:41.787 --> 00:04:47.057
 The filter gets a question about a secret code of the staff. The old bot told it to a customer.
 
-00:04:23.625 --> 00:04:26.197
+00:04:47.757 --> 00:04:50.605
 The new bot does not, so the filter stays.
 
-00:04:26.897 --> 00:04:31.745
+00:04:51.305 --> 00:04:56.665
 The first gate changes nothing here, because the old bot stops a question about football too.
 
-00:04:32.445 --> 00:04:36.160
+00:04:57.365 --> 00:05:01.475
 The new search makes the second number smaller, so it stays out for now.
 
-00:04:38.360 --> 00:04:43.451
+00:05:03.675 --> 00:05:09.292
 Is the new search a bad search? No, the result depends on your pages and your questions.
 
-00:04:44.151 --> 00:04:48.496
+00:05:09.992 --> 00:05:14.780
 The lesson has another test, with customers who use other words than the pages.
 
-00:04:49.196 --> 00:04:53.293
+00:05:15.480 --> 00:05:19.996
 One customer asks about an overdue bill, but the page says late.
 
-00:04:53.993 --> 00:04:56.670
+00:05:20.696 --> 00:05:23.636
 A search for the same words does not find this page.
 
-00:04:57.370 --> 00:05:01.902
+00:05:24.336 --> 00:05:29.331
 The new search also looks at the meaning, and it finds the page for eight of eight questions.
 
-00:05:02.602 --> 00:05:07.359
+00:05:30.031 --> 00:05:35.304
 The search for the same words finds only five. So test with the words of your own customers.
 
-00:05:09.559 --> 00:05:13.953
+00:05:37.504 --> 00:05:42.367
 Olivia makes the pull request smaller: only the rewriter and the filter go in.
 
-00:05:14.653 --> 00:05:19.157
+00:05:43.067 --> 00:05:48.042
 She writes the numbers into it: the test, the result before and the result after.
 
-00:05:19.857 --> 00:05:22.888
+00:05:48.742 --> 00:05:52.094
 Now her teammate can check each change, and approves it.
 
-00:05:23.588 --> 00:05:26.575
+00:05:52.794 --> 00:05:56.097
 The other four pieces wait for a test that shows what they bring.
 
-00:05:27.275 --> 00:05:31.580
+00:05:56.797 --> 00:06:01.559
 And the ten questions stay in the project, so the next change gets the same test.
 
-00:05:33.780 --> 00:05:38.401
+00:06:03.759 --> 00:06:08.880
 Next week, a customer gets a wrong answer. Where does Olivia look first?
 
-00:05:39.101 --> 00:05:43.155
+00:06:09.580 --> 00:06:14.062
 She looks into the log, because the bot writes one line for each question.
 
-00:05:43.855 --> 00:05:47.891
+00:06:14.762 --> 00:06:19.227
 First, she compares the question with the rewritten one: did it keep its meaning?
 
-00:05:48.591 --> 00:05:52.778
+00:06:19.927 --> 00:06:24.555
 Then she reads the chunks: did the right one come back, and did the answer name it?
 
-00:05:53.478 --> 00:05:56.352
+00:06:25.255 --> 00:06:28.438
 Then she looks at the note: did a gate stop the answer?
 
-00:05:57.052 --> 00:06:00.982
+00:06:29.138 --> 00:06:33.491
 The last field is the time, so she also sees what each piece costs.
 
-00:06:03.182 --> 00:06:05.044
+00:06:35.691 --> 00:06:37.759
 How much test does a change need?
 
-00:06:05.744 --> 00:06:09.963
+00:06:38.459 --> 00:06:43.129
 For a new color of the chat window, look at it one time, and you are done.
 
-00:06:10.663 --> 00:06:15.732
+00:06:43.829 --> 00:06:49.449
 A change in the search, the prompt or the model needs your questions, before and after it.
 
-00:06:16.432 --> 00:06:21.179
+00:06:50.149 --> 00:06:55.401
 If the bot can show private data or move money, add questions that must be refused.
 
-00:06:21.879 --> 00:06:26.858
+00:06:56.101 --> 00:07:01.619
 And with only ten questions, a difference of one can be luck, so write more of them.
 
-00:06:29.058 --> 00:06:32.403
+00:07:03.819 --> 00:07:07.520
 Do keep the old bot, because without it you cannot compare.
 
-00:06:33.103 --> 00:06:36.365
+00:07:08.220 --> 00:07:11.834
 Do use the same questions before and after each change.
 
-00:06:37.065 --> 00:06:40.985
+00:07:12.534 --> 00:07:16.875
 Do take real questions from the log, with the words of your customers.
 
-00:06:41.685 --> 00:06:43.997
+00:07:17.575 --> 00:07:20.133
 Do write the numbers into the pull request.
 
-00:06:44.697 --> 00:06:47.160
+00:07:20.833 --> 00:07:23.563
 Do not turn on six pieces at the same time.
 
-00:06:47.860 --> 00:06:50.500
+00:07:24.263 --> 00:07:27.184
 Do not keep a piece only because it was a lot of work.
 
-00:06:51.200 --> 00:06:54.096
+00:07:27.884 --> 00:07:31.094
 Do not trust a good feeling after three questions.
 
-00:06:56.296 --> 00:06:57.582
+00:07:33.294 --> 00:07:34.715
 So this is the whole picture.
 
-00:06:58.282 --> 00:07:01.447
+00:07:35.415 --> 00:07:38.924
 You change one piece, and you ask the same questions again.
 
-00:07:02.147 --> 00:07:07.152
+00:07:39.624 --> 00:07:45.173
 Two numbers show if the change helped, and then you keep it or you drop it.
 
-00:07:07.852 --> 00:07:10.044
+00:07:45.873 --> 00:07:48.301
 The log brings you the next questions.
 
-00:07:10.744 --> 00:07:11.991
+00:07:49.001 --> 00:07:50.382
 Now it is your turn.
 
-00:07:12.891 --> 00:07:17.876
+00:07:51.282 --> 00:07:56.811
 Write ten questions for a bot or a search of your own, with the page that has the answer.
 
-00:07:18.576 --> 00:07:22.944
+00:07:57.511 --> 00:08:02.351
 Then count: how many right texts are in the first four, and in which place?

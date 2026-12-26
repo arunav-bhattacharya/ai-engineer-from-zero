@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The source is gone |  | 33 s |
-| 2 | A teammate wants a framework |  | 21 s |
-| 3 | A box with a dinner |  | 22 s |
-| 4 | The box is the framework |  | 19 s |
-| 5 | The same five stages |  | 31 s |
-| 6 | Four choices decide the quality |  | 24 s |
-| 7 | LangChain: take only four parts |  | 31 s |
-| 8 | LlamaIndex, with nothing set |  | 27 s |
-| 9 | Now set your own values |  | 23 s |
-| 10 | Print the prompt |  | 31 s |
-| 11 | Eighteen questions for four bots |  | 33 s |
-| 12 | An update breaks the install |  | 32 s |
-| 13 | When is a framework worth it? |  | 27 s |
-| 14 | Dos and don’ts |  | 44 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | The source is gone |  | 35 s |
+| 2 | A teammate wants a framework |  | 23 s |
+| 3 | A box with a dinner |  | 24 s |
+| 4 | The box is the framework |  | 20 s |
+| 5 | The same five stages |  | 33 s |
+| 6 | Four choices decide the quality |  | 26 s |
+| 7 | LangChain: take only four parts |  | 34 s |
+| 8 | LlamaIndex, with nothing set |  | 29 s |
+| 9 | Now set your own values |  | 25 s |
+| 10 | Print the prompt |  | 33 s |
+| 11 | Eighteen questions for four bots |  | 35 s |
+| 12 | An update breaks the install |  | 34 s |
+| 13 | When is a framework worth it? |  | 29 s |
+| 14 | Dos and don’ts |  | 47 s |
+| 15 | The whole picture, and your turn |  | 33 s |
 
-Total: about 7:07.
+Total: about 7:44.
 
 ### 1. The source is gone
 

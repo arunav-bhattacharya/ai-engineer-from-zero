@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Better pieces, worse bot |  | 36 s |
-| 2 | A pull request with six pieces |  | 29 s |
-| 3 | Three changes in one cake |  | 18 s |
-| 4 | One change for each cake |  | 19 s |
-| 5 | The bot is the cake |  | 23 s |
-| 6 | One question goes in |  | 32 s |
-| 7 | One gate before, one gate after |  | 31 s |
-| 8 | Two numbers for a search |  | 33 s |
-| 9 | The full job: both bots, ten questions |  | 30 s |
-| 10 | The full job: one piece at a time |  | 32 s |
-| 11 | Is the new search bad? |  | 32 s |
-| 12 | The full job: numbers in the pull request |  | 25 s |
-| 13 | A wrong answer: read the log |  | 30 s |
-| 14 | How much do you test? |  | 26 s |
-| 15 | Dos and don’ts |  | 28 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | Better pieces, worse bot |  | 39 s |
+| 2 | A pull request with six pieces |  | 32 s |
+| 3 | Three changes in one cake |  | 19 s |
+| 4 | One change for each cake |  | 21 s |
+| 5 | The bot is the cake |  | 25 s |
+| 6 | One question goes in |  | 35 s |
+| 7 | One gate before, one gate after |  | 33 s |
+| 8 | Two numbers for a search |  | 36 s |
+| 9 | The full job: both bots, ten questions |  | 33 s |
+| 10 | The full job: one piece at a time |  | 35 s |
+| 11 | Is the new search bad? |  | 34 s |
+| 12 | The full job: numbers in the pull request |  | 27 s |
+| 13 | A wrong answer: read the log |  | 33 s |
+| 14 | How much do you test? |  | 29 s |
+| 15 | Dos and don’ts |  | 30 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:32.
+Total: about 8:12.
 
 ### 1. Better pieces, worse bot
 
-**Picture:** Olivia, and two bots on two columns. Six blocks drop on the new bot, and its column sinks below the old one and turns to clay. Then the name of the method.
+**Picture:** Olivia at her desk. In her terminal, the small tests pass, and then the old and the new bot get the same ten questions: 0.90 for the old one, 0.80 for the new one. Behind the scene, the new bot with six switches, all on, and nobody knows which one is the reason. At the title, one after the other goes on, and the bad one is found.
 
 1. Olivia builds a new help bot with six new pieces, and each piece passed its own test.
 2. She puts all of them together. Then the old bot and the new bot get the same ten questions.
@@ -55,7 +55,7 @@ Total: about 7:32.
 
 **Picture:** Olivia, the pull request on GitHub with six files, the green tests, and the comment of a teammate.
 
-1. Olivia is a developer, and her team builds the help bot of a bill app.
+1. Go back one day. Olivia is a developer, and her team builds the help bot of a bill app.
 2. An AI model writes the answers, and a search brings the right texts from the help pages to it.
 3. Today she opens a pull request with a rewriter, a filter, a new search, a sorter and two gates.
 4. All small tests are green. Then a teammate writes: is this bot better than the old one?

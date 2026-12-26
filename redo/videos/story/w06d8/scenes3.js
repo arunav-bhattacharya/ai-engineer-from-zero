@@ -30,13 +30,15 @@
   S[8] = function () {
     var s = '', P = pages('j8', 1), HIT = [3, 2], to = [v.on(P.M, { x: -94, y: 0, z: -16 }), v.on(P.M, { x: 94, y: 0, z: -16 })];
     s += w.txt(96, 122, 'Her files', { on: 0, now: ['3@files'] }, B) + w.txt(770, 170, 'The model reads', { on: 1, now: ['4@model'], wait: '@works' }, B);
-    s += v.scene(P.html + FILES.map(function (q, i) { return v.solid('j8' + i, q, 152, 92, 'sand', { fs: 23, d: 50 }); }).join(''), { on: 0 }, 'j8cam', CAM);
+    s += v.scene(P.html + FILES.map(function (q, i) { return v.solid('j8' + i, q, 152, 92, 'sand', { fs: 23, d: 50 }); }).join('') + v.solid('j8x', FILES[7], 152, 92, 'clay', { fs: 23, d: 50 }), { on: 0 }, 'j8cam', CAM);
     s += k.duo(740, 406, 444, 'Cut after 1024 tokens', 'Each file is shorter', { on: 2, now: ['2@cuts'], wait: '@cuts' }, '#8793AC', 0, { on: 2, wait: '@thousand' }) + k.duo(740, 520, 444, 'Read 2 pieces', 'An answer from 3 pages: too few', { on: 4, now: ['4@two'], wait: '@two' }, '#8793AC', 0, { on: 4, wait: '@pages' });
     s += w.txt(96, 604, '9 files, 9 pieces', { on: 3, now: ['3@one'], wait: '@stays' }, B);
-    function rest(n) { P.base(); FILES.forEach(function (q, i) { var j = HIT.indexOf(i); v.move('j8' + i, false, [[0, j >= 0 && n > 3 ? to[j] : P.A[i]]]); }); }
-    var go = {}; [0, 2, 5].forEach(function (n) { go[n] = function () { rest(n); }; }); go[1] = function (mv) { rest(1); sway('j8cam', mv); };
+    function rest(n) { P.base(); FILES.forEach(function (q, i) { var j = HIT.indexOf(i); v.move('j8' + i, false, [[0, j >= 0 && n > 3 ? to[j] : n > 4 && i === 7 ? GONE : P.A[i]]]); }); v.move('j8x', false, [[0, n > 4 ? P.A[7] : GONE]]); }
+    var go = {}; [0, 2].forEach(function (n) { go[n] = function () { rest(n); }; }); go[1] = function (mv) { rest(1); sway('j8cam', mv); };
     go[3] = function (mv) { rest(3); FILES.forEach(function (q, i) { up('j8' + i, mv, P.A[i], L(3, '@each') + i * 90); }); };
     go[4] = function (mv) { rest(4); if (mv) HIT.forEach(function (i, j) { var a = L(4, '@reads') + j * 420, q = P.A[i]; v.move('j8' + i, true, [[0, q], [a, q, v.IO], [a + 300, Object.assign({}, q, { y: q.y - 30, z: 130 }), v.IO], [a + 1000, to[j]]]); }); };
+    // the answer needs three pages: two are in the box, the third one is not read
+    go[5] = function (mv) { rest(5); if (!mv) return; var a = L(5, '@three'), q = P.A[7], T = Object.assign({}, q, { s: .001 }), H = Object.assign({}, q, { y: q.y - 30, z: (q.z || 0) + 120 }); HIT.forEach(function (i, j) { up('j8' + i, mv, to[j], a + j * 200); }); v.move('j87', true, [[0, q], [a + 500, q], [a + 501, T]]); v.move('j8x', true, [[0, T], [a + 500, T], [a + 501, q, v.IO], [a + 900, H, v.IO], [a + 1500, q]]); };
     return { s: s, dy: 2, go: go };
   };
 

@@ -1,36 +1,33 @@
-/* Step 1, the opening, in the studio look: Mia asks her chat app to pay a bill, and it cannot. The tool stands in the glass of another app: her request hits the glass and falls. Copies of the tools go wrong. Then one server is the door to the tools. */
+/* Step 1, the opening in three parts: Mia on the office sofa, the chat app on her laptop, and behind the scene the bill app with three good tools. A closed wall stands below them: the request of the chat app hits it and falls back.
+   Then each app gets a copy of its own, and one copy is wrong. At the title the wall is a door, the MCP server, and both apps are connected. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, t = k.b7, L = k.when, HERE = { x: 186, y: 1000, z: 9.4 }, MIA = { pose: 'phone', top: '#6E8FB4', topD: '#587799', hair: '#7A4A2E', cut: 'bob', skin: '#E2B08C', skinD: '#C9966F', pants: '#2A3350', pantsD: '#212940' };
+  var k = KIT, S = k.S, t = k.studio, TOOLS = ['Find a bill', 'Pay a bill', 'Payment status'], G = '#CFE8DF', C = '#F6D5CB', GT = '#1F5F40', CL = '#A03E28', TH = 68, WALL = 290, LANE = 358, LOW = 426, RH = 58, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, lay = function (id, u, v, a, h, c, q) { return T.g(id, T.svg(T.box(u, v, a, h, 11, c, 1.3)) + (q || '')); };
+    var app = function (id, v, q) { return T.g(id, T.svg(T.box(x, y + v, w, RH, 12, '#DCE5F2', 1.3)) + lay(id + 'c', x, y + v, w, RH, C) + lay(id + 'g', x, y + v, w, RH, G) + T.row(x + 18, y + v, RH, q, 23, { b: 2 }) + [['1', 'own copy', '#3D4C6B'], ['2', 'wrong copy', CL], ['3', 'connected', GT]].map(function (r) { return T.g(id + r[0], T.row(x + w - 138, y + v, RH, r[1], 21, { w: 120, al: 'right', b: 1, c: r[2] })); }).join('')); };
+    return T.top('h1', '', 'Three good tools') + T.top('h2', '', 'The same work again') + T.top('h3', '', 'One door for all apps')
+      + T.svg('<path d="M' + (x + 60) + ' ' + (y + WALL + 50) + 'V' + (y + LOW) + 'M' + (x + w - 60) + ' ' + (y + WALL + 50) + 'V' + (y + LOW) + '" stroke="' + T.BLUE + '" stroke-width="5"/>').replace('<svg', '<svg id="' + T.id('line') + '"')
+      + T.svg(T.box(x, y, w, WALL + 8, 16, '#F3F6FB', 1.5)) + T.row(x + 18, y + 4, 42, 'Bill app', 22, { b: 1, c: T.BLUE })
+      + TOOLS.map(function (q, i) { var v = y + 46 + i * (TH + 11); return T.g('t' + i, T.svg(T.box(x + 12, v, w - 24, TH, 12, '#C6D9F6', 1.3)) + (i === 1 ? lay('tg', x + 12, v, w - 24, TH, G) : '') + T.row(x + 30, v, TH, q, 25, { b: 2 }) + (i === 1 ? T.g('tk', T.svg(T.tick(x + w - 42, v + TH / 2, 15)), x + w - 42, v + TH / 2) : ''), x + w / 2, v + TH / 2); }).join('')
+      + T.g('wall', T.svg(T.box(x - 8, y + WALL - 8, w + 16, 52, 10, T.INK, 0)) + T.g('w0', T.row(x + 12, y + WALL - 8, 52, 'Closed', 23, { b: 2, c: '#fff', w: w - 24, al: 'center' })) + T.g('wt', T.row(x + 12, y + WALL - 8, 52, 'No way in', 23, { b: 2, c: '#fff', w: w - 24, al: 'center' }))) + T.g('door', T.svg(T.box(x - 8, y + WALL - 8, w + 16, 52, 10, T.BLUE, 1.3)) + T.row(x + 12, y + WALL - 8, 52, 'MCP server', 25, { b: 2, c: '#fff', w: w - 24, al: 'center' }))
+      + app('a', LOW, 'Chat app') + app('b', LANE - 4, 'New app')
+      + T.g('ask', T.svg(T.box(x, y + LOW, w, RH, 12, T.BLUE, 1.3)) + lay('askc', x, y + LOW, w, RH, '#B24A31') + T.row(x + 12, y + LOW, RH, 'Pay a bill?', 24, { b: 2, c: '#fff', w: w - 24, al: 'center' }));
+  };
+  sc = k.scr({ id: 'd1', pair: 'mia-office', clean: 1, title: 'Chat app', tag: 'Mia', sad: [2, '@cannot'], three: [0], off: [6, '@mcp'], ray: [0, 0], panel: panel,
+    x: 412, wide: 330, panelWidth: 340, shift: { x: 70 }, big: { x: 0 }, fade: 600,
+    chat: [{ me: ['Any rain today?'], on: [0, 0] }, { from: 'Assistant', it: ['No. It is sunny,', '24 degrees.'], on: [0, 0] }, { me: ['Please pay', 'my power bill.'], on: [1, '@please'] }, { from: 'Assistant', it: ['I cannot pay bills.'], think: [2, 0], on: [2, '@cannot'] }, { bad: 'Not paid', on: [3, 0] }] });
+  var life = function (id, a, z) { sc.play(id, { o: 0 }, (a ? [[a[0], a[1], { o: 1 }, 280, a[2] || 0]] : []).concat(z ? [[z[0], z[1], { o: 0 }, 180, z[2] || 0]] : [])); }, UP = -LOW + WALL + 46;
+  sc.play('h1', {}, [[5, '@same', { o: 0 }, 160, 150]]); life('h2', [5, '@same', 0], [6, '@mcp', 100]); life('h3', [6, '@mcp', -250]);
+  life('tg', [3, '@tool']); sc.play('tk', { s: .4, o: 0 }, [[3, '@works', { s: 1, o: 1 }, 280]]);
+  // the tool that she needs, and then all three
+  TOOLS.forEach(function (q, i) { sc.play('t' + i, {}, (i === 1 ? [[3, '@tool', { s: 1.03 }, 220], [3, '@tool', { s: 1 }, 320, -240]] : []).concat([[4, '@three', { s: 1.03 }, 200, -i * 170], [4, '@three', { s: 1 }, 260, -200 - i * 170]])); });
+  // the request goes up, hits the wall and falls back
+  sc.play('ask', { o: 0 }, [[4, '@no', { o: 1 }, 180, 520], [4, '@other', { y: UP }, 420, 300], [4, '@other', { y: UP + 10 }, 140, -140], [4, '@reach', { y: LANE - 4 - LOW }, 420, 100], [5, '@new', { o: 0 }, 200]]); life('askc', [4, '@other', -120]);
+  sc.play('b', { x: 24, o: 0 }, [[5, '@app', { x: 0, o: 1 }, 360, 0]]);
+  life('a1', [5, '@writes', 0], [5, '@wrong', 200]); life('b1', [5, '@writes', -350], [6, '@door', 200]); life('a2', [5, '@wrong', 0], [6, '@door', 200]); life('ac', [5, '@wrong', 100], [6, '@door', 200]); sc.play('bc', { o: 0 }, []); sc.play('b2', { o: 0 }, []);
+  ['a', 'b'].forEach(function (q, i) { if (!i) sc.play('a', {}, []); life(q + 'g', [6, '@many', 150 - i * 250]); life(q + '3', [6, '@many', 100 - i * 250]); });
+  sc.play('wall', {}, [[6, '@server', { o: 0 }, 300]]); sc.play('w0', {}, [[4, '@no', { o: 0 }, 160, 200]]); life('wt', [4, '@no', 0], [6, '@mcp']); life('door', [6, '@mcp', -150]); life('line', [6, '@many', 300]);
   S[1] = function () {
-    var s = v.light(), h = '', put = t.put, off = t.off, P = function (x, y, m) { return Object.assign({ x: x, y: y, rx: -5, ry: -20 }, m); };
-    var GP = P(970, 262), T = ['Find a bill', 'Pay a bill', 'Payment status'], IT = function (i) { return v.on(GP, { x: 0, y: -88 + i * 88, z: -20 }); }, HIT = P(712, 330, { z: 60 }), LIE = P(610, 570, { z: 60, rz: -9 }), CP = [P(864, 556), P(1084, 556)], DOOR = v.on(GP, { x: 0, y: 214, z: 20 });
-    s += v.person('c1p', MIA, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, MIA, { mood: 'sad' }), { on: 2, off: 6, wait: '@answers' }, HERE) + v.tag(112, 604, 'Mia', '', { on: 1, off: 6, wait: 0 });
-    s += v.says(306, 40, ['Please pay', 'my power bill'], { on: 1, off: 6, wait: '@please' }, { size: 30, tail: 34 }) + v.sheet(394, 184, 330, 128, 'Chat app', { on: 2, off: 6, wait: 0 }, 1) + v.typing('c1d', 428, 268, { on: 2, off: '2@cannot', wait: 0 }) + v.words(426, 252, 33, ['I cannot pay bills'], { on: 2, off: 6, wait: '@cannot' });
-    h += v.shade('c1s', 520, 70, .15) + v.glass('c1g', 380, 316, '', { d: 120, r: 34, e: 10 }) + T.map(function (q, i) { return v.solid('c1t' + i, q, 300, 70, ['sky', 'mint', 'violet'][i], { d: 52, r: 18, fs: 28 }); }).join('');
-    h += v.solid('c1r', 'Pay a bill?', 216, 66, 'blue', { d: 44, r: 18, fs: 27 }) + v.solid('c1x', 'Pay a bill?', 216, 66, v.KIND.hot, { d: 44, r: 18, fs: 27 }) + [0, 1].map(function (i) { return v.solid('c1c' + i, 'Copy ' + (i + 1), 184, 84, t.PALE, { d: 46, r: 20, fs: 28 }) + v.solid('c1w' + i, 'Copy ' + (i + 1), 184, 84, v.KIND.hot, { d: 46, r: 20, fs: 28 }); }).join('') + v.solid('c1m', 'MCP server', 380, 78, 'blue', { d: 90, r: 24, fs: 32 });
-    s += v.scene(h, { on: 0 }, 'c1o') + v.note(970, 34, 'Bill app', { on: 3, wait: '@another' }) + v.stamp(500, 454, 'No way in', { on: 4, off: 5, wait: '@reach' }, -5) + v.note(955, 626, 'Written again for each app', { on: 5, off: 6, wait: '@writes' });
-    s += v.name(84, 86, ['MCP', 'server'], ['One door to your tools,', 'for many apps'], { on: 6, wait: '@mcp' }, '@server', 124) + v.promise(92, 498, [['Build it', '@build'], ['Test it', '@test'], ['Connect it to a chat app', '@connect']], 7);
-    function base(g) { put('c1s', { x: 960, y: 462, z: -200 }); put('c1g', g >= 1 ? GP : off(GP)); T.forEach(function (q, i) { put('c1t' + i, g >= 1 ? IT(i) : off(IT(i))); }); put('c1r', off(HIT)); put('c1x', g === 2 || g === 3 ? LIE : off(LIE)); [0, 1].forEach(function (i) { put('c1c' + i, g === 3 && !i ? CP[i] : off(CP[i])); put('c1w' + i, g === 3 && i ? CP[i] : off(CP[i])); }); put('c1m', g >= 4 ? DOOR : off(DOOR)); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(1); },
-      1: function (mv) {
-        base(1); v.move('c1g', mv, [[0, Object.assign({}, GP, { ry: -58, z: -160 }), v.OUT], [1500, GP]]); T.forEach(function (q, i) { v.move('c1t' + i, mv, v.drop(IT(i), 500 + (2 - i) * 260, 620, 130)); });
-        if (mv) { v.sway('c1o', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) { base(1); v.dots('c1d', mv, 100, 1300); },
-      3: function (mv) { base(1); t.up(mv, 'c1t1', IT(1), L(3, '@tool', 0), 90); },
-      4: function (mv) {      // the request flies to the glass, hits it and falls
-        base(2); if (!mv) return; T.forEach(function (q, i) { t.up(true, 'c1t' + i, IT(i), L(4, '@three', 0) + i * 160, 50); });
-        var a = L(4, '@other', 0), A = P(520, 330, { z: 60, s: .7 }), way = [[0, off(A)], [a - 500, off(A)], [a - 380, A, v.IN], [a, HIT, v.OUT], [a + 180, Object.assign({}, HIT, { x: HIT.x - 26, rz: -4 }), v.IN], [a + 700, LIE, v.OUT], [a + 780, Object.assign({}, LIE, { y: LIE.y - 8 }), 'ease-in'], [a + 860, LIE]]; way = t.hid(way); v.move('c1r', true, way); v.tint('c1r', 'c1x', way, a, 260);
-      },
-      5: function (mv) {
-        base(3); [0, 1].forEach(function (i) { var at = L(5, '@writes', 0) + i * 420, way = v.drop(CP[i], at, 640, 170); if (!i) return v.move('c1c0', mv, way); if (!mv) return; var a = L(5, '@wrong', 0); way = way.concat([[a, CP[1], v.IO], [a + 260, Object.assign({}, CP[1], { z: 60 }), v.IO], [a + 800, CP[1]]]); way = t.hid(way); v.move('c1c1', true, way); v.tint('c1c1', 'c1w1', way, a, 320); });
-      },
-      6: function (mv) {      // the copies and the request go, and the door comes
-        base(4); if (mv) [['c1c0', CP[0]], ['c1w1', CP[1]], ['c1x', LIE]].forEach(function (q) { v.move(q[0], true, [[0, q[1], v.IN], [420, off(q[1], { y: q[1].y + 90 })]]); });
-        v.move('c1m', mv, v.drop(DOOR, L(6, '@server', 0) - 200, 760, 200)); if (mv) T.forEach(function (q, i) { t.up(true, 'c1t' + i, IT(i), L(6, '@tools', 0) + i * 140, 60); });
-      },
-      7: function (mv) { base(4); t.up(mv, 'c1m', DOOR, L(7, '@connect'), 60); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['MCP', 'server'], ['One door to your tools,', 'for many apps'], { on: 6, wait: '@mcp+750' }, '@door', 104) + t.promise(92, 480, [['Build it', '@build'], ['Test it', '@test'], ['Connect it to a chat app', '@connect']], 7) };
   };
 })();

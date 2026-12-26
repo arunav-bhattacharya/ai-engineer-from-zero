@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three good tools, one app |  | 36 s |
-| 2 | Each tool has two halves |  | 34 s |
-| 3 | One counter for everybody |  | 28 s |
-| 4 | The server is the counter |  | 24 s |
-| 5 | A function becomes a tool |  | 34 s |
-| 6 | The text is for the model |  | 29 s |
-| 7 | The full job: a thin server |  | 22 s |
-| 8 | The first line fails |  | 30 s |
-| 9 | Whose bills are these? |  | 39 s |
-| 10 | The same request, two users |  | 32 s |
-| 11 | The full job: test it alone |  | 31 s |
-| 12 | The app shows no tools |  | 27 s |
-| 13 | Full paths, and a full restart |  | 28 s |
-| 14 | One server for many people |  | 32 s |
-| 15 | When to build a server |  | 27 s |
-| 16 | Dos and don’ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | Three good tools, one app |  | 39 s |
+| 2 | Each tool has two halves |  | 37 s |
+| 3 | One counter for everybody |  | 30 s |
+| 4 | The server is the counter |  | 26 s |
+| 5 | A function becomes a tool |  | 37 s |
+| 6 | The text is for the model |  | 31 s |
+| 7 | The full job: a thin server |  | 24 s |
+| 8 | The first line fails |  | 33 s |
+| 9 | Whose bills are these? |  | 42 s |
+| 10 | The same request, two users |  | 35 s |
+| 11 | The full job: test it alone |  | 33 s |
+| 12 | The app shows no tools |  | 30 s |
+| 13 | Full paths, and a full restart |  | 31 s |
+| 14 | One server for many people |  | 35 s |
+| 15 | When to build a server |  | 29 s |
+| 16 | Dos and don’ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:33.
+Total: about 9:18.
 
 ### 1. Three good tools, one app
 

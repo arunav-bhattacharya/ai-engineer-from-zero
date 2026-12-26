@@ -19,7 +19,7 @@
     var s = '', X = 776, W = 408, g = at(H, -94, -14);
     s += t.hall(H, { on: 0, now: ['1@town'] }, { counter: ['3@counter'], clerk: ['5@clerk'] }) + t.fig(H, -94, -14, { on: 0, now: ['2@guard'] }, t.GUARD) + t.tag(g[0], g[1] + 34, 'Guard', { on: 2, now: ['2@guard'], wait: '@guard' });
     s += t.fig(H, -14, -34, { on: 0, off: '3@goes', now: ['1@sam'] }, Object.assign({ flip: 1 }, SAM)) + t.fig(H, 24, -38, { on: 3, wait: '@goes', now: [] }, SAM);
-    s += t.ring(H, -114, -6, 8, 90, 72, { on: 3, off: 4, wait: '@board' }) + t.ring(H, 74, 110, 0, 76, 72, { on: 4, off: 5, wait: '@office' });
+    s += t.ring(H, -115, -5, 15, 99, 72, { on: 3, off: 4, wait: '@board' }) + t.ring(H, 74, 110, 0, 76, 72, { on: 4, off: 5, wait: '@office' });
     s += t.pass(X, 118, W, 'Sam', 'Badge', { on: 2, now: ['2@badge', '5@badge'], wait: '@gives' }, '#6F8F6B') + t.paper(X, 250, W, 206, 'Form', '#8793AC', { on: 4, now: ['4@form'], wait: '@form' }) + t.row(X, 356, W, 'Service', 'Passport', { on: 4, wait: '@form' }) + t.row(X, 412, W, 'Name', 'Somebody', { on: 5, now: ['5@name'], wait: '@name' });
     s += w.ok(X + W - 34, 164, { on: 5, wait: '@badge' }) + w.no(X + 112, 404, { on: 5, wait: '@name' }) + t.pass(X, 490, W, 'New passport', 'It comes back', { on: 4, now: ['4@paper'], wait: '@paper' });
     return { s: s };
