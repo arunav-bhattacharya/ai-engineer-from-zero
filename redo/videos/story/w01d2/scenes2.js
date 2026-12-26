@@ -30,7 +30,7 @@
     s += t.tag('Likely here: a small number', MX, 396, { on: 3, now: ['3@number'], wait: '@small' });
     s += k.duo(866, 184, 318, 'late-fees, in the wiki', 'A private page', { on: 4, now: ['4@rule'], wait: '@rule' }, '#8793AC') + part('<path class="wire dash" d="M856,232 H826" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(808, 232) + '<path class="wire dash" d="M790,232 H756" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 4, now: ['4@never'], wait: '@never' })) + part(text(1025, 316, 'never read by the model', { a: 'middle', c: 'badt' }), KP({ on: 4, wait: '@never' }));
     s += part('<rect class="sheet" x="' + TX + '" y="' + TY + '" width="' + W + '" height="64" rx="12"/>', KP({ on: 5, wait: 0 })) + part('<rect class="sheet" x="' + TX + '" y="' + (TY + 76) + '" width="' + W + '" height="122" rx="12"/>', KP({ on: 8, wait: 0 }));
-    s += t.chip(TX + 24, TY + 32, 200, 'GRACE_DAYS = 3', { on: 5, now: [], wait: 0 }) + t.txt(TX + 250, TY + 40, 'Model: no warning', { on: 5, wait: '@warning' }) + t.txt(TX + 482, TY + 40, 'Python: it runs', { on: 6, wait: '@runs' }) + t.txt(TX + 680, TY + 40, 'Tests: they pass', { on: 6, wait: '@tests' }) + t.tag('Hallucination', TX + W - 108, TY + 32, { on: 7, now: ['7@hallucination'], wait: '@hallucination' });
+    s += t.chip(TX + 24, TY + 32, 200, 'GRACE_DAYS = 3', { on: 5, now: [], wait: 0 }) + t.txt(TX + 238, TY + 40, 'Model: no warning', { on: 5, wait: '@warning' }) + t.txt(TX + 492, TY + 40, 'Python: it runs', { on: 6, wait: '@runs' }) + t.txt(TX + 672, TY + 40, 'Tests: they pass', { on: 6, wait: '@tests' }) + t.tag('Hallucination', TX + W - 97, TY + 32, { on: 7, now: ['7@hallucination'], wait: '@hallucination' });
     s += t.txt(TX + 24, TY + 122, 'Does the grandfather know that he made it up?', { on: 8, wait: '@grandfather' }) + part(k.tick(TX + 640, TY + 114) + text(TX + 662, TY + 122, 'Yes', B), KP({ on: 8, now: [], wait: '@knows' }));
     s += t.txt(TX + 24, TY + 172, 'Does the model know it?', { on: 8, wait: '@model' }) + part(k.xmark(TX + 640, TY + 164) + text(TX + 662, TY + 172, 'No, it has no such check', B), KP({ on: 8, wait: '@no' }));
     return { s: s, go: { 2: function (mv) { k.pulse('m10', mv, [L(2, '@read')]); } } };
@@ -96,7 +96,7 @@
       ['Trust an answer that sounds sure', 'A wrong answer sounds the same', 6, '@trust', '@wrong'],
       ['Only ask again', 'You get one more guess', 7, '@only', '@guess'],
       ['Use temperature zero for truth', 'It only removes the luck', 8, '@use', '@removes'],
-      ['Test for one exact text', 'Test what the code does', 9, '@test', '@test#2']]), dy: 4 };
+      ['Test for one exact text', 'Test what the code does', 9, '@test', '@test#2']]) + k.duo(652, 114, 532, 'The model writes likely text', 'It can be true, or not', { on: 1, off: 2, wait: '@likely' }, null, {}, { on: 1, off: 2, wait: '@true' }), dy: 4 };
   };
 
   // step 16: the loop in one row, the two cases, and the turn of the viewer

@@ -35,6 +35,7 @@
     var s = '', X = t.X;
     s += t.room({ on: 0 }) + t.table({ on: 0 }) + t.shade({ on: 0, now: ['5@whiteboard', '6@board'] }) + t.lines([.96, .7, .9, .66, .58], 0, { on: 5, wait: '@whiteboard' });
     s += t.grace({ on: 1, now: [1, '2@she'], wait: 0 }) + t.cGrace({ on: 1, now: [1], wait: 0 }) + t.cook({ on: 3, now: ['3@volunteer', '4@cook', '5@he'], wait: '@volunteer' }) + t.cCook({ on: 3, now: ['3@volunteer', '4@cook'], wait: '@volunteer' });
+    s += w.card(X, 128, 420, ['Community center', 'Grace plans a lunch each Sunday'], { on: 2, off: 3, now: ['2@plans'], wait: '@community' });
     s += w.txt(X, 156, 'Each week another cook', { on: 3, off: 5, wait: '@week' }, B) + [0, 1, 2].map(function (i) { return part(k.halo(X + 60 + i * 150, 330, 34, 16) + k.draw('Cook', X + 60 + i * 150, 330, 1.35, Object.assign({ cap: 1 }, t.COOKS[i])) + k.note(X + 60 + i * 150, 372, ['This week', 'Next week', 'Later'][i], 'middle'), KP({ on: 3, off: 5, wait: L(3, '@week', 0) + 150 + i * 330 })); }).join('');
     s += part(label(0, 450, 'Not at the meetings', null, { left: X }), { on: 4, off: 5, now: ['4@not'], wait: '@not' });
     s += t.board({ on: 5, wait: '@whiteboard' }) + t.ROWS.map(function (r, i) { return t.line(i, { on: 5, now: [], wait: L(5, '@whiteboard', 0) + 250 + i * 200 }); }).join('');
@@ -46,16 +47,18 @@
   S[5] = function () {
     var s = '', w3 = L(2, '@wipes', 0), X = t.X;
     s += t.room({ on: 0 }) + t.shade({ on: 0, now: ['4@board', '6@board'] }) + t.table({ on: 0 });
-    s += t.lines([.96], 0, { on: 0, off: '2@wipes+400' }) + t.lines([.7, .9, .66, .58], 1, { on: 0 }) + t.lines([.62], 0, { on: 2, wait: w3 + 1500 });
+    s += t.lines([.96], 0, { on: 0, off: '2@wipes+900' }) + t.lines([.7, .9, .66, .58], 1, { on: 0 }) + t.lines([.62], 0, { on: 2, wait: w3 + 1900 });
     s += t.cook({ on: 0, off: 5, now: ['4@cook'] }) + t.cook({ on: 5, now: ['5@he', '6@cook'], wait: 0 }, { flip: 0, pose: 'type' }) + t.cCook({ on: 0, off: '6@cook', now: ['4@cook'] });
     s += t.helper({ on: 1, now: ['1@helper', '2@wipes', '7@helper'], wait: '@helper' }) + part(label(0, 626, 'Helper', [t.ph[0], t.ph[1] + 2], { left: 96, from: [140, 606] }), { on: 1, off: '7@helper', now: ['1@helper', '2@wipes'], wait: '@helper' });
-    s += t.board({ on: 0 }) + t.line(0, { on: 0, off: '2@wipes+400', now: ['2@oldest'] }) + t.ROWS.slice(1).map(function (r, i) { return t.line(i + 1, { on: 0 }); }).join('');
-    s += part(text(X, 526, 'New line: Delivery at 9'), KP({ on: 1, off: '2@wipes+1400', wait: '@delivery' })) + t.line(0, { on: 2, now: [], wait: w3 + 1500 }, 'Delivery at 9');
+    s += t.cloth({ on: 2, wait: '@so' });
+    s += t.board({ on: 0 }) + t.line(0, { on: 0, off: '2@wipes+950', now: [] }) + t.ROWS.slice(1).map(function (r, i) { return t.line(i + 1, { on: 0 }); }).join('');
+    s += t.wiper({ on: 2, off: '2@wipes+1500', wait: '@wipes' });
+    s += part(text(X, 526, 'New line: Delivery at 9'), KP({ on: 1, off: '2@wipes+1400', wait: '@delivery' })) + t.line(0, { on: 2, now: [], wait: w3 + 1900 }, 'Delivery at 9');
     s += part('<rect x="' + X + '" y="496" width="404" height="52" rx="9" fill="' + C3.bad + '" stroke="' + BAD + '" stroke-width="1.2" stroke-dasharray="7 6"/>' + text(X + 18, 530.4, 'Gone: 40 guests, two without nuts', { s: 'fill:' + BAD }), KP({ on: 3, wait: '@forty' }));
     s += t.onTable('NutBag', 30, { on: 5, wait: '@make' }) + t.onTable('NutCake', -4, { on: 5, now: ['5@nut'], wait: '@nut' });
     s += part(label(0, 626, 'Nut cake', [t.at(22, -22, 30)[0], t.at(22, -22, 30)[1] + 4], { left: 480, from: [530, 606] }), { on: 5, now: ['5@cake'], wait: '@cake' });
     s += part(label(0, 626, 'Model', [t.pc[0], t.pc[1] + 3], { left: 322, from: [t.pc[0] + 50, 606], icon: 'model' }), { on: 6, now: ['6@model'], wait: '@cook' }) + part(label(0, 596, 'Text of one call', [1156, 466], { left: X + 254, from: [1156, 576], icon: 'chat' }), { on: 6, now: ['6@text'], wait: '@board' }) + part(label(0, 626, 'Server', [t.ph[0], t.ph[1] + 2], { left: 96, from: [140, 606], icon: 'serve' }), { on: 7, now: ['7@server'], wait: '@helper' });
-    return { s: s };
+    return { s: s, go: { 2: function (mv) { t.wipe(mv, L(2, '@wipes', 0)); } } };
   };
 
   // step 6: the name, and the size
@@ -85,8 +88,8 @@
     // the tray of glass has room for 4,096 tokens. The parts of the call come in as solid blocks; what stands over its edge turns to clay and falls
     var v = k.low, s = '', Z = .163, X = 96, H = 98, W = 4096 * Z, TX = 96, TW = 620, TY = 352, R = 52, i, w4 = L(4, '@twelve', 0), w6 = L(6, '@not', 0);
     var P = { x: X + W / 2 + 12, y: 226, rx: -15, ry: 0 }, at = function (from, tok, more) { return v.on(P, Object.assign({ x: -W / 2 + (from + tok / 2) * Z, y: 1, z: -16 }, more)); };
-    var B7 = [['i', v.icon('doc', 30, '#4B3A78').replace('margin-left:auto', ''), 0, 600, 'violet', 20], ['q', '', 600, 80, 'blue', 0]]; for (i = 0; i < 12; i++) B7.push(['n' + (i + 1), i + 1, 680 + i * 450, 450, 'sand', 24]); B7.push(['a', 'Answer', 6080, 500, 'mint', 20]);
-    var out = function (b) { return b[2] + b[3] > 4096; }, size = function (b) { return Math.max(8, b[3] * Z - 4); }, FALL = { n8: [768, 356, -8], n9: [844, 366, 6], n10: [918, 354, -5], n11: [992, 366, 7], n12: [1066, 354, -7], a: [1144, 366, 5] };
+    var B7 = [['i', v.icon('doc', 30, '#4B3A78').replace('margin-left:auto', ''), 0, 600, 'violet', 20], ['q', '', 600, 80, 'blue', 0]]; for (i = 0; i < 12; i++) B7.push(['n' + (i + 1), i + 1, 680 + i * 450, 450, 'sand', 24]); B7.push(['a', '<span style="letter-spacing:-.055em">Answer</span>', 6080, 500, 'mint', 23.6]);
+    var out = function (b) { return b[2] + b[3] > 4096; }, size = function (b) { return Math.max(8, b[3] * Z - 4); }, FALL = { n8: [768, 360, 0], n9: [844, 360, 0], n10: [918, 360, 0], n11: [992, 360, 0], n12: [1066, 360, 0], a: [1144, 360, 0] };
     var land = function (b) { var f = FALL[b[0]]; return { x: f[0], y: f[1], z: 0, rx: -15, ry: 0, rz: f[2], s: .86 }; };
     s += w.txt(X, 134, 'The window: 4,096 tokens', { on: 0 }, B);
     s += v.scene(v.glass('g7w', W + 22, H + 26, '', { d: 74, r: 22, e: 7 }) + B7.map(function (b) { return v.solid('g7' + b[0], b[1], size(b), H, b[4], { fs: b[5], d: 46 }) + (out(b) ? v.solid('g7x' + b[0], b[1], size(b), H, 'clay', { fs: b[5], d: 46 }) : ''); }).join(''), { on: 0 }, 'g7c', [2600, P.x + 'px 30%']);
@@ -116,14 +119,14 @@
     s += w.win(X, 108, 532, 118, 'Some services', 'serve', { on: 1, now: ['2@services'], wait: '@happens' }) + w.txt(X + 24, 200, 'Text in: 6,580 tokens', { on: 1, off: '2@error', wait: '@text' }) + w.txt(X + 24, 200, 'Error 400: prompt is too long', { on: 2, wait: '@error' }, badt);
     s += w.win(652, 108, 532, 118, 'Ollama, on the server of Grace', 'ollama', { on: 1, now: ['3@ollama', '4@ollama'], wait: '@server' }) + w.txt(676, 200, 'Text in: 6,580 tokens', { on: 1, off: '4@cut', wait: '@own' }) + w.txt(676, 200, 'It cuts the text. No error', { on: 4, wait: '@cut' }, badt);
     s += w.txt(X, Y - 20, 'Our test: one text of 6,032 tokens', { on: 5, wait: '@test' }, B) + w.txt(X + W, Y - 20, 'Window: 4,096', { on: 5, wait: '@tokens' }, { a: 'end' }) + w.txt(X, Y + H + 40, 'First 5', { on: 5, wait: '@five' });
-    var TILT = { rx: -16, ry: 0 }, pose = function (x, y, more) { return Object.assign({ x: x, y: y, z: 0 }, TILT, more); }, mid = [X + 8, x2 - X - 12], A = pose(X + 3, Y + H / 2), M = pose(mid[0] + mid[1] / 2, Y + H / 2), E = pose((x2 + X + W) / 2, Y + H / 2), MF = pose(M.x + 74, Y + H + 58, { rz: -1.6, z: 0, s: .98 });
+    var TILT = { rx: -16, ry: 0 }, pose = function (x, y, more) { return Object.assign({ x: x, y: y, z: 0 }, TILT, more); }, mid = [X + 8, x2 - X - 12], A = pose(X + 3, Y + H / 2), M = pose(mid[0] + mid[1] / 2, Y + H / 2), E = pose((x2 + X + W) / 2, Y + H / 2), MF = pose(M.x + 74, Y + H + 58, { z: 0, s: .98 });
     var note = function (i) { return pose(NX + i * NW + NW / 2, NY); }, INS = pose(X + IW / 2, NY), gx = NX + 8 * NW - 5, gw = 4 * NW + 10, GP = pose(gx + gw / 2, NY, { z: 16 });
     s += v.scene(v.solid('g8a', '', 7, H, 'blue', { d: 30, r: 3 }) + v.solid('g8m', 'One long text', mid[1], H, 'sand', { d: 30, fs: 23 }) + v.solid('g8mx', 'Cut: 3,981 tokens', mid[1], H, 'clay', { d: 30, fs: 23 }) + v.solid('g8e', 'Last 2,046', X + W - x2, H, 'sand', { d: 30, fs: 23 }), { on: 5, wait: '@test' }, 'g8c', [2600, '50% 30%']);
     s += w.txt(X, NY - 56, 'The call for issue 31', { on: 6, wait: '@case' }, B);
     var N8 = []; for (i = 0; i < 12; i++) N8.push(i);
-    s += v.scene(v.solid('g8i', 'Instructions', IW, 54, 'violet', { d: 26, fs: 24 }) + v.solid('g8ix', 'Instructions', IW, 54, 'slate', { d: 26, fs: 24 }) + N8.map(function (i) { return v.solid('g8n' + i, i + 1, NW - 9, 54, 'sand', { d: 26, fs: 25 }) + (i < 8 ? v.solid('g8x' + i, i + 1, NW - 9, 54, i === 2 ? 'clay' : 'slate', { d: 26, fs: 25 }) : ''); }).join('') + v.glass('g8w', gw, 78, '', { d: 48, r: 18, e: 6 }), { on: 6, wait: '@case' }, 'g8d', [2600, '50% 60%']);
+    s += v.scene(v.solid('g8i', 'Instructions', IW, 54, 'violet', { d: 26, fs: 24 }) + v.solid('g8ix', 'Instructions', IW, 54, 'clay', { d: 26, fs: 24 }) + N8.map(function (i) { return v.solid('g8n' + i, i + 1, NW - 9, 54, 'sand', { d: 26, fs: 25 }) + (i < 8 ? v.solid('g8x' + i, i + 1, NW - 9, 54, i === 2 ? 'clay' : 'slate', { d: 26, fs: 25 }) : ''); }).join('') + v.glass('g8w', gw, 78, '', { d: 48, r: 18, e: 6 }), { on: 6, wait: '@case' }, 'g8d', [2600, '50% 60%']);
     s += part(label(0, 618, 'Note 3 is gone', null, { left: NX + 2 * NW - 40 }), { on: 7, now: ['7@note'], wait: '@note' }) + part(label(0, 618, 'The model sees these four', null, { right: X + W }), { on: 7, now: ['7@answers'], wait: '@answers' });
-    var none = { x: 0, y: 0, o: 0 }, off = function (p, i) { return Object.assign({}, p, { y: NY + 66 + (i % 2) * 6, rz: (i % 2 ? 6 : -6) + (i % 3) * 2, s: .84 }); }, offI = Object.assign({}, INS, { y: NY + 68, rz: -3, s: .84 });
+    var none = { x: 0, y: 0, o: 0 }, off = function (p, i) { return Object.assign({}, p, { y: NY + 68, s: .84 }); }, offI = Object.assign({}, INS, { y: NY + 68, s: .84 });
     // where each block is when sentence n has ended
     function rest(n) {
       v.move('g8a', false, [[0, n >= 5 ? A : none]]); v.move('g8m', false, [[0, none]]); v.move('g8mx', false, [[0, n >= 5 ? Object.assign({}, MF, { o: n > 5 ? 0 : 1 }) : none]]); v.move('g8e', false, [[0, n >= 5 ? E : none]]);
