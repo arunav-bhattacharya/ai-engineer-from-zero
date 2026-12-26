@@ -1,28 +1,34 @@
-/* Step 1, the opening, in the studio look: Zoe tells her project. Each sentence is a thick block on a small block, its proof. The number has none: it turns to clay and tips over, and the others shake. At the end, each sentence stands on its proof. */
+/* Step 1, the opening in three parts: Zoe in a meeting room, the video call of her job interview with a shared screen that stays empty, and behind the scene her four sentences, each above an empty place for its proof. The number has none: it falls down and turns to clay, and then the others fall too.
+   At the title a proof slides under each sentence and lifts it up. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, t = k.b7, L = k.when, HERE = { x: 186, y: 1000, z: 9.4 }, ZOE = Object.assign({}, k.CAST.Zoe, { pose: 'stand' });
+  var k = KIT, S = k.S, t = k.studio, sc, Q = [['A hard decision', 'A record'], ['91% of the tests', 'The test results'], ['One failure', 'The failure log'], ['Its repair', 'A test']], Y = 124, STEP = 125, SH = 68, PH = 44;
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + Y, one = function (id, s, c) { return T.top(id, '', s, c); };
+    return one('h1', 'Her four sentences') + one('h2', 'No proof under it', T.CLAY) + one('h3', 'A proof under each')
+      + Q.map(function (q, i) { var v = y + i * STEP; return T.svg(T.dash(x + 22, v + SH + 2, w - 44, PH - 4, 9)) + T.bar('p' + i, x + 20, v + SH, w - 40, PH, q[1], { fill: '#C6D9F6', b: 1, z: 22, mid: 1, r: 9 })
+        + T.g('s' + i, T.bar('a' + i, x, v, w, SH, '', { fill: '#DCE5F2' }) + T.bar('x' + i, x, v, w, SH, '', { fill: '#F6D5CB' }) + T.bar('g' + i, x, v, w, SH, '', { fill: '#CFE8DF' }) + T.row(x + 20, v, SH, q[0], 26, { b: 1 }) + T.g('q' + i, T.row(x + w - 60, v, SH, '?', 30, { b: 2, c: T.CLAY, w: 40, al: 'right' })) + T.g('k' + i, T.svg(T.tick(x + w - 32, v + SH / 2, 13))), x + w / 2, v + SH / 2); }).join('');
+  };
+  // the call: two places for the spoken words, and below them the shared screen. An older sentence goes up, the newest one stands in the second place
+  var UP = 106, body = function (b, T) {
+    var y = b.y + 118, v = y + 2 * UP, h = b.y + b.h - v, SAY = function (id, i, who, l) { return T.says(id, b.x, y + i * UP, b.w, who, l, { me: who === 'Zoe' }); };
+    return T.run(b, '12:05') + T.video(b, ['cu2', 'Zoe'], ['Interviewer', 'Zoe'], { talk: 1 }) + SAY('w1', 0, 'Interviewer', ['Tell me about', 'your project.']) + SAY('w2', 1, 'Zoe', ['My helper passes', '91% of the tests.']) + SAY('w3', 1, 'Interviewer', ['Can I see', 'this?']) + SAY('w4', 1, 'Interviewer', ['And the rest? Can you', 'show me that?'])
+      + T.svg(T.dash(b.x + 1, v + 1, b.w - 2, h - 2, 12)) + T.g('n0', T.row(b.x, v, h, 'No shared screen', 22, { c: T.MUT, w: b.w, al: 'center' }))
+      + T.g('sh', T.svg(T.box(b.x, v, b.w, h, 12, '#FFFFFF', 1.4) + '<path d="M' + (b.x + 1) + ' ' + (v + 42) + 'V' + (v + 12) + 'a11 11 0 0 1 11-11H' + (b.x + b.w - 12) + 'a11 11 0 0 1 11 11V' + (v + 42) + 'Z" fill="#E4ECF9"/>') + T.row(b.x + 16, v + 2, 40, 'Shared screen', 21, { b: 1 })
+        + T.svg('<g transform="translate(' + (b.x + b.w / 2) + ' ' + (v + 98) + ')" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 6"><path d="M-24-34H10L26-18V34H-24Z"/></g>') + T.g('nf', T.row(b.x, v + 148, 40, 'No file to show', 23, { b: 1, c: T.CLAY, w: b.w, al: 'center' })), b.x + b.w / 2, v + h / 2);
+  };
+  sc = k.scr({ id: 'c1', pair: 'zoe-meeting', clean: 1, title: 'Video call', tag: 'Zoe, developer', sad: [3, '@cannot'], three: [0], off: [5, '@project'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, ray: [0, ''], body: body, panel: panel });
+  sc.play('talk0', {}, [[2, '@my', { o: 0 }, 200], [2, '@can', { o: 1 }, 200], [3, '@zoe', { o: 0 }, 200], [4, '@also', { o: 1 }, 200]]); sc.play('talk1', { o: 0 }, [[2, '@my', { o: 1 }, 200], [2, '@can', { o: 0 }, 200]]);
+  sc.play('w1', {}, [[2, '@asks', { o: 0 }, 200]]); sc.play('w2', { in: 1 }, [[2, '@my'], [2, '@asks', { y: -UP }, 420, -200], [4, '@interviewer', { o: 0 }, 200]]); sc.play('w3', { in: 1 }, [[2, '@can'], [4, '@interviewer', { y: -UP }, 420, -200]]); sc.play('w4', { in: 1 }, [[4, '@also']]);
+  sc.play('n0', {}, [[3, '@zoe', { o: 0 }, 160]]); sc.play('sh', { s: .94, o: 0 }, [[3, '@zoe', { s: 1, o: 1 }, 300, -100]]); sc.play('nf', { in: 1 }, [[3, '@show']]);
+  Q.forEach(function (q, i) {
+    var n = i === 1, a = n ? [3, '@number', { y: PH }, 420] : [4, '@other', { y: PH }, 420, 200 - i * 200];
+    sc.play('s' + i, i ? { y: -20, o: 0 } : {}, (i ? [[1, ['', '@job', '@talks', '@project'][i], { y: 0, o: 1 }, 380]] : []).concat(n ? [[2, '@ninety', { s: 1.05 }, 240], [2, '@tests', { s: 1 }, 300]] : []).concat([a, [6, '@tell', { y: 0 }, 420, -i * 260]]));
+    sc.fade('x' + i, 0, [[a[0], a[1], 1, 260, a[4]], [6, '@tell', 0, 260, -200 - i * 260]]); sc.play('q' + i, { o: 0 }, [[a[0], a[1], { o: 1 }, 240, a[4]], [6, '@tell', { o: 0 }, 140, -i * 260]]);
+    sc.fade('g' + i, 0, [[6, '@tell', 1, 260, -200 - i * 260]]); sc.play('k' + i, { o: 0 }, [[6, '@tell', { o: 1 }, 240, -260 - i * 260]]);
+    sc.play('p' + i, { x: 40, o: 0 }, [[6, '@tell', { x: 0, o: 1 }, 420, 40 - i * 260]]);
+  });
+  sc.play('h1', {}, [[3, '@number', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[3, '@number', { o: 1 }, 240, -180], [6, '@tell', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@tell', { o: 1 }, 240, -180]]);
   S[1] = function () {
-    var s = v.light(), h = '', put = t.put, off = t.off, P = function (x, y, m) { return Object.assign({ x: x, y: y, rx: -4, ry: -18 }, m); }, X = [846, 1070], T = [['Decision', 'sky'], ['Number', 'sand'], ['Failure', 'violet'], ['Next step', 'mint']], Q = [[0, 230], [1, 230], [0, 456], [1, 456]], AT = function (i) { return P(X[Q[i][0]], Q[i][1]); }, PR = function (i) { return P(X[Q[i][0]], Q[i][1] + 82); }, FL = P(1090, 262, { rz: 17, z: 40 });
-    s += v.person('c1p', ZOE, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, ZOE, { mood: 'sad' }), { on: 3, off: 6, wait: '@cannot' }, HERE) + v.tag(126, 604, 'Zoe', '', { on: 1, off: 6, wait: 0 });
-    s += v.says(306, 40, ['My helper passes', '91% of the tests.'], { on: 2, off: 6, wait: '@passes' }, { size: 29, tail: 34 }) + v.sheet(394, 190, 316, 128, 'Interviewer', { on: 2, off: 6, wait: '@interviewer' }, 0) + v.words(426, 256, 34, ['Can I see this?'], { on: 2, off: 6, wait: '@can' }) + v.stamp(500, 332, 'No file', { on: 3, off: 6, wait: '@file' }, -5);
-    h += v.shade('c1s', 560, 60, .13) + T.map(function (q, i) { return v.solid('c1b' + i, q[0], 204, 108, q[1], { d: 90, r: 26, fs: 30 }) + v.solid('c1p' + i + 'f', 'File', 150, 38, 'slate', { d: 74, r: 12, fs: 23 }); }).join('') + v.solid('c1x', '91%', 204, 108, v.KIND.hot, { d: 90, r: 26, fs: 40 }) + v.solid('c1n', '91%', 204, 108, 'sand', { d: 90, r: 26, fs: 40 });
-    s += v.scene(h, { on: 0 }, 'c1o') + v.note(958, 78, 'Her sentences', { on: 1, wait: '@talks' }) + v.note(958, 600, 'Each one on its proof', { on: 6, wait: '@proof' });
-    s += v.name(84, 86, ['Project', 'deep dive'], ['One project, and a question', 'for each sentence'], { on: 6, wait: 0 }, '@tell', 112) + v.promise(92, 484, [['Two minutes', '@minutes'], ['A proof under each sentence', '@under']], 6);
-    // stage 0: the four sentences; 1: the number is clay and has tipped; 2: all stand on their proofs
-    function base(g) { put('c1s', { x: 958, y: 540, z: -160 }); T.forEach(function (q, i) { put('c1b' + i, i === 1 ? off(AT(i)) : AT(i)); put('c1p' + i + 'f', i !== 1 || g > 1 ? PR(i) : off(PR(i))); }); put('c1n', g === 1 ? off(AT(1)) : AT(1)); put('c1x', g === 1 ? FL : off(FL)); }
-    var shake = function (mv, id, p, a) { v.move(id, mv, [[0, p], [a, p]].concat([1, -1, 1, -1, .5].map(function (d, i) { return [a + 130 * (i + 1), Object.assign({}, p, { rz: 2.4 * d, x: p.x + 3 * d }), v.IO]; })).concat([[a + 900, p]])); };
-    return { s: s, bare: 1, go: {
-      0: function () { base(0); },
-      1: function (mv) { base(0); if (!mv) return; T.forEach(function (q, i) { var id = i === 1 ? 'c1n' : 'c1b' + i; v.move(id, true, v.drop(AT(i), 500 + i * 380, 620, 150)); if (i !== 1) v.move('c1p' + i + 'f', true, v.drop(PR(i), 200 + i * 380, 480, 60)); }); v.sway('c1o', 30000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 30000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { base(0); t.up(mv, 'c1n', AT(1), L(2, '@ninety', 0), 90); },
-      3: function (mv) {      // no proof under the number: it turns to clay and tips
-        base(1); if (!mv) return; var a = L(3, '@cannot', 0), A = AT(1), way = [[0, A], [a, A, v.IO], [a + 260, Object.assign({}, A, { rz: -4, y: A.y - 4 }), v.IN], [a + 900, FL, v.OUT], [a + 1020, Object.assign({}, FL, { rz: 14 }), v.IO], [a + 1160, FL]]; v.move('c1n', true, way); v.tint('c1n', 'c1x', way, a, 320);
-      },
-      4: function (mv) { base(1); var a = L(4, '@doubts', 0); [0, 2, 3].forEach(function (i, n) { shake(mv, 'c1b' + i, AT(i), a + n * 200); }); },
-      5: function (mv) { base(1); [0, 2, 3].forEach(function (i, n) { t.up(mv, 'c1b' + i, AT(i), L(5, '@question', 0) + n * 200, 60); }); },
-      6: function (mv) {      // the proof comes, and the number stands on it
-        base(2); if (!mv) return; var a = L(6, '@put', 0); v.move('c1p1f', true, v.slide(PR(1), a, 640, 260)); v.move('c1x', true, [[0, FL], [a + 300, FL, v.IO], [a + 1000, AT(1)], [a + 1040, off(AT(1))]]); v.move('c1n', true, [[0, off(AT(1))], [a + 860, off(AT(1))], [a + 1000, AT(1)], [a + 1100, AT(1)]]);
-      }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Project', 'deep dive'], ['One project, and a question', 'for each sentence'], { on: 5, wait: '@project+500' }, '@one', 104) + t.promise(92, 462, [['Tell it in two minutes', '@two'], ['Put a proof under each sentence', '@proof']], 6) };
   };
 })();

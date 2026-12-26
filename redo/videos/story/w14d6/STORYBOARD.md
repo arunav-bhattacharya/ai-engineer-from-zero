@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The number with no proof |  | 32 s |
-| 2 | The first try |  | 32 s |
-| 3 | Two flats, and one folder |  | 28 s |
-| 4 | Your repository is the folder |  | 23 s |
-| 5 | Start with the people |  | 27 s |
-| 6 | The full job: four proofs |  | 30 s |
-| 7 | The full job: a card with real numbers |  | 30 s |
-| 8 | A number needs its size |  | 30 s |
-| 9 | A failure in four parts |  | 35 s |
-| 10 | Who made this decision? |  | 33 s |
-| 11 | Say it out loud |  | 33 s |
-| 12 | A story from your job |  | 31 s |
-| 13 | What is not yours to tell |  | 34 s |
-| 14 | Which proof for which sentence? |  | 28 s |
-| 15 | Dos and don’ts |  | 28 s |
-| 16 | The whole picture, and your turn |  | 30 s |
+| 1 | The number with no proof |  | 33 s |
+| 2 | The first try |  | 33 s |
+| 3 | Two flats, and one folder |  | 30 s |
+| 4 | Your repository is the folder |  | 24 s |
+| 5 | Start with the people |  | 28 s |
+| 6 | The full job: four proofs |  | 32 s |
+| 7 | The full job: a card with real numbers |  | 31 s |
+| 8 | A number needs its size |  | 32 s |
+| 9 | A failure in four parts |  | 37 s |
+| 10 | Who made this decision? |  | 34 s |
+| 11 | Say it out loud |  | 35 s |
+| 12 | A story from your job |  | 32 s |
+| 13 | What is not yours to tell |  | 35 s |
+| 14 | Which proof for which sentence? |  | 29 s |
+| 15 | Dos and don’ts |  | 29 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:03.
+Total: about 8:23.
 
 ### 1. The number with no proof
 
-**Picture:** Zoe in an interview. Her sentences are thick blocks, and each one stands on a small block, its proof. The number has no proof under it: it turns to clay and tips over, and the sentence beside it starts to shake. At the end, four sentences stand on four proofs.
+**Picture:** Zoe in a meeting room, and the video call of her job interview. The interviewer wants to see the number, and the shared screen stays empty: no file to show. Behind the scene, each of her four sentences has an empty place for its proof. They fall and turn to clay. At the title, a proof slides under each one.
 
 1. Zoe has a job interview, and she talks about her project.
 2. She says: my helper passes ninety-one percent of the tests. The interviewer asks: can I see this?
