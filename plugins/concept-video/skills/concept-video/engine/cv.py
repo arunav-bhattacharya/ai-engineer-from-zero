@@ -471,7 +471,7 @@ def publish():
     voice = W / "part/voice.wav"      # the same film without the score, for the score button of the player: only the bytes that are different (quiet.py)
     if voice.exists(): print(sh(C["python"]["score"], E / "audio/quiet.py", "make", dst / f"{SLUG}.mp4", voice).strip())
     poster(dst)
-    secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE}, indent=1, ensure_ascii=False))
+    secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE, **({"keep": 1} if S.get("pace") else {}), **({"voice": 1} if voice.exists() else {})}, indent=1, ensure_ascii=False))
     print(f"{dst / SLUG}.mp4: {clock(secs)}, {(dst / f'{SLUG}.mp4').stat().st_size / 2 ** 20:.1f} MiB ({how}), with .vtt, .jpg and .json")
 
 

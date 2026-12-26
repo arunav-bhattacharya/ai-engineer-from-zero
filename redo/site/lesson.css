@@ -638,6 +638,20 @@ html[data-page="diagrams"] .main > .dpl, html[data-page="diagrams"] .main > .vp-
 .yp .yp__menu button { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; margin: 0; padding: 0 14px 0 8px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
 .yp__menu svg { width: 16px; height: 16px; visibility: hidden; color: var(--accent); } .yp__menu [aria-checked="true"] svg { visibility: visible; }
 .yp .yp__menu button:hover, .yp .yp__menu button:focus-visible { background: #ffffff24; outline: 0; }
+/* the menu of the background score: its loudness, then the list (SC in app.js) */
+.yp__menu--score { right: -8px; width: 196px; transform: none; gap: 2px; padding: 10px 8px 8px; overflow-y: auto; overscroll-behavior: contain; } .yp__score[hidden], .yp__lev[hidden] { display: none; }
+.yp__sct { padding: 0 8px 2px; font-size: 12.5px; font-weight: 600; opacity: .72; }
+.yp__lev { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; cursor: pointer; } .yp__lev svg { flex: none; width: 18px; height: 18px; visibility: visible; color: #fff; opacity: .72; }
+.yp__lev input { --p: 50%; -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 28px; margin: 0; background: none; cursor: pointer; }
+.yp__lev input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
+.yp__lev input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: #fff; }
+.yp__lev input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
+.yp__lev input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; } .yp__lev input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.yp__scl { display: grid; gap: 1px; } .yp.yp .yp__menu--score .yp__scl button { width: 100%; min-height: 34px; } .yp .yp__note[aria-pressed="false"] { opacity: .7; }
+/* a small picture (a phone held upright): the loudness and the choices in one wide box, side by side */
+.yp.is-low .yp__score { position: static; } .yp.is-low .yp__menu--score { left: 8px; right: 8px; bottom: calc(100% + 2px); width: auto; padding: 6px 6px; } .yp.is-low .yp__sct { display: none; }
+.yp.is-low .yp__scl { display: flex; flex-wrap: wrap; gap: 4px; } .yp.is-low.yp .yp__menu--score .yp__scl button { width: auto; min-height: 36px; padding: 0 10px; border: 1px solid #ffffff38; } .yp.is-low.yp .yp__menu--score .yp__scl button svg { display: none; }
+.yp.is-low.yp .yp__menu--score .yp__scl button[aria-checked="true"] { background: #fff; color: rgb(var(--yp)); }
 /* the big button: before the first play and at the end */
 .yp .yp__big { position: absolute; z-index: 1; left: 50%; top: 50%; width: clamp(56px, 11cqi, 84px); height: clamp(56px, 11cqi, 84px); translate: -50% -50%; background: rgb(var(--yp) / .78); opacity: 0; visibility: hidden; }
 .yp .yp__big svg { width: 50%; height: 50%; filter: none; }

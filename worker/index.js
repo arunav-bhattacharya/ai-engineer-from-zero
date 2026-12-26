@@ -116,6 +116,62 @@ async function joined(request, env, url, parts) {
   return new Response(pipe.readable, { status, headers: h });
 }
 
+// SLUG.voice.mp4 is the film without its background score (owner, 2026-12-25: a button for the score). It is no file: its pictures are
+// the bytes of SLUG.mp4, and SLUG.voice.bin has only what is different, a new head and the voice in blocks of 2 seconds. SLUG.voice.json
+// is the plan (quiet.py of the plugin concept-video): [n0, at1, n1, n2, at3, n3 ...], so n0 bytes from the .bin, then n1 bytes of the film
+// from its byte at1, then n2 bytes from the .bin, and so on. Both sides only go forward, so this reads two streams and weaves them.
+const PLANS = new Map();
+class Tap {   // a stream that gives exactly the bytes that it is asked for. open(i) is its next part, or null
+  constructor(open) { this.open = open; this.i = 0; this.r = null; this.rest = null; }
+  async read(n) {   // 1 to n bytes
+    if (this.rest) { const v = this.rest.subarray(0, n); this.rest = this.rest.byteLength > n ? this.rest.subarray(n) : null; return v; }
+    for (;;) {
+      if (!this.r) {
+        const body = await this.open(this.i++); if (!body) throw new Error("the film ends too early");
+        try { this.r = body.getReader({ mode: "byob" }); this.byob = typeof this.r.readAtLeast === "function"; if (!this.byob) { this.r.releaseLock(); this.r = body.getReader(); } }
+        catch { this.byob = false; this.r = body.getReader(); }
+      }
+      const { value, done } = this.byob ? await this.r.readAtLeast(n, new Uint8Array(n)) : await this.r.read();
+      if (value && value.byteLength) { if (value.byteLength <= n) return value; this.rest = value.subarray(n); return value.subarray(0, n); }
+      if (done) this.r = null;
+    }
+  }
+  stop() { if (this.r) this.r.cancel().catch(() => {}); }
+}
+async function voiced(request, env, url) {
+  const stem = url.pathname.slice(0, -10), get = (p) => env.ASSETS.fetch(new Request(url.origin + p));
+  let J = PLANS.get(stem);
+  if (!J) { const res = await get(stem + ".voice.json"); if (res.status !== 200) return null; J = await res.json(); PLANS.set(stem, J); }
+  const size = J.size, P = J.plan, h = new Headers({ "content-type": "video/mp4", "accept-ranges": "bytes" });
+  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("range") || "").trim()), part = m && (m[1] || m[2]);
+  const a = !part ? 0 : m[1] ? +m[1] : Math.max(0, size - +m[2]), b = part && m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (a >= size || a > b) { h.set("content-range", `bytes */${size}`); return new Response(null, { status: 416, headers: h }); }
+  if (part) h.set("content-range", `bytes ${a}-${b}/${size}`);
+  const status = part ? 206 : 200, all = b - a + 1;
+  if (request.method === "HEAD") { h.set("content-length", String(all)); return new Response(null, { status, headers: h }); }
+  // the place of byte a: in block k, `left` bytes of it are still to come. Even blocks are from the .bin, odd ones from the film
+  const len = (k) => k === 0 ? P[0] : k % 2 ? P[(k - 1) / 2 * 3 + 2] : P[k / 2 * 3], blocks = 1 + (P.length - 1) / 3 * 2;
+  let k = 0, pos = 0, own = 0, film = P.length > 1 ? P[1] : 0;
+  while (pos + len(k) <= a) { pos += len(k); if (k % 2) film += len(k); else own += len(k); k++; }
+  const into = a - pos; if (k % 2) film += into; else own += into;
+  let left = len(k) - into, togo = all;
+  const url2 = new URL(url); url2.pathname = stem + ".mp4"; const sizes = await known(env, url2), pieces = Array.isArray(sizes) ? sizes : [J.film];
+  let first = 0, off = film; while (first < pieces.length - 1 && off >= pieces[first]) off -= pieces[first++];
+  const cut = async (p, from, whole) => { const res = await get(p); if (res.status !== 200) throw new Error("a part is missing"); return from ? slice(res.body, from, whole - from, whole, true) : res.body; };
+  const F = new Tap((i) => first + i < pieces.length ? cut(stem + ".mp4" + (Array.isArray(sizes) ? ".p" + String(first + i).padStart(2, "0") : ""), i ? 0 : off, pieces[first + i]) : null);
+  const ownAll = P.reduce((s, x, i) => i % 3 ? s : s + x, 0), B = new Tap((i) => i ? null : cut(stem + ".voice.bin", own, ownAll));
+  const out = new ReadableStream({
+    async pull(ctrl) {
+      while (left === 0 && k < blocks - 1) left = len(++k);
+      const v = await (k % 2 ? F : B).read(Math.min(left, togo, 1 << 18));
+      left -= v.byteLength; togo -= v.byteLength; ctrl.enqueue(v);
+      if (togo <= 0) { ctrl.close(); F.stop(); B.stop(); }
+    },
+    cancel() { F.stop(); B.stop(); },
+  });
+  return new Response(fixed(out, all), { status, headers: h });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname;
@@ -139,6 +195,10 @@ export default {
     if (path === "/videos" || path.startsWith("/videos/"))
       return new Response(null, { status: 301, headers: { location: url.origin + "/concepts/" + url.search, "cache-control": "public, max-age=86400" } });
     if (path === "/lessons" || path === "/lessons/") return Response.redirect(url.origin + "/", 302);
+    if (path.endsWith(".voice.mp4") && (request.method === "GET" || request.method === "HEAD")) {
+      const out = await voiced(request, env, url);
+      if (out) return out.ok ? withCache(out, "public, max-age=604800") : out;
+    }
     if (path.endsWith(".mp4") && (request.method === "GET" || request.method === "HEAD")) {
       const parts = await known(env, url);
       if (Array.isArray(parts)) { const out = await joined(request, env, url, parts); return out.ok ? withCache(out, "public, max-age=604800") : out; }

@@ -159,7 +159,7 @@
   function load() {
     var V = Lt.voices[voice], t = a.currentTime || 0, was = !a.paused;
     if (AFZ.seen) AFZ.seen(a, true);   // count what played in the old voice before the new one loads
-    a.afzKey = 'audio:' + LID; a.src = V.src + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
+    a.afzKey = 'audio:' + LID; a.src = (AFZ.listenSrc ? AFZ.listenSrc(V.src, LID) : V.src) + ((M.ver || {})[''] ? '?v=' + M.ver[''] : ''); $('lsVoice').textContent = NAMES[voice] + ' · ' + fmt(V.duration);
     if (t) a.addEventListener('loadedmetadata', function f() { a.removeEventListener('loadedmetadata', f); a.currentTime = Math.min(t, V.duration - 1); if (was) a.play(); });
     $('lsTime').textContent = '0:00 / ' + fmt(V.duration);
   }
@@ -176,5 +176,6 @@
   $('lsRate').onclick = function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; a.playbackRate = +b.dataset.rate; [].forEach.call(this.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
   function heard() { var e = TR && TR.item('audio', LID); if ($('lsDone')) $('lsDone').hidden = !(e && e.done); }
   if (TR) TR.on(heard);
+  AFZ.onScore = function () { var was = a.getAttribute('src'), now = AFZ.listenSrc(Lt.voices[voice].src, LID); if (was && was.split('?')[0] !== now) load(); };   // the score went on or off in a video (app.js)
   load(); icon(); heard();
 })();
