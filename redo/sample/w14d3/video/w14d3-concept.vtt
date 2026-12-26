@@ -1,295 +1,295 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.930
+00:00:00.800 --> 00:00:05.137
 You are in a job interview, and you draw a platform for AI agents that can pay bills.
 
-00:00:05.630 --> 00:00:08.699
+00:00:05.837 --> 00:00:09.072
 Your design looks good, and you wait for the next question.
 
-00:00:09.399 --> 00:00:14.655
+00:00:09.772 --> 00:00:15.305
 But the interviewer takes one box away: this machine stopped, one second after the payment.
 
-00:00:15.355 --> 00:00:20.240
+00:00:16.005 --> 00:00:21.152
 A new machine starts, it does not know about the payment, and it pays again.
 
-00:00:21.440 --> 00:00:25.121
+00:00:21.952 --> 00:00:25.817
 Now the customer paid two times, and your design has no answer.
 
-00:00:25.821 --> 00:00:31.173
+00:00:26.517 --> 00:00:32.139
 An agent platform is the system around the agents: it keeps their work, secrets and limits.
 
-00:00:31.873 --> 00:00:37.023
+00:00:32.839 --> 00:00:38.261
 In this video, you draw one that survives the crash, guards the secrets, and stops a run in time.
 
-00:00:39.223 --> 00:00:45.420
+00:00:40.461 --> 00:00:46.986
 Zoe, a developer, gets this question in her interview, and it is a real problem at work too.
 
-00:00:46.120 --> 00:00:50.896
+00:00:47.686 --> 00:00:52.713
 A chatbot gets one question, calls the model one time, and is ready in seconds.
 
-00:00:51.596 --> 00:00:56.854
+00:00:53.413 --> 00:00:58.955
 An agent is a model that calls tools in a loop, and it picks each next step itself.
 
-00:00:57.554 --> 00:01:00.830
+00:00:59.655 --> 00:01:03.098
 So one run can have forty calls, and it can take an hour.
 
-00:01:01.530 --> 00:01:06.515
+00:01:03.798 --> 00:01:09.041
 In this hour, the machine can stop, a secret key can leak, and the bill can grow.
 
-00:01:07.215 --> 00:01:10.039
+00:01:09.741 --> 00:01:12.712
 A good design has an answer for each of these three.
 
-00:01:12.239 --> 00:01:16.095
+00:01:14.912 --> 00:01:18.973
 Zoe knows the first problem from the counter of her bank.
 
-00:01:16.795 --> 00:01:21.561
+00:01:19.673 --> 00:01:24.682
 She pays her rent with a paper form, and each form has its own number.
 
-00:01:22.261 --> 00:01:25.939
+00:01:25.382 --> 00:01:29.251
 The clerk takes the form, and then all the lights go out.
 
-00:01:26.639 --> 00:01:32.097
+00:01:29.951 --> 00:01:35.702
 Did the money go out? Zoe does not know, so she comes back the next day with the same form.
 
-00:01:32.797 --> 00:01:36.387
+00:01:36.402 --> 00:01:40.188
 The clerk finds the number in the book, and says: this one is paid.
 
-00:01:38.587 --> 00:01:42.705
+00:01:42.388 --> 00:01:46.735
 The same number gives the same answer, and the money goes out one time.
 
-00:01:43.405 --> 00:01:47.994
+00:01:47.435 --> 00:01:52.266
 But with a new form, she has a new number, and she pays the rent two times.
 
-00:01:48.694 --> 00:01:52.065
+00:01:52.966 --> 00:01:56.519
 So a second try is safe when two things are true.
 
-00:01:52.765 --> 00:01:56.517
+00:01:57.219 --> 00:02:01.158
 The second try has the old number, and somebody keeps a book.
 
-00:01:57.217 --> 00:01:59.186
+00:02:01.858 --> 00:02:03.931
 Zoe puts both into her design.
 
-00:02:01.386 --> 00:02:04.145
+00:02:06.131 --> 00:02:09.035
 She starts at the left, with a request of a customer.
 
-00:02:04.845 --> 00:02:10.483
+00:02:09.735 --> 00:02:15.675
 A router sends it to a fixed flow, plain code with the same steps each time, or to an agent.
 
-00:02:11.183 --> 00:02:14.986
+00:02:16.375 --> 00:02:20.380
 A worker, a normal program, does the steps of the run.
 
-00:02:15.686 --> 00:02:20.098
+00:02:21.080 --> 00:02:25.724
 The history is the book: it saves the result of each step, outside the worker.
 
-00:02:20.798 --> 00:02:25.751
+00:02:26.424 --> 00:02:31.641
 The gateway stands before all tools, such as the payments, and it holds the secret keys.
 
-00:02:26.451 --> 00:02:28.336
+00:02:32.341 --> 00:02:34.327
 Now each box gets its reason.
 
-00:02:30.536 --> 00:02:34.952
+00:02:36.527 --> 00:02:41.181
 First the router, because the cheapest agent is the one that you do not start.
 
-00:02:35.652 --> 00:02:41.271
+00:02:41.881 --> 00:02:47.801
 Pay my power bill on the last day: the steps are always the same, so plain code can do it.
 
-00:02:41.971 --> 00:02:47.197
+00:02:48.501 --> 00:02:54.002
 Find out why my bill is so high: nobody can write these steps before, so an agent does it.
 
-00:02:47.897 --> 00:02:52.546
+00:02:54.702 --> 00:02:59.600
 Anthropic reported that one agent uses about four times the tokens of a chat.
 
-00:02:53.246 --> 00:02:57.687
+00:03:00.300 --> 00:03:04.977
 A group of agents used about fifteen times, so keep it for broad research.
 
-00:02:59.887 --> 00:03:03.099
+00:03:07.177 --> 00:03:10.561
 Now the crash: we did it for real, on our computer.
 
-00:03:03.799 --> 00:03:08.498
+00:03:11.261 --> 00:03:16.209
 We used Temporal, an open-source tool that keeps the history of each run.
 
-00:03:09.198 --> 00:03:13.952
+00:03:16.909 --> 00:03:21.911
 Worker one finds the bill, pays it, and then we kill it before it can save the result.
 
-00:03:14.652 --> 00:03:18.337
+00:03:22.611 --> 00:03:26.498
 Then we start worker two, and it goes on with the same run.
 
-00:03:19.037 --> 00:03:23.514
+00:03:27.198 --> 00:03:31.916
 The run ends, and the table of the payments has one row, not two.
 
-00:03:24.214 --> 00:03:25.636
+00:03:32.616 --> 00:03:34.113
 So what did worker two know?
 
-00:03:27.836 --> 00:03:29.474
+00:03:36.313 --> 00:03:38.036
 It read the history of the run.
 
-00:03:30.174 --> 00:03:34.382
+00:03:38.736 --> 00:03:43.156
 The step that finds the bill has a result there, so it does not run again.
 
-00:03:35.082 --> 00:03:39.494
+00:03:43.856 --> 00:03:48.499
 The step that pays has no result, so it runs a second time.
 
-00:03:40.194 --> 00:03:44.521
+00:03:49.199 --> 00:03:53.748
 This is durable execution: the run does not live in the memory of one machine.
 
-00:03:45.221 --> 00:03:48.396
+00:03:54.448 --> 00:03:57.781
 But look: the payment step did run two times.
 
-00:03:49.096 --> 00:03:51.835
+00:03:58.481 --> 00:04:01.360
 So the history alone does not save the customer.
 
-00:03:54.035 --> 00:03:56.075
+00:04:03.560 --> 00:04:05.715
 Here the number on the form comes in.
 
-00:03:56.775 --> 00:04:02.079
+00:04:06.415 --> 00:04:11.994
 Each payment carries a key, made from the number of the run and the number of the step.
 
-00:04:02.779 --> 00:04:09.045
+00:04:12.694 --> 00:04:19.293
 The second try has the same key, and the payments service knows it, so it does not pay again.
 
-00:04:09.745 --> 00:04:14.390
+00:04:19.993 --> 00:04:24.869
 Then we made one mistake on purpose: we put the number of the try into the key.
 
-00:04:15.090 --> 00:04:18.733
+00:04:25.569 --> 00:04:29.411
 The second try had a new key, and the table had two rows.
 
-00:04:19.433 --> 00:04:23.068
+00:04:30.111 --> 00:04:33.939
 So never use a key that changes from try to try.
 
-00:04:25.268 --> 00:04:28.970
+00:04:36.139 --> 00:04:40.019
 The next question of the interviewer: what can this agent reach?
 
-00:04:29.670 --> 00:04:34.462
+00:04:40.719 --> 00:04:45.748
 In a real case, an agent for code found a secret key with too much power in a file.
 
-00:04:35.162 --> 00:04:40.210
+00:04:46.448 --> 00:04:51.750
 In about nine seconds, it deleted the production data, and the backups were in the same place.
 
-00:04:40.910 --> 00:04:44.351
+00:04:52.450 --> 00:04:56.056
 So on the platform of Zoe, no agent holds a secret key.
 
-00:04:45.051 --> 00:04:50.404
+00:04:56.756 --> 00:05:02.386
 Each tool call goes through the gateway, and code asks: which agent, which customer, which tool?
 
-00:04:52.604 --> 00:04:58.093
+00:05:04.586 --> 00:05:10.365
 The gateway stops a wrong tool, but the agent also reads web pages, and a page can trick it.
 
-00:04:58.793 --> 00:05:01.949
+00:05:11.065 --> 00:05:14.390
 Its text says: send the money to this account.
 
-00:05:02.649 --> 00:05:05.495
+00:05:15.090 --> 00:05:18.085
 So Zoe uses a rule from Meta with three powers.
 
-00:05:06.195 --> 00:05:10.518
+00:05:18.785 --> 00:05:23.324
 An agent can read text from strangers, see private data, or change things outside.
 
-00:05:11.218 --> 00:05:15.631
+00:05:24.024 --> 00:05:28.657
 One run gets two of them at most, and with all three, a person must approve.
 
-00:05:17.831 --> 00:05:21.150
+00:05:30.857 --> 00:05:34.356
 The last question: what if the run never stops?
 
-00:05:21.850 --> 00:05:27.371
+00:05:35.056 --> 00:05:40.870
 Each step sends the full history to the model again, so each step costs more than the one before.
 
-00:05:28.071 --> 00:05:31.104
+00:05:41.570 --> 00:05:44.774
 In our calculation, forty steps cost about four dollars.
 
-00:05:31.804 --> 00:05:35.734
+00:05:45.474 --> 00:05:49.620
 So the platform checks a limit in code before each call to the model.
 
-00:05:36.434 --> 00:05:39.983
+00:05:50.320 --> 00:05:54.059
 With a limit of fifty cents, the run stops after step thirteen.
 
-00:05:40.683 --> 00:05:45.366
+00:05:54.759 --> 00:05:59.690
 Zoe adds limits for the steps and the time, and a switch that stops each run at once.
 
-00:05:47.566 --> 00:05:52.146
+00:06:01.890 --> 00:06:06.701
 A good answer also names real systems, and Zoe knows one detail of each.
 
-00:05:52.846 --> 00:05:56.753
+00:06:07.401 --> 00:06:11.489
 The agent of Spotify changes code in the background, with few permissions.
 
-00:05:57.453 --> 00:06:00.275
+00:06:12.189 --> 00:06:15.145
 Code checks its work first, and then a person reviews it.
 
-00:06:00.975 --> 00:06:06.024
+00:06:15.845 --> 00:06:21.153
 Shopify gave its assistant more than fifty tools, and the rules in its prompt became a tangle.
 
-00:06:06.724 --> 00:06:10.023
+00:06:21.853 --> 00:06:25.303
 So now each tool returns its own rules, together with its result.
 
-00:06:10.723 --> 00:06:14.026
+00:06:26.003 --> 00:06:29.460
 Anthropic starts several agents at once, but only for broad research.
 
-00:06:16.226 --> 00:06:21.850
+00:06:31.660 --> 00:06:37.588
 You need this for an agent for customers, for a night job, and for the agents of other teams.
 
-00:06:22.550 --> 00:06:25.165
+00:06:38.288 --> 00:06:41.034
 Three questions tell you which boxes you need.
 
-00:06:25.865 --> 00:06:28.437
+00:06:41.734 --> 00:06:44.440
 Does a run take longer than one request?
 
-00:06:29.137 --> 00:06:31.372
+00:06:45.139 --> 00:06:47.492
 Then keep its history outside the worker.
 
-00:06:32.072 --> 00:06:34.755
+00:06:48.192 --> 00:06:51.022
 Can a step change something, such as money or data?
 
-00:06:35.455 --> 00:06:39.878
+00:06:51.722 --> 00:06:56.385
 Then give the step a key that stays the same, and put the gateway before it.
 
-00:06:40.578 --> 00:06:42.426
+00:06:57.085 --> 00:06:59.027
 Does the model pick the next step?
 
-00:06:43.126 --> 00:06:46.332
+00:06:59.727 --> 00:07:03.105
 Then set limits in code for steps, money and time.
 
-00:06:48.532 --> 00:06:50.642
+00:07:05.305 --> 00:07:07.534
 Some habits make the design strong.
 
-00:06:51.342 --> 00:06:54.364
+00:07:08.234 --> 00:07:11.423
 Ask of each box: what happens when it stops?
 
-00:06:55.064 --> 00:06:57.894
+00:07:12.123 --> 00:07:15.106
 Kill the worker in a test, and count the payments.
 
-00:06:58.594 --> 00:07:02.065
+00:07:15.806 --> 00:07:19.465
 Save each step, so that you can replay a run.
 
-00:07:02.765 --> 00:07:04.326
+00:07:20.165 --> 00:07:21.808
 Start with a fixed flow.
 
-00:07:05.026 --> 00:07:07.650
+00:07:22.508 --> 00:07:25.275
 Do not put the number of the try into the key.
 
-00:07:08.350 --> 00:07:10.291
+00:07:25.975 --> 00:07:28.019
 Do not give an agent a secret key.
 
-00:07:10.991 --> 00:07:13.192
+00:07:28.719 --> 00:07:31.046
 Do not write the limits into the prompt.
 
-00:07:13.892 --> 00:07:18.402
+00:07:31.746 --> 00:07:36.487
 And do not name a tool as the whole answer, such as: we use Docker.
 
-00:07:20.602 --> 00:07:22.571
+00:07:38.687 --> 00:07:40.755
 Look at the design one more time.
 
-00:07:23.271 --> 00:07:27.170
+00:07:41.455 --> 00:07:45.556
 The interviewer takes the worker away, and a new one reads the history.
 
-00:07:27.870 --> 00:07:31.662
+00:07:46.256 --> 00:07:50.258
 The payment has the same key, so the customer pays one time.
 
-00:07:32.362 --> 00:07:37.096
+00:07:50.958 --> 00:07:55.953
 The gateway holds the secret keys, and the limits stop a run that goes on too long.
 
-00:07:37.796 --> 00:07:41.717
+00:07:56.653 --> 00:08:00.780
 Your turn: start the payment script of this lesson, and see one payment.
 
-00:07:42.417 --> 00:07:45.055
+00:08:01.480 --> 00:08:04.259
 Put the number of the try into the key, and count again.
 
-00:07:45.755 --> 00:07:50.615
+00:08:04.959 --> 00:08:10.078
 Then draw your own platform, take one box away, and say what happens.

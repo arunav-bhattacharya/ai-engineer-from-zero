@@ -20,28 +20,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One box goes out |  | 39 s |
-| 2 | What makes it hard |  | 34 s |
-| 3 | The form with a number |  | 27 s |
-| 4 | A new form pays again |  | 23 s |
-| 5 | The design on one page |  | 30 s |
-| 6 | Not each request needs an agent |  | 30 s |
-| 7 | The crash, for real |  | 29 s |
-| 8 | The run reads its history |  | 27 s |
-| 9 | Same step, same key |  | 32 s |
-| 10 | Keys behind one door |  | 28 s |
-| 11 | Two of three powers |  | 26 s |
-| 12 | A run that does not stop |  | 30 s |
-| 13 | Who builds it like this? |  | 29 s |
-| 14 | How much platform do you need? |  | 33 s |
-| 15 | Dos and don'ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | One box goes out |  | 40 s |
+| 2 | What makes it hard |  | 35 s |
+| 3 | The form with a number |  | 28 s |
+| 4 | A new form pays again |  | 24 s |
+| 5 | The design on one page |  | 31 s |
+| 6 | Not each request needs an agent |  | 31 s |
+| 7 | The crash, for real |  | 30 s |
+| 8 | The run reads its history |  | 28 s |
+| 9 | Same step, same key |  | 33 s |
+| 10 | Keys behind one door |  | 29 s |
+| 11 | Two of three powers |  | 27 s |
+| 12 | A run that does not stop |  | 32 s |
+| 13 | Who builds it like this? |  | 30 s |
+| 14 | How much platform do you need? |  | 34 s |
+| 15 | Dos and don'ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:00.
+Total: about 8:21.
 
 ### 1. One box goes out
 
-**Picture:** Zoe in front of a drawing out of blocks: Agent, Worker, Payments. The interviewer takes the block Worker away. Two payments fall into the box Payments, and the second one turns to clay. Then the name, Agent platform: the block History comes in, a new worker stands on it, and one payment stays. The promise.
+**Picture:** Zoe at her desk, and her design on a white board: AI agent, Machine, Customer. The machine falls off the board after the payment, and only its dashed place stays. A new machine comes and pays again, and the second payment lies in clay at the customer. At the end a history lies below the machine, and one payment stays.
 
 1. You are in a job interview, and you draw a platform for AI agents that can pay bills.
 2. Your design looks good, and you wait for the next question.
