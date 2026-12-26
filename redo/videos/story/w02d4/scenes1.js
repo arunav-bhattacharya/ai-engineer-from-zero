@@ -4,9 +4,11 @@
 
   // step 2: the issue, the search with zero results, and the page that nobody finds
   S[2] = function () {
-    var s = '', X = 366, W = 412, R = 806, V = 378, tx = function (y, q, st) { return text(122, y, q, { s: 'font-size:21px;' + (st || '') }); };
-    s += w.phone(85, 106, 250, { on: 0, now: ['1@app', '3@zero'] }, { name: 'Card app: help', input: 0 }) + part('<rect x="106" y="212" width="208" height="70" rx="17" fill="#fff" stroke="#CFD9EA" stroke-width="1.5"/>', KP({ on: 0 })) + part(tx(253, 'Search', 'fill:#7A879E'), KP({ on: 0, off: '3@types' })) + part('<rect class="hl" x="100" y="206" width="220" height="82" rx="22"/>' + tx(240, 'my card got', 'font-weight:600') + tx(267, 'rejected', 'font-weight:600'), KP({ on: 3, now: ['3@words'], wait: '@types' }));
-    s += part(text(210, 352, '0 results', { a: 'middle', s: 'font-size:30px;font-weight:700' }) + text(210, 388, 'No page found', { a: 'middle', c: 'badt' }), KP({ on: 3, wait: '@zero' }));
+    var s = '', X = 366, W = 412, R = 806, V = 378, tx = function (y, q, st) { return text(152, y, q, { s: 'font-size:22.5px;' + (st || '') }); };
+    // the help page of the opening: the title Help, the search field with the typed words, the line 0 results, and an empty list
+    s += w.phone(85, 106, 250, { on: 0, now: ['1@app', '3@zero'] }, { name: 'Card app', input: 0 }) + part(text(112, 240, 'Help', { s: 'font-size:26px;font-weight:700' }) + '<rect x="110" y="258" width="200" height="76" rx="15" fill="#fff" stroke="#2E5FB4" stroke-width="1.8"/><circle cx="131" cy="281" r="7" fill="none" stroke="#2E5FB4" stroke-width="2.3"/><path d="m136.500 286.500 5.500 5.500" stroke="#2E5FB4" stroke-width="2.5" stroke-linecap="round"/>', KP({ on: 0 }));
+    s += part(tx(289, 'Search', 'fill:#52627F'), KP({ on: 0, off: '3@types' })) + part(tx(289, 'my card got', 'font-weight:600') + tx(317, 'rejected', 'font-weight:600'), KP({ on: 3, wait: '@types' }));
+    s += part(text(112, 380, '0 results', { c: 'badt', s: 'font-size:27px;font-weight:700' }) + [398, 450, 502].map(function (y) { return '<rect x="110" y="' + y + '" width="200" height="42" rx="10" fill="#F3F6FB" stroke="#B4C2DA" stroke-width="1.8" stroke-dasharray="8 7"/>'; }).join(''), KP({ on: 3, wait: '@zero' }));
     s += w.issue(X, 106, W, 278, 'Help finds nothing', 118, { on: 2, now: ['2@issue'], wait: '@issue' }, { repo: 'card-app / help', by: 'this morning' }) + w.comment(X + 16, 240, W - 32, 'customer', [['A shop refused my card.'], ['I typed: my card got rejected']], { on: 2, wait: '@customer' });
     s += w.who('Emma', R + V / 2, 330, 2.1, { on: 0, now: ['1@emma', '3@emma'] });
     s += w.paper(R, 424, V, 158, 'Help page', NAVY, { on: 4, now: ['4@help'], wait: '@page' }) + w.row(R, 520, V, 'Payment declined', '', { on: 4, now: ['4@payment'], wait: '@payment' }) + w.txt(R + 24, 560, 'A store refuses your payment', { on: 4, wait: '@payment+400' });

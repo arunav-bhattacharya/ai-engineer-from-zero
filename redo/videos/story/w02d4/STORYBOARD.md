@@ -42,7 +42,7 @@ Total: about 9:48.
 
 ### 1. The page that nobody found
 
-**Picture:** A customer and a card that turns to clay: refused. Six help pages stand on a table, one behind the other, and in front of them the word rejected. Each page without this word falls under the table, also the right one, payment declined. It comes back in clay, and the app shows zero results. At the end the page and the question stand together, each with its list of numbers, and the name of the topic.
+**Picture:** A customer on the street, and the card app on the phone: her card changes from ready to refused. She opens the help page and types into the search field: my card got rejected. The line says 0 results, and the list stays empty. Behind the scene, the word rejected goes from help page to help page, and it also goes past the right one, Payment declined. At the title, the question and the page get a list of numbers, and the right page goes to the top.
 
 1. In a shop, a customer pays by card, and the card machine says no.
 2. So the customer opens the help of your card app and types: my card got rejected.
@@ -54,7 +54,7 @@ Total: about 9:48.
 
 ### 2. The issue on GitHub
 
-**Picture:** The phone of the customer with zero results, the issue on GitHub, Emma, and the help page that nobody finds.
+**Picture:** The same help page of the card app on the phone, with the search field and 0 results, the issue on GitHub, Emma, and the help page that nobody finds.
 
 1. Emma is a developer, and her team builds such a card app.
 2. This morning, an issue about this customer waits for her on GitHub.

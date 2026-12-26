@@ -43,7 +43,7 @@ Total: about 9:36.
 
 ### 1. The payment that got stuck
 
-**Picture:** A customer, and a belt from the AI model below the gate Your code to the payment system. The first card with the data passes below the gate. The next card carries the sentence Sure, here is your data: it is too high and hits the gate, and the sentence turns to clay. The payment is not sent, and the customer pays a late fee. Then the name, Structured output: the sentence falls off, and the card passes.
+**Picture:** A customer in a train, and the mail app on the phone: To Bill app, Subject My bill, please pay $120 by Friday, Send, Sent. Behind the scene, the AI model gives a card with the amount and the date, and it falls through the opening of Your code into the payment system. The next card has the friendly sentence on top, Sure! Here is your data: it is too wide and stays stuck in the opening. The payment is not sent, and a new mail comes: late fee, $25. Then the name, Structured output: the sentence goes away, and the card falls through.
 
 1. A customer emails your app: please pay one hundred twenty dollars by Friday.
 2. An AI model reads the email, and it gives your code the amount and the date.

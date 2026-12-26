@@ -44,7 +44,7 @@ Total: about 10:17.
 
 ### 1. The right line under the pile
 
-**Picture:** A customer at the window asks for the late fee, and the phone gives the right answer, $25. Behind the scene, page after page of the manual covers the right page, and an old page with $35 lands in front. The answer is wrong. Then the extra pages go away.
+**Picture:** A customer at the window asks for the late fee. In the phone, two date lines: last month, the answer was right, $25. Today, the same question waits for its answer. Behind the scene, page after page of the manual covers the right page, and an old page with $35 lands in front. The answer of today is $35, and it is wrong. Then the extra pages go away.
 
 1. A customer asks your support app for the late fee, and gets the right answer: twenty-five dollars.
 2. An AI model writes the answers, and now your code sends it more text: the whole manual.
