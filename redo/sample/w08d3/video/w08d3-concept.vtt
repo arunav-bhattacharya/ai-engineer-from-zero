@@ -1,331 +1,331 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.987
-In the evening, Max, a developer, gives an AI agent one small job: repair the red test.
+00:00:00.800 --> 00:00:06.478
+In the evening, Max gives an AI agent one order: work until the red test is green.
 
-00:00:07.687 --> 00:00:14.252
+00:00:07.178 --> 00:00:14.118
 The agent, a program with an AI model, reads the code, changes a line, runs the test, and again.
 
-00:00:14.952 --> 00:00:19.849
+00:00:14.818 --> 00:00:19.981
 The test stays red, so it goes around again and again, and each turn costs money.
 
-00:00:20.549 --> 00:00:23.824
+00:00:20.681 --> 00:00:24.154
 In the morning, the test is still red, and the bill is large.
 
-00:00:24.524 --> 00:00:29.001
-No error came, and nothing stopped the agent, because nobody told it when to stop.
+00:00:24.854 --> 00:00:29.189
+No error came, and nothing stopped the agent, because nobody gave it a limit.
 
-00:00:29.701 --> 00:00:36.438
+00:00:29.889 --> 00:00:35.990
 This circle is the agent loop: a model picks a step, your code does it, and the model picks again.
 
-00:00:37.138 --> 00:00:40.941
+00:00:36.690 --> 00:00:40.669
 In this video, you write this loop, stop it in time, and check its work.
 
-00:00:43.141 --> 00:00:48.065
+00:00:42.869 --> 00:00:47.793
 The next day, Max gives an agent a new job, and this time he watches it.
 
-00:00:48.765 --> 00:00:53.683
+00:00:48.493 --> 00:00:53.411
 His app pays bills, and a payment that is two days late must cost no fee.
 
-00:00:54.383 --> 00:00:59.518
+00:00:54.111 --> 00:00:59.246
 He writes a test for this rule and runs it with pytest in his terminal, and it is red.
 
-00:01:00.218 --> 00:01:06.097
+00:00:59.946 --> 00:01:05.825
 So he starts Claude Code, a coding agent: a program that uses a model to work on your code.
 
-00:01:06.797 --> 00:01:12.593
+00:01:06.525 --> 00:01:12.321
 The agent runs the tests, reads a file, changes one line, and runs the tests again.
 
-00:01:13.293 --> 00:01:16.122
+00:01:13.021 --> 00:01:15.850
 Now the test is green, and the agent stops.
 
-00:01:16.822 --> 00:01:21.392
+00:01:16.550 --> 00:01:21.120
 Max did not tell it which file to open. So who picked these steps?
 
-00:01:23.592 --> 00:01:26.720
+00:01:23.320 --> 00:01:26.448
 Can a program plan all these steps before the start?
 
-00:01:27.420 --> 00:01:32.318
+00:01:27.148 --> 00:01:32.046
 First the agent runs the tests, and only the error says which file is wrong.
 
-00:01:33.018 --> 00:01:37.681
+00:01:32.746 --> 00:01:37.409
 Then it reads this file, and only the file shows which line to change.
 
-00:01:38.381 --> 00:01:43.104
+00:01:38.109 --> 00:01:42.832
 It changes the line, and only a new test run shows if the change was right.
 
-00:01:43.804 --> 00:01:47.014
+00:01:43.532 --> 00:01:46.742
 If the test is still red, the work goes on.
 
-00:01:47.714 --> 00:01:50.559
+00:01:47.442 --> 00:01:50.286
 So nobody knows the number of steps before the start.
 
-00:01:52.759 --> 00:01:55.397
+00:01:52.486 --> 00:01:55.125
 Max knows the same problem from a car workshop.
 
-00:01:56.097 --> 00:01:59.481
+00:01:55.825 --> 00:01:59.209
 His car makes a noise, and nobody knows the cause.
 
-00:02:00.181 --> 00:02:05.144
+00:01:59.909 --> 00:02:04.872
 The mechanic picks the first test, a short drive: the noise comes only with the brakes.
 
-00:02:05.844 --> 00:02:09.014
+00:02:05.572 --> 00:02:08.742
 This result shows what to test next, the front wheel.
 
-00:02:09.714 --> 00:02:12.737
+00:02:09.442 --> 00:02:12.465
 The brake pads are thin, and this is the cause.
 
-00:02:14.937 --> 00:02:20.020
+00:02:14.665 --> 00:02:19.748
 But the mechanic does not work alone, because the service desk owns the job.
 
-00:02:20.720 --> 00:02:25.694
+00:02:20.448 --> 00:02:25.422
 The desk writes each result on a job card, and the mechanic reads the full card again.
 
-00:02:26.394 --> 00:02:30.888
+00:02:26.122 --> 00:02:30.615
 The desk stops the work after two hours, because Max agreed to this limit.
 
-00:02:31.588 --> 00:02:36.679
+00:02:31.315 --> 00:02:36.407
 The mechanic says the price of new pads from memory, but the desk looks in the price list.
 
-00:02:37.379 --> 00:02:40.861
+00:02:37.107 --> 00:02:40.589
 Only then does the desk call Max, with the right price.
 
-00:02:43.061 --> 00:02:44.834
+00:02:42.789 --> 00:02:44.562
 An app can work in the same way.
 
-00:02:45.534 --> 00:02:49.520
+00:02:45.262 --> 00:02:49.248
 The mechanic is the model, because it picks the next step.
 
-00:02:50.220 --> 00:02:53.507
+00:02:49.948 --> 00:02:53.235
 The desk is your code, because it owns the job.
 
-00:02:54.207 --> 00:02:59.572
+00:02:53.935 --> 00:02:59.300
 The job card is the list of messages, and the tests of the car are the tools.
 
-00:03:00.272 --> 00:03:02.763
+00:03:00.000 --> 00:03:02.491
 The two hours are the limits of the run.
 
-00:03:03.463 --> 00:03:06.254
+00:03:03.191 --> 00:03:05.982
 And the price list is the check of the answer.
 
-00:03:06.954 --> 00:03:12.542
+00:03:06.682 --> 00:03:12.270
 One thing is different: a mechanic does the test, but a model only asks for it.
 
-00:03:14.742 --> 00:03:20.384
+00:03:14.470 --> 00:03:20.112
 Start with one turn. The model must repair the code, but it cannot open a file.
 
-00:03:21.084 --> 00:03:26.071
+00:03:20.812 --> 00:03:25.799
 So it writes a request: a tool name, read file, and the name of the file.
 
-00:03:26.771 --> 00:03:32.995
+00:03:26.499 --> 00:03:32.723
 With the request comes a stop reason. It says why the model stopped, and here it says tool use.
 
-00:03:33.695 --> 00:03:38.192
+00:03:33.423 --> 00:03:37.920
 Your code sees this, opens the file, and puts the text into a new message.
 
-00:03:38.892 --> 00:03:42.993
+00:03:38.620 --> 00:03:42.721
 Then it calls the model again, and now the model can read the file.
 
-00:03:43.693 --> 00:03:48.871
+00:03:43.421 --> 00:03:48.599
 If the model needs no tool, the stop reason is end turn, and its text is the answer.
 
-00:03:51.071 --> 00:03:55.811
+00:03:50.799 --> 00:03:55.539
 Now put this turn into a loop. In Python, the core is this short.
 
-00:03:56.511 --> 00:03:59.099
+00:03:56.239 --> 00:03:58.827
 The list of messages starts with the question.
 
-00:03:59.799 --> 00:04:04.728
+00:03:59.527 --> 00:04:04.456
 The loop calls the model with the full list, and it adds the reply to the list.
 
-00:04:05.428 --> 00:04:10.592
+00:04:05.156 --> 00:04:10.320
 If the stop reason is not tool use, the loop returns the text and ends.
 
-00:04:11.292 --> 00:04:16.720
+00:04:11.020 --> 00:04:16.448
 If it is tool use, your code runs the tool, and the result goes into the list too.
 
-00:04:17.420 --> 00:04:19.345
+00:04:17.148 --> 00:04:19.073
 Then the next turn starts.
 
-00:04:20.045 --> 00:04:23.377
+00:04:19.773 --> 00:04:23.105
 A model that uses tools in such a loop is called an agent.
 
-00:04:25.577 --> 00:04:32.540
+00:04:25.305 --> 00:04:32.268
 Max writes a small coding agent with this loop and three tools: run tests, read file, edit file.
 
-00:04:33.240 --> 00:04:38.282
+00:04:32.968 --> 00:04:38.009
 It runs the tests, and one is red: the fee is thirty, but it must be zero.
 
-00:04:38.982 --> 00:04:43.130
+00:04:38.709 --> 00:04:42.858
 So it reads the file with the fee, and it changes one number in the code.
 
-00:04:43.830 --> 00:04:49.617
+00:04:43.558 --> 00:04:49.345
 It runs the tests again, but the test is still red, because two days still cost thirty dollars.
 
-00:04:50.317 --> 00:04:53.959
+00:04:50.045 --> 00:04:53.687
 So it reads the file again, and it changes the number one more time.
 
-00:04:54.659 --> 00:04:58.221
+00:04:54.387 --> 00:04:57.949
 Now both tests are green, and the model writes its answer.
 
-00:04:58.921 --> 00:05:03.541
+00:04:58.649 --> 00:05:03.269
 No code planned these steps. The model picked each one from the last result.
 
-00:05:05.741 --> 00:05:10.008
+00:05:05.469 --> 00:05:09.736
 But each turn has a price, because the model keeps nothing between two calls.
 
-00:05:10.708 --> 00:05:14.254
+00:05:10.436 --> 00:05:13.982
 So each call sends the full list again, and you pay for it again.
 
-00:05:14.954 --> 00:05:19.273
+00:05:14.682 --> 00:05:19.001
 We count the text in tokens, and a token is a small piece of text.
 
-00:05:19.973 --> 00:05:24.621
+00:05:19.701 --> 00:05:24.349
 Look at a run with three calls. The first call used four hundred ninety-five tokens.
 
-00:05:25.321 --> 00:05:30.222
+00:05:25.049 --> 00:05:29.950
 The second used six hundred sixty-six, and the third used seven hundred eighty-one.
 
-00:05:30.922 --> 00:05:34.310
+00:05:30.650 --> 00:05:34.038
 So three short calls used nearly two thousand tokens.
 
-00:05:36.510 --> 00:05:39.502
+00:05:36.238 --> 00:05:39.229
 What if the model asks for tools again and again?
 
-00:05:40.202 --> 00:05:45.558
+00:05:39.929 --> 00:05:45.286
 Then the loop never ends, and the bill grows. So your code has four limits.
 
-00:05:46.258 --> 00:05:50.038
+00:05:45.986 --> 00:05:49.766
 For a short question, a run has at most six calls to the model.
 
-00:05:50.738 --> 00:05:54.251
+00:05:50.466 --> 00:05:53.979
 It uses at most twenty thousand tokens and sixty seconds.
 
-00:05:54.951 --> 00:05:59.237
+00:05:54.679 --> 00:05:58.965
 And an exact copy of a request does not run a second time.
 
-00:05:59.937 --> 00:06:03.107
+00:05:59.665 --> 00:06:02.835
 The model cannot change these limits, because they are in your code.
 
-00:06:05.307 --> 00:06:10.904
+00:06:05.035 --> 00:06:10.632
 Now Max puts the same loop into his bill app. Its two tools read a payment and read a bill.
 
-00:06:11.604 --> 00:06:17.696
+00:06:11.332 --> 00:06:17.424
 A user asks about two payments: did both go through, and if one failed, how much is still due?
 
-00:06:18.396 --> 00:06:20.647
+00:06:18.124 --> 00:06:20.375
 First the model asks for both payments.
 
-00:06:21.347 --> 00:06:25.217
+00:06:21.075 --> 00:06:24.945
 One went through, and one failed, and the result names its bill.
 
-00:06:25.917 --> 00:06:29.942
+00:06:25.645 --> 00:06:29.670
 Now the model asks for this bill, and no code planned that step.
 
-00:06:30.642 --> 00:06:33.841
+00:06:30.370 --> 00:06:33.569
 The bill says forty-one dollars and seventy-five cents.
 
-00:06:34.541 --> 00:06:37.664
+00:06:34.269 --> 00:06:37.392
 So the model writes the right answer, and the loop ends.
 
-00:06:39.864 --> 00:06:41.897
+00:06:39.592 --> 00:06:41.624
 But a run can also stop too early.
 
-00:06:42.597 --> 00:06:45.592
+00:06:42.324 --> 00:06:45.320
 We ran this question thirty times with a small model.
 
-00:06:46.292 --> 00:06:49.027
+00:06:46.020 --> 00:06:48.754
 In twelve runs, the model did not read the bill.
 
-00:06:49.727 --> 00:06:53.141
+00:06:49.454 --> 00:06:52.869
 It invented an amount, for example five hundred dollars.
 
-00:06:53.841 --> 00:06:59.607
+00:06:53.569 --> 00:06:59.335
 Each run ended normally, with the stop reason end turn, so no limit found the mistake.
 
-00:07:00.307 --> 00:07:05.250
+00:07:00.035 --> 00:07:04.978
 A normal end says that the model stopped. It does not say that the answer is right.
 
-00:07:07.450 --> 00:07:12.929
+00:07:07.178 --> 00:07:12.657
 So your code checks the answer before the user sees it, as the desk checked the price.
 
-00:07:13.629 --> 00:07:17.208
+00:07:13.357 --> 00:07:16.936
 It takes each amount from the answer, here five hundred dollars.
 
-00:07:17.908 --> 00:07:19.992
+00:07:17.636 --> 00:07:19.720
 Is this amount in a tool result?
 
-00:07:20.692 --> 00:07:26.674
+00:07:20.420 --> 00:07:26.402
 It is not, so your code asks the model again, with one more sentence: read the bill first.
 
-00:07:27.374 --> 00:07:31.765
+00:07:27.102 --> 00:07:31.493
 If the second answer is wrong too, the user gets a text with no amount.
 
-00:07:32.465 --> 00:07:36.200
+00:07:32.193 --> 00:07:35.928
 With this check, no invented amount came through in thirty runs.
 
-00:07:36.900 --> 00:07:42.587
+00:07:36.628 --> 00:07:42.315
 A coding agent has such a check too: your code runs the tests, and does not trust the word done.
 
-00:07:44.787 --> 00:07:48.299
+00:07:44.515 --> 00:07:48.027
 Not every job needs an agent, so ask three questions.
 
-00:07:48.999 --> 00:07:53.169
+00:07:48.727 --> 00:07:52.897
 Can the model answer from the text that you send? Then one call is enough.
 
-00:07:53.869 --> 00:07:59.493
+00:07:53.597 --> 00:07:59.221
 Are the steps always the same? Then write them in your code, because this costs less.
 
-00:08:00.193 --> 00:08:04.293
+00:07:59.921 --> 00:08:04.021
 Does each step depend on the result before it? Then use the loop.
 
-00:08:04.993 --> 00:08:10.789
+00:08:04.721 --> 00:08:10.517
 For example: repair a red test, look for an error in a log, or answer a question about a bill.
 
-00:08:11.489 --> 00:08:14.219
+00:08:11.217 --> 00:08:13.947
 The lesson Workflow or agent shows how to choose.
 
-00:08:16.419 --> 00:08:18.392
+00:08:16.147 --> 00:08:18.120
 A few rules keep the loop safe.
 
-00:08:19.092 --> 00:08:22.480
+00:08:18.820 --> 00:08:22.208
 Limit the full run, and not only one reply.
 
-00:08:23.180 --> 00:08:28.360
+00:08:22.908 --> 00:08:28.088
 Write one log line for each step, so you can see why a run went wrong.
 
-00:08:29.060 --> 00:08:33.277
+00:08:28.788 --> 00:08:33.005
 Check the result with code: run the tests, or compare the amount.
 
-00:08:33.977 --> 00:08:39.710
+00:08:33.705 --> 00:08:39.438
 Let the model ask for both payments in one step, because a short run fails less.
 
-00:08:40.410 --> 00:08:44.849
+00:08:40.138 --> 00:08:44.577
 Do not trust a normal end, because it only says that the model stopped.
 
-00:08:45.549 --> 00:08:48.694
+00:08:45.277 --> 00:08:48.422
 Do not copy a loop from the web that has no limit.
 
-00:08:49.394 --> 00:08:53.206
+00:08:49.122 --> 00:08:52.934
 Do not give the loop a tool that pays or deletes, if no person approves it.
 
-00:08:55.406 --> 00:08:57.636
+00:08:55.134 --> 00:08:57.364
 Look at the whole picture one more time.
 
-00:08:58.336 --> 00:09:02.363
+00:08:58.064 --> 00:09:02.091
 The question goes into the list, and your code calls the model.
 
-00:09:03.063 --> 00:09:08.466
+00:09:02.791 --> 00:09:08.194
 The model picks a tool, your code runs it, and the result goes into the list.
 
-00:09:09.166 --> 00:09:14.357
+00:09:08.894 --> 00:09:14.085
 The limits stop a run that is too long, and the check stops a wrong answer.
 
-00:09:15.057 --> 00:09:18.788
+00:09:14.785 --> 00:09:18.516
 The model picks the next step, but your code owns the loop.
 
-00:09:19.488 --> 00:09:23.690
+00:09:19.216 --> 00:09:23.418
 Now write this loop one time by hand, with the code of the lesson.
 
-00:09:24.390 --> 00:09:28.942
+00:09:24.118 --> 00:09:28.670
 Then set the limit to one step, and look at how your code stops the run.

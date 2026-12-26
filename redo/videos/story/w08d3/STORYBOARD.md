@@ -44,13 +44,13 @@ Total: about 9:41.
 
 ### 1. An agent that never stops
 
-**Picture:** Max in the office at night, and a big wheel. In its middle is the AI agent, at its rim hang three steps: read, change, test. The test turns to clay, and the wheel turns again and again. The sign at its foot counts the money. At the end the sign says your code, a block stops the wheel, and the name of the topic stands at the left.
+**Picture:** Max in the office at night, and a dark terminal with a short script: until the test is green, start the coding agent again. Behind the scene, a big wheel: in its middle is the AI agent, at its rim hang three steps: read, change, test. The test is red, so the terminal shows turn after turn, from 20:00 to 07:00, and the wheel turns again and again. Below it, turns and cost grow. At the end the name of the topic stands at the left, and a limit stops the wheel.
 
-1. In the evening, Max, a developer, gives an AI agent one small job: repair the red test.
+1. In the evening, Max gives an AI agent one order: work until the red test is green.
 2. The agent, a program with an AI model, reads the code, changes a line, runs the test, and again.
 3. The test stays red, so it goes around again and again, and each turn costs money.
 4. In the morning, the test is still red, and the bill is large.
-5. No error came, and nothing stopped the agent, because nobody told it when to stop.
+5. No error came, and nothing stopped the agent, because nobody gave it a limit.
 6. This circle is the agent loop: a model picks a step, your code does it, and the model picks again.
 7. In this video, you write this loop, stop it in time, and check its work.
 
