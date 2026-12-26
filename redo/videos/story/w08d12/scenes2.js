@@ -8,7 +8,7 @@
     var s = '', P1 = '  tool get_payment_status {"payment_id": "PAY-0042"}: 5.0 s, error', P2 = P1.replace('42', '43');
     s += part('<rect class="hl" x="506" y="102" width="684" height="58" rx="18"/>' + k.msg(0, 108, ['Did both payments go through, and how much do I still owe?'], { right: 1184 }).s, KP({ on: 0, now: ['1@question'] }));
     s += t.shell(96, 176, 1088, 5, 'Terminal: the trace of this run', [['call 1: 495 tokens, stop_reason tool_use', { on: 2, now: ['2@model'], wait: '@model' }], [P1, { on: 2, now: ['2@five', '3@two', '6@two'], wait: '@each' }, 1], [P2, { on: 2, now: ['2@five', '3@two', '6@two'], wait: L(2, '@each', 0) + 300 }, 1], ['call 2: 607 tokens, stop_reason end_turn', { on: 3, now: ['3@reads'], wait: '@reads' }], ['stop: answer after 2 calls, 1102 tokens, 20.8 s in this run', { on: 6, now: ['6@ends'], wait: 0 }]], { on: 1, wait: '@limit' });
-    s += part('<rect class="hl" x="90" y="444" width="842" height="88" rx="18"/>' + k.msg(96, 450, ['The system could not provide the information for payments PAY-0042 and', 'PAY-0043 right now. I apologize, but this data is currently unavailable to me.'], {}).s, KP({ on: 4, now: ['4@writes', '5@answer'], wait: '@writes' })) + w.ok(958, 488, { on: 5, wait: '@true' });
+    s += part('<rect class="hl" x="90" y="444" width="852" height="88" rx="18"/>' + k.msg(96, 450, ['The system could not provide the information for payments PAY-0042 and', 'PAY-0043 right now. I apologize, but this data is currently unavailable to me.'], {}).s, KP({ on: 4, now: ['4@writes', '5@answer'], wait: '@writes' })) + w.ok(974, 488, { on: 5, wait: '@true' });
     s += w.tag('Only the trace shows it', 236, 584, { on: 6, now: ['6@trace'], wait: '@trace' }) + w.card(760, 552, 424, ['Dashboard of the team', 'Tool errors: 2'], { on: 7, now: ['7@errors', '7@dashboard'], wait: '@counts' }, RC) + w.note(96, 636, 'Real run: qwen3.5:4b on our computer', { on: 4, wait: '@available' });
     return { s: s, dy: -4 };
   };
@@ -20,7 +20,7 @@
     s += w.who('Kate', 976, 270, 1.6, { on: 0, off: 5, now: ['1@kate'] });
     s += w.txt(R, 134, 'Without the limit', { on: 5, wait: 0 }, B) + t.shell(R, 152, RW, 2, 'Terminal', [['$ uv run pytest', { on: 5, wait: 200 }], ['1 failed', { on: 5, now: ['5@fails'], wait: '@fails' }, 1]], { on: 5, wait: 0 });
     s += w.txt(R, 336, 'With the limit', { on: 6, wait: 0 }, B) + t.shell(R, 354, RW, 2, 'Terminal', [['$ uv run pytest', { on: 6, wait: 200 }], ['1 passed', { on: 6, now: ['6@passes'], wait: '@passes' }]], { on: 6, wait: 0 });
-    s += w.pr(X, 482, WD, 122, 'A limit for each tool call', 58, { on: 7, now: ['7@pull'], wait: '@pull' }) + w.approved(X + 24, 572, 'All tests pass', { on: 7, wait: '@request' }) + w.who('Max', 890, 590, 1.05, { on: 7, now: ['7@teammate'], wait: '@teammate' }, { flip: 1 }, 0) + w.txt(930, 580, 'A teammate reads it', { on: 7, wait: '@reads' });
+    s += w.pr(X, 482, WD, 122, 'A limit for each tool call', 58, { on: 7, now: ['7@pull'], wait: '@pull' }) + w.approved(X + 24, 572, 'All tests pass', { on: 7, wait: '@request' }) + w.who('Max', 890, 590, 1.05, { on: 7, now: ['7@teammate'], wait: '@teammate' }, { flip: 1 }, 0) + w.txt(948, 580, 'A teammate reads it', { on: 7, wait: '@reads' });
     return { s: s, dy: 2 };
   };
 

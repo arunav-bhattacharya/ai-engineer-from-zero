@@ -54,11 +54,11 @@
   // step 5: each part of the shop gets its place in the app
   S[5] = function () {
     var X = 96, C = [X + 110, X + 420, X + 720], H = 88, Y = 112, HD = 58, r = function (pic, a, b, c, n, wa, wb, wc) { return [function (y) { return part(pic(y) + text(C[0], y + 8, a), KP({ on: 1, wait: 0 })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [c, { on: n, wait: wc }]]; };
-    var man = function (c, f) { return function (y) { return draw('Figure', X + 56, y + 30, .74, Object.assign({}, c, f)); }; };
+    var man = function (name) { return function (y) { return k.ink.portrait(X + 56, y + 30.7, .714, name, 1, {}); }; };      // the same two people as in the shop of step 4 (cv.py people)
     var s = t.grid(X, Y, 1088, HD, H, C, [['In the shop', { on: 1, wait: 0 }], ['In the app', { on: 1, wait: '@app' }], ['Its job', { on: 1, wait: '@part' }]], [
-      r(man(t.SELLER), 'The seller', 'The model', 'Talks to the customer', 2, '@seller', '@model', '@talks'),
+      r(man('Daniel'), 'The seller', 'The model', 'Talks to the customer', 2, '@seller', '@model', '@talks'),
       r(function (y) { return '<g transform="translate(' + (X + 56) + ' ' + y + ')">' + t.slip() + '</g>'; }, 'The ticket', 'The tool call', 'Asks for one tool', 3, '@ticket', '@call', '@asks'),
-      r(man(t.MATE), 'The colleague', 'Your code', 'Checks and does the work', 4, '@colleague', '@code', '@code+400'),
+      r(man('Nina'), 'The colleague', 'Your code', 'Checks and does the work', 4, '@colleague', '@code', '@code+400'),
       r(function (y) { return draw('ShoeStock', X + 56, y + 4, .2); }, 'The shelves', 'The database', 'Holds the bills', 4, '@shelves', '@database', '@database+400'),
       r(function (y) { return draw('ShoeBox', X + 56, y + 14, 1.15, { c: 2 }); }, 'The box', 'The tool result', 'Facts for the model', 5, '@box', '@result', '@facts')]);
     s += part('<rect x="' + (C[1] - 22) + '" y="' + (Y - 6) + '" width="280" height="' + (HD + 5 * H + 16) + '" rx="14" fill="none" stroke="' + NAVY + '" stroke-width="3"/>', KP({ on: 6, wait: '@only' }));
@@ -102,7 +102,7 @@
       items.push({ k: 'top' + i, t: i + 1, w: 134, h: 38, c: 'sky', f: { d: 48, r: 14 }, at: at(x, GY - 94, { z: 52 }), path: [[0]] }); items.push({ k: 'bar' + i, t: '', w: 88, h: 16, c: 'blue', f: { d: 14, r: 8 }, at: at(x, GY + 10, { z: 56 }), path: [[0], [n, 'go', b, 460, at(x, GY - 58, { z: 56, s: .92 })]] }); });
     items.push({ k: 'bill', t: '$84.20', sub: 'Dec 28, 2026', w: 190, h: 88, c: 'mint', f: { d: 40, r: 16 }, at: at(1088, GY + 156, { z: 50 }), dx: -1, path: [[7, 'drop', L(7, '@eighty', 100), 760]], up: 30 });
     var d = k.d3({ id: 'k8', g: 0, items: items, cam: [2600, '50% 24%'] }); s += d.s;
-    [['In the list?', 'Yes: get_bill', 2, '@is', L(2, '@list', 0)], ['Input correct?', 'Yes: bill_id is there', 3, '@is', L(3, '@correctly', 0)], ['This customer?', 'Yes: customer 7', 4, '@is', 0]].forEach(function (r, i) { s += t.duo(GX[i] - 119, 322, 238, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', t.G, { on: i === 2 ? 6 : r[2], wait: i === 2 ? '@yes' : r[4] }); });
+    [['In the list?', 'Yes: get_bill', 2, '@is', L(2, '@list', 0)], ['Input correct?', 'Yes: a bill_id', 3, '@is', L(3, '@correctly', 0)], ['This customer?', 'Yes: customer 7', 4, '@is', 0]].forEach(function (r, i) { s += t.duo(GX[i] - 119, 322, 238, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', t.G, { on: i === 2 ? 6 : r[2], wait: i === 2 ? '@yes' : r[4] }); });
     s += t.txt(GX[2] - 95, 395, 'Or another one?', { on: 4, off: '6@yes', now: [], wait: '@another' }, t.GREY);
     s += t.duo(GX[2] - 119, 436, 238, 'Login', 'Customer 7', { on: 5, now: ['5@login', '5@customer'], wait: '@customer' }, '#7FA487', {}, { on: 5, wait: '@customer' }) + t.ar('M' + GX[2] + ',434 V430', [GX[2], 420], { on: 5, now: ['5@login'], wait: '@login' }, GREEN, { a: -90 });
     s += t.duo(96, 436, 640, 'The third question', 'The customer comes from the login, not the model', { on: 5, now: [], wait: 0 }, NAVY, 0, { on: 5, wait: '@never' });

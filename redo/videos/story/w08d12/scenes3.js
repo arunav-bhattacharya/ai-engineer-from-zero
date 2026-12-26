@@ -57,7 +57,7 @@
   S[17] = function () {
     var t = k.o12, w = k.work, KP = t.KP, B = t.B, s = '', P = { x: 500, y: 250, rx: -9, ry: -9 }, at = function (x, y, z) { return v.on(P, { x: x, y: y, z: z === undefined ? -30 : z }); }, Q = { x: 1050, y: 306, z: 0, rx: -9, ry: -9 }, MO = { x: 1050, y: 154, z: 0, rx: -9, ry: -9 };
     var H = [['Saved state', 2, '@state', 'sand'], ['Limit: 5 seconds', 3, '@waits', 'sky'], ['FAILED', 4, '@failed', 'clay'], ['Trace', 4, '@trace', 'slate']], HP = H.map(function (r, i) { return at(0, -60 + i * 54); });
-    s += w.who({ top: '#7FA487', topD: '#6B8F73', hair: '#4A3B33', skin: '#C99A7B', skinD: '#B48566' }, 156, 268, 1.45, { on: 0, now: ['2@customer', '5@customer'] }, 0, 'Customer');
+    s += w.who('cu21', 156, 268, 1.45, { on: 0, now: ['2@customer', '5@customer'] }, 0, 'Customer');
     s += v.scene(v.glass('e17h', 350, 288, '', { d: 84, r: 24, e: 8 }) + name3('e17n', 'Harness') + H.map(function (r, i) { return v.solid('e17j' + i, r[0], 280, 46, r[3], { d: 28, fs: 23, r: 10 }); }).join('') + v.solid('e17m', 'Model', 200, 86, 'violet', { d: 44, fs: 26 }) + service('e17p', 236, 138, 46), { on: 0 }, 'e17cam', [2400, '50% 34%']);
     s += w.ar('M226,190 H300', [312, 190], { on: 2, wait: '@asks' }) + w.ar('M694,140 H922', [934, 140], { on: 2, wait: '@calls' }) + w.ar('M930,172 H706', [694, 172], { on: 3, wait: '@asks' }, GREEN, { a: 180 }) + w.ar('M694,306 H904', [916, 306], { on: 3, wait: '@waits' }) + part(text(806, 340, 'No answer', { a: 'middle', c: 'badt', s: 'font-weight:650' }), KP({ on: 4, wait: '@no' })) + w.no(890, 332, { on: 4, wait: '@answer' });
     s += w.ar('M310,240 H238', [226, 240], { on: 5, wait: '@tells' }, GREEN, { a: 180 }) + w.tag('Not available now', 192, 372, { on: 5, now: ['5@truth'], wait: '@truth' });

@@ -24,30 +24,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The amount that nobody read |  | 39 s |
-| 2 | An amount from nowhere |  | 27 s |
-| 3 | What the model can see |  | 25 s |
-| 4 | A shoe in size 38 |  | 33 s |
-| 5 | The same in the app |  | 28 s |
-| 6 | Write a tool and describe it |  | 35 s |
-| 7 | The model writes a request |  | 29 s |
-| 8 | Your code checks, then reads |  | 32 s |
-| 9 | The result goes back |  | 32 s |
-| 10 | The repair in the terminal |  | 42 s |
-| 11 | Your coding assistant does the same |  | 34 s |
-| 12 | Two bills, two requests |  | 21 s |
-| 13 | When a result is lost |  | 27 s |
-| 14 | Say what went wrong |  | 36 s |
-| 15 | A right form, a wrong bill |  | 40 s |
-| 16 | When to use a tool, and when not |  | 38 s |
-| 17 | Dos and don’ts |  | 49 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | The amount that nobody read |  | 41 s |
+| 2 | An amount from nowhere |  | 28 s |
+| 3 | What the model can see |  | 26 s |
+| 4 | A shoe in size 38 |  | 34 s |
+| 5 | The same in the app |  | 29 s |
+| 6 | Write a tool and describe it |  | 37 s |
+| 7 | The model writes a request |  | 31 s |
+| 8 | Your code checks, then reads |  | 33 s |
+| 9 | The result goes back |  | 33 s |
+| 10 | The repair in the terminal |  | 44 s |
+| 11 | Your coding assistant does the same |  | 36 s |
+| 12 | Two bills, two requests |  | 22 s |
+| 13 | When a result is lost |  | 28 s |
+| 14 | Say what went wrong |  | 38 s |
+| 15 | A right form, a wrong bill |  | 42 s |
+| 16 | When to use a tool, and when not |  | 39 s |
+| 17 | Dos and don’ts |  | 51 s |
+| 18 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:58.
+Total: about 10:23.
 
 ### 1. The amount that nobody read
 
-**Picture:** A customer with a phone, and a solid counter with two rooms. In the upper room, wheels of digits roll and stop at a wrong amount. The real bill lies in the lower room, and a floor between them keeps it there. Then a request goes down, the bill comes up, and the digits are right.
+**Picture:** A customer asks for the amount of a bill, and the app answers with a wrong one. The real bill lies in a drawer of a cabinet, your database. The drawer opens for the viewer and shuts again: the model cannot look in there. Then the model asks, the drawer opens, and the real bill comes out.
 
 1. A customer asks your app: how much is my power bill?
 2. An AI model writes the answer: fifty-four dollars and thirty-two cents. It sounds sure.

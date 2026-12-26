@@ -8,7 +8,7 @@
     B: B, bold: bold, KP: KP, at: at, A: A, RED: RED, LAW: LAW, SEC: SEC, COL: COL, LP: LP, SP: SP, KP2: KP2, LILAC: '#A394B8',
     room: function (o, g) { g = g || A; return part(draw('LawFirm', g.x, g.y, g.f), KP(o)); },
     lawyer: function (o, g, f) { g = g || A; var q = at(g, LP[0], LP[1]); return k.solid(draw('LawyerDesk', q[0], q[1], g.f, Object.assign({ who: LAW, pages: 1 }, f)), o, halo(q[0], q[1] + 6, 56 * g.f, 27 * g.f)); },
-    kate: function (o, g) { g = g || A; var q = at(g, KP2[0], KP2[1]); return k.solid(draw('Seated', q[0], q[1], g.f, { who: k.CAST.Kate }), o, halo(q[0] + 4, q[1], 30 * g.f, 14 * g.f)); },
+    kate: function (o, g) { g = g || A; var q = at(g, KP2[0], KP2[1]); return k.solid(draw('Figure', q[0], q[1], g.f, k.CAST.Kate), o, halo(q[0] + 4, q[1], 30 * g.f, 14 * g.f)); },
     sec: function (o, g, f) { g = g || A; var q = at(g, SP[0], SP[1]); return k.solid(draw('PhoneDesk', q[0], q[1], g.f, Object.assign({ who: SEC }, f)), o, halo(q[0], q[1] + 6, 60 * g.f, 29 * g.f)); },
     // all people of the office at rest; o: what is highlighted when
     office: function (n) { n = n || {}; return t.room({ on: 0 }) + t.kate({ on: 0, now: n.k }) + t.lawyer({ on: 0, now: n.l }) + (n.s === 0 ? '' : t.sec({ on: 0, now: n.s }, A, n.f)); },

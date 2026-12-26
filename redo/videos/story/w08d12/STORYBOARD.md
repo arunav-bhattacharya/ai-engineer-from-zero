@@ -23,29 +23,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The answer that never comes |  | 40 s |
-| 2 | An empty chat |  | 33 s |
-| 3 | A clock that does not help |  | 27 s |
-| 4 | The office of the lawyer | Office | 23 s |
-| 5 | Only music | Office | 18 s |
+| 1 | The answer that never comes |  | 42 s |
+| 2 | An empty chat |  | 34 s |
+| 3 | A clock that does not help |  | 28 s |
+| 4 | The office of the lawyer | Office | 24 s |
+| 5 | Only music | Office | 19 s |
 | 6 | The red note | Office | 21 s |
-| 7 | The same in the app |  | 24 s |
-| 8 | The harness |  | 36 s |
-| 9 | A limit for each call |  | 28 s |
-| 10 | The same question again |  | 34 s |
-| 11 | A test with a silent service |  | 33 s |
-| 12 | An okay with no data |  | 28 s |
-| 13 | Save before each call |  | 34 s |
-| 14 | Break it on purpose |  | 32 s |
-| 15 | When do you need a harness? |  | 34 s |
-| 16 | Dos and don’ts |  | 47 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 7 | The same in the app |  | 25 s |
+| 8 | The harness |  | 38 s |
+| 9 | A limit for each call |  | 29 s |
+| 10 | The same question again |  | 36 s |
+| 11 | A test with a silent service |  | 34 s |
+| 12 | An okay with no data |  | 29 s |
+| 13 | Save before each call |  | 36 s |
+| 14 | Break it on purpose |  | 33 s |
+| 15 | When do you need a harness? |  | 35 s |
+| 16 | Dos and don’ts |  | 49 s |
+| 17 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:44.
+Total: about 9:06.
 
 ### 1. The answer that never comes
 
-**Picture:** A customer with a phone. The question goes into the closed payment service, the hands of a large clock turn, and nothing comes back. Then the name of the topic.
+**Picture:** A customer on a station platform, his phone with a chat that stays empty, and behind the scene the AI model and the payment service. The question goes into the service, nothing comes back, and the minutes go from 0 to 60. Then the code stands around the model, and a clear answer comes.
 
 1. A customer asks your app: did my payment go through?
 2. An AI model writes the answer, and for this fact, your app must ask the payment service.

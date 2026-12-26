@@ -1,322 +1,322 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.672
+00:00:00.800 --> 00:00:03.819
 A customer asks your app: did my payment go through?
 
-00:00:04.372 --> 00:00:10.405
+00:00:04.519 --> 00:00:10.876
 An AI model writes the answer, and for this fact, your app must ask the payment service.
 
-00:00:11.105 --> 00:00:15.785
+00:00:11.576 --> 00:00:16.500
 One minute goes by, then ten, and the payment service does not answer.
 
-00:00:16.485 --> 00:00:22.038
+00:00:17.200 --> 00:00:23.058
 The chat stays empty. The customer does not know if the bill is paid, and your team sees no error.
 
-00:00:22.738 --> 00:00:27.895
+00:00:23.758 --> 00:00:29.188
 The model cannot end this wait, because it does not run this call. Your code does.
 
-00:00:28.595 --> 00:00:32.778
+00:00:29.888 --> 00:00:34.298
 All the code around the model has a name, the harness, and it decides when to stop.
 
-00:00:33.478 --> 00:00:38.269
+00:00:34.998 --> 00:00:40.045
 In this video, you set a time limit, you test it, and you turn silence into a clear answer.
 
-00:00:40.469 --> 00:00:46.076
+00:00:42.245 --> 00:00:48.151
 Kate is a developer, and today she is on call: when the app breaks, she repairs it.
 
-00:00:46.776 --> 00:00:52.486
+00:00:48.851 --> 00:00:54.866
 Her team builds a bill app with an assistant, a chat that answers questions about payments.
 
-00:00:53.186 --> 00:00:57.590
+00:00:55.566 --> 00:01:00.200
 A customer asks: did both payments go through, and how much do I still owe?
 
-00:00:58.290 --> 00:01:03.454
+00:01:00.900 --> 00:01:06.339
 Kate runs the same question on her laptop and reads the trace, the list of all calls in one run.
 
-00:01:04.154 --> 00:01:06.704
+00:01:07.039 --> 00:01:09.720
 It shows one call to the model, and then nothing.
 
-00:01:07.404 --> 00:01:10.421
+00:01:10.420 --> 00:01:13.595
 The app called the payment service, and the service never answered.
 
-00:01:12.621 --> 00:01:16.772
+00:01:15.795 --> 00:01:20.145
 The app has a clock, and each run must end after sixty seconds.
 
-00:01:17.472 --> 00:01:22.592
+00:01:20.845 --> 00:01:26.242
 Kate reads the code. It is a loop: call the model, run a tool, and start again.
 
-00:01:23.292 --> 00:01:26.355
+00:01:26.942 --> 00:01:30.160
 The code reads its clock only before it calls the model.
 
-00:01:27.055 --> 00:01:31.658
+00:01:30.860 --> 00:01:35.718
 But this run waits for the payment service, so it never comes back to that line.
 
-00:01:32.358 --> 00:01:36.808
+00:01:36.418 --> 00:01:41.096
 In our test, we stopped such a run by hand after one hundred twenty seconds.
 
-00:01:39.008 --> 00:01:42.000
+00:01:43.296 --> 00:01:46.447
 Kate knows the same problem from the office of her lawyer.
 
-00:01:42.700 --> 00:01:46.747
+00:01:47.147 --> 00:01:51.406
 She sells her flat, but she still owes the bank a part of its price.
 
-00:01:47.447 --> 00:01:49.943
+00:01:52.106 --> 00:01:54.740
 The lawyer needs the exact amount for the contract.
 
-00:01:50.643 --> 00:01:54.694
+00:01:55.440 --> 00:01:59.714
 So the lawyer says: ask the bank how much Kate still owes.
 
-00:01:55.394 --> 00:01:59.014
+00:02:00.414 --> 00:02:04.228
 The secretary makes this call, because the lawyer talks with Kate.
 
-00:02:01.214 --> 00:02:05.049
+00:02:06.428 --> 00:02:10.452
 The bank says: one moment, please. Then only music plays.
 
-00:02:05.749 --> 00:02:09.079
+00:02:11.152 --> 00:02:14.644
 A clock hangs on the wall, but nobody looks at it during a call.
 
-00:02:09.779 --> 00:02:13.501
+00:02:15.344 --> 00:02:19.236
 The telephone helps more, because its display shows the minutes of this call.
 
-00:02:14.201 --> 00:02:16.740
+00:02:19.936 --> 00:02:22.611
 After five minutes, the secretary ends the call.
 
-00:02:18.940 --> 00:02:21.371
+00:02:24.811 --> 00:02:27.386
 Now the lawyer must know what happened.
 
-00:02:22.071 --> 00:02:27.031
+00:02:28.086 --> 00:02:33.314
 So the secretary writes a red note: no answer from the bank, do not guess.
 
-00:02:27.731 --> 00:02:29.898
+00:02:34.014 --> 00:02:36.303
 She puts it on the desk of the lawyer.
 
-00:02:30.598 --> 00:02:33.594
+00:02:37.003 --> 00:02:40.174
 The lawyer tells Kate that nobody knows the amount today.
 
-00:02:34.294 --> 00:02:36.853
+00:02:40.874 --> 00:02:43.565
 Kate hoped for a number, but this answer is true.
 
-00:02:39.053 --> 00:02:41.739
+00:02:45.765 --> 00:02:48.592
 An AI app can work like this office.
 
-00:02:42.439 --> 00:02:45.675
+00:02:49.292 --> 00:02:52.689
 The lawyer is the model, because it says what to ask next.
 
-00:02:46.375 --> 00:02:50.124
+00:02:53.389 --> 00:02:57.346
 The secretary is the code around the model.
 
-00:02:50.824 --> 00:02:53.488
+00:02:58.046 --> 00:03:00.855
 The bank is a tool, such as the payment service.
 
-00:02:54.188 --> 00:02:56.993
+00:03:01.555 --> 00:03:04.507
 The five minutes are the time limit for one tool call.
 
-00:02:57.693 --> 00:03:00.625
+00:03:05.207 --> 00:03:08.278
 The red note is a result that starts with the word failed.
 
-00:03:02.825 --> 00:03:05.787
+00:03:10.478 --> 00:03:13.577
 The code around the model has a name: the harness.
 
-00:03:06.487 --> 00:03:11.120
+00:03:14.277 --> 00:03:19.134
 The model only picks the next step, such as: ask the payment service.
 
-00:03:11.820 --> 00:03:16.684
+00:03:19.834 --> 00:03:24.931
 The harness does this step: it starts the tool and gives the result back to the model.
 
-00:03:17.384 --> 00:03:21.260
+00:03:25.631 --> 00:03:29.686
 The harness also saves the state, so a stopped run can go on.
 
-00:03:21.960 --> 00:03:24.447
+00:03:30.386 --> 00:03:32.992
 It writes the trace, one line for each call.
 
-00:03:25.147 --> 00:03:27.077
+00:03:33.692 --> 00:03:35.691
 And it decides when a run ends.
 
-00:03:27.777 --> 00:03:30.792
+00:03:36.391 --> 00:03:39.553
 The model and its harness together are an agent.
 
-00:03:31.492 --> 00:03:36.330
+00:03:40.253 --> 00:03:45.358
 Claude Code in your terminal has a harness too, and it sets a time limit for each command.
 
-00:03:38.530 --> 00:03:40.955
+00:03:47.558 --> 00:03:50.105
 Kate now adds the part that ends the wait.
 
-00:03:41.655 --> 00:03:46.896
+00:03:50.805 --> 00:03:56.327
 The harness starts the tool in its own thread, a second line of work in the same program.
 
-00:03:47.596 --> 00:03:50.879
+00:03:57.027 --> 00:04:00.482
 The main code waits for the result, but only for five seconds.
 
-00:03:51.579 --> 00:03:54.561
+00:04:01.182 --> 00:04:04.311
 If no result comes, the harness writes one itself.
 
-00:03:55.261 --> 00:03:59.775
+00:04:05.011 --> 00:04:09.768
 It says: failed, no answer in five seconds, do not call it again.
 
-00:04:00.475 --> 00:04:03.394
+00:04:10.468 --> 00:04:13.532
 The payment service is still silent, but the app goes on.
 
-00:04:05.594 --> 00:04:09.805
+00:04:15.732 --> 00:04:20.165
 Kate runs the question of the customer again, now with this limit.
 
-00:04:10.505 --> 00:04:14.917
+00:04:20.865 --> 00:04:25.496
 The model asks for both payments, and each call stops after five seconds.
 
-00:04:15.617 --> 00:04:19.168
+00:04:26.196 --> 00:04:29.923
 The model reads the two errors, and it does not call the service again.
 
-00:04:19.868 --> 00:04:22.550
+00:04:30.623 --> 00:04:33.433
 It writes that this data is not available now.
 
-00:04:23.250 --> 00:04:26.261
+00:04:34.133 --> 00:04:37.291
 The customer hoped for more, but this answer is true.
 
-00:04:26.961 --> 00:04:31.627
+00:04:37.991 --> 00:04:42.893
 This run ends like each normal run, and only the trace shows the two errors.
 
-00:04:32.327 --> 00:04:36.880
+00:04:43.593 --> 00:04:48.381
 So Kate also counts the tool errors on the dashboard, the page where her team watches the app.
 
-00:04:39.080 --> 00:04:43.679
+00:04:50.581 --> 00:04:55.415
 The limit works, but a later change can break it, so Kate writes a test.
 
-00:04:44.379 --> 00:04:48.781
+00:04:56.115 --> 00:05:00.735
 She cannot wait until the real service is silent again, so she builds a false one.
 
-00:04:49.481 --> 00:04:53.602
+00:05:01.435 --> 00:05:05.759
 The false service takes the call, and then it sleeps for sixty seconds.
 
-00:04:54.302 --> 00:04:59.656
+00:05:06.459 --> 00:05:12.073
 The test checks two things: the run ends in less than five seconds, and the result says failed.
 
-00:05:00.356 --> 00:05:02.140
+00:05:12.773 --> 00:05:14.630
 Without the limit, the test fails.
 
-00:05:02.840 --> 00:05:04.761
+00:05:15.330 --> 00:05:17.343
 With the limit, the test passes.
 
-00:05:05.461 --> 00:05:09.203
+00:05:18.043 --> 00:05:21.982
 Kate opens a pull request, and a teammate reads her change on GitHub.
 
-00:05:11.403 --> 00:05:15.799
+00:05:24.182 --> 00:05:28.790
 The next weak point is an empty answer, because it is not easy to see.
 
-00:05:16.499 --> 00:05:20.642
+00:05:29.490 --> 00:05:33.837
 A tool can say that its status is okay, but the amount is not there.
 
-00:05:21.342 --> 00:05:26.190
+00:05:34.537 --> 00:05:39.631
 In a large study, models invented an answer in about forty-five percent of such cases.
 
-00:05:26.890 --> 00:05:29.427
+00:05:40.331 --> 00:05:42.989
 After a clear error, they invented no answer.
 
-00:05:30.127 --> 00:05:34.196
+00:05:43.689 --> 00:05:47.950
 So Kate adds a check: the harness looks for data in each result.
 
-00:05:34.896 --> 00:05:36.653
+00:05:48.650 --> 00:05:50.491
 If it finds none, it writes failed.
 
-00:05:38.853 --> 00:05:43.694
+00:05:52.691 --> 00:05:57.791
 The next weak point is the app itself: it can stop in the middle of a run.
 
-00:05:44.394 --> 00:05:49.498
+00:05:58.491 --> 00:06:03.859
 The harness saves the state, all messages so far, before each call to the model.
 
-00:05:50.198 --> 00:05:54.280
+00:06:04.559 --> 00:06:08.858
 In our test, we stopped the program at call two, five times.
 
-00:05:54.980 --> 00:05:59.073
+00:06:09.558 --> 00:06:13.875
 Each new start went on at call two, so nobody paid for call one again.
 
-00:05:59.773 --> 00:06:04.815
+00:06:14.575 --> 00:06:19.881
 But the call that was open at the stop runs again, and a payment must not run two times.
 
-00:06:05.515 --> 00:06:10.241
+00:06:20.581 --> 00:06:25.555
 So each payment gets its own number, and the service pays each number only one time.
 
-00:06:12.441 --> 00:06:17.454
+00:06:27.755 --> 00:06:33.031
 Does each part of the harness work? To find out, Kate breaks one thing on purpose.
 
-00:06:18.154 --> 00:06:23.766
+00:06:33.731 --> 00:06:39.635
 She takes four faults: a silent service, an error, an empty answer and a crash.
 
-00:06:24.466 --> 00:06:28.176
+00:06:40.335 --> 00:06:44.239
 We ran each fault five times, with a small model on our computer.
 
-00:06:28.876 --> 00:06:31.974
+00:06:44.939 --> 00:06:48.192
 The harness reacted in each run where the fault came up.
 
-00:06:32.674 --> 00:06:35.999
+00:06:48.892 --> 00:06:52.393
 But two of the twenty answers had an amount that no tool gave.
 
-00:06:36.699 --> 00:06:41.202
+00:06:53.093 --> 00:06:57.831
 So the code must also compare each amount in the answer with the results of the tools.
 
-00:06:43.402 --> 00:06:47.150
+00:07:00.031 --> 00:07:03.954
 Not each app needs all these parts, so ask three questions.
 
-00:06:47.850 --> 00:06:50.947
+00:07:04.654 --> 00:07:07.893
 Does your code call the model only one time, with no tools?
 
-00:06:51.647 --> 00:06:54.249
+00:07:08.593 --> 00:07:11.311
 Then a time limit for this call is enough.
 
-00:06:54.949 --> 00:06:58.152
+00:07:12.011 --> 00:07:15.371
 Does a framework, a ready package of code, run the loop for you?
 
-00:06:58.852 --> 00:07:04.804
+00:07:16.071 --> 00:07:22.325
 Then use its harness, but read its limits. One stops after ten model calls, and another has none.
 
-00:07:05.504 --> 00:07:08.588
+00:07:23.025 --> 00:07:26.243
 Does your own code run the loop, and does the model use tools?
 
-00:07:09.288 --> 00:07:14.159
+00:07:26.943 --> 00:07:32.071
 Then build each part: limits, clear errors, a saved state and a trace.
 
-00:07:16.359 --> 00:07:18.285
+00:07:34.271 --> 00:07:36.301
 Follow a few rules when you build a harness.
 
-00:07:18.985 --> 00:07:24.031
+00:07:37.001 --> 00:07:42.304
 Give each tool call its own time limit, because one silent tool stops the whole run.
 
-00:07:24.731 --> 00:07:30.452
+00:07:43.004 --> 00:07:49.026
 Turn silence, errors and empty results into a clear failed, so the model does not guess.
 
-00:07:31.152 --> 00:07:35.921
+00:07:49.726 --> 00:07:54.745
 Save the state before each call to the model, so no finished call runs again.
 
-00:07:36.621 --> 00:07:42.571
+00:07:55.445 --> 00:08:01.716
 Break each part on purpose, and run each fault five times, because one good run proves nothing.
 
-00:07:43.271 --> 00:07:46.749
+00:08:02.416 --> 00:08:06.067
 Do not trust the clock of the run, because a silent tool blocks it.
 
-00:07:47.449 --> 00:07:51.662
+00:08:06.767 --> 00:08:11.206
 Do not trust the word okay, because the data can still be missing.
 
-00:07:52.362 --> 00:07:54.714
+00:08:11.906 --> 00:08:14.379
 Do not show an amount that no tool gave.
 
-00:07:55.414 --> 00:07:59.988
+00:08:15.079 --> 00:08:19.896
 And do not let a payment run without its own number, because a new start can pay it again.
 
-00:08:02.188 --> 00:08:03.891
+00:08:22.096 --> 00:08:23.879
 Look at the whole picture one more time.
 
-00:08:04.591 --> 00:08:08.674
+00:08:24.579 --> 00:08:28.870
 The customer asks, and the harness saves the state and calls the model.
 
-00:08:09.374 --> 00:08:14.088
+00:08:29.570 --> 00:08:34.533
 The model asks for the payment service, and the harness waits five seconds for it.
 
-00:08:14.788 --> 00:08:19.572
+00:08:35.233 --> 00:08:40.263
 No answer comes, so the harness writes failed, and the trace keeps this line.
 
-00:08:20.272 --> 00:08:24.155
+00:08:40.963 --> 00:08:45.046
 The model tells the customer the truth, and the chat is not empty.
 
-00:08:24.855 --> 00:08:29.029
+00:08:45.746 --> 00:08:50.133
 Now open your own app, and find one tool call that has no time limit.
 
-00:08:29.729 --> 00:08:33.435
+00:08:50.833 --> 00:08:54.734
 Make this tool silent on purpose, and look at what your app does.

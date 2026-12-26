@@ -77,7 +77,7 @@
     return { s: t.ask3([
       ['Is the text enough for the model?', 'To translate, to make it short', 'Yes', 'Use no tool', 'The model does it alone', 2, 3, 3 && k.when(2, '@text', 0), '@yes', '@itself', 0, 4],
       ['Does your code know the fact?', 'The app shows one open bill', 'Yes', 'Your code reads it first', 'It goes into the prompt', 4, 5, '@fact', '@yes', '@prompt', 0, 6],
-      ['Must the model choose?', 'What to look up, or an action', 'Yes', 'Use a tool', 'The model asks, your code checks', 6, 7, '@look', '@tool', '@tool+400', 1]
+      ['Must the model choose?', 'What to look up, or an action', 'Yes', 'Use a tool', 'It asks, your code checks', 6, 7, '@look', '@tool', '@tool+400', 1]
     ], 0, '@three') + t.duo(146, 510, 1038, 'The price of a tool', 'One more call to the model, and more text in each call: 354 tokens, not 27', { on: 7, now: ['7@price'], wait: '@price' }, '#C07F6E', {}, { on: 7, wait: '@more' }), dy: 6 };
   };
 
