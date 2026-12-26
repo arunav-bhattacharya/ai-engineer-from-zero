@@ -19,29 +19,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The minute is full |  | 40 s |
-| 2 | The same at work |  | 25 s |
-| 3 | The knot |  | 27 s |
-| 4 | The same for an answer |  | 29 s |
-| 5 | The quiz in the terminal |  | 26 s |
-| 6 | Four moves |  | 27 s |
-| 7 | The answer of Zoe |  | 31 s |
-| 8 | Four sentences in the pull request |  | 25 s |
-| 9 | Inside the model |  | 43 s |
-| 10 | The memory of the model |  | 32 s |
-| 11 | An old fact |  | 29 s |
-| 12 | The answer of today |  | 28 s |
-| 13 | Right, but weak |  | 30 s |
-| 14 | From your own work |  | 27 s |
-| 15 | When do you need the drill? |  | 26 s |
-| 16 | Dos and don’ts |  | 29 s |
-| 17 | The whole picture, and your turn |  | 25 s |
+| 1 | The minute is full |  | 42 s |
+| 2 | The same at work |  | 26 s |
+| 3 | The knot |  | 28 s |
+| 4 | The same for an answer |  | 30 s |
+| 5 | The quiz in the terminal |  | 27 s |
+| 6 | Four moves |  | 28 s |
+| 7 | The answer of Zoe |  | 33 s |
+| 8 | Four sentences in the pull request |  | 26 s |
+| 9 | Inside the model |  | 45 s |
+| 10 | The memory of the model |  | 34 s |
+| 11 | An old fact |  | 30 s |
+| 12 | The answer of today |  | 29 s |
+| 13 | Right, but weak |  | 31 s |
+| 14 | From your own work |  | 28 s |
+| 15 | When do you need the drill? |  | 27 s |
+| 16 | Dos and don’ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 26 s |
 
-Total: about 8:16.
+Total: about 8:37.
 
 ### 1. The minute is full
 
-**Picture:** A person in an interview and a glass box with the name One minute. The first words fall in as solid blocks: history, tool names, an old project. The box is full. The block with the risk does not fit, falls beside it and turns to clay. Then the name of the topic.
+**Picture:** Zoe in a library, and the video call of a job interview on her laptop with a clock of one minute. Behind the scene, her minute is a box: history, three tools and an old project fill it. The risk finds no place and turns to clay, and under it stands the note of the interviewer. Then the name of the topic.
 
 1. You are in an interview for a job as an AI engineer. The question is: what is a semantic cache?
 2. You know it. So you talk about its history, about three tools, and about an old project.

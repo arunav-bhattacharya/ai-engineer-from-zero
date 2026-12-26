@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The agent left its folder |  | 37 s |
-| 2 | What the list of calls shows |  | 35 s |
-| 3 | What a copy separates |  | 28 s |
-| 4 | A desk is not enough |  | 30 s |
-| 5 | The same rules for the agent |  | 30 s |
-| 6 | A check before each call |  | 30 s |
-| 7 | The check in code |  | 27 s |
-| 8 | A rule or a limit |  | 28 s |
-| 9 | Two more limits |  | 29 s |
-| 10 | A green test can lie |  | 35 s |
-| 11 | Five green, one accepted |  | 33 s |
-| 12 | A stop is a result |  | 30 s |
-| 13 | A test is a program too |  | 37 s |
-| 14 | The settings of a real tool |  | 37 s |
-| 15 | How much cage do you need? |  | 25 s |
-| 16 | Dos and don'ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The agent left its folder |  | 39 s |
+| 2 | What the list of calls shows |  | 37 s |
+| 3 | What a copy separates |  | 29 s |
+| 4 | A desk is not enough |  | 31 s |
+| 5 | The same rules for the agent |  | 31 s |
+| 6 | A check before each call |  | 32 s |
+| 7 | The check in code |  | 28 s |
+| 8 | A rule or a limit |  | 30 s |
+| 9 | Two more limits |  | 30 s |
+| 10 | A green test can lie |  | 37 s |
+| 11 | Five green, one accepted |  | 34 s |
+| 12 | A stop is a result |  | 31 s |
+| 13 | A test is a program too |  | 38 s |
+| 14 | The settings of a real tool |  | 39 s |
+| 15 | How much cage do you need? |  | 27 s |
+| 16 | Dos and don'ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:48.
+Total: about 9:11.
 
 ### 1. The agent left its folder
 

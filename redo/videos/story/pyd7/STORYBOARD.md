@@ -20,28 +20,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Twelve dollars too low |  | 40 s |
-| 2 | The quick script |  | 27 s |
-| 3 | Ten slips on a desk |  | 21 s |
-| 4 | A letter with a number |  | 22 s |
-| 5 | Four files, four jobs |  | 28 s |
-| 6 | An empty project first |  | 26 s |
-| 7 | A rule for each field |  | 27 s |
-| 8 | Loud, but not dead |  | 24 s |
-| 9 | A test without a server |  | 32 s |
-| 10 | Try again, or stop |  | 24 s |
-| 11 | Two ways out |  | 29 s |
-| 12 | A key from the file |  | 27 s |
-| 13 | The same file two times |  | 26 s |
-| 14 | When do you build such a tool? |  | 33 s |
-| 15 | Dos and don'ts |  | 29 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | Twelve dollars too low |  | 42 s |
+| 2 | The quick script |  | 29 s |
+| 3 | Ten slips on a desk |  | 22 s |
+| 4 | A letter with a number |  | 23 s |
+| 5 | Four files, four jobs |  | 29 s |
+| 6 | An empty project first |  | 27 s |
+| 7 | A rule for each field |  | 28 s |
+| 8 | Loud, but not dead |  | 25 s |
+| 9 | A test without a server |  | 33 s |
+| 10 | Try again, or stop |  | 25 s |
+| 11 | Two ways out |  | 30 s |
+| 12 | A key from the file |  | 28 s |
+| 13 | The same file two times |  | 27 s |
+| 14 | When do you build such a tool? |  | 35 s |
+| 15 | Dos and don'ts |  | 30 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:24.
+Total: about 7:42.
 
 ### 1. Twelve dollars too low
 
-**Picture:** Victor next to a machine out of one block: Script. Ten small rows go in, one of them has a minus. A total comes out and turns to clay. A second copy of it falls beside the first. Then the name, Command-line tool: the one block opens into four blocks. The promise.
+**Picture:** Victor at his desk with the terminal, and behind the scene the way from the file to the finance team. The script prints a total and sends a report. One row is bad, so the total is too low. The report arrives, but the answer gets lost: network failed. He starts the script again, and a second report comes. Then the name, Command-line tool, and one right report.
 
 1. You write a small Python script that adds up the payments of one day.
 2. It runs, it prints a total, and it sends this total to the finance team.

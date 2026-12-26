@@ -42,7 +42,10 @@
     s += R.map(function (r, i) { return t.txt(X0 + r[2] * U + 16 > 1080 ? X0 + r[1] * U - 16 : X0 + r[2] * U + 16, Y(i) - (0) + 8, r[1] + ' to ' + r[2], { on: r[4], wait: r[5] }, { c: 'k', a: X0 + r[2] * U + 16 > 1080 ? 'end' : 'start' }); }).join('');
 s += u.duo(X, 534, W, 'No file, and the skill alone', 'The ranges overlap a lot: 18 trials prove nothing yet', { on: 5, now: ['5@overlap', '5@prove'], wait: '@overlap' }, RED);
     var th = [], ac = { 1: function () { R.forEach(function (r, i) { v.move('z1d' + i, true, v.drop(dot(i), T(1, '@sure', i * 110 - 500), 560, 90)); }); } };
-    R.forEach(function (r, i) { th.push(['z1d' + i, up(1, dot(i))]); th.push(['z1g' + i, up(r[4], box(i))]); var f = ac[r[4]]; ac[r[4]] = function () { if (f) f(); var a = T(r[4], r[5], 0), b = box(i); v.move('z1g' + i, true, [[0, tiny(b)], [a, tiny(b), v.OUT], [a + 620, b]]); }; });
+    R.forEach(function (r, i) { th.push(['z1d' + i, up(1, dot(i))]); th.push(['z1g' + i, up(2, box(i))]); var add = function (n, g) { var f = ac[n]; ac[n] = function () { if (f) f(); g(); }; }, b = box(i);
+      // the four ranges open in sentence 2. In sentences 3 and 4, a range comes forward when its numbers are read
+      add(2, function () { var a = T(2, '@range', i * 260); v.move('z1g' + i, true, [[0, tiny(b)], [a, tiny(b), v.OUT], [a + 700, b]]); });
+      add(r[4], function () { var a = T(r[4], r[5], (i % 2) * 260), u = Object.assign({}, b, { z: (b.z || 0) + 70 }); v.move('z1g' + i, true, [[0, b], [a, b, v.IO], [a + 260, u, v.IO], [a + 760, b]]); }); });
     return { s: s, dy: -2, go: u.stage(th, ac, 5) };
   };
 

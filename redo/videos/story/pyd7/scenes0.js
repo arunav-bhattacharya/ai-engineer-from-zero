@@ -1,37 +1,42 @@
-/* Step 1, the opening, in the studio look: ten rows go into one block, Script, and a total comes out, twelve dollars too low; it turns to clay, and a second copy falls beside it. Then the name, Command-line tool: the block opens into four blocks, and one right report lies there. */
+/* Step 1, the opening in three parts: Victor at his desk, the terminal with his script, and behind the scene the way from the file of the day to the finance team. One row is bad and nobody sees it. The first report arrives, but the answer gets lost, so he starts the script again, and two wrong reports lie there.
+   At the title a command-line tool stands in this place: it marks the bad row, and one right report is there. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var A0 = { x: 846, y: 356, z: -300, ry: -42, rx: 14 }, A = { x: 836, y: 360, ry: -20, rx: 14, s: .92 }, C = { x: 872, y: 424, ry: -22, rx: 14, s: .8 }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var k = KIT, S = k.S, t = k.studio, sc;
+  // the terminal: the script, the first run with no answer from the network, and the second run
+  var CODE = ['rows = read(file)', 'total = add(rows)', 'send(total)'];
+  var body = function (b, T) {
+    var x = b.x, y = b.y, w = b.w, D = T.dark, run = '$ python3 quick.py', sum = 'Total: $1,765.45';
+    return T.cmd('k', x, y, '$ cat quick.py') + CODE.map(function (q, i) { return T.ed('k' + i, x, y + 34 + i * 33, i + 1, q); }).join('')
+      + T.cmd('a0', x, y + 152, run) + T.cmd('a1', x, y + 186, sum, { c: D.ok }) + T.cmd('a2', x, y + 220, 'Sending the report ...') + T.cmd('a3', x, y + 254, '0 warnings', { c: D.dim }) + T.card2('b1', x, y + 302, w, 'Network failed', 'No answer', 'bad')
+      + T.cmd('b0', x, y + 400, run) + T.cmd('b2', x, y + 434, sum, { c: D.ok }) + T.did('b3', x, y + 472, 'Report sent', { ok: 1 });
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 122, G = '#23614A', py = y + 168, fy = y + 264, PH = 50, RH = 84, ROW = ['Rows 1 to 8', 'Row 9', 'Row 10'], AMT = ['Good', '−$12', 'Not paid'], GAP = fy - py - PH, ux = x + 176;
+    // the way of the report (down) and the way of the answer (up)
+    var way = function (X, down, c) { var a = py + PH + 1, z = fy - 1, e = down ? z : a, d = down ? -12 : 12; return '<path d="M' + X + ' ' + (down ? a : z) + 'V' + (e + d) + '" stroke="' + c + '" stroke-width="5"/><path d="M' + (X - 9) + ' ' + (e + d) + 'H' + (X + 9) + 'L' + X + ' ' + e + 'Z" fill="' + c + '"/>'; };
+    var row = function (i) { var v = y + 8 + i * 49, r = function (s, c, z) { return T.row(x + w - 146, v, 44, s, z || 22, { c: c, b: 1, w: 120, al: 'right' }); }; return T.bar('w' + i, x + 10, v, w - 20, 44, '', { fill: '#FFFFFF' }) + (i === 1 ? T.bar('bad', x + 10, v, w - 20, 44, '', { fill: '#F6D5CB' }) : '') + T.row(x + 28, v, 44, ROW[i], 23) + (i === 1 ? T.g('am', r(AMT[1])) + T.g('ab', r(AMT[1], T.CLAY)) + T.g('ar', r('Reported', T.CLAY)) : r(AMT[i], T.MUT)); };
+    var rep = function (id, v, c, s, n, col) { return T.g(id, T.svg(T.box(x + 10, v, w - 20, RH, 12, c, 1.3)) + T.row(x + 28, v + 6, 32, s, 21, { c: col || T.MUT }) + T.row(x + 28, v + 37, 42, n, 31, { b: 2, c: col })); };
+    return T.top('h0', '', 'From file to finance') + T.top('h1', '', 'One row is bad', T.CLAY) + T.top('h2', '2', 'reports, both wrong', T.CLAY) + T.top('h3', '1', 'report, and it is right')
+      + T.svg(T.box(x, y, w, 158, 15, '#DCE5F2', 1.4) + '<path d="M' + (x + w / 2) + ' ' + (y + 158) + 'V' + py + '" stroke="' + T.BLUE + '" stroke-width="5"/>' + T.box(x, fy, w, 228, 15, '#DCE5F2', 1.4)) + row(0) + row(1) + row(2)
+      + T.svg(way(x + 40, 1, T.BLUE)) + T.row(x + 56, py + PH, GAP, 'report', 21.5, { c: T.BLUE, b: 1 }) + T.g('up', T.svg(way(ux, 0, '#8EA3C6')) + T.row(ux + 16, py + PH, GAP, 'answer', 21.5, { c: T.MUT })) + T.g('cut', T.svg('<path d="M' + ux + ' ' + (fy - 1) + 'v-13M' + ux + ' ' + (py + PH + 14) + 'v-13" stroke="#B24A31" stroke-width="5"/>' + T.cross(ux, py + PH + GAP / 2, 10)) + T.row(ux + 16, py + PH, GAP, 'no answer', 21.5, { c: T.CLAY, b: 1 })) + T.g('back', T.svg(way(ux, 0, '#2F7D55')) + T.row(ux + 16, py + PH, GAP, 'answer', 21.5, { c: G, b: 1 }))
+      + T.row(x + 28, fy + 4, 36, 'Finance team', 22, { b: 1 })
+      + rep('r0', fy + 40, '#C6D9F6', 'Report', '$1,765.45') + rep('r1', fy + 40, '#F6D5CB', '$12 too low', '$1,765.45', T.CLAY) + rep('r2', fy + 132, '#F6D5CB', 'The same report again', '$1,765.45', T.CLAY) + rep('r3', fy + 40, '#CFE8DF', 'The right total', '$1,777.45', G)
+      + T.g('one', T.svg(T.box(x + 10, fy + 132, w - 20, RH, 12, '#CFE8DF', 1.3) + T.tick(x + 40, fy + 132 + RH / 2, 14)) + T.row(x + 66, fy + 132, RH, 'Sent one time', 24, { b: 1, c: G }))
+      + T.g('sc', T.svg(T.box(x + 10, py, w - 20, PH, 13, '#C6D9F6', 1.5)) + T.row(x + 22, py, PH, 'Your script', 26, { b: 1, w: w - 44, al: 'center' }), x + w / 2, py + PH / 2) + T.g('cl', T.svg(T.box(x + 10, py, w - 20, PH, 13, T.BLUE, 1.5)) + T.row(x + 22, py, PH, 'Command-line tool', 27, { b: 1, c: '#fff', w: w - 44, al: 'center' }));
+  };
+  sc = k.scr({ id: 'g1', pair: 'victor-office', clean: 1, title: 'Terminal', dark: 1, tag: 'Victor, developer', sad: [3, '@low'], three: [0], off: [6, '@command'], ray: [1, '@write'], x: 406, wide: 318, panelWidth: 334, shift: { x: 130 }, big: { x: 0 }, fade: 600, body: body, panel: panel });
+  [['a0', 2, '@runs', 100], ['a1', 2, '@total', 0], ['a2', 2, '@sends', 0], ['a3', 3, '@nobody', 0], ['b1', 4, '@network', 0], ['b0', 4, '@start', 0], ['b2', 4, '@again', -200], ['b3', 4, '@finance', 0]].forEach(function (q) { sc.play(q[0], { o: 0 }, [[q[1], q[2], { o: 1 }, 160, q[3]]]); });
+  sc.play('k1', { in: 1 }, [[1, '@adds', {}, 260, 200]]); sc.play('k2', { in: 1 }, [[1, '@day', {}, 260, 200]]);
+  // the answer of the finance team gets lost, so he does not know that the report is there. The second run gets its answer
+  sc.play('up', {}, [[4, '@fails', { o: 0 }, 160, 200]]); sc.play('cut', { o: 0 }, [[4, '@fails', { o: 1 }, 260], [4, '@finance', { o: 0 }, 160, -760]]); sc.play('back', { o: 0 }, [[4, '@finance', { o: 1 }, 260, -930]]);
+  // a report comes out of the script and lies down in the box of the finance team
+  sc.play('r0', { y: -136, o: 0 }, [[2, '@sends', { o: 1 }, 160, 0], [2, '@sends', { y: 0 }, 700, -60], [3, '@low', { o: 0 }, 20, -300]]); sc.play('r1', { o: 0 }, [[3, '@low', { o: 1 }, 300], [6, '@checks', { o: 0 }, 160]]);
+  sc.play('r2', { y: -228, o: 0 }, [[4, '@finance', { o: 1 }, 160, 0], [4, '@finance', { y: 0 }, 800, -60], [6, '@checks', { o: 0 }, 160]]);
+  sc.fade('bad', 0, [[3, '@row', 1, 300]]); sc.play('am', {}, [[3, '@row', { o: 0 }, 20]]); sc.play('ab', { o: 0 }, [[3, '@row', { o: 1 }, 20], [6, '@reports', { o: 0 }, 140]]); sc.play('ar', { o: 0 }, [[6, '@reports', { o: 1 }, 260, -150]]);
+  sc.play('sc', {}, [[2, '@runs', { s: 1.05 }, 180], [2, '@runs', { s: 1 }, 260, -200], [4, '@start', { s: 1.05 }, 180], [4, '@start', { s: 1 }, 260, -200], [6, '@tool', { o: 0 }, 160]]); sc.play('cl', { o: 0 }, [[6, '@tool', { o: 1 }, 300, -100]]);
+  sc.play('r3', { y: -136, o: 0 }, [[6, '@reports', { o: 1 }, 160, -300], [6, '@reports', { y: 0 }, 640, -360]]); sc.play('one', { in: 1 }, [[6, '@safely', {}, 340]]);
+  sc.play('h0', {}, [[3, '@row', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[3, '@row', { o: 1 }, 260, -170], [4, '@two', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[4, '@two', { o: 1 }, 260, -170], [6, '@reports', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@reports', { o: 1 }, 260, -170]]);
   S[1] = function () {
-    var s = t.light(), html = '', i, V = k.CAST.Victor;
-    s += t.person('g1p', V, { on: 0, off: 4 }, HERE) + t.person('g1q', Object.assign({}, V, { mood: 'sad' }), { on: 3, off: 6, wait: '@low' }, HERE) + t.tag(100, 604, 'Victor', 'developer', { on: 0, off: 6 });
-    html += t.solid('g1f', '', 760, 22, 'slate', { d: 300, r: 14 }) + t.solid('g1s', 'Script', 260, 170, 'blue', { d: 170, r: 22, fs: 52 });
-    for (i = 0; i < 10; i++) html += t.solid('g1r' + i, i === 8 ? '-12.00' : '', 96, 26, i === 8 ? 'clay' : 'sand', { d: 60, r: 8, fs: 22 });
-    ['Data', 'Sums', 'Send', 'Command'].forEach(function (q, j) { html += t.solid('g1b' + j, q, 170, 92, ['mint', 'sky', 'violet', 'sand'][j], { d: 130, r: 18, fs: 32 }); });
-    html += t.solid('g1t', '$1,765.45', 210, 74, 'mint', { d: 100, r: 16, fs: 38 }) + t.solid('g1x', '$1,765.45', 210, 74, 'clay', { d: 100, r: 16, fs: 38 }) + t.solid('g1y', '$1,765.45', 210, 74, 'clay', { d: 100, r: 16, fs: 38 }) + t.solid('g1o', '$1,777.45', 210, 74, 'mint', { d: 100, r: 16, fs: 38 });
-    s += t.scene(t.shade('g1h', 900, 130, .14) + '<div class="a d3" id="g1w" style="left:0;top:0">' + html + '</div>', { on: 0 }, 'g1z');
-    s += t.sheet(398, 60, 330, 142, 'The terminal', { on: 3, off: 6, wait: '@total' }) + t.words(430, 124, 36, ['0 errors'], { on: 3, off: 4, wait: '@total' }) + t.words(430, 124, 34, ['Network failed'], { on: 4, off: 6, wait: '@network' }) + t.stamp(900, 84, '$12 too low', { on: 3, off: 6, wait: '@low' });
-    s += t.words(700, 580, 34, ['Nobody can trust it'], { on: 5, off: 6, wait: '@nobody' });
-    s += t.name(84, 66, ['Command-line', 'tool'], ['It checks, it reports,', 'and it repeats safely'], { on: 6, wait: '@command' }, '@checks', 92) + t.promise(84, 424, [['Split it into four files', '@split'], ['Test it with no server', '@test'], ['Send one report, not two', '@send']], 7);
-    var foot = function (P) { return { x: P.x, y: P.y + 190 * (P.s || 1), z: -260, s: P.s || 1 }; }, NO = { x: 0, y: 0, o: 0 }, P = function (x, y, z, m) { return Object.assign({ x: x, y: y, z: z || 0 }, m); }, small = function (p) { return Object.assign({}, p, { s: .001 }); };
-    var SC = P(-60, 0), T1 = P(230, 48, 60), T2 = P(230, -32, 60), row = function (i) { return P(-300, 72 - i * 28, 20); }, B = [P(-150, 44), P(36, 44), P(-150, -52), P(36, -52)];
-    // n: 0 rows and script; 1 the total is there, good; 2 the total is clay; 3 two of them; 4 four blocks and the right report
-    function rest(G, n) {
-      t.move('g1w', false, [[0, G]]); t.move('g1h', false, [[0, foot(G)]]); t.move('g1f', false, [[0, P(0, 100, 0)]]); t.move('g1s', false, [[0, n < 4 ? SC : NO]]);
-      for (var i = 0; i < 10; i++) t.move('g1r' + i, false, [[0, n === 0 ? row(i) : n > 0 && n < 4 && i === 8 ? NO : NO]]);
-      for (i = 0; i < 4; i++) t.move('g1b' + i, false, [[0, n === 4 ? B[i] : NO]]);
-      t.move('g1t', false, [[0, n === 1 ? T1 : NO]]); t.move('g1x', false, [[0, n === 2 || n === 3 ? T1 : NO]]); t.move('g1y', false, [[0, n === 3 ? T2 : NO]]); t.move('g1o', false, [[0, n === 4 ? T1 : NO]]);
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); },
-      1: function (mv) { rest(A, 0); t.move('g1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('g1h', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); if (!mv) return;
-        t.sway('g1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['g1p', 'g1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(A, 1); if (!mv) return; for (var i = 0; i < 10; i++) t.move('g1r' + i, true, [[0, row(i)], [60 + i * 110, row(i), t.IN], [480 + i * 110, P(-120, 10, -10)], [520 + i * 110, small(P(-120, 10, -10))]]); var a = Math.max(1500, L(2, '@total', -200)), u = P(40, 20, 0); t.move('g1t', true, [[0, small(u)], [a, small(u), t.OUT], [a + 260, P(110, 20, 90), t.IO], [a + 800, T1]]); },
-      3: function (mv) { rest(A, 2); if (!mv) return; var a = L(3, '@low', 0); t.move('g1t', true, [[0, T1], [a, T1], [a + 40, small(T1)]]); t.move('g1x', true, [[0, small(T1)], [a, small(T1)], [a + 40, T1, t.OUT], [a + 200, P(T1.x, T1.y - 16, 60), t.IN], [a + 420, T1]]); },
-      4: function (mv) { rest(A, 3); if (!mv) return; var a = L(4, '@finance', -300), u = P(T2.x, T2.y - 160, 60); t.move('g1y', true, [[0, small(u)], [a, small(u), t.OUT], [a + 150, u, t.IN], [a + 520, T2, t.OUT], [a + 620, P(T2.x, T2.y - 10, 60), t.IN], [a + 730, T2]]); },
-      5: function () { rest(A, 3); },
-      6: function (mv) { rest(C, 4); if (!mv) return; t.move('g1w', true, [[0, A], [330, A, t.IO], [1300, C]]); t.move('g1h', true, [[0, foot(A)], [330, foot(A), t.IO], [1300, foot(C)]]); var a = Math.max(1200, L(6, '@checks', -200)), M = P(-60, 0); t.move('g1s', true, [[0, SC], [a, SC, t.IO], [a + 200, small(SC)]]); for (var i = 0; i < 4; i++) t.move('g1b' + i, true, [[0, small(M)], [a + 100, small(M), t.OUT], [a + 260, P(M.x + (B[i].x - M.x) * .4, M.y + (B[i].y - M.y) * .4), t.OUT], [a + 760, B[i]]]); t.move('g1y', true, [[0, T2], [700, T2, t.IO], [1000, small(T2)]]); t.move('g1x', true, [[0, T1], [850, T1, t.IO], [1150, small(T1)]]); t.move('g1o', true, [[0, small(T1)], [a + 700, small(T1), t.OUT], [a + 1100, T1]]); },
-      7: function () { rest(C, 4); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Command-', 'line tool'], ['It checks, it reports,', 'and it repeats safely'], { on: 6, wait: '@command+800' }, '@checks', 104) + t.promise(92, 462, [['Split it into four files', '@split'], ['Test it with no server', '@test'], ['Send one report, not two', '@send']], 7) };
   };
 })();

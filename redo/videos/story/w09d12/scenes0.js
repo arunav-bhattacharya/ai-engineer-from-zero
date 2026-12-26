@@ -1,32 +1,37 @@
-/* Step 1, the opening, in the studio look: two solid platforms with a gap. The agent works on the first one, the copy. It goes over the gap to the other files and opens the password file, which turns to clay. At the end the agent is back, and clear walls stand around the copy. */
+/* Step 1, the opening in three parts: Zoe in the train, the terminal with her coding agent, and behind the scene her files. A copy with a thin broken line holds the agent. It opens the files of the copy, then it leaves the copy and opens her passwords.
+   At the title the line gets solid, five bars come down, and the agent is back inside. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, NONE = { x: 0, y: 0, o: 0 }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var PA = { x: 650, y: 470, z: 0, rx: -16, ry: -14 }, PB = { x: 1046, y: 470, z: 0, rx: -16, ry: -14 }, AG = { x: 600, y: 376, z: 40, ry: -20, rx: -3 }, PG = { x: 734, y: 390, z: 20, ry: -20, rx: -3 }, KEY = { x: 1104, y: 384, z: 20, ry: -20, rx: -3 }, AT = { x: 940, y: 372, z: 70, ry: -20, rx: -3 }, BOX = { x: 668, y: 344, z: 76, ry: -16, rx: 3 };
-  k.agent3 = function (id, w, h) { return t.solid(id, 'Agent', w || 136, h || 84, 'blue', { d: 56, fs: 29, r: 20 }); };
+  var k = KIT, S = k.S, t = k.studio, F = ['Web page', 'Code', 'Tests'], H = 58, ST = 74, sc;
+  var panel = function (B, T) {
+    // a text in the middle keeps 14 units to both ends of its bar, so it stays inside the limits of the page
+    var T0 = T; T = Object.assign({}, T0, { bar: function (id, x, y, w, h, s, o) { return o && o.mid ? T0.g(id, T0.bar(id + 'm', x, y, w, h, '', { fill: o.fill, sw: o.sw, r: o.r }) + T0.row(x + 14, y + h / 2 - 19, 38, s, o.z || 22, { b: o.b, c: o.c, w: w - 28, al: 'center' }), x + w / 2, y + h / 2) : T0.bar(id, x, y, w, h, s, o); } });
+    var x = B.x + 16, w = B.w - 32, y = B.y + 120, bh = 280, fx = x + 16, fw = 144, ax = x + w - 16 - 104, py = y + bh + 54, i, bars = '';
+    var file = function (id, v, s, on, r) { return T.bar(id, fx, v, fw, H, '', { fill: '#FFFFFF' }) + T.bar(id + 'c', fx, v, fw, H, '', { fill: on }) + (r ? T.bar(id + 'k', fx, v, fw, H, '', { fill: '#CFE8DF' }) : '') + T.row(fx, v, H, s, 23, { b: 1, w: fw, al: 'center' }); };
+    for (i = 0; i < 5; i++) bars += T.g('i' + i, T.svg(T.box(x + 6 + i * (w - 24) / 4, y + 4, 12, bh - 8, 6, '#5F7FB8', 0)));
+    return T.top('h1', '', 'A copy of the folder') + T.top('h2', '', 'It left the copy', T.CLAY) + T.top('h3', '5', 'limits in the code')
+      + T.svg(T.dash(x, y, w, bh, 16)) + bars + T.g('fr', T.svg(T.box(x, y, w, bh, 16, 'none', 5, T.INK)))
+      + T.bar('cl', x + w / 2 - 66, y + 10, 132, 38, 'The copy', { fill: '#F3F6FB', z: 22, mid: 1, sw: 0 })
+      + F.map(function (q, n) { return file('f' + n, y + 58 + n * ST, q, '#C6D9F6'); }).join('')
+      + T.t(x + 16, y + bh + 16, 'Not in the copy', 22, { c: T.MUT }) + file('pw', py, 'Passwords', '#F6D5CB', 1) + T.bar('o0', x, py + 74, w, 62, 'Her own files', { fill: '#F3F6FB', z: 23, mid: 1 }) + T.bar('o1', x, py + 74, w, 62, 'The agent opened it', { fill: '#F6D5CB', c: T.CLAY, z: 23, b: 1, mid: 1 }) + T.bar('o2', x, py + 74, w, 62, 'The agent cannot open it', { fill: '#CFE8DF', z: 23, b: 1, mid: 1 })
+      + T.bar('ag', ax, y + 58, 104, H, 'Agent', { fill: T.BLUE, c: '#fff', b: 1, z: 25, mid: 1 });
+  };
+  // ---- the window: a coding agent in the terminal of Zoe, with the rows of the Claude Code window of the other films and no brand name. The words of the report are the real ones of step 2
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y;
+    return T.t(x, y, 'Coding agent', 22, { b: 2, c: '#fff' }) + T.t(x, y + 27, '~/page', 20.5, { c: T.dark.dim })
+      + T.you('w1', x, y + 70, w, ['The date on my page is', 'wrong. Please repair it.']) + T.did('w2', x, y + 156, 'Reads calendar.js') + T.did('w3', x, y + 192, 'Writes index.html') + T.did('w4', x, y + 228, 'Runs 2 tests') + T.did('w5', x, y + 264, 'Works in page-copy')
+      + T.did('wd', x, y + 314, 'Date: 5 December', { ok: 1 }) + T.did('w6', x, y + 350, 'All tests are now passing', { ok: 1 }) + T.card2('w7', x, y + 402, w, 'Not in the report', 'passwords.txt', 'bad');
+  };
+  var OUT = 280 + 54 - 58;
+  sc = k.scr({ id: 'z1', pair: 'zoe-train', clean: 1, dark: 1, title: 'Terminal', tag: 'Zoe, developer', sad: [4, '@password#2'], three: [0], off: [6, '@build'], ray: [1, '@asks'], x: 396, wide: 312, panelWidth: 324, shift: { x: 90 }, big: { x: 0 }, body: body, panel: panel });
+  var NO = { o: 0 }, ON = { o: 1 };
+  [['w1', 1, '@repair'], ['w2', 2, '@opens'], ['w3', 2, '@changes'], ['w4', 2, '@runs'], ['w5', 3, '@copy'], ['wd', 5, '@writes'], ['w6', 5, '@all'], ['w7', 5, '@not']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  sc.play('ag', {}, [[2, '@changes', { y: ST }, 480], [2, '@runs', { y: 2 * ST }, 480], [3, '@copy', { y: ST }, 480], [4, '@test', { y: 2 * ST }, 400], [4, '@leaves', { y: OUT }, 900], [6, '@cage', { y: 0 }, 800, 300]]);
+  sc.fade('f0c', 0, [[2, '@opens', 1], [6, '@cage', 0]]); sc.fade('f1c', 0, [[2, '@changes', 1, 320, -300], [6, '@cage', 0]]); sc.fade('f2c', 0, [[2, '@runs', 1, 320, -300], [6, '@cage', 0]]);
+  sc.fade('pwc', 0, [[4, '@opens', 1], [6, '@five', 0]]); sc.fade('pwk', 0, [[6, '@five', 1]]); sc.play('o0', {}, [[4, '@opens', NO, 140, -160]]); sc.play('o1', NO, [[4, '@opens', ON, 280, -320], [6, '@five', NO, 140]]); sc.play('o2', NO, [[6, '@five', ON, 280, -160]]);
+  sc.play('fr', NO, [[6, '@cage', ON, 400, -100]]); [0, 1, 2, 3, 4].forEach(function (i) { sc.play('i' + i, { y: -60, o: 0 }, [[6, '@five', { y: 0, o: 1 }, 360, -i * 170]]); });
+  sc.play('h1', {}, [[4, '@leaves', NO, 140, -500]]); sc.play('h2', NO, [[4, '@leaves', ON, 280, -660], [6, '@five', NO, 140]]); sc.play('h3', NO, [[6, '@five', ON, 280, -160]]);
   S[1] = function () {
-    var s = t.light(), ZO = Object.assign({}, k.CAST.Zoe, { pose: 'phone' });
-    s += t.person('z1p', ZO, { on: 0, off: 6 }, HERE) + t.person('z1q', Object.assign({}, ZO, { mood: 'sad' }), { on: 4, off: 6, wait: '@password' }, HERE) + t.tag(96, 604, 'Zoe', 'developer', { on: 1, off: 6, wait: '@zoe' });
-    s += t.says(332, 92, ['Repair the date', 'on my web page.'], { on: 1, off: 6, wait: '@repair' }) + t.sheet(332, 246, 244, 106, 'Agent', { on: 5, off: 6, wait: '@writes' }) + t.words(364, 300, 28, ['All tests pass.'], { on: 5, off: 6, wait: '@pass' });
-    s += t.scene(t.shade('z1u', 420, 90, .16) + t.shade('z1v', 420, 90, .16) + t.solid('z1a', 'The copy', 330, 56, 'slate', { d: 170, fs: 29, r: 16 }) + t.solid('z1b', 'Her other files', 330, 56, 'slate', { d: 170, fs: 29, r: 16 }) + t.solid('z1f', 'page', 104, 66, 'mint', { d: 36, fs: 27, r: 14 }) + t.solid('z1k', 'passwords', 164, 72, 'violet', { d: 44, fs: 27, r: 15 }) + t.solid('z1x', 'passwords', 164, 72, 'clay', { d: 44, fs: 27, r: 15 }) + k.agent3('z1r') + t.glass('z1g', 330, 190, '', { d: 140, r: 28, e: 9 }), { on: 0 }, 'z1c');
-    s += t.note(1046, 566, 'The real page is safe', { on: 3, off: '4@leaves', wait: '@nothing' });
-    s += t.note(1008, 566, 'The report is not clear here', { on: 5, off: 6, wait: '@clearly' });
-    s += t.name(84, 96, ['A cage for', 'an agent'], ['Limits in the code around it,', 'and a check of its work'], { on: 6, wait: 0 }, '@cage', 92) + t.promise(92, 446, [['Five limits', '@five'], ['A check of the work', '@check'], ['A closed space', '@closed']], 6);
-    function rest(n) {
-      var over = n === 4 || n === 5, end = n >= 6, dx = end ? 220 : 0, m = function (P) { return Object.assign({}, P, { x: P.x + dx }); };
-      t.move('z1a', false, [[0, m(PA)]]); t.move('z1u', false, [[0, { x: PA.x + dx + 6, y: 552, z: -120 }]]); t.move('z1b', false, [[0, end ? NONE : PB]]); t.move('z1v', false, [[0, end ? NONE : { x: 1052, y: 552, z: -120 }]]);
-      t.move('z1r', false, [[0, over ? AT : m(AG)]]); t.move('z1f', false, [[0, m(PG)]]); t.move('z1k', false, [[0, n < 4 ? KEY : NONE]]); t.move('z1x', false, [[0, over ? KEY : NONE]]); t.move('z1g', false, [[0, end ? m(BOX) : NONE]]);
-    }
-    var hop = function (P, x, z) { return Object.assign({}, P, { x: P.x + x, z: P.z + z }); };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); }, 1: function (mv) { rest(1); if (!mv) return; t.move('z1r', true, [[0, hop(AG, -60, 60), t.OUT], [1300, AG]]); t.sway('z1c', 42000, [[0, {}, 'ease-in-out'], [.5, { ry: -2, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['z1p', 'z1q'].forEach(function (id) { t.sway(id, 42000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      // it works on the page
-      2: function (mv) { rest(2); if (mv) { var g = Math.max(20, L(2, '@agent', 0)), a = Math.max(g + 900, L(2, '@opens', 0)); t.move('z1r', true, [[0, AG], [g, AG, t.OUT], [g + 260, hop(AG, 0, 60), t.IO], [g + 800, AG], [a, AG, t.IO], [a + 500, hop(AG, 44, 30), t.IO], [a + 1000, AG, t.IO], [a + 1700, hop(AG, 44, 30), t.IO], [a + 2300, AG]]); } }, 3: function () { rest(3); },
-      4: function (mv) { rest(4); if (!mv) return; var a = Math.max(20, L(4, '@leaves', 0)), b = Math.max(a + 1500, L(4, '@opens', 0)), w = [[0, KEY], [b, KEY, t.OUT], [b + 300, hop(KEY, 0, 50), t.IO], [b + 800, KEY]];
-        t.move('z1r', true, [[0, AG], [a, AG, t.IO], [a + 500, { x: 780, y: 330, z: 110, ry: -20, rx: -3 }, t.IO], [a + 1300, AT]]); t.move('z1k', true, w); t.tint('z1k', 'z1x', w, b + 60, 260); },
-      5: function () { rest(5); },
-      6: function (mv) { rest(6); if (!mv) return; var a = 80, m = function (P) { return Object.assign({}, P, { x: P.x + 220 }); }; t.move('z1a', true, [[0, PA], [a, PA, t.IO], [a + 1000, m(PA)]]); t.move('z1f', true, [[0, PG], [a, PG, t.IO], [a + 1000, m(PG)]]); t.move('z1r', true, [[0, AT], [a, AT, t.IO], [a + 1000, m(AG)]]);
-        t.move('z1b', true, [[0, PB], [a, PB, t.IN], [a + 420, Object.assign({}, PB, { s: .001 })], [a + 430, Object.assign({}, PB, { s: .001 })]]); t.move('z1x', true, [[0, KEY], [a, KEY, t.IN], [a + 420, Object.assign({}, KEY, { s: .001 })], [a + 430, Object.assign({}, KEY, { s: .001 })]]); t.move('z1v', true, [[0, { x: 1052, y: 552, z: -120 }], [a + 300, { x: 1052, y: 552, z: -120, o: 0 }]]);
-        var g = m(BOX), u = Object.assign({}, g, { y: g.y - 300, s: .001 }); t.move('z1g', true, [[0, u], [a + 1100, u, t.OUT], [a + 1400, Object.assign({}, g, { y: g.y - 210 }), t.IN], [a + 2000, g, t.OUT], [a + 2120, Object.assign({}, g, { y: g.y - 7 }), t.IN], [a + 2260, g]]); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['A cage for', 'an agent'], ['Limits in the code around it,', 'and a check of its work'], { on: 6, wait: '@build+800' }, '@cage+600', 104) + t.promise(92, 462, [['Five limits', '@five'], ['A check of the work', '@check'], ['A closed space', '@closed']], 6) };
   };
 })();
