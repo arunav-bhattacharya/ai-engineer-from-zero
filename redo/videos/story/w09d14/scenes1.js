@@ -20,12 +20,12 @@
 
   // step 3: the recipe with a gap. He reads to its end before he cuts
   S[3] = function () {
-    var X = t.X, W = t.W, i, s = t.room({ on: 0 }) + t.victor({ on: 0, now: ['1@victor', '5@victor'] }, { slip: 1 }) + t.table(0, { on: 0, off: '2@fish' }) + t.table('whole', { on: 2, wait: '@fish' }, ['2@fish', '5@knife']);
+    var X = t.X, W = t.W, i, s = t.room({ on: 0 }) + t.victor({ on: 0, off: '5@knife', now: ['1@victor', '5@victor'] }, { slip: 1 }) + t.victor({ on: 5, now: ['5@knife'], wait: '@knife' }) + t.hknife({ on: 5, wait: '@knife' }) + t.table(0, { on: 0, off: '2@fish' }) + t.table('whole', { on: 2, wait: '@fish' }, ['2@fish']) + t.tknife({ on: 2, off: '5@knife', wait: '@fish' });
     s += t.page('Fish for six', { on: 2, now: ['2@page'], wait: '@page' }) + t.note(X + W - 26, 156, 'copy of page 8', { on: 2, wait: '@page' }, 'end');
     for (i = 0; i < 5; i++) s += t.bars(i, { on: 2, off: i === 2 ? '3@cut' : i === 3 ? '3@add' : 5, wait: '@page' });
     for (i = 0; i < 5; i++) s += t.rline(i, R1[i], { on: i === 2 || i === 3 ? 3 : 5, now: i === 2 ? ['3@cut'] : i === 3 ? ['3@sauce', '4@nine'] : [], wait: i === 2 ? '@cut' : i === 3 ? '@add' : 0 });
     s += t.sign(3, 0, { on: 4, wait: '@not' });
-    s += t.big(0, { on: 2, wait: '@fish' }) + part(label(0, 490, 'No page nine', null, { left: X + 280 }), { on: 4, now: ['4@nine'], wait: '@not' }) + part(label(0, 550, 'No way back', null, { left: X + 280 }), { on: 4, now: ['4@nobody'], wait: '@nobody' });
+    s += t.big3({ on: 2, wait: '@fish' }, { on: 5, wait: '@knife' }) + part(label(0, 490, 'No page nine', null, { left: X + 280 }), { on: 4, now: ['4@nine'], wait: '@not' }) + part(label(0, 550, 'No way back', null, { left: X + 280 }), { on: 4, now: ['4@nobody'], wait: '@nobody' });
     s += part(label(0, 616, 'First read to the end', null, { left: X }), { on: 5, now: ['5@reads', '5@end'], wait: '@reads' }) + part(label(0, 616, 'Then the knife', null, { left: X + 280 }), { on: 5, now: ['5@knife'], wait: '@knife' });
     return { s: s };
   };
@@ -71,6 +71,7 @@
     var s = '', O = [[6, 'Receipt'], [1, 'Find bill'], [2, 'Find old'], [3, 'Cancel'], [4, 'Balance'], [5, 'Pay']], NEW = [5, 0, 1, 2, 3, 4], x = function (i) { return 172 + i * 188; }, Y1 = 210, Y2 = 410, P = function (i, r, m) { return Object.assign({ x: x(i), y: r ? Y2 : Y1, rx: -10, ry: -10 }, m); };
     s += w.txt(97, 134, 'In the text', { on: 1, off: '5@last', now: [], wait: 0 }, B) + w.txt(97, 334, 'The order from the arrows', { on: 4, now: ['4@row'], wait: '@takes' }, B);
     s += part(label(x(0) + 230, 134, 'The receipt is first'), { on: 2, off: 4, now: ['2@receipt', '3@receipt'], wait: '@receipt' }) + part(label(0, 134, 'It needs the payment', null, { right: 1184 }), { on: 3, off: 4, now: ['3@payment'], wait: '@payment' });
+    s += w.txt(640, 330, 'The plan is still good', { on: 3, off: 4, now: [], wait: '@plan' }, { a: 'middle', s: w.bold });
     s += w.card(97, 510, 520, ['Take the first step that has all its values', 'Put it into the new row, and look again'], { on: 4, now: ['4@first', '4@puts', '5@again'], wait: '@first' }, NAVY) + part(label(0, 542, 'Topological sort', null, { left: 660 }), { on: 6, now: ['6@topological'], wait: '@topological' });
     s += v.scene(O.map(function (q, i) { return blk('f7' + i, q[0], q[1], i ? 'sky' : 'violet'); }).join(''), { on: 0 }, 'q7c', d.CAM);
     var way = function (i, a) { var A = P(i, 0), Z = P(NEW[i], 1); return [[0, A], [a, A, v.IO], [a + 260, P(i, 0, { z: 90 }), v.IO], [a + 760, Object.assign({}, Z, { z: 90 }), v.IO], [a + 1000, Z]]; };

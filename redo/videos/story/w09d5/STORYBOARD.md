@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Paid two times |  | 46 s |
-| 2 | Two rows for one bill |  | 32 s |
-| 3 | An agent in the memory |  | 31 s |
-| 4 | Ticks on a pattern |  | 37 s |
-| 5 | The same parts in the program |  | 31 s |
-| 6 | A server that remembers |  | 28 s |
-| 7 | The code in two parts |  | 29 s |
-| 8 | Stop it on purpose |  | 30 s |
-| 9 | A new worker reads from the top |  | 33 s |
-| 10 | The same way each time |  | 31 s |
-| 11 | The open step |  | 29 s |
-| 12 | One key for one payment |  | 34 s |
-| 13 | A yes that comes in the evening |  | 28 s |
-| 14 | When the model is down |  | 31 s |
-| 15 | The full job: from issue to deploy |  | 31 s |
-| 16 | When you need it |  | 29 s |
-| 17 | Dos and don’ts |  | 38 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 1 | Paid two times |  | 44 s |
+| 2 | Two rows for one bill |  | 31 s |
+| 3 | An agent in the memory |  | 30 s |
+| 4 | Ticks on a pattern |  | 36 s |
+| 5 | The same parts in the program |  | 30 s |
+| 6 | A server that remembers |  | 27 s |
+| 7 | The code in two parts |  | 28 s |
+| 8 | Stop it on purpose |  | 29 s |
+| 9 | A new worker reads from the top |  | 32 s |
+| 10 | The same way each time |  | 30 s |
+| 11 | The open step |  | 28 s |
+| 12 | One key for one payment |  | 33 s |
+| 13 | A yes that comes in the evening |  | 27 s |
+| 14 | When the model is down |  | 30 s |
+| 15 | The full job: from issue to deploy |  | 30 s |
+| 16 | When you need it |  | 28 s |
+| 17 | Dos and don’ts |  | 37 s |
+| 18 | The whole picture, and your turn |  | 28 s |
 
-Total: about 9:36.
+Total: about 9:18.
 
 ### 1. Paid two times
 

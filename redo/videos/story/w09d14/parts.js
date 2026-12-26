@@ -67,6 +67,13 @@
     rline: function (i, s, o) { var y = t.ry(i); return part('<rect class="hl" x="' + (t.X + 12) + '" y="' + (y - 22) + '" width="' + (t.W - 24) + '" height="44" rx="8"/>' + text(t.X + 26, y + 8.4, i + 1, { c: 'k' }) + text(t.X + 60, y + 8.4, s), KP(o)); },
     sign: function (i, ok, o) { var y = t.ry(i), x = t.X + t.W - 40; return part(ok ? k.tick(x, y) : k.cross(x, y), KP(o)); },
     // the fish, large, on a board below the page
+    // a kitchen knife from the side, its blade to the left, 56 long, the middle at (0, 0)
+    knife: function () { return '<path d="M8,-4.4 H-18 Q-26,-3.6 -29,4.4 H8 Z" fill="#DDE4EE" stroke="#566D85" stroke-width="1" stroke-linejoin="round"/>' + ln('M6,2 H-24', '#A9B2C4', .9) + '<rect x="8" y="-4.8" width="20" height="8.4" rx="3" fill="#6B4F3A" stroke="#3F2E22" stroke-width="1"/><circle cx="14" cy="-.6" r="1.1" fill="#D9C3A6"/><circle cx="22" cy="-.6" r="1.1" fill="#D9C3A6"/>'; },
+    // the same knife on the table in front of the fish, and in the hand of the cook (blade up)
+    tknife: function (o) { var p = at(A, 2, -30); return part('<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + A.f + ')"><g transform="' + plane(0, 0, 31.6) + '"><g transform="translate(-2 19.4) scale(.76)">' + t.knife() + '</g></g></g>', KP(o)); },
+    hknife: function (o) { var p = at(A, -14, 14); return part('<g transform="translate(' + (p[0] + 20) + ' ' + (p[1] - 60) + ') rotate(140) scale(.95) translate(-18 .6)">' + t.knife() + '</g>', KP(o)); },
+    // the fish of step 3 a little smaller, so the knife has a place below it
+    big3: function (o, o2) { return t.big(0, o).replace('527) scale(3.5)', '510) scale(3)') + part('<g transform="translate(' + (t.X + 127) + ' 573) scale(2.6)">' + t.knife() + '</g>', KP(o2)); },
     big: function (cut, o, now) { return part('<rect class="hl" x="' + (t.X - 7) + '" y="453" width="' + 268 + '" height="' + 148 + '" rx="20"/><rect x="' + t.X + '" y="460" width="254" height="134" rx="16" fill="#F1ECE3" stroke="#C0AD95" stroke-width="1.6"/><g transform="translate(' + (t.X + 127) + ' 527) scale(' + (cut ? 3.1 : 3.5) + ')">' + fish(cut) + '</g>', KP(Object.assign({ now: now }, o))); },
     // ---- one step of a plan: a card with its number and its name
     step: function (i, x, y, o, w) { return part(label(0, y, '', null, { left: x }).replace(/<text.*<\/text>/, '').replace(/width="[\d.]+"/, 'width="' + (w || 330) + '"') + text(x + 20, y + 8.2, i) + text(x + 50, y + 8.2, NAMES[i - 1]), o); },
