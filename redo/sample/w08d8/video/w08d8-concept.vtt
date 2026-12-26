@@ -1,268 +1,268 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.314
+00:00:00.800 --> 00:00:06.099
 A customer asks your help bot: my payment failed. Will you try it again?
 
-00:00:07.014 --> 00:00:12.813
+00:00:06.799 --> 00:00:12.366
 The bot searches the help texts one time and finds the rule. But it never looks at her payment.
 
-00:00:13.513 --> 00:00:18.995
+00:00:13.066 --> 00:00:18.331
 In a smarter bot, the AI model picks each step. This one looks at her payment first.
 
-00:00:19.695 --> 00:00:24.924
+00:00:19.031 --> 00:00:24.048
 Then it stops too early. It never reads the rule, and it tells her that no such rule exists.
 
-00:00:25.624 --> 00:00:30.972
+00:00:24.748 --> 00:00:29.888
 It calls the model three times, not one time, and each bot still gives only half of the answer.
 
-00:00:31.672 --> 00:00:38.430
+00:00:30.588 --> 00:00:37.089
 The smarter bot has a name: agentic RAG. The model decides when, where and how often to search.
 
-00:00:39.130 --> 00:00:44.408
+00:00:37.788 --> 00:00:42.855
 In this video, you see how it works, where it goes wrong, and which bot to use for which question.
 
-00:00:46.608 --> 00:00:51.128
+00:00:45.055 --> 00:00:49.408
 Olivia is a developer, and she takes care of the help bot of a bill app.
 
-00:00:51.828 --> 00:00:57.036
+00:00:50.108 --> 00:00:55.117
 This morning, her teammate Max opens a pull request: replace our bot with an agent.
 
-00:00:57.736 --> 00:01:03.807
+00:00:55.817 --> 00:01:01.647
 The bot of today finds a help text first, and the model writes the answer from it. This is RAG.
 
-00:01:04.507 --> 00:01:09.997
+00:01:02.347 --> 00:01:07.613
 It is a pipeline: your code runs the same steps for each question, one after the other.
 
-00:01:10.697 --> 00:01:16.494
+00:01:08.313 --> 00:01:13.874
 In an agent, the model picks each step. Max writes: it can do more, so it must be better.
 
-00:01:17.194 --> 00:01:22.637
+00:01:14.574 --> 00:01:19.803
 Olivia does not know if this is true. So she tests both bots before she says yes.
 
-00:01:24.837 --> 00:01:29.823
+00:01:22.004 --> 00:01:26.781
 Olivia knows the difference from her library, because it has two desks for questions.
 
-00:01:30.523 --> 00:01:36.791
+00:01:27.481 --> 00:01:33.490
 At the first desk, she writes on a slip of paper: my book is late, so what must I pay?
 
-00:01:37.491 --> 00:01:42.003
+00:01:34.190 --> 00:01:38.520
 The clerk brings the four best books for each slip, always in the same way.
 
-00:01:42.703 --> 00:01:46.636
+00:01:39.220 --> 00:01:42.994
 One book has the rules, but the clerk does not look at Olivia’s card.
 
-00:01:48.836 --> 00:01:55.102
+00:01:45.194 --> 00:01:51.205
 At the second desk, the librarian looks at Olivia’s card first: her book is two weeks late.
 
-00:01:55.802 --> 00:02:00.577
+00:01:51.905 --> 00:01:56.485
 Now the librarian knows which rule to look for, and she gets the book with the rules.
 
-00:02:01.277 --> 00:02:05.566
+00:01:57.185 --> 00:02:01.294
 That book points to a list of fees, so she goes back for the list.
 
-00:02:06.266 --> 00:02:10.299
+00:02:01.994 --> 00:02:05.864
 Each step depends on the last one, and Olivia gets the full answer.
 
-00:02:12.499 --> 00:02:17.081
+00:02:08.064 --> 00:02:12.466
 The clerk is the pipeline of today, and the librarian is the agent.
 
-00:02:17.781 --> 00:02:21.915
+00:02:13.166 --> 00:02:17.142
 For his agent, Max changed one thing: the search becomes a tool.
 
-00:02:22.615 --> 00:02:26.442
+00:02:17.842 --> 00:02:21.519
 A tool is a function that the model can ask for, and your code runs it.
 
-00:02:27.142 --> 00:02:31.984
+00:02:22.219 --> 00:02:26.872
 The agent has two tools for the help texts, and three tools for bills and payments.
 
-00:02:32.684 --> 00:02:37.889
+00:02:27.572 --> 00:02:32.581
 After each result, the model picks again: search, look up a payment, or answer.
 
-00:02:38.589 --> 00:02:44.117
+00:02:33.280 --> 00:02:38.578
 A model can go in circles and not see it. So the code stops it after six model calls.
 
-00:02:46.317 --> 00:02:52.977
+00:02:40.778 --> 00:02:47.171
 Must a simple thank you go through all of this? No, so a router reads each message first.
 
-00:02:53.677 --> 00:02:57.671
+00:02:47.871 --> 00:02:51.706
 The router is one small call of the model, and it gives the message a label.
 
-00:02:58.771 --> 00:03:03.971
+00:02:52.806 --> 00:02:57.787
 Thanks, that helped: the label is direct, and the bot answers with no search.
 
-00:03:04.671 --> 00:03:10.247
+00:02:58.487 --> 00:03:03.862
 How much is the late fee: the label is docs, and the agent gets only the two search tools.
 
-00:03:10.947 --> 00:03:15.764
+00:03:04.562 --> 00:03:09.184
 My payment failed: the label is account, and the agent gets all five tools.
 
-00:03:16.464 --> 00:03:20.260
+00:03:09.884 --> 00:03:13.526
 So a question about a fee never comes near the tool that pays a bill.
 
-00:03:22.460 --> 00:03:26.112
+00:03:15.726 --> 00:03:19.262
 In the pipeline, your code searches with the words of the customer.
 
-00:03:26.812 --> 00:03:32.133
+00:03:19.962 --> 00:03:25.098
 In the agent, the model writes the search words, for example: retry a failed payment.
 
-00:03:32.833 --> 00:03:38.080
+00:03:25.798 --> 00:03:30.846
 Each result has a score between zero and one, and a high score means a similar text.
 
-00:03:38.780 --> 00:03:43.373
+00:03:31.546 --> 00:03:35.969
 If the best score is under zero point five, the tool returns a warning and no text.
 
-00:03:44.073 --> 00:03:48.821
+00:03:36.669 --> 00:03:41.236
 The question who won the world cup has zero point four four, so it gets no text.
 
-00:03:49.521 --> 00:03:55.679
+00:03:41.936 --> 00:03:47.863
 But weather tomorrow has zero point five six and passes. So this limit stops only some questions.
 
-00:03:57.879 --> 00:04:03.980
+00:03:50.063 --> 00:03:55.925
 Olivia asks the agent about the failed payment, and she reads its trace, the list of all steps.
 
-00:04:04.680 --> 00:04:08.948
+00:03:56.625 --> 00:04:00.728
 The router writes account, and the model looks up the payment. Its state is failed.
 
-00:04:09.648 --> 00:04:13.566
+00:04:01.428 --> 00:04:05.178
 Then the model writes its answer, and it never searched the help texts.
 
-00:04:14.266 --> 00:04:20.499
+00:04:05.878 --> 00:04:11.862
 One reply says that the help texts have no such rule. Another one names a search that never ran.
 
-00:04:21.199 --> 00:04:26.656
+00:04:12.562 --> 00:04:17.800
 She asks the same question five times, and no reply has the right rule from the help texts.
 
-00:04:28.856 --> 00:04:33.477
+00:04:20.000 --> 00:04:24.444
 The agent has three checks in its code, and each reply must pass them.
 
-00:04:34.177 --> 00:04:39.318
+00:04:25.144 --> 00:04:30.092
 Check one reads the text numbers in the reply: did the agent really see each of these texts?
 
-00:04:40.018 --> 00:04:43.868
+00:04:30.792 --> 00:04:34.496
 This reply has no text number, so check one has nothing to stop.
 
-00:04:44.568 --> 00:04:48.876
+00:04:35.196 --> 00:04:39.340
 Check two asks: is there a source, or did the agent look up a payment?
 
-00:04:49.576 --> 00:04:54.368
+00:04:40.040 --> 00:04:44.634
 The agent looked up a payment, so this reply passes.
 
-00:04:55.068 --> 00:05:00.629
+00:04:45.334 --> 00:04:50.678
 Check three asks a second model if the text is enough, but it needs a reply with a source.
 
-00:05:01.429 --> 00:05:05.968
+00:04:51.378 --> 00:04:55.729
 A check stops only what it looks for, and no check looks for the missing rule.
 
-00:05:08.168 --> 00:05:13.975
+00:04:57.929 --> 00:05:03.522
 So Olivia adds a check. It looks for words in the question, such as fee, late or again.
 
-00:05:14.675 --> 00:05:20.361
+00:05:04.222 --> 00:05:09.704
 If it finds one, and the reply has no source, the agent must search the help texts first.
 
-00:05:21.061 --> 00:05:26.117
+00:05:10.404 --> 00:05:15.271
 She runs the question five times again, and in four runs the agent now finds the rule.
 
-00:05:26.817 --> 00:05:30.248
+00:05:15.971 --> 00:05:19.272
 But all five replies say: I do not know. Why?
 
-00:05:30.948 --> 00:05:34.432
+00:05:19.972 --> 00:05:23.329
 She reads the trace: check three said no to a good text.
 
-00:05:36.632 --> 00:05:42.712
+00:05:25.529 --> 00:05:31.367
 In check three, a second model reads the text that was found, and it must say yes or no.
 
-00:05:43.412 --> 00:05:47.013
+00:05:32.067 --> 00:05:35.524
 The code asks it: is this text enough to answer the question?
 
-00:05:47.713 --> 00:05:52.043
+00:05:36.224 --> 00:05:40.375
 The text says that a failed payment is not tried again, so it is enough.
 
-00:05:52.743 --> 00:05:58.412
+00:05:41.075 --> 00:05:46.513
 But the model writes: no, we do not try it again. That is the answer for the customer.
 
-00:05:59.112 --> 00:06:03.750
+00:05:47.213 --> 00:05:51.660
 The code reads only the word no, so it throws the good reply away.
 
-00:06:04.450 --> 00:06:10.168
+00:05:52.360 --> 00:05:57.850
 So Olivia changes the words to enough or missing, and now four of five replies have the rule.
 
-00:06:12.368 --> 00:06:17.866
+00:06:00.050 --> 00:06:05.322
 One question is not a test, so both bots get the same twenty-one test questions.
 
-00:06:18.566 --> 00:06:21.976
+00:06:06.022 --> 00:06:09.305
 A reply passes when it has the right facts and the right source.
 
-00:06:22.676 --> 00:06:26.931
+00:06:10.005 --> 00:06:14.092
 The pipeline passes eighteen, with one call of the model for each question.
 
-00:06:27.631 --> 00:06:32.749
+00:06:14.792 --> 00:06:19.694
 In four runs, the agent passes thirteen to sixteen, with about four calls each time.
 
-00:06:33.449 --> 00:06:36.403
+00:06:20.394 --> 00:06:23.228
 With the two repairs, it passes sixteen in both runs.
 
-00:06:37.103 --> 00:06:41.099
+00:06:23.928 --> 00:06:27.760
 Most of these questions need one search, and the pipeline does that well.
 
-00:06:41.799 --> 00:06:46.916
+00:06:28.460 --> 00:06:33.372
 So here, more freedom gives more ways to go wrong, and it costs four times as many calls.
 
-00:06:49.116 --> 00:06:54.875
+00:06:35.572 --> 00:06:41.110
 So Olivia does not replace the pipeline. She writes three questions into the pull request.
 
-00:06:55.575 --> 00:06:58.772
+00:06:41.810 --> 00:06:44.875
 Is one search enough, as for a fee or a rule?
 
-00:06:59.472 --> 00:07:04.020
+00:06:45.575 --> 00:06:49.949
 Then take the pipeline, because it is cheaper and it passes more tests.
 
-00:07:04.720 --> 00:07:09.625
+00:06:50.649 --> 00:06:55.362
 Do you know the steps before you start? For the failed payment, yes: the payment, then the rule.
 
-00:07:10.325 --> 00:07:15.911
+00:06:56.062 --> 00:07:01.435
 So her code looks up the payment, and then the pipeline answers. All five replies have the rule.
 
-00:07:16.611 --> 00:07:20.676
+00:07:02.135 --> 00:07:06.042
 Does each result decide the next step, in a way that you cannot plan?
 
-00:07:21.376 --> 00:07:24.561
+00:07:06.742 --> 00:07:09.790
 Then use an agent, with checks and limits, and measure it.
 
-00:07:26.761 --> 00:07:29.675
+00:07:11.990 --> 00:07:14.781
 Follow a few rules when your bot gets this freedom.
 
-00:07:30.375 --> 00:07:35.900
+00:07:15.481 --> 00:07:20.779
 Give each label only the tools that it needs, so that a mistake stays small.
 
-00:07:36.600 --> 00:07:41.313
+00:07:21.479 --> 00:07:26.003
 Limit the calls of the model, because a model does not see that it goes in circles.
 
-00:07:42.013 --> 00:07:47.484
+00:07:26.703 --> 00:07:31.947
 Read the trace of each wrong reply, because the reply alone does not show the cause.
 
-00:07:48.184 --> 00:07:54.344
+00:07:32.647 --> 00:07:38.555
 Do not trust a source because the reply names it. Check in the code that the text was really read.
 
-00:07:55.044 --> 00:08:01.058
+00:07:39.255 --> 00:07:45.035
 Do not let a checker say yes or no, when the customer also asks a yes or no question.
 
-00:08:01.758 --> 00:08:05.348
+00:07:45.735 --> 00:07:49.184
 And do not replace a simple bot before both have the same test.
 
-00:08:07.548 --> 00:08:09.402
+00:07:51.384 --> 00:07:53.170
 Look at the whole picture one more time.
 
-00:08:10.102 --> 00:08:13.279
+00:07:53.870 --> 00:07:56.920
 A question comes in, and the router reads it first.
 
-00:08:13.979 --> 00:08:19.643
+00:07:57.620 --> 00:08:03.059
 A question about a rule goes to the pipeline: one search, and an answer with its source.
 
-00:08:20.343 --> 00:08:25.932
+00:08:03.759 --> 00:08:09.129
 For a failed payment, the code looks up the payment first, and then it goes the same way.
 
-00:08:26.632 --> 00:08:32.448
+00:08:09.829 --> 00:08:15.419
 Only a question with steps that you cannot plan goes to the agent, and the checks read its reply.
 
-00:08:33.148 --> 00:08:38.533
+00:08:16.119 --> 00:08:21.292
 Now take ten questions from your own users, and mark each one: is one search enough?

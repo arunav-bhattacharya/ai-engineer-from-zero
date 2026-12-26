@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[1, "one", "look", "One call does all", 1], [4, "wrong", "bad", "The bot: “a refund", 1], [4, "decides", "good", "The rule: our team decides", 1], [5, "no", "bad", "errors: 0", 0]],
+ "3": [[3, "break", "bad", "8 break the rule", 1], [4, "cannot", "bad", "Only the reply comes out", 1], [5, "change", "bad", "It can change all four jobs", 1]],
+ "4": [[6, "sees", "good", "The paper shows it", 1]],
+ "6": [[3, "five", "bad", "5 of 12", 1]],
+ "7": [[5, "invented", "bad", "You paid $45.00", 1], [6, "stops", "good", "Nothing found? Stop", 1]],
+ "8": [[4, "dangerous", "bad", "A wrong label", 1], [5, "safe", "good", "Safe reply", 0]],
+ "9": [[5, "time", "good", "You save time", 1], [6, "pays", "bad", "You do not save money", 1]],
+ "10": [[1, "no", "bad", "The router knows no way", 1]],
+ "11": [[2, "fifty", "bad", "Nobody set a limit", 0], [3, "fifteen", "bad", "About 15 times", 1], [5, "limit", "good", "Limit in code: 4 workers", 1]],
+ "12": [[1, "many", "bad", "Many words can say", 1], [6, "two", "bad", "The judge found 2", 1]],
+ "13": [[2, "mistake", "bad", "A mistake costs money", 1], [5, "no", "bad", "amount 900 is over", 1]],
+ "14": [[2, "two", "bad", "$500, and then $400", 1], [4, "not", "bad", "Nobody tells the customer", 1]],
+ "15": [[4, "stop", "good", "=Stop", 1], [5, "not", "bad", "Do not ask the model", 1], [5, "let", "good", "Let code check it", 1]],
+ "16": [[2, "kept", "good", "The large prompt keeps it", 1]]};

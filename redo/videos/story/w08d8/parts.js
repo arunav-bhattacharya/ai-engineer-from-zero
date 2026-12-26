@@ -39,11 +39,22 @@
   t.dash = function (x, y, w, h, s, o) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="none" stroke="' + t.RED + '" stroke-width="1.8" stroke-dasharray="7 6"/>' + (s ? text(x + w / 2, y + h / 2 + 8, s, { a: 'middle', s: 'font-weight:650;fill:#8E4636' }) : ''), KP(o)); };
   // a box with an icon and one line; y is its middle
   t.box = function (x, y, w, ic, a, o, f) { f = f || {}; var h = f.h || 64; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - h / 2 - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="14"/><rect class="sheet" x="' + x + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="12"/>' + (ic ? k.icon(ic, x + 32, y, 1.1) + text(x + 60, y + 8, a, t.B) : text(x + w / 2, y + 8, a, { a: 'middle', s: t.bold })), KP(o)); };
-  t.N = { x: 340, y: 410, f: 1.5 };
   t.LIB = { top: '#84749B', topD: '#6B5C81', hair: '#8C9099', cut: 'bun', wears: 'blazer', skin: '#E2BFA4', skinD: '#C79E82', pants: '#465069', pantsD: '#394259' };
   t.CLK = { top: '#8E9F66', topD: '#72824E', hair: '#241D1B', cut: 'short', wears: 'shirt', skin: '#8A5F47', skinD: '#744D38' };
-  t.lib = function (who, o, now) { var N = t.N, d = t.at(N, -26, 14); return part(k.under(N.x, N.y, 92, 60, N.f) + k.draw('ReadingRoom', N.x, N.y, N.f), KP(o)) + k.solid(k.draw('LoanDesk', d[0], d[1], N.f, { who: who, books: 0 }), Object.assign({}, o, { now: now }), k.halo(d[0], d[1], 62 * N.f, 32 * N.f)); };
-  t.thing = function (name, u, v, z, o, f, hx, hy) { var p = t.at(t.N, u, v, z), F = t.N.f; return k.solid(k.draw(name, p[0], p[1], F, f || {}), o, k.halo(p[0], p[1] + 2, (hx || 26) * F, (hy || 13) * F)); };
+  // the library with its two desks: the clerk at desk 1, the librarian at desk 2. now1, now2: when each desk is lit. t.desk: a point on or near desk i, in its own size
+  var N = { x: 362, y: 400, f: 1.7 }, F = 1.36, DU = [-44, 44];
+  t.desk = function (i, u, v, z) { var d = t.at(N, DU[i], 14); return t.at({ x: d[0], y: d[1], f: F }, u, v, z); };
+  t.hall = function (now1, now2, tag1, tag2) {
+    var s = part(k.under(N.x, N.y, 92, 60, N.f) + k.draw('ReadingRoom', N.x, N.y, N.f), KP({ on: 0 }));
+    [[t.CLK, now1], [t.LIB, now2]].forEach(function (q, i) { var d = t.desk(i, 0, 0, 0); s += k.solid(k.draw('LoanDesk', d[0], d[1], F, { who: q[0], books: 0 }), { on: 0, now: q[1] }, k.halo(d[0], d[1], 58 * F, 30 * F)); });
+    [['Desk 1: clerk', 176, 520, tag1], ['Desk 2: librarian', 290, 584, tag2]].forEach(function (q, i) { s += part(k.label(q[1], q[2], q[0], t.desk(i, -22, -11, 14)), { on: 0, now: q[3] }); });
+    return s;
+  };
+  // Olivia in front of desk i
+  t.visitor = function (i, o) { var p = t.desk(i, 52, -54, 0); return k.solid(k.draw('Figure', p[0], p[1], F, Object.assign({ flip: 1 }, k.CAST.Olivia)), o, k.halo(p[0], p[1] + 2, 26 * F, 13 * F)); };
+  // n books that lie on each other
+  PRO.K.BookPile = function (x, y, o) { var P = PRO, C = ['#A06353', '#5E9698', '#84749B', '#2C4273'], s = P.shadow(x, y, -11, 11, -8, 8), i; for (i = 0; i < o.n; i++) { var d = [0, 1.4, -.8, .6][i], e = [0, -.8, 1, -.4][i], a = PRO.Q(x, y, d, e, i * 5.2); s += P.box(a[0], a[1], -11, 11, -8, 8, 0, 5, { t: C[(i + (o.c || 0)) % 4], l: '#F1EEE8', r: '#CDD5E2' }, { R: 1.4, f: .8 }) + '<g transform="' + P.onU(a[0], a[1], -8, 5) + '"><path d="M-10,.5 H10 M-10,4.4 H10" stroke="' + C[(i + (o.c || 0)) % 4] + '" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>'; } return s; };
+  t.onDesk = function (name, i, u, v, o, f, h) { var p = t.desk(i, u, v, 37.3); return k.solid(k.draw(name, p[0], p[1], F, f), o, k.halo(p[0], p[1], h * F, h * .55 * F)); };
 })();
 // ---- t.track: the empty track of a bar chart that has its label; t.mid moves the drawing of a step down (or up)
 (function () {

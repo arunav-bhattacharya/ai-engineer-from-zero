@@ -19,26 +19,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The tool that nobody understands |  | 38 s |
-| 2 | Twenty questions, no answer |  | 33 s |
-| 3 | What the model sees |  | 27 s |
-| 4 | Two ticket machines |  | 35 s |
-| 5 | The machine is the tool |  | 29 s |
-| 6 | The new tool |  | 31 s |
-| 7 | The same questions again |  | 27 s |
-| 8 | One tool for one full task |  | 33 s |
-| 9 | The text is stronger than the name |  | 33 s |
-| 10 | Do not ask for what the model cannot know |  | 31 s |
-| 11 | Check each value again |  | 30 s |
-| 12 | An error with a next step |  | 30 s |
-| 13 | Send back only what is needed |  | 35 s |
-| 14 | Each tool costs something |  | 25 s |
-| 15 | A tool that moves money |  | 26 s |
-| 16 | Do you need a new tool? |  | 32 s |
-| 17 | Dos and don'ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 32 s |
+| 1 | The tool that nobody understands |  | 37 s |
+| 2 | Twenty questions, no answer |  | 32 s |
+| 3 | What the model sees |  | 26 s |
+| 4 | Two ticket machines |  | 34 s |
+| 5 | The machine is the tool |  | 28 s |
+| 6 | The new tool |  | 30 s |
+| 7 | The same questions again |  | 26 s |
+| 8 | One tool for one full task |  | 32 s |
+| 9 | The text is stronger than the name |  | 32 s |
+| 10 | Do not ask for what the model cannot know |  | 30 s |
+| 11 | Check each value again |  | 29 s |
+| 12 | An error with a next step |  | 29 s |
+| 13 | Send back only what is needed |  | 34 s |
+| 14 | Each tool costs something |  | 24 s |
+| 15 | A tool that moves money |  | 25 s |
+| 16 | Do you need a new tool? |  | 31 s |
+| 17 | Dos and don'ts |  | 33 s |
+| 18 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:24.
+Total: about 9:05.
 
 ### 1. The tool that nobody understands
 

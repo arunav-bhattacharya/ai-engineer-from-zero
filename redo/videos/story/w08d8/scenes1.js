@@ -13,23 +13,21 @@
   };
 
   S[3] = function () {
-    var s = t.lib(t.CLK, { on: 0 }, ['3@clerk']), x = 724, W = 460;
-    s += t.thing('Figure', 70, -42, 0, { on: 0, now: ['1@olivia', '2@she'] }, Object.assign({ flip: 1 }, k.CAST.Olivia)) + t.thing('Books', -52, 14, 37, { on: 3, now: ['3@books'], wait: '@books' }, {}, 16, 9);
-    s += t.tag('Clerk', 220, 600, { on: 0, now: ['3@clerk'] }) + t.tag('Olivia', 420, 600, { on: 0, now: ['1@olivia', '2@she'] });
+    var s = t.hall(['1@desks', '3@clerk', '4@clerk'], ['1@desks'], ['1@desks', '2@desk', '3@clerk'], ['1@desks']), x = 724, W = 460;
+    s += '<g id="bp3">' + t.onDesk('BookPile', 0, -28, 0, { on: 3, now: ['3@books'], wait: '@four' }, { n: 4 }, 18) + '</g>' + t.visitor(0, { on: 0, now: ['1@olivia', '2@she'] });
     s += t.paper(x, 112, W, 164, 'The slip of paper', '#B98D5E', { on: 2, now: ['2@slip'], wait: '@slip' }) + t.txt(x + 24, 212, 'My book is late.', { on: 2, wait: '@book' }) + t.txt(x + 24, 248, 'What must I pay?', { on: 2, wait: '@what' });
     s += t.down(x + W / 2, 286, 326, { on: 3, wait: '@brings' }) + t.card(x, 334, W, ['The four best books'], { on: 3, now: ['3@four', '4@rules'], wait: '@four' }, t.TEAL) + t.tag('The same way for each slip', x + W / 2, 446, { on: 3, now: ['3@same'], wait: '@same' });
-    s += t.dash(x, 500, W, 80, 'The card of Olivia: not read', { on: 4, wait: '@card' });
-    return { s: s };
+    s += t.txt(x + W - 22, 372, 'One: the rules', { on: 4, wait: '@one' }, { a: 'end', c: 'k' }) + t.dash(x, 500, W, 80, 'The card of Olivia: not read', { on: 4, wait: '@card' });
+    return { s: s, go: { 3: function (mv) { var a = Math.max(20, L(3, '@four', 0)); k.fly('bp3', mv, [[0, [34, -92], 1], [a, [34, -92], 1, 'ease-in-out'], [a + 900, [0, 0], 1]]); } } };
   };
   S[4] = function () {
-    var s = t.lib(t.LIB, { on: 0 }, ['1@librarian', '2@librarian']), x = 700, W = 484, m = x + W / 2;
-    s += t.thing('Figure', 70, -42, 0, { on: 0, now: ['4@olivia'] }, Object.assign({ flip: 1 }, k.CAST.Olivia)) + t.thing('Books', -52, 14, 37, { on: 2, now: ['2@book'], wait: '@book' }, {}, 16, 9);
-    s += t.tag('Librarian', 220, 600, { on: 0, now: ['1@librarian'] }) + t.tag('Olivia', 420, 600, { on: 0, now: ['4@olivia'] });
+    var s = t.hall([], ['1@librarian', '2@librarian'], [], ['1@desk', '1@librarian', '2@librarian']), x = 700, W = 484, m = x + W / 2;
+    s += '<g id="bp4">' + t.onDesk('BookPile', 1, -31, 0, { on: 2, now: ['2@book'], wait: '@book' }, { n: 1, c: 1 }, 18) + '</g><g id="ls4">' + t.onDesk('Sheet', 1, -5, 0, { on: 3, now: ['3@list#2'], wait: '@goes' }, { s: .48 }, 16) + '</g>' + t.visitor(1, { on: 0, now: ['4@olivia'] });
     s += t.card(x, 112, W, ['1. The card of Olivia', 'Her book is two weeks late.'], { on: 1, now: ['1@card', '1@late'], wait: '@card' }, t.PLUM);
     s += t.down(m, 216, 254, { on: 2, wait: '@rule' }) + t.card(x, 262, W, ['2. The book with the rules', 'Two weeks late: see the list of fees.'], { on: 2, now: ['2@rules', '3@points'], wait: '@book' }, t.TEAL);
     s += t.down(m, 366, 404, { on: 3, wait: '@points' }) + t.card(x, 412, W, ['3. The list of fees', 'Two weeks late: 2 dollars.'], { on: 3, now: ['3@list#2'], wait: '@list' }, t.TEAL);
     s += t.ltag('Each step needs the last one', x, 552, { on: 4, now: ['4@step'], wait: '@depends' }) + t.ltag('The full answer', x, 604, { on: 4, now: ['4@full'], wait: '@full' }) + t.note(x + W, 611, 'Example text', { on: 1, wait: '@card' }, 'end');
-    return { s: s };
+    return { s: s, go: { 2: function (mv) { var a = Math.max(20, L(2, '@book', 0)); k.fly('bp4', mv, [[0, [34, -92], 1], [a, [34, -92], 1, 'ease-in-out'], [a + 900, [0, 0], 1]]); }, 3: function (mv) { var a = Math.max(20, L(3, '@goes', 0)); k.fly('ls4', mv, [[0, [34, -92], 1], [a, [34, -92], 1, 'ease-in-out'], [a + 900, [0, 0], 1]]); } } };
   };
 
   // step 8: the trace of one run
@@ -64,7 +62,7 @@
   };
 
   S[13] = function () {
-    return { s: z.qa([['Is one search enough?', 'For example a fee or a rule', 'The pipeline', '1 call, 18 of 21 tests', 2, '@search', 3, '@pipeline'], ['Do you know the steps?', 'First the payment, then the rule', 'Two steps in your code', 'All 5 replies have the rule', 4, '@steps', 5, '@code'], ['Can you not plan the steps?', 'Each result decides the next one', 'An agent', 'With checks, limits and a test', 6, '@result', 7, '@agent']]), dy: 6 };
+    return { s: w.pr(640, 112, 544, 62, 'Replace our bot with an agent', 84, { on: 1, off: 2, now: ['1@pull'], wait: 0 }) + t.ltag('The pipeline stays', 640, 212, { on: 1, off: 2, now: [], wait: '@not' }) + z.qa([['Is one search enough?', 'For example a fee or a rule', 'The pipeline', '1 call, 18 of 21 tests', 2, '@search', 3, '@pipeline'], ['Do you know the steps?', 'First the payment, then the rule', 'Two steps in your code', 'All 5 replies have the rule', 4, '@steps', 5, '@code'], ['Can you not plan the steps?', 'Each result decides the next one', 'An agent', 'With checks, limits and a test', 6, '@result', 7, '@agent']]), dy: 6 };
   };
   S[14] = function () {
     return { s: z.dd([['Few tools for each label', 'A mistake stays small', 2, '@give'], ['Limit the calls', 'A model can go in circles', 3, '@limit'], ['Read the trace', 'The reply does not show the cause', 4, '@trace']], [['Trust the name of a source', 'Check that the text was read', 5, '@source'], ['Let a checker say yes or no', 'It can answer the customer', 6, '@checker'], ['Replace a simple bot early', 'Both need the same test first', 7, '@replace']]), dy: 24 };

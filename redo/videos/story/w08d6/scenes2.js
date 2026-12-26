@@ -40,12 +40,15 @@
     var go = function (f, to, a) { return [[0, A(f, { o: 0 })], [a, A(f, { o: 0 })], [a + 60, f, v.IO], [a + 900, to]]; };
     tr.e11c = { 0: H0, 3: function () { return go(IN(SA, -30), IN(PA, -30), L(3, '@only', 0)); } }; tr.e11d = { 0: H0, 3: function () { return go(IN(SA, 34), IN(PA, 34), L(3, '@only', 0) + 220); } };
     tr.e11x = { 0: H0, 2: function () { return go(IN(SA, -30), IN(PB, 0), L(2, '@another', 0) - 400); }, 3: function () { var a = L(3, '@owner', 0), p = IN(PB, 0); return [[0, p], [Math.max(60, a - 500), p, v.IO], [a + 300, HOLD], [a + 900, HOLD, v.IN], [a + 1300, A(HOLD, { s: .001 })], [a + 1320, { o: 0 }]]; } };
+    // Alice deletes the note: first the row in her table, then the copy in her prompt
+    var del = function (p, a) { return [[0, p], [a, p, v.IO], [a + 180, A(p, { s: 1.06 }), v.IN], [a + 620, A(p, { s: .001 })], [a + 640, { o: 0 }]]; };
+    tr.e11a[6] = function () { return del(IN(SA, -30), L(6, '@deletes', 0)); }; tr.e11c[6] = function () { return del(IN(PA, -30), L(6, '@copy', 0)); };
     return { s: s, go: D.play(tr, 6) };
   };
 
   // step 12: four notes come to the filter
   S[12] = function () {
-    var s = '', tr = {}, G = { x: 560, y: 262, z: 0, rx: -11, ry: -14 }, on = function (x, y, z, m) { return A(v.on(G, { x: x, y: y, z: z || 0 }), m); }, UP = on(60, -104), DN = on(60, -9), ST = { x: 1010, y: 232, z: 0, rx: -11, ry: -14 }, N = [['Card 4111 …', 'n1', 2, '@card'], ['PIN 4321', 'n2', 4, '@pin']], IN = on(-250, 4), WAIT = on(-70, 4), FL = [{ x: 330, y: 432, z: 110, rx: 26, rz: -8, s: .84 }, { x: 560, y: 436, z: 110, rx: 26, rz: 7, s: .84 }];
+    var s = '', tr = {}, G = { x: 560, y: 262, z: 0, rx: -11, ry: -14 }, on = function (x, y, z, m) { return A(v.on(G, { x: x, y: y, z: z || 0 }), m); }, UP = on(60, -104), DN = on(60, -9), ST = { x: 1010, y: 232, z: 0, rx: -11, ry: -14 }, N = [['Card 4111 …', 'n1', 2, '@card'], ['PIN 4321', 'n2', 4, '@pin']], IN = on(-250, 4), WAIT = on(-70, 4), FL = [{ x: 330, y: 432, z: 110, rx: 26, rz: 0, s: .84 }, { x: 560, y: 436, z: 110, rx: 26, rz: 0, s: .84 }];
     var nb = function (id, x, c, W) { return v.solid(id, x, W || 200, 72, c, { d: 48, fs: 25, r: 15 }); };
     s += v.scene(v.shade('i12s', 860, 46, .13) + D.blk('i12r', 760, 24, 124, D.PALE, '', 11) + N.map(function (q) { return nb('i12' + q[1], q[0], 'blue') + nb('i12' + q[1] + 'x', q[0], 'clay'); }).join('') + nb('i12b', '$84.20 today', 'sand', 216) + D.blk('i12g', 20, 126, 116, v.BLOCK.blue, '', 9) + v.glass('i12t', 270, 200, '', { d: 80, r: 28, e: 8 }), { on: 0 }, 'i12', [2600, '50% 36%']);
     s += tag(620, 122, 'Filter', { on: 3, now: ['3@filter'], wait: '@filter' }) + tag(1010, 362, 'Memory', { on: 0, now: ['1@memory'] }) + w.no(330, 510, { on: 4, wait: '@refused' }) + w.no(560, 510, { on: 4, wait: L(4, '@pin', 0) + 900 });
@@ -94,7 +97,7 @@
 
   // step 16: what goes where
   S[16] = function () {
-    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 190 + i * 90; }, R = [['From this chat', '“Which bill did I ask about?”', 'Last messages, summary', '@chat', '@last', 1], ['True in the next chat', '“My salary comes on the 1st”', 'A row in the table of facts', '@true', '@row', 1], ['A number that changes', 'A balance, a status', 'A tool that looks it up', '@number', '@tool', 1], ['A secret', 'A PIN, a card number', 'Nowhere', '@secret', '@nowhere', 0], ['Each chat stands alone', 'One translation', 'No memory at all', '@alone', '@no', 0]];
+    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 190 + i * 90; }, R = [['From this chat', '“Which bill did I ask about?”', 'Last messages, summary', '@chat', '@last', 1], ['True in the next chat', '“My salary comes on the 1st”', 'A row in the table of facts', '@true', '@row', 1], ['A number that changes', 'A balance, a status', 'A tool that looks it up', '@number', '@tool', 1], ['A secret', 'A PIN, a card number', 'Nowhere', '@secret', '@nowhere', 0], ['Each chat stands alone', 'One translation', 'No memory at all', '@alone', '@no', 1]];
     s += part('<rect class="sheet" x="' + X + '" y="106" width="' + W + '" height="510" rx="14"/>' + text(X + 28, 140, 'What', { c: 'k' }) + text(X2 + 50, 140, 'Where', { c: 'k' }), KP({ on: 0 }));
     R.forEach(function (q, i) { var Y = y(i), n = i + 2;
       if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 33) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[3] }));

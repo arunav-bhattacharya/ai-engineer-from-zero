@@ -20,26 +20,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The promise that got lost |  | 44 s |
-| 2 | The same question, two calls |  | 40 s |
+| 1 | The promise that got lost |  | 43 s |
+| 2 | The same question, two calls |  | 39 s |
 | 3 | A new stylist at each visit |  | 24 s |
-| 4 | The card at the front desk |  | 28 s |
-| 5 | Each part has its place |  | 29 s |
-| 6 | You have this already |  | 32 s |
-| 7 | Three kinds of notes in one prompt |  | 34 s |
-| 8 | When the chat gets long |  | 36 s |
-| 9 | The full job: save the fact |  | 31 s |
-| 10 | The full job: bring it back |  | 32 s |
-| 11 | Each note has an owner |  | 35 s |
-| 12 | What stays out |  | 30 s |
-| 13 | An old number sounds true |  | 32 s |
-| 14 | A false note |  | 29 s |
-| 15 | Keep false notes out |  | 50 s |
-| 16 | What goes where |  | 28 s |
-| 17 | Dos and don'ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 4 | The card at the front desk |  | 27 s |
+| 5 | Each part has its place |  | 28 s |
+| 6 | You have this already |  | 31 s |
+| 7 | Three kinds of notes in one prompt |  | 33 s |
+| 8 | When the chat gets long |  | 35 s |
+| 9 | The full job: save the fact |  | 30 s |
+| 10 | The full job: bring it back |  | 31 s |
+| 11 | Each note has an owner |  | 34 s |
+| 12 | What stays out |  | 29 s |
+| 13 | An old number sounds true |  | 31 s |
+| 14 | A false note |  | 28 s |
+| 15 | Keep false notes out |  | 48 s |
+| 16 | What goes where |  | 27 s |
+| 17 | Dos and don'ts |  | 33 s |
+| 18 | The whole picture, and your turn |  | 28 s |
 
-Total: about 9:57.
+Total: about 9:38.
 
 ### 1. The promise that got lost
 

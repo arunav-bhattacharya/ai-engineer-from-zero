@@ -15,6 +15,7 @@
     s += w.who('Nina', 150, 330, 1.5, { on: 0, now: ['1@nina', '2@she'] }) + w.phone(262, 104, 320, { on: 0, now: ['2@customer'] }, { h: 470, name: 'Bill bot' }) + w.chat(262, 104, 320, [{ me: 1, t: 'My water payment went out two times in May. Can I get one back?', o: { on: 2, now: ['2@paid'], wait: '@paid' } }, { t: 'We have PAY-0032 and PAY-0033 for City Water in May. A refund is your choice ...', o: { on: 3, now: ['3@choice'], wait: '@wrote' } }]);
     s += w.issue(X, 108, W, 176, 'The bot tells a wrong rule', 63, { on: 1, now: ['2@issue'], wait: '@bot' }, { repo: 'billpay / support-bot', by: 'support team' }) + w.txt(X + 24, 262, 'The customer wants one payment back', { on: 2, now: ['2@asked'], wait: '@asked' });
     s += d.duo(X, 320, W, 'The bot: “a refund is your choice”', 'So the customer waits for his money', { on: 3, now: ['3@refund'], wait: '@choice' }, RED, { on: 3, wait: '@money' }) + d.duo(X, 434, W, 'The rule: our team decides', 'A person looks at each refund', { on: 4, now: ['4@person'], wait: '@team' }, GREEN, { on: 4, wait: '@decides' });
+    s += w.ltag('One call does all the work', X, 340, { on: 1, off: 2, now: ['1@one'], wait: '@one' });
     s += w.chip(X, 572, W, 'reply sent   errors: 0', { on: 5, now: ['5@program'], wait: '@program' }) + w.note(262, 612, 'A real reply, shortened', { on: 3, wait: '@wrote' });
     return { s: s };
   };
@@ -33,13 +34,32 @@
   // step 4: the bank, one clerk and then four desks
   var TEAM = [t.MAN, t.WOM, { top: '#B98D5E', topD: '#9A7248', hair: '#3A2C26', cut: 'crop', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', pants: '#5B6478', pantsD: '#4A5265' }, { top: '#8E7BA3', topD: '#746189', hair: '#8A8F9C', cut: 'bob', wears: 'cardigan', pants: '#4A4F5E', pantsD: '#3B404D' }];
   var clerk = function (g, u, vv, who, q) { var p = t.at(g, u, vv); return t.who(g, u - 4, vv + 24, who, q, { flip: 1 }) + k.solid(k.draw('TrayDesk', p[0], p[1], g.f, {}), t.KP(q.split(' ')[0])); };
+  // one sheet that lies on a desk; its lines come one by one: four desks, four results
+  var LQ = function (u, v) { return (u + v) * .98 + ',' + (u - v) * .49; }, SHEET = '<path d="M' + LQ(-17, -12) + ' L' + LQ(17, -12) + ' L' + LQ(17, 12) + ' L' + LQ(-17, 12) + ' Z" fill="#fff" stroke="#8793AC" stroke-width="1.2" stroke-linejoin="round"/>', LINE = function (i, c) { return '<path d="M' + LQ(-11.5 + i * 7.6, -8) + ' L' + LQ(-11.5 + i * 7.6, 8) + '" stroke="' + (c || ['#3767B8', '#5E9698', '#84749B', '#4C7A57'][i]) + '" stroke-width="3" stroke-linecap="round"/>'; };
   S[4] = function () {
     var G = { x: 560, y: 384, f: 1.36 }, U = [-126, -46, 34, 114], W4 = [['Sorts', '3@first', '3@sorts'], ['Looks up', '4@second', '4@looks'], ['Writes', '4@third', '4@writes'], ['Checks', '4@last', '4@checks']], s = t.room(G, 0, { U: 176, V: 62 }), i, p;
     for (i = 3; i >= 0; i--) s += clerk(G, U[i], -14, TEAM[i], i ? '3@four ' + W4[i][1] : '0 1@clerk 2@clerk 3@first');
     for (i = 0; i < 4; i++) { p = t.at(G, U[i], -62); s += t.ptag((i + 1) + ' ' + W4[i][0], p[0] - 96, p[1] + 112, t.at(G, U[i], -26, 14), W4[i][2]); }
-    s += d.duo(836, 112, 348, 'One clerk, four jobs', 'Open, look up, write, check', { on: 1, off: '3@four', now: ['1@one'], wait: '@one' }, '#C79C8C', { on: 1, off: '3@four', wait: '@open' }) + d.duo(836, 226, 348, 'A wrong letter', 'Where did it start?', { on: 2, off: '3@four', now: ['2@wrong'], wait: '@wrong' }, RED, { on: 2, off: '3@four', wait: '@where' });
-    s += d.duo(836, 496, 348, 'The paper shows it', 'One result from each desk', { on: 5, now: ['5@result', '6@desk'], wait: '@writes' }, GREEN, { on: 5, wait: '@paper' });
-    return { s: s };
+    s += d.duo(844, 100, 340, 'One clerk, four jobs', 'Open, look up, write, check', { on: 1, off: '3@four', now: ['1@one'], wait: '@one' }, '#C79C8C', { on: 1, off: '3@four', wait: '@open' }) + d.duo(844, 204, 340, 'A wrong letter', 'Where did it start?', { on: 2, off: '3@four', now: ['2@wrong'], wait: '@wrong' }, RED, { on: 2, off: '3@four', wait: '@where' });
+    s += d.duo(836, 546, 348, 'The paper shows it', 'One result from each desk', { on: 5, now: ['5@result', '6@desk'], wait: '@writes' }, GREEN, { on: 5, wait: '@paper' });
+    // 1 and 2: the letter of the one clerk goes out, and it is wrong. 5: one paper goes from desk to desk and gets one line at each of them
+    var D = U.map(function (u) { return t.at(G, u + 14, -14, 28.4); }), OUT = [1010, 424], IDS = ['l4p', 'l4p0', 'l4p1', 'l4p2', 'l4p3'];
+    s += part('<g id="l4w">' + SHEET + [0, 1, 2, 3].map(function (i) { return LINE(i, '#9FB0CC'); }).join('') + '</g>', KP({ on: 0, off: '3@four' })) + part(k.cross(OUT[0] + 74, OUT[1] - 40), KP({ on: 2, off: '3@four', wait: L(2, '@went') + 850 }));
+    s += part('<g id="l4p">' + SHEET + '</g>' + [0, 1, 2, 3].map(function (i) { return '<g id="l4p' + i + '">' + LINE(i) + '</g>'; }).join(''), KP({ on: 5, wait: 0 }));
+    var letter = function (out) { return function () { k.morph('l4w', false, [[0, out ? OUT : D[0], out ? 2.2 : 1, 1]]); }; }, go = { 0: letter(0), 1: letter(0), 3: letter(1) };
+    go[2] = function (mv) { var a = L(2, '@went'); k.morph('l4w', mv, mv ? [[0, D[0], 1, 1], [a, D[0], 1, 1, 'ease-in-out'], [a + 850, OUT, 2.2, 1]] : [[0, OUT, 2.2, 1]]); };
+    var paper = function (mv) {
+      var T = [L(5, '@gives'), L(5, '@to') - 350, L(5, '@next')], W = [L(5, '@writes'), T[0] + 600, T[1] + 600, T[2] + 600];
+      IDS.forEach(function (id, j) {
+        if (!mv) { k.fly(id, false, [[0, D[3], 1]]); return; }
+        var K = [[0, D[0], j ? 0 : 1]], show = j ? W[j - 1] : -1, seen = function (m) { return m > show ? 1 : 0; };
+        if (j === 1) K.push([show, D[0], 0], [show + 250, D[0], 1]);
+        T.forEach(function (a, i) { var o = seen(a); K.push([a, D[i], o, 'ease-in-out'], [a + 250, [(D[i][0] + D[i + 1][0]) / 2, (D[i][1] + D[i + 1][1]) / 2 - 22], o, 'ease-in-out'], [a + 500, D[i + 1], o]); if (j === i + 2) K.push([show, D[i + 1], 0], [show + 200, D[i + 1], 1]); });
+        k.fly(id, true, K);
+      });
+    };
+    go[5] = paper; go[6] = function () { paper(false); };
+    return { s: s, go: go };
   };
 
   // the four steps as solid blocks. Together they are one large block. Also for the steps 6, 9 and 18

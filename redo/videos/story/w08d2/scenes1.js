@@ -28,13 +28,16 @@
   S[4] = function () {
     var X = m.PX, Y = m.PY, W = m.PW, s = m.hall({ on: 0 }) + m.machine('old', { on: 0, now: ['2@old', '3@machine'] }) + m.machine('new', { on: 0, now: ['4@new', '5@machine'] });
     s += m.victor('old', { on: 0, off: '4@machine', now: ['1@victor', '3@he'] }) + m.victor('new', { on: 4, now: ['5@he'], wait: '@machine' });
+    s += part(label(234, 584, 'Victor', [234, 394]), { on: 0, off: '4@machine', now: ['1@victor', '3@he'] }) + part(label(374, 616, 'Victor', [374, 470]), { on: 4, now: ['5@he'], wait: '@machine' });
     s += part(m.ticket(944, 250, 'To the airport', 1.3), t.KP({ on: 1, off: 2, wait: '@airport' })) + part(label(944, 346, 'Victor needs this ticket'), { on: 1, off: 2, now: ['1@airport'], wait: '@airport' });
     s += m.front('old', 380, { on: 2, off: 4, now: ['3@machine'], wait: 0 }) + m.ftitle('Tickets', { on: 2, off: 4, wait: 0 }) + m.field(0, 'Zone', { on: 2, off: 4, now: ['2@zone'], wait: '@zone' }) + m.field(1, 'Tariff code', { on: 2, off: 4, now: ['2@tariff'], wait: '@tariff' }) + m.field(2, 'Number of the station', { on: 2, off: 4, now: ['2@number'], wait: '@number' });
     s += m.val(0, '2', { on: 3, off: 4, wait: '@guesses' }) + m.val(1, '10', { on: 3, off: 4, wait: '@guesses+250' }) + m.val(2, '1', { on: 3, off: 4, wait: '@guesses+500' });
     s += part('<rect x="' + (X + 42) + '" y="' + (Y + 288) + '" width="' + (W - 84) + '" height="56" rx="8" fill="#F4E2DD" stroke="#A06353" stroke-width="1.6"/>' + k.text(X + W / 2, Y + 325, 'Error 12', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), t.KP({ on: 3, off: 4, now: [], wait: '@error' }));
+    // the ticket comes out below the new machine
+    s += part('<g id="tk4">' + m.ticket(X + W / 2, Y + 456, 'To the airport', 1.15) + '</g>', t.KP({ on: 6, now: ['6@ticket'], wait: '@same' }));
     s += m.front('new', 392, { on: 4, wait: 0 }) + m.ftitle('Where do you go?', { on: 4, wait: 0 }) + m.btn(0, { on: 4, now: ['4@airport', '5@presses'], wait: '@button' }) + m.btext(0, 'To the airport', { on: 4, wait: '@airport' }) + m.num(0, { on: 4, wait: '@button' }) + m.btn(1, { on: 4, wait: '@button' }) + m.num(1, { on: 4, wait: '@button' }) + m.btext(1, 'City center', { on: 4, wait: '@airport' });
     s += part('<path d="M' + (X + 42) + ',' + (Y + 262) + ' H' + (X + W - 42) + '" stroke="#C6D4E8" stroke-width="1.6"/>' + k.text(X + 42, Y + 300, 'Zone and tariff') + k.text(X + W - 42, Y + 300, 'found inside', { a: 'end' }), t.KP({ on: 5, now: [], wait: '@zone' })) + part(label(0, Y + 341, 'Speaks the language of the traveler', null, { left: X + 34 }), { on: 6, now: ['6@speaks'], wait: '@speaks' });
-    return { s: s };
+    return { s: s, go: { 6: function (mv) { var a = k.when(6, '@same', 0); k.fly('tk4', mv, [[0, [0, -118], 1], [a, [0, -118], 1, 'ease-out'], [a + 800, [0, 0], 1]]); } } };
   };
 
   // step 5: the parts get their real names

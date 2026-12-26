@@ -17,12 +17,17 @@
 
   // step 3: the garage, one time
   S[3] = function () {
-    var s = '', WL = g.WL, SR = g.SR, o0 = { on: 0 };
-    s += g.wash(WL, o0) + g.arches(WL, 0, o0) + g.car(WL, 30, g.CARV, { on: 0, now: ['2@car'] }, { halo: 1 }) + g.arches(WL, 1, o0) + g.gate(WL, 0, o0) + g.reader(WL, '', { on: 0, now: ['3@reader', '6@reader'] }) + part(label(WL.x, 524, 'Car wash'), { on: 0, now: ['2@wash'] });
+    var s = '', WL = g.WL, SR = g.SR, o0 = { on: 0 }, ST = ['@soap', '@brushes', '@water', '@air'], at = function (u) { return g.at(WL, u, g.CARV); }, go = {}, n;
+    // the car waits at the gate, and then it goes through the four stations, each at its word
+    s += g.wash(WL, o0) + g.arches(WL, 0, o0) + g.car(WL, 0, 0, { on: 0, now: ['1@car', '2@car'] }, { halo: 1 }, 'c3') + g.KIND.map(function (q, i) { return g.arch(WL, q, 1, { on: 0, now: ['2' + ST[i]] }); }).join('') + g.gate(WL, 0, { on: 0, off: '2@goes' }) + g.gate(WL, 1, { on: 2, off: 3, wait: '@goes' }) + g.gate(WL, 0, { on: 3, wait: 0 }) + g.reader(WL, '', { on: 0, now: ['3@reader', '6@reader'] }) + part(label(WL.x, 524, 'Car wash'), { on: 0, now: ['2@wash'] });
+    // the customer with many words: he argues, and the reader does not listen
+    var CU = g.at(WL, -104, -34); s += g.man(WL, [-104, -34], g.GUEST, { on: 3, wait: '@only' }, {}) + part(k.bubble(222, CU[1] - 140, 'But my boss said yes!', CU[0]), { on: 3, cls: 'keep', wait: '@only+500' });
     s += g.shop(SR, o0) + g.car(SR, g.CAR[0], g.CAR[1], o0, { c: 'blue' }) + g.desk(SR, o0) + g.mech(SR, { on: 0, now: ['4@mechanic', '5@he', '6@mechanic'] }) + part(label(SR.x, 524, 'Workshop'), { on: 0, now: ['4@workshop'] }) + g.noise(SR, { on: 4, wait: '@noise' });
     s += part(label(WL.x, 576, 'The same stations for each car'), { on: 2, now: ['2@same'], wait: '@same' }) + part(label(WL.x, 628, 'The reader only counts'), { on: 3, now: ['3@counts', '6@reader'], wait: '@counts' });
     s += part(label(SR.x, 576, 'He picks the next test'), { on: 5, now: ['5@next'], wait: '@picks' }) + part(label(SR.x, 628, 'He can forget to count'), { on: 6, now: ['6@forget'], wait: '@forget' });
-    return { s: s, dy: -14 };
+    for (n = 0; n <= 6; n++) (function (n) { go[n] = function () { k.fly('c3', false, [[0, at(n < 2 ? -112 : 134), 1]]); }; })(n);
+    go[2] = function (mv) { var a = L(2, '@same', 0); k.fly('c3', mv, [[0, at(-112), 1], [a, at(-112), 1]].concat(ST.map(function (q, i) { return [L(2, q, 0), at(-28 + i * 40), 1]; })).concat([[L(2, '@air', 0) + 700, at(134), 1]])); };
+    return { s: s, dy: -14, go: go };
   };
 
   // step 4: a table that fills row by row

@@ -77,7 +77,7 @@
       { k: 'e', t: 'pay-7F3A', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 25 }, at: at(1066, 312), up: 30, path: [[4, 'drop', L(4, '@key', 0), 700], [5, 'hop', L(5, '@key', 0)]] },
       { k: 'f', t: 'pay-7F3A', w: 190, h: 60, c: 'clay', f: { d: 30, r: 16, fs: 25 }, at: at(214, 312), dx: -200, path: [[5, 'slide', L(5, '@same', 0), 700]] }] });
     s += d.s + t.ar('M346,190 H496', [508, 190], { on: 2, wait: '@shows' }) + t.ar('M772,190 H922', [934, 190], { on: 2, wait: '@yes' }, GREEN) + t.mid(427, 172, '$20.25?', { on: 2, wait: '@amount' }, B) + t.mid(853, 172, 'Yes', { on: 2, wait: '@yes' }, t.G);
-    s += t.ar('M324,312 H944', [956, 312], { on: 5, wait: '@again' }, RED) + t.mid(640, 296, 'The same key: nothing moves', { on: 5, now: ['5@no'], wait: '@no' }, t.BAD);
+    s += t.ar('M324,312 H944', [956, 312], { on: 5, wait: '@again' }, RED) + t.mid(640, 296, 'The same key: nothing moves', { on: 5, now: ['5@no'], wait: '@no' }, t.G);
     s += t.duo(96, 402, 340, 'Pays, sends or deletes?', 'Then ask a person first', { on: 1, now: ['1@pays', '2@runs'], wait: '@care' }, NAVY, 0, { on: 1, wait: '@pays' }) + t.duo(470, 402, 340, 'The same call two times', 'A model can do that', { on: 3, now: ['3@two'], wait: '@same' }, RED, 0, { on: 3, wait: '@two' }) + t.duo(844, 402, 340, 'One key for one payment', 'Made before the question', { on: 4, now: ['4@key'], wait: '@key' }, '#7FA487', 0, { on: 4, wait: '@before' });
     return { s: s, dy: 22, go: d.go };
   };
