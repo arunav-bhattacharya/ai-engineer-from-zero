@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill of one night |  | 38 s |
-| 2 | Where do the checks go? |  | 33 s |
-| 3 | Two doors of a concert hall |  | 21 s |
-| 4 | The doors in your code |  | 25 s |
-| 5 | Five checks in a row |  | 32 s |
-| 6 | Ten messages in a minute |  | 36 s |
-| 7 | The card number goes away |  | 31 s |
-| 8 | The screen has one question |  | 30 s |
-| 9 | Only where tools can act |  | 35 s |
-| 10 | No answer means no |  | 30 s |
-| 11 | The rule that blocks Ana |  | 31 s |
-| 12 | Ask what the person wants |  | 33 s |
-| 13 | A guard that you download |  | 30 s |
-| 14 | What stops the damage |  | 29 s |
-| 15 | Which guardrails do you need? |  | 32 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | The bill of one night |  | 41 s |
+| 2 | Where do the checks go? |  | 36 s |
+| 3 | Two doors of a concert hall |  | 23 s |
+| 4 | The doors in your code |  | 27 s |
+| 5 | Five checks in a row |  | 35 s |
+| 6 | Ten messages in a minute |  | 39 s |
+| 7 | The card number goes away |  | 33 s |
+| 8 | The screen has one question |  | 33 s |
+| 9 | Only where tools can act |  | 38 s |
+| 10 | No answer means no |  | 32 s |
+| 11 | The rule that blocks Ana |  | 33 s |
+| 12 | Ask what the person wants |  | 36 s |
+| 13 | A guard that you download |  | 33 s |
+| 14 | What stops the damage |  | 32 s |
+| 15 | Which guardrails do you need? |  | 34 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:49.
+Total: about 9:34.
 
 ### 1. The bill of one night
 
-**Picture:** The helper of Zoe stands as a glass box, with a stack of coins next to it. In the night, message blocks fall into the box one after the other, and the stack of coins grows and turns red. At the end, a row of plates stands before the box, and the messages stop there.
+**Picture:** Zoe at her desk, at the right side. At the left the Bill helper, a machine with a slot. In the night Zoe is gone, and a script drops one message after the other into the slot. The paper bill below grows past the mark of a full month and turns to clay. At the end a check closes the slot, and the bad message lies on it.
 
 1. Zoe puts her bill helper on a public web page, and in the evening she goes home.
 2. In the night, a script finds the page, and it sends one message after the other.

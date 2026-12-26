@@ -11,7 +11,7 @@
     s += v.scene(D.blk('g11r', 836, 20, 90, D.PALE, '', 10) + LINE.map(function (q, i) { return D.page('g11p' + i, q[0], q[1], i ? D.WHITE : v.KIND.me, { h: 118, w: 116, fs: 25, nz: 28 }); }).join('') + D.blk('g11g', 14, 182, 84, v.BLOCK.blue, '', 7), { on: 0 }, 'g11', [2600, '58% 32%']);
     s += w.net(176, 222, .95, 'n11m', { on: 0, now: ['1@model', '3@model'] }, 'AI model') + w.ar('M330,232 H296', [282, 232], { on: 1, wait: '@go' }, NAVY, { a: 180 });
     s += w.card(96, 376, 344, ['k = 1', 'One miss loses the answer'], { on: 2, now: ['2@one'], wait: '@one' }, RED) + w.card(468, 376, 344, ['k = 20', 'Higher cost, wrong pages'], { on: 3, now: ['3@twenty'], wait: '@twenty' }, RED) + w.card(840, 376, 344, ['Some questions', 'A fee and a time limit: 2'], { on: 4, now: ['4@two'], wait: '@two' });
-    s += w.txt(96, 524, 'The default number of pages', { on: 5, wait: '@frameworks' }, B) + [['LangChain4j', '3', '@three'], ['Spring AI', '4', '@four'], ['Quarkus Easy RAG', '5', '@five']].map(function (q, i) { return w.block(96 + i * 372, 544, 344, 52, q[0] + ': ' + q[1], '#DCE5F4', '#8DA3C4', { on: 5, now: ['5' + q[2]], wait: q[2] }); }).join('');
+    s += w.txt(96, 518, 'The default number of pages', { on: 5, wait: '@frameworks' }, B) + [['LangChain4j', '3', '@three'], ['Spring AI', '4', '@four'], ['Quarkus Easy RAG', '5', '@five']].map(function (q, i) { return w.block(96 + i * 372, 536, 344, 52, q[0] + ': ' + q[1], '#DCE5F4', '#8DA3C4', { on: 5, now: ['5' + q[2]], wait: q[2] }); }).join('');
     s += part(label(0, 626, 'Start with 3 to 5, then measure', null, { right: 1184 }), { on: 6, now: ['6@start', '6@measure'], wait: '@start' });
     tr.g11r = { 0: function () { return [[0, v.on(BP, { x: -4, y: 71, z: 12 })]]; } };
     LINE.forEach(function (q, i) { tr['g11p' + i] = { 0: H0, 1: function () { return v.slide(at(i), 60 + i * 130, 700, 380); } }; });
@@ -74,7 +74,7 @@
   // step 15: four cases and what fits
   S[15] = function () {
     var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 196 + i * 112; }, R = [['Other words than the page', '“automatic payment”, “AutoPay”', 'Similarity search', 'Its strong side', 1, '@words', '@strong'], ['An exact code', 'Error 4012, order A-77', 'Normal text search', 'It finds the same characters', 0, '@exact', '@normal'], ['A value in a table', 'My balance, my last payment', 'Ask the database', 'One exact value', 0, '@table', '@database'], ['A few hundred pages', 'A small help bot', 'A sort in your code', 'With no index', 1, '@hundred', '@sort']];
-    s += part('<rect class="sheet" x="' + X + '" y="108" width="' + W + '" height="502" rx="14"/>' + text(X + 28, 142, 'What you have', { c: 'k' }) + text(X2 + 50, 142, 'What fits', { c: 'k' }), KP({ on: 0 }));
+    s += part('<rect class="sheet" x="' + X + '" y="108" width="' + W + '" height="502" rx="14"/>' + text(X + 28, 142, 'What you have', { c: 'k' }) + text(X2 + 50, 142, 'What fits', { c: 'k' }), KP({ on: 1, wait: '@when' }));
     R.forEach(function (q, i) { var Y = y(i), n = i + 2;
       if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[5] }));
       s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (Y - 32) + '" width="500" height="96" rx="12"/>' + text(X + 28, Y + 8, q[0], B) + text(X + 28, Y + 42, q[1], { c: 'k' }), KP({ on: n, now: [n + q[5]], wait: q[5] }));

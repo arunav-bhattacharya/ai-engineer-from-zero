@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right page came last |  | 39 s |
-| 2 | The lunch page is first |  | 28 s |
-| 3 | Low times win, high points win |  | 21 s |
-| 4 | Three medals, and a limit |  | 18 s |
-| 5 | Each part has its place |  | 28 s |
-| 6 | Where the number comes from |  | 34 s |
-| 7 | A long vector can win |  | 32 s |
-| 8 | Similarity or distance |  | 29 s |
-| 9 | The full job: one wrong word |  | 30 s |
-| 10 | The full job: a test that stays |  | 23 s |
-| 11 | One page, or twenty |  | 28 s |
-| 12 | A question that no page answers |  | 27 s |
-| 13 | Find your own limit |  | 34 s |
-| 14 | An index can miss some |  | 28 s |
-| 15 | When to use it |  | 25 s |
-| 16 | Dos and don'ts |  | 26 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The right page came last |  | 42 s |
+| 2 | The lunch page is first |  | 30 s |
+| 3 | Low times win, high points win |  | 23 s |
+| 4 | Three medals, and a limit |  | 20 s |
+| 5 | Each part has its place |  | 30 s |
+| 6 | Where the number comes from |  | 37 s |
+| 7 | A long vector can win |  | 35 s |
+| 8 | Similarity or distance |  | 31 s |
+| 9 | The full job: one wrong word |  | 33 s |
+| 10 | The full job: a test that stays |  | 25 s |
+| 11 | One page, or twenty |  | 31 s |
+| 12 | A question that no page answers |  | 29 s |
+| 13 | Find your own limit |  | 37 s |
+| 14 | An index can miss some |  | 31 s |
+| 15 | When to use it |  | 27 s |
+| 16 | Dos and don'ts |  | 28 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:59.
+Total: about 8:40.
 
 ### 1. The right page came last
 
-**Picture:** A customer with a phone. Six pages as solid blocks slide onto a track and stand in a line before a gate. The lunch page goes through first, the right page stands at the end, turns to clay and falls off. Then the name of the topic.
+**Picture:** A customer on the street asks when automatic payment happens. Six help pages stand on a staircase. They get numbers and jump into a line: the page AutoPay goes from the first step down to the last one, and the lunch page goes up to the first. The bot reads only the first three. AutoPay turns to clay, and the bot says: I do not know. Then the name of the topic.
 
 1. A customer asks your help bot: when does automatic payment happen?
 2. The bot searches six help pages, and one of them has the answer.

@@ -1,4 +1,4 @@
-/* Step 1, the opening, in the studio look: six help pages are blocks on a rail. They get numbers, stand in a line, and a gate lets the first three through. The lunch page is first; the right page is last, turns to clay and falls off the rail. */
+/* Step 1, the opening: a customer on the street, and a staircase of six steps with a help page on each. The pages get numbers and jump into a line: the lunch page goes up to the first step, the right page goes down to the last one and turns to clay. The bot reads only the first three. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -23,32 +23,40 @@
   // the pages of this lesson with their real distances (nomic-embed-text), as the wrong sort puts them
   var LINE = [['Lunch', '0.46'], ['Card', '0.45'], ['Bank', '0.43'], ['Late fee', '0.41'], ['Cutoff', '0.29'], ['AutoPay', '0.26']];
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, page: page, LINE: LINE, PALE: PALE, WHITE: WHITE, SKY: t.BLOCK.sky, MINT: t.BLOCK.mint };
-  var WHO = { pose: 'phone', top: '#5B8F7C', topD: '#4A7867', hair: '#A8683C', long: 1, skin: '#E3B99A', skinD: '#C99C7D', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  // ---- the opening, drawn with KIT.ink. C(i) = the middle of step i, T(i) = its upper side
+  var I = k.ink, Q = { x: 894, y: 470, rx: -11, ry: -13 }, INK = '#16233F', DEEP = 112, W = 94, FOOT = 126, C = function (i) { return -240 + i * 96; }, T = function (i) { return -66 + i * 31; }, PW = 78, PH = 98, PZ = -34;
+  var SET = [4, 1, 5, 3, 2, 0];      // SET[i]: the step of page i before the sort
+  var step = function (i, c) { return I.box(Q, W, FOOT - T(i), { c: c, d: DEEP, r: 7, at: [C(i), (FOOT + T(i)) / 2, 0] }); };
+  var top = function (i) { return I.at(Q, C(i), T(i) - PH / 2, PZ); };
+  // one face of a help page, drawn on its last step: three lines of text
+  var leaf = function (i, c, dark, id) {
+    var y = T(i) - PH / 2, line = function (dy, w) { var a = I.at(Q, C(i) - 26, y + dy, PZ), b = I.at(Q, C(i) - 26 + w, y + dy, PZ); return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="' + (dark ? '#fff' : '#8FA3C4') + '" stroke-opacity="' + (dark ? .75 : 1) + '" stroke-width="4" stroke-linecap="round"/>'; };
+    return '<div class="a"' + (id ? ' id="' + id + '"' : '') + ' style="inset:0">' + I.svg(I.box(Q, PW, PH, { c: c, d: 16, r: 11, z: PZ, at: [C(i), y, 0] }) + line(-30, 52) + line(-17, 40) + line(-4, 48)) + '</div>';
+  };
   S[1] = function () {
-    var B = { x: 778, y: 474, ry: -20, rx: 8 }, s = t.light(), X = function (i) { return -330 + i * 126 + (i > 2 ? 32 : 0); }, MIX = [4, 1, 5, 3, 0, 2], tr = {};      // MIX[i]: the place of page i before the sort
-    s += t.person('o4p', WHO, { on: 0, off: 6 }, HERE) + t.person('o4q', Object.assign({}, WHO, { mood: 'sad' }), { on: 5, off: 6, wait: '@says' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene(grp('o4all', t.caustic('o4f', 900, 90) + blk('o4r', 796, 24, 110, PALE, '', 11) + LINE.map(function (q, i) { return page('o4b' + i, q[0], q[1], i === 5 ? t.KIND.me : WHITE); }).join('') + page('o4x', 'AutoPay', '0.26', t.KIND.hot) + blk('o4g', 18, 218, 104, t.BLOCK.blue, '', 9)), { on: 0 }, 'o4cam');
-    s += t.says(306, 40, ['When does automatic', 'payment happen?'], { on: 1, off: 6, wait: '@when' }, { size: 30, tail: 34 });
-    s += t.sheet(400, 184, 330, 122, 'Help bot', { on: 5, off: 6, wait: '@bot' }) + t.words(431, 246, 38, ['I do not know.'], { on: 5, off: 6, wait: '@says' });
-    s += t.log(766, 212, 'search.log: 0 errors', { on: 5, off: 6, wait: '@no' }) + t.note(610, 326, 'The first 3', { on: 3, off: 5, wait: '@first' });
-    s += t.name(84, 76, ['Similarity', 'search'], ['It sorts texts by how close', 'their meaning is to the question'], { on: 6, wait: '@similarity' }, '@sorts', 112) + t.promise(92, 478, [['How to read the numbers', '@read'], ['How many pages to keep', '@many'], ['Which ones are too weak', '@weak']], 7);
-    var on = function (x, y, z, m) { return P(t.on(B, { x: x, y: y, z: z || 0 }), m); }, at = function (i, m) { return on(X(i), 0, 0, m); }, hide = function () { return [[0, { o: 0 }]]; }, END = { x: 268, y: 128, s: .79 };
-    tr.o4all = { 0: function () { return [[0, { x: 60, z: -120 }]]; }, 1: function () { return [[0, { x: 60, z: -120 }, t.OUT], [1600, {}]]; }, 6: function () { return [[0, {}], [330, {}, t.IO], [1450, END]]; } };
-    tr.o4f = { 0: function () { return [[0, { x: 806, y: 620, z: -240, s: 1.1 }]]; } }; tr.o4r = { 0: function () { return [[0, on(17, 79, 20)]]; } };
-    LINE.forEach(function (q, i) {
-      var id = 'o4b' + i, M = on(X(MIX[i]) , 0, 0);
-      tr[id] = { 0: function () { return [[0, P(M, { y: M.y - 260, o: 0 })]]; }, 1: function () { return t.drop(M, 500 + MIX[i] * 230, 700, 260); },
-        2: function () { var a = L(2, '@searches', 0) + MIX[i] * 150; return [[0, M], [a, M, t.IO], [a + 200, P(M, { y: M.y - 16 }), t.IO], [a + 460, M]]; },
-        3: function () { var a = L(3, '@puts', 0), u = P(on((X(MIX[i]) + X(i)) / 2, i % 2 ? -96 : -40, i % 2 ? 40 : 120)); return [[0, M], [a, M, t.IO], [a + 520, u, t.IO], [a + 1100, at(i)]]; },
-        4: function () { if (i !== 0 && i !== 5) return [[0, at(i)]]; var a = L(4, i ? '@right' : '@lunch', 0); return [[0, at(i)], [a, at(i), t.IO], [a + 260, on(X(i), -26, 30), t.IO], [a + 620, at(i)]]; } };
-      tr[id + 'n'] = { 0: hide, 3: function () { var a = L(3, '@number', -200) + MIX[i] * 90; return [[0, { o: 0, y: 14 }], [a, { o: 0, y: 14 }, t.OUT], [a + 300, {}]]; } };
-    });
-    tr.o4g = { 0: hide, 3: function () { return t.drop(on((X(2) + X(3)) / 2, -24, 4), L(3, '@keeps', 0), 700, 240); } };
-    tr.o4xn = { 0: function () { return [[0, {}]]; } };
-    var F = { x: 1018, y: 566, z: 210, rx: 34, rz: -10, s: .84 }, low = function () { t.move('o4b5', false, hide()); t.move('o4x', false, [[0, F]]); }, up = function () { t.move('o4x', false, hide()); };
-    return { s: s, bare: 1, go: play(tr, 7, { 0: up, 2: up, 3: up, 4: up,
-      1: function (mv) { up(); if (mv) { t.sway('o4cam', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['o4p', 'o4q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } },
-      5: function (mv) { if (!mv) return low(); var a = L(5, '@right', 0), p = at(5); swap('o4b5', 'o4x', p, a, [[a + 520, on(X(5) + 60, -8, 20, { rz: 6 }), t.IN], [a + 1120, F, t.OUT], [a + 1240, P(F, { y: F.y - 12 }), t.IN], [a + 1360, F]]); },
-      6: low, 7: low }) };
+    var s = t.light(), h = '', i, no = { o: 0 }, here = {};
+    s += I.room('o5p', 'customer-street', 'left', { on: 0, off: 6 }) + t.tag(436, 594, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
+    h += I.svg('<ellipse cx="908" cy="601" rx="300" ry="11" fill="#5B7299" fill-opacity=".12"/>' + [0, 1, 2, 3, 4, 5].map(function (i) { return step(i, 'mist'); }).join('')) + '<div class="a" id="o5k" style="inset:0">' + I.svg([0, 1, 2].map(function (i) { return step(i, 'steel'); }).join('') + step(3, 'mist') + step(4, 'mist') + step(5, 'mist')) + I.word(Q, 'The first 3', FOOT + 33, 0, 27, INK, C(1)) + '</div>';
+    h += LINE.map(function (q, i) { return I.piece('o5b' + i, top(i), leaf(i, 'white') + (i === 5 ? leaf(5, 'blue', 1, 'o5u') + leaf(5, 'clay', 1, 'o5c') : '') + '<div class="a" id="o5m' + i + '" style="inset:0">' + I.word(Q, q[1], T(i) - PH / 2 + 27, PZ, 27, i === 5 ? '#fff' : INK, C(i)) + '</div>' + (i === 0 || i === 5 ? '<div class="a" id="o5n' + i + '" style="inset:0">' + I.word(Q, i ? 'AutoPay' : 'Lunch', T(i) - PH - 22, PZ, 27, INK, C(i)) + '</div>' : '')); }).join('');
+    s += t.part('<div class="a" id="o5w" style="inset:0;transform-origin:894px 470px">' + h + '</div>', { on: 0 });
+    s += t.says(446, 20, ['When does automatic', 'payment happen?'], { on: 1, off: 6, wait: '@when' }, { size: 29, tail: 34 }) + t.sheet(478, 140, 292, 104, 'Help bot', { on: 5, off: 6, wait: '@bot' }) + t.words(510, 192, 35, ['I do not know.'], { on: 5, off: 6, wait: '@says' });
+    s += t.stamp(1070, 598, 'Last', { on: 4, off: 6, wait: '@last' }, 4);
+    s += t.name(84, 86, ['Similarity', 'search'], ['It sorts texts by how close', 'their meaning is to the question'], { on: 6, wait: '@similarity' }, '@sorts', 104) + t.promise(92, 462, [['How to read the numbers', '@read'], ['How many pages to keep', '@many'], ['Which ones are too weak', '@weak']], 7);
+    // the way of page i from step a, as a shift on the page
+    var from = function (i, a, m) { var p = I.at(Q, C(a), T(a) - PH / 2, PZ), q = top(i); return Object.assign({ x: p[0] - q[0], y: p[1] - q[1] }, m); }, END = { y: -36 };
+    // o.line: the pages stand in the wrong line; o.num: they have numbers; o.right: the right page is known (blue); o.lost: it is lost (clay)
+    function rest(o) { t.move('o5w', false, [[0, o.end ? END : here]]); LINE.forEach(function (_, i) { t.move('o5b' + i, false, [[0, o.line ? here : from(i, SET[i])]]); I.fade('o5m' + i, 0, 0, 0, 0, o.num ? 1 : 0); }); I.fade('o5k', 0, 0, 0, 0, o.keep ? 1 : 0); I.fade('o5u', 0, 0, 0, 0, o.right ? 1 : 0); I.fade('o5n5', 0, 0, 0, 0, o.right ? 1 : 0); I.fade('o5n0', 0, 0, 0, 0, o.lunch ? 1 : 0); I.fade('o5c', 0, 0, 0, 0, o.lost ? 1 : 0); I.fade('o5pq', 0, 0, 0, 0, o.sad ? 1 : 0); }
+    function nod(id, a, up) { a = Math.max(0, a); t.move(id, true, [[0, here], [a, here, t.IO], [a + 240, { y: -(up || 14) }, t.IO], [a + 640, here]]); }
+    var A = { right: 1 }, B = { right: 1, num: 1, line: 1, keep: 1 }, D = Object.assign({ lunch: 1 }, B), E = Object.assign({ sad: 1, lost: 1 }, D);
+    return { s: s, bare: 1, go: {
+      0: function () { rest({}); },
+      1: function (mv) { rest({}); if (!mv) return; t.sway('o5p', 42000, [[0, {}, 'ease-in-out'], [.5, { s: 1.035 }, 'ease-in-out'], [1, { s: 1.012 }]]); },
+      2: function (mv) { rest(A); if (!mv) return; var a = L(2, '@searches', 0), b = L(2, '@one', 0); LINE.forEach(function (_, i) { if (i === 5) return; var p = from(i, SET[i]); t.move('o5b' + i, true, [[0, p], [a + SET[i] * 130, p, t.IO], [a + SET[i] * 130 + 200, Object.assign({}, p, { y: p.y - 12 }), t.IO], [a + SET[i] * 130 + 460, p]]); }); var z = from(5, SET[5]); t.move('o5b5', true, [[0, z], [b, z, t.IO], [b + 240, Object.assign({}, z, { y: z.y - 16 }), t.IO], [b + 640, z]]); I.fade('o5u', 1, b, 300, 0, 1); I.fade('o5n5', 1, b + 160, 300, 0, 1); },
+      3: function (mv) { rest(B); if (!mv) return; var a = L(3, '@gives', 100), b = L(3, '@puts', 100); LINE.forEach(function (_, i) { I.fade('o5m' + i, 1, a + SET[i] * 50, 260, 0, 1); var p = from(i, SET[i]), g = b + [1200, 960, 720, 480, 240, 0][i], h = Math.min(p.y, 0) - 86, m = 620; t.move('o5b' + i, true, [[0, p], [g, p, 'ease-out'], [g + m * .5, { x: p.x / 2, y: h }, 'ease-in'], [g + m, here, t.OUT], [g + m + 90, { y: -5 }, t.IN], [g + m + 180, here]]); }); I.fade('o5k', 1, L(3, '@first', 0), 320, 0, 1); },
+      4: function (mv) { rest(D); if (!mv) return; var a = L(4, '@lunch', 0), b = L(4, '@right', 0); nod('o5b0', a, 20); I.fade('o5n0', 1, a + 100, 280, 0, 1); nod('o5b5', b, 20); },
+      5: function (mv) { rest(E); if (!mv) return; var a = L(5, '@never', 0); nod('o5b5', a, 12); I.fade('o5c', 1, a, 320, 0, 1); I.fade('o5pq', 1, L(5, '@know', 0), 380, 0, 1); },
+      6: function (mv) { rest(Object.assign({ end: 1 }, E)); if (mv) t.move('o5w', true, [[0, here], [330, here, t.IO], [1300, END]]); },
+      7: function () { rest(Object.assign({ end: 1 }, E)); }
+    } };
   };
 })();

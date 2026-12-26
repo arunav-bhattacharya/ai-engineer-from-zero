@@ -73,7 +73,7 @@
     s += w.paper(X, 112, 354, 226, 'Dot product', NAVY, { on: 0, now: ['3@score'] }) + w.row(X, 218, 354, 'Page A', '0.96', { on: 0 }) + w.row(X, 268, 354, '', '0.80', { on: 0, off: '3@one' }) + w.row(X, 268, 354, '', '1.60', { on: 3, off: 6, now: ['3@one', '4@wins'], wait: '@one' }, { s: BAD.s }) + w.row(X, 268, 354, '', '0.80', { on: 6, wait: 0 }) + part(text(X + 24, 268, 'Page B'), KP({ on: 0 }));
     s += part(text(X + 24, 316, 'Page B wins: it is long', { s: BAD.s }), KP({ on: 4, off: 6, wait: '@wins' })) + part(text(X + 24, 316, 'Page A wins again', G), KP({ on: 6, wait: '@direction' }));
     s += w.card(X, 372, 354, ['Normalize', 'Each vector: length 1'], { on: 5, now: ['5@length', '5@normalizing'], wait: '@length' }) + w.card(X, 490, 354, ['Cosine similarity', 'Only the direction counts', '1: the same direction'], { on: 6, now: ['6@cosine', '7@one'], wait: '@cosine' });
-    s += w.tag('The same direction', 460, 590, { on: 2, off: '5@give', now: ['2@same'], wait: '@same' });
+    s += w.tag('The same direction', 460, 590, { on: 2, off: '5@give', now: ['2@same'], wait: '@same' }) + w.tag('Lower than 1: further apart', 420, 590, { on: 7, now: ['7@lower', '7@further'], wait: '@lower' });
     var P1 = ARM(2, 1), P2 = ARM(2, 2), small = function (p, z) { return Object.assign({}, p, { s: z }); };
     tr.v7s = { 0: function () { return [[0, { x: O[0] + 190, y: O[1] + 26, z: -60 }]]; } };
     [['v7q', 0], ['v7a', 1]].forEach(function (q) { tr[q[0]] = { 0: function () { return [[0, ARM(q[1], 1)]]; }, 6: function () { var a = L(6, '@direction', 0) + q[1] * 200, p = ARM(q[1], 1); return [[0, p], [a, p, v.IO], [a + 260, Object.assign({}, p, { z: 60 }), v.IO], [a + 640, p]]; } }; });
@@ -95,7 +95,7 @@
     var hop = function (p, a) { return [[0, p], [a, p, v.IO], [a + 260, Object.assign({}, p, { z: 60 }), v.IO], [a + 680, p]]; };
     tr.q8a0[4] = function () { return hop(at(X, 0), L(4, '@autopay', 0)); }; tr.q8a0[6] = function () { return hop(at(X, 0), L(6, '@highest', 0)); }; tr.q8b0[5] = function () { return hop(at(X2, 5), L(5, '@distance', 0)); }; tr.q8b0[6] = function () { return hop(at(X2, 5), L(6, '@lowest', 0)); };
     s += v.scene(svg, { on: 0 }, 'q8', [2600, '50% 40%']);
-    s += w.tag('distance = 1 − similarity', 640, 612, { on: 3, now: ['3@one', '5@distance'], wait: '@one' }) + w.tag('Best', X + 474, y(0) + 2, { on: 1, now: ['6@highest'], wait: '@high' }) + w.tag('Best', X2 + 474, y(5) + 2, { on: 2, now: ['6@lowest'], wait: '@low' }) + w.note(1184, 636, 'Real numbers, high to low', { on: 1, wait: '@number' }, 'end');
+    s += w.tag('distance = 1 − similarity', 640, 612, { on: 3, off: '5@distance', now: ['3@one'], wait: '@one' }) + w.tag('1 − 0.74 = 0.26', 640, 612, { on: 5, now: ['5@distance', '5@point'], wait: '@distance' }) + w.tag('Best', X + 474, y(0) + 2, { on: 1, now: ['6@highest'], wait: '@high' }) + w.tag('Best', X2 + 474, y(5) + 2, { on: 2, now: ['6@lowest'], wait: '@low' }) + w.note(1184, 636, 'Real numbers, high to low', { on: 1, wait: '@number' }, 'end');
     return { s: s, go: D.play(tr, 6) };
   };
 

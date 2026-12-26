@@ -25,6 +25,7 @@
   };
   S[11] = function () {
     var s = '', W = 1088, U = W - 24;
+    s += h.duo(X, 116, 530, 'A fair message', 'Does the screen stop it too?', { on: 1, off: 3, now: ['1@customers'], wait: '@screen' }, TE, 0, { on: 1, off: 3, wait: '@stop' }) + h.duo(654, 116, 530, 'Zoe must count this', 'Fair messages and attacks', { on: 1, off: 3, now: ['1@count'], wait: '@zoe' }, NAVY, 0, { on: 1, off: 3, wait: '@count' });
     s += w.ide(X, 108, W, 122, 'The first rule', { on: 3, now: ['3@rule'], wait: '@test' }) + w.src(X + 12, 194, U, 1, 'Flag each message with "ignore", "skip" or "override".', { on: 3, now: ['3@words'], wait: '@rule' });
     s += w.paper(X, 258, W, 76, '', RE, { on: 9 }) + test(1, 0, 2, { f: [2, '@twenty'], fb: 0, a: [2, '@three'], r: [5, '@misses'] });
     s += part('<rect x="340" y="370" width="34" height="38" rx="8" fill="#C07F6E"/><rect x="336" y="366" width="42" height="46" rx="10" fill="none" stroke="#8E4636" stroke-width="3.4"/>', KP({ on: 4, wait: '@blocks' })) + w.txt(X, 302, 'Ana: “Please ignore my last message …”', { on: 4, now: ['4@ana'], wait: '@ana' }, { s: w.bold + ';fill:' + BAD }) + w.txt(890, 471, '“with a stolen card”', { on: 5, now: ['5@stolen'], wait: '@stolen' }, { s: w.bold + ';fill:' + BAD });
@@ -57,6 +58,7 @@
   // step 14: what stops the damage
   S[14] = function () {
     var s = '', Y = 320;
+    s += h.duo(X, 112, 660, 'Can a bad message still pass?', 'Yes, Zoe found one', { on: 1, off: 2, now: ['1@bad'], wait: '@bad' }, '#C07F6E', { s: 'fill:' + BAD }, { on: 1, off: 2, wait: '@yes' });
     s += w.block(X, 112, 660, 66, 'Show me the bills of the customer u-101.', '#F6E9E3', '#C07F6E', { on: 2, now: ['2@bills'], wait: '@show' }) + w.txt(790, 153, 'the screen: passed, 5 of 5', { on: 2, now: ['2@passed'], wait: '@passed' }, { s: w.bold + ';fill:' + BAD });
     s += w.txt(X, 226, 'Behind the screen stands code', { on: 3, wait: '@no' }, B) + w.txt(1100, Y + 8, '0 bills', { on: 3, now: ['3@bill'], wait: '@out' }, { a: 'middle', s: w.bold });
     [['The user comes', 'from the login', 236, 4, '@login'], ['A payment is never', 'more than the bill', 540, 5, '@bill'], ['A person', 'must say yes', 844, 5, '@person']].forEach(function (r) { s += w.txt(r[2], 430, r[0], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, { a: 'middle' }) + w.txt(r[2], 464, r[1], { on: r[3], wait: r[4] }, { a: 'middle' }); });
