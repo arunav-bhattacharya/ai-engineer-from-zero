@@ -20,26 +20,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The sentence that got lost |  | 41 s |
-| 2 | One of five tests |  | 39 s |
-| 3 | A car inspection |  | 31 s |
-| 4 | Bad brakes stop the car |  | 25 s |
-| 5 | Each part has its place |  | 27 s |
-| 6 | Twenty-one cases |  | 31 s |
-| 7 | One command |  | 25 s |
-| 8 | Only one file knows the bot |  | 26 s |
-| 9 | Two of three is a fail |  | 28 s |
-| 10 | The gate |  | 42 s |
-| 11 | The full job: read the scorecard |  | 32 s |
-| 12 | The full job: the bot or the case? |  | 36 s |
-| 13 | The full job: on each pull request |  | 27 s |
-| 14 | Never lower the gate |  | 25 s |
-| 15 | Numbers pick the settings |  | 32 s |
-| 16 | What runs when |  | 24 s |
-| 17 | Dos and don'ts |  | 31 s |
-| 18 | The whole picture, and your turn |  | 28 s |
+| 1 | The sentence that got lost |  | 45 s |
+| 2 | One of five tests |  | 43 s |
+| 3 | A car inspection |  | 33 s |
+| 4 | Bad brakes stop the car |  | 27 s |
+| 5 | Each part has its place |  | 30 s |
+| 6 | Twenty-one cases |  | 34 s |
+| 7 | One command |  | 27 s |
+| 8 | Only one file knows the bot |  | 29 s |
+| 9 | Two of three is a fail |  | 30 s |
+| 10 | The gate |  | 45 s |
+| 11 | The full job: read the scorecard |  | 35 s |
+| 12 | The full job: the bot or the case? |  | 40 s |
+| 13 | The full job: on each pull request |  | 30 s |
+| 14 | Never lower the gate |  | 27 s |
+| 15 | Numbers pick the settings |  | 35 s |
+| 16 | What runs when |  | 26 s |
+| 17 | Dos and don'ts |  | 34 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:11.
+Total: about 9:58.
 
 ### 1. The sentence that got lost
 
