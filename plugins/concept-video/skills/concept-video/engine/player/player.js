@@ -22,7 +22,8 @@
   SC.load = function () {
     if (SC.asked) return; SC.asked = true;
     (typeof O.scores === 'string' ? fetch(O.scores, { cache: 'no-cache' }) : Promise.resolve({ ok: true, json: function () { return O.scores; } })).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
-      if (!l || !l.length) return; SC.list = l; SK.forEach(function (K) { SC.apply(K); K.scoreUI(); });      // now a kept choice counts
+      if (!l || !l.length) return; SC.list = l; if (vopt.score !== 'off' && !l.some(function (x) { return x.id === vopt.score; })) vopt.score = 'film';   // a track that is gone
+      SK.forEach(function (K) { SC.apply(K); K.scoreUI(); });      // now a kept choice counts
     }).catch(function () { SC.asked = false; });
   };
   SC.track = function () { return SC.list.filter(function (x) { return x.id === vopt.score; })[0] || SC.list[0]; };

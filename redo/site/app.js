@@ -222,8 +222,8 @@
 
   // Captions: one choice for every video, set with the CC button of the player or the C key (afz-vopts)
   // Score: the background music of every video, set in the menu of the note button. score: 'film' (the music that is mixed into the film), 'off', or
-  // the id of a track of /scores/scores.json; level: 0 to 1, and 0.5 is as loud as in the film
-  var voptS = store.get('afz-vopts', null) || {}, vopt = { caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score || 'film', level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5 };
+  // the id of a track of /scores/scores.json ('on' is from the player before December 2026); level: 0 to 1, and 0.5 is as loud as in the film
+  var voptS = store.get('afz-vopts', null) || {}, vopt = { caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score && voptS.score !== 'on' ? voptS.score : 'film', level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5 };
   function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); SK.forEach(function (K) { K.sync(); }); }
 
   /* ---------------- The background score (owner, 2026-12-25: switch it off, make it louder or quieter, choose another one) ----------------
@@ -237,7 +237,8 @@
   SC.load = function () {
     if (SC.asked) return; SC.asked = true;
     fetch('/scores/scores.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
-      if (!l || !l.length) return; SC.list = l; SK.forEach(function (K) { if (K.scoreUI) K.scoreUI(); if (K.v._sc) SC.pick(K); });
+      if (!l || !l.length) return; SC.list = l; if (vopt.score !== 'off' && !l.some(function (x) { return x.id === vopt.score; })) vopt.score = 'film';   // a track that is gone
+      SK.forEach(function (K) { if (K.scoreUI) K.scoreUI(); if (K.v._sc) SC.pick(K); });
     }).catch(function () { SC.asked = false; });
   };
   SC.track = function () { return SC.list.filter(function (x) { return x.id === vopt.score; })[0] || SC.list[0]; };
