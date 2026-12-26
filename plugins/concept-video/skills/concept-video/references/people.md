@@ -2,7 +2,7 @@
 
 [Owner, 25 December 2026] "Can you recreate the human characters. I don't like the way they look now. ... It looks way too childish and generic." He saw four directions (3D film, drawing, painting, photo) and chose: "I like the editorial drawing." So all people of a film are editorial drawings: a thin ink line, flat muted colour, true adult proportions, natural eyes. `"style": 2` in `cv.json` (a whole site) or `story.json` (one film) turns them on. New films always have style 2.
 
-`assets/frames/10-the-people.jpg` shows everybody.
+`assets/frames/10-the-people.jpg` shows everybody with the name that the engine knows. `assets/frames/12-the-openings.jpg` shows the 67 people in a place.
 
 ## Three places for a person
 
@@ -18,18 +18,21 @@ A scene that was written for the old figures needs no change. The engine takes t
 
 [Owner] "Don't need to create different people for every situation, you can reuse a fixed set of characters. Around 50 different characters should suffice." And: "introduce new whenever you have a need to."
 
-- **There are now 25:** 18 people with a name and four poses each (stands, reads the phone, worried, hands on a keyboard), four bank workers, a builder, an inspector, and a customer on the street.
+- **The set:** 18 people with a name and 25 customers (`cu1` to `cu25`), each with four poses: stands, reads the phone, worried, hands on a keyboard. Then workers with one pose: `bank` 1 to 4, `site` (builder, inspector), `work` (cook, driver, nurse, guard), `work2` (waiter, mechanic, support agent with a headset, librarian). The set is complete: take a new person only when nobody fits.
+- **67 openings are drawn:** a person in a place, calm and worried. `assets/people/places.json` lists the person, the side and the place of each one, and `free`: the part of the page, from x to x of 1280, where the picture is white. [Owner, after three films with the same three people] "you can add more characters and setting to the mix for the remaining videos." So take an opening that the last films did not have.
+- **People who sit** with the legs visible: `sit` and `sit2` (eight people without a name), `sit3` (Mia, Nina, Alice, Rosa), `sit4` (Kate, Sam, Olivia, Zoe). The scene draws the chair, the engine takes the right person.
 - **A person with a name** looks the same in each film. The engine knows the person by the look in `cast.js`.
 - **A person without a name** (a clerk, a cook, a customer) is played by somebody of the set. The engine chooses: woman or man, age, skin colour, and nobody who has another part in this film. It is always the same choice.
 - **See the choice:** `python3 $CV DIR people`. It prints who plays whom, in which steps, and who has no drawing.
 - **Change the choice** in the look of that person in the story: `who: 'Leo'`, or `who: 'bank', nr: 2` for one of the workers.
-- **When a new person is right:** the work needs clothes that nobody has (a doctor, a cook, a police officer). `people` marks these with "in the story with coat" or "apron". First look if a worker of another lesson fits.
+- **When a new person is right:** the work needs clothes that nobody has. `people` marks these with "in the story with coat" or "apron". Name the worker in the story, for example `who: 'work', nr: 1` for the cook or `who: 'cu13'` for the doctor.
+- **Some people are never chosen by the engine:** the customers (`cu1` to `cu25`), so that a new face never changes a film that was checked, and people whose clothes say too much (`only` in `about.json`). Name them in the story when they fit: `who: 'cu4'`.
 - **A customer never has the face of a named developer of the same film.**
-- **Not drawn yet:** a person who sits with the legs visible, and children. The old figure stands there. Change the scene so that the person stands or sits behind a desk, or order a drawing.
+- **Not drawn:** children, and the named people who are not in `sit3` or `sit4` when they sit. Change the scene so that an adult plays the part, or the person stands or sits behind a desk.
 
 ## Two layers that must fit
 
-The worried picture is an **edit of the calm one**, never a second new picture. Then face and one hand change, and all other points stay. Two pictures that were made separately show a second, half-visible hand.
+The worried picture is an **edit of the calm one**, never a second new picture. Then face and one hand change, and all other points stay. If both hands hold something (a letter, a parcel, keys), say that both hands stay: else the thing jumps to another place. Two pictures that were made separately show a second, half-visible hand.
 
 ## A new person or a new place
 
