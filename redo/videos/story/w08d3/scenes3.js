@@ -57,7 +57,7 @@
     // no limit: the robot goes around and each turn costs one more call. Then the limit falls on the track, and the robot stops in front of it
     return { s: s, go: {
       0: function () { x.stand('m11', P, 90); num(0); gate(0); },
-      1: function (mv) { x.stand('m11', P, 90); num(3); gate(0); if (mv) { x.go('m11', P, [[0, 90], [900, 90], [1900, 450], [2900, 810], [3900, 1170]]); count([[0, 0], [1900, 1], [2900, 2], [3900, 3]]); } },
+      1: function (mv) { x.stand('m11', P, 90); num(3); gate(0); if (mv) { x.go('m11', P, [[0, 90], [600, 90], [1500, 450], [2400, 810], [3300, 1170]]); count([[0, 0], [1500, 1], [2400, 2], [3300, 3]]); } },
       2: function (mv) { x.stand('m11', P, 90); num(9); gate(0); if (mv) { x.go('m11', P, [[0, 90], [800, 450], [1600, 810], [2300, 1170], [3000, 1530], [3700, 1890], [4400, 2250]]); count([[0, 3], [800, 4], [1600, 5], [2300, 6], [3000, 7], [3700, 8], [4400, 9]]); } },
       3: function (mv) { still(); if (!mv) return; var a = L(3, '@six', 100); x.go('m11', P, [[0, 90], [Math.max(700, a - 300), 260], [Math.max(1200, a + 500), 410]]); v.move('m11l', true, v.drop(G, a, 620, 120)); count([[0, 9], [a, 10]]); },
       4: still, 5: still, 6: function (mv) { still(); if (mv) { var a = L(6, '@limits', 0); v.move('m11l', true, [[0, G], [a, G, v.OUT], [a + 260, Object.assign({}, G, { y: G.y - 16 }), v.IO], [a + 760, G]]); } }

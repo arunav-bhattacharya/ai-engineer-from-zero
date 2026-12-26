@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var A = { x: 346, y: 420, f: 1.3 }, at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  var MECH = { top: '#5A6884', topD: '#46536E', pants: '#5A6884', pantsD: '#46536E', hair: '#8A6A4A' }, DESK = { top: '#5E9698', topD: '#47787B', hair: '#2F2A2A', long: 1 }, RED = '#C07F6E', CAR = [-62, 28], MP = [-6, 30], DP = [70, -40], CP = [10, -66];
+  var MECH = { who: 'work2', nr: 2, top: '#5A6884', topD: '#46536E', pants: '#5A6884', pantsD: '#46536E', hair: '#8A6A4A' }, DESK = { who: 'Mia', top: '#5E9698', topD: '#47787B', hair: '#2F2A2A', long: 1 }, RED = '#C07F6E', CAR = [-62, 28], MP = [-6, 30], DP = [70, -40], CP = [10, -66];
   var t = {
     B: B, bold: bold, KP: KP, at: at, A: A, RED: RED, MUTE: '#8793AC', MECH: MECH, DESK: DESK, CAR: CAR, MP: MP, DP: DP, CP: CP,
     room: function (o, g) { g = g || A; return part(draw('Workshop', g.x, g.y, g.f), KP(o)); },

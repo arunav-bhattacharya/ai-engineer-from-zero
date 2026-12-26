@@ -22,29 +22,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An agent that never stops |  | 41 s |
-| 2 | One red test |  | 39 s |
-| 3 | No plan before the start |  | 29 s |
-| 4 | A noise in the car |  | 22 s |
-| 5 | The service desk owns the job |  | 27 s |
-| 6 | The same in the app |  | 31 s |
-| 7 | One turn of the loop |  | 35 s |
-| 8 | The loop in code |  | 34 s |
-| 9 | One real run |  | 39 s |
-| 10 | The list grows |  | 30 s |
-| 11 | Four limits |  | 28 s |
-| 12 | The same loop in the bill app |  | 34 s |
-| 13 | A normal end, a wrong answer |  | 27 s |
-| 14 | Check the amount |  | 36 s |
-| 15 | When to use a loop |  | 31 s |
-| 16 | Dos and don’ts |  | 38 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 1 | An agent that never stops |  | 43 s |
+| 2 | One red test |  | 41 s |
+| 3 | No plan before the start |  | 30 s |
+| 4 | A noise in the car |  | 23 s |
+| 5 | The service desk owns the job |  | 29 s |
+| 6 | The same in the app |  | 32 s |
+| 7 | One turn of the loop |  | 37 s |
+| 8 | The loop in code |  | 35 s |
+| 9 | One real run |  | 41 s |
+| 10 | The list grows |  | 31 s |
+| 11 | Four limits |  | 29 s |
+| 12 | The same loop in the bill app |  | 35 s |
+| 13 | A normal end, a wrong answer |  | 28 s |
+| 14 | Check the amount |  | 38 s |
+| 15 | When to use a loop |  | 32 s |
+| 16 | Dos and don’ts |  | 40 s |
+| 17 | The whole picture, and your turn |  | 36 s |
 
-Total: about 9:17.
+Total: about 9:41.
 
 ### 1. An agent that never stops
 
-**Picture:** Max, and a thick white track with a small robot on it. The robot runs from reading to a change to the test, again and again. The test turns to clay, and the counter of the turns runs. In the morning there is a bill. Then the name of the topic.
+**Picture:** Max in the office at night, and a big wheel. In its middle is the AI agent, at its rim hang three steps: read, change, test. The test turns to clay, and the wheel turns again and again. The sign at its foot counts the money. At the end the sign says your code, a block stops the wheel, and the name of the topic stands at the left.
 
 1. In the evening, Max, a developer, gives an AI agent one small job: repair the red test.
 2. The agent, a program with an AI model, reads the code, changes a line, runs the test, and again.

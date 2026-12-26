@@ -144,7 +144,7 @@
   // step 18: the whole picture, and the work for the viewer
   S[18] = function () {
     var s = '', BX = 270, PX = 600, y = function (i) { return 184 + i * 44; }, N = ['answer', 'rewrite', 'search', 'write'], T = [['Take one wrong answer of your bot', 6, '@take'], ['Write each step: in and out', 7, '@write'], ['Repair the first wrong line', 8, '@stop']];
-    s += w.who('Mia', 150, 268, 1.35, { on: 0, now: ['2@customer'] }, {}, 'Customer') + part(arrow('M202,232 H240', [254, 232], NAVY), { on: 0, cls: 'draw keep' });
+    s += w.who('cu7', 150, 268, 1.35, { on: 0, now: ['2@customer'] }, {}, 'Customer') + part(arrow('M202,232 H240', [254, 232], NAVY), { on: 0, cls: 'draw keep' });
     s += w.win(BX, 106, 250, 238, 'Bot', 'chat', { on: 0, now: ['2@bot'] }) + part(arrow('M534,232 H572', [586, 232], NAVY), { on: 2, cls: 'draw keep', wait: '@writes' });
     // the trace tool is a box of glass, and each step of the bot sends one block into it
     var v = k.studio, D = k.d3, G = { x: 750, y: 230, z: 0, rx: -10, ry: -14 }, tr = {}, PB = function (i, more) { return v.on(G, Object.assign({ x: 0, y: -46 + i * 45, z: -10 }, more)); };

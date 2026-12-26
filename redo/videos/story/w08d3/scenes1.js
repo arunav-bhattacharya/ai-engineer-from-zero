@@ -33,7 +33,7 @@
   S[5] = function () {
     var s = '', X = 700, W = 484, Y = 112, R = function (i) { return Y + 108 + i * 50; };
     s += t.room({ on: 0 }) + t.car({ on: 0 }, A, { wheel: 0 }) + t.mech({ on: 0, now: ['1@mechanic', '2@mechanic', '4@mechanic'] }) + t.desk({ on: 0, off: 5, now: ['1@desk', '2@desk', '4@desk'] }) + t.desk({ on: 5, now: ['5@desk'], wait: 0 }, A, { who: Object.assign({ pose: 'phone' }, t.DESK) }) + t.max({ on: 0, now: ['3@max', '5@max'] });
-    s += w.tag('Desk: owns the job', 502, 610, { on: 1, now: ['1@owns'], wait: '@owns' }) + w.tag('Mechanic: picks the test', 226, 610, { on: 1, now: ['2@mechanic'], wait: '@mechanic' });
+    s += w.tag('Desk: owns the job', 502, 610, { on: 1, now: ['1@owns'], wait: '@owns' }) + w.tag('Mechanic: picks the test', 229, 610, { on: 1, now: ['2@mechanic'], wait: '@mechanic' });
     s += t.job(X, Y, W, 238, { on: 0, now: ['2@card'] }) + t.line(X, R(0), W, 'Noise in the car', { on: 0 }, 1) + t.line(X, R(1), W, 'Drive: noise with the brakes', { on: 2, now: ['2@result'], wait: '@result' }) + t.line(X, R(2), W, 'Front wheel: brake pads are thin', { on: 2, now: ['2@reads'], wait: '@reads' });
     s += part(t.clock(X + 48, 412, 42, 1 / 3, 2), KP({ on: 3, wait: '@stops' })) + w.ltag('Limit: 2 hours', X + 116, 412, { on: 3, now: ['3@two'], wait: '@two' });
     s += t.card(X, 476, 232, ['From memory', 'About $150'], { on: 4, now: ['4@memory'], wait: '@price' }, t.RED) + part(k.xmark(X + 200, 502), KP({ on: 4, wait: '@desk' })) + t.card(X + 252, 476, 232, ['Price list', '$180'], { on: 4, now: ['4@list', '5@price'], wait: '@list' }, GREEN) + part(k.tick(X + 452, 502), KP({ on: 5, wait: '@right' }));
@@ -42,10 +42,10 @@
 
   // step 6: the workshop and the software
   S[6] = function () {
-    var s = '', C1 = 214, C2 = 580, Y = 104, H = 68, HD = 52, row = function (a, b, n, x, y) { return [[a, n, x], [b, n, y]]; }, y = function (i) { return Y + HD + 2 + i * H + H / 2; }, f = .62;
+    var s = '', C1 = 214, C2 = 580, Y = 104, H = 68, HD = 52, row = function (a, b, n, x, y) { return [[a, n, x], [b, n, y]]; }, y = function (i) { return Y + HD + 2 + i * H + H / 2; };
     s += d.table(96, Y, 1088, [C1, C2], ['In the workshop', 'In the software'], [row('The mechanic', 'The model: picks the next step', 2, '@mechanic', '@model'), row('The service desk', 'Your code: owns the job', 3, '@desk', '@code'), row('The job card', 'The list of messages', 4, '@card', '@list'), row('The tests', 'The tools: functions in your code', 4, '@tests', '@tools'), row('Two hours', 'The limits of the run', 5, '@two', '@limits'), row('The price list', 'The check of the answer', 6, '@price', '@check'), row('Mechanic: does the test', 'Only asks: your code does the work', 7, '@mechanic', '@asks')], { H: H, HD: HD });
     var paper = function (q) { return '<rect x="-17" y="-22" width="34" height="44" rx="4" fill="#fff" stroke="#46536E" stroke-width="1.8"/><path d="M-10,-10 h20 M-10,-1 h14 M-10,8 h20" stroke="#8793AC" stroke-width="2.2" stroke-linecap="round"/>' + q; };
-    [[draw('Figure', 0, 26, f, t.MECH), 2, '@mechanic'], [draw('Figure', 0, 26, f, t.DESK), 3, '@desk'], [paper('<rect x="-17" y="-22" width="34" height="8" rx="3" fill="' + NAVY + '"/>'), 4, '@card'], [draw('Tyre', 0, 6, 1), 4, '@tests'], [t.clock(0, 0, 25, 0, 2), 5, '@two'], [paper(''), 6, '@price'], [draw('Figure', 0, 26, f, t.MECH), 7, '@mechanic']].forEach(function (q, i) { s += part('<g transform="translate(156 ' + y(i) + ')">' + q[0] + '</g>', KP({ on: q[1], wait: q[2] })); });
+    [[k.ink.portrait(0, 28, .66, 'work2', 2, {}), 2, '@mechanic'], [k.ink.portrait(0, 28, .66, 'Mia', 1, {}), 3, '@desk'], [paper('<rect x="-17" y="-22" width="34" height="8" rx="3" fill="' + NAVY + '"/>'), 4, '@card'], [draw('Tyre', 0, 6, 1), 4, '@tests'], [t.clock(0, 0, 25, 0, 2), 5, '@two'], [paper(''), 6, '@price'], [k.ink.portrait(0, 28, .66, 'work2', 2, {}), 7, '@mechanic']].forEach(function (q, i) { s += part('<g transform="translate(156 ' + y(i) + ')">' + q[0] + '</g>', KP({ on: q[1], wait: q[2] })); });
     return { s: s };
   };
 

@@ -1,70 +1,72 @@
-/* Step 1, the opening: a small robot, the agent, runs around a thick white track, from the code to a change to the test, without end. The test turns to clay, the counter of the turns runs, and a bill comes. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: Max in the office at night, the window with his tests and his order, and behind the scene a big wheel. In its middle: the AI agent. At its rim hang three steps: Read, Change, Test. The wheel turns, the test comes back red, and the wheel
+   turns again, faster and without end, and the cost grows. At the title the middle says "AI model", the sign says "Your code", and a limit stops the wheel. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, D = 40, SZ = 480, RAD = 204;
-  // where the track lies: turned to the floor, at the right
-  var A0 = { x: 940, y: 370, z: -260, rx: 78, s: .9 }, A = { x: 906, y: 350, rx: 58, s: .98 };
-  var MAX = Object.assign({}, k.CAST.Max, { pose: 'type' }), HERE = { x: 178, y: 1000, z: 9.4 };
-  var ST = [{ id: 'c1r', a: 150, dx: -268, dy: 114, t: 'Read' }, { id: 'c1e', a: 30, dx: 158, dy: 114, t: 'Change' }, { id: 'c1t', a: 90, q: 1.5, t: 'Test' }], N = ['1', '2', '3', '4', '9', '27', '64', '118', '212'], NH = 76;
-  function disc(z, w, c, more) { return '<div class="a" style="inset:0;border-radius:50%;border:' + w + 'px solid ' + c + ';transform:translateZ(' + z + 'px);' + (more || '') + '"></div>'; }
-  function track(id) {
-    var i, s = '<div class="a d3" id="' + id + '" style="left:' + -SZ / 2 + 'px;top:' + -SZ / 2 + 'px;width:' + SZ + 'px;height:' + SZ + 'px">';
-    for (i = D; i > 0; i -= 4) s += disc(-i, 74, i > D - 4 ? '#9DB2D4' : '#B7C8E4');
-    var m = SZ / 2, r = m - 74, ring = 'M' + m + ',0 a' + m + ',' + m + ' 0 1 1 -.01,0 Z M' + m + ',74 a' + r + ',' + r + ' 0 1 0 .01,0 Z';      // the upper side, one picture
-    return s + '<svg class="a" style="left:0;top:0" width="' + SZ + '" height="' + SZ + '"><defs><linearGradient id="trk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#F8FAFE"/><stop offset="1" stop-color="#E3EBF8"/></linearGradient></defs><path d="' + ring + '" fill="url(#trk)" fill-rule="evenodd" stroke="#A9BDDC" stroke-width="1.5"/><circle cx="' + m + '" cy="' + m + '" r="' + RAD + '" fill="none" stroke="#A9C2EC" stroke-width="5" stroke-dasharray="16 15" stroke-linecap="round"/></svg></div>';
+  var k = KIT, S = k.S, t = k.studio, I = k.ink, O = k.ok, L = k.when, R = 112, RAD = Math.PI / 180, SW = 110, SH = 52, sc;
+  var STEPS = [['r', 'Read', 0], ['e', 'Change', -120], ['t', 'Test', -240]], MONEY = ['$0', '$1', '$2', '$4', '$9', '$27', '$64', '$118', '$186'], TURNS = ['0', '1', '2', '4', '10', '31', '73', '134', '212'], END = 8, after = function (n, w, d) { return L(n, w, -(d || 0)); };
+  // the place of a step when the wheel stands at the angle a. At the top a step is a little larger: it is its turn
+  var hang = function (base, a) { var g = (base + a) * RAD; return { x: Math.sin(g) * R, y: R - Math.cos(g) * R, s: 1 + .13 * Math.pow(Math.max(0, Math.cos(g)), 6) }; };
+  // ---- the window: the tests, the order, what the agent does, and the morning
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, line = function (v, s, good) { return T.svg((good ? T.tick : T.cross)(x + 26, v + 21, 11)) + T.row(x + 48, v, 42, s, 22, good ? {} : { c: T.CLAY, b: 1 }); };
+    return T.t(x, y, 'Tests of the bill app', 22, { b: 1 }) + T.svg(T.box(x, y + 36, w, 180, 13, '#F3F6FB', 1.2)) + line(y + 41, 'Total of a bill', 1) + line(y + 83, 'Due date', 1) + line(y + 125, 'Payment status', 1) + line(y + 167, 'Late fee: red', 0)
+      + T.g('ask', T.svg(T.box(x + w - 196, y + 230, 196, 76, 20, T.BLUE, 0)) + T.t(x + w - 178, y + 239, 'Repair the<br>red test', 22, { c: '#fff', lh: 1.26 }), x + w, y + 306)
+      + T.t(x, y + 306, 'AI agent', 20.5, { c: T.MUT, id: 'who' })
+      + ['Reads the code', 'Changes a line', 'Runs the test'].map(function (q, i) { return T.bar('l' + i, x, y + 336 + i * 42, w, 36, q, { fill: '#DCE5F2', z: 21, sw: 0 }); }).join('')
+      + T.g('in', T.svg(T.box(x, y + 492, w, 46, 23, '#fff', 1.2)) + T.row(x + 22, y + 492, 46, 'Message to the agent', 20.5, { c: T.MUT })) + T.g('am', T.svg(T.box(x, y + 470, w, 74, 13, '#F6D5CB', 1.2) + T.cross(x + 26, y + 524, 11)) + T.t(x + 16, y + 477, 'In the morning', 20.5, { c: T.MUT }) + T.row(x + 48, y + 503, 42, 'Late fee: still red', 22, { c: T.CLAY, b: 1 }));
+  };
+  // ---- the panel: the wheel, the cost, the limit
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 122, cx = B.x + B.w / 2, cy = y + 30 + R, ty = cy - R, c1 = cy + R + 36, c2 = c1 + 66, big = function (id, s, c) { return T.g(id, T.row(x + w - 128, c2, 58, s, 30, { w: 110, al: 'right', b: 2, c: c })); };
+    var ring = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + T.INK + '" stroke-width="19"/><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#C6D9F6" stroke-width="16"/>';
+    var spokes = [0, 60, 120].map(function (a) { return '<rect x="-4" y="' + -(R - 9) + '" width="8" height="' + 2 * (R - 9) + '" transform="rotate(' + a + ')" fill="#DCE5F2" stroke="' + T.INK + '" stroke-width="1"/>'; }).join('');
+    return T.top('h1', '', 'The agent at work') + T.top('h2', '', 'It never stops', T.CLAY) + T.top('h3', '', 'A loop with a limit')
+      + T.svg(ring) + '<div class="a" style="left:' + cx + 'px;top:' + cy + 'px"><div class="a" id="' + T.id('s') + '" style="left:0;top:0;width:0;height:0"><svg style="position:absolute;left:-150px;top:-150px" width="300" height="300" viewBox="-150 -150 300 300">' + spokes + '</svg></div></div>'
+      + T.bar('hub', cx - 53, cy - 27, 106, 54, '', { fill: T.BLUE }) + T.g('ha', T.row(cx - 53, cy - 27, 54, 'AI agent', 21.5, { w: 106, al: 'center', c: '#fff', b: 1 })) + T.g('hm', T.row(cx - 53, cy - 27, 54, 'AI model', 21.5, { w: 106, al: 'center', c: '#fff', b: 1 }))
+      + STEPS.map(function (q) { var X = cx - SW / 2, Y = ty - SH / 2, bad = q[0] === 't'; return T.g(q[0], T.bar(q[0] + 'b', X, Y, SW, SH, '', { fill: bad ? '#F3F6FB' : '#F3F6FB' }) + (bad ? T.g('tt', T.row(X + 14, Y, SH, 'Test', 22, { w: SW - 28, al: 'center', b: 1 })) + T.g('tc', T.bar('td', X, Y, SW, SH, '', { fill: '#F6D5CB' }) + T.row(X + 8, Y, SH, 'Test: red', 21, { w: SW - 16, al: 'center', c: T.CLAY, b: 1 })) : T.row(X + 14, Y, SH, q[1], 22, { w: SW - 28, al: 'center', b: 1 })), cx, ty); }).join('')
+      + T.bar('m0', x, c2, w, 58, '', { fill: '#F3F6FB' }) + T.bar('m1', x, c2, w, 58, '', { fill: '#F6D5CB' }) + T.bar('m2', x, c2, w, 58, '', { fill: '#CFE8DF' }) + T.row(x + 18, c2, 58, 'Cost', 23) + T.row(x + 76, c2 + 1, 58, 'example', 20.5, { c: T.MUT }) + MONEY.map(function (q, i) { return big('n' + i, q); }).join('') + big('n9', '$5')
+      + T.bar('u0', x, c1, w, 58, '', { fill: '#F3F6FB' }) + T.bar('u1', x, c1, w, 58, '', { fill: '#C6D9F6' }) + T.g('cl', T.row(x + 18, c1, 58, 'Turns', 23)) + TURNS.map(function (q, i) { return T.g('v' + i, T.row(x + w - 168, c1, 58, q, 30, { w: 150, al: 'right', b: 2 })); }).join('') + T.g('own', T.row(x + 18, c1, 58, 'Your code runs it', 23, { b: 1 }))
+      + T.bar('z0', x, c2 + 66, w, 58, '', { fill: '#F3F6FB' }) + T.bar('z1', x, c2 + 66, w, 58, '', { fill: '#F6D5CB' }) + T.bar('z2', x, c2 + 66, w, 58, '', { fill: '#CFE8DF' }) + T.row(x + 18, c2 + 66, 58, 'Limit', 23) + T.g('zn', T.row(x + w - 168, c2 + 66, 58, 'none', 23, { w: 150, al: 'right', b: 1 })) + T.g('zy', T.row(x + w - 178, c2 + 66, 58, 'stop at turn 6', 23, { w: 160, al: 'right', b: 1 }));
+  };
+  sc = k.scr({ id: 'c1', pair: 'max-office', clean: 1, title: 'Bill app', tag: 'Max, developer', sad: [4, '@still'], three: [0], off: [6, '@agent'], ray: [1, '@max'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, end: { x: -100, y: 0, s: 1 }, body: body, panel: panel });
+  sc.play('ask', { s: .82, o: 0 }, [[1, '@repair', { s: 1, o: 1 }, 300]]); sc.play('who', { o: 0 }, [[2, '@agent', { o: 1 }]]);
+  ['@reads', '@changes', '@runs'].forEach(function (q, i) { sc.play('l' + i, { in: 1 }, [[2, q]]); }); sc.play('in', {}, [[4, '@morning', { o: 0 }, 160, 120]]); sc.play('am', { in: 1 }, [[4, '@morning']]);
+  sc.play('h1', {}, [[5, '@nothing', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[5, '@nothing', { o: 1 }, 300, -200], [6, '@agent', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@agent', { o: 1 }, 300, -200]]);
+  sc.fade('tt', 1, [[3, '@red', 0, 200, 100]]); sc.fade('tc', 0, [[3, '@red', 1, 300, 100]]); sc.fade('ha', 1, [[6, '@model', 0, 240, 250]]); sc.fade('hm', 0, [[6, '@model', 1, 260]]);
+  sc.fade('m1', 0, [[4, '@bill', 1, 300], [7, '@stop', 0]]); sc.fade('m2', 0, [[7, '@stop', 1]]); sc.fade('n9', 0, [[7, '@stop', 1, 260, -120]]); sc.fade('u1', 0, [[6, '@code', 1, 300, 200]]); sc.fade('cl', 1, [[6, '@code', 0, 200, 300]]); sc.fade('own', 0, [[6, '@code', 1, 300, 50]]);
+  sc.fade('z1', 0, [[5, '@nothing', 1], [7, '@stop', 0]]); sc.fade('z2', 0, [[7, '@stop', 1]]); sc.fade('zn', 1, [[7, '@stop', 0, 160, 100]]); sc.fade('zy', 0, [[7, '@stop', 1, 260, -80]]);
+  // turn(mv, [[ms, angle, way], ...], sway): the whole wheel. A key each 10 degrees, so the steps go on a circle and stay level
+  function turn(mv, T, sway) {
+    var A = [], i, j, n, last = T[T.length - 1];
+    for (i = 0; i < T.length - 1; i++) { var p = T[i], q = T[i + 1]; n = Math.max(1, Math.round(Math.abs(q[1] - p[1]) / 10)); for (j = 0; j < n; j++) { var u = j / n; A.push([p[0] + (q[0] - p[0]) * (q[2] ? q[2](u) : u), p[1] + (q[1] - p[1]) * u]); } }
+    A.push([last[0], last[1]]);
+    [['s', function (a) { return { rz: a }; }]].concat(STEPS.map(function (q) { return [q[0], function (a) { return hang(q[2], a); }]; })).forEach(function (q) {
+      var id = sc.p(q[0]), K = A.map(function (e) { return [e[0], q[1](e[1])]; }); if (!mv) t.move(id, false, [K[K.length - 1]]); else if (sway) { var D = last[0]; t.sway(id, D, K.map(function (e) { return [e[0] / D, e[1]]; })); } else t.move(id, true, K);
+    });
+  }
+  var SOFT = function (u) { return Math.acos(1 - 2 * u) / Math.PI; }, OUT = function (u) { return 1 - Math.sqrt(1 - u); }, START = function (u) { return Math.sqrt(u); };
+  // where the wheel stands at this moment, 0 to 360
+  function now() { var m = new DOMMatrix(getComputedStyle(k.el(sc.p('s'))).transform), a = Math.atan2(m.m12, m.m11) / RAD; return (a + 360) % 360; }
+  // the sum on the sign. n: the number before, q = [[ms, which number], ...]
+  function money(n, q) { ['n', 'v'].forEach(function (l) { count(l, n, q); }); }
+  function count(l, n, q) { q.forEach(function (e, j) { O.steps(sc.p(l + n), j ? [[0, 0], [q[j - 1][0] + 60, 0], [q[j - 1][0] + 160, 1], [e[0], 1], [e[0] + 80, 0]] : [[0, 1], [e[0], 1], [e[0] + 80, 0]]); n = e[1]; }); I.fade(sc.p(l + n), 1, q[q.length - 1][0] + 60, 160, 0, 1); }
+  // j: the sentence. The wheel stands at a (null: it turns on by itself), the sign shows the sum n (-1: none)
+  var REST = [[-60, 0], [-60, 0], [360, 1], [40, 5], [200, END], [320, END], [360, END, 1], [360, -1, 1]];
+  function draw(j, mv) {
+    var free = mv && j > 2 && j < 6, a0 = mv && j === 6 ? now() : 0; if (!free) turn(false, [[0, REST[j][0]]]); MONEY.forEach(function (_, i) { I.fade(sc.p('n' + i), 0, 0, 0, 0, i === REST[j][1] ? 1 : 0); I.fade(sc.p('v' + i), 0, 0, 0, 0, i === REST[j][1] && !REST[j][2] ? 1 : 0); }); if (!mv) return;
+    if (j === 2) { var d = after(2, '@reads', -300), c = after(2, '@changes', -300), r = after(2, '@runs', -300), g = after(2, '@again', -100); turn(1, [[0, -60], [d, -60], [d + 550, 0, SOFT], [c, 0], [c + 640, 120, SOFT], [r, 120], [r + 640, 240, SOFT], [g, 240], [g + 720, 360, SOFT]]); money(0, [[g + 300, 1]]); }
+    if (j === 3) {      // from here the wheel turns by itself, over the next two sentences too, and a little faster with each turn
+      var s0 = after(3, '@so'), T = [[0, 0], [s0, 0]], m = s0, v = 2300, i, b = 0; for (i = 1; i <= 26; i++) { m += v; T.push([m, i * 360, i === 1 ? START : 0]); v = Math.max(1500, v - 200); } turn(1, T.map(function (q) { return [q[0] * k.RATE, q[1], q[2]]; }), 1);
+      money(1, [after(3, '@goes', 300), after(3, '@again', 300), after(3, '@again#2', 300), after(3, '@costs')].map(function (x, i) { b = Math.max(x, b + 420); return [b, i + 2]; }));
+    }
+    if (j === 4) { var e = after(4, '@bill', -60); money(5, [[200, 6], [e - 700, 7], [e, 8]]); }
+    if (j === 6) {      // it goes slower and comes to the top; then one slow turn: the model picks, your code does the step
+      var p = after(6, '@picks'), q = after(6, '@code'), z = after(6, '@picks#2'); turn(1, [[0, a0 - 720], [after(6, '@loop', 200), 0, OUT], [p, 0], [p + 700, 120, SOFT], [q + 200, 120], [q + 900, 240, SOFT], [z, 240], [z + 700, 360, SOFT]]);
+      O.steps(sc.p('v' + END), [[0, 1], [q - 300, 1], [q - 120, 0]]);
+    }
+    if (j === 7) { var w = after(7, '@stop'); O.steps(sc.p('n' + END), [[0, 1], [w, 1], [w + 120, 0]]); turn(1, [[0, 0], [w, 300], [w + 450, 360, OUT]]); }
   }
   S[1] = function () {
-    var s = t.light();
-    s += t.person('c1p', MAX, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, MAX, { mood: 'sad' }), { on: 4, off: 6, wait: '@bill' }, HERE);
-    s += t.tag(84, 604, 'Max', 'developer', { on: 1, off: 6, wait: '@max' });
-    s += t.scene('<div class="a" id="c1z"></div>' + t.shade('c1f', 760, 210, .15) + track('c1w') + ST.map(function (q) { return t.card(q.id, q.t, { kind: 'you', fs: 29, h: 66 }); }).join('') + t.card('c1u', 'Test', { kind: 'me', fs: 29, h: 66, w: 176 }) + t.card('c1v', 'Test: red', { kind: 'hot', fs: 29, h: 66, w: 176 })
-      + t.shade('c1g', 92, 34, .34) + '<div class="a" id="c1b" style="left:-60px;top:-110px;width:120px;height:200px"><svg class="a" style="left:0;top:0" width="120" height="200">' + k.draw('Robot', 56, 186, 2.1, { top: '#6C9CEB' }) + '</svg></div>' + t.card('c1h', 'Repair the red test', { kind: 'me', fs: 27, h: 66 }), { on: 0 }, 'c1c');
-    s += t.says(326, 44, ['Please repair', 'the red test'], { on: 1, off: 4, wait: '@job' }, { size: 30, tail: 34 });
-    // the counter in the middle of the track
-    s += t.part('<div class="a t" style="left:' + (A.x - 110) + 'px;top:' + (A.y - 46) + 'px;width:220px;text-align:center;font-size:25px;font-weight:600;color:#66728C">Turn</div><div class="a" style="left:' + (A.x - 110) + 'px;top:' + (A.y - 18) + 'px;width:220px;height:' + NH + 'px;overflow:hidden"><div class="a" id="c1n" style="left:0;top:0;width:220px;text-align:center;font-weight:750;font-size:66px;letter-spacing:-.03em;line-height:' + NH + 'px;color:#111A2E">' + N.map(function (q) { return '<div style="height:' + NH + 'px">' + q + '</div>'; }).join('') + '</div></div>', { on: 2, off: 6, wait: '@reads' }, { from: 'translateY(12px)' });
-    s += t.sheet(326, 56, 244, 182, 'Bill of the night', { on: 4, off: 6, wait: '@test' });
-    s += t.words(358, 122, 62, ['$186'], { on: 4, off: 6, wait: '@bill' });
-    s += t.part('<div class="a t" style="left:360px;top:192px;font-size:21px;font-weight:500;color:#66728C">Example</div>', { on: 4, off: 6, wait: '@bill' });
-    s += t.log(330, 262, 'agent.log: 0 errors', { on: 5, off: 6, wait: '@error' });
-    s += t.name(84, 96, ['The agent', 'loop'], ['A model picks a step,', 'your code does it, and again'], { on: 6, wait: '@agent' }, '@picks', 96);
-    s += t.promise(92, 462, [['Write the loop', '@write'], ['Stop it in time', '@stop'], ['Check its work', '@check']], 7);
-    var hide = [0, { x: 0, y: 0, o: 0 }], rad = Math.PI / 180;
-    var pt = function (P, a, r, up) { var q = t.on(P, { x: Math.cos(a * rad) * r, y: Math.sin(a * rad) * r, z: 0 }); return { x: q.x, y: q.y - (up || 0), z: q.z, s: P.s }; };
-    var bot = function (P, a) { return pt(P, a, RAD, 72); }, spot = function (P, a) { var q = pt(P, a, RAD, 0); q.rx = P.rx; q.z += 2; q.y -= 1; return q; };
-    var card = function (P, q) { return q.dx ? { x: P.x + q.dx * P.s, y: P.y + q.dy * P.s, z: (P.z || 0) + 190, s: P.s * .87 } : pt(P, q.a, SZ / 2 * q.q * .92, -10); }, foot = function (P) { return { x: P.x, y: P.y + 44, z: (P.z || 0) - 40, rx: P.rx, s: P.s }; };
-    // the way of the robot: list = [[ms, degrees], ...], one pose for each 9 degrees
-    function way(P, list, f) { var K = [], i, j, n; for (i = 0; i < list.length - 1; i++) { n = Math.max(1, Math.round((list[i + 1][1] - list[i][1]) / 9)); for (j = 0; j < n; j++) K.push([list[i][0] + (list[i + 1][0] - list[i][0]) * j / n, f(P, list[i][1] + (list[i + 1][1] - list[i][1]) * j / n)]); } n = list[list.length - 1]; K.push([n[0], f(P, n[1])]); return K; }
-    function rest(P, a, n, hot) { t.move('c1w', false, [[0, P]]); t.move('c1f', false, [[0, foot(P)]]); ST.forEach(function (q, i) { t.move(q.id, false, [i === 2 ? hide : [0, card(P, q)]]); }); t.move('c1u', false, [hot ? hide : [0, card(P, ST[2])]]); t.move('c1v', false, [hot ? [0, card(P, ST[2])] : hide]); t.move('c1h', false, [hide]); t.move('c1n', false, [[0, { y: -n * NH }]]); if (a !== null) stand(P, a); }
-    function stand(P, a) { t.move('c1b', false, [[0, bot(P, a)]]); t.move('c1g', false, [[0, spot(P, a)]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 150, 0); },
-      1: function (mv) {
-        rest(A, 150, 0); var e = [[0, A0, t.OUT], [1500, A]];
-        t.move('c1w', mv, e); t.move('c1f', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); ST.forEach(function (q, i) { t.move(i === 2 ? 'c1u' : q.id, mv, [[0, Object.assign(card(A0, q), { o: 0 }), t.OUT], [500 + i * 160, Object.assign(card(A, q), { y: card(A, q).y - 60, o: 0 }), t.OUT], [1100 + i * 160, card(A, q)]]); });
-        t.move('c1b', mv, [[0, bot(A0, 150), t.OUT], [1500, bot(A, 150)]]); t.move('c1g', mv, [[0, spot(A0, 150), t.OUT], [1500, spot(A, 150)]]);
-        // the job flies from the words of Max to the agent
-        var a = L(1, '@repair', 100), f = { x: 440, y: 112, z: 60, s: .9 }, g = bot(A, 150); t.move('c1h', mv, [[0, Object.assign({ o: 0 }, f)], [a, Object.assign({ o: 0 }, f)], [a + 160, f, t.IO], [a + 1000, { x: g.x, y: g.y - 20, z: g.z + 90, s: .5 }, t.IN], [a + 1200, { x: g.x, y: g.y, z: g.z + 40, s: .15, o: 0 }]]);
-        if (mv) { t.sway('c1c', 35000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 35000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) {
-        rest(A, null, 0); var r = L(2, '@reads', 0), c = L(2, '@changes', 0), u = L(2, '@runs', 0), z = L(2, '@again', 250), T = [[0, 150], [r + 450, 156], [c + 250, 385], [u + 350, 450], [z + 200, 510], [z + 900, 540]];
-        if (mv) { t.move('c1b', true, way(A, T, bot)); t.move('c1g', true, way(A, T, spot)); } else stand(A, 25);
-        [['c1r', 0, r], ['c1e', 1, c], ['c1u', 2, u]].forEach(function (q) { var p = card(A, ST[q[1]]), up = Object.assign({}, p, { y: p.y - 14, z: p.z + 40 }); t.move(q[0], mv, [[0, p], [q[2], p, t.OUT], [q[2] + 260, up, t.IO], [q[2] + 800, p]]); });
-        t.move('c1n', mv, [[0, { y: 0 }], [z, { y: 0 }, t.IO], [z + 500, { y: -NH }]]);
-      },
-      3: function (mv) {
-        rest(A, null, 6, 1); var p = card(A, ST[2]), a = L(3, '@red', 0), up = Object.assign({}, p, { y: p.y - 18, z: p.z + 60 });
-        if (mv) {
-          t.move('c1u', true, [[0, p], [a + 400, p], [a + 401, { x: -3000, y: 0 }]]); t.tint('c1z', 'c1v', [[0, p], [a - 60, p, t.OUT], [a + 260, up, t.IO], [a + 900, p]], a, 300);
-          var T = [[0, 540]], i, m = 0, v = 3000; for (i = 1; i <= 16; i++) { m += v; T.push([m / k.RATE, 540 + i * 360]); v = Math.max(2300, v - 180); }      // it runs on during all the next sentences
-          [['c1b', bot], ['c1g', spot]].forEach(function (q) { var K = way(A, T, q[1]), M = K[K.length - 1][0]; t.sway(q[0], m, K.map(function (z) { return [z[0] / M, z[1]]; })); });
-        } else stand(A, 60);
-        var g = L(3, '@goes', 0), h = [[0, { y: -NH }]], step = [0, 500, 1000, 1700, 2500]; step.forEach(function (d, j) { h.push([g + d, { y: -(j + 1) * NH }, t.IO], [g + d + 360, { y: -(j + 2) * NH }]); }); t.move('c1n', mv, h);
-      },
-      4: function (mv) { rest(A, mv ? null : 20, 8, 1); t.move('c1n', mv, [[0, { y: -6 * NH }, t.IO], [420, { y: -7 * NH }], [900, { y: -7 * NH }, t.IO], [1320, { y: -8 * NH }]]); hop(mv, L(4, '@red', -100), A); },
-      5: function (mv) { rest(A, mv ? null : 130, 8, 1); },
-      6: function (mv) { rest(A, mv ? null : 300, 8, 1); },
-      7: function (mv) { rest(A, mv ? null : 30, 8, 1); hop(mv, L(7, '@check', 0), A); }
-    } };
-    function hop(mv, a, P) { var p = card(P, ST[2]), up = Object.assign({}, p, { y: p.y - 20, z: p.z + 60 }); t.move('c1v', mv, [[0, p], [a, p, t.OUT], [a + 280, up, t.IO], [a + 820, p]]); }
+    var go = {}; for (var j = 0; j < 8; j++) (function (j) { go[j] = function (mv) { sc.go(j, mv); draw(j, mv); }; })(j);
+    return { bare: 1, go: go, s: t.light() + sc.html + t.name(84, 86, ['The agent', 'loop'], ['A model picks a step,', 'your code does it, and again'], { on: 6, wait: '@agent+300' }, '@picks', 104) + t.promise(92, 462, [['Write the loop', '@write'], ['Stop it in time', '@stop'], ['Check its work', '@check']], 7) };
   };
 })();

@@ -25,30 +25,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Green light, wrong answer |  | 44 s |
-| 2 | The ticket on Tom's desk |  | 33 s |
-| 3 | Delivered, but no lamp | Home | 22 s |
-| 4 | One line for each scan | Parcel | 26 s |
-| 5 | Read from the top | Parcel | 27 s |
-| 6 | Each part has its place | Both | 26 s |
-| 7 | The trace of one question | Software | 31 s |
-| 8 | How your code writes the list | Code | 27 s |
-| 9 | Where the traces live |  | 29 s |
-| 10 | From the ticket to the trace |  | 32 s |
-| 11 | Down to the first wrong line |  | 29 s |
-| 12 | Repair the first wrong step |  | 37 s |
-| 13 | A quiet error | Software | 32 s |
-| 14 | Do not save each word | Software | 22 s |
-| 15 | One bot, many questions | Software | 29 s |
-| 16 | When a trace helps |  | 36 s |
-| 17 | Dos and don'ts |  | 35 s |
-| 18 | The whole picture, and your turn |  | 36 s |
+| 1 | Green light, wrong answer |  | 46 s |
+| 2 | The ticket on Tom's desk |  | 35 s |
+| 3 | Delivered, but no lamp | Home | 23 s |
+| 4 | One line for each scan | Parcel | 28 s |
+| 5 | Read from the top | Parcel | 28 s |
+| 6 | Each part has its place | Both | 27 s |
+| 7 | The trace of one question | Software | 32 s |
+| 8 | How your code writes the list | Code | 28 s |
+| 9 | Where the traces live |  | 30 s |
+| 10 | From the ticket to the trace |  | 33 s |
+| 11 | Down to the first wrong line |  | 31 s |
+| 12 | Repair the first wrong step |  | 38 s |
+| 13 | A quiet error | Software | 33 s |
+| 14 | Do not save each word | Software | 23 s |
+| 15 | One bot, many questions | Software | 30 s |
+| 16 | When a trace helps |  | 38 s |
+| 17 | Dos and don'ts |  | 37 s |
+| 18 | The whole picture, and your turn |  | 38 s |
 
-Total: about 9:14.
+Total: about 9:37.
 
 ### 1. Green light, wrong answer
 
-**Picture:** A customer with a phone. The question goes into a closed block, a green light comes on, and a wrong fee comes out. Then the cover lifts, and the second of three steps slides out in clay: it has the old fee.
+**Picture:** A customer in the park, and the phone says that the late fee is $25. Behind the scene, a question goes in, an answer comes out, the server says OK, and the cover is closed. Then the cover goes away: three steps, and the second one has the old page.
 
 1. A customer asks your support bot: what is the late fee?
 2. The question goes in, a green light comes on, and the answer comes out: twenty-five dollars.
