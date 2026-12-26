@@ -2,7 +2,7 @@
 
 [Owner, December 2026] "The opening problem statement / opening slide was not very clear. ... You should onboard the person onto the topic by clearly stating the issue that you are going to discuss in every video." And: "The person viewing the video should get hooked into it. ... Try to make it interesting and visually attractive as much as possible while still maintaining the overall theme."
 
-So step 1 of each film is a scene and a clear statement. The developer with his tools comes in step 2. The words of a good opening: `example/opening/step1.json` (the film "Context window"). The pictures: `example/opening-drawn/`. The scene in `example/opening/scenes0.js` is the form before 25 December 2026, only for a film without `"style": 2`.
+So step 1 of each film is a scene and a clear statement. The developer with his tools comes in step 2. The words of a good opening: `example/opening/step1.json` (the film "Context window"). The pictures: `example/opening-screen/`. The scenes in `example/opening-drawn/` and `example/opening/scenes0.js` are older forms, only for a film that has them already.
 
 ## What the viewer must know after 30 seconds
 1. **What goes wrong.** He saw it happen.
@@ -18,35 +18,44 @@ So step 1 of each film is a scene and a clear statement. The developer with his 
 - **The promise, the last sentence.** "In this video, you see what fills it, what falls out, and how to keep the important facts in."
 - Only words that a person knows who uses apps and wrote a little code. The first technical word is the name of the topic. The rules of the voice stay: 20 words, 98 characters, no digits, no contraction, no -ing word for an action.
 
-## The picture: a drawn person in a real place, and one simple thing
+## The picture: the person, the screen of the person, and "Behind the scene"
 
-[Owner, 25 December 2026, about the openings before] "I don't like the opening scene. It looks way too childish and generic. Every situation is different but somehow the style is somehow consistent." All openings had a cartoon person at the left, a block at the right and a bubble at the top. The new form has his yes: `example/opening-drawn/kitchen.js`, `office.js`, `street.js`, and the picture `assets/frames/0-the-opening.jpg`. It needs `"style": 2`.
+[Owner, 25 December 2026] "The chat part can be zoomed into the mobile screen and beside that you can show what goes behind the scene. Keep everything aligned and straight. Try making best use of the screen real-estate." After three rounds of pictures he said: "Yes, all films." The forms before (a thing in space next to the person, bubbles in the air, glass, everything a little turned) are out: "The tilted stack of messages doesn't look good."
 
-- **A person in a place.** `KIT.ink.room(id, 'sam-kitchen', 'left', o)`: a kitchen in the evening, an office in the morning, a street. The place says who this is before a word comes. It is pale, in the colours of the slides, and it runs out softly into the white page. "I liked the background around the person.. dont remove it."
-- **Each opening has another staging than the one before and after it:** the side of the person, the place, the time of day, near or far. Take a finished pair from `assets/people/places` when person and place fit the story. A pair may come back in another lesson, but not in two lessons that follow each other.
-- **The person is the one to whom it happens.** Who writes in the app of a company? A customer. So a customer holds the phone, with the label "Customer" (`t.tag`), and the developer comes in step 2. "Having Grace chatting on phone is confusing as she is the developer." The developer stands in the opening only when the problem is the developer's own.
-- **The face changes at the word.** The worried picture lies over the calm one: `I.fade(id + 'q', mv, at, 380, 0, 1)`. Not slower: for 0.7 seconds one sees two hands. A person who looks at the viewer or into the room blinks (`I.lids`, `I.blink`). A person who looks down at a phone does not.
-- **One thing, as simple as possible.** "Keep as simple as possible": a list on a panel of clear glass, a shelf of blocks, a board with a number. Draw it with `KIT.ink.box`: a thin ink line, flat colour, a breath of paper grain. No glow, no photo-like shine, nearly no shadow, directly on the white page, never on a dark field. The clear glass panel is a finished picture: `I.src('glass-panel')`.
-- **One thing moves, and this motion IS the problem.** The bars turn blue one after the other, and then one turns clay again. A payment slides over all blocks and lands in Pay. The board turns around, and its back shows the wrong answers. If the sound is off, the viewer must still see what goes wrong.
-- **Colours:** blue is right or not decided, clay is wrong or lost, slate is a neutral number, pale blue is a part. No sand brown, no green, no yellow, no bright red in an opening.
-- **Question and answer stand together.** The blue bubble of the person, below it the white reply of the app with a tail to the thing that answers (`t.says`, `t.sheet(..., o, 1)`), then "Wrong".
-- **Few words, very large or very quiet.** The name of the topic 84 to 104, labels 24 to 30. No sentence of text next to the scene.
-- **At once:** the person and the first thing stand there from the first word. Something new comes at least each four seconds.
-- **No title and no counter:** the step returns `bare: 1`.
-- **The end of the step** is the thumbnail of the film: the name in very large letters at the left (`t.name`), its meaning, two or three promises with ticks (`t.promise`), and the thing. A person at the right side may stay.
-- Texts stay between x 80 and 1206 and over y 650. A label never lies on a cup, a paper or a hand. The name of the person stands at y 594: lower down, the captions of the player lie on it.
+Look at `assets/frames/0-the-opening.jpg` first. It needs `"style": 2`.
 
-## Tools: `KIT.ink` (engine, js/ink.js)
-`room(id, place, side, o, lids)` person in a place, side `left` or `right`; `box(pose, w, h, {c, d, r, z, at})` a drawn box, colours `glass blue clay slate white sky mist steel navy blush`; `word(pose, text, dy, z, size, colour, dx)` a word that stands exactly on it; `svg(...)` puts boxes on the page; `piece(id, [x, y], html)` a thing that moves as one, with `t.move`; `fade(id, mv, at, ms, from, to)`; `lids(eyes, skin)` and `blink(id, [seconds], length)`; `at(pose, x, y, z)` the place of a point on the page; `src(name)` a finished picture. A pose is `{x, y, rx, ry}`. All boxes of one thing share one pose and differ in `at`, so they stand in one space.
+1. **The person and the screen, both large.** A drawn person in a real place (`references/people.md`). A light goes from the phone in the hand to a large phone with the chat. The person writes at the first words of the voice.
+2. **The reply comes and is wrong.** A line "Wrong" stands below it, and the face of the person gets worried at this word.
+3. **"Behind the scene" comes in.** Person and phone move aside, the phone gets small ("the phone is taking too much space"), and a panel shows with one simple thing what really happened: a list where the right page stands last, a board with twenty ticks and a question that fits in no place, plates that hang from each other until one falls.
+4. **The hero title.** Person and phone go, the panel stands beside the name of the topic. Here the thing gets right: this is the promise, and the thumbnail.
 
-Measure before you film: `motion 1,0,38,0.6` gives a picture each 1.7 seconds (the last number is pictures for each second, not the number of pictures).
+- **Who has which screen.** The person is the one to whom it happens. A customer has a phone. A developer has the window of the laptop (an editor, an inbox, a terminal), and all three parts stand there from the first word, with the panel closed or calm until the story opens it.
+- **Each message comes while the phone is large.** Nobody can read a new text in the small phone.
+- **Straight.** Exact lines, upright edges, one left edge in a group, equal widths and gaps. A thing may turn only while it falls. "The phone and the Behind the scene box lines dont look straight. Make it nice and straight."
+- **The reply is never larger than the question** ("The Autopay text looks a bit large").
+- **The panel is full**, from its head to its lower edge, also beside the title. Its large line is a number that stands out, or 2 to 4 words.
+- **Colours in the panel:** white and pale blue = a part or not decided, one strong blue for what leads, green = right, pale clay = wrong or lost. No yellow, no brown.
+- **Fonts:** the panel has its own hand font, Kanchenjunga. The phone, the title and all slides are in Google Sans Flex. "Don't change the font from the Hero Title onwards."
+- **Each opening has another person, another place and another thing** than the one before and after it.
+- **At once:** person and screen stand there from the first word, and something new comes at least each four seconds, at its word.
+- Texts stay between x 80 and 1206 and over y 650.
 
-## Tools: `k.studio` (engine, js/studio.js), for bubbles, labels, names, and for the diagrams of the later steps
-`light()`, `person(id, look, o)`, `scene(html, o, id)` (the camera), `glass(id, w, h, inside, {level: 1})` and `level(id, moving, [[ms, 0 to 1, easing], ...])` (a soft light that rises when the space fills), `card(id, text, {kind: 'hot'|'me'|'you', icon, fs, h, w})`, `shade(id, w, h)`, `caustic(id, w, h)`, `tag(x, y, name, what, o)`, `from(x, y, who, lines, o)`, `tint(id, id2, way, at, ms)` (a blue card changes to a clay card on its way), `says(x, y, lines, o, {kind, tail})`, `sheet(x, y, w, h, title, o)`, `words(x, y, size, lines, o)`, `typing` and `dots`, `sure(x, y, o)` (a blue tick), `stamp(x, y, text, o)`, `log(x, y, text, o)`, `note(cx, y, text, o)`, `name(x, y, words, lines, o, '@word')`, `promise(x, y, rows, sentence)`, `part(html, o, pop)` for your own things.
+## Tools: `KIT.scr` (engine, js/screen.js)
+It draws the whole form, and it knows from `assets/people/places.json` on which side the person is and where the phone or the laptop is. A complete opening has about 30 lines: copy `example/opening-screen/customer.js` (a list that gets a better order) or `developer.js` (a door that opens).
 
-`move(id, moving, [[ms, {x, y, z, rx, ry, rz, s, o}, easing], ...])` with `t.IO`, `t.OUT`, `t.IN`: x, y is the middle of the thing, z goes to the viewer. `on(pose, {x, y, z})` gives the pose of a thing that stands in another one, so it can leave without a jump. **Each entry of `go` must set all moved things**, because a still jumps straight to its sentence (see `rest()` in the example).
+```js
+sc = KIT.scr({ id: 'd1', pair: 'cu1-sofa', clean: 1, tag: 'Customer', app: 'Support bot', sad: [3, '@wrong'], three: [4, '@page'], off: [6, '@reranking'], panel: panel,
+  chat: [{ me: ['I agreed to $40.', 'Why did you', 'take $60?'], on: [1, '@agreed'] }, { from: 'Support bot', it: ['You took back', 'your permission.'], think: [2, '@bot'], on: [3, '@you'] }, { bad: 'Wrong', on: [3, '@wrong'] }] });
+```
+- `[3, '@wrong']` = in sentence 3, at the word "wrong".
+- `panel(B, T)` gives the parts: `T.top(id, number, text)` the large line, `T.bar(id, x, y, w, h, text, {fill, right})` a row, `T.g(id, parts)` a group that moves as one, `T.t` and `T.row` texts, `T.box` a box with exact lines. B is the box of the panel.
+- `sc.play(id, start, [[sentence, '@word', state, ms, lead], ...])` is the whole life of a part: where it starts, and at which word it goes where. It remembers its last place, so a still of any sentence is right. `sc.fade(id, 0, [[3, '@wrong', 1]])` for a colour that comes.
+- `go: sc.all(7)` for a step with 7 sentences. `sc.html` is the picture.
+- For a developer: `body` in place of `chat`, `three: [0]`. Places for a laptop that reaches far into the page: the head of screen.js.
 
-Three traps: an `opacity` or a `filter` on a thing with depth makes it flat (use `o` in `move`, it takes the opacity away again). A `t.sway` is not in the time check, each other movement is. Look at the motion, not only at the stills: `cv.py DIR motion 1,12,14.6` gives the frames of these seconds on the clock of the film (`motion.png`).
+Measure before you film: `motion 1,0,38,0.6` gives a picture each 1.7 seconds. Look at the motion, not only at the stills: `motion 1,12,14.6` gives the frames of these seconds.
+
+The parts of the older openings are still in the engine for films that have them: `KIT.ink` (box, word, room, piece) and `KIT.studio` (bubbles, glass). `KIT.studio` also draws the title and the promises (`t.name`, `t.promise`) and the diagrams of the later steps. A small turn of a block is drawn straight by itself.
 
 ## Before the voice
 
