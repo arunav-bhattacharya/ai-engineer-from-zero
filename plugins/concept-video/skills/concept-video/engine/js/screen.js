@@ -14,6 +14,7 @@
      off       the moment of the hero title: person and screen go, the panel moves beside the title
      places    only if the picture needs it, for example a laptop that reaches far into the page (w02d7): x = the left edge of the screen when all three are there, wide = its width, panelWidth, shift = how far the
                person moves aside ({ x: -96 }), big = the place of the person before that ({ x: 0 }), fade = where the picture begins to run out, end = the place of the panel beside the title ({ x: -120, y: 0, s: 1 }), ray = the moment of the first light when there is no chat
+   sc.play     the moves of the parts of the panel, each at its word (see below). sc.all(n) = the finished go for a step with n sentences
    sc.html     goes into the scene; sc.go(j, mv) goes first into each go[j]. sc.box = the inner box of the panel, sc.p(id) the id of a part in the hand layer, sc.q(id) in the normal layer: animate both with sc.each */
 (function () {
   if (!KIT.ink || (CV.style || 1) < 2) return;
@@ -30,6 +31,10 @@
     T.t = function (x, y, s, z, o) { o = o || {}; return '<div class="a t"' + (o.id ? ' id="' + n + o.id + '"' : '') + ' style="left:' + f(x) + 'px;top:' + f(y) + 'px;font-size:calc(var(--hk)*' + z + 'px);line-height:' + (o.lh || 1.22) + ';white-space:nowrap;font-weight:var(--h' + (o.b || 0) + ');color:' + (o.c || '#17233F') + (o.w ? ';width:' + o.w + 'px' : '') + (o.al ? ';text-align:' + o.al : '') + '">' + s + '</div>'; };
     // a text in the middle of a row. y, h = the row
     T.row = function (x, y, h, s, z, o) { return T.t(x, y, s, z, Object.assign({ lh: h / z + '' }, o)).replace('line-height:' + h / z, 'line-height:' + h + 'px'); };
+    // a row or a block with its text: one group with the id. o.fill, o.c, o.b, o.z (size of the text), o.right (a second text at the right end), o.rc and o.rb (its colour and weight), o.mid: the text in the middle, o.r: corners
+    T.bar = function (id, x, y, w, h, s, o) { o = o || {}; var z = o.z || 22; return T.g(id, I.svg(box(x, y, w, h, o.r || 11, o.fill || '#F3F6FB', o.sw === undefined ? 1.2 : o.sw)) + (s ? T.row(o.mid ? x : x + 18, y, h, s, z, { c: o.c, b: o.b, w: o.mid ? w : 0, al: o.mid ? 'center' : '' }) : '') + (o.right ? T.row(x + w - 18 - (o.rw || 110), y, h, o.right, o.rz || 20.5, { c: o.rc || BLUE, b: o.rb === undefined ? 1 : o.rb, w: o.rw || 110, al: 'right' }) : ''), x + w / 2, y + h / 2); };
+    // the large line in the head of the panel. n = a number (or a word) that stands out, may be empty
+    T.top = function (id, n, s, c) { var b = T.b; return T.g(id, T.t(b.x + 26, b.y + (n ? 41 : 46), (n ? '<span style="font-size:calc(var(--hk)*46px);font-weight:var(--h2);color:' + (c || '#17233F') + '">' + n + '</span>&nbsp; ' : '') + s, n ? 24 : 30, { b: n ? 0 : 1, c: n ? 0 : c })); };
     // a group that moves as one
     T.g = function (id, s, x, y) { return '<div class="a" id="' + n + id + '" style="inset:0;transform-origin:' + f(x || 0) + 'px ' + f(y || 0) + 'px">' + s + '</div>'; };
     return T;
@@ -47,6 +52,7 @@
     var room = '<div class="a" id="' + c.id + 'rm" style="inset:0;transform-origin:' + (R ? '1280px' : '0') + ' 0"><div class="a" style="inset:0;-webkit-mask-image:linear-gradient(' + (R ? '270deg' : '90deg') + ',#000 ' + (c.fade || 430) + 'px,transparent ' + ((c.fade || 430) + 170) + 'px)">' + im(1) + im(2, c.id + 'rq') + '</div></div>';
     // the light from the small screen to the large one
     var ray = function (id, m, d, s) { if (!c.hand) return '<div class="a" id="' + id + '"></div>'; var h = c.hand, o = R ? 1280 : 0, X = function (v) { return o + (v - o) * m.s + m.x; }, Y = function (v) { return v * m.s + m.y; }, a = [X(h[0]), Y(h[1]), X(h[2]), Y(h[3])], ex = R ? d.x + d.w * s : d.x, u = d.y + 48 * s, v = Math.min(712, d.y + (d.h - 48) * s); return '<svg class="a" id="' + id + '" style="left:0;top:0;overflow:visible" width="1280" height="720"><defs><linearGradient id="' + id + 'g" x1="' + (R ? 1 : 0) + '" x2="' + (R ? 0 : 1) + '"><stop offset="0" stop-color="#7FA3DC" stop-opacity=".44"/><stop offset="1" stop-color="#7FA3DC" stop-opacity=".12"/></linearGradient></defs><path d="M' + f(a[0]) + ' ' + f(a[1]) + 'L' + f(ex) + ' ' + f(u) + 'V' + f(v) + 'L' + f(a[2]) + ' ' + f(a[3]) + 'Z" fill="url(#' + id + 'g)"/><path d="M' + f(a[0]) + ' ' + f(a[1]) + 'L' + f(ex) + ' ' + f(u) + 'M' + f(a[2]) + ' ' + f(a[3]) + 'L' + f(ex) + ' ' + f(v) + '" stroke="' + BLUE + '" stroke-width="1.7" stroke-dasharray="1.500 7" stroke-linecap="round" fill="none"/></svg>'; };
+    H.b = N.b = B;
     // ---- the screen
     var x = D.x, y = D.y, w = D.w, h = D.h, g, d = '', M = [];
     if (!win) {
@@ -78,7 +84,17 @@
     var EN = R ? { x: -70, o: 0 } : { x: 70, o: 0 }, NO = { o: 0 }, ON = {}, end = R ? { x: 0, y: 20, s: .94 } : { x: -10, y: 20, s: .94 };
     if (R) end.x = 1218 - 1228 + (1228 - (B.x + B.w)) * .94; if (c.end) end = c.end;
     var three = c.three, off = c.off;
+    // play(id, start, keys): the whole life of one part. start = its state from the first word ({ o: 0 } = not there yet). keys = [[sentence, '@word', state, ms, lead], ...] in their order: at this word the part goes to this state.
+    // A state holds only what changes: x, y (units of the page), s (size), r (turn), o (0 or 1). The part keeps its last state in all later sentences, so a still of any sentence is right. ms: 320 for a change of o, 600 for a way (default).
+    // lead: so many ms before the word (minus = after it). o.in = 1 as start: not there, comes from 14 units below. fade(id, 0 or 1, keys) = the same for the opacity of a colour layer: keys = [[sentence, '@word', 0 or 1, ms, lead], ...]
+    var plays = [], play = function (id, start, keys) { if (start && start.in) { start = { y: 14, o: 0 }; keys = keys.map(function (q, i) { return i ? q : [q[0], q[1], Object.assign({ y: 0, o: 1 }, q[2]), q[3] || 320, q[4]]; }); } plays.push([c.id + 'h' + id, start || {}, keys || []]); };
+    var fades = [], fade1 = function (id, start, keys) { fades.push([c.id + 'h' + id, start, keys]); };
+    var run = function (j, mv) {
+      plays.forEach(function (p) { var st = p[1], fr = null; p[2].forEach(function (q) { var nx = Object.assign({}, st, q[2]), way = q[2].x !== undefined || q[2].y !== undefined, ms = q[3] || (way ? 600 : 320); if (nx.o === 1) delete nx.o; if (q[0] < j) st = nx; else if (q[0] === j) { if (mv) { var a = Math.max(fr ? fr[fr.length - 1][0] : 0, L(q[0], q[1], q[4] || 0)); fr = fr || [[0, st]]; fr.push([a, st, way && st.o !== 0 ? t.IO : t.OUT], [a + ms, nx]); } st = nx; } }); t.move(p[0], !!fr, fr || [[0, st]]); });
+      fades.forEach(function (p) { var v = p[1], did = 0; p[2].forEach(function (q) { if (q[0] < j) v = q[2]; else if (q[0] === j && !did) { did = 1; I.fade(p[0], mv ? 1 : 0, mv ? Math.max(0, L(q[0], q[1], q[4] || 0)) : 0, q[3] || 320, v, q[2]); } }); if (!did) I.fade(p[0], 0, 0, 0, 0, v); });
+    };
     var go = function (j, mv) {
+      run(j, mv);
       var now = mv && j === three[0], at = now ? Math.max(60, L(three[0], three[1], 0)) : 0, after = j > three[0] || j === three[0], P = function (a, b, ms) { return now ? [[0, a], [at, a, t.IO], [at + (ms || 900), b]] : [[0, after ? b : a]]; };
       t.move(c.id + 'rm', now, P(big, small)); t.move(c.id + 'dv', now, P(dbig, dend));
       // the rays go away during the move and come back after it. The first one comes with the first message
@@ -88,10 +104,11 @@
       if (!win) [].forEach.call(k.el(c.id + 'dv').querySelectorAll('.t, .tt'), function (e) { e.classList.toggle('t', !after); e.classList.toggle('tt', after); });
       M.forEach(function (q) { var m = q.m, me = mv && j === m.on[0], a = me ? Math.max(0, L(m.on[0], m.on[1], 0)) : 0, seen = j >= m.on[0]; t.move(q.id, me, me ? [[0, { s: .82, o: 0 }], [a, { s: .82, o: 0 }, t.OUT], [a + 300, ON]] : [[0, seen ? ON : NO]]);
         if (m.from) { var w = m.think || m.on, wm = mv && j === w[0]; I.fade(q.id + 'f', wm ? 1 : 0, wm ? L(w[0], w[1], 0) : 0, 240, 0, j >= w[0] ? 1 : 0); }
-        if (m.think) { var th = mv && j === m.think[0]; t.move(q.id + 'w', th, th ? [[0, NO], [L(m.think[0], m.think[1], 120), NO], [L(m.think[0], m.think[1], 120) + 180, ON], [Math.max(L(m.think[0], m.think[1], 120) + 200, m.on[0] === j ? a - 90 : 9e4), ON], [Math.max(L(m.think[0], m.think[1], 120) + 260, m.on[0] === j ? a : 9e4), NO]] : [[0, j > m.think[0] && j < m.on[0] ? ON : NO]]); if (th) t.dots(q.id + 'w', 1, L(m.think[0], m.think[1], 120), 1500); } });
+        if (m.think && me && m.think[0] < j) { t.move(q.id + 'w', true, [[0, ON], [Math.max(20, a - 90), ON], [Math.max(80, a), NO]]); t.dots(q.id + 'w', 1, 0, Math.max(1500, a)); }
+        else if (m.think) { var th = mv && j === m.think[0]; t.move(q.id + 'w', th, th ? [[0, NO], [L(m.think[0], m.think[1], 120), NO], [L(m.think[0], m.think[1], 120) + 180, ON], [Math.max(L(m.think[0], m.think[1], 120) + 200, m.on[0] === j ? a - 90 : 9e4), ON], [Math.max(L(m.think[0], m.think[1], 120) + 260, m.on[0] === j ? a : 9e4), NO]] : [[0, j > m.think[0] && j < m.on[0] ? ON : NO]]); if (th) t.dots(q.id + 'w', 1, L(m.think[0], m.think[1], 120), 1500); } });
       if (c.panel) { var o = mv && j === off[0], b = o ? Math.max(0, L(off[0], off[1], 100)) : 0, gone = j >= off[0]; t.move(c.id + 'pn', now || o, now ? [[0, EN], [at + 420, EN, t.OUT], [at + 1080, ON]] : o ? [[0, ON], [b, ON, t.IO], [b + 900, end]] : [[0, gone ? end : after ? ON : NO]]); }
     };
-    return { html: html, go: go, p: function (i) { return c.id + 'h' + i; }, q: function (i) { return c.id + 'n' + i; }, box: B, screen: D, H: H, N: N, each: function (fn) { fn(c.id + 'h'); } };
+    return { html: html, go: go, play: play, fade: fade1, all: function (n) { var g = {}; for (var j = 0; j <= n; j++) (function (j) { g[j] = function (mv) { go(j, mv); }; })(j); return g; }, p: function (i) { return c.id + 'h' + i; }, q: function (i) { return c.id + 'n' + i; }, box: B, screen: D, H: H, N: N, each: function (fn) { fn(c.id + 'h'); } };
   };
   document.head.insertAdjacentHTML('beforeend', '<style>.hand{font-family:var(--hand)!important;color:#17233F;letter-spacing:0}.hand .t,.hand .tt{font-family:inherit!important;letter-spacing:0}.hand.norm{font-family:var(--text)!important}</style>');
 })();
