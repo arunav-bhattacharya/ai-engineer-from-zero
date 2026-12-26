@@ -100,7 +100,7 @@
 
   // step 16: two columns. Each rule has its reason under it
   S[16] = function () {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 114, CO = [['Do', '#E3EFE3', [
+    var s = w.tag('Wrong results, and no error message', 918, 300, { on: 1, off: 6, now: ['1@wrong'], wait: '@wrong' }), W = 532, X = [96, 652], Y = 110, HD = 56, H = 114, CO = [['Do', '#E3EFE3', [
       ['Use one model for both', 'The pages and the questions', 2, '@same', '@pages'],
       ['Save the name of the model', 'You know what made the numbers', 3, '@name', '@know'],
       ['Make new numbers for a new text', 'Old numbers show the old text', 4, '@text', '@make'],

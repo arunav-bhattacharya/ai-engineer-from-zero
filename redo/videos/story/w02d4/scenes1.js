@@ -48,7 +48,7 @@
     s += t.room({ on: 0 }) + t.shade('u', { on: 0, now: ['2@place', '3@baking', '5@aisle'] }) + t.shade('v', { on: 0, now: ['4@soap', '4@another'] });
     s += t.clerk(26, -30, { on: 0, now: ['1@clerk', '6@clerk'] }, { flip: 1 }) + t.name('Clerk', 26, -30, 400, { on: 0, now: ['1@clerk', '6@clerk'] });
     s += t.front({ on: 0 }) + ['sugar', 'salt', 'cocoa'].map(function (g, i) { return t.good(i, 1, g, { on: 0 }); }).join('') + ['flour', 'yeast', 'powder'].map(function (g, i) { return t.good(i, 2, g, { on: 0, now: g === 'powder' ? ['3@powder', '5@powder'] : ['3@' + g] }); }).join('');
-    s += part(label(0, 508, 'Use: baking', null, { left: X }), { on: 3, off: 5, now: ['3@near'], wait: '@for' }) + part(label(0, 508, 'Use: washing', null, { left: X + 200 }), { on: 4, off: 5, now: ['4@use'], wait: '@another' });
+    s += part(label(0, 508, 'Use: baking', null, { left: X }), { on: 2, off: 5, now: ['2@use', '3@for'], wait: '@use' }) + part(label(0, 508, 'Use: washing', null, { left: X + 200 }), { on: 4, off: 5, now: ['4@use'], wait: '@another' });
     s += bx(0, 'Aisle', 4, 'aisle') + bx(1, 'Shelf', 2, 'shelf') + bx(2, 'Meter', 3, 'meter');
     s += part(label(X + 68, 572, 'The use') + arrow('M' + (X + 134) + ',572 H' + (X + 186), [X + 198, 572], NAVY) + label(0, 572, 'the place', null, { left: X + 208 }), { on: 6, now: ['6@use'], cls: 'draw', wait: '@use' });
     return { s: s };
