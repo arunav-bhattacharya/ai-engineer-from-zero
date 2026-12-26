@@ -3,7 +3,7 @@
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, T = P.T, OAK = P.OAK, box = P.box, r = P.r, n = P.n, mix = P.mix, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var RED = '#C07F6E', at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; }, ln = P.stroke;
-  var WOOL = { teal: '#5E9698', blue: '#8DA3C4', navy: '#4D659A', plum: '#A394B8', olive: '#8E9F66', brick: '#C07F6E', sand: '#D9C3A6', sage: '#93AB90' };
+  var WOOL = { teal: '#5E9698', blue: '#8DA3C4', navy: '#4D659A', plum: '#A394B8', olive: '#8E9F66', brick: '#C07F6E', sand: '#5E9698', sage: '#93AB90' };
 
   // ---- a ball of wool; (x, y) is where it lies. o.c: colour, o.r: radius
   K.YarnBall = function (x, y, o) {
@@ -61,7 +61,7 @@
     // a hat from near with its halo
     hat: function (x, y, s, o, f) { return part('<ellipse class="halo" cx="' + x + '" cy="' + (y - 40 * s) + '" rx="' + 66 * s + '" ry="' + 66 * s + '"/>' + K.KnitHat(x, y, Object.assign({ s: s }, f)), KP(o)); },
     // a note that Rosa writes by hand: a small sheet with a strip of tape
-    memo: function (x, y, s, o, w) { w = w || k.tw(s) + 44; return part('<rect class="hl" x="' + (x - w / 2 - 6) + '" y="' + (y - 32) + '" width="' + (w + 12) + '" height="64" rx="8"/><rect class="sheet" x="' + (x - w / 2) + '" y="' + (y - 26) + '" width="' + w + '" height="52" rx="3" style="fill:#FFFDF5;stroke:#CDBFA6"/><rect x="' + (x - 19) + '" y="' + (y - 33) + '" width="38" height="13" rx="2" fill="#DCE5F4" fill-opacity=".9"/>' + text(x, y + 11, s, { a: 'middle', s: bold }), KP(o)); },
+    memo: function (x, y, s, o, w) { w = w || k.tw(s) + 44; return part('<rect class="hl" x="' + (x - w / 2 - 6) + '" y="' + (y - 32) + '" width="' + (w + 12) + '" height="64" rx="8"/><rect class="sheet" x="' + (x - w / 2) + '" y="' + (y - 26) + '" width="' + w + '" height="52" rx="3" style="fill:#FFFFFF;stroke:#B9C8DF"/><rect x="' + (x - 19) + '" y="' + (y - 33) + '" width="38" height="13" rx="2" fill="#DCE5F4" fill-opacity=".9"/>' + text(x, y + 11, s, { a: 'middle', s: bold }), KP(o)); },
     small: function (x, y, s, a) { return '<text x="' + x + '" y="' + y + '" class="k" style="font-size:20px"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>'; },
     note: function (x, y, s, o, a) { return part(t.small(x, y, s, a), KP(o)); },
     paper: function (x, y, w, h, title, c, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="14"/>' + k.paper(x, y, w, h, title, c), KP(o)); },

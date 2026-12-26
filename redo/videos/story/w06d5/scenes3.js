@@ -68,7 +68,7 @@
     s += lane(488, ['Filter', 'Rank', 'Keep 4'], [6, 7, 7], ['@filters', '@ranks', '@keeps'], [1, 1, 1, 1], ['4 left', 9, '@gets', '@four'], 1) + lane(562, ['Rank', 'Keep 4', 'Filter'], [8, 8, 8], [0, 150, '@filter'], [0, 1, 1, 0], ['2 left', 8, '@two', '@two#2'], 0);
     s += part(t.small(X, 640, 'Real output of the course search'), KP({ on: 3, wait: '@two' }));
     // lane 1: four pieces for the customer. Lane 2: the filter comes last, and two pieces of the staff fall out
-    var YL = [488, 562], CH = [[1, 1, 1, 1], [0, 1, 1, 0]], html = '', GONE = { x: 0, y: 0, o: 0 }, pose = function (l, i) { return { x: 640 + i * 120, y: YL[l], rx: -16, ry: -5 }; }, F = function (i) { var p = pose(1, i); return Object.assign({}, p, { y: 616, rz: i ? 6 : -6, x: p.x + (i ? 10 : 16) }); };
+    var YL = [488, 562], CH = [[1, 1, 1, 1], [0, 1, 1, 0]], html = '', GONE = { x: 0, y: 0, o: 0 }, pose = function (l, i) { return { x: 640 + i * 120, y: YL[l], rx: -16, ry: -5 }; }, F = function (i) { var p = pose(1, i); return Object.assign({}, p, { y: 622, rz: 0, x: p.x }); };
     CH.forEach(function (c, l) { c.forEach(function (ok, i) { html += v.solid('f' + l + i, ok ? 'Late fee' : 'Staff', 110, 42, ok ? 'mint' : 'slate', { d: 30, fs: 21, r: 10 }); if (!ok) html += v.solid('g' + l + i, 'Staff', 110, 42, 'clay', { d: 30, fs: 21, r: 10 }); }); });
     s += v.scene(html, { on: 0 }, 'f15c', [2600, '64% 74%']);
     var rest = function (n) { CH.forEach(function (c, l) { c.forEach(function (ok, i) { v.move('f' + l + i, false, [[0, ok && n >= (l ? 8 : 9) ? pose(l, i) : GONE]]); if (!ok) v.move('g' + l + i, false, [[0, n >= 8 ? F(i) : GONE]]); }); }); };

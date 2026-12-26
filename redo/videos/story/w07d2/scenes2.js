@@ -9,7 +9,7 @@
   // step 10: thirteen notes fly into four stacks, then the output of the count script (tally.py of the page, with the labels of this run)
   S[10] = function () {
     var v = k.studio, s = '', X = 96, R = 616, RW = 568, G = [['Wrong', 'help text', [2, 8, 24, 25, 28], 2, '@five', '@wrong'], ['No text,', 'invented', [6, 17, 22, 29], 3, '@four', '@invented'], ['Right text,', 'used badly', [1, 9, 21], 4, '@three', '@badly'], ['Dangerous', 'advice', [30], 5, '@one', '@dangerous']], BK = [], n = 0;
-    G.forEach(function (g, c) { g[2].forEach(function (q, j) { var m = n++ * 5 % 13; BK.push({ id: 'g10' + q, q: q, c: c, j: j, beat: g[3], heap: { x: 700 + (m % 5) * 102 + (m > 9 ? 90 : 0), y: 214 + Math.floor(m / 5) * 74 + (m % 2) * 10, z: 20, rx: -12, ry: -9, rz: [-6, 5, -3, 7, -5][m % 5] } }); }); });
+    G.forEach(function (g, c) { g[2].forEach(function (q, j) { var m = n++ * 5 % 13; BK.push({ id: 'g10' + q, q: q, c: c, j: j, beat: g[3], heap: { x: 694 + (m % 5) * 109 + (m > 9 ? 109 : 0), y: 214 + Math.floor(m / 5) * 74, z: 20, rx: -12, ry: -9, rz: 0 } }); }); });
     s += t.txt(R + 28, 156, '13 notes', { on: 0, off: '6@script', now: ['1@notes'] }, B) + t.txt(R + 28, 448, 'One block: one question with a fault', { on: 0, off: '6@script' }, { c: 'k' });
     s += v.scene(v.shade('g10f', 620, 60, .15) + BK.map(function (b) { return v.solid(b.id, 'Q' + b.q, 104, 38, 'clay', { d: 34, fs: 21, r: 10 }); }).join(''), { on: 0 }, 'g10s', [2600, '40% 40%']);
     G.forEach(function (g, c) { s += under(c, 446, g[0], g[1], g[2].length, { on: g[3], now: [g[3] + g[5]], wait: L(g[3], g[4]) + 300 }); });
@@ -64,7 +64,7 @@
   S[13] = function () {
     var s = '', X = 660, W = 524;
     var v = k.studio, GG = [['Right text,', 'used badly', [1, 3, 9, 10, 19, 20, 21, 28]], ['No text,', 'invented', [6, 17, 29]], ['Dangerous', 'advice', [30]], ['Wrong', 'help text', []]], BK = [], n = 0;
-    GG.forEach(function (q, c) { q[2].forEach(function (id, j) { var m = n++ * 5 % 12; BK.push({ id: 'g13' + id, c: c, j: j, q: id, heap: { x: 172 + (m % 4) * 118 + (Math.floor(m / 4) % 2) * 22, y: 240 + Math.floor(m / 4) * 72 + (m % 2) * 9, z: 20, rx: -12, ry: -9, rz: [-6, 5, -4, 7][m % 4] } }); }); });
+    GG.forEach(function (q, c) { q[2].forEach(function (id, j) { var m = n++ * 5 % 12; BK.push({ id: 'g13' + id, c: c, j: j, q: id, heap: { x: 172 + (m % 4) * 118 + (Math.floor(m / 4) % 2) * 22, y: 240 + Math.floor(m / 4) * 72, z: 20, rx: -12, ry: -9, rz: 0 } }); }); });
     s += t.txt(90, 146, 'Small model, better search', { on: 0, now: ['1@total'] }, B) + big(600, 148, '12 of 30', { on: 1, wait: '@twelve' }, 'end', 26);
     s += v.scene(v.shade('g13f', 620, 60, .15) + BK.map(function (b) { return v.solid(b.id, 'Q' + b.q, 104, 32, 'clay', { d: 34, fs: 21, r: 9 }); }).join(''), { on: 0 }, 'g13s', [2600, '30% 42%']);
     GG.forEach(function (q, c) { s += under(c, 492, q[0], q[1], q[2].length, { on: 3, now: c ? [] : ['3@largest', '4@eight'], wait: L(3, '@groups') + 500 + c * 220 }); });

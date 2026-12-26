@@ -9,7 +9,7 @@
   P.CREAM = [[16, 40, 30], [42, 40, 30]];
 
   var F = 1.3, CX = 346, CY = 368, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
-  var COOK = { who: 'work', nr: 1, cap: 1, top: '#F1EEE8', topD: '#D5D8DF', hair: '#4A3428', beard: 1 }, HELP = { apron: '#93AB90', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', long: 1 }, WAIT = { who: 'work2', nr: 1, apron: '#6E7F9E', top: '#F1EEE8', topD: '#C9CEDA', hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' };
+  var COOK = { who: 'cu17', cap: 1, top: '#F1EEE8', topD: '#D5D8DF', hair: '#4A3428', beard: 1 }, HELP = { apron: '#93AB90', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', long: 1 }, WAIT = { who: 'work2', nr: 1, apron: '#6E7F9E', top: '#F1EEE8', topD: '#C9CEDA', hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' };
   var fig = function (kind, u, v, f) { var p = at(u, v); return halo(p[0], p[1], 34, 17) + draw(kind, p[0], p[1], F, Object.assign({}, f)); };
   var o6 = {
     B: B, bold: bold, at: at, F: F, CX: CX, CY: CY, COOK: COOK, HELP: HELP, WAIT: WAIT, OLDC: OLDC, NEWC: NEWC,
@@ -21,6 +21,13 @@
     cook: function (o, f) { return k.solid(fig('Cook', 26, 26, Object.assign({}, COOK, f)), o); },
     counter: function (o, f) { var p = at(22, -14); return k.solid(draw('CookCounter', p[0], p[1], F, f), o, halo(p[0], p[1] + 3, 78, 40)); },
     who: function (kind, u, v, f, o) { return k.solid(fig(kind, u, v, f), o); },
+    // a person as one piece that can walk: the same drawing, with an id for k.fly
+    walker: function (id, kind, u, v, f, o, more) { return part('<g id="' + id + '">' + fig(kind, u, v, f) + (more || '') + '</g>', o6.KP(o)); },
+    bowl: function (u, v, z) { var p = at(u, v, z); return draw('CreamSoup', p[0], p[1], F); },
+    // the ten pots: four on the stove (they stand where the one of the kitchen stands), six on the counter beside it. From the back to the front
+    pots: function (o) { return part([[-48, 69], [-30, 69], [-12, 69], [12, 69], [33, 69], [-48, 57], [-30, 57], [-12, 57], [12, 57], [33, 57]].map(function (q, i) { var p = at(q[0], q[1], 33.6), z = F * .84, c = i % 2 ? ['#C48C7D', '#E3C6BD'] : ['#8DA3C4', '#C9D8F0']; return '<g transform="translate(' + n(p[0]) + ' ' + n(p[1]) + ') scale(' + z + ')"><path d="M-9,-11 v9 q9,6 18,0 v-9 Z" fill="' + c[0] + '" stroke="' + HL + '" stroke-opacity=".6" stroke-width=".9"/><ellipse cy="-11" rx="9" ry="3.6" fill="' + c[1] + '" stroke="' + HL + '" stroke-opacity=".6" stroke-width=".9"/></g>'; }).join(''), o6.KP(o)); },
+    // a spoon; its bowl is at (0, 0), and the handle goes up to the left (z: size)
+    spoon: function (x, y, z) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ') scale(' + z + ')"><path d="M-3,-3 L-17,-19" stroke="#5A6884" stroke-width="3.4" stroke-linecap="round"/><path d="M-3,-3 L-17,-19" stroke="#C3CBD9" stroke-width="2" stroke-linecap="round"/><ellipse rx="5.4" ry="3.4" transform="rotate(42)" fill="#DDE2EB" stroke="#5A6884" stroke-width=".8"/></g>'; },
     leo: function (u, v, f, o) { return k.solid(fig('Figure', u, v, Object.assign({}, k.CAST.Leo, f)), o); },
     cream: function (i, c, o) { var q = P.CREAM[i], p = at(q[0], q[1], q[2] - 3); return part(draw('CreamBox', p[0], p[1], F, { c: c }), o6.KP(o)); },
     tag: function (t, u, v, x, o, z, dx) { var p = at(u, v, z); return part(label(0, 602, t, p, { left: x, from: [x + (dx || 26), 582] }), o); },

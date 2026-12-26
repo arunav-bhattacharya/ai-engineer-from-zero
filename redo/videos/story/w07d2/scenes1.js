@@ -45,22 +45,26 @@
   S[5] = function () {
     var s = '', T = { x: 480, y: 480, f: 1.5 }, b = [-125, -45, 35, 118].map(function (u) { return at(T, u, 0, 39); }), PX = 916, PW = 268, i;
     var st = function (i, n, o, now) { var h = (n - 1) * 8 + 74; return part('<ellipse class="halo" cx="' + b[i][0] + '" cy="' + (b[i][1] - h / 2) + '" rx="50" ry="' + (h / 2 + 12) + '"/>' + draw('HatStack', b[i][0], b[i][1], 1, { n: n, s: .66, d: 8, c: [['teal', 'blue', 'plum', 'olive', 'brick', 'sand'], ['navy', 'plum', 'blue', 'teal'], ['brick', 'sand', 'olive', 'plum']][i] }), KP(Object.assign({ now: now || [] }, o))); };
-    s += part(draw('LongTable', T.x, T.y, T.f, { U: 160, V: 27 }), KP({ on: 0 })) + t.owner(150, 590, 1.7, { on: 0, cls: 'keep' }, { pose: 'carry' });
-    s += st(0, 3, { on: 1, off: '2@fourteen', wait: '@hats' }) + st(1, 2, { on: 1, off: '2@eight', wait: '@similar' }) + st(2, 2, { on: 1, off: '2@seven', wait: '@pile' });
+    s += part(draw('LongTable', T.x, T.y, T.f, { U: 160, V: 27 }), KP({ on: 0 })) + t.owner(176, 474, 2.7, { on: 0, now: ['1@owner', '5@owner'], cls: 'keep' }, { pose: 'carry' });
+    // he stands at the table, and the hats go from his hands to their piles
+    var PUT = [[3, '@hats', '2@fourteen'], [2, '@similar', '2@eight'], [2, '@pile', '2@seven']], HAND = [236, 356];
+    s += PUT.map(function (q, i) { return '<g id="h5' + i + '">' + st(i, q[0], { on: 1, off: q[2], wait: q[1] }) + '</g>'; }).join('');
     s += st(0, 14, { on: 2, wait: '@fourteen' }, ['4@largest']) + st(1, 8, { on: 2, wait: '@eight' }) + st(2, 7, { on: 2, wait: '@seven' });
     s += [['too small', '14', 0, 480, 146, '@fourteen', '@small'], ['wrong color', '8', 1, 640, 230, '@eight', '@color'], ['too late', '7', 2, 742, 314, '@seven', '@late']].map(function (q) { var x0 = b[q[2]][0] + 34, w = k.tw(q[0]) + 44; return part('<path class="lead" d="M' + (x0 + 8) + ',' + q[4] + ' H' + (q[3] - w / 2 - 4) + '"/>', KP({ on: 2, wait: q[5] })) + t.memo(q[3], q[4], q[0], { on: 2, now: ['2' + q[6]].concat(q[2] ? [] : ['4@pile']), wait: q[5] }) + t.big(q[3] + w / 2 + 14, q[4] + 12, q[1], { on: 2, wait: q[5] }); }).join('');
     s += t.hat(b[3][0], b[3][1], .6, { on: 3, now: ['3@baby'], wait: '@baby' }, { c: 'sand', buttons: 1, loose: 1, pom: 0 }) + t.memo(860, 470, 'loose button', { on: 3, now: ['3@loose'], wait: '@loose' }) + part('<path class="lead" d="M' + (b[3][0] + 40) + ',470 H766"/>', KP({ on: 3, wait: '@loose' })) + t.big(966, 482, '1', { on: 3, wait: '@button' });
     s += t.paper(PX, 112, PW, 178, 'Size table', '#5E9698', { on: 4, now: ['4@size', '5@line'], wait: '@size' }) + t.txt(PX + 26, 212, 'Medium', { on: 4, wait: '@table' }) + t.txt(PX + 26, 256, 'Large', { on: 4, wait: '@table' }) + t.txt(PX + PW - 26, 256, '60 cm', { on: 4, wait: '@table' }, { a: 'end' });
     s += t.txt(PX + PW - 26, 212, '57 cm', { on: 4, off: '5@corrected', wait: '@table' }, { a: 'end', s: t.BAD.s }) + t.txt(PX + PW - 26, 212, '55 cm', { on: 5, wait: '@corrected' }, { a: 'end', s: t.G.s }) + t.ltag('One line, no cost', PX, 334, { on: 5, now: ['5@cost'], wait: '@cost' });
     s += t.ltag('Better wool, old table', 860, 556, { on: 6, now: ['6@better'], wait: '@better' }) + part(draw('ParcelBox', 890, 632, 1.05) + draw('ParcelBox', 940, 632, 1.05) + text(984, 630, 'They come back'), KP({ on: 6, wait: '@come' })) + t.note(PX + PW, 410, 'Example parcels', { on: 2, wait: '@fourteen' }, 'end');
-    return { s: s };
+    var put = function (n) { return function (mv) { PUT.forEach(function (q, i) { var d = [HAND[0] - b[i][0], HAND[1] - b[i][1]], a = k.when(1, q[1], 0); k.fly('h5' + i, mv && n === 1, n === 1 ? [[0, d, 1], [a + 250, d, 1, 'ease-out'], [a + 600, [d[0] / 2, d[1] / 2 - 110 - i * 30], 1, 'ease-in'], [a + 1000, [0, 0], 1]] : [[0, [0, 0], 1]]); }); }; }, go = {};
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = put(n); });
+    return { s: s, go: go };
   };
 
   // step 6: each part of the shop next to its part of the bot
   S[6] = function () {
     var s = '', X = 96, W = 1088, Y = 110, HD = 54, H = 94, C1 = 300, C2 = 650, R = [
       [draw('ParcelBox', 190, 0, 1.55), 24, 'A parcel', 'One answer, to open and read', 2, '@parcel', '@answer'],
-      ['<rect class="sheet" x="146" y="-20" width="88" height="40" rx="3" style="fill:#FFFDF5;stroke:#CDBFA6"/><path d="M160,-6 h60 M160,6 h38" stroke="#8793AC" stroke-width="3" stroke-linecap="round"/>', 0, 'The note', 'The first fault in this answer', 3, '@note', '@first'],
+      ['<rect class="sheet" x="146" y="-20" width="88" height="40" rx="3" style="fill:#FFFFFF;stroke:#CDBFA6"/><path d="M160,-6 h60 M160,6 h38" stroke="#8793AC" stroke-width="3" stroke-linecap="round"/>', 0, 'The note', 'The first fault in this answer', 3, '@note', '@first'],
       [draw('HatStack', 190, 0, 1, { n: 4, s: .5, d: 7 }), 34, 'A pile', 'A failure type: one kind of fault', 4, '@pile', '@failure'],
       ['<text x="190" y="13" text-anchor="middle" style="font-size:38px;font-weight:650">14</text>', 0, 'The number', 'The count: where to start', 5, '@number', '@count'],
       [draw('YarnBall', 172, 0, 1, { r: 19, c: 'teal' }) + draw('YarnBall', 210, 0, 1, { r: 19, c: 'brick' }), 20, 'Better wool', 'A larger model: not the first step', 6, '@wool', '@larger']];

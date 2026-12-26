@@ -28,39 +28,50 @@
 
   // step 4: the soup
   S[4] = function () {
-    var s = '', X = 690, R = [['Vegetables', '2 kg'], ['Cream', '1 liter'], ['Salt', '2 spoons']], y = function (i) { return 196 + i * 42; }, w0 = t.at(66, -52);
+    var s = '', X = 690, R = [['Vegetables', '2 kg'], ['Cream', '1 liter'], ['Salt', '2 spoons']], y = function (i) { return 196 + i * 42; }, w0 = t.at(66, -52), LU = -38, LV = -10, l0 = t.at(-66, -14), l1 = t.at(LU, LV), d = [l1[0] - l0[0], l1[1] - l0[1]], b1 = t.at(-6, -12, 30), b0 = [w0[0] - 24 * t.F, w0[1] - 50 * t.F], w2 = L(2, '@sour', 0), w3 = L(3, '@tastes', 0);
     s += t.kitchen({ on: 0 }) + t.board({ on: 4, now: ['4@recipe'], wait: '@recipe' }) + t.cook({ on: 1, now: [], wait: 0 }) + t.counter({ on: 1, wait: 0 }, {});
-    s += t.leo(-66, -14, { pose: 'stand' }, { on: 1, now: ['1@leo', '3@leo', '4@he'], wait: 0 }) + part(k.halo(w0[0], w0[1], 34, 17) + k.draw('Cook', w0[0], w0[1], t.F, Object.assign({ pose: 'carry', flip: 1 }, t.WAIT)) + k.draw('CreamSoup', w0[0] - 24 * t.F, w0[1] - 50 * t.F, t.F), { on: 2, now: ['2@guest'], wait: '@guest' });
-    s += t.tag('Leo', -66, -14, 116, { on: 1, now: ['1@leo'], wait: '@leo' }) + t.tag('Cream soup, sent back', 66, -52, 350, { on: 2, now: ['2@soup'], wait: '@sends' }, 0, 80);
-    s += part('<ellipse class="halo" cx="926" cy="232" rx="150" ry="70"/>' + k.draw('CreamSoup', 926, 240, 7.5), { on: 2, off: 4, now: ['2@soup', '3@tastes'], wait: '@soup' }) + t.lab(X, 352, 'Tastes sour', { on: 2, off: 4, now: ['2@sour'], wait: '@sour' }) + t.lab(X + 190, 352, 'The guest is right', { on: 3, off: 4, now: ['3@right'], wait: '@right' });
+    // the waiter puts the bowl on the counter, Leo comes, and he tastes with a spoon; then he goes back to the recipe
+    s += t.walker('l4', 'Figure', -66, -14, Object.assign({}, k.CAST.Leo, { pose: 'stand' }), { on: 1, off: '3@tastes', now: ['1@leo'], wait: 0 }) + t.walker('l4b', 'Figure', -66, -14, Object.assign({}, k.CAST.Leo, { pose: 'stand' }), { on: 4, now: ['4@he'], wait: 0 }) + part(k.halo(w0[0], w0[1], 34, 17) + k.draw('Cook', w0[0], w0[1], t.F, Object.assign({ pose: 'carry', flip: 1 }, t.WAIT)) , { on: 2, off: 4, now: ['2@guest'], wait: '@guest' }) + part('<g id="b4">' + k.draw('CreamSoup', b1[0], b1[1], t.F) + '</g>', KP({ on: 2, wait: '@guest' }));
+    s += t.walker('l4t', 'Figure', LU, LV, Object.assign({}, k.CAST.Leo, { pose: 'type' }), { on: 3, off: 4, now: ['3@tastes'], wait: '@tastes' }, t.spoon(b1[0] - 1, b1[1] - 7, 1.42));
+    s += t.tag('Leo', -66, -14, 116, { on: 1, off: '2@sour', now: ['1@leo'], wait: '@leo' }) + t.tag('Leo', LU, LV, 116, { on: 2, off: 4, now: ['3@leo'], wait: '@sour+700' }) + t.tag('Leo', -66, -14, 116, { on: 4, now: ['4@he'], wait: 500 }) + t.tag('Cream soup, sent back', 66, -52, 350, { on: 2, off: 3, now: ['2@soup'], wait: '@sends' }, 0, 80);
+    s += part('<ellipse class="halo" cx="926" cy="232" rx="150" ry="70"/>' + k.draw('CreamSoup', 926, 240, 7.5) + '<g id="sp4">' + t.spoon(916, 212, 5) + '</g>', { on: 2, off: 4, now: ['2@soup', '3@tastes'], wait: '@soup' }) + t.lab(X, 352, 'Tastes sour', { on: 2, off: 4, now: ['2@sour'], wait: '@sour' }) + t.lab(X + 190, 352, 'The guest is right', { on: 3, off: 4, now: ['3@right'], wait: '@right' });
     s += part(k.paper(X, 106, 500, 290, 'Recipe: cream soup', '#5B7195') + R.map(function (r, i) { return text(X + 28, y(i) + 8, r[0]) + text(X + 472, y(i) + 8, r[1], { a: 'end' }); }).join(''), KP({ on: 4, wait: '@recipe' }));
     s += part('<rect x="' + (X + 16) + '" y="' + (y(3) + 4) + '" width="468" height="46" rx="8" fill="#F6F8FC" stroke="' + NAVY + '" stroke-width="1.6" stroke-dasharray="7 6"/>' + text(X + 28, y(3) + 35, '+ a new line?', B), KP({ on: 5, wait: '@line' }));
     s += t.lab(X, 452, 'First idea: change the recipe', { on: 4, now: ['4@change'], wait: '@change' }) + part(k.tick(X + 12, 520) + text(X + 40, 528.2, '1 year: good soup with this recipe'), KP({ on: 6, wait: '@good' }));
-    return { s: s };
+    return { s: s, go: {
+      1: function () { k.fly('l4', false, [[0, [0, 0], 1]]); },
+      2: function (mv) { k.fly('sp4', false, [[0, [-14, -26], 0]]); k.fly('b4', mv, [[0, [b0[0] - b1[0], b0[1] - b1[1]], 1], [w2 - 300, [b0[0] - b1[0], b0[1] - b1[1]], 1, IO], [w2 + 300, [0, 0], 1]]); k.fly('l4', mv, [[0, [0, 0], 1], [w2, [0, 0], 1, IO], [w2 + 900, d, 1]]); },
+      3: function (mv) { k.fly('b4', false, [[0, [0, 0], 1]]); k.fly('l4', false, [[0, d, 1]]); k.fly('sp4', mv, [[0, [-14, -26], 0], [Math.max(0, w3 - 250), [-14, -26], 0, IO], [w3 + 450, [0, 0], 1]]); },
+      4: function (mv) { k.fly('l4b', mv, [[0, d, 1, IO], [800, [0, 0], 1]]); k.fly('b4', false, [[0, [0, 0], 1]]); }
+    } };
   };
 
   // step 5: the counter
   S[5] = function () {
     var s = '', X = 690, cx = 980, cy = 446, z = 2.6, p = function (u, v, h) { var q = PRO.Q(0, 0, u, v, h); return [cx + z * q[0], cy + z * q[1]]; }, v = p(-24, 2, 30), sa = p(0, 4, 30), c = p(23, 2, 30), M = 'none';
-    s += t.kitchen({ on: 0 }) + t.cook({ on: 1, now: ['4@cook', '5@work'], wait: 0 }) + t.counter({ on: 1, now: ['1@counter'], wait: 0 }, { items: 1, cream: t.OLDC }) + t.leo(-46, -30, {}, { on: 1, now: ['1@leo', '3@he'], wait: 0 });
+    s += t.kitchen({ on: 0 }) + t.pots({ on: 4, wait: '@ten' }) + t.cook({ on: 1, now: ['4@cook', '5@work'], wait: 0 }) + t.counter({ on: 1, now: ['1@counter'], wait: 0 }, { items: 1, cream: t.OLDC }) + t.leo(-46, -30, {}, { on: 1, now: ['1@leo', '3@he'], wait: 0 });
     s += t.tag('Leo', -46, -30, 116, { on: 1, now: ['1@leo'], wait: 0 }) + t.tag('Counter of the cook', 34, -28, 206, { on: 1, now: ['1@counter'], wait: '@counter' }, 14, 150);
     s += part('<ellipse class="halo" cx="' + cx + '" cy="' + (cy + 8) + '" rx="180" ry="92"/>' + k.draw('CookCounter', cx, cy, z, {}), { on: 1, cls: 'keep', now: ['1@counter'], wait: '@counter' }) + part(k.draw('Veg', v[0], v[1], z), KP({ on: 2, wait: '@vegetables' })) + part(k.draw('Salt', sa[0], sa[1], z), KP({ on: 2, wait: '@salt' })) + part('<ellipse class="halo" cx="' + c[0] + '" cy="' + (c[1] - 30) + '" rx="60" ry="60"/>' + k.draw('CreamBox', c[0], c[1], z, { c: t.OLDC }), { on: 2, cls: 'keep', now: ['3@cream', '5@old', '6@cream'], wait: '@cream' });
     s += part(k.paper(X, 106, 262, 132, 'Cream', t.OLDC) + text(X + 26, 204, 'Last day') + text(X + 236, 204, '3 May', { a: 'end', s: bold + ';fill:' + BAD }), KP({ on: 3, wait: '@label' })) + part('<path class="lead" d="M956,206 L' + (c[0] - 4) + ',' + (c[1] - 58) + '"/><circle class="dot" cx="' + (c[0] - 4) + '" cy="' + (c[1] - 58) + '" r="3.4"/>', { on: 3, now: ['3@label'], wait: '@label' }) + part(label(0, 272, 'Today: 10 May', null, { left: X }), { on: 3, now: ['3@week'], wait: '@week' });
-    s += t.lab(X, 572, 'Good work, old cream', { on: 5, now: ['5@old'], wait: '@old' }) + part(k.cross(X + 14, 624) + text(X + 40, 632.2, 'A new recipe does not help', B), KP({ on: 6, wait: '@recipe' })) + t.tag('10 pots', 32, 60, 480, { on: 4, now: ['4@pots'], wait: '@pots' }, 40, 60);
+    s += t.lab(X, 572, 'Good work, old cream', { on: 5, now: ['5@old'], wait: '@old' }) + part(k.cross(X + 14, 624) + text(X + 40, 632.2, 'A new recipe does not help', B), KP({ on: 6, wait: '@recipe' })) + t.tag('10 pots', 14, 57, 480, { on: 4, now: ['4@pots'], wait: '@pots' }, 40, 60);
     return { s: s };
   };
 
   // step 6: the cold store
   S[6] = function () {
-    var s = '', X = 690, y = 330, z = 5, x1 = 800, x2 = 1040, a = L(7, '@throws', 0);
-    s += t.kitchen({ on: 0, off: 3 }) + t.cook({ on: 1, off: 3, now: ['2@cook'], wait: 0 }) + t.counter({ on: 1, off: 3, now: ['1@counter'], wait: 0 }, { items: 1, cream: t.OLDC }) + t.who('Cook', -52, -22, Object.assign({ pose: 'carry' }, t.HELP), { on: 2, off: 3, now: ['2@helper'], wait: '@helper' });
-    s += t.tag('Cook', 26, 26, 440, { on: 2, off: 3, now: ['2@cook'], wait: '@cook' }, 20) + t.tag('Helper: brings the food', -52, -22, 116, { on: 2, off: 3, now: ['2@helper'], wait: '@helper' });
+    var s = '', X = 690, y = 330, z = 5, x1 = 800, x2 = 1040, a = L(7, '@throws', 0), cb = t.at(45, -12, 30), h1 = t.at(-42, -16), h0 = t.at(-84, -16), hb = L(2, '@helper', 0);
+    s += t.kitchen({ on: 0, off: 3 }) + t.cook({ on: 1, off: 3, now: ['2@cook'], wait: 0 }) + t.counter({ on: 1, off: 3, now: ['1@counter'], wait: 0 }, { items: 1 }) + part(k.draw('CreamBox', cb[0], cb[1], t.F, { c: t.OLDC }), KP({ on: 1, off: '2@helper', wait: 0 })) + t.walker('h6', 'Cook', -42, -16, Object.assign({ pose: 'carry' }, t.HELP), { on: 2, off: 3, now: ['2@helper'], wait: '@helper' }, k.draw('CreamBox', h1[0] + 20 * t.F, h1[1] - 46 * t.F, t.F * .8, { c: t.OLDC }));
+    s += t.tag('Cook', 26, 26, 440, { on: 2, off: 3, now: ['2@cook'], wait: '@cook' }, 20) + t.tag('Helper: brings the food', -42, -16, 116, { on: 2, off: 3, now: ['2@helper'], wait: '@helper+800' });
     s += t.store({ on: 3, wait: 0 }) + t.cream(1, t.NEWC, { on: 4, wait: '@two' }) + t.cream(0, t.OLDC, { on: 4, off: '7@throws', wait: '@two' }) + t.who('Cook', 6, -4, Object.assign({}, t.HELP), { on: 3, now: ['3@helper', '6@helper'], wait: 0 }) + t.leo(-46, -22, {}, { on: 3, now: ['3@leo', '7@leo'], wait: 0 });
     s += t.tag('Leo', -46, -22, 116, { on: 3, now: ['3@leo'], wait: '@leo' }) + t.tag('Helper', 6, -4, 230, { on: 3, now: ['3@helper'], wait: '@helper' }) + t.tag('Cold store', 60, -50, 400, { on: 3, now: ['3@cold', '7@cold'], wait: '@cold' });
     s += part('<ellipse class="halo" cx="926" cy="300" rx="120" ry="80"/>' + k.draw('CreamBox', 926, 340, 5.4, { c: t.OLDC }), { on: 1, off: '4@two', now: ['1@cream'], wait: '@cream' }) + part(label(926, 420, 'From where?'), { on: 1, off: 3, now: ['1@come'], wait: '@come' });
+    // the waste bin: the old cream falls behind its front
+    var bz = 4.4, by = 600, bt = by - 32 * bz, bf = 'M' + (x1 - 17 * bz) + ',' + bt + ' A' + 17 * bz + ',' + 8 * bz + ' 0 0 0 ' + (x1 + 17 * bz) + ',' + bt + ' L' + (x1 + 13 * bz) + ',' + by + ' A' + 13 * bz + ',' + 6.5 * bz + ' 0 0 1 ' + (x1 - 13 * bz) + ',' + by + ' Z';
+    s += part(k.draw('PaperBin', x1, by, bz, {}), KP({ on: 7, wait: '@leo' }));
     s += part('<ellipse class="halo" cx="' + x2 + '" cy="' + (y - 40) + '" rx="110" ry="80"/>' + k.draw('CreamBox', x2, y, z, { c: t.NEWC }), { on: 4, cls: 'keep', now: ['5@new'], wait: '@two' }) + part('<g id="o5"><ellipse class="halo" cx="' + x1 + '" cy="' + (y - 40) + '" rx="110" ry="80"/>' + k.draw('CreamBox', x1, y, z, { c: t.OLDC }) + '</g>', { on: 4, cls: 'keep', now: ['5@old', '6@box'], wait: '@two' });
-    s += part(label(x2, y + 82, 'New: this morning'), { on: 5, now: ['5@new'], wait: '@new' }) + part(label(x1, y + 82, 'Old: still here'), { on: 5, off: '7@throws', now: ['5@old'], wait: '@old' }) + t.lab(X, 484, 'The helper took the box in front', { on: 6, now: ['6@front'], wait: '@took' }) + t.lab(X, 548, 'The fault is here: in the cold store', { on: 7, now: ['7@fault'], wait: '@fault' });
-    return { s: s, go: { 7: function (mv) { k.fly('o5', mv, [[0, [0, 0], 1], [a, [0, 0], 1, IO], [a + 900, [0, 120], 0]]); } } };
+    s += part('<path d="' + bf + '" fill="#8792A8" stroke="#3A4766" stroke-opacity=".55" stroke-width="1.6"/>', KP({ on: 7, wait: '@leo' }));
+    s += part(label(x2, y + 82, 'New: this morning'), { on: 5, now: ['5@new'], wait: '@new' }) + part(label(x1, y + 82, 'Old: still here'), { on: 5, off: '7@leo', now: ['5@old'], wait: '@old' }) + t.lab(X, 484, 'The helper took the box in front', { on: 6, off: 7, now: ['6@front'], wait: '@took' }) + t.lab(900, 548, 'Fault: in the cold store', { on: 7, now: ['7@fault'], wait: '@fault' });
+    return { s: s, go: { 2: function (mv) { k.fly('h6', mv, [[0, [h0[0] - h1[0], h0[1] - h1[1]], 1], [hb, [h0[0] - h1[0], h0[1] - h1[1]], 1, IO], [hb + 1000, [0, 0], 1]]); }, 7: function (mv) { k.fly('o5', mv, [[0, [0, 0], 1], [a, [0, 0], 1, IO], [a + 850, [0, 245], 1, IO], [a + 1150, [0, 250], 0]]); } } };
   };
 
   // step 7: the same places
