@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Many rows, few sentences |  | 37 s |
-| 2 | What good examples need |  | 34 s |
-| 3 | A trip with a small phrase book |  | 27 s |
+| 1 | Many rows, few sentences |  | 39 s |
+| 2 | What good examples need |  | 36 s |
+| 3 | A trip with a small phrase book |  | 28 s |
 | 4 | The book is the training file |  | 19 s |
-| 5 | Real messages, with real problems |  | 32 s |
-| 6 | Hide personal data first |  | 28 s |
-| 7 | Do two people agree? |  | 36 s |
-| 8 | The full job: one pipeline |  | 34 s |
-| 9 | What is a near copy? |  | 36 s |
-| 10 | The full job: twelve strange rows |  | 35 s |
-| 11 | Keep the test apart |  | 34 s |
-| 12 | Does more data help? |  | 40 s |
-| 13 | New words from another model |  | 39 s |
-| 14 | Two texts to read first |  | 33 s |
-| 15 | When do you have enough? |  | 27 s |
-| 16 | Dos and don’ts |  | 25 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 5 | Real messages, with real problems |  | 33 s |
+| 6 | Hide personal data first |  | 30 s |
+| 7 | Do two people agree? |  | 37 s |
+| 8 | The full job: one pipeline |  | 35 s |
+| 9 | What is a near copy? |  | 37 s |
+| 10 | The full job: twelve strange rows |  | 37 s |
+| 11 | Keep the test apart |  | 35 s |
+| 12 | Does more data help? |  | 42 s |
+| 13 | New words from another model |  | 41 s |
+| 14 | Two texts to read first |  | 35 s |
+| 15 | When do you have enough? |  | 28 s |
+| 16 | Dos and don’ts |  | 26 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:04.
+Total: about 9:27.
 
 ### 1. Many rows, few sentences
 
-**Picture:** A customer with the phone asks about a fee, and the answer of the small model is about autopay. Then the examples of the model as a wall of blocks: 192 rows. Equal blocks slide into each other, and one thin layer is left: 24 sentences.
+**Picture:** A customer on the street asks about a fee, and the small model answers: Autopay. That is wrong. Its training examples stand as a high pile with the number 192. Then the layers show their sentences: eight times the same one. The pile falls together to one layer, and the number is 24. Real messages with other words come on it, and then the name of the topic.
 
 1. A customer writes to a bill app: who added this fee to my water bill?
 2. A small AI model reads the message, and it says: this is about autopay. That is wrong.

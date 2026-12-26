@@ -1,27 +1,45 @@
-/* Step 1, the opening, in the studio look: a customer asks about a fee, and the small model says AutoPay. The examples of the model stand as a wall of blocks. The equal ones fall into each other, and one row is left. Then new blocks in many colours come: real messages. */
+/* Step 1, the opening: a customer on the street with a chat below her phone, and the training examples of the small model as a high pile of 192. Then the pile shows its sentences: eight times the same one. The pile falls together to one thin layer, and the number block on it goes down from 192 to 24. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, t = k.b7, L = k.when, HERE = { x: 186, y: 1000, z: 9.4 }, CUST = { pose: 'phone', top: '#B4705A', topD: '#965944', hair: '#2F2624', cut: 'short', skin: '#C39372', skinD: '#A97C5F', pants: '#2A3350', pantsD: '#212940' };
+  var k = KIT, S = k.S, t = k.studio, L = k.when, I = k.ink, P = { x: 984, y: 420, rx: -12, ry: -11 }, INK = '#16233F', W = 384, H = 41, D = 132, BOT = 158;
+  // Y(i) = the middle of layer i, from below. The number block stands on the layer n
+  var Y = function (i) { return BOT - H / 2 - i * H; }, NH = 92, N = [0, 1, 2, 3, 4, 5, 6, 7], TY = Y(7) - H / 2 - NH / 2;
+  var WORD = ['water', 'gas', 'phone', 'power', 'rent', 'internet', 'insurance', 'credit card'], REAL = ['Has the rent bill been paid?', 'Stop the gas payment please.', 'Did my payment go through?'];
+  var shift = function (v, m) { var a = I.at(P, 0, v, 0), b = I.at(P, 0, 0, 0); return Object.assign({ x: a[0] - b[0], y: a[1] - b[1] }, m); };
+  var slab = function (y, c) { return I.svg(I.box(P, W, H - 3, { c: c, d: D, r: 9, at: [0, y, 0] })); };
+  var line = function (s, y) { return I.word(P, '<span style="white-space:nowrap">' + s + '</span>', y, 0, 24, '#fff'); };
+  var lay = function (id, s) { return '<div class="a" id="' + id + '" style="inset:0">' + s + '</div>'; };
+  // a question below the phone, with its tail at the upper left corner
+  var ask = function (x, y, lines, o, z) { return t.part('<div class="a" style="left:' + x + 'px;top:' + y + 'px;padding:18px 26px 20px;border-radius:30px;background:' + t.face(t.KIND.me) + ';color:#fff;font-weight:650;letter-spacing:-.015em;font-size:' + z + 'px;line-height:1.24;white-space:nowrap;box-shadow:0 2px 4px rgba(28,58,120,.08),0 8px 20px rgba(28,58,120,.16)"><svg style="position:absolute;left:24px;top:-21px" width="38" height="24"><path d="M2 24 C6 12 6 6 2 0 C16 2 28 10 34 24 Z" fill="' + t.KIND.me[0] + '"/></svg><span class="t">' + lines.join('<br>') + '</span></div>', o, { from: 'scale(.6)', at: [x + 20, y - 20] }); };
   S[1] = function () {
-    var s = v.light(), h = '', put = t.put, off = t.off, P = function (x, y, m) { return Object.assign({ x: x, y: y, rx: -4, ry: -18 }, m); }, C = [0, 1, 2, 3, 4, 5], R = [0, 1, 2, 3, 4, 5, 6, 7], COL = ['sky', 'mint', 'violet', 'sand', 'sky', 'mint'], X = function (c) { return 802 + c * 74; }, AT = function (c, r) { return P(X(c), 468 - r * 46); };
-    var NW = []; [1, 2, 3].forEach(function (r) { C.forEach(function (c) { NW.push([c, r, [['violet', 'sand', 'mint', 'sky', 'sand', 'violet'], ['sand', 'sky', 'violet', 'mint', 'violet', 'sky'], ['mint', 'violet', 'sky', 'sand', 'mint', 'sand']][r - 1][c]]); }); });
-    s += v.person('c1p', CUST, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, CUST, { mood: 'sad' }), { on: 2, off: 6, wait: '@wrong' }, HERE) + v.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: 0 });
-    s += v.says(306, 40, ['Who added this fee', 'to my water bill?'], { on: 1, off: 6, wait: '@who' }, { size: 29, tail: 34 }) + v.sheet(394, 190, 316, 134, 'Small AI model', { on: 2, off: 6, wait: 0 }, 1) + v.typing('c1d', 428, 280, { on: 2, off: '2@autopay', wait: 0 }) + v.words(426, 256, 46, ['AutoPay'], { on: 2, off: 6, wait: '@autopay' }) + v.stamp(596, 306, 'Wrong', { on: 2, off: 6, wait: '@wrong' }, -5);
-    h += v.shade('c1s', 560, 56, .14); C.forEach(function (c) { R.forEach(function (r) { h += v.solid('c1b' + c + r, '', 64, 36, COL[c], { d: 60, r: 10 }); }); }); NW.forEach(function (q, i) { h += v.solid('c1n' + i, '', 64, 36, q[2], { d: 60, r: 10 }); });
-    s += v.scene(h, { on: 0 }, 'c1o') + v.note(988, 60, '192 correct examples', { on: 3, off: '5@sentences', wait: '@hundred' }) + v.note(988, 372, '24 different sentences', { on: 5, off: 6, wait: '@sentences' }) + v.note(988, 530, '8 times each', { on: 5, off: 6, wait: '@eight' }) + v.note(988, 530, 'Real messages, in many words', { on: 6, wait: '@engineering' });
-    s += v.name(84, 86, ['Dataset', 'engineering'], ['Good examples', 'for the training of a model'], { on: 6, wait: '@dataset' }, '@engineering', 104) + v.promise(92, 476, [['Real messages', '@messages'], ['Clean examples', '@good'], ['Measure if more help', '@measure']], 7);
-    // stage 0: the wall; 1: one row; 2: new rows on it
-    function base(g) { put('c1s', { x: 985, y: 498, z: -160 }); C.forEach(function (c) { R.forEach(function (r) { put('c1b' + c + r, !r || g < 1 ? AT(c, r) : off(AT(c, 0))); }); }); NW.forEach(function (q, i) { put('c1n' + i, g > 1 ? AT(q[0], q[1]) : off(AT(q[0], q[1]))); }); }
+    var s = t.light(), h = '', c = function (v) { return I.at(P, 0, v, 0); };
+    s += I.room('d1p', 'customer-street', 'left', { on: 0, off: '6@dataset' }) + t.tag(436, 594, 'Customer', '', { on: 1, off: '6@dataset', wait: '@customer' });
+    h += I.svg('<ellipse cx="1000" cy="583" rx="235" ry="11" fill="#5B7299" fill-opacity=".12"/>');
+    h += N.map(function (i) { return I.piece('d1b' + i, c(Y(i)), slab(Y(i), i % 2 ? 'sky' : 'mist') + lay('d1u' + i, slab(Y(i), 'blue')) + lay('d1w' + i, line('Turn off autopay for ' + WORD[i], Y(i)))); }).join('');
+    h += REAL.map(function (q, i) { return I.piece('d1r' + i, c(Y(i + 1)), slab(Y(i + 1), 'blue') + line(q, Y(i + 1))); }).join('');
+    var num = function (c, n, w, id) { return I.svg(I.box(P, 260, NH - 4, { c: c, d: 92, r: 16, z: -20, at: [0, TY, 0] })) + '<div class="a"' + (id ? ' id="' + id + '"' : '') + ' style="inset:0">' + I.word(P, '<span style="font-size:52px;font-weight:700;letter-spacing:-.03em">' + n + '</span>&nbsp; ' + w, TY, -20, 28, '#fff') + '</div>'; };
+    h += I.piece('d1n', c(TY), num('slate', '192', 'examples', 'd1k') + lay('d1c', num('clay', '24', 'sentences')));
+    s += t.part('<div class="a" id="d1o" style="inset:0;transform-origin:984px 420px">' + h + '</div>', { on: 0 });
+    s += ask(462, 356, ['Who added this fee', 'to my water bill?'], { on: 1, off: '6@dataset', wait: '@who' }, 28) + t.sheet(490, 466, 226, 106, 'Small AI model', { on: 2, off: '6@dataset', wait: '@model' }) + t.typing('d1d', 526, 530, { on: 2, off: '2@autopay', wait: '@reads' }) + t.words(522, 520, 38, ['Autopay'], { on: 2, off: '6@dataset', wait: '@autopay' }) + t.stamp(633, 566, 'Wrong', { on: 2, off: '6@dataset', wait: '@wrong' });
+    s += t.note(1000, 604, 'Each one 8 times', { on: 5, off: 6, wait: '@eight' });
+    s += t.name(84, 86, ['Dataset', 'engineering'], ['Good examples', 'for the training of a model'], { on: 6, wait: '@dataset' }, '@engineering', 100) + t.promise(92, 462, [['Real messages', '@messages'], ['Clean examples', '@good'], ['Measure if more help', '@measure']], 7);
+    var no = { o: 0 }, here = {}, LOW = shift(7 * H);
+    // blue: each example is correct; said: the sentences are to read; one: only one layer is left; real: three real messages lie on it
+    function rest(o) {
+      N.forEach(function (i) { t.move('d1b' + i, false, [[0, i && o.one ? no : here]]); I.fade('d1u' + i, 0, 0, 0, 0, o.blue ? 1 : 0); I.fade('d1w' + i, 0, 0, 0, 0, o.said ? 1 : 0); });
+      REAL.forEach(function (_, i) { t.move('d1r' + i, false, [[0, o.real ? here : no]]); });
+      t.move('d1n', false, [[0, o.real || !o.num ? no : o.one ? LOW : here]]); I.fade('d1c', 0, 0, 0, 0, o.one ? 1 : 0); I.fade('d1k', 0, 0, 0, 0, o.one ? 0 : 1); I.fade('d1pq', 0, 0, 0, 0, o.sad ? 1 : 0); t.move('d1o', false, [[0, o.real ? { y: -70 } : here]]);
+    }
+    var A = { sad: 1 }, B = { sad: 1, num: 1, blue: 1 }, C = Object.assign({ said: 1 }, B), E = Object.assign({ one: 1 }, C), F = Object.assign({ real: 1 }, E);
     return { s: s, bare: 1, go: {
-      0: function () { base(0); },
-      1: function (mv) { base(0); if (!mv) return; C.forEach(function (c) { R.forEach(function (r) { v.move('c1b' + c + r, true, v.drop(AT(c, r), 200 + r * 210 + c * 60, 460, 120)); }); }); v.sway('c1o', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { base(0); v.dots('c1d', mv, 100, 1500); },
-      3: function (mv) { base(0); C.forEach(function (c) { t.up(mv, 'c1b' + c + 7, AT(c, 7), L(3, '@hundred', 0) + c * 90, 50); }); },
-      4: function (mv) { base(0); if (!mv) return; var a = L(4, '@equal', 0); R.forEach(function (r) { t.up(true, 'c1b0' + r, AT(0, r), a + r * 70, 70); }); },
-      5: function (mv) {      // the equal ones fall into the lowest one, one column after the other
-        base(1); if (!mv) return; var a = L(5, '@twenty', 0); C.forEach(function (c) { R.slice(1).forEach(function (r) { var b0 = Math.max(0, a - 500) + c * 130 + r * 50; v.move('c1b' + c + r, true, [[0, AT(c, r)], [b0, AT(c, r), v.IN], [b0 + 420, AT(c, 0)], [b0 + 560, off(AT(c, 0))]]); }); });
-      },
-      6: function (mv) { base(2); NW.forEach(function (q, i) { v.move('c1n' + i, mv, v.drop(AT(q[0], q[1]), L(6, '@dataset', 0) + 300 + i * 90, 480, 190)); }); },
-      7: function (mv) { base(2); NW.forEach(function (q, i) { t.up(mv, 'c1n' + i, AT(q[0], q[1]), L(7, '@messages', 0) + i * 60, 40); }); }
+      0: function () { rest({}); },
+      1: function (mv) { rest({}); if (mv) t.sway('d1p', 38000, [[0, {}, 'ease-in-out'], [.5, { s: 1.035 }, 'ease-in-out'], [1, { s: 1.012 }]]); },
+      2: function (mv) { rest(A); if (!mv) return; t.dots('d1d', mv, L(2, '@reads', 0), 1500); I.fade('d1pq', 1, L(2, '@wrong', 0), 380, 0, 1); },
+      3: function (mv) { rest(B); if (!mv) return; t.move('d1n', true, t.drop({ x: 0, y: 0 }, L(3, '@hundred', -300), 620, 90)); N.forEach(function (i) { I.fade('d1u' + i, 1, L(3, '@each', 0) + i * 90, 260, 0, 1); }); },
+      4: function (mv) { rest(C); if (mv) N.forEach(function (i) { I.fade('d1w' + i, 1, L(4, '@look', 0) + (7 - i) * 200, 260, 0, 1); }); },
+      // the equal layers fall into the lowest one, the lowest first, and the number block rides down on them
+      5: function (mv) { rest(E); if (!mv) return; var a = Math.max(0, L(5, '@twenty', -100)), m = 150, up = [[0, here], [a, here, 'linear']]; N.slice(1).forEach(function (i) { var q = [[0, here], [a, here, 'linear']]; for (var j = 1; j <= i; j++) q.push([a + j * m, shift(j * H), 'linear']); q.push([a + i * m + 50, Object.assign({}, shift(i * H), { o: 0 })]); t.move('d1b' + i, true, q); up.push([a + i * m, shift(i * H), i < 7 ? 'linear' : t.OUT]); }); up.push([a + 7 * m + 90, shift(7 * H - 7), t.IN], [a + 7 * m + 190, LOW]); t.move('d1n', true, up); I.fade('d1c', 1, a + 7 * m, 120, 0, 1); I.fade('d1k', 1, a + 7 * m, 100, 1, 0); },
+      6: function (mv) { rest(F); if (!mv) return; t.move('d1n', true, [[0, LOW], [330, LOW, t.IO], [620, Object.assign({}, LOW, { y: LOW.y - 24, o: 0 })]]); var z = Math.max(0, L(6, '@dataset', 200)); t.move('d1o', true, [[0, here], [z, here, t.IO], [z + 900, { y: -70 }]]); REAL.forEach(function (_, i) { t.move('d1r' + i, true, t.drop({ x: 0, y: 0 }, L(6, '@repair', 0) + 400 + i * 420, 560, 110)); }); },
+      7: function () { rest(F); }
     } };
   };
 })();

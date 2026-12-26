@@ -1,322 +1,322 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.506
+00:00:00.800 --> 00:00:04.697
 A customer writes to a bill app: who added this fee to my water bill?
 
-00:00:05.206 --> 00:00:10.349
+00:00:05.397 --> 00:00:10.788
 A small AI model reads the message, and it says: this is about autopay. That is wrong.
 
-00:00:11.049 --> 00:00:15.075
+00:00:11.488 --> 00:00:15.715
 But the model learned from one hundred ninety-two examples, and each one is correct.
 
-00:00:15.775 --> 00:00:19.363
+00:00:16.415 --> 00:00:20.170
 So look at these examples again, and put equal sentences together.
 
-00:00:20.063 --> 00:00:25.041
+00:00:20.870 --> 00:00:26.094
 Only twenty-four sentences are left. The model saw each one eight times, and nothing else.
 
-00:00:25.741 --> 00:00:29.377
+00:00:26.794 --> 00:00:30.617
 The repair is in the data. This work is called dataset engineering.
 
-00:00:30.577 --> 00:00:35.557
+00:00:31.317 --> 00:00:36.561
 In this video, you turn real messages into good examples, and you measure if more examples help.
 
-00:00:37.757 --> 00:00:43.761
+00:00:38.761 --> 00:00:45.062
 Olivia is the developer of this model. It gives each message a label, its topic, such as late fee.
 
-00:00:44.461 --> 00:00:48.804
+00:00:45.762 --> 00:00:50.329
 One training example is one line in a file: the message, and its right label.
 
-00:00:49.504 --> 00:00:53.930
+00:00:51.029 --> 00:00:55.677
 A script wrote her first file. It took a few sentences, and it changed only the company name.
 
-00:00:54.630 --> 00:00:59.304
+00:00:56.377 --> 00:01:01.274
 Good examples need three things. Quality: the label is right, and the format is right.
 
-00:01:00.004 --> 00:01:03.469
+00:01:01.974 --> 00:01:05.622
 Coverage: the examples show the many ways in which real people write.
 
-00:01:04.169 --> 00:01:06.168
+00:01:06.322 --> 00:01:08.421
 And quantity: there are enough of them.
 
-00:01:06.868 --> 00:01:09.360
+00:01:09.121 --> 00:01:11.716
 Olivia has quality. She misses coverage.
 
-00:01:11.560 --> 00:01:15.321
+00:01:13.916 --> 00:01:17.875
 Her friend Jack once learned from too few sentences too.
 
-00:01:16.021 --> 00:01:19.658
+00:01:18.575 --> 00:01:22.407
 Before a trip to Rome, he learned twenty-four sentences from a small book.
 
-00:01:20.358 --> 00:01:25.115
+00:01:23.107 --> 00:01:28.117
 He said each one eight times, with the name of another town, and he made no mistake.
 
-00:01:25.815 --> 00:01:30.795
+00:01:28.817 --> 00:01:34.056
 Then he sat in a café. The waiter spoke fast, and used none of these sentences.
 
-00:01:31.495 --> 00:01:35.440
+00:01:34.756 --> 00:01:38.909
 Jack did not need more rounds with the book. He needed to hear many people.
 
-00:01:37.640 --> 00:01:40.863
+00:01:41.109 --> 00:01:44.502
 The model is Jack, and the book is the training file.
 
-00:01:41.563 --> 00:01:44.173
+00:01:45.202 --> 00:01:47.952
 The eight rounds are the copies of each sentence.
 
-00:01:44.873 --> 00:01:47.566
+00:01:48.652 --> 00:01:51.487
 The waiter is the customer, who writes in new words.
 
-00:01:48.266 --> 00:01:53.677
+00:01:52.187 --> 00:01:57.882
 One thing is different. Jack can doubt his book, but a model cannot doubt a wrong label.
 
-00:01:55.877 --> 00:02:01.375
+00:02:00.082 --> 00:02:05.865
 So Olivia needs real messages. She gets an export of the support chat, with twelve hundred rows.
 
-00:02:02.075 --> 00:02:05.717
+00:02:06.565 --> 00:02:10.404
 These messages have new words, but nobody wrote them for a model.
 
-00:02:06.417 --> 00:02:11.486
+00:02:11.104 --> 00:02:16.434
 Some have a card number or an email address in them. A model can repeat such a text later.
 
-00:02:12.186 --> 00:02:15.746
+00:02:17.134 --> 00:02:20.878
 Some have a wrong label, because the support team was in a hurry.
 
-00:02:16.446 --> 00:02:19.399
+00:02:21.578 --> 00:02:24.690
 Many are copies: the same sentence with another greeting.
 
-00:02:20.099 --> 00:02:25.208
+00:02:25.390 --> 00:02:30.772
 And some are only a question mark. So each row needs a check before it goes in.
 
-00:02:27.408 --> 00:02:32.711
+00:02:32.972 --> 00:02:38.561
 The first job is the personal data. Code hides it before a row goes into any other file.
 
-00:02:33.411 --> 00:02:38.560
+00:02:39.261 --> 00:02:44.674
 A few rules in code find card numbers, account numbers, phone numbers and email addresses.
 
-00:02:39.260 --> 00:02:43.761
+00:02:45.374 --> 00:02:50.119
 Each one gets a fixed word in its place, such as: card, or: email.
 
-00:02:44.461 --> 00:02:47.945
+00:02:50.819 --> 00:02:54.491
 The sentence stays the same, so the model can still learn from it.
 
-00:02:48.645 --> 00:02:53.080
+00:02:55.191 --> 00:02:59.862
 Use the same words in your live app, so both texts look the same to the model.
 
-00:02:55.280 --> 00:03:01.620
+00:03:02.062 --> 00:03:08.717
 The second job is the labels. For a first try, Olivia and a colleague label twenty messages alone.
 
-00:03:02.320 --> 00:03:05.118
+00:03:09.417 --> 00:03:12.355
 They agree on seventeen of them. That sounds good.
 
-00:03:05.818 --> 00:03:09.935
+00:03:13.055 --> 00:03:17.373
 But look closer: all seventeen have the same label, the most common one.
 
-00:03:10.635 --> 00:03:13.435
+00:03:18.073 --> 00:03:21.013
 For the late fee, they did not agree one single time.
 
-00:03:14.135 --> 00:03:19.872
+00:03:21.713 --> 00:03:27.725
 A score named kappa takes such luck away. One is perfect, zero is luck. Here it is low.
 
-00:03:20.572 --> 00:03:23.488
+00:03:28.425 --> 00:03:31.486
 A model cannot learn a label that people do not agree on.
 
-00:03:24.188 --> 00:03:28.092
+00:03:32.186 --> 00:03:36.281
 So they write one clear rule for each label, and they try twenty new messages.
 
-00:03:30.292 --> 00:03:33.544
+00:03:38.481 --> 00:03:41.886
 Now all rows go through one script, and the order is important.
 
-00:03:34.244 --> 00:03:37.388
+00:03:42.586 --> 00:03:45.884
 First it hides the personal data in all twelve hundred rows.
 
-00:03:38.088 --> 00:03:40.646
+00:03:46.584 --> 00:03:49.261
 Then it removes two hundred sixty-nine exact copies.
 
-00:03:41.346 --> 00:03:46.954
+00:03:49.961 --> 00:03:55.850
 Next it removes rows with no text or no valid label, and rows where the rules missed something.
 
-00:03:47.654 --> 00:03:51.127
+00:03:56.550 --> 00:04:00.200
 Then come three hundred five near copies. This is the largest group.
 
-00:03:51.827 --> 00:03:55.659
+00:04:00.900 --> 00:04:04.901
 Forty-six rows go to a person, because similar messages had different labels.
 
-00:03:56.359 --> 00:04:01.050
+00:04:05.601 --> 00:04:10.526
 Five hundred twenty-six rows are left: four hundred nineteen for the training, the rest for tests.
 
-00:04:03.250 --> 00:04:06.802
+00:04:12.726 --> 00:04:16.466
 How does code find a near copy? The two texts are not equal.
 
-00:04:07.502 --> 00:04:11.914
+00:04:17.166 --> 00:04:21.810
 It cuts each message into runs of three words, one after the other.
 
-00:04:12.614 --> 00:04:15.360
+00:04:22.510 --> 00:04:25.394
 Turn off autopay for gas has three of these runs.
 
-00:04:16.060 --> 00:04:20.514
+00:04:26.094 --> 00:04:30.778
 With a hello in front of it, the message has four, and three of them are the same.
 
-00:04:21.214 --> 00:04:25.614
+00:04:31.478 --> 00:04:36.119
 So the two messages share three of four runs, and that is seventy-five percent.
 
-00:04:26.314 --> 00:04:30.662
+00:04:36.819 --> 00:04:41.405
 Olivia sets the limit at seventy percent, so only one of them stays.
 
-00:04:31.362 --> 00:04:35.955
+00:04:42.105 --> 00:04:46.946
 For thousands of rows, a method named MinHash does the same with a quick estimate.
 
-00:04:38.155 --> 00:04:43.788
+00:04:49.146 --> 00:04:55.074
 One count of the script looks strange: twelve rows still had personal data in them.
 
-00:04:44.488 --> 00:04:49.563
+00:04:55.774 --> 00:05:01.112
 The script threw them away, so they are safe. But why did the first rule miss them?
 
-00:04:50.263 --> 00:04:53.140
+00:05:01.812 --> 00:05:04.839
 Olivia prints these rows, and she sees it at once.
 
-00:04:53.840 --> 00:04:58.221
+00:05:05.539 --> 00:05:10.150
 In each address, there are two exclamation marks in the place of the dot.
 
-00:04:58.921 --> 00:05:02.450
+00:05:10.850 --> 00:05:14.559
 So she repairs the rule in one line, and she runs the script again.
 
-00:05:03.150 --> 00:05:05.891
+00:05:15.259 --> 00:05:18.138
 Now the count is zero, and the addresses are hidden.
 
-00:05:06.591 --> 00:05:10.556
+00:05:18.838 --> 00:05:23.011
 Read the rows that your script throws away. They show the mistakes of the script.
 
-00:05:12.756 --> 00:05:17.622
+00:05:25.211 --> 00:05:30.323
 A test shows how good the model is, so its messages must stay out of the training.
 
-00:05:18.322 --> 00:05:21.908
+00:05:31.023 --> 00:05:34.795
 If the model saw a question before, its good score says nothing.
 
-00:05:22.608 --> 00:05:26.564
+00:05:35.495 --> 00:05:39.657
 The script removes each training row that is close to a message in a test file.
 
-00:05:27.264 --> 00:05:32.119
+00:05:40.357 --> 00:05:45.458
 Then it splits the rest: about eighty percent for the training, and the others for tests.
 
-00:05:32.819 --> 00:05:37.781
+00:05:46.158 --> 00:05:51.382
 All messages of one customer stay on one side, because a person repeats the same words.
 
-00:05:38.481 --> 00:05:43.898
+00:05:52.082 --> 00:05:57.778
 And the copies go away before the split. After it, they are already on both sides.
 
-00:05:46.098 --> 00:05:51.298
+00:05:59.978 --> 00:06:05.446
 Now Olivia has four hundred nineteen rows for the training. Are they enough? She measures it.
 
-00:05:51.998 --> 00:05:56.229
+00:06:06.146 --> 00:06:10.598
 She trains on a quarter of the rows, then on half, and then on all of them.
 
-00:05:56.929 --> 00:06:02.058
+00:06:11.298 --> 00:06:16.692
 This is called a learning curve. If the score still climbs, more rows of this kind can help.
 
-00:06:02.758 --> 00:06:07.750
+00:06:17.392 --> 00:06:22.639
 Her score is ninety-six percent, then one hundred, and then one hundred again.
 
-00:06:08.450 --> 00:06:12.901
+00:06:23.339 --> 00:06:28.027
 The curve is flat at the top. But the test has the same kind of sentences as the training.
 
-00:06:13.601 --> 00:06:18.107
+00:06:28.727 --> 00:06:33.477
 So she writes thirty-six messages with new words. Here, only fifteen are right.
 
-00:06:18.807 --> 00:06:23.299
+00:06:34.177 --> 00:06:38.900
 So more rows of the same kind do not help. The model needs new words.
 
-00:06:25.499 --> 00:06:30.222
+00:06:41.100 --> 00:06:46.069
 Where do new words come from? Real messages are the best source, but they need time.
 
-00:06:30.922 --> 00:06:35.815
+00:06:46.769 --> 00:06:51.916
 A language model can write more of them, in many styles: angry, short or polite.
 
-00:06:36.515 --> 00:06:41.121
+00:06:52.616 --> 00:06:57.452
 Olivia lets a model write one hundred forty-nine messages, and then she reads each one.
 
-00:06:41.821 --> 00:06:47.682
+00:06:58.152 --> 00:07:04.307
 One says: stop the bill. But its label is: schedule a payment. She drops fifty-one such rows.
 
-00:06:48.382 --> 00:06:53.004
+00:07:05.007 --> 00:07:09.865
 With the other ninety-eight, eighteen of the thirty-six messages are right, not fifteen.
 
-00:06:53.704 --> 00:06:57.531
+00:07:10.566 --> 00:07:14.581
 With ninety-eight more rows of the old kind, the number stays at fifteen.
 
-00:06:58.231 --> 00:07:03.576
+00:07:15.281 --> 00:07:20.895
 New words help a little, but with so few messages it can be luck. Real messages stay the core.
 
-00:07:05.776 --> 00:07:11.695
+00:07:23.095 --> 00:07:29.325
 A large model can also answer real messages, here with a label. This is called distillation.
 
-00:07:12.395 --> 00:07:18.701
+00:07:30.025 --> 00:07:36.651
 For new messages and for answers, read two texts first. One has the terms of the large model.
 
-00:07:19.401 --> 00:07:22.720
+00:07:37.351 --> 00:07:40.842
 Many providers do not allow you to build a model that competes with them.
 
-00:07:23.420 --> 00:07:28.654
+00:07:41.542 --> 00:07:47.047
 The terms often do not say what this means exactly, so ask the legal team of your company.
 
-00:07:29.354 --> 00:07:33.700
+00:07:47.747 --> 00:07:52.320
 The other one is the license of the small model. It says what you may do with it.
 
-00:07:34.400 --> 00:07:36.310
+00:07:53.020 --> 00:07:55.022
 Both must say yes, before you start.
 
-00:07:38.510 --> 00:07:42.682
+00:07:57.222 --> 00:08:01.613
 How many examples do you need? Start small, and ask three questions.
 
-00:07:43.382 --> 00:07:48.213
+00:08:02.313 --> 00:08:07.398
 Did fifty good examples change nothing? Then look at the task and the prompt first.
 
-00:07:48.913 --> 00:07:52.969
+00:08:08.098 --> 00:08:12.362
 Does the curve still climb? Then collect more rows of the same kind.
 
-00:07:53.669 --> 00:07:58.840
+00:08:13.062 --> 00:08:18.506
 Is the curve flat, but new messages are wrong? Then you need new words, or better labels.
 
-00:07:59.540 --> 00:08:02.399
+00:08:19.206 --> 00:08:22.208
 And if a prompt already does the job, you need no training at all.
 
-00:08:04.599 --> 00:08:08.456
+00:08:24.408 --> 00:08:28.481
 Do read fifty rows with your own eyes, before you write any code.
 
-00:08:09.156 --> 00:08:11.457
+00:08:29.181 --> 00:08:31.606
 Do hide personal data first.
 
-00:08:12.157 --> 00:08:14.246
+00:08:32.306 --> 00:08:34.496
 Do remove the copies before you split.
 
-00:08:14.946 --> 00:08:17.051
+00:08:35.196 --> 00:08:37.408
 Do test with messages in new words.
 
-00:08:17.751 --> 00:08:20.365
+00:08:38.108 --> 00:08:40.853
 Do not count rows. Count different sentences.
 
-00:08:21.065 --> 00:08:23.869
+00:08:41.553 --> 00:08:44.505
 Do not train on a label that people do not agree on.
 
-00:08:24.569 --> 00:08:26.884
+00:08:45.205 --> 00:08:47.633
 Do not throw rows away without a look at them.
 
-00:08:29.084 --> 00:08:30.298
+00:08:49.833 --> 00:08:51.103
 So this is the whole picture.
 
-00:08:30.998 --> 00:08:34.544
+00:08:51.803 --> 00:08:55.541
 Real messages come in, and the personal data goes out first.
 
-00:08:35.244 --> 00:08:39.745
+00:08:56.241 --> 00:09:00.974
 The copies go away, people check the labels, and the test stays apart.
 
-00:08:40.445 --> 00:08:44.379
+00:09:01.674 --> 00:09:05.828
 The curve tells you if you need more rows, or other rows.
 
-00:08:45.079 --> 00:08:46.195
+00:09:06.528 --> 00:09:07.698
 Now it is your turn.
 
-00:08:47.095 --> 00:08:51.249
+00:09:08.598 --> 00:09:12.966
 Run the lab on the page, and read the twelve rows that the script throws away.
 
-00:08:51.949 --> 00:08:55.439
+00:09:13.666 --> 00:09:17.342
 Then count: how many different sentences does your own data have?
