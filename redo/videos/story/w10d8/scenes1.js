@@ -16,13 +16,15 @@
   };
 
   // step 3: the pharmacy
-  t.place = function (o) { return t.room(o.room, { gap: 1 }) + t.put('Figure', 6, 40, 0, 1, o.ph, t.PH) + t.counter(o.counter); };
+  t.place = function (o, id) { return t.room(o.room, { gap: 1 }) + t.put('Figure', 6, 40, 0, 1, o.ph, t.PH, id) + t.counter(o.counter); };
   S[3] = function () {
-    var X = 830, W = 354, s = t.place({ room: { on: 0 }, ph: { on: 0, now: ['2@pharmacist', '3@pharmacist', '4@says'] }, counter: { on: 0, now: ['1@counter'] } });
-    s += t.put('MedBox', 14, 2, 41, .95, { on: 2, now: ['2@box'], wait: '@box' }, {}, 0, 14) + t.put('Figure', -12, -34, 0, 1, { on: 0, now: ['1@zoe', '2@her'] }, ZOE);
+    var X = 830, W = 354, s = t.place({ room: { on: 0 }, ph: { on: 0, now: ['2@pharmacist', '3@pharmacist', '4@says'] }, counter: { on: 0, now: ['1@counter'] } }, 'ph3'), from = t.at(6, 40, 62), to = t.at(14, 2, 41), OFF = [from[0] - to[0], from[1] - to[1]], SH = [t.at(34, 40)[0] - t.at(6, 40)[0], t.at(34, 40)[1] - t.at(6, 40)[1]], z = t.at(-12, -34), p0 = t.at(6, 40, 86);
+    s += t.put('MedBox', 14, 2, 41, .95, { on: 2, off: '5@bag', now: ['2@box'], wait: '@gives' }, {}, 'mb3', 14) + t.put('OrderBag', 14, 2, 41, 1, { on: 5, now: ['5@bag', '5@number'], wait: '@bag' }, { nr: '4821' }, 0, 20) + t.put('Figure', -12, -34, 0, 1, { on: 0, now: ['1@zoe', '2@her'] }, ZOE);
     s += t.paper(X, 112, W, 158, 'The label', '#8DA3C4', { on: 2, now: ['2@label'], wait: '@label' }) + t.txt(X + 24, 212, 'What it is', { on: 2, wait: '@what' }) + t.txt(X + 24, 250, 'Where it comes from', { on: 2, wait: '@where' });
     s += t.box(X, 292, W, 70, 0, '"I still look for it."', { on: 3, now: ['3@says'], wait: '@says' }) + t.box(X, 384, W, 70, 0, '"We do not have it."', { on: 4, now: ['4@too'], wait: '@not' }) + t.pin(584, 118, 'Empty place', [566, 224], { on: 4, now: ['4@medicine'], wait: '@medicine' }) + t.paper(X, 476, W, 116, 'Order 4821', '#C07F6E', { on: 5, now: ['5@number'], wait: '@order' }) + t.txt(X + 24, 574, 'Leads back to the order', { on: 5, wait: '@back' });
-    return { s: s };
+    s += t.pin(z[0], 604, 'Zoe', z, { on: 1, now: ['1@zoe', '2@her'], wait: '@zoe' }) + t.pin(p0[0], 118, 'Pharmacist', p0, { on: 2, off: 3, now: ['2@pharmacist'], wait: '@pharmacist' });
+    // she gives the box to Zoe; then she goes along the shelf and looks for the next one
+    return { s: s, go: { 2: function (mv) { var a = L(2, '@gives', 0); k.fly('mb3', mv, [[0, OFF, 1], [a + 250, OFF, 1, 'ease-in-out'], [a + 1050, [0, 0], 1]]); }, 3: function (mv) { var a = L(3, '@looks', -200); k.fly('ph3', mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 900, SH, 1]]); }, 4: function (mv) { k.fly('ph3', mv, [[0, SH, 1]]); }, 5: function (mv) { k.fly('ph3', mv, [[0, SH, 1, 'ease-in-out'], [700, [0, 0], 1]]); } } };
   };
 
   // step 4: the pairs
@@ -66,7 +68,7 @@
   S[8] = function () {
     var s = '', N = [['a', '1998', 200], ['b', 'football', 230], ['c', 'World', 200]], UP = function (i) { return { x: 330 + i * 270, y: 298, z: 0, rx: -14, ry: -5 }; }, P = { x: 640, y: 452, rx: -12, ry: -4 }, IN = function (i) { return v.on(P, { x: -270 + i * 270, y: 4, z: -26 }); };
     s += t.ask(1184, 112, ['Who won the 1998 football World Cup?'], { on: 1, wait: '@football' }) + d.duo(96, 108, 560, 'The new question of the model', 'When does AutoPay run if … ?', { on: 2, now: ['2@model', '2@autopay'], wait: '@model' }, '#C9B07F', { c: 'k' }, { on: 2, wait: '@autopay' }) + w.note(96, 226, 'The same in 3 of 3 runs', { on: 2, wait: '@three' });
-    s += w.txt(96, 306, 'The words', { on: 4, wait: '@word' }, B) + v.scene(v.glass('q8w', 860, 130, '', { d: 74, r: 28, e: 9 }) + N.map(function (n) { return v.solid('q8' + n[0], n[1], n[2], 80, 'sky', { d: 42, fs: 28, r: 14 }) + v.solid('q8' + n[0] + 'x', n[1], n[2], 80, 'clay', { d: 42, fs: 28, r: 14 }); }).join(''), { on: 4, wait: 0 }, 'q8z', [2600, '50% 60%']);
+    s += w.txt(96, 306, 'The words', { on: 4, off: '5@searches', wait: '@word' }, B) + v.scene(v.glass('q8w', 860, 130, '', { d: 74, r: 28, e: 9 }) + N.map(function (n) { return v.solid('q8' + n[0], n[1], n[2], 80, 'sky', { d: 42, fs: 28, r: 14 }) + v.solid('q8' + n[0] + 'x', n[1], n[2], 80, 'clay', { d: 42, fs: 28, r: 14 }); }).join(''), { on: 4, wait: 0 }, 'q8z', [2600, '50% 60%']);
     s += w.ltag('keeps_words()', 1000, 298, { on: 3, now: ['3@check'], wait: '@check' }) + w.txt(1080, 460, 'Search', { on: 5, wait: '@searches' }, B) + w.tag('Not in the new question', 640, 372, { on: 5, off: '5@searches', now: ['5@not'], wait: '@not' });
     s += t.answer(96, 552, ['I don’t know based on the Acme BillPay docs.'], { on: 6, now: ['6@know'], wait: '@bot' }) + w.tag('3 of 3 runs', 860, 574, { on: 6, now: ['6@nothing'], wait: '@nothing' });
     function rest(n) { v.move('q8w', false, [[0, P]]); N.forEach(function (q, i) { v.move('q8' + q[0], false, [[0, n === 4 ? UP(i) : n > 4 ? IN(i) : GONE]]); v.move('q8' + q[0] + 'x', false, [[0, GONE]]); }); }

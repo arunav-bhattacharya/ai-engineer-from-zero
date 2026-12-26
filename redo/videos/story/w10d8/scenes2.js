@@ -26,8 +26,8 @@
   S[11] = function () {
     var s = '', X = 96, W = 440, R = 564, V = 620;
     s += chat(X, 110, W, 392, { on: 0 }) + t.ask(X + W - 20, 176, ['How do I add', 'a crypto wallet?'], { on: 1, wait: '@how' }) + t.answer(X + 20, 276, ['You cannot … you can only', 'pay with … a gift card. [4]'], { on: 2, now: ['2@gift'], wait: '@says' }) + t.no(X + W - 24, 290, { on: 2, wait: '@wrong' }) + t.thumb(X + 48, 410, 1, { on: 2, wait: '@says' }) + t.thumb(X + 104, 410, 0, { on: 2, now: ['3@thumbs'], wait: '@says' }) + w.txt(X + 144, 418, 'thumbs down', { on: 3, wait: '@down' }, w.BAD);
-    s += w.term(R, 110, V, 392, 'Terminal', { on: 4, wait: 0 }) + w.cmd(R + 12, 184, V - 24, '$ tail -1 w10/feedback.jsonl', { on: 4, now: ['4@vote'], wait: '@vote' }) + w.cmd(R + 12, 222, V - 24, '{"trace_id": "0ea6f2864189",', { on: 4, now: ['4@trace'], wait: '@trace' }) + w.cmd(R + 12, 260, V - 24, ' "score": 0}', { on: 4, now: [], wait: '@trace' });
-    s += w.cmd(R + 12, 318, V - 24, '$ grep 0ea6f2864189 w10/traces.jsonl', { on: 5, now: ['5@searches'], wait: '@searches' }) + w.cmd(R + 12, 356, V - 24, '{"input": "How do I add a crypto …",', { on: 5, now: ['5@record'], wait: '@full' }) + w.cmd(R + 12, 394, V - 24, ' "retrieved": ["… > Not accepted"],', { on: 5, now: ['5@record'], wait: '@full' }) + w.cmd(R + 12, 432, V - 24, ' "output": "You cannot use a …"}', { on: 5, now: ['5@record'], wait: '@full' });
+    s += w.term(R, 110, V, 392, 'Terminal', { on: 4, wait: 0 }) + w.cmd(R + 12, 184, V - 24, '$ tail -1 feedback.jsonl', { on: 4, now: ['4@vote'], wait: '@vote' }) + w.cmd(R + 12, 222, V - 24, '{"trace_id": "0ea6f2864189",', { on: 4, now: ['4@trace'], wait: '@trace' }) + w.cmd(R + 12, 260, V - 24, ' "score": 0}', { on: 4, now: [], wait: '@trace' });
+    s += w.cmd(R + 12, 318, V - 24, '$ grep 0ea6f2864189 traces.jsonl', { on: 5, now: ['5@searches'], wait: '@searches' }) + w.cmd(R + 12, 356, V - 24, '{"input": "How do I add a crypto …",', { on: 5, now: ['5@record'], wait: '@full' }) + w.cmd(R + 12, 394, V - 24, ' "retrieved": ["… > Not accepted"],', { on: 5, now: ['5@record'], wait: '@full' }) + w.cmd(R + 12, 432, V - 24, ' "output": "You cannot use a …"}', { on: 5, now: ['5@record'], wait: '@full' });
     s += w.note(R + V, 536, 'Real run of a small model, shortened', { on: 4, wait: '@vote' }, 'end') + w.tag('No id: only a thumb, and no answer to look at', 640, 588, { on: 6, now: ['6@without'], wait: '@without' });
     return { s: s };
   };
@@ -45,7 +45,7 @@
 
   // step 13: the choice
   S[13] = function () {
-    return { s: w.tag('The same stream for each page', 640, 128, { on: 1, now: ['1@same'], wait: '@same' }) + d.when([['A tool for your team, or a demo?', 'Example: Zoe’s page', 'Yes', 'Streamlit', 'One Python file', 2, 2, '@team', '@streamlit', '@enough', 'No'], ['A page for your customers?', 'You control each part', 'Yes', 'HTML and JavaScript', 'Read the stream with fetch', 3, 3, '@customers', '@html', '@part', 'No'], ['Does a program read it?', 'Example: a report each night', 'Yes', 'No page, no stream', 'One reply', 5, 5, '@program', '@no', '@one']], { y: 172 }) };
+    return { s: ['Your team', 'Your customers', 'A program'].map(function (q, i) { return w.txt(156, 228 + i * 130, q, { on: 1, off: [2, 3, 5][i], wait: '@people' }, { c: 'k' }); }).join('') + w.tag('The same stream for each page', 640, 128, { on: 1, now: ['1@same'], wait: '@same' }) + d.when([['A tool for your team, or a demo?', 'Example: Zoe’s page', 'Yes', 'Streamlit', 'One Python file', 2, 2, '@team', '@streamlit', '@enough', 'No'], ['A page for your customers?', 'You control each part', 'Yes', 'HTML and JavaScript', 'Read the stream with fetch', 3, 3, '@customers', '@html', '@part', 'No'], ['Does a program read it?', 'Example: a report each night', 'Yes', 'No page, no stream', 'One reply', 5, 5, '@program', '@no', '@one']], { y: 172 }) };
   };
 
   // step 14: dos and don'ts

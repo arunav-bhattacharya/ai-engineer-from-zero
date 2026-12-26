@@ -26,7 +26,7 @@
 
   // step 12: the same short path, from two folders
   S[12] = function () {
-    var s = '', Y = [446, 570], XX = [420, 700, 990], WW = [280, 160, 270], A = [['ai-from-zero-labs', 'w09', 'billpay_mcp.py'], ['The top of the disk', 'w09', 'No such file']], pos = function (r, i) { return P(XX[i], Y[r]); }, WHEN = [[4, 400], [4, 900], [4, 1300]];
+    var s = '', Y = [446, 570], XX = [420, 700, 990], WW = [280, 160, 270], A = [['ai-from-zero-labs', 'bills', 'billpay_mcp.py'], ['The top of the disk', 'bills', 'No such file']], pos = function (r, i) { return P(XX[i], Y[r]); }, WHEN = [[4, 400], [4, 900], [4, 1300]];
     s += t.app(96, 106, 420, 214, 'Claude Desktop', 'claude', { on: 1, now: ['2@app'], wait: '@claude' }) + w.txt(122, 212, 'Server: billpay', { on: 1, wait: '@server' }, B) + part('<rect class="hl hbad" x="112" y="240" width="388" height="54" rx="10"/>' + text(122, 275, '0 tools', { s: 'font-size:30px;font-weight:700;fill:#8E4636' }), KP({ on: 2, now: ['2@no'], wait: '@no' }));
     s += w.term(540, 106, 644, 214, 'mcp-server-billpay.log', { on: 3, now: ['3@log'], wait: '@log' }) + [red("python3: can't open file"), red("  '/bills/billpay_mcp.py':"), red('  No such file or directory')].map(function (q, i) { return w.cmd(552, 188 + i * 42, 620, q, { on: 3, now: i === 0 ? ['3@cannot'] : [], wait: '@cannot' }); }).join('');
     s += [['Terminal', 'starts in'], ['Chat app', 'starts in']].map(function (q, r) { return part(text(96, Y[r] - 4, q[0], B) + text(96, Y[r] + 28, q[1], { c: 'k' }), KP({ on: r ? 5 : 4, now: r ? ['5@app'] : ['5@terminal'], wait: r ? '@app' : 0 })); }).join('') + part(label(640, 354, 'The short path: bills/billpay_mcp.py'), { on: 4, now: ['4@path'], wait: '@short' });

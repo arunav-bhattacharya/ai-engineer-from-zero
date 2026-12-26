@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The gift card that did not work |  | 42 s |
-| 2 | The page is one Python file |  | 34 s |
-| 3 | The counter of a pharmacy |  | 27 s |
-| 4 | The same on the page |  | 29 s |
-| 5 | Messages with names |  | 36 s |
-| 6 | Each name gets its place |  | 33 s |
-| 7 | And on weekends? |  | 34 s |
-| 8 | Are the words still there? |  | 33 s |
-| 9 | Four endings, four looks |  | 33 s |
-| 10 | Save it before it starts |  | 45 s |
-| 11 | A vote with a number |  | 33 s |
-| 12 | The record shows the wrong step |  | 36 s |
-| 13 | Which page for whom? |  | 30 s |
-| 14 | Dos and don’ts |  | 33 s |
-| 15 | The whole picture, and your turn |  | 32 s |
+| 1 | The gift card that did not work |  | 40 s |
+| 2 | The page is one Python file |  | 33 s |
+| 3 | The counter of a pharmacy |  | 26 s |
+| 4 | The same on the page |  | 28 s |
+| 5 | Messages with names |  | 34 s |
+| 6 | Each name gets its place |  | 32 s |
+| 7 | And on weekends? |  | 33 s |
+| 8 | Are the words still there? |  | 32 s |
+| 9 | Four endings, four looks |  | 32 s |
+| 10 | Save it before it starts |  | 44 s |
+| 11 | A vote with a number |  | 32 s |
+| 12 | The record shows the wrong step |  | 35 s |
+| 13 | Which page for whom? |  | 29 s |
+| 14 | Dos and don’ts |  | 32 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:30.
+Total: about 8:13.
 
 ### 1. The gift card that did not work
 

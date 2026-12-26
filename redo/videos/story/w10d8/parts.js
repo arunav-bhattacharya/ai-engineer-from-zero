@@ -1,5 +1,5 @@
 /* The helpers of this video: flat cards and people, and a pharmacy.
-   New objects (PRO.K): Pharmacy (a room with shelves of medicine and a green cross; gap: one place is empty), MedBox (a box of medicine with a label), OrderBook (an open book with the orders) */
+   New objects (PRO.K): Pharmacy (a room with shelves of medicine and a green cross; gap: one place is empty), MedBox (a box of medicine with a label), OrderBag {nr} (a paper bag with the order number), OrderBook (an open book with the orders) */
 (function () {
   var k = KIT, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var hl = function (x, y, w, h, r) { return '<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="' + (r || 14) + '"/>'; };
@@ -19,6 +19,11 @@
   K.MedBox = function (x, y, o) {
     o = o || {}; var c = o.c || '#8DA3C4';
     return P.shadow(x, y, -10, 10, -5, 5) + box(x, y, -10, 10, -5, 5, 0, 13, { t: '#FFFFFF', l: '#F4F6FA', r: '#D5DCE8' }) + g(P.onU(x, y, -5, 13), r(-9, 1.4, 18, 3.4, c, { rx: .6 }) + ln('M-7,7.4 H5 M-7,10 H1', '#5B7195', 1.1));
+  };
+  // ---- a brown paper bag of the pharmacy with a folded top, a green cross and a tag with the order number
+  K.OrderBag = function (x, y, o) {
+    var W = 14, D = 4, H = 32;
+    return P.shadow(x, y, -W, W, -D, D) + box(x, y, -W, W, -D, D, 0, H, { t: '#E4D2B4', l: '#EBDCC3', r: '#CDB794' }, { R: .6 }) + g(P.onU(x, y, -D, H), '<path d="M' + -W + ',-.6 H' + W + ' V4.400 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 l-2,1.6 l-2,-1.6 Z" fill="#D9C5A2" stroke="#A8906A" stroke-width=".7" stroke-linejoin="round"/>' + '<path d="M-1.5,7.2 h3 v2.5 h2.5 v3 h-2.5 v2.5 h-3 v-2.5 h-2.5 v-3 h2.5 Z" fill="#5C9A78"/>' + r(-12.4, 16.6, 24.8, 12, '#FFFFFF', { s: 1, w: .7, rx: 1.2 }) + '<text x="0" y="25.800" text-anchor="middle" class="sign" style="font-size:8.6px;font-weight:700;fill:#1B2438">' + ((o && o.nr) || '') + '</text>');
   };
   // ---- a computer screen with its back to the room is too small here: the pharmacist reads an open folder
   K.OrderBook = function (x, y) { var q = function (u, v, z) { return Q(x, y, u, v, z); }; return P.face([q(-12, -8, 0), q(12, -8, 0), q(12, 8, 0), q(-12, 8, 0)], '#5B7195', { w: .8 }) + P.face([q(-11, -7, .8), q(0, -7, 1.6), q(0, 7, 1.6), q(-11, 7, .8)], '#fff', { w: .8 }) + P.face([q(0, -7, 1.6), q(11, -7, .8), q(11, 7, .8), q(0, 7, 1.6)], '#F9F7F3', { w: .8 }) + [0, 1, 2].map(function (i) { return ln('M' + pt(q(-9 + i * 2.8, -5, 1)) + ' L' + pt(q(-9 + i * 2.8, 5, 1)) + ' M' + pt(q(2.4 + i * 2.8, -5, 1.4)) + ' L' + pt(q(2.4 + i * 2.8, 5, 1.4)), '#9FB0CC', .9); }).join(''); };

@@ -1,277 +1,277 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.293
+00:00:00.800 --> 00:00:06.081
 A customer asks the help chat of a bill app: how do I add a crypto wallet?
 
-00:00:06.993 --> 00:00:11.448
+00:00:06.781 --> 00:00:11.065
 The bot says: this is not possible, but a gift card is fine.
 
-00:00:12.148 --> 00:00:16.425
+00:00:11.765 --> 00:00:15.874
 So the customer buys a gift card, and the app does not take it.
 
-00:00:17.125 --> 00:00:22.507
+00:00:16.574 --> 00:00:21.744
 The bot found the right help page, and this page says: you cannot pay with a gift card.
 
-00:00:23.207 --> 00:00:28.389
+00:00:22.444 --> 00:00:27.429
 The AI model turned this around, and the chat page showed no source to check.
 
-00:00:29.089 --> 00:00:33.876
+00:00:28.129 --> 00:00:32.725
 This page is the chat UI, the only part of your bot that people see.
 
-00:00:34.576 --> 00:00:39.682
+00:00:33.425 --> 00:00:38.332
 You learn how to show the sources, how to stream an answer, and how to find a wrong one.
 
-00:00:41.882 --> 00:00:45.947
+00:00:40.532 --> 00:00:44.436
 Zoe is a developer, and she builds the chat page of this bill app.
 
-00:00:46.647 --> 00:00:52.086
+00:00:45.136 --> 00:00:50.353
 The server is ready. It searches the help pages, it asks the model, and it sends the answer.
 
-00:00:52.786 --> 00:00:57.600
+00:00:51.053 --> 00:00:55.678
 The page must do the rest: show the words, the sources, and how the answer ended.
 
-00:00:58.300 --> 00:01:02.559
+00:00:56.378 --> 00:01:00.469
 Zoe writes it in one Python file, with a library: Streamlit.
 
-00:01:03.259 --> 00:01:08.006
+00:01:01.169 --> 00:01:05.725
 Streamlit turns the script into a web page, with a message box and chat bubbles.
 
-00:01:08.706 --> 00:01:13.220
+00:01:06.425 --> 00:01:10.748
 Each time the customer sends a message, Streamlit starts this script again from the top.
 
-00:01:15.420 --> 00:01:19.111
+00:01:12.948 --> 00:01:16.489
 Zoe knows good service from the counter of a pharmacy.
 
-00:01:19.811 --> 00:01:25.011
+00:01:17.189 --> 00:01:22.193
 The pharmacist gives her a box, and the label says what it is and where it comes from.
 
-00:01:25.711 --> 00:01:29.676
+00:01:22.893 --> 00:01:26.699
 While the pharmacist still looks for the next box, she says so.
 
-00:01:30.376 --> 00:01:33.952
+00:01:27.399 --> 00:01:30.825
 If the pharmacy does not have a medicine, she says that too.
 
-00:01:34.652 --> 00:01:40.094
+00:01:31.525 --> 00:01:36.749
 And the bag has an order number. If something is wrong, this number leads back to the order.
 
-00:01:42.294 --> 00:01:48.043
+00:01:38.949 --> 00:01:44.469
 Now the same on the page. The counter is the page, and the label is the source of an answer.
 
-00:01:48.743 --> 00:01:52.904
+00:01:45.169 --> 00:01:49.164
 The pharmacist still looks: on the page, this is the status line.
 
-00:01:53.604 --> 00:01:59.808
+00:01:49.864 --> 00:01:55.825
 The medicine is not there: on the page, this is a refusal, and it is not an error.
 
-00:02:00.508 --> 00:02:04.245
+00:01:56.525 --> 00:02:00.126
 The order number is the trace id, the number of one request.
 
-00:02:04.945 --> 00:02:09.039
+00:02:00.826 --> 00:02:04.763
 One thing is different: a chat shows its words before anybody checks them.
 
-00:02:11.239 --> 00:02:14.659
+00:02:06.963 --> 00:02:10.247
 A customer asks: when does AutoPay run?
 
-00:02:15.359 --> 00:02:20.673
+00:02:10.947 --> 00:02:16.046
 The server does not wait for the full answer. It streams: it sends many small messages.
 
-00:02:21.373 --> 00:02:24.914
+00:02:16.746 --> 00:02:20.157
 Each message has a name, so the page knows what to do with it.
 
-00:02:25.614 --> 00:02:30.520
+00:02:20.857 --> 00:02:25.569
 First comes start, with the trace id. Then come the status and the sources.
 
-00:02:31.220 --> 00:02:34.407
+00:02:26.269 --> 00:02:29.336
 Then the words arrive as tokens, small pieces of text.
 
-00:02:35.107 --> 00:02:39.641
+00:02:30.036 --> 00:02:34.394
 The last message is done. It says how the answer ended, and which sources it used.
 
-00:02:40.341 --> 00:02:43.886
+00:02:35.094 --> 00:02:38.509
 In our test, the first word came after about a tenth of a second.
 
-00:02:46.086 --> 00:02:49.575
+00:02:40.709 --> 00:02:44.064
 In the code, the page looks at the name of each message.
 
-00:02:50.275 --> 00:02:55.195
+00:02:44.764 --> 00:02:49.484
 A status goes into a small line above the answer: we search the help docs.
 
-00:02:55.895 --> 00:03:01.337
+00:02:50.184 --> 00:02:55.415
 The sources wait until the answer is complete. A token goes into the chat bubble at once.
 
-00:03:02.037 --> 00:03:06.249
+00:02:56.115 --> 00:03:00.165
 At the end, done says that the answer used source number two.
 
-00:03:06.949 --> 00:03:11.500
+00:03:00.865 --> 00:03:05.236
 So the page shows only this source, with the same number as in the text.
 
-00:03:12.200 --> 00:03:16.442
+00:03:05.936 --> 00:03:10.018
 One click opens it, and the customer reads the exact text of the help page.
 
-00:03:18.642 --> 00:03:22.518
+00:03:12.218 --> 00:03:15.936
 The customer goes on, and types only: and on weekends?
 
-00:03:23.218 --> 00:03:29.082
+00:03:16.636 --> 00:03:22.274
 Alone, these words do not name AutoPay. A search with them finds the wrong help page.
 
-00:03:29.782 --> 00:03:34.536
+00:03:22.974 --> 00:03:27.552
 So the page sends a thread id with each question. It is the name of this chat.
 
-00:03:35.236 --> 00:03:40.887
+00:03:28.252 --> 00:03:33.677
 The server keeps the last six messages of the chat, and a small model call writes a full question.
 
-00:03:41.587 --> 00:03:46.588
+00:03:34.377 --> 00:03:39.181
 In three runs, this question was about AutoPay each time, and the search found the right page.
 
-00:03:47.288 --> 00:03:50.260
+00:03:39.881 --> 00:03:42.739
 So this step helps. But it can also change a question.
 
-00:03:52.460 --> 00:03:58.010
+00:03:44.939 --> 00:03:50.272
 In one test, we asked about football after two questions about AutoPay, in the same chat.
 
-00:03:58.710 --> 00:04:03.123
+00:03:50.972 --> 00:03:55.213
 So the model wrote a question about AutoPay again, in three runs of three.
 
-00:04:03.823 --> 00:04:06.493
+00:03:55.913 --> 00:03:58.476
 The cure is a small check in the server code.
 
-00:04:07.193 --> 00:04:11.806
+00:03:59.176 --> 00:04:03.604
 Each word of the customer with four letters or more must still be in the new question.
 
-00:04:12.506 --> 00:04:17.436
+00:04:04.304 --> 00:04:09.045
 Football is not there. So the server searches with the words of the customer.
 
-00:04:18.136 --> 00:04:22.838
+00:04:09.745 --> 00:04:14.261
 The help pages say nothing about football, and the bot says: I do not know.
 
-00:04:25.038 --> 00:04:30.926
+00:04:16.461 --> 00:04:22.113
 The check cannot find each fault. So the page also shows the question that the bot searched for.
 
-00:04:31.626 --> 00:04:34.288
+00:04:22.813 --> 00:04:25.374
 And each ending of an answer gets its own look.
 
-00:04:34.988 --> 00:04:39.880
+00:04:26.074 --> 00:04:30.770
 A refusal is a calm note: the help docs do not cover this.
 
-00:04:40.580 --> 00:04:45.250
+00:04:31.470 --> 00:04:35.955
 A real error keeps the words that are there, and it shows the number of the request.
 
-00:04:45.950 --> 00:04:51.836
+00:04:36.655 --> 00:04:42.302
 A weak answer has no good source. It gets a warning in words, with no score in percent.
 
-00:04:52.536 --> 00:04:55.410
+00:04:43.002 --> 00:04:45.765
 And a stopped answer says that it is not complete.
 
-00:04:57.610 --> 00:05:03.368
+00:04:47.965 --> 00:04:53.493
 The stopped answer is hard. A customer asks for a long one, and presses stop in the middle.
 
-00:05:04.068 --> 00:05:07.753
+00:04:54.193 --> 00:04:57.729
 The words must stay, because a part of an answer can still help.
 
-00:05:08.453 --> 00:05:14.117
+00:04:58.429 --> 00:05:03.874
 But in Streamlit, a stop ends the script. No line after the answer can add the note.
 
-00:05:14.817 --> 00:05:21.214
+00:05:04.574 --> 00:05:10.719
 So Zoe saves each turn before the answer starts: the question, and an answer that is still empty.
 
-00:05:21.914 --> 00:05:24.764
+00:05:11.419 --> 00:05:14.140
 At this moment, the state of the turn is: running.
 
-00:05:25.464 --> 00:05:30.525
+00:05:14.840 --> 00:05:19.711
 With the next message, the script starts again, and it finds a turn that still says running.
 
-00:05:31.225 --> 00:05:35.279
+00:05:20.411 --> 00:05:24.292
 Now it knows that the customer stopped this answer, and it writes the note.
 
-00:05:35.979 --> 00:05:39.735
+00:05:24.992 --> 00:05:28.598
 The server sees the closed connection too, and it stops the model.
 
-00:05:41.935 --> 00:05:46.313
+00:05:30.798 --> 00:05:35.005
 Now the question from the start comes again: how do I add a crypto wallet?
 
-00:05:47.013 --> 00:05:51.925
+00:05:35.705 --> 00:05:40.417
 The bot says: this is not possible, but a gift card is fine. And this is wrong.
 
-00:05:52.625 --> 00:05:54.725
+00:05:41.117 --> 00:05:43.140
 The customer clicks thumbs down.
 
-00:05:55.425 --> 00:06:00.772
+00:05:43.840 --> 00:05:48.973
 The page sends this vote to the server, together with the trace id of the answer.
 
-00:06:01.472 --> 00:06:06.882
+00:05:49.673 --> 00:05:54.865
 So Zoe searches the log for this one id, and she finds the full record of the request.
 
-00:06:07.582 --> 00:06:11.980
+00:05:55.565 --> 00:05:59.789
 Without the id, she has only a thumb, and no answer to look at.
 
-00:06:14.180 --> 00:06:19.629
+00:06:01.989 --> 00:06:07.227
 The record has each step: the question, the search, the text, and the answer.
 
-00:06:20.329 --> 00:06:24.458
+00:06:07.927 --> 00:06:11.887
 The search was right. The help page says that you cannot pay with a gift card.
 
-00:06:25.158 --> 00:06:30.592
+00:06:12.587 --> 00:06:17.805
 The model turned it around. In our test, this happened in one of thirty-one runs.
 
-00:06:31.292 --> 00:06:37.477
+00:06:18.505 --> 00:06:24.454
 So Zoe makes a test from this question. The help pages do not name crypto, so it must refuse.
 
-00:06:38.177 --> 00:06:43.357
+00:06:25.154 --> 00:06:30.132
 The test must ask the model with the same settings as the page, or it can miss the mistake.
 
-00:06:44.057 --> 00:06:47.391
+00:06:30.832 --> 00:06:34.034
 From now on, the team sees it if this mistake comes back.
 
-00:06:49.591 --> 00:06:53.966
+00:06:36.234 --> 00:06:40.448
 The server sends the same stream to each page. So choose the page by the people who use it.
 
-00:06:54.666 --> 00:06:59.307
+00:06:41.148 --> 00:06:45.619
 Is it a tool for your team, or a demo? Then Streamlit is enough.
 
-00:07:00.007 --> 00:07:05.489
+00:06:46.319 --> 00:06:51.603
 Is it for your customers? Then write HTML and JavaScript, because you control each part.
 
-00:07:06.189 --> 00:07:11.213
+00:06:52.303 --> 00:06:57.138
 There, read the stream with fetch. This browser function can also send the question.
 
-00:07:11.913 --> 00:07:17.121
+00:06:57.838 --> 00:07:02.839
 Does another program read the answer? Then it needs no page and no stream, only one reply.
 
-00:07:19.321 --> 00:07:23.733
+00:07:05.039 --> 00:07:09.284
 Do show the sources that the answer used, with the same numbers.
 
-00:07:24.433 --> 00:07:28.030
+00:07:09.984 --> 00:07:13.445
 Do show what the bot searched for, if it changed the question.
 
-00:07:28.730 --> 00:07:31.280
+00:07:14.145 --> 00:07:16.583
 Do save each turn before the answer starts.
 
-00:07:31.980 --> 00:07:34.552
+00:07:17.283 --> 00:07:19.760
 Do send the trace id with each vote.
 
-00:07:35.252 --> 00:07:39.588
+00:07:20.460 --> 00:07:24.636
 Do not show a refusal as an error. The bot did the right thing.
 
-00:07:40.288 --> 00:07:43.673
+00:07:25.336 --> 00:07:28.594
 Do not leave an empty bubble, or the customer waits for nothing.
 
-00:07:44.373 --> 00:07:49.419
+00:07:29.294 --> 00:07:34.141
 And do not write card numbers into the log. Hide them before the model gets the question.
 
-00:07:51.619 --> 00:07:53.392
+00:07:36.341 --> 00:07:38.042
 Look at the whole picture one more time.
 
-00:07:54.092 --> 00:07:59.122
+00:07:38.742 --> 00:07:43.576
 The server sends messages with names, and the page gives each one its place.
 
-00:07:59.822 --> 00:08:04.919
+00:07:44.276 --> 00:07:49.180
 The trace id leads from a vote to the record, and from the record to a test.
 
-00:08:05.619 --> 00:08:10.342
+00:07:49.880 --> 00:07:54.415
 Now start the chat page of this lesson, and ask two questions about AutoPay.
 
-00:08:11.042 --> 00:08:15.559
+00:07:55.115 --> 00:07:59.461
 Then ask about football in the same chat, and read what the page shows.
 
-00:08:16.259 --> 00:08:20.439
+00:08:00.161 --> 00:08:04.162
 At the end, click thumbs down, and find your trace id in the log.

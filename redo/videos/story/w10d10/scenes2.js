@@ -9,7 +9,7 @@
     put(W1, 0, 178, 2); put(W2, 1, 276, 2);
     s += w.txt(96, 186, 'Question 1', { on: 0, now: ['1@repeat'] }, B) + w.txt(96, 284, 'Question 2', { on: 0, now: ['1@repeat'] }, B) + v.scene(html, { on: 0 }, 'g9', [2600, '50% 40%']) + part(label(0, 128, 'No model necessary', null, { right: 1184 }), { on: 1, now: ['1@model'], wait: '@model' }) + part(label(0, 276, '“is” is too short', null, { right: 1184 }), { on: 2, now: ['2@short'], wait: '@short' });
     s += t.duo(96, 346, 530, '3 words in both, 7 in all', '3 / 7 = 0.43', { on: 3, now: ['3@seven', '4@three'], wait: '@seven' }, NAVY, 0, { on: 4, wait: '@zero' }) + t.duo(654, 346, 530, 'The limit is 0.4', 'So this is a repeat', { on: 4, now: ['4@limit'], wait: '@limit' }, GREEN, 0, { on: 4, wait: '@repeat' });
-    s += t.duo(96, 452, 1088, 'what late fee do I pay if I am late', '0.29: the script misses it', { on: 5, now: ['5@different', '5@misses'], wait: '@different' }, BAD, 0, { on: 5, wait: '@misses' }) + t.duo(96, 562, 1088, 'Larger teams use a small model', 'The script is a good start', { on: 6, now: ['6@model'], wait: '@teams' }, EDGE, 0, { on: 6, wait: '@start' });
+    s += t.duo(96, 452, 1088, 'Why did you charge me 30 dollars?', 'No word in both, 0 / 10 = 0: the script misses it', { on: 5, now: ['5@different', '5@misses'], wait: '@different' }, BAD, 0, { on: 5, wait: '@misses' }) + t.duo(96, 562, 1088, 'Larger teams use a small model', 'The script is a good start', { on: 6, now: ['6@model'], wait: '@teams' }, EDGE, 0, { on: 6, wait: '@start' });
     return { s: s, dy: -10, go: t.act(6, list) };
   };
 
@@ -73,10 +73,10 @@
       ['Send the full chat with a vote', 'It can hold private data', 9, '@send', '@private']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 6 : 0, wait: j ? '@these' : 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 6 : 1, wait: j ? '@these' : 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });
