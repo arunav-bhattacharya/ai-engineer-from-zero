@@ -5638,19 +5638,20 @@ window.LESSON_MEDIA = {"listen": {"voices": {"algieba": {"src": "video/pyd6-conc
   if (STY) STY.on(redraw);
 
   // Captions: one choice for every video, set with the CC button of the player or the C key (afz-vopts)
-  // Score: the background music of every video, set in the menu of the note button. score: 'film' (the music that is mixed into the film), 'off', or
+  // Score: the background music of every video, set in the menu of the note button. The first choice is Soft marimba, AI 2 (owner, 2026-12-26); before that it was
+  // 'film', and each choice of captions saved it too, so a saved 'film' counts only with sv: 2. score: 'film' (the music that is mixed into the film), 'off', or
   // the id of a track of /scores/scores.json ('on' is from the player before December 2026); level: 0 to 1, and 0.5 is as loud as in the film
-  var voptS = store.get('afz-vopts', null) || {}, vopt = { caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score && voptS.score !== 'on' ? voptS.score : 'film', level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5 };
+  var SCORE1 = 'marimba-ai2', voptS = store.get('afz-vopts', null) || {}, vopt = { sv: 2, caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score && voptS.score !== 'on' && (voptS.score !== 'film' || voptS.sv === 2) ? voptS.score : SCORE1, level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5 };
   function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); SK.forEach(function (K) { K.sync(); }); }
 
   /* ---------------- The background score (owner, 2026-12-25: switch it off, make it louder or quieter, choose another one) ----------------
-     A film has its own score in its sound. So with the normal choice nothing special happens, and it plays on each phone and TV. With any other
-     choice the player takes the same film with the voice alone (SLUG.voice.mp4, the worker weaves it from the film and a small file) and, if there
+     A film has its own score in its sound (Cinematic, Film). With this choice nothing special happens, and it plays on each phone and TV. With any other
+     choice, also the first one, the player takes the same film with the voice alone (SLUG.voice.mp4, the worker weaves it from the film and a small file) and, if there
      is a score, plays the track beside it. The tracks are in /scores/ and their list is read when the page needs it, so a new track shows in every
      player with no new page and no new film (redo/pipeline/addscore.py). A track runs in a loop at its own speed, also when the voice is faster.
      On a TV only the film arrives: there it is the film's own score or none. An iPhone does not let a page set the volume of a sound, so there the
      level goes through Web Audio, and the audio session "playback" keeps it on when the silent switch of the phone is on (as the film itself). */
-  var SC = { list: [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }], a: null, gain: null, v: null, asked: false };
+  var SC = { list: [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }, { id: SCORE1, name: 'Soft marimba, AI 2', src: '/scores/marimba-ai2.mp3', from: 0.5, loop: 122.72746 }], a: null, gain: null, v: null, asked: false };
   SC.load = function () {   // an entry of the list: id, name, src; from and loop for a file made for a loop; group and label for the row in the menu
     if (SC.asked) return; SC.asked = true;
     fetch('/scores/scores.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
