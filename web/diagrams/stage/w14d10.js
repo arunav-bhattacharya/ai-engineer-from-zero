@@ -1,113 +1,118 @@
 /* w14d10: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w14d10 · The Kotlin path: the same helper on the JVM: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w14d10.tour.json).
-   Zoe -(U)-> hub, and `who` -(-V)-> hub. In steps 1, 2 and 5 the Python helper stands at `far` and the Kotlin helper at `low`.
-   Each step is data: objects, links and beats. The engine is the one of scenes/w14d1.js. */
+/* w14d10 · The Kotlin path: the same helper on the JVM: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w14d10.tour.json). A star, with the engine of w00s: the check or the bill in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Zoe or the customer stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 366], hub: [34, 0], who: [160, -63], in: [160, 63], near: [-78, -56], far: [-190, -112], low: [-190, 0],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -97], far: [-112, -153], low: [112, -153],
-      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var OUT = { person: G.person, form: G.form, app: G.app, docs: G.docs, gate: G.gate, ledger: G.ledger, model: G.model, hourglass: G.hourglass, vdb: function (x, y) { return { x: x, y: y, a: 32, t: 30 }; } };
-  var DRAW = { person: D.Person, form: D.Form, app: D.App, docs: D.Docs, gate: D.Gate, ledger: D.Ledger, model: D.Model, hourglass: D.Hourglass, vdb: function (o) { return D.Cylinder({ x: o.x, y: o.y, rx: 32, h: 30, icon: 'database', highlight: o.highlight, enter: o.enter }); } };
-  var TOP = { person: 54, form: 34, app: 44, docs: 34, gate: 34, ledger: 34, model: 34, hourglass: 34, vdb: 40 };   // how far a note stands over the centre of its object
-  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
-  var BOSS = ['Interviewer', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan', glasses: true }];   // the same person in w14d1 to w14d10
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var ZOE = ['Zoe', 'person', { role: 'person', cut: 'curly', hair: '#1E1A1A', shirt: '#7C8450', skin: 'dark' }], CUS = ['Customer', 'person', { role: 'person', cut: 'bob', hair: '#5B4636', shirt: '#B98A54', skin: 'light' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
-  var CUST = { role: 'customer', cut: 'long', hair: '#B08A5A', shirt: '#7F9158', skin: 'light', hold: 'phone' }, KT = { mat: 'purple' };
-  var four = function (a) { return [r('sources', a), r('decision', a), r('rows', a), r('checks', a)]; };
-  var MW = ['mw', 'who', 'hub'], PI = ['pi', 'in', 'hub'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'near', 'far', 'both', 'V'], NL = ['nl', 'near', 'low', 'both', 'V'];
   var STEP = [
-    { t: 'One helper, two languages', obj: { who: BOSS, hub: ['Her test', 'form', { rows: [{}, {}, {}] }], near: ['The same?', 'gate', { state: 'closed' }], far: ['Python helper', 'app'], low: ['Kotlin helper', 'app', KT], in: ZOE },
-      move: { phone: { ask: [-98, 8, 104, 'bl'] } },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'V'], ['nl', 'low', 'near', 'end', 'V']], label: 'The interviewer asks if the helper can run in Kotlin. Zoe writes a second version. A closed gate stands for the open question: do both versions do the same? She needs one test for both.',
+    { t: 'One lost cent', obj: { hub: ['The bill', 'form', { rows: [r('$19.99')] }], tr: CUS, tl: ['Python', 'app', { mat: 'purple' }], bl: ['Kotlin', 'app'], br: ['Late fee', 'docs'] },
+      links: [['p', 'tl', 'hub'], ['k', 'bl', 'hub'], ['c', 'tr', 'hub'], ['f', 'hub', 'br']],
+      label: 'The old code and the new one get a bill. Each one sends its payment. One cent stays behind on the table.',
       beats: [
-        { hi: 'who in', hot: 'mw pi', ask: 'Can it run in Kotlin?', go: [['mw', 'req'], ['pi', 'req', 1000, 1]] },
-        { hi: 'low far', hot: '', note: { low: ['the service', 'violet'], far: ['trains models', 'sand'] } },
-        { hi: 'near', hot: 'nf nl', note: { near: ['no proof yet', 'danger'] }, go: [['nf', 'req'], ['nl', 'req']] },
-        { hi: 'hub in', hot: 'pi pn', set: { hub: { rows: [r('same input', 'ok'), {}, {}] } }, note: { near: null, hub: ['one test for both', 'mint'] }, go: [['pi', 'msg'], ['pn', 'msg', 1000]] }] },
-    { t: 'One set of files', obj: { who: ['A model', 'model'], hub: ['Her test', 'form', { rows: [r('tasks', 'ok'), r('replies', 'ok'), r('refusal', 'ok')] }], near: ['Shared files', 'docs'], far: ['Python helper', 'app'], low: ['Kotlin helper', 'app', KT], in: ZOE },
-      links: [['mw', 'who', 'hub', 'none', '', '', 'cut'], PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'The Python helper and the Kotlin helper read the same files: the tasks, the recorded replies and the refusal sentence. Nothing is copied. No model has to run, because the replies come from a file.',
+        { hi: 'tr hub', hot: 'c', go: [['c', 'req']] },
+        { hi: 'tl bl', hot: 'p k', note: { tl: ['1999', 'mint'], bl: ['1998', 'danger'] }, go: [['p', 'req'], ['k', 'poison', 600]] },
+        { hi: 'hub br', hot: 'f', set: { hub: { rows: [r('1 cent open', 'bad')] } }, note: { br: ['$30', 'danger'] }, go: [['f', 'poison']] }] },
+    { t: 'One set of files', obj: { hub: ['Shared files', 'shelf'], tr: ZOE, tl: ['Python', 'app', { mat: 'purple' }], bl: ['Kotlin', 'app'], br: ['Archive', 'docs'] },
+      links: [['p', 'hub', 'tl'], ['k', 'hub', 'bl'], ['a', 'br', 'hub'], ['z', 'tr', 'hub']],
+      label: 'The tasks lie in one place. A reply from the archive plays the model. Two readers, and nobody makes a copy.',
       beats: [
-        { hi: 'near far low', hot: 'nf nl', go: [['nf', 'msg'], ['nl', 'msg']] },
-        { hi: 'low', hot: 'nl', note: { low: ['no copy', 'mint'] }, go: [['nl', 'msg']] },
-        { hi: 'who hub', hot: '', note: { who: ['not needed', 'sand'] } }] },
-    { t: 'Postgres does both jobs', obj: { who: ['A customer', 'person', CUST], hub: ['Kotlin helper', 'app', KT], near: ['Postgres', 'vdb'], far: ['Policy texts', 'docs'], low: ['Payments', 'ledger', { rows: 5 }], in: ZOE },
-      links: [MW, PI, PN, ['nf', 'near', 'far', 'both', 'V'], ['nl', 'near', 'low', 'both', 'V']], label: 'The Kotlin helper has one database, Postgres. It holds the policy texts and the payments. A search finds the four closest texts. A lock on the bill makes two requests wait for each other.',
+        { hi: 'hub tr', hot: 'z', note: { hub: ['23 tasks', 'sand'] }, go: [['z', 'write']] },
+        { hi: 'br', hot: 'a', note: { br: ['no model', 'violet'] }, go: [['a', 'req']] },
+        { hi: 'tl bl', hot: 'p k', note: { tl: ['the same', 'mint'], bl: ['the same', 'mint'] }, go: [['p', 'req'], ['k', 'req']] }] },
+    { t: 'Compare what it did', obj: { hub: ['The script', 'form', { rows: [r('sources'), r('decision'), r('rows'), r('checks')] }], tr: ZOE, tl: ['Data of Python', 'ledger', { rows: 4 }], bl: ['Data of Kotlin', 'ledger', { rows: 4 }], br: ['The words', 'docs'] },
+      links: [['p', 'tl', 'hub'], ['k', 'bl', 'hub'], ['z', 'hub', 'tr']],
+      label: 'A task runs through both sides. The script looks into both databases. The sentences stay out of it.',
       beats: [
-        { hi: 'hub near', hot: 'pn', go: [['pn', 'msg']] },
-        { hi: 'far', hot: 'nf', note: { far: ['the closest 4', 'violet'] }, go: [['nf', 'req'], ['nf', 'msg', 1000, 1]] },
-        { hi: 'low', hot: 'nl', go: [['nl', 'msg']] },
-        { hi: 'low near', hot: 'nl', note: { low: ['one at a time', 'mint'] }, go: [['nl', 'req'], ['nl', 'req', 900]] }] },
-    { t: 'The approval waits', obj: { who: ['A customer', 'person', CUST], hub: ['Kotlin helper', 'app', KT], near: ['Workflow', 'hourglass', { fill: 1 }], far: ['Payments', 'vdb'], low: ['Records', 'ledger', { rows: 4 }], in: ZOE }, at: { who: [[0, -58], [0, -58]] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'Each payment request starts a workflow that waits for the customer. After a yes, it pays once. With no answer in 15 minutes, the request expires. Each step leaves a record.',
+        { hi: 'tl bl', hot: '' },
+        { hi: 'hub tl bl', hot: 'p k', set: { hub: { rows: [r('sources', 'ok'), r('decision', 'ok'), r('rows', 'ok'), r('checks', 'ok')] } }, go: [['p', 'req'], ['k', 'req', 400]] },
+        { hi: 'br tr', hot: 'z', note: { br: ['not here', 'sand'] }, go: [['z', 'req']] }] },
+    { t: 'Test the check itself', obj: { hub: ['The check', 'form', { rows: [r('23 tasks'), r('$19.99')] }], tr: ZOE, tl: ['Wrong limit', 'docs'], bl: ['Cut cents', 'docs'], br: ['Result', 'docs'] },
+      links: [['a', 'tl', 'hub'], ['b', 'bl', 'hub'], ['r', 'hub', 'br'], ['z', 'tr', 'hub']],
+      label: 'A wrong limit goes in, and five lamps turn red. A cut cent goes in, and no lamp turns red. One more task brings it to light.',
       beats: [
-        { hi: 'near', hot: 'pn', note: { near: ['waits', 'sand'] }, go: [['pn', 'req']] },
-        { hi: 'who far', hot: 'mw pn nf', set: { near: { fill: .7 } }, note: { who: ['approves', 'mint'], far: ['pays once', 'mint'] }, go: [['mw', 'back'], ['pn', 'back', 900], ['nf', 'back', 1800]] },
-        { hi: 'near', hot: '', set: { near: { fill: 0 } }, note: { who: ['no answer', 'sand'], far: null, near: ['expired', 'danger'] } },
-        { hi: 'low', hot: 'nl', note: { low: ['for the tests', 'violet'] }, go: [['nl', 'msg']] }] },
-    { t: 'Compare what they did', obj: { who: BOSS, hub: ['Her test', 'form', { rows: four() }], near: ['Parity check', 'gate', { state: 'closed' }], far: ['Python helper', 'app'], low: ['Kotlin helper', 'app', KT], in: ZOE },
-      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'V'], ['nl', 'low', 'near', 'end', 'V']], label: 'The interviewer asks how Zoe knows that both versions do the same. A script runs 23 tasks on both. It compares the sources, the decisions, the database rows and the checks, and all 23 results are the same.',
+        { hi: 'tl br', hot: 'a r', set: { hub: { rows: [r('23 tasks', 'bad'), r('$19.99')] } }, note: { br: ['5 differ', 'danger'] }, go: [['a', 'poison'], ['r', 'poison', 900]] },
+        { hi: 'bl br', hot: 'b r', set: { hub: { rows: [r('23 tasks', 'ok'), r('$19.99')] } }, note: { br: ['0 differ', 'sand'] }, go: [['b', 'poison'], ['r', 'req', 900]] },
+        { hi: 'tr br', hot: 'z r', set: { hub: { rows: [r('23 tasks', 'ok'), r('$19.99', 'bad')] } }, note: { br: ['1 differs', 'danger'] }, go: [['z', 'write'], ['r', 'poison', 900]] }] },
+    { t: 'Where the two sides differ', obj: { hub: ['New tasks', 'form', { rows: [r('money'), r('dates'), r('limit')] }], tr: ZOE, tl: ['$1.13', 'docs'], bl: ['January 31', 'docs'], br: ['Old limit', 'docs'] },
+      links: [['a', 'tl', 'hub'], ['b', 'bl', 'hub'], ['c', 'br', 'hub'], ['z', 'tr', 'hub']],
+      label: 'A price with odd cents goes in. A date at the end of the month follows. A limit from the old side does not fit here.',
       beats: [
-        { hi: 'who', hot: 'mw', ask: 'How do you know?', go: [['mw', 'req']] },
-        { hi: 'far low', hot: 'nf nl', note: { far: ['23 tasks', 'violet'], low: ['23 tasks', 'violet'] }, go: [['nf', 'msg'], ['nl', 'msg']] },
-        { hi: 'hub near', hot: 'pn', set: { hub: { rows: four('ok') } }, go: [['pn', 'back']] },
-        { hi: 'near who', hot: 'mw', set: { near: { state: 'open' } }, note: { near: ['23 of 23', 'mint'] }, go: [['mw', 'back', 0, 1]] }] }
+        { hi: 'tl', hot: 'a', set: { hub: { rows: [r('money', 'ok'), r('dates'), r('limit')] } }, go: [['a', 'write']] },
+        { hi: 'bl tr', hot: 'b', set: { hub: { rows: [r('money', 'ok'), r('dates', 'ok'), r('limit')] } }, go: [['b', 'write']] },
+        { hi: 'br', hot: 'c', set: { hub: { rows: [r('money', 'ok'), r('dates', 'ok'), r('limit', 'bad')] } }, note: { br: ['does not fit', 'danger'] }, go: [['c', 'poison']] }] },
+    { t: 'Two taps, and no answer', obj: { hub: ['The bill', 'form', { rows: [r('open')] }], tr: CUS, tl: ['Two taps', 'docs'], bl: ['The clock', 'form', { rows: [r('15 minutes')] }], br: ['Payments', 'ledger', { rows: 3 }] },
+      links: [['a', 'tl', 'hub'], ['c', 'hub', 'tr', 'both'], ['t', 'bl', 'hub'], ['p', 'hub', 'br']],
+      label: 'Two hands reach for one bill, and the lock lets one in. Another request waits for a person. The clock runs out, and the money stays where it is.',
+      beats: [
+        { hi: 'tl br', hot: 'a p', set: { hub: { rows: [r('locked')] } }, note: { br: ['1 payment', 'mint'] }, go: [['a', 'req'], ['a', 'req', 250], ['p', 'write', 1000]] },
+        { hi: 'hub tr', hot: 'c', set: { hub: { rows: [r('waits')] } }, note: { tr: ['yes or no?', 'sand'] }, go: [['c', 'req']] },
+        { hi: 'bl hub', hot: 't', set: { bl: { rows: [r('0 minutes', 'bad')] }, hub: { rows: [r('expired', 'bad')] } }, note: { tr: ['no answer', 'sand'], br: ['no new one', 'mint'] }, go: [['t', 'poison']] }] },
+    { t: 'When a parity check fits', obj: { hub: ['Requests', 'shelf'], tr: CUS, tl: ['Old version', 'app', { mat: 'purple' }], bl: ['New version', 'app'], br: ['Differences', 'form', { rows: [r('accepted'), r('reason')] }] },
+      links: [['c', 'tr', 'hub'], ['o', 'hub', 'tl'], ['n', 'hub', 'bl'], ['d', 'hub', 'br']],
+      label: 'Copies of real requests go to the new side. A few customers follow. The old side stays warm for some weeks.',
+      beats: [
+        { hi: 'hub bl', hot: 'o n', note: { bl: ['pays nothing', 'sand'] }, go: [['o', 'req'], ['n', 'req', 300]] },
+        { hi: 'tr bl', hot: 'c n', note: { bl: ['a few users', 'mint'] }, go: [['c', 'req'], ['n', 'req', 900]] },
+        { hi: 'tl br', hot: 'd', set: { br: { rows: [r('accepted', 'ok'), r('reason', 'ok')] } }, note: { tl: ['ready', 'mint'] }, go: [['d', 'write']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var A = STEP[s], F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']); if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
     // the state after beat b: a later note, bubble or option of an object takes the place of the older one
     var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
     A.beats.slice(0, b + 1).forEach(function (q, k) {
       Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
       Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
       if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
-      if (q.bot !== undefined) bot = q.bot && { t: q.bot[0], tone: q.bot[1], k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
-    // from and until: the beats at which an object comes in, or stands for the last time
-    var from = A.from || {}, until = A.until || {}, IDS = ['far', 'low', 'near', 'hub', 'who', 'in'].filter(function (k) { return A.obj[k] && !(from[k] > b) && !(until[k] < b); });
-    IDS.forEach(function (k) { O[k] = OUT[A.obj[k][1]](F[k][0], F[k][1], Object.assign({}, A.obj[k][2], opt[k])); });
-    var links = A.links.map(function (l) {
-      return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'both', variant: l[6] || (hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed'), prefer: (phone ? l[4] : l[5]) || 'U' }).svg : '';
-    }).join('');
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
     var ents = IDS.map(function (k) {
-      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k], enter: from[k] === b }, A.obj[k][2], opt[k]);
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
       if (kind === 'model' && hi[k]) o.glow = true;
       if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
-      return DRAW[kind](o);
+      return D[KIND[kind][1]](o);
     }).join('');
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; }, box = F.viewBox;
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
     var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object; the note of a high thing at `in` at its left side, the note of `far` over it, on the phone the note of `near` over it
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
     Object.keys(notes).forEach(function (k) {
-      var q = notes[k]; if (!q || !O[k]) return;
-      var o = O[k], kind = A.obj[k][1], w = wide(q.t) / 2, x = o.x, y = G.under(o) + 23, side = k === 'in' && (kind === 'form' || kind === 'receipt' || kind === 'person' || kind === 'gate');
-      if (side) { x = o.x - 38 - w; y = o.y + 44; }
-      if (k === (phone ? 'near' : 'far')) y = o.y - TOP[kind];
-      var own = A.at && A.at[k] && A.at[k][phone ? 1 : 0];   // a place of its own, from the centre of the object: [wide, phone]
-      if (own) { x = o.x + own[0]; y = o.y + own[1]; }
-      if (!side) x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, x));
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
       over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
     if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
-    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: bot.tone, tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w14d10', title: "The Kotlin path: the same helper on the JVM", level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['same', '#9fd28f'], ['data', '#efb041', 1], ['no proof', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w14d10', title: 'The Kotlin path: the same helper on the JVM', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w14d10"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 18.757, "beats": [{"t": 0.5, "d": 4.499, "text": "The interviewer asks if the helper can run in Kotlin, like the other services."}, {"t": 5.749, "d": 4.262, "text": "Zoe writes it again, and only the training of models stays in Python."}, {"t": 10.761, "d": 3.149, "text": "Now she has two versions, but nothing shows that they do the same."}, {"t": 14.66, "d": 2.797, "text": "She needs a test that gives both the same inputs."}], "rule": ["warn", "The trap", "Two codebases side by side prove nothing."]}, {"dur": 13.921, "beats": [{"t": 0.5, "d": 3.816, "text": "Both versions read the same tasks and the same recorded replies."}, {"t": 5.066, "d": 3.674, "text": "Kotlin reads these files in place, because a copy changes over time."}, {"t": 9.49, "d": 3.131, "text": "The replies come from a file, so no model has to run."}], "rule": ["next", "Rule", "Read the test files in place, and copy none."]}, {"dur": 16.759, "beats": [{"t": 0.5, "d": 3.958, "text": "The Kotlin helper keeps all its data in one database, called Postgres."}, {"t": 5.208, "d": 3.734, "text": "A search finds the four policy texts that are closest to the question."}, {"t": 9.692, "d": 1.92, "text": "The payments are in the same database."}, {"t": 12.363, "d": 3.096, "text": "A lock on the bill makes two payment requests wait for each other."}], "rule": ["insight", "Key idea", "One database does the search and holds the money."]}, {"dur": 17.022, "beats": [{"t": 0.5, "d": 4.079, "text": "Each payment request starts a workflow, and the workflow waits for a person."}, {"t": 5.329, "d": 2.203, "text": "If the person approves, it pays once."}, {"t": 8.282, "d": 3.528, "text": "If nobody answers in 15 minutes, the request expires."}, {"t": 12.56, "d": 3.163, "text": "Each step also leaves a record that a test can read."}], "rule": ["next", "Rule", "Silence never approves."]}, {"dur": 19.582, "beats": [{"t": 0.5, "d": 3.637, "text": "The interviewer asks how Zoe knows that both do the same."}, {"t": 4.887, "d": 4.89, "text": "A script runs all 23 tasks on both versions, each in a clean folder."}, {"t": 10.526, "d": 4.047, "text": "It compares the sources, the decisions, the database rows and the checks."}, {"t": 15.324, "d": 2.958, "text": "The words may differ, but all 23 results are the same."}], "rule": ["insight", "Key idea", "Compare what the helper did. Its words may differ."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w14d10"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 9.318, "beats": [{"t": 0.5, "d": 2.305, "text": "The old code and the new one get a bill."}, {"t": 3.555, "d": 1.602, "text": "Each one sends its payment."}, {"t": 5.907, "d": 2.111, "text": "One cent stays behind on the table."}], "rule": ["warn", "The trap", "Green tests of the new version do not know the old one."]}, {"dur": 10.184, "beats": [{"t": 0.5, "d": 1.959, "text": "The tasks lie in one place."}, {"t": 3.209, "d": 2.485, "text": "A reply from the archive plays the model."}, {"t": 6.444, "d": 2.44, "text": "Two readers, and nobody makes a copy."}], "rule": ["next", "Rule", "One set of files, read in place."]}, {"dur": 9.387, "beats": [{"t": 0.5, "d": 2.12, "text": "A task runs through both sides."}, {"t": 3.37, "d": 2.42, "text": "The script looks into both databases."}, {"t": 6.539, "d": 1.548, "text": "The sentences stay out of it."}], "rule": ["insight", "Key idea", "Effects count, and not words."]}, {"dur": 11.605, "beats": [{"t": 0.5, "d": 3.471, "text": "A wrong limit goes in, and five lamps turn red."}, {"t": 4.721, "d": 2.865, "text": "A cut cent goes in, and no lamp turns red."}, {"t": 8.336, "d": 1.969, "text": "One more task brings it to light."}], "rule": ["warn", "Watch for", "A green check can have a hole."]}, {"dur": 10.454, "beats": [{"t": 0.5, "d": 2.17, "text": "A price with odd cents goes in."}, {"t": 3.42, "d": 2.197, "text": "A date at the end of the month follows."}, {"t": 6.367, "d": 2.787, "text": "A limit from the old side does not fit here."}], "rule": ["tip", "Tip", "Ask of each place: do both platforms do this in the same way?"]}, {"dur": 11.197, "beats": [{"t": 0.5, "d": 2.973, "text": "Two hands reach for one bill, and the lock lets one in."}, {"t": 4.223, "d": 2.008, "text": "Another request waits for a person."}, {"t": 6.981, "d": 2.916, "text": "The clock runs out, and the money stays where it is."}], "rule": ["next", "Rule", "No answer means no payment."]}, {"dur": 9.632, "beats": [{"t": 0.5, "d": 2.474, "text": "Copies of real requests go to the new side."}, {"t": 3.724, "d": 1.598, "text": "A few customers follow."}, {"t": 6.072, "d": 2.26, "text": "The old side stays warm for some weeks."}], "rule": ["tip", "Tip", "Write down each difference that you accept."]}]} };
   window.LESSON_STAGE = keep;
 })();
