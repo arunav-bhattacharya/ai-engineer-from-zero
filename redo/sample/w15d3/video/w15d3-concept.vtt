@@ -1,265 +1,253 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.291
-Mia builds a helper for a company that sends bill payments.
+00:00:00.800 --> 00:00:06.776
+A bank payment came back. The customer writes: my salary comes on the twelfth, not before, please.
 
-00:00:04.991 --> 00:00:09.419
-A customer writes: my payment came back, please not before the twelfth of January.
+00:00:07.476 --> 00:00:13.421
+But the AI helper of the bill app plans the fifth. On that day, the payment can fail again.
 
-00:00:10.120 --> 00:00:11.868
-The salary comes on that day.
+00:00:14.121 --> 00:00:19.359
+A checker reads this plan before it goes out. It compares each number, and it says yes.
 
-00:00:12.568 --> 00:00:15.946
-The helper writes a report with a plan: pay again on the fifth.
+00:00:20.059 --> 00:00:23.468
+So the customer gets the wrong day, and no error comes.
 
-00:00:16.646 --> 00:00:20.742
-Each run of the helper finishes, but twenty-seven of thirty-six answers are wrong.
+00:00:24.168 --> 00:00:28.277
+So the checker is wrong too. Nobody knew this, because nobody tested it.
 
-00:00:21.442 --> 00:00:23.854
-So who reads a report before it goes to a customer?
+00:00:28.977 --> 00:00:33.109
+So test the checker first, and only then let it repair the work of a model.
 
-00:00:24.554 --> 00:00:25.653
-Keep that question in mind.
+00:00:33.809 --> 00:00:38.241
+You learn how to write a checker, how to count its mistakes, and how to use it for repairs.
 
-00:00:27.853 --> 00:00:31.001
-Mia puts a checker between the helper and the customer.
+00:00:40.441 --> 00:00:45.410
+Mia is the developer of this helper. For each payment that came back, it writes a report.
 
-00:00:31.701 --> 00:00:35.634
-The first part of it is normal code, and not a model.
+00:00:46.110 --> 00:00:51.547
+A report has eleven fields, for example the pay date, the fees and the total, and a letter.
 
-00:00:36.334 --> 00:00:38.940
-A model is a weak reader of its own work.
+00:00:52.247 --> 00:00:58.606
+Mia tests it with twelve cases, three times each. Twenty-seven of thirty-six reports are wrong.
 
-00:00:39.640 --> 00:00:43.832
-The code reads the same bank data as the helper, and it compares each field.
+00:00:59.306 --> 00:01:03.922
+At this time, nothing stands between the helper and the customer. So Mia needs a reader there.
 
-00:00:44.532 --> 00:00:45.746
-Is the amount the same?
+00:01:04.622 --> 00:01:08.980
+She does not take the same model for this. A model is a weak reader of its own work.
 
-00:00:46.446 --> 00:00:48.975
-Are the fees right, and is the sum right?
+00:01:09.680 --> 00:01:11.050
+The first reader is code.
 
-00:00:49.675 --> 00:00:53.482
-Each broken rule gives a defect, with the name of the rule and the field.
+00:01:13.250 --> 00:01:18.539
+Her code reads the same bank data as the helper, and it has one rule for each kind of field.
 
-00:00:55.682 --> 00:00:57.463
-But look at the plan for this customer.
+00:01:19.239 --> 00:01:23.636
+Is the account allowed? Are the fees right? Is the total the sum?
 
-00:00:58.163 --> 00:01:01.023
-The bank allows that day, and the sum is right.
+00:01:24.336 --> 00:01:27.101
+If a rule fails, the code writes a defect.
 
-00:01:01.723 --> 00:01:05.057
-So each rule says yes, and the report goes out.
+00:01:27.801 --> 00:01:33.111
+A defect has the name of the rule, the field, the wrong value, and a hint with the right one.
 
-00:01:05.757 --> 00:01:08.260
-The rules read the report and the data.
+00:01:33.811 --> 00:01:36.390
+No defects? Then the report passes.
 
-00:01:08.960 --> 00:01:10.643
-They do not read the message.
+00:01:37.090 --> 00:01:42.590
+But these rules read only the report and the data. They do not read the message of the customer.
 
-00:01:11.343 --> 00:01:14.385
-A checker can be wrong too, so Mia must test it first.
+00:01:44.790 --> 00:01:48.376
+Before Mia trusts the checker, she thinks of the smoke alarm in her kitchen.
 
-00:01:16.585 --> 00:01:19.665
-Mia knows such a test from the smoke alarm in her kitchen.
+00:01:49.076 --> 00:01:53.875
+An alarm can fail in two ways. Real smoke comes, and it stays quiet.
 
-00:01:20.365 --> 00:01:22.485
-An alarm can fail in two ways.
+00:01:54.575 --> 00:01:57.275
+Or she only makes toast, and it rings for nothing.
 
-00:01:23.185 --> 00:01:25.730
-Real smoke comes, and the alarm stays quiet.
+00:01:57.975 --> 00:02:01.176
+So a good test needs both: smoke, and toast.
 
-00:01:26.430 --> 00:01:29.693
-Or she makes toast, and the alarm rings for nothing.
+00:02:01.876 --> 00:02:06.015
+An alarm that always rings passes the first test. But soon nobody listens to it.
 
-00:01:30.393 --> 00:01:31.659
-So she tests it with both.
+00:02:08.215 --> 00:02:12.902
+Now the same in the code. The alarm is the checker, and smoke is a bad report.
 
-00:01:32.359 --> 00:01:35.856
-With smoke it must ring, and with toast it must stay quiet.
+00:02:13.602 --> 00:02:16.744
+If it stays quiet at smoke, a customer gets a wrong letter.
 
-00:01:36.556 --> 00:01:40.314
-An alarm that always rings passes the first test, but nobody listens to it.
+00:02:17.444 --> 00:02:22.778
+Toast is a good report. If the alarm rings, good work goes back, and this costs time.
 
-00:01:42.514 --> 00:01:43.929
-The alarm is the checker.
+00:02:23.478 --> 00:02:29.080
+One thing is different: an alarm only says that something is wrong. A checker also says where.
 
-00:01:44.629 --> 00:01:47.663
-Smoke is a bad report, and toast is a good one.
+00:02:31.280 --> 00:02:37.066
+So Mia collects forty reports. She reads each one, and labels it: twenty good, twenty bad.
 
-00:01:48.363 --> 00:01:52.241
-If the alarm stays quiet at smoke, a customer gets a wrong answer.
+00:02:38.066 --> 00:02:41.544
+The checker reads all of them. It does not see the labels.
 
-00:01:52.941 --> 00:01:56.738
-If it rings at toast, a good report goes back, and that costs time.
+00:02:42.244 --> 00:02:46.371
+Then she counts two things. How many good ones does it accept? Sixteen of twenty.
 
-00:01:58.938 --> 00:02:02.192
-So Mia takes forty reports, and each one has a label.
+00:02:47.071 --> 00:02:50.568
+And how many bad ones does it stop? Only twelve of twenty.
 
-00:02:02.892 --> 00:02:05.059
-Twenty are good, and twenty are bad.
+00:02:51.268 --> 00:02:53.762
+So eight bad reports can still go to a customer.
 
-00:02:05.759 --> 00:02:08.787
-The checker reads all of them, and she counts both mistakes.
+00:02:55.962 --> 00:03:00.569
+The counts say how often the checker fails. The misses say why.
 
-00:02:09.487 --> 00:02:11.606
-It accepts sixteen of the twenty good reports.
+00:03:01.269 --> 00:03:03.241
+So Mia reads all twelve of them.
 
-00:02:12.306 --> 00:02:14.535
-It rejects twelve of the twenty bad ones.
+00:03:03.941 --> 00:03:09.589
+Four good reports failed because of their words. One letter has the date in words, not in numbers.
 
-00:02:15.235 --> 00:02:17.743
-So eight bad reports can still reach a customer.
+00:03:10.289 --> 00:03:14.351
+Four bad reports go against the wish of the customer, such as the wrong pay day.
 
-00:02:19.944 --> 00:02:23.163
-The counts say how often, and the misses say why.
+00:03:15.051 --> 00:03:20.137
+And four bad ones have a wrong sentence in the letter, for example: your money is on its way.
 
-00:02:23.863 --> 00:02:26.562
-Four good reports fail because of their words.
+00:03:22.337 --> 00:03:25.817
+A rule cannot read a wish in free text. A model can.
 
-00:02:27.362 --> 00:02:31.396
-One letter has the date in words, and the rule looks only for numbers.
+00:03:26.517 --> 00:03:31.099
+So Mia asks a model one small question, and she gives it only the message.
 
-00:02:32.096 --> 00:02:34.162
-The eight bad ones are of two kinds.
-
-00:02:34.862 --> 00:02:37.034
-Four plan against the wish of the customer.
-
-00:02:37.734 --> 00:02:39.559
-And four have a wrong sentence in the letter.
-
-00:02:41.759 --> 00:02:45.372
-The wish is only in the message, and rules cannot read it well.
-
-00:02:46.072 --> 00:02:50.430
-So Mia asks the model one small question, about the message alone.
-
-00:02:51.130 --> 00:02:52.862
+00:03:31.799 --> 00:03:33.682
 Which day does the customer ask for?
 
-00:02:53.562 --> 00:02:56.706
-The model answers with a date, and it does not judge the report.
+00:03:34.382 --> 00:03:37.656
+The model answers with a date. It does not judge the report.
 
-00:02:57.406 --> 00:03:00.558
-Then code compares that date with the day in the report.
+00:03:38.356 --> 00:03:44.141
+Then code compares this date with the pay date. They are different, so code writes a new defect.
 
-00:03:01.258 --> 00:03:03.864
-They differ, so now this report has a defect.
+00:03:46.341 --> 00:03:51.967
+Now the checker stops sixteen of the twenty bad reports, and it still accepts sixteen good ones.
 
-00:03:06.064 --> 00:03:09.728
-Now the checker rejects sixteen of the twenty bad reports.
+00:03:52.667 --> 00:03:57.591
+The last four bad ones have a wrong sentence, and no rule reads what a sentence means.
 
-00:03:10.428 --> 00:03:14.675
-The last four have a wrong sentence in the letter, such as: your money is on its way.
+00:03:58.291 --> 00:04:03.969
+And four good letters still fail. Such a mistake costs time, but it does no harm.
 
-00:03:15.375 --> 00:03:18.307
-No rule and no question reads what a letter means.
+00:04:04.669 --> 00:04:07.035
+A question to a model needs a test too.
 
-00:03:19.007 --> 00:03:21.049
-And the question needs a test too.
+00:04:07.735 --> 00:04:12.231
+In the first version, the model took a failed payment for one that the customer did not know.
 
-00:03:21.749 --> 00:03:25.848
-In the first version, the model took a failed payment for an unknown one.
+00:04:12.931 --> 00:04:17.466
+Mia made the words more exact. Then the answer was right in three of three runs.
 
-00:03:26.548 --> 00:03:30.731
-Mia made the words more exact, and then it was right in three of three runs.
+00:04:19.666 --> 00:04:23.366
+Now Mia trusts the checker enough for the next step: the repair loop.
 
-00:03:32.931 --> 00:03:35.731
-What does Mia do with a report that the checker rejects?
+00:04:24.066 --> 00:04:29.950
+For our customer, the first check finds three defects: the late fee, the total, and the day.
 
-00:03:36.431 --> 00:03:39.941
-She sends the defects back to the model, together with its last report.
+00:04:30.650 --> 00:04:34.841
+Code sends these defects back to the model, together with its last report.
 
-00:03:40.641 --> 00:03:45.461
-For this customer, the first check finds three: the late fee, the total and the day.
+00:04:35.541 --> 00:04:40.606
+Most hints hold the right value. The model puts it in, and it writes the letter again to fit.
 
-00:03:46.161 --> 00:03:49.111
-For most fields, the defect also holds the right value.
+00:04:41.306 --> 00:04:45.324
+The checker reads the new report. No defect is open, and the letter goes out.
 
-00:03:49.811 --> 00:03:53.055
-The model corrects the report, and the checker reads it again.
+00:04:47.524 --> 00:04:51.893
+Mia runs the same thirty-six runs again, now with the checker and the repair.
 
-00:03:53.755 --> 00:03:56.274
-Now nothing is open, and the letter goes out.
+00:04:52.593 --> 00:04:56.260
+Before, nine runs were solved, and twenty-seven wrong reports went out.
 
-00:03:58.474 --> 00:04:01.047
-Mia runs twelve cases, three times each.
+00:04:56.960 --> 00:05:00.679
+Now twenty-nine are solved, and seven stop with no letter.
 
-00:04:01.747 --> 00:04:05.660
-Without the checker, nine runs are solved, and twenty-seven wrong answers go out.
+00:05:01.379 --> 00:05:04.740
+And how many wrong ones go out? None, by these rules.
 
-00:04:06.360 --> 00:04:08.120
-Pause, and make a guess.
+00:05:05.440 --> 00:05:10.081
+But a wrong sentence can still pass, because the test uses the same rules for the letter.
 
-00:04:11.120 --> 00:04:12.655
-How many wrong answers go out now?
+00:05:10.781 --> 00:05:13.001
+So a person still reads some of the letters each week.
 
-00:04:13.355 --> 00:04:14.486
-None, by these rules.
+00:05:15.201 --> 00:05:18.927
+Why do seven runs stop? More rounds did not help them.
 
-00:04:15.186 --> 00:04:18.169
-Twenty-nine runs are solved, and seven stop with no answer.
-
-00:04:18.869 --> 00:04:23.416
-But be careful: the score uses the same rules for the letter, so both can miss the same mistake.
-
-00:04:25.616 --> 00:04:29.150
-Seven runs never pass, and the kitchen shows what to do.
-
-00:04:29.850 --> 00:04:32.776
-The alarm rings, so Mia switches the toaster off.
-
-00:04:33.476 --> 00:04:35.708
-It still rings, so she opens the window.
-
-00:04:36.408 --> 00:04:39.570
-If the smoke does not get less, she does not try for an hour.
-
-00:04:40.270 --> 00:04:42.794
-She goes out, and she calls the fire engine.
-
-00:04:44.994 --> 00:04:47.012
-The loop needs the same rule.
-
-00:04:47.712 --> 00:04:50.617
+00:05:19.627 --> 00:05:23.086
 After each round, code counts the open defects.
 
-00:04:51.317 --> 00:04:55.898
-If a defect comes back, or the number does not drop for two rounds, the loop is stuck.
+00:05:23.786 --> 00:05:27.005
+If the number does not drop for two rounds, the loop is stuck.
 
-00:04:56.598 --> 00:04:58.078
-And three repairs are the limit.
+00:05:27.705 --> 00:05:32.609
+If an old defect comes back, it is stuck too. And three repairs are the limit.
 
-00:04:58.778 --> 00:05:02.702
-One customer had a closed account, and the message named no other one.
+00:05:33.309 --> 00:05:37.871
+Then code stops the loop, and a person gets the case with the list of open defects.
 
-00:05:03.402 --> 00:05:06.246
-In each round, the model held on to its wrong plan.
+00:05:38.571 --> 00:05:42.756
+This is a good end. The customer gets a late letter, and not a wrong one.
 
-00:05:06.946 --> 00:05:10.322
-So a person takes the case, together with the list of open defects.
+00:05:44.956 --> 00:05:46.343
+When do you build a checker?
 
-00:05:12.522 --> 00:05:15.269
-So who reads a report before it goes to a customer?
+00:05:47.043 --> 00:05:52.095
+Can code compare the answer with data? Then write rules, and use them for repairs.
 
-00:05:15.969 --> 00:05:19.776
-First code reads it, with rules and one small question about the wish.
+00:05:52.795 --> 00:05:58.335
+Is one part only in free text? Then ask a model one small question, and let code decide.
 
-00:05:20.476 --> 00:05:23.982
-But test the checker first, with good and with bad reports.
+00:05:59.035 --> 00:06:04.867
+Is it a matter of taste, such as a friendly tone? Then a person or a tested judge reads it.
 
-00:05:24.682 --> 00:05:27.693
-Send each defect back, with the right value in it.
+00:06:05.567 --> 00:06:09.442
+And if a wrong answer costs almost nothing, a checker is too much work.
 
-00:05:28.393 --> 00:05:32.484
-And if two rounds bring nothing, stop, and give the case to a person.
+00:06:11.642 --> 00:06:14.777
+Do test the checker with good and with bad reports.
 
-00:05:33.184 --> 00:05:35.156
-Now go to the task on the page.
+00:06:15.477 --> 00:06:18.192
+Do count both mistakes, and read each miss.
 
-00:05:35.856 --> 00:05:39.124
-A good letter has the date in words, and the checker rejects it.
+00:06:18.892 --> 00:06:21.019
+Do write the right value into the hint.
 
-00:05:39.824 --> 00:05:42.091
-Change the rule, and watch both counts.
+00:06:21.719 --> 00:06:24.080
+Do stop when two rounds bring nothing.
+
+00:06:24.780 --> 00:06:27.860
+Do not ask the model that wrote the report: is it right?
+
+00:06:28.560 --> 00:06:30.925
+Do not trust a checker because it is quiet.
+
+00:06:31.625 --> 00:06:36.322
+And do not say that no wrong answer goes out. Say: none by these rules.
+
+00:06:38.522 --> 00:06:40.531
+Look at the whole picture one more time.
+
+00:06:41.231 --> 00:06:45.896
+The helper writes, and the checker reads. You tested this checker with labels.
+
+00:06:46.596 --> 00:06:52.767
+A report with defects goes back. A good one goes to the customer, and a stuck one to a person.
+
+00:06:53.467 --> 00:06:56.078
+Now run the test with the forty reports of this lesson.
+
+00:06:56.778 --> 00:06:59.180
+Find the good letter with the date in words.
+
+00:06:59.880 --> 00:07:03.982
+Change the rule so that it accepts this letter, and watch both counts.

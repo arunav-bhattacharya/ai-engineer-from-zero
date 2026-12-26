@@ -23,6 +23,7 @@
     s += t.says(326, 58, ['Why is there an extra', 'fee on my bill?'], { on: 1, off: 5, wait: '@why' }, { size: 28, tail: 40 });
     s += t.sheet(394, 212, 286, 132, 'Your app', { on: 1, off: 5, wait: '@why+1500' }, 1) + t.typing('c1t', 426, 302, { on: 1, off: '3@days', wait: '@why+1600' }) + t.words(425, 270, 32, ['No answer'], { on: 3, off: 5, wait: '@days' });
     s += t.note(556, 396, 'Label: none', { on: 3, off: 5, wait: '@no' });
+    s += t.note(556, 396, 'Expected: late fee', { on: 2, off: 3, wait: '@label' });
     s += t.note(950, 566, 'Your computer has 27 GB', { on: 4, off: 5, wait: '@computer' });
     s += t.name(84, 118, ['LoRA'], ['Train a small add-on,', 'and leave the model as it is'], { on: 5, wait: '@lora' }, '@small', 150);
     s += t.promise(92, 482, [['How it works', '@works'], ['How to train it', '@train'], ['How to use it', '@use']], 6);

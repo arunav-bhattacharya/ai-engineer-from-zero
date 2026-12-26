@@ -3,7 +3,7 @@
  "title": "Test the checker, then repair",
  "form": "one-video",
  "minutes": 70,
- "lead": "In the harness, every run of Mia's helper finishes, and 27 of 36 wrong answers go out. She needs a check before the exit. But a check can be wrong too, so she tests it first.",
+ "lead": "A customer asks for no payment before the 12th. The helper plans the 5th, and the checker lets it pass. In this lesson, you test the checker first, and then you use it to repair the work of a model.",
  "goal": "By the end you can write a checker, measure it on labelled reports, and use it in a repair loop that knows when to stop.",
  "guess": {
   "q": "A checker with rules in code reads 20 bad reports. The rules compare each field and each amount in the letter with the bank data. How many bad ones does it reject?",
@@ -42,7 +42,7 @@
   {
    "h": "Rules in code",
    "q": "Who reads the report before it leaves?",
-   "body": "Mia's helper needs a reader before the exit, because 27 of 36 wrong answers go out. The first reader is code. `longcase/checker.py` reads the same bank data as the helper and compares each field of the report with it.\n\n| Rule | It checks |\n|---|---|\n| R1 | The report has the right shape: 11 fields, no extra one |\n| R2 | The payment, the bill, the code and the amount are those of the data |\n| R3 | The policy allows the action for this payment |\n| R4 | The account is verified and can pay |\n| R5 | The pay date is not before the first allowed day |\n| R6 | Both fees are right |\n| R7 | The total is the amount plus the fees |\n| R8 | The letter agrees with the report |\n\nEach failed rule gives a defect with an ID, such as `R6:late_fee_usd`. The ID stays the same in each round, so a loop can count.\n\nA model that checks its own report is a weak reader. [Huang and others](https://arxiv.org/abs/2310.01798) name the problem in their title: large language models cannot self-correct reasoning yet.\n\nThe rules have a blind side. They read the report and the data, but not the message of the customer.",
+   "body": "Code reads it first. `longcase/checker.py` reads the same bank data as the helper and compares each field of the report with it.\n\n| Rule | It checks |\n|---|---|\n| R1 | The report has the right shape: 11 fields, no extra one |\n| R2 | The payment, the bill, the code and the amount are those of the data |\n| R3 | The policy allows the action for this payment |\n| R4 | The account is verified and can pay |\n| R5 | The pay date is not before the first allowed day |\n| R6 | Both fees are right |\n| R7 | The total is the amount plus the fees |\n| R8 | The letter agrees with the report |\n\nEach failed rule gives a defect with an ID:\n\n```json\n{\"id\": \"R6:late_fee_usd\", \"evidence\": \"0\", \"fix_hint\": \"30: the bill is due on 2027-01-08\"}\n```\n\nThe ID stays the same in each round, so a loop can count.\n\nA model that checks its own report is a weak reader. [Huang and others](https://arxiv.org/abs/2310.01798) name the problem in their title: large language models cannot self-correct reasoning yet.\n\nThe rules have a blind side. They read the report and the data, but not the message of the customer.",
    "refs": [
     {
      "title": "Large language models cannot self-correct reasoning yet (Huang and others, arXiv 2310.01798)",
@@ -55,18 +55,19 @@
     1,
     3
    ],
-   "still": "3.9"
+   "still": "3.98"
   },
   {
    "h": "Forty labelled reports",
    "q": "How good is the checker itself?",
-   "body": "Test the checker before a loop trusts it. `longcase/labelled.py` has 40 reports with a label, 20 good and 20 bad. A good one is the right report, with a letter in other words. A bad one has one change.\n\nThe checker can make two mistakes, so count both:\n\n- It rejects a good report. This costs a repair, or the time of a person.\n- It accepts a bad report. A customer gets it.\n\nThe rules alone accept 16 of 20 good reports, and they reject 12 of 20 bad ones. An earlier letter rule rejected only 8 of 20.\n\nRead the misses, not only the counts. Four good reports fail because of their words:\n\n- a date in words\n- \"160.60 dollars\", with no dollar sign\n- a safe sentence about a payment that was made\n- an amount of $1 for a test deposit\n\nThe 8 bad ones that pass are of two kinds. Four go against the message of the customer, such as a pay date before the salary day. The other four have wrong words in the letter, such as \"Your money is on its way\".\n\nOne author wrote the rules, the labels and the cases. So 16 and 12 describe this set. They do not describe checkers in general.",
+   "body": "Test the checker before a loop trusts it. `longcase/labelled.py` has 40 reports with a label, 20 good and 20 bad. A good one is the right report, with a letter in other words. A bad one has one change.\n\nThe checker can make two mistakes, so count both:\n\n- It rejects a good report. This costs a repair, or the time of a person.\n- It accepts a bad report. A customer gets it.\n\nThe rules alone accept 16 of 20 good reports, and they reject 12 of 20 bad ones. In the figure, you also see an earlier version with a weaker rule for the letter: it rejected only 8 of 20.\n\nRead the misses, not only the counts. Four good reports fail because of their words:\n\n- a date in words\n- \"160.60 dollars\", with no dollar sign\n- a safe sentence about a payment that was made\n- an amount of $1 for a test deposit\n\nThe 8 bad ones that pass are of two kinds. Four go against the message of the customer, such as a pay date before the salary day. The other four have wrong words in the letter, such as \"Your money is on its way\".\n\nOne author wrote the rules, the labels and the cases. So 16 and 12 describe this set. They do not describe checkers in general.",
    "refs": [],
    "fig": {
     "id": "grid",
     "title": "One question more: the checker rejects 16 of 20 bad reports, not 12",
     "lead": "Three versions of the checker on the same 40 reports.",
-    "caption": "The accent is the last version. Each version accepts 16 of the 20 good reports."
+    "caption": "The accent is the last version. Each version accepts 16 of the 20 good reports.",
+    "why": "three versions of the checker side by side; the film shows two of them"
    },
    "try": {
     "title": "Test the rules",
@@ -83,12 +84,12 @@
     4,
     7
    ],
-   "still": "6.9"
+   "still": "7.98"
   },
   {
    "h": "Ask about the customer",
    "q": "How can code see a wish that is only in the message?",
-   "body": "Ask the model one small question, and let code decide. `longcase/wish.py` sends only the message of the customer. The model gives back three fields:\n\n1. `unknown_payment`: does the customer say that somebody else made this payment?\n2. `day`: the day that the customer asks for, or null.\n3. `account`: the kind of account, or null.\n\nCode compares them with the report. For C-02 the answer is the day `2027-01-12`. A report with 5 January gets the defect `R9:pay_date`.\n\nWith this question, the checker rejects 16 of 20 bad reports. The four that still pass have a wrong sentence in the letter. No rule and no question reads what a letter means.\n\nA question needs a test too. The first version had a field `did_not_make_it`. For \"PAY-312 did not go through\", the model said true in 3 of 3 runs: it took a failed payment for an unknown one. The new version, `unknown_payment` with the words \"a payment that failed or came back is not enough\", was right there in 3 of 3 runs. In 36 runs it still gave one wrong true, in C-09, where it does no harm.",
+   "body": "Ask the model one small question, and let code decide. `longcase/wish.py` sends only the message of the customer. The model gives back three fields:\n\n1. `unknown_payment`: does the customer say that somebody else made this payment?\n2. `day`: the day that the customer asks for, or null.\n3. `account`: the kind of account, or null.\n\nCode compares them with the report. This is a new rule, R9. In case C-02, the customer writes \"not before 12 January\", and the answer of the model is the day `2027-01-12`. A report with 5 January gets this defect:\n\n```json\n{\"id\": \"R9:pay_date\", \"evidence\": \"2027-01-05\", \"fix_hint\": \"2027-01-12: the customer asks for 2027-01-12\"}\n```\n\nWith this question, the checker rejects 16 of 20 bad reports. The four that still pass have a wrong sentence in the letter. No rule and no question reads what a letter means.\n\nA question needs a test too. The first version had a field `did_not_make_it`. For \"PAY-312 did not go through\", the model said true in 3 of 3 runs: it took a failed payment for an unknown one. The new version, `unknown_payment` with the words \"a payment that failed or came back is not enough\", was right there in 3 of 3 runs. In 36 runs it still gave one wrong true, in C-09. There, the bank also calls the payment unknown, so the plan stays the same.",
    "refs": [],
    "try": {
     "title": "Add the question",
@@ -105,12 +106,12 @@
     8,
     9
    ],
-   "still": "8.9"
+   "still": "9.98"
   },
   {
    "h": "The repair loop",
    "q": "What do you do with a report that the checker rejects?",
-   "body": "Send the defects back to the model with its last report, and check again. This is the run of C-02:\n\n```text\n  round 0: 3 open  R6:late_fee_usd  R7:total_usd  R9:pay_date\n  round 1: 0 open\nend: accepted, all rules pass. 6 calls, 8,000 tokens\nthis run: solved\n```\n\nThe loop changes the numbers of the full set. 12 cases, 3 runs each, `qwen3.5:4b`:\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| In the harness | 9 | 27 | 0 | 26,900 |\n| With checker and repair | 29 | 0 | 7 | 10,369 |\n\nAll 36 runs together cost more: 300,693 tokens, against 242,098. One solved case costs less, because more cases are solved.\n\n**\"0 wrong out\" means 0 by these rules.** The checker and the score share the rules for the letter. A letter that both of them miss counts as solved.\n\nWhy does the loop work? For most fields, the hint of a defect holds the right value, and the model copies it. This is no magic of the model. It agrees with [a survey of self-correction](https://arxiv.org/abs/2406.01297): it works when the feedback from outside is reliable.",
+   "body": "Send the defects back to the model with its last report, and check again. This is the run of C-02:\n\n```text\n  round 0: 3 open  R6:late_fee_usd  R7:total_usd  R9:pay_date\n  round 1: 0 open\nend: accepted, all rules pass. 6 calls, 8,000 tokens\nthis run: solved\n```\n\nThe loop changes the numbers of the full set. 12 cases, 3 runs each, `qwen3.5:4b`:\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| In the harness | 9 | 27 | 0 | 26,900 |\n| With checker and repair | 29 | 0 | 7 | 10,369 |\n\nAll 36 runs together cost more: 300,693 tokens, against 242,098. One solved case costs less, because more cases are solved.\n\n**\"0 wrong out\" means 0 by these rules.** The score compares the fields with the known answer of each case. For the letter, it uses the same rules as the checker. A letter that both of them miss counts as solved.\n\nYou can also let code write the right numbers. But then the letter must change too, so here the model does both. Why does the loop work? For most fields, the hint of a defect holds the right value, and the model copies it. This is no magic of the model. It agrees with [a survey of self-correction](https://arxiv.org/abs/2406.01297): it works when the feedback from outside is reliable.",
    "refs": [
     {
      "title": "When can LLMs actually correct their own mistakes? (Kamoi and others, arXiv 2406.01297)",
@@ -122,7 +123,8 @@
     "id": "three",
     "title": "With a checker, the wrong answers become solved or stopped",
     "lead": "36 runs of each setup, `qwen3.5:4b`.",
-    "caption": "The accent is wrong out: 15, then 27, then 0 by these rules."
+    "caption": "The accent is wrong out: 15, then 27, then 0 by these rules.",
+    "why": "also the first setup without a harness, with its 15 wrong answers"
    },
    "try": {
     "title": "Repair one case, then all",
@@ -139,7 +141,7 @@
     10,
     11
    ],
-   "still": "10.9"
+   "still": "11.98"
   },
   {
    "h": "Know when it is stuck",
@@ -156,15 +158,33 @@
     ],
     "expect": "In our measure, C-05 stopped in 3 of 3 runs with `stuck: no drop for 2 rounds`. If your run is accepted, run C-12."
    },
-   "next": "The loop writes the full report again when one field is wrong. In w15d4 you cut the report into four parts, and you repair only the part that failed.",
+   "next": "Which habits keep a checker honest?",
    "steps": [
     12,
-    14
+    12
    ],
-   "still": "13.9"
+   "still": "12.98"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits keep a checker honest?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.98",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "next": "The loop writes the full report again when one field is wrong. In w15d4 you cut the report into four parts, and you repair only the part that failed.",
+   "body": "Each habit is one command or one line in the code of this lesson:\n\n| Do | How |\n|---|---|\n| Count again after each change of a rule | `uv run python -m w15.d3_repair --grid` |\n| Put new misses into the set | One more line in `ITEMS` of `longcase/labelled.py` |\n| Keep the ID of a defect the same | `rule:field`, so the loop sees an old defect again |\n| Read a sample of accepted letters | Four wrong sentences passed our checker |\n\n| Do not | Why |\n|---|---|\n| Change a rule and the labels at the same time | You cannot see which of them moved the count |\n| Take 16 of 20 as the quality of all checkers | One author wrote these 40 reports |\n| Give the model more than 3 repairs | More tries did not help. All 7 stopped runs had no drop for 2 rounds |\n\nNext action: do the task below, and make the rule accept a date in words."
   }
  ],
- "analogy": "Think of a smoke alarm. Before you trust it, you press the test button. A good test has two sides: does it ring with smoke, and is it quiet with toast?\n\n- Smoke with no alarm is a bad report that passes.\n- An alarm from toast is a good report that the checker rejects.\n- A camera in the hall sees what the alarm cannot smell. That is the small question about the customer.\n\nThe repair loop is the fire crew: it works on the place that the alarm names. When the third try changes nothing, the crew calls for help.\n\nThe picture fails at one point. A smoke alarm only says that something is wrong. Our checker says which field, and which value is right.",
+ "analogy": "Think of a smoke alarm. Before you trust it, you press the test button. A good test has two sides: does it ring with smoke, and is it quiet with toast?\n\n- Smoke with no alarm is a bad report that passes.\n- An alarm from toast is a good report that the checker rejects.\n\nThe repair loop is the fire crew: it works on the place that the alarm names. When the third try changes nothing, the crew calls for help.\n\nThe picture fails at one point. A smoke alarm only says that something is wrong. Our checker says which field, and which value is right.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -254,7 +274,7 @@
   "The first reader of a report is code: it compares each field with the data.",
   "Test the checker on labelled reports. Count good accepted and bad rejected.",
   "Rules alone: 16 of 20 good accepted, 12 of 20 bad rejected.",
-  "One small question about the message brings 12 to 16. Code decides, not the model.",
+  "One small question about the message raises this from 12 to 16. Code decides, not the model.",
   "With the repair loop: 29 solved, 0 wrong out by these rules, 7 stopped.",
   "A loop with no drop for 2 rounds is stuck. Stop it, and give it to a person."
  ],
@@ -328,11 +348,12 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How rules in code compare a report with the data",
-   "How to test the checker itself with labelled reports",
-   "How one small question lets code see a wish",
-   "How a repair loop uses the list of defects",
-   "How a loop knows that it is stuck"
+   "How rules in code read a report",
+   "How to count the two mistakes of a checker",
+   "How to read a wish in free text",
+   "How a repair loop corrects a report",
+   "When a loop must stop",
+   "Which habits keep a checker honest"
   ],
   "steps": [
    {
@@ -383,6 +404,16 @@
      "next",
      "Next",
      "The loop writes the full report again for one wrong field. A graph can repair only the part that failed."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 5,
+    "b": "After each change of a rule, Mia runs the labelled set again. She also reads some letters that the checker accepted. A new kind of mistake becomes one more labelled report.",
+    "c": [
+     "next",
+     "Rule",
+     "A quiet checker is not a proof. Count both kinds of mistake again."
     ]
    }
   ]

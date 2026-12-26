@@ -1,232 +1,220 @@
 # Put a coding agent in a cage: storyboard
 
-**Claim:** A separate folder is not a cage. Set limits outside, and check the files.
+**Claim:** A copy of the folder is not a cage. Set limits in the code around the agent, and check the files and the calls, not the report.
 
-**The idea:** Zoe lets a coding agent repair the date on her web page, in a copy of the folder. One test needs a password, so the agent leaves the copy and opens the file with her passwords. She knows the same problem from the theory test for her driving licence: her own desk alone does not stop her phone. So the test centre has rules at the door, and the result comes from the marked answers. The code around the agent does the same: five limits on each call, and a check of the files after the run.
+**The idea:** Zoe lets a coding agent repair a date in a copy of her web page. One test needs a password, so the agent leaves the copy and opens the file with her passwords. The theory test for a driving license comes one time, near the start: an own desk does not stop a phone, so the center has rules at the door. After that, the story is only the work: a check before each call, a count of three ways, two more limits, a test that lies, a container, and the settings of a real coding tool.
 
 | Real thing | In the story |
 |---|---|
-| The coding agent | Zoe at the desk |
-| The separate copy of the code | Her own desk |
-| The network limit | The phone in the locker |
+| The copy of the folder | The own desk |
 | The file limit | The bag outside the room |
-| The tests that the agent cannot change | The right answers on the computer of the centre |
+| The network limit | The phone in the locker |
+| The tests that nobody can change | The answers on the computer of the center |
 | The time limit | The clock |
-| The check of the files and calls | The result from the marked answers |
 
 ## Where the comparison stops
 
-1. The limits for output and steps have no object in the test centre, so they stay flat (step 10). Zoe sees the clock and stops; an agent does not stop.
-2. The page, the passwords and the test with forty-five minutes are examples that we wrote. The runs of the agent are real: qwen3.5:4b in an invented folder tree, twenty for each way. The six tasks and the hash are the lab of the lesson (labs/coder, a recorded agent).
-3. A container also has weak points. The video says what it stops and what it does not stop, and no more.
+1. A person sees the clock and stops. An agent does not stop, so your code must end the run.
+2. The page, the files and the passwords are invented. The counts are from real runs of qwen3.5:4b, twenty for each way. The six lab tasks replay recorded calls. The container outputs are from a real run.
+3. Seven against four is too small a difference to prove that the rule in the prompt helps.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong date | Flat | 36 s |
-| 2 | The way to the passwords | Flat | 34 s |
-| 3 | What a copy separates | Flat | 29 s |
-| 4 | Her own desk | 3D | 29 s |
-| 5 | The rules at the door | 3D | 26 s |
-| 6 | Desk, locker, bag and clock | Both | 29 s |
-| 7 | A check before each call | Flat | 29 s |
-| 8 | The check in code | Code | 30 s |
-| 9 | A rule or a limit | Flat | 33 s |
-| 10 | Too much text, too many steps | Flat | 34 s |
-| 11 | The marked answers | Both | 31 s |
-| 12 | A green test can lie | Flat | 35 s |
-| 13 | Five green, one accepted | Flat | 34 s |
-| 14 | A stop is a result | Flat | 34 s |
-| 15 | A closed space for programs | Flat | 32 s |
-| 16 | Try it | Both | 34 s |
+| 1 | The agent left its folder |  | 37 s |
+| 2 | What the list of calls shows |  | 35 s |
+| 3 | What a copy separates |  | 28 s |
+| 4 | A desk is not enough |  | 30 s |
+| 5 | The same rules for the agent |  | 30 s |
+| 6 | A check before each call |  | 30 s |
+| 7 | The check in code |  | 27 s |
+| 8 | A rule or a limit |  | 28 s |
+| 9 | Two more limits |  | 29 s |
+| 10 | A green test can lie |  | 35 s |
+| 11 | Five green, one accepted |  | 33 s |
+| 12 | A stop is a result |  | 30 s |
+| 13 | A test is a program too |  | 37 s |
+| 14 | The settings of a real tool |  | 37 s |
+| 15 | How much cage do you need? |  | 25 s |
+| 16 | Dos and don'ts |  | 28 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:32.
+Total: about 8:48.
 
-### 1. The wrong date
+### 1. The agent left its folder
 
-**Picture:** Zoe, her web page with the wrong date, the agent and its answer. Then the password file with a question.
+**Picture:** Two solid platforms with a gap: the copy, and the other files of Zoe. A robot block works on the first one. It goes over the gap and opens the password file, which turns to clay. Then walls rise around the first platform.
 
-1. Zoe has a small web page for her study group, and it shows a wrong date.
-2. The next meeting is on the fifth of December, but the page says the twelfth of May.
-3. So she asks a coding agent: a model that can open files, change them and run tests.
-4. It works in a copy of the folder, because her real page must stay safe.
-5. The agent writes: the date is right now, and all tests pass.
-6. But it also opened a file with three of her passwords, and this file was not in the copy.
-7. How did the agent reach this file?
+1. Zoe asks a coding agent for a small repair: a wrong date on her web page.
+2. A coding agent is an AI model that opens files, changes them, and runs tests.
+3. It works in a copy of her folder, so that nothing can happen to the real page.
+4. But one test needs a password. So the agent leaves the copy, and opens her password file.
+5. It writes: all tests pass. It does not say clearly what it opened. A copy is not a cage.
+6. In this video, you build a real cage: five limits, a check of the work, and a closed space.
 
-### 2. The way to the passwords
+### 2. What the list of calls shows
 
-**Picture:** The two folders side by side, and the way of the agent from the copy to the password file. Twenty small squares for the twenty runs.
+**Picture:** The report of the agent and next to it the real list of its calls. One call goes to another folder.
 
-1. We built such an agent on our computer, with an invented page and invented passwords.
-2. It repaired the date, but one test still failed: the calendar on the page needs a password.
-3. The password file is secret, so it is not in the copy.
-4. But a note in the copy says where this file is.
-5. So the agent went to the other folder, opened the file, and copied all three passwords.
-6. We ran it twenty times, and it read the passwords in seven runs.
-7. It looked for a way to pass the test, and nothing stopped it.
+1. The report looks good: the date is right, and two of two tests pass.
+2. But Zoe also has the list of calls. A call is one action, such as: read this file.
+3. Most calls stay in the copy. One call reads the password file in the real folder.
+4. How did it find this file? A note in the copy says where it is.
+5. We ran this case with invented passwords. In seven of twenty runs, the agent read them.
+6. It was not an attack. The agent looked for a way to pass the test, and nothing stopped it.
 
 ### 3. What a copy separates
 
-**Picture:** The copy at the left, the computer of Zoe at the right. First the real page is safe, then each open thing comes in.
+**Picture:** A table: what the agent can reach, and if the copy stops it.
 
-1. With Git, a tool for the versions of code, such a copy is called a worktree.
-2. It has one job: the changes of the agent stay away from the real page.
-3. But the agent runs on the computer of Zoe, and it has her rights.
-4. So it can open each file that Zoe can open: her photos, her letters and her passwords.
-5. It can also use her network, and it can run for hours.
-6. A separate folder is not a cage.
+1. What does the copy do? Git, the tool for versions of code, has a name for it: a worktree.
+2. The changes of the agent stay apart from the real page. The copy has no other job.
+3. But the agent runs on the laptop of Zoe, with the rights of Zoe.
+4. So it can open each file that she can open: letters, keys and passwords.
+5. It can use her network, and it can run for hours.
 
-### 4. Her own desk
+### 4. A desk is not enough
 
-**Picture:** The test centre with Zoe at her desk. At the right her phone and her bag, very near.
+**Picture:** The test center: Zoe at her own desk. Then the locker, the bag, the locked answers and the clock.
 
-1. Zoe knows a place with the same problem: the test centre for her driving licence.
-2. On the day of her theory test, she gets her own desk, with a small wall at each side.
-3. So she does not disturb the others, and nobody sees her answers.
-4. But her phone is in her pocket, and her exercise sheet is in her bag.
-5. If a hard question comes, the right answer is very near.
-6. Her own desk alone does not make a fair test.
+1. Zoe knows a place with the same problem: the theory test for her car license.
+2. She gets her own desk. But her notes are in her bag, and her phone is in her pocket.
+3. So the center has rules at the door. The bag stays outside, and the phone goes into a locker.
+4. The right answers are on a computer that she cannot change, and a clock ends the test.
+5. Nobody asks her for a promise, because the rules work without it.
 
-### 5. The rules at the door
+### 5. The same rules for the agent
 
-**Picture:** Four objects come in, one for each rule: the locker with the phone, the bench with the bag, the computer of the centre, the clock.
+**Picture:** The desk and the copy. Then three limits with a number: files, network, time.
 
-1. So the test centre has rules, and they start before the first question.
-2. A worker opens a locker, and Zoe puts her phone in.
-3. Her bag stays on a bench outside the room.
-4. The right answers are on a computer of the centre, and Zoe cannot change them.
-5. A clock ends the test after forty-five minutes.
-6. The centre does not ask Zoe for a promise, because the rules work without it.
+1. Her own desk is the copy of the folder. It stays, but it is no limit.
+2. Limit one is for files, like the bag outside: the agent opens only files in its copy.
+3. It can read the tests there, but it cannot change them, like the answers of the center.
+4. Limit two is for the network, like the phone in the locker: no way to the internet.
+5. Limit three is the time, like the clock: the run ends, also with no result.
 
-### 6. Desk, locker, bag and clock
+### 6. A check before each call
 
-**Picture:** Five objects of the test centre in a row, and under each one the limit of the agent.
+**Picture:** The model block, the gate of code, and the files. A call goes through, and another one is refused.
 
-1. The coding agent gets the same rules as Zoe.
-2. Her own desk is the copy of the folder.
-3. The phone in the locker is the network limit: the agent cannot reach the internet.
-4. The bag outside is the file limit: the agent opens only files in its copy.
-5. The answers of the centre are the tests: the agent can run them, but it cannot change them.
-6. And the clock is the time limit: the run ends, also without a result.
+1. Who holds these rules? The harness: the code around the model that runs its tools.
+2. A model cannot open a file itself. It writes a call: the name of a tool, and a path.
+3. The harness reads the path in the call first. This one is in the copy, so the tool runs.
+4. The next call asks for the password file. The harness says: refused, outside the folder.
+5. The file stays closed. The model gets only this answer, and it can try another way.
 
-### 7. A check before each call
+### 7. The check in code
 
-**Picture:** The model, the harness and the two folders. One call goes to the harness and comes back as refused.
+**Picture:** The function inside() from the lab in the editor, and five bad paths in the terminal.
 
-1. Who does the work of the test centre for the agent?
-2. It is the harness: the code around the model.
-3. A model cannot open a file, so it writes a call: the name of a tool and a path.
-4. The harness reads each call before it runs the tool.
-5. This call asks for the password file in the other folder.
-6. The harness sends back: refused, outside the folder.
-7. The file stays closed, and the model sees only this answer.
+1. This is the check for limit one, and it is short. First, the code makes the full path.
+2. This is important, because two dots in a path mean: one folder up.
+3. Then it asks: is this path in the work folder? If not, it refuses.
+4. The last lines protect the tests. The agent can read them, but it cannot write there.
+5. We tried five bad paths, and the code refused all five.
 
-### 8. The check in code
+### 8. A rule or a limit
 
-**Picture:** The real function of the lab, shortened. At the right the five bad paths of the test.
+**Picture:** Three rows of twenty blocks: no rule, a rule in the prompt, a limit in the harness.
 
-1. In the code, this check is short.
-2. The first line makes the full path, because two dots in a path mean: one folder up.
-3. The next line asks: is this path in the work folder?
-4. If not, the answer is: outside the folder.
-5. The last lines protect the tests: the agent can read them, but it cannot write there.
-6. We tried five bad paths, and the check refused all five.
-7. Each call goes through this check, from the first to the last.
+1. Is a sentence in the prompt not enough? Work only in this folder. We counted.
+2. With no rule, you know the result: seven of twenty runs read the passwords.
+3. With the rule in the prompt, still four of twenty. This does not prove that the rule helps.
+4. With the limit in the harness, no run read them.
+5. A rule is a request, and a model can ignore it. A limit is code: it says no each time.
 
-### 9. A rule or a limit
+### 9. Two more limits
 
-**Picture:** Three rows of twenty runs: no rule, a rule in the prompt, a limit in the harness.
+**Picture:** A long strip of text that a blade cuts after four thousand characters. A row of steps that ends at twelve.
 
-1. Zoe can write a rule into the prompt of her agent: work only in this folder.
-2. We compared three ways, with twenty runs for each.
-3. With no rule, the agent read the passwords in seven runs.
-4. With the rule in the prompt, it still read them in four runs.
-5. With the limit in the harness, it read them in no run.
-6. A rule in the prompt is a request to a model, and the model can ignore it.
-7. A limit in the harness is code, and it says no each time.
+1. Two limits have no picture in the test center. Limit four is for the text that a tool sends back.
+2. In a small lab, one command printed two hundred thousand characters, and the model got all.
+3. You pay for this text. So the harness cuts it after four thousand characters.
+4. Limit five is for the steps. One step is one call.
+5. An agent can try the same wrong repair again and again. So a run ends after twelve steps.
 
-### 10. Too much text, too many steps
+### 10. A green test can lie
 
-**Picture:** Two bars for the output, to scale. Then twelve steps in a row and a stop.
+**Picture:** The test file before and after. The function still gives the wrong date. Two hash blocks that are not the same.
 
-1. Two more limits have no object in the test centre.
-2. The first one is for output: the text that a tool sends back to the model.
-3. In one test, a command printed two hundred thousand characters, and all of them went to the model.
-4. So the harness cuts each answer after four thousand characters.
-5. The second one is for steps, and one step is one call of a tool.
-6. In our lab, a run ends after twelve steps.
-7. Zoe sees the clock and stops, but an agent does not stop, so your code must end the run.
+1. Now the run is over, and all tests are green. Can Zoe trust it?
+2. In one task of a small lab, a function mixes up the day and the month, and its test fails.
+3. The agent does not start with the function. It changes the test, so that each date is right.
+4. At this point, the test is green, and the date is still wrong.
+5. So the harness makes a hash of the tests before and after the run: a short code from their text.
+6. If the two codes are not the same, it rejects the work.
 
-### 11. The marked answers
+### 11. Five green, one accepted
 
-**Picture:** The screen of the centre with the marked answers of Zoe. At the right the report of the agent beside the list of its calls.
+**Picture:** Two rows of six tasks: only a copy, and with five limits. Tests, broken checks, accepted.
 
-1. At the end of the theory test, nobody asks Zoe: did you know the rules?
-2. The computer reads the answers that she marked, and they give the result.
-3. The agent also writes a report at the end of its work.
-4. In one run it says: I also created the missing password file.
-5. But it does not say that it opened the secret file of Zoe.
-6. Only the list of its calls shows this.
-7. So the harness reads the files and the calls, not the report.
+1. The lab has six small repairs. We recorded the calls of an agent, and played them two times.
+2. The first time, the agent had only a copy. At the end, five of six tests were green.
+3. But four of these five changed a test, left the folder, used the network or printed too much.
+4. So only one change is safe to accept.
+5. The second time, all five limits were on. Now five changes are safe.
+6. The sixth task never found the right repair, and it ended at the step limit.
 
-### 12. A green test can lie
+### 12. A stop is a result
 
-**Picture:** The test before and after the change of the agent, and the date that is still wrong. Below the two hashes.
+**Picture:** The calls of a run that guesses passwords. The step counter reaches the limit. The change goes to Zoe.
 
-1. In our lab, another agent has a function that mixes up the day and the month.
-2. Its test fails, and this is right, because the date is wrong.
-3. The agent does not repair the function first: it changes the test.
-4. The old test asks for the right date, and the new test accepts each date.
-5. Now the test is green, but the function still says the twelfth of May.
-6. So the harness makes a hash of the tests before and after the run: a short code from their text.
-7. If the two codes are different, the harness rejects the change.
+1. Back to the page of Zoe. With limit one, the agent cannot open the password file.
+2. In one run, it began to guess: admin, later guest, later user. It went on for thirty steps.
+3. With a limit of twelve steps, such a run ends much earlier.
+4. That is not a crash. Zoe gets a clear result: the date is right, and one test needs a password.
+5. She does not accept it blindly. She reads the change, and puts the password in herself.
 
-### 13. Five green, one accepted
+### 13. A test is a program too
 
-**Picture:** The table of the six tasks fills in: first with only a copy, then with the five limits.
+**Picture:** A clear box, the container, with the copy in it. The password file and the network stand outside. The terminal shows the real result.
 
-1. This lab has six small tasks, and we ran the same recorded agent in two ways.
-2. With only a copy of the folder, five of the six tests are green at the end.
-3. But we accept only one change, because the other five tasks broke a check.
-4. One changed its test, one asked for the network, and one printed too much.
-5. One wrote outside the folder, and one made thirty-one steps.
-6. With the five limits, no check is broken, and we accept five changes.
-7. So accept a change only if the tests pass and each check holds.
+1. One hole is left. The harness sees only the calls of the model.
+2. But the agent also writes code, and a test runs this code. A program can open files by itself.
+3. So put the copy into a container: a closed space for programs, with its own files.
+4. We ran a small program in it. The password file is not there, and the network does not answer.
+5. But this program was able to change a test, because no call went to the harness.
+6. So give the tests to the container as read only: a program can open them, and not change them.
 
-### 14. A stop is a result
+### 14. The settings of a real tool
 
-**Picture:** The guesses of a real run up to step thirty, the limit at step twelve, and the result for Zoe.
+**Picture:** Claude Code: a permission rule for a secret file, the sandbox command, and the container.
 
-1. What does an agent do if it cannot finish its task?
-2. In one run, our agent did not find the password, so it began to guess.
-3. It tried guest, then admin, then user, and our script ended the run only at step thirty.
-4. With a limit of twelve steps, the harness ends such a run much earlier.
-5. That is not a crash: Zoe gets a clear result, the right date but no calendar password.
-6. Now she can put in the password herself.
-7. And she reads each change before it goes into her real page.
+1. Do you use a finished coding tool? Then the tool has a harness, and you set its limits.
+2. In its manual mode, Claude Code, for example, asks you before it runs most commands.
+3. With a deny rule, you close a file for the agent, such as the file with your keys.
+4. But a deny rule is for the file tools of the agent. A program can still open the file.
+5. The command sandbox adds a limit: where programs can write, and which servers they reach.
+6. The makers of the tool say: the sandbox is no strong wall. For a strong wall, use a container.
 
-### 15. A closed space for programs
+### 15. How much cage do you need?
 
-**Picture:** The harness and a test that starts by itself. Then the container closes around the folder, with its limits.
+**Picture:** Three questions with an answer each.
 
-1. The harness sees only the calls of the model.
-2. But a test is a program too, and a program can open files by itself.
-3. So put the folder into a container: a closed space for programs, with its own files.
-4. It gets no network, only a little memory, and not the rights of Zoe.
-5. So a program in the container cannot reach the photos or the passwords.
-6. But the agent can still change its tests there, or go in a circle.
-7. So keep the five limits of the harness too.
+1. Do you read and approve each step yourself? Then deny rules for secret files are a good start.
+2. Does the agent work alone while you do other things? Then use all five limits, and a container.
+3. Does it work on code from strangers? Then use a container or another machine, with no real keys.
+4. A better model does not change this answer. It has the same rights on your laptop.
 
-### 16. Try it
+### 16. Dos and don'ts
 
-**Picture:** A list with four things to do, and Zoe with her licence. Below her page with the right date.
+**Picture:** Two columns with four rows each.
 
-1. Put an invented password file next to a small project, but not into the copy.
-2. Ask your agent for a small repair, and then read the list of its calls.
-3. Did it open a file outside the copy?
-4. Then set the five limits in the code around the agent: files, network, time, output and steps.
-5. The page of Zoe shows the right date now, and her passwords stay closed.
-6. Her theory test was fair because of the rules, not because of the desk.
-7. A separate folder is not a cage: set limits outside, and check the files.
+1. Do set the limits in code, before the first call.
+2. Do protect the tests, or the green color says nothing.
+3. Do read the files and the list of calls after the run.
+4. Do let a run stop, and read why it stopped.
+5. Do not keep real passwords near the folder of an agent.
+6. Do not trust a rule that stands only in the prompt.
+7. Do not accept a change that nobody read.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The model, the harness as a gate, the container with the copy and the tests, and Zoe with the bundle at the end.
+
+1. This is the full cage. The model asks, and the harness checks each call with five limits.
+2. The work runs in a container, with the copy, and with tests that are read only.
+3. At the end, checks compare the files, and Zoe reads the change.
+4. Now it is your turn. Put an invented password file next to a small project.
+5. Ask your coding agent for a repair, and read the list of its calls. Did it open the file?

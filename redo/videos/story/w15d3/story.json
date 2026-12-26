@@ -2,8 +2,8 @@
  "slug": "w15d3-concept",
  "lesson": "w15d3",
  "title": "Test the checker, then repair",
- "claim": "Test the checker with good and with bad reports before you trust it, then let it repair, and stop when nothing gets better.",
- "idea": "The helper of Mia writes reports, and most of its wrong answers go out. She puts a checker before the exit. But a checker can be wrong too, as a smoke alarm can: it can stay quiet at smoke, or ring at toast. So she tests it with forty labelled reports and counts both mistakes. Then the checker sends its defects back to the model. If two rounds bring nothing, a person takes the case, as the fire engine comes when the smoke stays.",
+ "claim": "Test the checker with good and with bad reports before you trust it. Then let it repair, and stop when nothing gets better.",
+ "idea": "The helper of Mia writes reports about payments that came back, and most of its wrong ones go out. She puts a checker before the exit. But a checker can be wrong too, as a smoke alarm can: it can stay quiet at smoke, or ring at toast. So she tests it with forty labelled reports and counts both mistakes. Then the checker sends its defects back to the model, and a run that is stuck goes to a person.",
  "map": [
   [
    "The checker",
@@ -24,235 +24,239 @@
   [
    "A good report that is rejected",
    "The alarm rings at toast"
-  ],
-  [
-   "A repair round",
-   "The toaster off, the window open"
-  ],
-  [
-   "A person takes the case",
-   "The fire engine"
   ]
  ],
  "limits": [
-  "A smoke alarm only says that something is wrong. The checker also says which field, and mostly which value is right.",
-  "The question to the model has no partner in the kitchen. Steps 8 and 9 show it flat.",
-  "The counts are real runs of the page with qwen3.5:4b. One author wrote the rules, the labels and the cases."
+  "A smoke alarm only says that something is wrong. The checker also says which field. Step 5 says it.",
+  "The counts are real runs of the lab with a small local model. One author wrote the rules, the labels and the cases."
  ],
- "poster": "4.6",
+ "poster": "6.4",
  "say": {},
  "steps": [
   {
-   "title": "A wrong answer goes out",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The message of the customer, the report with the wrong day, the customer. 27 of 36 squares are red.",
+   "title": "The checker says yes",
+   "picture": "A letter with the wrong day goes as a solid block to a glass gate, the checker. The gate lets it through, and it stays green. At the customer, the block turns to clay. The name of the topic.",
+   "open": {
+    "problem": "A customer asks for no payment before the salary day. The helper plans an earlier day, and the checker lets the plan pass. Nobody tested the checker.",
+    "topic": "Test the checker, then repair",
+    "promise": "You learn how to write a checker, how to count its mistakes, and how to use it for repairs."
+   },
    "lines": [
-    "Mia builds a helper for a company that sends bill payments.",
-    "A customer writes: my payment came back, please not before the twelfth of January.",
-    "The salary comes on that day.",
-    "The helper writes a report with a plan: pay again on the fifth.",
-    "Each run of the helper finishes, but twenty-seven of thirty-six answers are wrong.",
-    "So who reads a report before it goes to a customer?",
-    "Keep that question in mind."
+    "A bank payment came back. The customer writes: my salary comes on the twelfth, not before, please.",
+    "But the AI helper of the bill app plans the fifth. On that day, the payment can fail again.",
+    "A checker reads this plan before it goes out. It compares each number, and it says yes.",
+    "So the customer gets the wrong day, and no error comes.",
+    "So the checker is wrong too. Nobody knew this, because nobody tested it.",
+    "So test the checker first, and only then let it repair the work of a model.",
+    "You learn how to write a checker, how to count its mistakes, and how to use it for repairs."
+   ]
+  },
+  {
+   "title": "Twenty-seven wrong letters",
+   "picture": "Mia with the result of thirty-six runs as small squares, and the place for a checker between the helper and the customer.",
+   "lines": [
+    "Mia is the developer of this helper. For each payment that came back, it writes a report.",
+    "A report has eleven fields, for example the pay date, the fees and the total, and a letter.",
+    "Mia tests it with twelve cases, three times each. Twenty-seven of thirty-six reports are wrong.",
+    "At this time, nothing stands between the helper and the customer. So Mia needs a reader there.",
+    "She does not take the same model for this. A model is a weak reader of its own work.",
+    "The first reader is code."
    ]
   },
   {
    "title": "Rules in code",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The report beside the bank data. Three rows are compared, the late fee fails and becomes a defect with an id.",
+   "picture": "The rule of the late fee in the editor, and the defect that comes out when it fails.",
    "lines": [
-    "Mia puts a checker between the helper and the customer.",
-    "The first part of it is normal code, and not a model.",
-    "A model is a weak reader of its own work.",
-    "The code reads the same bank data as the helper, and it compares each field.",
-    "Is the amount the same?",
-    "Are the fees right, and is the sum right?",
-    "Each broken rule gives a defect, with the name of the rule and the field."
-   ]
-  },
-  {
-   "title": "What the rules cannot see",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The report of the customer with the fifth of January: each rule says yes. The message lies outside.",
-   "lines": [
-    "But look at the plan for this customer.",
-    "The bank allows that day, and the sum is right.",
-    "So each rule says yes, and the report goes out.",
-    "The rules read the report and the data.",
-    "They do not read the message.",
-    "A checker can be wrong too, so Mia must test it first."
+    "Her code reads the same bank data as the helper, and it has one rule for each kind of field.",
+    "Is the account allowed? Are the fees right? Is the total the sum?",
+    "If a rule fails, the code writes a defect.",
+    "A defect has the name of the rule, the field, the wrong value, and a hint with the right one.",
+    "No defects? Then the report passes.",
+    "But these rules read only the report and the data. They do not read the message of the customer."
    ]
   },
   {
    "title": "The smoke alarm",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The kitchen of Mia. Real smoke and a quiet alarm; toast and an alarm that rings. Then the test with both.",
+   "picture": "The kitchen of Mia with the smoke alarm, once with real smoke and once with toast.",
    "lines": [
-    "Mia knows such a test from the smoke alarm in her kitchen.",
-    "An alarm can fail in two ways.",
-    "Real smoke comes, and the alarm stays quiet.",
-    "Or she makes toast, and the alarm rings for nothing.",
-    "So she tests it with both.",
-    "With smoke it must ring, and with toast it must stay quiet.",
-    "An alarm that always rings passes the first test, but nobody listens to it."
+    "Before Mia trusts the checker, she thinks of the smoke alarm in her kitchen.",
+    "An alarm can fail in two ways. Real smoke comes, and it stays quiet.",
+    "Or she only makes toast, and it rings for nothing.",
+    "So a good test needs both: smoke, and toast.",
+    "An alarm that always rings passes the first test. But soon nobody listens to it."
    ]
   },
   {
-   "title": "Who is who",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "Four pairs: alarm and checker, smoke and bad report, toast and good report, and what each mistake costs.",
+   "title": "The same for the checker",
+   "picture": "A table with two columns: in the kitchen, in the code.",
    "lines": [
-    "The alarm is the checker.",
-    "Smoke is a bad report, and toast is a good one.",
-    "If the alarm stays quiet at smoke, a customer gets a wrong answer.",
-    "If it rings at toast, a good report goes back, and that costs time."
+    "Now the same in the code. The alarm is the checker, and smoke is a bad report.",
+    "If it stays quiet at smoke, a customer gets a wrong letter.",
+    "Toast is a good report. If the alarm rings, good work goes back, and this costs time.",
+    "One thing is different: an alarm only says that something is wrong. A checker also says where."
    ]
   },
   {
-   "title": "Forty labelled reports",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two groups of twenty squares. 16 good ones pass, 12 bad ones stop, 8 bad ones pass.",
+   "title": "Forty reports with labels",
+   "picture": "Two glass trays with twenty small solid tiles each: good reports and bad reports. The checker marks them, and two counts come out.",
    "lines": [
-    "So Mia takes forty reports, and each one has a label.",
-    "Twenty are good, and twenty are bad.",
-    "The checker reads all of them, and she counts both mistakes.",
-    "It accepts sixteen of the twenty good reports.",
-    "It rejects twelve of the twenty bad ones.",
-    "So eight bad reports can still reach a customer."
+    "So Mia collects forty reports. She reads each one, and labels it: twenty good, twenty bad.",
+    "The checker reads all of them. It does not see the labels.",
+    "Then she counts two things. How many good ones does it accept? Sixteen of twenty.",
+    "And how many bad ones does it stop? Only twelve of twenty.",
+    "So eight bad reports can still go to a customer."
    ]
   },
   {
    "title": "Read each miss",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two lists with real letters: good ones that fail for their words, bad ones that pass.",
+   "picture": "The terminal with the misses, and three groups: the words of good letters, the wish, the wrong sentence.",
    "lines": [
-    "The counts say how often, and the misses say why.",
-    "Four good reports fail because of their words.",
-    "One letter has the date in words, and the rule looks only for numbers.",
-    "The eight bad ones are of two kinds.",
-    "Four plan against the wish of the customer.",
-    "And four have a wrong sentence in the letter."
+    "The counts say how often the checker fails. The misses say why.",
+    "So Mia reads all twelve of them.",
+    "Four good reports failed because of their words. One letter has the date in words, not in numbers.",
+    "Four bad reports go against the wish of the customer, such as the wrong pay day.",
+    "And four bad ones have a wrong sentence in the letter, for example: your money is on its way."
    ]
   },
   {
    "title": "One small question",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Only the message goes to the model. The answer is three fields. Code compares the day with the report.",
+   "picture": "The message as a solid block goes to a model, a date comes out, and code compares it with the report.",
    "lines": [
-    "The wish is only in the message, and rules cannot read it well.",
-    "So Mia asks the model one small question, about the message alone.",
+    "A rule cannot read a wish in free text. A model can.",
+    "So Mia asks a model one small question, and she gives it only the message.",
     "Which day does the customer ask for?",
-    "The model answers with a date, and it does not judge the report.",
-    "Then code compares that date with the day in the report.",
-    "They differ, so now this report has a defect."
+    "The model answers with a date. It does not judge the report.",
+    "Then code compares this date with the pay date. They are different, so code writes a new defect."
    ]
   },
   {
-   "title": "From twelve to sixteen",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two bars: 12 and 16 of 20. Beside them a letter that still passes, and the two versions of the question.",
+   "title": "Count again",
+   "picture": "The same two trays with the new counts, and the first version of the question with its mistake.",
    "lines": [
-    "Now the checker rejects sixteen of the twenty bad reports.",
-    "The last four have a wrong sentence in the letter, such as: your money is on its way.",
-    "No rule and no question reads what a letter means.",
-    "And the question needs a test too.",
-    "In the first version, the model took a failed payment for an unknown one.",
-    "Mia made the words more exact, and then it was right in three of three runs."
+    "Now the checker stops sixteen of the twenty bad reports, and it still accepts sixteen good ones.",
+    "The last four bad ones have a wrong sentence, and no rule reads what a sentence means.",
+    "And four good letters still fail. Such a mistake costs time, but it does no harm.",
+    "A question to a model needs a test too.",
+    "In the first version, the model took a failed payment for one that the customer did not know.",
+    "Mia made the words more exact. Then the answer was right in three of three runs."
    ]
   },
   {
-   "title": "The repair loop",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A circle: report, checker, list of defects, model. Round 0 has three defects, round 1 has none.",
+   "title": "Let it repair",
+   "picture": "A glass tray with three defects as solid blocks. They go back to the model, and in the next round the tray is empty.",
    "lines": [
-    "What does Mia do with a report that the checker rejects?",
-    "She sends the defects back to the model, together with its last report.",
-    "For this customer, the first check finds three: the late fee, the total and the day.",
-    "For most fields, the defect also holds the right value.",
-    "The model corrects the report, and the checker reads it again.",
-    "Now nothing is open, and the letter goes out."
+    "Now Mia trusts the checker enough for the next step: the repair loop.",
+    "For our customer, the first check finds three defects: the late fee, the total, and the day.",
+    "Code sends these defects back to the model, together with its last report.",
+    "Most hints hold the right value. The model puts it in, and it writes the letter again to fit.",
+    "The checker reads the new report. No defect is open, and the letter goes out."
    ]
   },
   {
-   "title": "Guess the result",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two rows of 36 squares: before 9 solved and 27 wrong, then 29 solved, 0 wrong out, 7 stopped.",
+   "title": "Thirty-six runs, before and after",
+   "picture": "Two rows of thirty-six solid tiles: before and after, in three colors: solved, wrong, stopped.",
    "lines": [
-    "Mia runs twelve cases, three times each.",
-    "Without the checker, nine runs are solved, and twenty-seven wrong answers go out.",
-    "Pause, and make a guess.",
-    "How many wrong answers go out now?",
-    "None, by these rules.",
-    "Twenty-nine runs are solved, and seven stop with no answer.",
-    "But be careful: the score uses the same rules for the letter, so both can miss the same mistake."
-   ],
-   "more": {
-    "3": 2.3
-   }
-  },
-  {
-   "title": "When the smoke stays",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The kitchen again: the alarm rings, she takes the toast out, she opens the window, then the fire engine comes.",
-   "lines": [
-    "Seven runs never pass, and the kitchen shows what to do.",
-    "The alarm rings, so Mia switches the toaster off.",
-    "It still rings, so she opens the window.",
-    "If the smoke does not get less, she does not try for an hour.",
-    "She goes out, and she calls the fire engine."
+    "Mia runs the same thirty-six runs again, now with the checker and the repair.",
+    "Before, nine runs were solved, and twenty-seven wrong reports went out.",
+    "Now twenty-nine are solved, and seven stop with no letter.",
+    "And how many wrong ones go out? None, by these rules.",
+    "But a wrong sentence can still pass, because the test uses the same rules for the letter.",
+    "So a person still reads some of the letters each week."
    ]
   },
   {
    "title": "Know when it is stuck",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The number of open defects as bars for four rounds. No drop for two rounds: stop. Then the real case C-05.",
+   "picture": "The number of open defects round by round, and the rule in code that stops the loop.",
    "lines": [
-    "The loop needs the same rule.",
+    "Why do seven runs stop? More rounds did not help them.",
     "After each round, code counts the open defects.",
-    "If a defect comes back, or the number does not drop for two rounds, the loop is stuck.",
-    "And three repairs are the limit.",
-    "One customer had a closed account, and the message named no other one.",
-    "In each round, the model held on to its wrong plan.",
-    "So a person takes the case, together with the list of open defects."
+    "If the number does not drop for two rounds, the loop is stuck.",
+    "If an old defect comes back, it is stuck too. And three repairs are the limit.",
+    "Then code stops the loop, and a person gets the case with the list of open defects.",
+    "This is a good end. The customer gets a late letter, and not a wrong one."
    ]
   },
   {
-   "title": "Who reads the report?",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The way of a report: rules, question, repair, person. Under it the task of the page.",
+   "title": "When do you need this?",
+   "picture": "Three questions from top to bottom, each with its choice at the right.",
    "lines": [
-    "So who reads a report before it goes to a customer?",
-    "First code reads it, with rules and one small question about the wish.",
-    "But test the checker first, with good and with bad reports.",
-    "Send each defect back, with the right value in it.",
-    "And if two rounds bring nothing, stop, and give the case to a person.",
-    "Now go to the task on the page.",
-    "A good letter has the date in words, and the checker rejects it.",
-    "Change the rule, and watch both counts."
+    "When do you build a checker?",
+    "Can code compare the answer with data? Then write rules, and use them for repairs.",
+    "Is one part only in free text? Then ask a model one small question, and let code decide.",
+    "Is it a matter of taste, such as a friendly tone? Then a person or a tested judge reads it.",
+    "And if a wrong answer costs almost nothing, a checker is too much work."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do and three things not to do, each with its reason.",
+   "lines": [
+    "Do test the checker with good and with bad reports.",
+    "Do count both mistakes, and read each miss.",
+    "Do write the right value into the hint.",
+    "Do stop when two rounds bring nothing.",
+    "Do not ask the model that wrote the report: is it right?",
+    "Do not trust a checker because it is quiet.",
+    "And do not say that no wrong answer goes out. Say: none by these rules."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The helper, the checker with its test, the repair arrow, the customer and the person. Then three things to do.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The helper writes, and the checker reads. You tested this checker with labels.",
+    "A report with defects goes back. A good one goes to the customer, and a stuck one to a person.",
+    "Now run the test with the forty reports of this lesson.",
+    "Find the good letter with the date in words.",
+    "Change the rule so that it accepts this letter, and watch both counts."
    ]
   }
  ],
  "fine": [
-  "thing",
-  "things",
   "nothing",
   "something",
-  "string",
-  "everything",
-  "during"
- ]
+  "thing",
+  "things"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "job": [
+   2,
+   3,
+   6,
+   7,
+   10
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "where": [
+   3,
+   8,
+   10
+  ],
+  "hard": {
+   "two kinds of mistakes": [
+    6,
+    7,
+    9
+   ],
+   "a wish in free text": [
+    8
+   ],
+   "when a loop is stuck": [
+    12
+   ]
+  }
+ }
 }

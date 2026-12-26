@@ -2,7 +2,7 @@
  "id": "w15d5",
  "title": "Break it on purpose",
  "minutes": 50,
- "lead": "Mia's graph solves long cases for few tokens, but only when each service works. One slow service, one crash or one old text can change that. She breaks each thing herself, before a customer finds it.",
+ "lead": "A customer asks why a payment failed. The app says that this payment does not exist. It does exist: the bank service was only slow, and it gave no answer. No test showed this, because in a test each service answers.",
  "goal": "By the end you can break one part of an agent, see how each run ends, and count the cost of a solved case.",
  "guess": {
   "q": "The policy service sends an old text: a fee of 15 dollars in place of 25. Nothing says that it is old. What does Mia see in her results?",
@@ -36,8 +36,8 @@
  "sections": [
   {
    "h": "One fault at a time",
-   "q": "The graph works when all goes well. What happens when one part breaks?",
-   "body": "Break one thing, run the same cases, and compare the ends with a run where nothing is broken. If you break two things at the same time, you do not know which one made the change.\n\nMia uses the graph of w15d4, with facts and money in code. A fault is a small wrapper around the tool or the model, in `longcase/faults.py`. The graph does not know about it.\n\n| Setup, 12 runs each | Solved | Wrong out | Stopped | Tokens |\n|---|---|---|---|---|\n| No fault | 10 | 0 | 2 | 22,718 |\n| The bill service does not answer | 0 | 0 | 12 | 0 |\n| The bill service says ok, with no data | 0 | 0 | 12 | 0 |\n| The model gives an empty reply at call 2 | 9 | 0 | 3 | 23,153 |\n| The process dies at call 3, then a resume | 9 | 0 | 3 | 23,158 |\n| An old policy text | 9 | 0 | 3 | 23,229 |\n| The same old text, with a pinned hash | 0 | 0 | 12 | 0 |\n\nThese are 6 of the 12 work cases, with 2 runs each. Look at the column \"Wrong out\" first. In 84 runs, no wrong report left the system by our rules.\n\nThe difference between 10 and 9 is one run of the case C-05. That is noise: the same setup gives small differences each time.\n\n[Chaos engineering](https://principlesofchaos.org/) is this idea for large systems. You say what normal looks like, you add a real fault, and you compare.",
+   "q": "The app works when all goes well. What happens when one part breaks?",
+   "body": "This is the result of all faults of the video. The app is the graph of w15d4, with facts and money in code. The faults are in `longcase/faults.py`:\n\n| Setup, 12 runs each | Solved | Wrong out | Stopped | Tokens |\n|---|---|---|---|---|\n| No fault | 10 | 0 | 2 | 22,718 |\n| The bill service does not answer | 0 | 0 | 12 | 0 |\n| The bill service says ok, with no data | 0 | 0 | 12 | 0 |\n| The model gives an empty reply at call 2 | 9 | 0 | 3 | 23,153 |\n| The process dies at call 3, then a resume | 9 | 0 | 3 | 23,158 |\n| An old policy text | 9 | 0 | 3 | 23,229 |\n| The same old text, with a pinned hash | 0 | 0 | 12 | 0 |\n\nThese are 6 of the 12 work cases, with 2 runs each. The column \"Wrong out\" is the important one. In 84 runs, no wrong report left the system by our rules.\n\nThe difference between 10 and 9 is one run of the case C-05. A model can give another text for the same question, so do not read a difference of one run as an effect. A second test on another day shows it: 9 of 12 were solved with no fault, and 10 of 12 with the empty reply.\n\nFor large systems, this idea has the name [chaos engineering](https://principlesofchaos.org/). There, teams also add faults to the live system, in a small part of it. Begin on your own computer.",
    "refs": [
     {
      "title": "Principles of chaos engineering",
@@ -49,7 +49,7 @@
     "title": "Break one case in six ways",
     "minutes": 4,
     "steps": [
-     "Save the two files from [The code](#code), and this snippet as `w15/one_fault.py`.",
+     "Save `longcase/faults.py` and `w15/d5_faults.py` from [The code](#code), and this snippet as `w15/one_fault.py`.",
      "Run `uv run python -m w15.one_fault`.",
      "Compare the line `no fault` with the line `wrong policy`."
     ],
@@ -61,17 +61,17 @@
      "run": "uv run python -m w15.one_fault"
     }
    },
-   "next": "A service does not answer, or it answers with nothing. Does the model invent the bill?",
+   "next": "A service gives no answer, or an empty one. What must the code do?",
    "steps": [
     1,
-    4
+    5
    ],
-   "still": "3.5"
+   "still": "5.97"
   },
   {
    "h": "A slow or empty tool",
-   "q": "A service does not answer, or it answers with nothing. Does the model invent the bill?",
-   "body": "The model gets no chance to invent the bill, because it is never called. Code reads all the data first, and a failed read ends the run.\n\nThe two faults look different, but they end in the same way:\n\n| Fault | What the harness does | Reason on the screen |\n|---|---|---|\n| `get_bill` does not answer | Waits 5 seconds, tries one more time | `get_bill gave no answer in 5 s.` |\n| `get_bill` says ok with no data | Sees that there is no data, tries one more time | `get_bill returned no data.` |\n\nSo a broken tool costs no tokens. The slow tool costs 10 seconds for each run, and then a person gets the reason.\n\nTwo rules make this work:\n\n1. Give each call a time limit. Amazon calls a [time limit on each remote call](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) a best practice.\n2. Try again only when a second call can do no harm. Our tools only read, so a second read is safe. A tool that pays needs more protection (w03d5).\n\nWe found a fault in our own code here. The first version took each tool error for \"no record of this payment\". So a slow service ended as `blocked: no record`, which is false. \"No record\" is an answer. \"No answer\" is not one. Now `longcase/checker.py` keeps them apart.",
+   "q": "A service gives no answer, or an empty one. What must the code do?",
+   "body": "Read all the data in code first, before the first model call. Then a failed read ends the run, and it costs no tokens. The two faults end in the same way:\n\n| Fault | What the harness does | Reason on the screen |\n|---|---|---|\n| `get_bill` does not answer | Waits 5 seconds, tries one more time | `get_bill gave no answer in 5 s.` |\n| `get_bill` says ok with no data | Sees that there is no data, tries one more time | `get_bill returned no data.` |\n\nThis is the heart of the harness, without its special cases:\n\n```python\ndef within(seconds, work):\n    box = []\n    worker = threading.Thread(target=lambda: box.append(work()), daemon=True)\n    worker.start()\n    worker.join(seconds)                          # wait at most this long\n    return (box[0], None) if box else (None, f\"gave no answer in {seconds} s\")\n```\n\nThe full version is in `longcase/harness.py`. It also catches an error of the service, so that an error and a silence give two different texts. One warning: the call goes on in the background after the time limit. A call that pays can still finish.\n\nTwo rules make this work:\n\n1. Give each call a time limit. Amazon calls a [time limit on each remote call](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) a best practice.\n2. Try again only when a second call can do no harm. Our tools only read, so a second read is safe. A tool that pays needs more protection (w03d5).\n\nThe wrong answer of the video is a real fault of our first version. A slow service ended as `blocked: no record`. Search your own code for this pattern: an `except` that returns `None` or an empty list. The next line cannot know if there is no data, or no answer.",
    "refs": [
     {
      "title": "AWS: timeouts, retries and backoff with jitter",
@@ -79,12 +79,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "read",
-    "title": "The run ends before the first model call",
-    "lead": "The path of a run when `get_bill` does not answer.",
-    "caption": "The accent is the end of the run. The model is never called."
-   },
    "try": {
     "title": "Stop the bill service",
     "minutes": 3,
@@ -94,53 +88,61 @@
     ],
     "expect": "`d5 slow tool: solved 0 of 12, wrong out 0, stopped 12. 0 tokens`, and the end `no price`. The line before it gives the reason: `12 x FAILED: get_bill gave no answer in 5 s. Do not guess the data.`"
    },
-   "next": "Now the process dies in the middle of a run. What must Mia pay again?",
+   "next": "The program dies in the middle of a run. What must you pay again?",
    "steps": [
-    5,
-    7
+    6,
+    8
    ],
-   "still": "5.6"
+   "still": "8.97"
   },
   {
    "h": "A crash in the middle",
-   "q": "Now the process dies in the middle of a run. What must Mia pay again?",
-   "body": "Only the open call is lost. The graph saves its state after each part, so the next start takes the finished parts from the file.\n\nThe test stops the process at call 3, the letter. Then it starts the same case with `resume=True`:\n\n1. Call 1, the question about the customer: kept.\n2. Call 2, the plan: kept.\n3. Call 3, the letter: open at the crash, so it runs again.\n\nIn 12 of 12 runs, the 2 finished calls were kept. That is the second use of the keys of w15d4. The resume makes the same prompts, finds their keys in the file, and calls the model only for a new key.\n\nAn empty reply of the model is a smaller fault of the same kind. The graph asks one more time for the same part. So an empty reply costs one more call, and no part is lost.\n\nTwo limits of this test:\n\n- The crash here is an error that no guard catches, inside one Python program. In w15d2, the process really ended.\n- The test code makes the lost call and the empty reply, so their tokens are not in the table. In a real run you also pay for them.",
-   "fig": {
-    "id": "kept",
-    "title": "A crash at call 3 costs one call",
-    "lead": "The case C-02 with a crash, and then a resume.",
-    "caption": "The accent is the only call that runs after the crash."
-   },
-   "next": "Each fault so far stopped or healed. Which fault does nobody notice?",
+   "q": "The program dies in the middle of a run. What must you pay again?",
+   "body": "Only the open call is lost, if you save after each call. The save must be safe too. If the program dies while it writes the file, half a file is worse than none. So write a new file, and then swap it in:\n\n```python\nnew = STATES / f\"{state['case']}.new\"\nnew.write_text(json.dumps(state))\nnew.replace(STATES / f\"{state['case']}.json\")      # one step: the old file or the new one\n```\n\nThe start with `resume=True` uses the keys of w15d4. It makes the same prompts, finds their keys in the file, and calls the model only for a new key.\n\nAn empty reply of the model is a smaller fault of the same kind. The graph asks one more time for the same part. So an empty reply costs one more call, and no part is lost.\n\nTwo limits of this test:\n\n- The crash here is an error that no guard catches, inside one Python program. In w15d2, the process really ended.\n- The test code makes the lost call and the empty reply, so their tokens are not in the table. In a real run you also pay for them.",
+   "next": "Which fault does nobody notice?",
    "refs": [],
    "steps": [
-    8,
+    9,
     9
    ],
-   "still": "8.6"
+   "still": "9.97",
+   "try": {
+    "title": "Stop the program at call 3",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m w15.one_fault`, or look at its output from part 1.",
+     "Find the line that starts with `crash`.",
+     "Open `traces/longcase/C-02.json`, and count the entries of `cache`."
+    ],
+    "expect": "The line ends with `2 calls kept`, and it has 3 calls in total, the same as the line with no fault. The file has the answer about the customer in `wish`, and the plan and the letter in `cache`."
+   }
   },
   {
    "h": "An old policy text",
-   "q": "Each fault so far stopped or healed. Which fault does nobody notice?",
-   "body": "The old policy text is the fault that nobody notices. The policy service sends a text with a fee of 15 dollars and a wait of 1 day. The right text says 25 dollars and 3 days. Both texts look normal.\n\nThe results look normal too: 9 of 12 solved, and no wrong report out. Look at what happens inside:\n\n- The model reads the old text and can choose a day that is too early. A rule in code, written for the right text, corrects it.\n- Code writes the fee. It has the 25 in it, so the 15 never shows.\n\nThe customer gets the right letter, and that is good. But **nothing told Mia that the policy service was wrong**. The next part that trusts this text has no rule to save it.\n\nThe repair is a pinned hash. Mia writes the hash of the approved texts into the code, as `APPROVED = \"f811b685fff6\"`. Each run compares it with the texts that arrive. Another hash stops the run before the first model call:\n\n```text\nthe policy is not the one that the rules in code were written for\n```\n\nAll 12 runs now stop, and that is the right end. When the bank changes its policy, a person changes the rules and the hash together.\n\nOne case stays open. If the text and the rules in code are both old, nothing here can find it.",
-   "fig": {
-    "id": "pin",
-    "title": "The same old text, without a pin and with a pin",
-    "lead": "12 runs for each setup.",
-    "caption": "Without a pin, the results look normal. With a pin, each run stops and says why."
-   },
-   "next": "Some faults cost nothing, and some cost a call. What does one solved case cost?",
+   "q": "Which fault does nobody notice?",
+   "body": "An old policy text stays quiet, because two rules in code hide it. Look at what happens inside:\n\n- The model reads the old text and can choose a day that is too early. A rule in code, written for the right text, corrects it.\n- Code writes the fee. It has the 25 in it, so the 15 never shows.\n\nSo a good result can hide a wrong source. **The next part that trusts this text has no rule to save it**, such as a chat that explains the fee to a customer.\n\nThe comparison is two lines in `read()`:\n\n```python\nif pin and sha(ev[\"policy\"]) != pin:\n    raise harness.Stop(\"the policy is not the one that the rules in code were written for\")\n```\n\nThe pin makes new work, and this is its purpose. When the bank changes its policy, all runs stop, until a person reads the new text and changes the rules and the hash together. If a text changes each week, do not stop. Send a message to the team, and compare only the numbers that your rules use, such as the fee of 25 dollars, with the numbers in the text.\n\nOne case stays open. If the text and the rules in code are both old, nothing here can find it.",
+   "next": "What does one solved case cost, and how do you keep the test?",
    "refs": [],
    "steps": [
     10,
-    13
+    11
    ],
-   "still": "13.6"
+   "still": "11.97",
+   "try": {
+    "title": "Stop an old text",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m w15.d5_faults \"wrong policy, pinned\"`. It needs no model, and it takes some seconds.",
+     "Read the reason under the table.",
+     "Change one character of `APPROVED` in `longcase/faults.py`, and run `uv run python -m w15.d5_faults \"no fault, pinned\"`. Now the text is right, and the pin is wrong. Then change the character back."
+    ],
+    "expect": "Both times: `stopped 12. 0 tokens`, and `12 x the policy is not the one that the rules in code were written for`. A wrong pin stops a right text too, so a person must check the pin after each change."
+   }
   },
   {
    "h": "The cost of one solved case",
-   "q": "Some faults cost nothing, and some cost a call. What does one solved case cost?",
-   "body": "Divide the tokens of all runs by the solved runs. Then the runs that stopped are in the price too.\n\n| Setup | Tokens, 12 runs | Solved | For one solved case |\n|---|---|---|---|\n| No fault | 22,718 | 10 | 2,272 |\n| Empty reply | 23,153 | 9 | 2,573 |\n| Crash, then a resume | 23,158 | 9 | 2,573 |\n| Old policy text | 23,229 | 9 | 2,581 |\n| Slow tool, empty tool, pinned policy | 0 | 0 | no price |\n\nWith no fault, 2 runs stopped, and they used 5,480 of the 22,718 tokens. So the 10 solved runs pay for the work of all 12.\n\nDo not write 0 for the last row. Those runs cost no tokens, but they solved nothing, so they have no price. A person must take all 12 cases.\n\nThe time of that person is not in our number. We did not measure it. Write that next to the table, because it can cost more than all the tokens.\n\n[A study of agent tests](https://arxiv.org/abs/2407.01502) gives the reason for this column. Tests that look only at accuracy lead to agents that cost more than they must. So report the cost and the result together.",
+   "q": "What does one solved case cost, and how do you keep the test?",
+   "body": "| Setup | Tokens, 12 runs | Solved | For one solved case |\n|---|---|---|---|\n| No fault | 22,718 | 10 | 2,272 |\n| Empty reply | 23,153 | 9 | 2,573 |\n| Crash, then a resume | 23,158 | 9 | 2,573 |\n| Old policy text | 23,229 | 9 | 2,581 |\n| Slow tool, empty tool, pinned policy | 0 | 0 | no price |\n\nWith no fault, 2 runs stopped, and they used 5,480 of the 22,718 tokens. So the 10 solved runs pay for the work of all 12.\n\nDo not write 0 for the last row. Those runs cost no tokens, but they solved nothing, so they have no price. A person must take all 12 cases.\n\nThe time of that person can cost more than all the tokens. We did not measure it.\n\n[A study of agent tests](https://arxiv.org/abs/2407.01502) gives the reason for this column. Tests that look only at accuracy lead to agents that cost more than they must. So report the cost and the result together.\n\nThen keep the faults as tests. The two faults below need no model, so they can run with each commit. `tests/test_faults.py` has them:\n\n```python\n@pytest.mark.parametrize(\"fault, pin, reason\", [\n    (empty_tool, None, \"get_bill returned no data\"),\n    (wrong_policy, APPROVED, \"the policy is not the one\"),\n])\ndef test_a_fault_stops_the_run_with_a_reason(fault, pin, reason):\n    ...\n    assert state[\"end\"] == \"exhausted\" and reason in state[\"stop\"]\n    assert state[\"calls\"] == 0 and state[\"report\"] is None\n```\n\nThe test gives the app a model that raises an error when it is called. So it also proves that no model ran.",
    "refs": [
     {
      "title": "AI agents that matter (arXiv 2407.01502)",
@@ -148,21 +150,65 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "price",
-    "title": "The solved runs also pay for the runs that stopped",
-    "lead": "Tokens of the 12 runs with no fault.",
-    "caption": "The two stopped runs are both the case C-08."
-   },
-   "next": "Each part is now tested alone. In w15d6, Mia runs the same 20 cases before and after, and she reads the letters herself.",
+   "next": "You have one hour. Which fault do you test first?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.97",
+   "try": {
+    "title": "Break the code, not the service",
+    "minutes": 4,
+    "steps": [
+     "Save `tests/test_faults.py` from The code, and run `uv run pytest tests/test_faults.py -q`.",
+     "In `longcase/checker.py`, change `if not text.startswith(\"FAILED\"):` to `if True:`. Now code takes each error for \"no record\" again.",
+     "Run the test again, and then change the line back."
+    ],
+    "expect": "First `3 passed`. With the changed line, `1 failed, 2 passed`: the run does not stop with its reason."
+   }
+  },
+  {
+   "h": "Which fault first",
+   "q": "You have one hour. Which fault do you test first?",
    "steps": [
     14,
-    17
+    14
    ],
-   "still": "16.6"
+   "still": "14.97",
+   "body": "Give each service two numbers from 1 to 3: how often it fails, and how much harm a wrong result does. Multiply them, and begin with the largest product. For the app of this lesson, our guess is:\n\n| Fault | Fails often × harm | First? |\n|---|---|---|\n| The bank gives no answer | 3 × 3 = 9 | Yes |\n| An old policy text | 1 × 3 = 3 | Second |\n| The model gives an empty reply | 2 × 1 = 2 | Later |\n| The program dies | 1 × 2 = 2 | Later |\n\nA service that pays has one more fault: the payment is done, but the answer is lost. Your app sees only \"no answer\". A second try can then pay two times. Send an idempotency key, a number for this one payment, so that the service knows the second call (w03d5).\n\nYou need no faults on purpose for a prototype, or for a script that you start yourself. There you see each error on the screen.\n\nAnd a time limit does not replace a plan for the user. Write the text that the user sees at a stop, such as: \"The bank does not answer now. A person looks at your case today.\"",
+   "refs": [],
+   "try": {
+    "title": "Rank your own services",
+    "minutes": 4,
+    "steps": [
+     "List three services that your project calls. A database and a model are services too.",
+     "Give each one the two numbers, and multiply them.",
+     "For the first one, write the sentence that your user sees when it gives no answer."
+    ],
+    "expect": "The service with the largest number comes first. If two are equal, take the one with more harm. The sentence says what happened and what comes next, and it does not say that a record is missing."
+   },
+   "next": "What can go wrong with faults on purpose?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "What can go wrong with faults on purpose?",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "15.97",
+   "body": "Look for these points before you start:\n\n| Do | How |\n|---|---|\n| Put the fault around the call, not into the service | A function with the same name and the same arguments |\n| Use a short time limit in tests | Make the 5 seconds a setting, and use 0.1 in the test |\n| Give the saved states of a test their own folder | `tmp_path` in pytest |\n| Look at the logs too | The reason of the stop must be there, with the id of the case |\n\n| Do not | What to do |\n|---|---|\n| Leave a fault switch in the live app | Keep the faults in the test folder or in their own file |\n| Try again five times | One more try, and then stop. Many tries make a slow service slower |\n| Test only the first call of a run | Break call 1, a call in the middle, and the last one |\n| Count a stop as a failure of the test | A stop with a right reason is a good end |",
+   "refs": [
+    {
+     "title": "AWS: timeouts, retries and backoff with jitter",
+     "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+     "kind": "read"
+    }
+   ],
+   "next": "Each part is now tested alone. In w15d6, Mia runs the same 20 cases before and after, and she reads the letters herself."
   }
  ],
- "analogy": "This lesson is like the fire drill in a school. Nobody waits for a real fire to learn if the door opens.\n\n- The drill blocks one door at a time. That is one fault at a time.\n- At a locked door, the class stops and calls the teacher. That is the slow tool: the run stops and gives a reason.\n- After the drill, the class goes on at the page where it stopped. That is the resume.\n- The old plan on the wall shows a door that is now closed. The teacher knows the right way, so all come out, and nobody corrects the plan. That is the old policy text.\n- The date on the plan is the pinned hash. Someone looks at it before the drill.\n\nThe picture fails at one point. A teacher sees that a door on the plan is wrong. Code sees only what you told it to compare.",
+ "analogy": "A school tests its doors with a fire drill, and not with a real fire. Map it part by part:\n\n- The drill blocks one door at a time. That is one fault at a time.\n- At the blocked door, the class stops and calls the teacher. The run stops and gives a reason.\n- After the drill, the class opens the book at the same page. That is the resume.\n- The plan on the wall shows a door that is closed since last year. That is the old policy text. Someone who compares the plan with the building before each drill does the work of the pinned hash.\n\nThe picture fails at one point. A teacher sees that a door on the plan is wrong. Code sees only what you told it to compare.",
  "worked": {
   "title": "The case C-02 with an old policy, two times",
   "steps": [
@@ -200,6 +246,12 @@
    "title": "w15/d5_faults.py",
    "src": "# w15/d5_faults.py: break one thing at a time, and count the cost of each solved case. (Ollama, free)\n# Run: uv run python -m w15.d5_faults                 7 setups, 6 cases, 2 runs for each\n#      uv run python -m w15.d5_faults \"slow tool\"     one fault\nimport sys\n\nfrom longcase import graph\nfrom longcase.faults import APPROVED, FAULTS, Crash\nfrom longcase.score import measure\nfrom w15.d2_harness import seeded\nfrom w15.d4_graph import CODE_PARTS\n\nCASES = [\"C-01\", \"C-02\", \"C-04\", \"C-05\", \"C-08\", \"C-10\"]\n\n\ndef broken(fault):\n    \"\"\"A run of the graph with this fault. After a crash, the next start resumes with a healthy model.\"\"\"\n    def run(case, seed):\n        tool, model = FAULTS[fault.removesuffix(\", pinned\")](case, seeded(seed))\n        options = {\"by_code\": CODE_PARTS, \"pin\": APPROVED if fault.endswith(\"pinned\") else None}\n        try:\n            return graph.run(case, model, tool, **options)\n        except Crash:\n            before = graph.harness.load(case)\n            state = graph.run(case, seeded(seed), tool, resume=True, **options)\n            return {**state, \"note\": f\"{before['calls']} calls kept\"}\n    return run\n\n\nif __name__ == \"__main__\":\n    lines = []\n    for fault in sys.argv[1:] or [*FAULTS, \"wrong policy, pinned\"]:\n        rows = measure(f\"d5 {fault}\", broken(fault), CASES, [1, 2], show=lambda text, **k: lines.append(text) or print(text, **k))\n        for reason in sorted({r[\"stop\"] for r in rows if r[\"kind\"] != \"solved\"}):\n            print(f\"    {sum(r['stop'] == reason for r in rows)} x {reason}\")\n    print(\"\\n\" + \"\\n\".join(x for x in lines if x.startswith(\"d5\")))\n",
    "run": "uv run python -m w15.d5_faults   (Ollama on, about 6 minutes)"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_faults.py",
+   "src": "# tests/test_faults.py\n\"\"\"The faults that need no model (longcase/faults.py): each run must stop with a reason, and with no model call.\"\"\"\nimport pathlib\nimport sys\n\nimport pytest\n\nsys.path.insert(0, str(pathlib.Path(__file__).parents[1]))\nfrom longcase import graph\nfrom longcase.cases import build, tool_for\nfrom longcase.faults import APPROVED, empty_tool, wrong_policy\n\n\ndef no_model(*args):\n    raise AssertionError(\"the model must not run\")\n\n\n@pytest.fixture(autouse=True)\ndef own_folder(tmp_path, monkeypatch):\n    monkeypatch.setattr(graph.harness, \"STATES\", tmp_path)      # the saved states of the test go into a new folder\n\n\n@pytest.mark.parametrize(\"fault, pin, reason\", [\n    (empty_tool, None, \"get_bill returned no data\"),\n    (wrong_policy, APPROVED, \"the policy is not the one\"),\n])\ndef test_a_fault_stops_the_run_with_a_reason(fault, pin, reason):\n    case = build(\"C-02\")\n    tool, _ = fault(case, no_model)\n    state = graph.run(case, no_model, tool, pin=pin)\n    assert state[\"end\"] == \"exhausted\" and reason in state[\"stop\"]\n    assert state[\"calls\"] == 0 and state[\"report\"] is None\n\n\ndef test_no_record_is_an_answer():\n    case = build(\"C-02\")\n    healthy = tool_for(case)\n    state = graph.run(case, no_model, lambda name, args: (\"no record\", True) if name == \"get_payment\" else healthy(name, args))\n    assert state[\"end\"] == \"blocked\" and state[\"stop\"].startswith(\"no record\")\n",
+   "run": "uv run pytest tests/test_faults.py -q"
   }
  ],
  "kotlin": "In Kotlin, a fault is a function that wraps another function, the same as a decorator around a service:\n\n```kotlin\ntypealias Tool = suspend (name: String, args: Map<String, String>) -> String\n\nfun slow(tool: Tool, broken: String): Tool = { name, args ->\n    if (name == broken) delay(60_000)\n    tool(name, args)\n}\n\nsuspend fun read(tool: Tool, name: String, args: Map<String, String>): String? {\n    repeat(2) { withTimeoutOrNull(5_000) { tool(name, args) }?.let { return it } }\n    return null   // no answer: this is not the same as \"no record\"\n}\n```\n\n`withTimeoutOrNull` stops the coroutine. The Python harness of this course cannot stop a thread, so it leaves the slow call behind. We did not run this code.",
@@ -303,17 +355,18 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How to break one thing at a time",
-   "Why a broken tool costs no tokens",
-   "What a crash costs after a resume",
-   "How a wrong text can hide, and how to see it",
-   "What the price of a solved case leaves out"
+   "How to break one service without damage",
+   "What an app must do when no answer comes",
+   "What a crash costs, and how to save safely",
+   "How to see a text that is old",
+   "What one solved case costs",
+   "Which fault to test first"
   ],
   "steps": [
    {
     "t": "One fault at a time",
     "sec": 0,
-    "b": "Mia's helper works when all services work. Now she breaks one thing at a time, and runs the same cases. In 84 runs, no wrong report goes out to the customer.",
+    "b": "On a normal day, all services answer, and the report is complete. Then the developer breaks one service at a time. In 84 runs, with and without a fault, no wrong report goes to the customer.",
     "c": [
      "tip",
      "Rule",
@@ -323,7 +376,7 @@
    {
     "t": "A slow or empty tool",
     "sec": 1,
-    "b": "First, the bank data gives no answer. The helper waits five seconds, two times, and then it stops. The chat model is never called, so it cannot invent a bill.",
+    "b": "The bank data gives no answer, or an answer with nothing in it. The helper tries it one more time, and then the run ends. The chat model gets no question, so it writes no false bill.",
     "c": [
      "insight",
      "Key idea",
@@ -333,7 +386,7 @@
    {
     "t": "A crash in the middle",
     "sec": 2,
-    "b": "Next, the process dies while the chat model writes the letter. The two finished calls are in the saved state. After the new start, only the letter runs again.",
+    "b": "The program dies while the chat model writes the letter. The results of the two calls before it are safe in a file. After the new start, the helper asks only for the letter.",
     "c": [
      "insight",
      "Key idea",
@@ -343,7 +396,7 @@
    {
     "t": "An old policy text",
     "sec": 3,
-    "b": "Then the policy service sends an old text, with a fee of 15 and not 25. Code writes the right fee, so the report looks normal, and nobody notices. So Mia pins the approved text. Another text now stops the run.",
+    "b": "The policy service sends a text with a fee of 15, not 25. Rules in code repair the fee, so the report looks good. With the hash of the right text in the code, the run stops.",
     "c": [
      "warn",
      "The trap",
@@ -353,11 +406,31 @@
    {
     "t": "The cost of one solved case",
     "sec": 4,
-    "b": "Mia adds the tokens of all runs, also the ones that stopped. One solved case costs 2,272 tokens when nothing is broken. The time of the person who takes a stopped case is not in that number.",
+    "b": "The cost of the test has the tokens of all runs in it. One solved case costs 2,272 tokens on the normal day. The hours of the person who takes the stopped cases are not on it.",
     "c": [
      "next",
      "Rule",
      "A run that solves nothing has no price. Do not write zero."
+    ]
+   },
+   {
+    "t": "Which fault first",
+    "sec": 5,
+    "b": "The bank data fails often, and a wrong answer does much harm. So this fault comes first, and the old policy text comes second. The user then reads a clear sentence, and not a false one.",
+    "c": [
+     "tip",
+     "Rule",
+     "Test first what fails often and does much harm."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 6,
+    "b": "The fault stands around the call, and the service itself stays whole. The helper tries one more time, and not five times. A stop with the right reason is a good end.",
+    "c": [
+     "next",
+     "Start here",
+     "Put a wrapper around one service of your project, and let it give no answer."
     ]
    }
   ]

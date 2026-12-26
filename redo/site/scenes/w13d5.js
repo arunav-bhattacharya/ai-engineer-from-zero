@@ -1,106 +1,108 @@
-/* w13d5 · Demo notes: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d5.tour.json).
-   The thing that Zoe makes in the step is the hub: the video, the shot list, the README, the recording. In step 5 it is the live helper;
-   hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`; `who` and `in` stand at the right of the hub. The places are the same as in
-   w12d2 to w13d2. Each step is data: objects, links and beats. */
+/* w13d5 · Demo notes: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w13d5.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 366], hub: [34, 0], who: [160, -63], in: [160, 63], near: [-78, -56], far: [-190, -112], low: [-190, 0],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -97], far: [-112, -153], low: [112, -153],
-      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'] }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var OUT = { app: G.app, container: G.container, dice: G.dice, form: G.form, gate: G.gate, gauge: G.gauge, globe: G.globe, key: G.key, ledger: G.ledger, mic: G.mic, person: G.person, photo: G.photo, receipt: G.receipt, stopwatch: G.stopwatch, table: function (x, y, o) { return G.table(x, y, o.rows, o.cols); }, tool: G.tool };
-  var DRAW = { app: D.App, container: D.Container, dice: D.Dice, form: D.Form, gate: D.Gate, gauge: D.Gauge, globe: D.Globe, key: D.Key, ledger: D.Ledger, mic: D.Mic, person: D.Person, photo: D.Photo, receipt: D.Receipt, stopwatch: D.Stopwatch, table: D.Table, tool: D.Tool };
-  var TOP = { app: 44, container: 44, dice: 36, form: 34, gate: 40, gauge: 42, globe: 46, key: 34, ledger: 40, mic: 50, person: 62, photo: 40, receipt: 34, stopwatch: 42, table: 44, tool: 34 };   // how far a note stands over the centre of its object
-  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
-  var KATE = ['Kate', 'person', { role: 'customer', cut: 'long', hair: '#C2A27E', shirt: '#4C5B7A', skin: 'light', glasses: true }];
-  var r = function (label, mark) { return { label: label, mark: mark }; };
-  var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], IP = ['pi', 'in', 'hub', 'end'];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34], server: ['server', 'Server', 50] };
+  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark' }];
+  var KATE = ['Kate', 'person', { role: 'engineer', cut: 'long', hair: '#D9B98A', shirt: '#3E5573', skin: 'light', glasses: 1 }];
+  var r = function (label, mark) { return { label: label, mark: mark }; }, APP = ['Helper', 'app'], LIST = function (name, rows) { return [name, 'form', { rows: rows }]; };
   var STEP = [
-    { t: 'A demo is a trailer', obj: { who: KATE, in: ZOE, hub: ['Demo video', 'photo'], near: ['A payment', 'receipt', { lines: 2, total: '$235' }], far: ['The guard', 'gate', { state: 'closed' }], low: ['Scorecard', 'table', { rows: 3, cols: 3 }] },
-      links: [MW, IP, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'none', 'U'], ['nl', 'low', 'near', 'none', 'U']], label: 'Kate opens the demo video and gives it two minutes. The video shows three scenes: a payment that a person approves, an attack that is blocked, and the scorecard.',
+    { t: 'Two minutes for one project', obj: { hub: ['README', 'docs'], tl: KATE, tr: ['Demo', 'app'], br: ['Full code', 'vault'], bl: ZOE },
+      links: [['kh', 'tl', 'hub'], ['hd', 'hub', 'tr'], ['hc', 'hub', 'br'], ['zh', 'bl', 'hub']],
+      label: 'Kate opens many projects. The README sends her to a demo. After the demo, she wants to know more and opens the code.',
       beats: [
-        { hi: 'who', hot: 'mw', note: { hub: ['two minutes', 'sand'] }, go: [['mw', 'req']] },
-        { hi: 'near', hot: 'pn', note: { near: ['with a yes', 'mint'] }, go: [['pn', 'msg']] },
-        { hi: 'far', hot: 'nf', note: { far: ['attack blocked', 'mint'] }, go: [['nf', 'poison']] },
-        { hi: 'low', hot: 'nl', set: { low: { status: ['ok', 'ok', 'bad'] } }, note: { low: ['the numbers', 'violet'] }, go: [['nl', 'msg']] }] },
-    { t: 'Write the shots first', obj: { who: ZOE, in: ['Demo video', 'photo'], hub: ['Shot list', 'form', { rows: [r('0:00'), r('0:10'), r('0:30'), r('1:00')] }], near: ['Two minutes', 'stopwatch', { value: .3 }], far: ['Blocked attack', 'gate', { state: 'closed' }], low: ['Late-fee answer', 'dice', { value: 1 }] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'none', 'V'], ['nl', 'near', 'low', 'none', 'V']], label: 'Zoe writes a shot list with a time on each line. Seven shots fit into two minutes. The blocked attack fails the same way each time. The late-fee answer fails one time in three.',
+        { hi: 'tl hub', hot: 'kh', note: { tl: ['many projects', 'sand'] }, go: [['kh', 'req']] },
+        { hi: 'tr', hot: 'hd', note: { tr: ['2 minutes', 'violet'], br: ['closed', 'sand'] }, go: [['hd', 'back']] },
+        { hi: 'tl br', hot: 'kh hc', note: { br: ['now open', 'mint'] }, go: [['kh', 'req'], ['hc', 'req', 900]] }] },
+    { t: 'Three scenes', obj: { hub: APP, tl: KATE, tr: ['Document', 'docs'], bl: ['Guard', 'tool'], br: LIST('Score', [{}, {}]) },
+      links: [['hk', 'hub', 'tl'], ['dh', 'tr', 'hub'], ['gh', 'bl', 'hub'], ['hs', 'hub', 'br']],
+      label: 'Kate sees an answer and the document behind it. A strange message tries to skip the rules, and the guard stops it. The last scene is a score.',
       beats: [
-        { hi: 'who hub', hot: 'mw', note: { hub: ['one line, one screen', 'violet'] }, go: [['mw', 'msg']] },
-        { hi: 'near', hot: 'pn', set: { near: { value: .99 } }, note: { near: ['seven shots', 'violet'] }, go: [['pn', 'msg']] },
-        { hi: 'far', hot: 'nf', note: { far: ['the same each time', 'mint'] }, go: [['nf', 'back', 0, 1]] },
-        { hi: 'low', hot: '', note: { low: ['1 time in 3', 'danger'] } }] },
-    { t: 'Pick the recorder', obj: { who: ZOE, hub: ['README', 'form', { rows: [r('GIF'), r('video')] }], near: ['VHS', 'app', { mat: 'green' }], far: ['The tape', 'ledger', { rows: 6 }], low: ['New code', 'tool'], in: ['Screen + voice', 'mic'] },
-      links: [MW, IP, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], at: { in: [[-84, 36], [-78, 30]] }, label: 'Zoe writes each key press into a tape. The tool VHS plays the tape and writes a GIF for the README. After a code change the tape runs again. A recording of the screen with the voice is linked below the GIF.',
+        { hi: 'tl tr', hot: 'dh hk', note: { tr: ['the source', 'mint'] }, go: [['dh', 'mine'], ['hk', 'back', 900]] },
+        { hi: 'bl', hot: 'gh', note: { hub: ['skip the rules', 'danger'], bl: ['stops it', 'mint'] }, go: [['gh', 'mine']] },
+        { hi: 'br', hot: 'hs', set: { br: { rows: [r('tests', 'ok'), r('cost', 'ok')] } }, note: { br: ['the numbers', 'violet'] }, go: [['hs', 'back']] }] },
+    { t: 'The shot list and the words', obj: { hub: LIST('DEMO.md', [{}, {}, {}]), bl: ZOE, tl: ['Shots', 'docs'], tr: ['Words', 'docs'], br: ['Timer', 'tool'] },
+      links: [['sh', 'tl', 'hub'], ['wh', 'tr', 'hub'], ['zh', 'bl', 'hub'], ['ht', 'hub', 'br']],
+      label: 'Zoe writes a line for each shot. Beside each shot stands the sentence that she says. The timer says two minutes and forty seconds, so one shot goes out.',
       beats: [
-        { hi: 'far near', hot: 'nf', note: { far: ['each key press', 'violet'] }, go: [['nf', 'msg']] },
-        { hi: 'hub', hot: 'pn', set: { hub: { rows: [r('GIF', 'ok'), r('video')] } }, note: { hub: ['a short GIF', 'mint'] }, go: [['pn', 'back']] },
-        { hi: 'low near', hot: 'nl pn', note: { low: ['play it again', 'violet'] }, go: [['nl', 'msg'], ['pn', 'back', 1000]] },
-        { hi: 'in', hot: 'pi', set: { hub: { rows: [r('GIF', 'ok'), r('video', 'ok')] } }, note: { hub: null, in: ['a linked video', 'mint'] }, go: [['pi', 'msg']] }] },
-    { t: 'Check before you upload', obj: { who: ZOE, in: ['GitHub', 'globe'], hub: ['Recording', 'photo'], near: ['Check script', 'app', { mat: 'green' }], far: ['File size', 'gauge', { value: .2 }], low: ['A key', 'key'] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'both', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'none', 'V', '', 'cut']], label: 'A recording keeps everything that was on the screen. A script checks the file size, but it cannot see a key in the picture. So Zoe watches the video before it goes to GitHub.',
+        { hi: 'bl tl', hot: 'sh', set: { hub: { rows: [r('0:00'), r('0:10'), r('0:30')] } }, go: [['zh', 'mine'], ['sh', 'mine', 700]] },
+        { hi: 'tr', hot: 'wh', note: { tr: ['say why', 'violet'] }, go: [['wh', 'mine']] },
+        { hi: 'br', hot: 'ht', set: { hub: { rows: [r('0:00', 'ok'), r('0:10', 'ok'), r('0:30', 'bad')] } }, note: { br: ['2:40, too long', 'danger'] }, go: [['ht', 'poison']] }] },
+    { t: 'Record it with a script', obj: { hub: ['Recorder', 'tool'], tl: LIST('Tape', [{}, {}]), tr: ['GIF', 'docs'], bl: ZOE, br: ['Terminal', 'tool'] },
+      links: [['th', 'tl', 'hub'], ['hg', 'hub', 'tr'], ['zh', 'bl', 'hub'], ['hb', 'hub', 'br', 'both']],
+      label: 'The tape holds the keys that somebody must press. The recorder presses them in a terminal. Out comes a GIF, and tomorrow the same tape makes the next one.',
       beats: [
-        { hi: 'who hub', hot: 'mw', note: { hub: ['keeps everything', 'danger'] }, go: [['mw', 'msg']] },
-        { hi: 'near far', hot: 'pn nf', set: { far: { value: .6 } }, note: { far: ['at most 10 MB', 'violet'] }, go: [['pn', 'req'], ['nf', 'req', 1000]] },
-        { hi: 'low', hot: '', note: { low: ['not seen', 'danger'] } },
-        { hi: 'who in', hot: 'mw pi', note: { hub: ['watched once', 'mint'] }, go: [['mw', 'back', 0, 1], ['pi', 'back', 1000]] }] },
-    { t: 'Plan the live demo', obj: { who: KATE, in: ZOE, hub: ['Live helper', 'container'], near: ['Demo notes', 'form', { rows: [r('reset'), r('wake up'), r('plan B')] }], far: ['Its trace', 'ledger', { rows: 8 }], low: ['Demo video', 'photo'] },
-      links: [MW, IP, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], move: { phone: { ask: [-101, 8, 104, 'bl'] } }, label: 'Kate asks for a live demo. The notes of Zoe say to reset the data and to wake the host first. If the helper stops, Zoe opens its trace, and the video waits as plan B.',
+        { hi: 'tl', hot: 'th', set: { tl: { rows: [r('Type ...'), r('Enter')] } }, go: [['th', 'mine']] },
+        { hi: 'hub br', hot: 'hb', note: { br: ['real app', 'mint'] }, go: [['hb', 'req'], ['hb', 'back', 900, 1]] },
+        { hi: 'tr', hot: 'hg', note: { tr: ['new', 'mint'] }, go: [['hg', 'back']] }] },
+    { t: 'Check it before you upload', obj: { hub: ['Check script', 'tool'], tl: ['Tape', 'docs'], bl: ['GIF', 'docs'], tr: ['Online', 'vault'], br: ZOE },
+      links: [['th', 'tl', 'hub'], ['gh', 'bl', 'hub'], ['ho', 'hub', 'tr'], ['zh', 'br', 'hub']],
+      label: 'The check script reads the tape and measures the file. It finds a key and stops the upload. Zoe looks at each picture. Then the file goes online.',
       beats: [
-        { hi: 'who', hot: 'mw', ask: 'Can you show it live?', go: [['mw', 'req']] },
-        { hi: 'near in', hot: 'pn', set: { near: { rows: [r('reset', 'ok'), r('wake up', 'ok'), r('plan B')] } }, note: { near: ['before the call', 'violet'], hub: ['clean and awake', 'mint'] }, go: [['pn', 'msg']] },
-        { hi: 'far hub', hot: 'nf', note: { hub: ['it stops', 'danger'], far: ['says why', 'mint'] }, go: [['nf', 'req']] },
-        { hi: 'low', hot: 'nl', set: { near: { rows: [r('reset', 'ok'), r('wake up', 'ok'), r('plan B', 'ok')] } }, note: { low: ['in the next tab', 'mint'] }, go: [['nl', 'req']] }] }
+        { hi: 'tl bl', hot: 'th gh', note: { tl: ['text', 'violet'], bl: ['size', 'violet'] }, go: [['th', 'mine'], ['gh', 'mine']] },
+        { hi: 'hub', hot: 'th', note: { tl: ['a key!', 'danger'], hub: ['stop', 'danger'] }, go: [['th', 'poison']] },
+        { hi: 'br tr', hot: 'zh ho', note: { tl: ['no key', 'mint'], hub: ['OK', 'mint'], br: ['watches it', 'mint'] }, go: [['zh', 'mine'], ['ho', 'back', 900]] }] },
+    { t: 'The live demo and its second plan', obj: { hub: APP, tl: ZOE, tr: ['Model', 'model', { mat: 'purple' }], bl: ['Video', 'docs'], br: LIST('Trace', [{}, {}]) },
+      links: [['zh', 'tl', 'hub', 'both'], ['hm', 'hub', 'tr', 'both'], ['vh', 'bl', 'hub'], ['ht', 'hub', 'br']],
+      label: 'Before the call, the data is fresh and the server is awake. In the middle, the model gives no reply. The trace tells why, and the recording shows the missing scene.',
+      beats: [
+        { hi: 'tl hub', hot: 'zh', note: { hub: ['awake', 'mint'] }, go: [['zh', 'req'], ['zh', 'back', 900, 1]] },
+        { hi: 'tr', hot: 'hm', note: { tr: ['no reply', 'danger'] }, go: [['hm', 'poison']] },
+        { hi: 'br bl', hot: 'ht vh', set: { br: { rows: [r('step 1', 'ok'), r('step 2', 'bad')] } }, note: { bl: ['the same scene', 'mint'] }, go: [['ht', 'back'], ['vh', 'mine', 900]] }] },
+    { t: 'Which demo for whom', obj: { hub: ZOE, tl: ['Visitor', 'person', { role: 'customer', cut: 'short', hair: '#5A3A28', shirt: '#B5677A', skin: 'tan' }], tr: KATE, bl: ['GIF', 'docs'], br: ['Live app', 'app'] },
+      links: [['hv', 'hub', 'tl'], ['hk', 'hub', 'tr'], ['gh', 'bl', 'hub'], ['ah', 'br', 'hub']],
+      label: 'A visitor sees the GIF and stays. A person who decides gets the link to the video. In the interview, the app runs live.',
+      beats: [
+        { hi: 'tl bl', hot: 'gh hv', note: { tl: ['10 seconds', 'sand'] }, go: [['gh', 'mine'], ['hv', 'back', 900]] },
+        { hi: 'tr', hot: 'hk', note: { tr: ['video link', 'violet'] }, go: [['hk', 'back']] },
+        { hi: 'tr br', hot: 'ah hk', note: { tr: ['interview', 'mint'] }, go: [['ah', 'mine'], ['hk', 'back', 900]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var A = STEP[s], F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']); if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
     // the state after beat b: a later note, bubble or option of an object takes the place of the older one
-    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
     A.beats.slice(0, b + 1).forEach(function (q, k) {
       Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
       Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
       if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
-      if (q.bot !== undefined) bot = q.bot && { t: q.bot[0], tone: q.bot[1], k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
-    // from and until: the beats at which an object comes in, or stands for the last time
-    var from = A.from || {}, until = A.until || {}, IDS = ['far', 'low', 'near', 'hub', 'who', 'in'].filter(function (k) { return A.obj[k] && !(from[k] > b) && !(until[k] < b); });
-    IDS.forEach(function (k) { O[k] = OUT[A.obj[k][1]](F[k][0], F[k][1], Object.assign({}, A.obj[k][2], opt[k])); });
-    var links = A.links.map(function (l) {
-      return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'both', variant: l[6] || (hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed'), prefer: (phone ? l[4] : l[5]) || 'U' }).svg : '';
-    }).join('');
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
     var ents = IDS.map(function (k) {
-      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k], enter: from[k] === b }, A.obj[k][2], opt[k]);
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
       if (kind === 'model' && hi[k]) o.glow = true;
-      if (kind === 'signpost') o.arms = ['-U', phone ? 'V' : '-V', phone ? 'U' : 'V'].map(function (d, i) { return { dir: d, on: o.on === i }; });
       if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
-      return DRAW[kind](o);
+      return D[KIND[kind][1]](o);
     }).join('');
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; }, box = F.viewBox;
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
     var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object; the note of a high thing at `in` at its left side, the note of `far` over it, on the phone the note of `near` over it
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
     Object.keys(notes).forEach(function (k) {
-      var q = notes[k]; if (!q || !O[k]) return;
-      var o = O[k], kind = A.obj[k][1], w = wide(q.t) / 2, x = o.x, y = G.under(o) + 23, side = k === 'in' && (kind === 'form' || kind === 'receipt' || kind === 'person' || kind === 'gate');
-      if (side) { x = o.x - 38 - w; y = o.y + 44; }
-      if (k === (phone ? 'near' : 'far')) y = o.y - TOP[kind];
-      var own = A.at && A.at[k] && A.at[k][phone ? 1 : 0];   // a place of its own, from the centre of the object: [wide, phone]
-      if (own) { x = o.x + own[0]; y = o.y + own[1]; }
-      if (!side) x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, x));
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
       over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
     if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
-    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: bot.tone, tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w13d5', title: 'Demo notes', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['good result', '#9fd28f'], ['data', '#efb041', 1], ['problem', '#e5534b', 1]],
+    legend: [['question', '#f3b47f'], ['good', '#9fd28f'], ['question or data', '#b79ce6'], ['fault or risk', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

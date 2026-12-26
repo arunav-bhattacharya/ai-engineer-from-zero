@@ -6,14 +6,14 @@
    "title": "One fault at a time",
    "beats": [
     {
-     "text": "Mia's helper works when all services work."
+     "text": "On a normal day, all services answer, and the report is complete."
     },
     {
-     "text": "Now she breaks one thing at a time, and runs the same cases."
+     "text": "Then the developer breaks one service at a time."
     },
     {
-     "text": "In 84 runs, no wrong report goes out to the customer.",
-     "say": "In eighty-four runs, no wrong report goes out to the customer."
+     "text": "In 84 runs, with and without a fault, no wrong report goes to the customer.",
+     "say": "In eighty-four runs, with and without a fault, no wrong report goes to the customer."
     }
    ],
    "rule": [
@@ -26,13 +26,13 @@
    "title": "A slow or empty tool",
    "beats": [
     {
-     "text": "First, the bank data gives no answer."
+     "text": "The bank data gives no answer, or an answer with nothing in it."
     },
     {
-     "text": "The helper waits five seconds, two times, and then it stops."
+     "text": "The helper tries it one more time, and then the run ends."
     },
     {
-     "text": "The chat model is never called, so it cannot invent a bill."
+     "text": "The chat model gets no question, so it writes no false bill."
     }
    ],
    "rule": [
@@ -45,13 +45,13 @@
    "title": "A crash in the middle",
    "beats": [
     {
-     "text": "Next, the process dies while the chat model writes the letter."
+     "text": "The program dies while the chat model writes the letter."
     },
     {
-     "text": "The two finished calls are in the saved state."
+     "text": "The results of the two calls before it are safe in a file."
     },
     {
-     "text": "After the new start, only the letter runs again."
+     "text": "After the new start, the helper asks only for the letter."
     }
    ],
    "rule": [
@@ -64,14 +64,14 @@
    "title": "An old policy text",
    "beats": [
     {
-     "text": "Then the policy service sends an old text, with a fee of 15 and not 25.",
-     "say": "Then the policy service sends an old text, with a fee of fifteen and not twenty-five."
+     "text": "The policy service sends a text with a fee of 15, not 25.",
+     "say": "The policy service sends a text with a fee of fifteen, not twenty-five."
     },
     {
-     "text": "Code writes the right fee, so the report looks normal, and nobody notices."
+     "text": "Rules in code repair the fee, so the report looks good."
     },
     {
-     "text": "So Mia pins the approved text. Another text now stops the run."
+     "text": "With the hash of the right text in the code, the run stops."
     }
    ],
    "rule": [
@@ -84,20 +84,58 @@
    "title": "The cost of one solved case",
    "beats": [
     {
-     "text": "Mia adds the tokens of all runs, also the ones that stopped."
+     "text": "The cost of the test has the tokens of all runs in it."
     },
     {
-     "text": "One solved case costs 2,272 tokens when nothing is broken.",
-     "say": "One solved case costs about two thousand three hundred tokens when nothing is broken."
+     "text": "One solved case costs 2,272 tokens on the normal day.",
+     "say": "One solved case costs two thousand two hundred seventy-two tokens on the normal day."
     },
     {
-     "text": "The time of the person who takes a stopped case is not in that number."
+     "text": "The hours of the person who takes the stopped cases are not on it."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "A run that solves nothing has no price. Do not write zero."
+   ]
+  },
+  {
+   "title": "Which fault first",
+   "beats": [
+    {
+     "text": "The bank data fails often, and a wrong answer does much harm."
+    },
+    {
+     "text": "So this fault comes first, and the old policy text comes second."
+    },
+    {
+     "text": "The user then reads a clear sentence, and not a false one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Test first what fails often and does much harm."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "The fault stands around the call, and the service itself stays whole."
+    },
+    {
+     "text": "The helper tries one more time, and not five times."
+    },
+    {
+     "text": "A stop with the right reason is a good end."
+    }
+   ],
+   "rule": [
+    "next",
+    "Start here",
+    "Put a wrapper around one service of your project, and let it give no answer."
    ]
   }
  ]

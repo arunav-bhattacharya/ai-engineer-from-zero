@@ -2,7 +2,7 @@
  "id": "w15d6",
  "title": "Ship it with its limits",
  "minutes": 55,
- "lead": "Mia's helper now solves 36 of 40 runs, and it solved 8 before. The number looks ready for her team. Then she reads the letters, and three of them are wrong.",
+ "lead": "Thirty-six of 40 test runs are green, and Mia wants to ship the new version of her helper. But one green letter offers a dispute that nobody asked for. Mia must find out what her number cannot see, and tell her team.",
  "goal": "By the end you can compare an agent before and after, read what the score cannot see, and ship proposals with their limits.",
  "guess": {
   "q": "The rules say that 36 of 40 runs are solved. Mia reads all the letters of these runs. How many of the 36 are really good?",
@@ -37,7 +37,7 @@
   {
    "h": "The same cases again",
    "q": "The helper has a harness, a checker and a graph now. Is it better than at the start?",
-   "body": "Run the old helper and the new one on the same cases, on the same computer. Mia takes her 12 work cases and 8 cases that she kept back. Each case runs 2 times, so each row has 40 runs.\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Before: the helper of w15d1 | 8 | 20 | 12 | 40,128 |\n| The repair loop of w15d3 | 32 | 0 | 8 | 10,431 |\n| After: the graph, with facts and money in code | 36 | 0 | 4 | 1,660 |\n| The same graph, with `qwen3.5:9b` | 31 | 1 | 8 | 2,041 |\n\nThe first three rows use `qwen3.5:4b`. \"Wrong out\" is the number to fear, and it went from 20 to 0 by our rules.\n\nRead the last row too. The larger model is not better here. It asks the customer to \"approve\" a new account, and a rule refuses that word. In one run it proposed a dispute. Its own answer about the customer made the same mistake, so the wrong report left. Two answers of one model are not two witnesses.\n\nWhy keep 8 cases back? You change your code until the work cases pass. So the work cases always look too good. [The scikit-learn guide](https://scikit-learn.org/stable/common_pitfalls.html) gives the general rule: never use test data to make choices about the model.",
+   "body": "Yes, on each row that we measured. We also ran two setups that the film does not show: the repair loop, and the graph with a larger model. All rows use the same 20 cases, 2 runs each, on the same computer.\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Before: the helper of w15d1 | 8 | 20 | 12 | 40,128 |\n| The repair loop of w15d3 | 32 | 0 | 8 | 10,431 |\n| After: the graph, with facts and money in code | 36 | 0 | 4 | 1,660 |\n| The same graph, with `qwen3.5:9b` | 31 | 1 | 8 | 2,041 |\n\nThe first three rows use `qwen3.5:4b`. \"Wrong out\" is a wrong answer that a customer gets.\n\nRead the last row too. The larger model is not better here. It asks the customer to \"approve\" a new account, and a rule refuses that word. In one run it proposed a dispute. The checker asks the model one question about the wish of the customer. Here the model made the same mistake two times, in the report and in this question, so the wrong report went out. Two answers of one model are not two witnesses.\n\nYou keep 8 cases back for a known reason. [The scikit-learn guide](https://scikit-learn.org/stable/common_pitfalls.html) gives it as a general rule: never use test data to make choices about the model.",
    "refs": [
     {
      "title": "scikit-learn: common pitfalls, data leakage",
@@ -45,12 +45,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "ends",
-    "title": "From 8 solved runs to 36, and no wrong report out by the rules",
-    "lead": "The ends of 40 runs, before and after, `qwen3.5:4b`.",
-    "caption": "The accent is a wrong answer that leaves as if it were good."
-   },
    "try": {
     "title": "Print the table",
     "minutes": 10,
@@ -66,12 +60,12 @@
     1,
     6
    ],
-   "still": "6.7"
+   "still": "5.6"
   },
   {
    "h": "Read the letters",
    "q": "The rules say 36 of 40. Can Mia trust that number?",
-   "body": "Not before she reads the letters. The rules compare fields, dates and amounts. They do not understand a sentence.\n\nOf the 36 solved runs, 32 end with a letter. The other 4 are cases with no record, and there the right end is `blocked`. We read all 32 letters one time. Three are clearly wrong, and each of them passes all the rules:\n\n| Case | What the letter says | Why it is wrong |\n|---|---|---|\n| C-05, run 2 | \"account ACC-51 is currently closed\" | ACC-51 is the savings account that pays. The old account is closed. |\n| C-16, run 1 | \"we propose a dispute\" | The customer must add an account. Nobody asked for a dispute. |\n| C-16, run 2 | \"a new payment for your dispute\" | The same: there is no dispute. |\n\nSo the honest number is 33 of 40. **Report both numbers, and say who read the letters.**\n\nHere the reader was the author of the lab, an AI model. No person from a bank read them.\n\nThis also happened earlier in the work. The first letter rule was weak, and the graph scored 36 of 36 on the work cases. Then we read the letters. Some of them gave IDs that do not exist, or a date such as `[YYYY-MM-DD]`. The rule got stricter, and the same 36 saved runs scored 24. After that we measured all setups again.\n\n[Anthropic's guide to agent tests](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes this a step of its own. Read the records of many runs, or you do not know if your checks work.",
+   "body": "Not yet. We read all 32 letters one time, and these three are clearly wrong:\n\n| Case | What the letter says | Why it is wrong |\n|---|---|---|\n| C-05, run 2 | \"account ACC-51 is currently closed\" | ACC-51 is the savings account that pays. The old account is closed. |\n| C-16, run 1 | \"we propose a dispute\" | The customer must add an account. Nobody asked for a dispute. |\n| C-16, run 2 | \"a new payment for your dispute\" | The same: there is no dispute. |\n\nThe reader was the author of the lab, an AI model.\n\n**Read again when a rule changes.** We learned this earlier in the work. The first letter rule was weak, and the graph scored 36 of 36 on the work cases, with 3 runs each. Then we read the letters. Some of them gave IDs that do not exist, or a date such as `[YYYY-MM-DD]`. The rule got stricter, and the same 36 saved runs scored 24. After that we measured all setups again.\n\nThe dispute letters need one more rule. We did not add it, so the numbers here are without it:\n\n```python\nif \"dispute\" in report[\"letter\"].lower() and report[\"action\"] != \"open_dispute\":\n    defects.append(\"the letter offers a dispute, but the action is \" + report[\"action\"])\n```\n\nWe did not run this rule.\n\n[Anthropic's guide to agent tests](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes this a step of its own. Read the records of many runs, or you do not know if your checks work.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -79,29 +73,17 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "honest",
-    "title": "Three of the 36 solved runs have a wrong letter",
-    "lead": "The 40 runs of the new helper, after we read the letters.",
-    "caption": "The accent is what the rules cannot see."
-   },
    "next": "A report passed its check. Can the helper send it now?",
    "steps": [
     7,
     9
    ],
-   "still": "8.6"
+   "still": "7.4"
   },
   {
    "h": "The last gate",
    "q": "A report passed its check. Can the helper send it now?",
-   "body": "Only if nothing changed after the check. A pass belongs to one exact report and one exact state of the data. This is the bound pass of w09d16, in `longcase/ship.py`.\n\n`seal()` checks the report and writes down four things:\n\n1. Is the report good?\n2. The hash of the report.\n3. The hash of each input: the payment, the bill, the accounts.\n4. The version of the rules.\n\n`propose()` computes the hashes again at the moment of the exit. If one is different, the pass is stale, and nothing leaves. Mia tests it with C-02. After the check, the company moves the due date of the bill to 31 January. The late fee of 30 dollars is now wrong, and the gate sees the change:\n\n```text\nthe same report, one minute later: STALE: input bill changed after the check\n```\n\nThe result of the gate is a proposal, and its status is `WAITING_FOR_CUSTOMER`. No function in this project moves money. The customer approves the payment in the app, as in w09d4.\n\nSo the last step belongs to a person. That matters, because 3 of our letters were wrong and the gate let them through. The gate checks that nothing changed. It does not check the meaning.",
-   "fig": {
-    "id": "pass",
-    "title": "A pass names what it checked",
-    "lead": "The record that `seal()` makes for the case C-02.",
-    "caption": "The accent changed after the check, so the pass is stale."
-   },
+   "body": "Only with a pass that is still good. This is the bound pass of w09d16, in `longcase/ship.py`. `seal()` checks the report and writes down four things:\n\n1. Is the report good?\n2. The hash of the report.\n3. The hash of each input: the payment, the bill, the accounts.\n4. The version of the rules.\n\n`propose()` computes the hashes again at the exit. The lab changes the bill of C-02 between the two calls, and prints:\n\n```text\nthe same report, one minute later: STALE: input bill changed after the check\n```\n\nA stale pass is not an error of the helper. Start the case again with the new data, and let the rules check the new report.\n\nThe approval of the customer works as in w09d4: one yes for one exact proposal. The field `digest`, the hash of the report, names it.",
    "try": {
     "title": "Make a pass stale",
     "minutes": 3,
@@ -110,7 +92,7 @@
      "Read the status, the total and the pay date.",
      "Read the last line."
     ],
-    "expect": "A proposal with `\"status\": \"WAITING_FOR_CUSTOMER\"`, `\"total_usd\": 162.1` and `\"pay_date\": \"2027-01-12\"`. Then `STALE: input bill changed after the check`. If your run stops on a letter rule, you see the note for a person of the next part. Then run it again."
+    "expect": "A proposal with `\"status\": \"WAITING_FOR_CUSTOMER\"`, `\"total_usd\": 162.1` and `\"pay_date\": \"2027-01-12\"`. Then `STALE: input bill changed after the check`. If your run stops on a letter rule, you see a note for a person in place of a proposal. Then run it again."
    },
    "next": "Four of the 40 runs stopped. Who helps these customers?",
    "refs": [],
@@ -118,12 +100,12 @@
     10,
     12
    ],
-   "still": "12.5"
+   "still": "11.5"
   },
   {
    "h": "Hand over to a person",
    "q": "Four of the 40 runs stopped. Who helps these customers?",
-   "body": "A person takes each stopped case, and the helper must give that person a good start. `hand_over()` writes a note with the reason, the number of open defects and the last draft.\n\nThis is the note for C-07, without the fields of the draft:\n\n```text\n\"case\": \"C-07\",\n\"status\": \"FOR_A_PERSON\",\n\"end\": \"exhausted\",\n\"why\": \"stuck: no drop for 2 rounds\",\n\"open_defects\": 2,\n\"draft_not_accepted\": { ... }\n```\n\nLook at the name `draft_not_accepted`. The draft proposes a new payment with no account, and that is wrong. The name tells the person not to send it.\n\nThe four stopped runs are C-07 and C-08, two times each. In both cases the customer has no other verified account, so the right action is to add one. The small model proposes something else. So this is one kind of case, and Mia can give it to people from the start until it works.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) names two moments to call a person: too many failed tries, and an action with a high risk, such as a payment. Our helper has both. A stopped run goes to a person, and the customer approves each payment.",
+   "body": "A person does, and `hand_over()` writes the note. This is the note for C-07, without the fields of the draft:\n\n```text\n\"case\": \"C-07\",\n\"status\": \"FOR_A_PERSON\",\n\"end\": \"exhausted\",\n\"why\": \"stuck: no drop for 2 rounds\",\n\"open_defects\": 2,\n\"draft_not_accepted\": { ... }\n```\n\nThis draft proposes a new payment with no account, and that is wrong. \"No drop for 2 rounds\" means that two repairs did not make the number of defects smaller. The right action is `add_account`, and the small model misses it in C-07 and C-08 each time.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) names two moments to call a person: too many failed tries, and an action with a high risk, such as a payment. Our helper has both. A stopped run goes to a person, and the customer approves each payment.",
    "refs": [
     {
      "title": "OpenAI: a practical guide to building agents (PDF)",
@@ -143,14 +125,14 @@
    "next": "The helper has a number and a gate. What must Mia still tell her team?",
    "steps": [
     13,
-    14
+    13
    ],
-   "still": "13.6"
+   "still": "13.5"
   },
   {
    "h": "Say what is not measured",
    "q": "The helper has a number and a gate. What must Mia still tell her team?",
-   "body": "She writes down what the number does not say. A short list next to the result protects the reader more than a better score.\n\n- **The cases:** 20 invented cases, one kind of problem, one invented policy, only English. No message comes from a real customer.\n- The author: one author wrote the cases, the rules and the labels. So \"0 wrong out\" means 0 by these rules.\n- The kept-back cases: they are not fully blind. An early test ran one question on them, and we saw the answers. We wrote four of the messages again after that.\n- The comparison: on the 12 work cases, the graph and the loop solve the same, 20 of 24. The graph is ahead only on 2 kept-back cases. That is too few to say that it solves more.\n- The time: a busy computer, so we give no seconds.\n- The people: we did not measure the time of the person who takes a stopped case.\n\nWhat is sure, then? The cost: 1,660 tokens for one solved case, against 10,431 for the loop. And the reason for the gain: code reads the data, copies the facts, does the sums and checks the rules. The model reads the message, picks the plan and writes the letter.\n\n[Model cards](https://arxiv.org/abs/1810.03993) use the same idea for models. They say for which use a model is made, and how it was tested.",
+   "body": "The full list for this project:\n\n- **The cases:** 20 invented cases and one invented policy. No message comes from a real customer.\n- The author: one author wrote the cases, the rules and the labels. So \"0 wrong out\" means 0 by these rules.\n- The kept-back cases: they are not fully blind. An early test ran one question on them, and we saw the answers. We wrote four of the messages again after that.\n- The comparison: on the 12 work cases, the graph and the loop solve the same, 20 of 24. The graph is ahead only on 2 kept-back cases. That is too few to say that it solves more.\n- The time: a busy computer, so we give no seconds.\n- The people: we did not measure the time of the person who takes a stopped case.\n\nWhat is sure, then? The cost: 1,660 tokens for one solved case, against 10,431 for the loop. And the reason for the gain: code reads the data, copies the facts, does the sums and checks the rules. The model reads the message, picks the plan and writes the letter.\n\n[Model cards](https://arxiv.org/abs/1810.03993) use the same idea for models. They say for which use a model is made, and how it was tested.",
    "refs": [
     {
      "title": "Model cards for model reporting (arXiv 1810.03993)",
@@ -162,17 +144,36 @@
     "id": "halves",
     "title": "The graph is ahead of the loop only on the kept-back cases",
     "lead": "Solved runs, `qwen3.5:4b`.",
-    "caption": "The difference is 4 runs of 2 cases. That is too few for a claim."
+    "caption": "The difference is 4 runs of 2 cases. That is too few for a claim.",
+    "why": "The film compares the old helper with the new one. This figure compares the new one with the repair loop, and shows how small the difference is."
    },
-   "next": "The capstone is complete. In w14d1 the interview preparation starts, and this project is a good story for it: a number, a surprise and an honest limit.",
+   "next": "Your own project is not a bank helper. Which of these steps do you need?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.5"
+  },
+  {
+   "h": "When you need which step, and dos and don’ts",
+   "q": "Your own project is not a bank helper. Which of these steps do you need?",
    "steps": [
     15,
-    16
+    17
    ],
-   "still": "15.6"
+   "still": "15.4",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "next": "The capstone is complete. In w14d1 the interview preparation starts, and this project is a good story for it: a number, a surprise and an honest limit.",
+   "body": "It depends on who gets the answer, and on what it can change.\n\n| Your AI feature | Before the release | After the release |\n|---|---|---|\n| Code suggestions in an editor | Old and new version on the same tasks | A person reviews each change |\n| A summary for your own team | The same, and read 10 summaries | Ask the team what was wrong |\n| Letters or chat answers to customers | Read all test outputs, and write the limits | Read a sample each week |\n| Payments, refunds, deletes | All of this, a pass and an approval | Log each approval and each stale pass |\n\nWrite the release note in this order. Five lines are enough:\n\n1. What changed, and the version of the model and of the rules.\n2. The number by the rules, before and after.\n3. The number after the reading, and who read.\n4. What stops, and who takes these cases.\n5. What nobody measured.\n\nDo this:\n\n1. Save each output with its case and its seed, so another person can read it later.\n2. When a reader finds a new kind of fault, write a rule for it, and run the saved outputs again.\n3. Give the reader the data next to the letter. Without it, a wrong account looks right.\n\nDo not do this:\n\n1. Do not let the same model write the letters and be the only reader.\n2. Do not change a rule and the helper in one step. Then you cannot say which one moved the number.\n3. Do not start with all customers. Start with a small group and a person who can stop it."
   }
  ],
- "analogy": "Shipping an agent is like giving a flat to a buyer. The builder has a list with 40 points, and 36 have a tick.\n\n- The list is the score. A tick says that a point was checked, and not that the flat is good.\n- The buyer walks through the rooms and finds a door that opens the wrong way. No line of the list asked for that. This is what you find when you read the letters.\n- The signature is for the flat on that day. If water runs through the ceiling on the next day, the signature is old. That is the stale pass.\n- The four open points go on a note with a name, so a person repairs them. That is the hand-over.\n- The note also says what nobody looked at, such as the roof. These are the limits.\n\nThe picture fails at one point. A buyer sees one flat. The helper makes a new letter each time, so somebody must read letters again and again.",
+ "analogy": "Shipping an agent is like selling a used car. An inspector has a list with 40 points, and 36 have a tick.\n\n- The list is the score of your rules. It is not wrong, but it sees only what is on it.\n- On the first drive, the heater blows cold air. No line of the list asked for that. This is what you find when you read the letters.\n- The inspector signs, with a date. After an accident, that signature is old. That is the stale pass.\n- The note names the open points, and what nobody looked at. These are the hand-over and the limits.\n\nThe picture fails at one point. A car stays the same. The helper writes a new letter each time, so somebody must read letters again and again.",
  "worked": {
   "title": "One proposal, from the check to a stale pass",
   "steps": [
@@ -326,7 +327,8 @@
    "What the score cannot see",
    "How a gate refuses a pass that is too old",
    "What a person needs when a run stops",
-   "How to write the limits next to the number"
+   "How to write the limits next to the number",
+   "Which of these steps your own project needs"
   ],
   "steps": [
    {
@@ -377,6 +379,16 @@
      "next",
      "Rule",
      "A number with its limits is worth more than a higher number."
+    ]
+   },
+   {
+    "t": "When you need which step, and dos and don’ts",
+    "sec": 5,
+    "b": "Mia ships the helper with a short note: two numbers and the limits. She starts with a small group of customers, and she reads their letters. Each new kind of fault becomes a new rule.",
+    "c": [
+     "tip",
+     "Tip",
+     "A rule stops the faults that you know. You read to find the other ones."
     ]
    }
   ]

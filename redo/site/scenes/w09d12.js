@@ -1,5 +1,5 @@
-/* w09d12 · Put a coding agent in a cage: the stage is the map of the page. Five steps, with the names and the order of
-   the five parts (content/w09d12.tour.json). A star, with the places of w07d3: the harness in the middle, and four places
+/* w09d12 · Put a coding agent in a cage: the stage is the map of the page. Eight steps, with the names and the order of
+   the eight parts (content/w09d12.tour.json). A star, with the places of w07d3: the harness in the middle, and four places
    around it (`cut`: a link that a beat takes away): the agent at `tl`, Zoe at `tr`, the copy at `bl`, and her own folder (or the tests) at `br`.
    The gate of the harness is open with no limits, and closed with limits. Each step is data: objects, links and beats. */
 (function () {
@@ -47,14 +47,35 @@
         { hi: 'bl', hot: 'hc', note: { bl: ['date still wrong', 'danger'] }, go: [['hc', 'poison', 0, 1]] },
         { hi: 'hub br', hot: 'hf', note: { hub: ['before and after', 'violet'] }, go: [['hf', 'req'], ['hf', 'back', 1000, 1]] },
         { hi: 'tr', hot: 'zh', note: { tr: ['tests and checks', 'mint'] } }] },
-    { t: 'A stop, and a stronger wall', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: ['Container', 'box', { mat: 'blue' }], br: HOME },
-      links: [ZH, AH, HC],
-      label: 'The agent stops after 12 steps. The copy is in a container, a closed space for programs. No way goes from the container to the folder of Zoe. The harness keeps its five limits.',
+    { t: 'A stop is a result', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: COPY, br: ['Review file', 'form', { rows: [r(''), r('')] }] },
+      links: [ZH, AH, HC, ['hf', 'hub', 'br', 'end']],
+      label: 'The agent guesses the password again and again. At step 12, the harness ends the run. Zoe gets the change and the reason of the stop in a review file.',
       beats: [
-        { hi: 'tl', hot: 'ah', note: { tl: ['ends at step 12', 'sand'] }, go: [['ah', 'req'], ['ah', 'back', 1000, 1]] },
-        { hi: 'bl', hot: 'hc', note: { bl: ['copy is inside', 'violet'] }, go: [['hc', 'msg']] },
-        { hi: 'bl br', hot: '', note: { br: ['out of reach', 'mint'] } },
-        { hi: 'hub', hot: 'ah hc', note: { hub: ['five limits stay', 'mint'] }, go: [['ah', 'req'], ['hc', 'msg', 900]] }] }
+        { hi: 'tl bl', hot: 'ah hc', note: { bl: ['a guess', 'danger'] }, go: [['ah', 'req'], ['hc', 'poison', 900], ['hc', 'back', 1900, 1]] },
+        { hi: 'hub', hot: 'ah', note: { bl: null, hub: ['stop at step 12', 'sand'] }, go: [['ah', 'poison', 0, 1]] },
+        { hi: 'tr br', hot: 'zh hf', set: { br: { rows: [r('date', 'ok'), r('login', 'bad')] } }, note: { br: ['change and reason', 'mint'] }, go: [['hf', 'msg']] }] },
+    { t: 'A wall for programs', obj: { hub: ['Program', 'docs'], tr: SHUT, tl: BOT, bl: COPY, br: HOME },
+      links: [['ah', 'tl', 'hub', 'end'], ['hc', 'hub', 'bl', 'both'], ['pf', 'hub', 'br', 'end']],
+      label: 'A program of the agent opens files without a call to the harness. In a container, no way goes from the program to the folder of Zoe. The harness keeps its five limits.',
+      beats: [
+        { hi: 'tl hub br', hot: 'ah pf', note: { tr: ['sees no call', 'sand'], br: ['open to programs', 'danger'] }, go: [['ah', 'req'], ['pf', 'poison', 1000]] },
+        { hi: 'hub', hot: 'hc', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { tr: null, br: null, hub: ['program inside', 'violet'] }, go: [['hc', 'msg']] },
+        { hi: 'br', hot: '', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { br: ['out of reach', 'mint'] } },
+        { hi: 'tr', hot: '', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { tr: ['five limits stay', 'mint'] } }] },
+    { t: 'The same limits in a finished tool', obj: { hub: ['Coding tool', 'gate', { state: 'closed' }], tr: ['Settings', 'form', { rows: [r('')] }], tl: ['Model', 'person', { role: 'bot' }], bl: ['Script', 'docs'], br: ['.env', 'docs'] },
+      links: [['zh', 'tr', 'hub'], AH, HC],
+      label: 'In a finished coding tool, a deny rule in the settings closes a file for the file tools. A script that the agent starts can still open it, so a container is the stronger wall.',
+      beats: [
+        { hi: 'tr hub', hot: 'zh', go: [['zh', 'msg']] },
+        { hi: 'tr br', hot: 'zh ah', set: { tr: { rows: [r('deny', 'ok')] } }, note: { br: ['closed', 'mint'] }, go: [['zh', 'msg'], ['ah', 'poison', 1000, 1]] },
+        { hi: 'bl br', hot: '', note: { bl: ['reads it itself', 'danger'], br: ['still open', 'danger'] } }] },
+    { t: 'How much cage do you need?', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: COPY, br: ['Keys', 'docs'] },
+      links: [ZH, AH, HC],
+      label: 'You watch each step: rules for secret files. The agent works alone: five limits and a container. The code comes from a stranger: no real keys near it.',
+      beats: [
+        { hi: 'tr br', hot: 'zh', note: { tr: ['watches', 'mint'], br: ['closed by a rule', 'mint'] }, go: [['zh', 'msg']] },
+        { hi: 'tl hub bl', hot: 'ah hc', kind: { bl: ['Container', 'box', { mat: 'blue' }] }, note: { tr: ['sleeps', 'sand'], hub: ['five limits', 'violet'] }, go: [['ah', 'req'], ['hc', 'msg', 900]] },
+        { hi: 'bl br', hot: '', kind: { bl: ['Container', 'box', { mat: 'blue' }] }, note: { tr: null, hub: null, bl: ['unknown code', 'danger'], br: ['test keys only', 'mint'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -70,6 +91,7 @@
       if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    A = Object.assign({}, A, { obj: Object.assign({}, A.obj, B.kind) });
     var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
     IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
     var links = A.links.filter(function (l) { return l[0] !== B.cut; }).map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');

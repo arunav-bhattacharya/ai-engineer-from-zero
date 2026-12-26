@@ -1,268 +1,250 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.809
-Mia has an app that writes a report about a bill payment that came back.
+00:00:00.800 --> 00:00:05.472
+A customer asks your app: my payment failed, what must I do now?
 
-00:00:05.509 --> 00:00:10.710
-It gets the bill from the bank, the rules from a policy service, and the words from a chat model.
+00:00:06.172 --> 00:00:08.954
+The app says: this payment does not exist.
 
-00:00:11.410 --> 00:00:12.894
-Today each of them works.
+00:00:09.654 --> 00:00:13.979
+But it does exist. The bank service was only slow, and it gave no answer.
 
-00:00:13.594 --> 00:00:18.084
-But one slow service, one crash or one old text can change that.
+00:00:14.679 --> 00:00:18.897
+All your tests passed, because in a test each service answers.
 
-00:00:18.784 --> 00:00:22.768
-What does the app do then? Mia wants to know it before a customer does.
+00:00:19.597 --> 00:00:24.533
+Fault injection closes this gap. You break one thing on purpose, before it breaks by itself.
 
-00:00:24.968 --> 00:00:29.118
-A school has the same question: do all the children come out in a fire?
+00:00:25.233 --> 00:00:30.212
+In this video, you see four breaks, what a good app does, and what a solved case costs.
 
-00:00:29.818 --> 00:00:32.349
-Nobody waits for a real fire to learn that.
+00:00:32.413 --> 00:00:37.735
+Mia is the developer of this app, and the false answer is now an issue on GitHub.
 
-00:00:33.049 --> 00:00:37.510
-The school has a fire drill, and today the teacher blocks one door on purpose.
+00:00:38.435 --> 00:00:42.954
+She draws the parts. The app reads the payment and the bill from a bank service.
 
-00:00:38.210 --> 00:00:40.411
-Then everybody can see what the class does.
+00:00:43.654 --> 00:00:49.174
+It reads the rules from a policy service, and an AI model makes a plan and writes a letter.
 
-00:00:41.111 --> 00:00:44.669
+00:00:49.874 --> 00:00:53.642
+Before the letter goes out, rules in code compare it with the data.
+
+00:00:54.342 --> 00:00:59.267
+So the bank, the policy or the model can break. And the program itself can stop.
+
+00:01:01.467 --> 00:01:07.075
+A school does not wait for a real fire to test its doors. It has a fire drill.
+
+00:01:07.775 --> 00:01:11.719
+The teacher blocks one door on purpose, and then looks at what the class does.
+
+00:01:12.419 --> 00:01:16.453
 Only one door is blocked, so it is clear what caused the trouble.
 
-00:00:46.869 --> 00:00:49.220
-Mia does the same with her app.
+00:01:17.153 --> 00:01:22.255
+A good class does not climb out of a window. It stops, and it calls the teacher.
 
-00:00:49.920 --> 00:00:53.687
-She breaks one thing on purpose, and such a break is called a fault.
+00:01:24.455 --> 00:01:29.709
+In software, the blocked door is a fault: one thing that you break on purpose.
 
-00:00:54.387 --> 00:00:58.837
-The fault is a thin wrapper around one service, and the app does not know about it.
+00:01:30.409 --> 00:01:34.414
+Mia does not change the app, and she does not touch the real bank.
 
-00:00:59.537 --> 00:01:03.563
-If she breaks two things at once, she cannot know which one made the change.
+00:01:35.114 --> 00:01:40.712
+She puts a small function around the call to the bank. It holds the call, and gives no answer.
 
-00:01:04.263 --> 00:01:09.120
-She runs six cases two times each, first with no fault and then with each fault.
+00:01:41.412 --> 00:01:46.089
+The app does not know about it. So it does what it will do on a bad day.
 
-00:01:11.320 --> 00:01:13.272
-First she needs the normal result.
+00:01:46.789 --> 00:01:52.492
+And she breaks one thing at a time. With two faults, she cannot know which one made the change.
 
-00:01:13.972 --> 00:01:18.126
-With no fault, ten of twelve runs are solved, and two runs stop.
+00:01:54.692 --> 00:02:00.621
+Before the first fault, Mia needs a normal result. She takes six cases, and runs each two times.
 
-00:01:18.826 --> 00:01:22.173
-A stopped run gives a reason, and a person takes the case.
+00:02:01.321 --> 00:02:05.861
+Ten of twelve runs are solved. Two runs stop, and a person gets the case with a reason.
 
-00:01:22.873 --> 00:01:24.933
-No wrong report goes out to a customer.
+00:02:06.561 --> 00:02:12.522
+But Mia looks at another number first: the wrong letters that go out to a customer. It is zero.
 
-00:01:25.633 --> 00:01:27.696
-That is the number that Mia looks at first.
+00:02:13.222 --> 00:02:15.512
+With each fault, this number must stay zero.
 
-00:01:29.896 --> 00:01:32.506
-The first fault is a bill service that does not answer.
+00:02:17.712 --> 00:02:21.566
+The first fault: the bank service takes the call, and does not answer.
 
-00:01:33.206 --> 00:01:36.991
-The app waits five seconds, and then it tries one more time.
+00:02:22.266 --> 00:02:27.604
+The app has a time limit. It waits five seconds, tries one more time, and then it stops.
 
-00:01:37.691 --> 00:01:40.393
-That is safe, because the app only reads the bill.
+00:02:28.304 --> 00:02:34.301
+A second try is safe here, because this call only reads. A call that pays money needs more care.
 
-00:01:41.093 --> 00:01:44.352
-Again nothing comes, so the run stops and gives the reason.
+00:02:35.001 --> 00:02:39.536
+The run gives its reason: no answer in five seconds, do not guess the data.
 
-00:01:45.052 --> 00:01:48.366
-The chat model never runs, so it cannot invent a bill.
+00:02:40.236 --> 00:02:45.404
+The model never ran. So it cannot invent a bill, and this run costs no tokens.
 
-00:01:49.066 --> 00:01:53.773
-And the run uses no tokens, the small pieces of text that a model reads and writes.
+00:02:47.604 --> 00:02:49.945
+This test also shows the fault from the issue.
 
-00:01:55.973 --> 00:02:00.230
-The second fault looks different: the service says okay, but it sends no data.
+00:02:50.645 --> 00:02:56.214
+The old code had one line for each error. It took all of them for: no record of this payment.
 
-00:02:00.930 --> 00:02:04.656
-The app sees the empty bill, it tries again, and it stops.
+00:02:56.914 --> 00:03:01.008
+But no record is an answer. The bank looked, and found nothing.
 
-00:02:05.356 --> 00:02:07.546
-Here Mia found a fault in her own code.
+00:03:01.708 --> 00:03:05.133
+No answer is different. Nobody knows if this payment exists.
 
-00:02:08.246 --> 00:02:12.328
-Her first version took each error for the answer: no record of this payment.
+00:03:05.833 --> 00:03:11.572
+So Mia gives them two ends. No record is an answer for the customer. No answer goes to a person.
 
-00:02:13.028 --> 00:02:16.424
-But no record is an answer, and no answer is not one.
+00:03:13.772 --> 00:03:19.699
+The second fault is harder to see. The service says that all is well, but it sends no data.
 
-00:02:17.124 --> 00:02:18.749
-Now her code keeps the two apart.
+00:03:20.399 --> 00:03:23.895
+Code that looks only at the status goes on with an empty bill.
 
-00:02:20.949 --> 00:02:23.623
-In the school, the class comes to the blocked door.
+00:03:24.595 --> 00:03:30.520
+So the app looks at the data too. It is empty, so it tries one more time, and stops.
 
-00:02:24.323 --> 00:02:26.969
-The children push it, and they try one more time.
+00:03:31.220 --> 00:03:36.406
+The model can also give an empty reply. Then the app asks for this one part again.
 
-00:02:27.669 --> 00:02:31.781
-Then they stop and call the teacher, and that is the right end.
+00:03:37.106 --> 00:03:40.937
+In our run, this cost one more call, and no wrong letter went out.
 
-00:02:32.481 --> 00:02:35.014
-Nobody guesses, and nobody climbs out of a window.
+00:03:43.137 --> 00:03:46.608
+The third fault: the program dies in the middle of a case.
 
-00:02:35.714 --> 00:02:39.549
-A good stop needs a time limit, one more try and a clear reason.
+00:03:47.308 --> 00:03:50.985
+Two model calls are finished. The third one, the letter, is open.
 
-00:02:41.749 --> 00:02:45.518
-What happens when the whole program dies in the middle of a case?
+00:03:51.685 --> 00:03:57.468
+After each call, the app saved the result in a file. So the next start reads this file.
 
-00:02:46.218 --> 00:02:51.181
-Two calls to the model are finished, and the third one, the letter, is open.
+00:03:58.168 --> 00:04:03.103
+It takes two results from there, and only the letter runs again. This is called a resume.
 
-00:02:51.881 --> 00:02:54.969
-After each call, the app saved the result in a file.
-
-00:02:55.669 --> 00:02:59.763
-So the next start takes two results from the file, and only the letter runs again.
-
-00:03:00.463 --> 00:03:02.813
-To go on from a saved state is called a resume.
-
-00:03:03.513 --> 00:03:06.675
+00:04:03.803 --> 00:04:06.436
 In twelve of twelve runs, the finished calls were kept.
 
-00:03:08.875 --> 00:03:10.635
-The school has a resume too.
+00:04:08.636 --> 00:04:13.400
+The last fault is a quiet one. The policy service sends an old text.
 
-00:03:11.335 --> 00:03:14.740
-The bell rings in the middle of a lesson, and the class goes out.
+00:04:14.100 --> 00:04:19.433
+The right text has a fee of twenty-five dollars. The old one says fifteen, and it has no date.
 
-00:03:15.440 --> 00:03:18.861
-After the drill, nobody starts the book again at page one.
+00:04:20.133 --> 00:04:25.329
+Mia looks at the results. Nine of twelve runs are solved, and no wrong letter goes out.
 
-00:03:19.561 --> 00:03:23.086
-A bookmark shows the page, and the class goes on from there.
+00:04:26.029 --> 00:04:32.012
+One run less is normal, because a model is not always the same. So it looks like a good day.
 
-00:03:25.286 --> 00:03:28.536
-The quietest fault is an old text from the policy service.
+00:04:32.712 --> 00:04:37.637
+The rules in her code corrected the letter. But nobody told her that the policy service is wrong.
 
-00:03:29.236 --> 00:03:33.361
-The right text says a fee of twenty-five dollars and a wait of three days.
+00:04:39.837 --> 00:04:42.158
+So Mia needs a check for the text itself.
 
-00:03:34.061 --> 00:03:36.835
-The old text says fifteen dollars and one day.
+00:04:42.858 --> 00:04:49.139
+A hash is a short code that a program makes from a text. One number changes, and the code changes.
 
-00:03:37.535 --> 00:03:39.430
-Nothing on it says that it is old.
+00:04:49.839 --> 00:04:54.752
+Mia writes the hash of the approved text into her app. This is a pinned hash.
 
-00:03:40.130 --> 00:03:41.729
-Pause, and make a guess.
+00:04:55.452 --> 00:04:58.880
+Each run compares the two codes before the first model call.
 
-00:03:44.729 --> 00:03:46.658
-What does Mia see in her results?
+00:04:59.580 --> 00:05:04.612
+Now all twelve runs with the old text stop, and they say why. This is the right end.
 
-00:03:48.858 --> 00:03:53.265
-Mia sees nothing: nine of twelve runs are solved, and no wrong report goes out.
+00:05:06.812 --> 00:05:12.144
+What does one solved case cost? Tokens are the small pieces of text that you pay for.
 
-00:03:53.965 --> 00:03:59.270
-Nine in place of ten is only noise, because the same test gives small differences each time.
+00:05:12.844 --> 00:05:18.490
+For the normal day, Mia adds the tokens of all twelve runs, and divides by the ten solved ones.
 
-00:03:59.970 --> 00:04:02.498
-Code writes the fee, so the customer gets the right one.
+00:05:19.190 --> 00:05:24.896
+One solved case costs about two thousand three hundred tokens. A crash changes it only a little.
 
-00:04:03.198 --> 00:04:05.442
-And a rule in code corrects the day.
+00:05:25.596 --> 00:05:30.813
+With the slow bank, the runs use no tokens. But they solve nothing, so they have no price.
 
-00:04:06.142 --> 00:04:09.786
-The letter is right, but nobody told Mia that the service is wrong.
+00:05:31.513 --> 00:05:35.488
+And each stopped run takes the time of a person. Write that next to the number.
 
-00:04:11.986 --> 00:04:14.276
-Now look at the plan on the wall of the school.
+00:05:37.688 --> 00:05:43.645
+Mia does not do this only one time. The faults are a file in the project, next to the tests.
 
-00:04:14.976 --> 00:04:18.813
-It still shows a way out through a door that the school closed last year.
+00:05:44.345 --> 00:05:49.031
+One command runs all of them, and it takes some minutes. So it runs each night.
 
-00:04:19.513 --> 00:04:22.925
-The teacher knows the right way, so all the children come out.
+00:05:49.731 --> 00:05:53.668
+It fails if one wrong letter goes out, or if a stop has no reason.
 
-00:04:23.625 --> 00:04:27.420
-The drill looks perfect, and nobody corrects the plan.
+00:05:54.368 --> 00:06:00.571
+The test and the repair go into one pull request. A teammate says yes, and the issue is closed.
 
-00:04:28.120 --> 00:04:30.249
-But a new teacher will trust it.
+00:06:02.771 --> 00:06:07.693
+A service that you read from? Start with no answer, and then an empty answer.
 
-00:04:30.949 --> 00:04:35.224
-So the school writes a date on the plan, and someone checks it before each drill.
+00:06:08.393 --> 00:06:14.760
+A service that pays or sends? Test a lost answer: did it pay, or not? Never pay two times.
 
-00:04:37.424 --> 00:04:40.245
-Mia needs such a date for the policy text.
+00:06:15.460 --> 00:06:18.658
+A text that others can change? Test an old version of it.
 
-00:04:40.945 --> 00:04:44.894
-A program can make a short code from a text, and this code is called a hash.
+00:06:19.358 --> 00:06:22.702
+A run that takes many minutes? Stop the program in the middle.
 
-00:04:45.594 --> 00:04:48.831
-If one number in the text changes, the hash changes too.
+00:06:23.401 --> 00:06:26.347
+A small script that you run by hand needs none of this.
 
-00:04:49.531 --> 00:04:54.511
-Mia writes the hash of the approved text into her code, and that is a pinned hash.
+00:06:28.547 --> 00:06:32.159
+Do write down what you expect before you break a thing.
 
-00:04:55.211 --> 00:04:58.560
-Now each run compares the two codes before it calls the model.
+00:06:32.859 --> 00:06:36.225
+Do give each call to a service a time limit.
 
-00:04:59.260 --> 00:05:03.493
-The old text has another hash, so all twelve runs stop and say why.
+00:06:36.925 --> 00:06:39.818
+Do show the reason of each stop.
 
-00:05:05.693 --> 00:05:07.611
-What does one solved case cost?
+00:06:40.518 --> 00:06:42.742
+Do test with a copy of the data.
 
-00:05:08.311 --> 00:05:12.349
-Mia adds up the tokens of all twelve runs, also of the two that stopped.
+00:06:43.442 --> 00:06:45.710
+Do not break two things at the same time.
 
-00:05:13.049 --> 00:05:15.721
-Then she divides the sum by the ten solved runs.
+00:06:46.410 --> 00:06:48.349
+Do not start with the live system.
 
-00:05:16.421 --> 00:05:19.030
-One solved case costs about two thousand three hundred tokens.
+00:06:49.049 --> 00:06:51.457
+Do not take each error for an empty result.
 
-00:05:19.730 --> 00:05:23.570
-With a crash or an old text, it costs about three hundred more.
+00:06:52.157 --> 00:06:55.644
+And do not trust a good result if you do not know its source.
 
-00:05:24.270 --> 00:05:29.495
-Runs that stop at the start use no tokens, but they solve nothing, so they have no price.
+00:06:57.844 --> 00:07:00.082
+Look at the whole path one more time.
 
-00:05:31.695 --> 00:05:33.585
-This test does not show everything.
+00:07:00.782 --> 00:07:03.786
+First comes a normal run, and then one fault.
 
-00:05:34.285 --> 00:05:38.304
-A person takes each stopped case, and that time is not in the price.
+00:07:04.486 --> 00:07:08.616
+The run must end well: a right letter, or a stop with a reason.
 
-00:05:39.004 --> 00:05:43.055
-If the text and the rules in code are both old, no check here can find it.
+00:07:09.316 --> 00:07:13.406
+If not, you repair the code, and the fault stays as a test.
 
-00:05:43.755 --> 00:05:49.028
-And when the bank changes its policy, a person must change the rules and the hash together.
+00:07:14.106 --> 00:07:17.603
+Now take your own project, and list the services that it calls.
 
-00:05:51.228 --> 00:05:53.980
-So what does the app do when one part breaks?
+00:07:18.303 --> 00:07:21.402
+Put a wrapper around one of them, and let it give no answer.
 
-00:05:54.680 --> 00:05:58.857
-If a service is slow or empty, the app stops and gives a reason.
-
-00:05:59.557 --> 00:06:02.500
-After a crash, it goes on from the saved state.
-
-00:06:03.200 --> 00:06:06.617
-An old text looks normal, so a pinned hash must catch it.
-
-00:06:07.317 --> 00:06:09.807
-In eighty-four runs, no wrong report went out.
-
-00:06:10.507 --> 00:06:13.620
-Mia learned this in a drill, and no customer had to find it.
-
-00:06:15.820 --> 00:06:20.516
-Now go to the task on the page, and break a second service: the customer data.
-
-00:06:21.216 --> 00:06:25.268
-First write down what you expect: the end, the calls and the tokens.
-
-00:06:25.968 --> 00:06:28.237
-Then run it, and see if your guess was right.
+00:07:22.102 --> 00:07:24.269
+Then read what your user sees.

@@ -64,7 +64,7 @@
       { k: 'b', t: 'B', w: 150, h: 84, c: 'blue', f: { d: 40, r: 18, fs: 34 }, at: at(712, 380), dx: 260, path: [[3, 'slide', L(3, '@two', 0), 760], [5, 'hop', L(5, '@zeros', 0)]] },
       { k: 'p', t: '+', w: 80, h: 80, c: 'mint', f: { d: 40, r: 40, fs: 40 }, at: at(930, 262), up: 120, path: [[4, 'drop', L(4, '@adds', -200), 700]] },
       { k: 'y', t: 'List out', w: 150, h: 74, c: 'white', f: { d: 40, r: 18, fs: 25 }, at: at(1108, 262), path: [[0], [2, 'hop', L(2, '@new', 0)]] }] });
-    s += t.ar('M272,250 C330,250 340,206 396,206', [408, 206], { on: 2, now: ['2@list'], wait: '@numbers' }) + t.ar('M800,206 C850,206 850,250 872,250', [884, 252], { on: 2, now: ['2@makes'], wait: '@makes' });
+    s += t.ar('M272,250 C330,250 340,206 396,206', [408, 206], { on: 2, now: ['2@list'], wait: '@numbers' }) + t.ar('M800,206 C900,206 920,262 1012,262', [1024, 262], { on: 2, off: '4@adds', now: ['2@makes'], wait: '@makes' }) + t.ar('M800,206 C850,206 850,250 872,250', [884, 252], { on: 4, wait: '@adds' });
     s += t.ar('M272,280 C330,280 340,380 404,380', [416, 380], { on: 4, now: ['4@both'], wait: '@same' }, GREEN) + t.ar('M580,380 H618', [630, 380], { on: 4, wait: '@both' }, GREEN) + t.ar('M792,380 C850,380 850,280 874,280', [886, 278], { on: 4, wait: '@end' }, GREEN) + t.ar('M974,262 H1014', [1026, 262], { on: 4, wait: '@results' });
     s += d.s + t.mid(606, 454, 'Two thin grids', { on: 3, now: [], wait: '@thin' }, B);
     s += t.duo(96, 484, 532, 'The layer adds the two results', 'Large grid, and the small correction', { on: 4, now: ['4@adds'], wait: '@adds' }, NAVY, 0, { on: 4, wait: '@results' }) + t.duo(652, 484, 532, 'At the start: B is all zeros', 'So nothing changes, like the empty frame', { on: 5, now: ['5@zeros', '5@empty'], wait: '@start' }, '#7FA487', 0, { on: 5, wait: '@nothing' });
@@ -89,6 +89,8 @@
   // step 8: the settings and the command
   S[8] = function () {
     var s = '', X = 96, W = 1088;
+    s += t.ide(X, 106, 640, 210, 'ft_data: two of the examples', { on: 1, off: 2, now: ['1@messages'], wait: '@messages' });
+    [['"Why did I get a late fee on water?"', '@messages'], ['→ late_fee', '@label'], ['"Turn off autopay for gas."', '@messages+500'], ['→ autopay', '@label+300']].forEach(function (l, i) { s += t.src(X + 12, 184 + i * 34, 616, i % 2 ? '' : i / 2 + 1, i % 2 ? '    ' + C.k(l[0]) : C.s(l[0]), { on: 1, off: 2, now: [], wait: l[1] }); });
     s += t.ide(X, 106, 640, 262, 'intent_lora.yaml', { on: 2, now: ['2@file'], wait: 0 });
     [['model: Qwen3.5-2B-4bit', '@model', '2@model'], ['data: ft_data', '@examples', '2@examples'], ['adapter_path: adapters/intent', '@save', '2@save'], ['rank: 16', '@adapter', 0], ['iters: 100', '@adapter+300', 0]].forEach(function (l, i) { var q = l[0].split(': '); s += t.src(X + 12, 184 + i * 38, 616, i + 1, C.k(q[0]) + ': ' + C.s(q[1]), { on: 2, now: l[2] ? [l[2]] : [], wait: l[1] }); });
     s += t.duo(760, 106, 424, 'The examples', '192 messages, each with its label', { on: 1, now: ['1@hundred'], wait: '@hundred' }, '#7FA487', 0, { on: 1, wait: '@label' }) + t.duo(760, 212, 424, 'On her own computer', 'One command', { on: 3, now: ['3@command'], wait: '@command' }, '#8DA3C4', 0, { on: 3, wait: '@computer' });

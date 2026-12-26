@@ -1,4 +1,4 @@
-/* w15d6 · Ship it with its limits: the stage is the map of the page. Five steps, with the names and the order of the five parts
+/* w15d6 · Ship it with its limits: the stage is the map of the page. Six steps, with the names and the order of the six parts
    (content/w15d6.tour.json). The places and the engine are those of scenes/w15d1.js, the same in all six lessons of the second capstone.
    `add` is the score, the letters, the last gate, the note for a person, and the limits. Each step is data: objects, links and beats. */
 (function () {
@@ -53,7 +53,13 @@
       beats: [
         { hi: 'who add', hot: 'mh ha', note: { add: ['with the number', 'violet'] }, go: [['mh', 'mine'], ['ha', 'mine', 1000]] },
         { hi: 'data policy', hot: 'hd hp', note: { data: ['invented', 'sand'], policy: ['one author', 'sand'] } },
-        { hi: 'hub', hot: 'hl', note: { hub: ['1,660 tokens a case', 'mint'] }, go: [['hl', 'back', 0, 1]] }] }
+        { hi: 'hub', hot: 'hl', note: { hub: ['1,660 tokens a case', 'mint'] }, go: [['hl', 'back', 0, 1]] }] },
+    { t: 'When you need which step, and dos and don’ts', links: CHAIN, add: ['Release', 'form', { rows: [r('rules'), r('reading'), r('stops'), r('limits')] }],
+      label: 'Mia ships the helper with a short note: two numbers and the limits. She starts with a small group of customers, and reads their letters. Each new kind of fault becomes a new rule.',
+      beats: [
+        { hi: 'who add', hot: 'mh ha', set: { add: { rows: [r('rules', 'ok'), r('reading', 'ok'), r('stops', 'ok'), r('limits', 'ok')] } }, note: { add: ['36, 33, limits', 'violet'] }, go: [['mh', 'mine'], ['ha', 'mine', 1000]] },
+        { hi: 'cust', hot: 'ac', note: { cust: ['a small group', 'mint'] }, go: [['ac', 'back']] },
+        { hi: 'hub', hot: 'mh', note: { hub: ['one new rule', 'violet'], cust: null }, go: [['mh', 'mine']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

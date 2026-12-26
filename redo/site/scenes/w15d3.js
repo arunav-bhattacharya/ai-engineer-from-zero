@@ -1,4 +1,4 @@
-/* w15d3 · Test the checker, then repair: the stage is the map of the page. Five steps, with the names and the order of the five parts
+/* w15d3 · Test the checker, then repair: the stage is the map of the page. Six steps, with the names and the order of the six parts
    (content/w15d3.tour.json). The places are those of w15d1. `add`, between the helper and the customer, holds the checker: a gate.
    In step 2 the 40 test reports take the place of the helper. Each step is data: objects, links and beats. */
 (function () {
@@ -59,7 +59,13 @@
       beats: [
         { hi: 'add', hot: 'ha', note: { add: ['7 of 36 do not pass', 'danger'] }, go: [['ha', 'poison'], ['ha', 'mine', 1000, 1]] },
         { hi: 'hub', hot: '', note: { hub: ['no drop, 2 rounds', 'danger'] } },
-        { hi: 'who', hot: 'mh', note: { who: ['7 stopped', 'sand'] }, go: [['mh', 'mine', 0, 1]] }] }
+        { hi: 'who', hot: 'mh', note: { who: ['7 stopped', 'sand'] }, go: [['mh', 'mine', 0, 1]] }] },
+    { t: 'Dos and don’ts', links: [MH, HA, AC], add: CHECKER, obj: { hub: ['Labelled set', 'table', { rows: 4, cols: 3 }] },
+      label: 'After each change of a rule, Mia runs the labelled set again. She reads some accepted letters. A new kind of mistake becomes one more labelled report.',
+      beats: [
+        { hi: 'hub add', hot: 'ha', note: { add: ['count again', 'violet'] }, go: [['ha', 'mine']] },
+        { hi: 'who cust', hot: 'ac', set: { add: { state: 'open' } }, note: { cust: ['read a sample', 'sand'] }, go: [['ac', 'back']] },
+        { hi: 'who hub', hot: 'mh', note: { who: ['one more report', 'mint'] }, go: [['mh', 'req']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

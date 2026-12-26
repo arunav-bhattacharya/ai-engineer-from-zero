@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The third customer |  | 37 s |
-| 2 | Read before you write |  | 23 s |
-| 3 | From failures to tests |  | 29 s |
-| 4 | The parking test |  | 24 s |
-| 5 | The same for the helper |  | 27 s |
-| 6 | One task is one line |  | 26 s |
-| 7 | When the helper must not act |  | 28 s |
-| 8 | Code looks at what happened |  | 28 s |
-| 9 | Each trial starts clean |  | 25 s |
-| 10 | Two times right, one time wrong |  | 25 s |
-| 11 | One run, two scores |  | 25 s |
-| 12 | How sure is this number? |  | 27 s |
-| 13 | Read the result, then repair one thing |  | 29 s |
-| 14 | When to run it |  | 28 s |
-| 15 | Dos and don’ts |  | 27 s |
-| 16 | The whole picture, and your turn |  | 27 s |
+| 1 | The third customer |  | 39 s |
+| 2 | Read before you write |  | 24 s |
+| 3 | From failures to tests |  | 30 s |
+| 4 | The parking test |  | 25 s |
+| 5 | The same for the helper |  | 28 s |
+| 6 | One task is one line |  | 27 s |
+| 7 | When the helper must not act |  | 29 s |
+| 8 | Code looks at what happened |  | 29 s |
+| 9 | Each trial starts clean |  | 26 s |
+| 10 | Two times right, one time wrong |  | 26 s |
+| 11 | One run, two scores |  | 26 s |
+| 12 | How sure is this number? |  | 28 s |
+| 13 | Read the result, then repair one thing |  | 31 s |
+| 14 | When to run it |  | 29 s |
+| 15 | Dos and don’ts |  | 28 s |
+| 16 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:14.
+Total: about 7:32.
 
 ### 1. The third customer
 

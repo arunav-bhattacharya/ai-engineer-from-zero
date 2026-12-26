@@ -1,4 +1,4 @@
-/* w15d5 · Break it on purpose: the stage is the map of the page. Five steps, with the names and the order of the five parts
+/* w15d5 · Break it on purpose: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/w15d5.tour.json). The places and the engine are those of scenes/w15d1.js, the same in all six lessons of the second capstone.
    `add` is the report, in step 3 the saved state and in step 5 the cost. A fault is a red note at the thing that breaks. Each step is data. */
 (function () {
@@ -53,7 +53,19 @@
       beats: [
         { hi: 'add', hot: 'ha', note: { add: ['all 12 runs', 'violet'] }, go: [['ha', 'mine'], ['ha', 'mine', 400]] },
         { hi: 'add', hot: 'ha', note: { add: ['2,272 for one', 'mint'] } },
-        { hi: 'who', hot: 'mh', note: { who: ['her time: not in it', 'sand'] }, go: [['mh', 'mine', 0, 1]] }] }
+        { hi: 'who', hot: 'mh', note: { who: ['her time: not in it', 'sand'] }, go: [['mh', 'mine', 0, 1]] }] },
+    { t: 'Which fault first', links: CHAIN, add: ['Order', 'form', { rows: [r('bank'), r('policy')] }],
+      label: 'Mia gives each service two numbers: how often it fails, and how much harm it does. The bank data comes first, the policy text second. The customer then reads a clear sentence.',
+      beats: [
+        { hi: 'data', hot: 'hd', note: { data: ['often × harm: 9', 'danger'] }, go: [['hd', 'poison', 0, 1]] },
+        { hi: 'add', hot: 'ha', set: { add: { rows: [r('bank', 'ok'), r('policy', 'ok')] } }, note: { policy: ['often × harm: 3', 'sand'] }, go: [['ha', 'mine']] },
+        { hi: 'cust', hot: 'hc', note: { cust: ['sees why', 'mint'] }, go: [['hc', 'back']] }] },
+    { t: 'Dos and don’ts', links: CHAIN, add: ['The end', 'form', { rows: [r('stop'), r('reason')] }],
+      label: 'The fault stands around the call to the bank data. The helper tries one more time and then stops. A stop with the right reason is a good end.',
+      beats: [
+        { hi: 'data', hot: 'hd', note: { data: ['fault around the call', 'violet'] }, go: [['hd', 'req']] },
+        { hi: 'hub', hot: 'hd', note: { hub: ['one more try', 'sand'] }, go: [['hd', 'req']] },
+        { hi: 'add', hot: 'ha', set: { add: { rows: [r('stop', 'ok'), r('reason', 'ok')] } }, note: { hub: null, add: ['a good end', 'mint'] }, go: [['ha', 'back']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
