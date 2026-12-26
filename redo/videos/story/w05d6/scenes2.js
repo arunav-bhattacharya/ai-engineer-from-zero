@@ -20,11 +20,12 @@
   S[11] = function () {
     var s = '', X = 96, W = 532, R = 652;
     s += w.block(X, 112, 190, 64, 'A chunk', SAND[0], SAND[1], { on: 1, now: ['1@index'], wait: 0 }) + w.block(X, 206, 190, 64, 'A question', BLUE[0], BLUE[1], { on: 1, wait: '@index' });
+    s += k.part(k.label(0, 144, 'The index is useless', null, { left: 360 }), { on: 1, off: 2, wait: '@useless' }) + k.part(k.label(0, 238, 'And no error comes', null, { left: 360 }), { on: 1, off: 2, wait: '@no' });
     [['Model A', 2.7, 144, '@a', '@index'], ['Model B', 5.3, 238, '@b', '@question']].forEach(function (q, i) { var y = q[2]; s += w.ar('M296,' + y + ' H336', [348, y], { on: 2, wait: i ? 500 : 0 }) + w.block(360, y - 32, 170, 64, q[0], '#EDE6F6', '#BBA7DB', { on: 2, now: [i ? '3@b' : '3@a'], wait: i ? '@own' : '@model' }) + w.ar('M540,' + y + ' H580', [592, y], { on: 2, wait: '@turn' }) + t.vec(608, y - 12, 12, q[1], { on: 2, wait: '@numbers' }); });
-    s += w.block(970, 159, 214, 64, 'A score', BAD[0], BAD[1], { on: 4, now: ['4@scores'], wait: '@scores' }) + w.txt(1077, 260, 'It means nothing', { on: 4, now: ['4@nothing'], wait: '@mean' }, { a: 'middle', s: w.BAD.s });
+    s += w.block(970, 159, 214, 64, 'A score', BAD[0], BAD[1], { on: 4, now: ['4@scores'], wait: '@scores' }) + w.txt(1077, 260, 'It means nothing', { on: 4, now: ['4@nothing'], wait: '@mean' }, { a: 'middle', s: w.BAD.s }) + k.part(k.label(1077, 126, 'No error comes'), { on: 4, now: ['4@still'], wait: '@still' });
     s += w.ide(X, 306, W, 206, 'rag/index/meta.json', { on: 5, now: ['5@settings'], wait: 0 }, '') + [['"embed_model"', st('"nomic-embed-text"') + ',', '@name'], ['"dims"', '768,', '@file'], ['"chunks"', '27', '@file']].map(function (q, i) { return w.src(X + 12, 388 + i * 40, W - 24, i + 2, '  ' + q[0] + ': ' + q[1], { on: 5, now: i ? (i === 1 ? ['6@length'] : []) : ['5@name'], wait: q[2] }); }).join('');
     s += k.duo(R, 306, W, 'Ingest writes the name', 'The model that made the index', { on: 5, now: ['5@writes'], wait: '@writes' }, '#84749B') + k.duo(R, 418, W, 'The search reads it there', 'And it uses the same model', { on: 5, now: ['5@reads'], wait: '@search' }, '#8DA3C4');
-    s += w.term(X, 536, 1088, 98, 'Terminal', { on: 6, now: ['6@stops'], wait: 0 }) + w.cmd(X + 14, 606, 1060, no('Question vector has 768 dims, index has 512. Rebuild the index.'), { on: 6, now: ['6@message'], wait: '@wrong' }, 1);
+    s += w.term(X, 536, 1088, 98, 'Terminal', { on: 6, now: ['6@stops'], wait: 0 }) + w.cmd(X + 14, 606, 1060, no('Question vector has 512 dims, index has 768. Rebuild the index.'), { on: 6, now: ['6@message'], wait: '@wrong' }, 1);
     return { s: s, dy: 0 };
   };
 

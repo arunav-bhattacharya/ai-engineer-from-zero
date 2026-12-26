@@ -56,6 +56,9 @@
     var n = P.n, box = P.box, OAK = P.OAK, p = Q(x, y, -4, 15), a = Q(x, y, -2, -1, 37), s = P.shadow(x, y, -36, 36, -16, 16), L = { t: OAK.t, l: '#E4D9CA', r: '#CDBFAC' };
     s += '<g transform="translate(' + n(p[0]) + ' ' + n(p[1] + 11) + ')">' + P.K.Figure(0, 0, Object.assign({ sit: 1, pose: 'type' }, o.who, { flip: 1 })) + '</g>';
     s += box(x, y, -33, 33, -12, 12, 0, 25, L) + box(x, y, -36, 36, -15, 15, 25, 28, OAK) + box(x, y, -22, 18, -11.5, 10, 28, 36, { t: '#fff', l: '#E3E8F1', r: '#C9D1DF' });
+    if (o.shut) return s + box(x, y, -23, 19, -12.5, 11, 36, 39, { t: '#8DA3C4', l: '#6E86AB', r: '#5C739A' }) + box(x, y, -14, 10, -6, 4, 39, 39.3, { t: '#F3F6FB', l: '#DDE4F0', r: '#CBD5E6' });
+    // a loose copy of an old list lies on the open book
+    if (o.old) { var c = Q(x, y, 6, 1, 41); return s + P.K.CashBook(a[0], a[1]) + P.K.Sheet(c[0], c[1], { s: .5, c: '#C07F6E', f: '#F4E2DD' }); }
     return s + P.K.CashBook(a[0], a[1]);
   };
   k.w = t;

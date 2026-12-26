@@ -1,6 +1,6 @@
 /* Steps 2 to 5 and 8: the size of the index in Postgres, the flats (one time), the same for an index, and the recall. */
 (function () {
-  var k = KIT, S = k.S, t = k.h, w = k.work, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, SAM = k.CAST.Sam, L = k.L, SAND = '#C9B08F', TEAL = '#5E9698';
+  var k = KIT, S = k.S, t = k.h, w = k.work, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, SAM = k.CAST.Sam, L = k.L, SAND = '#5E9698', TEAL = '#5E9698';
   var R = t.R = { x: 340, y: 400, f: 1.62, n: 'Study', U: 92, V: 60, o: { tone: 'sage' } }, TONE = ['brick', 'teal', 'blue', 'olive', 'plum', 'sage'];
   // two lines: a name and what it means
   t.duo = function (x, y, W, a, b, o, c, o2) { [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > W) throw new Error('card too narrow: ' + q); }); return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] }))); };
@@ -22,6 +22,7 @@
   var home = function (n) { return t.room(R, { on: 0 }) + t.thing(R, 'LapDesk', 10, -4, 0, { on: 0, now: n }, { who: SAM }, 42) + t.tag('Sam', 340, 604, { on: 0, now: n }); };
   S[3] = function () {
     var s = home(['1@sam']), X = 690, i;
+    s += t.tag('He looks for a flat', 800, 190, { on: 1, off: 2, now: ['1@flat'], wait: '@looked' });
     s += w.win(X, 108, 494, 214, 'Full page of one flat', 'web', { on: 2, now: ['2@page'], wait: '@website' }) + t.photo(X + 24, 184, 150, 7, { on: 2, wait: '@full' }) + t.row(X + 180, 214, 304, 'Size', '62 m²', { on: 2, wait: '@sizes' }) + t.row(X + 180, 258, 304, 'Price', '900 a month', { on: 2, wait: '@prices' }) + t.row(X + 180, 302, 304, 'Plan', '3 rooms', { on: 2, wait: '@plans' });
     s += t.tag('400 full pages: too many', X + 247, 354, { on: 3, now: ['3@four'], wait: '@four' });
     s += w.win(X, 386, 494, 222, 'The list: 400 flats', 'web', { on: 4, now: ['4@list'], wait: '@list' }); for (i = 0; i < 12; i++) s += t.photo(X + 22 + (i % 6) * 77, 452 + Math.floor(i / 6) * 74, 66, i, { on: 4, now: [], wait: L(4, '@photo', i * 70) });

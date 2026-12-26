@@ -23,24 +23,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first page sounds right |  | 43 s |
-| 2 | Place six in the log |  | 31 s |
-| 3 | Two hundred CVs |  | 36 s |
-| 4 | Each part gets its place |  | 34 s |
-| 5 | Why the first order is rough |  | 38 s |
-| 6 | Read both together |  | 32 s |
-| 7 | Wide first, then small |  | 30 s |
-| 8 | Does it really help? |  | 43 s |
-| 9 | The price is time |  | 35 s |
-| 10 | Not in the pool |  | 30 s |
-| 11 | The full job: look first |  | 34 s |
-| 12 | The full job: the place in the code |  | 32 s |
-| 13 | The full job: two numbers |  | 32 s |
-| 14 | When do you add it? |  | 28 s |
-| 15 | Dos and don’ts |  | 36 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The first page sounds right |  | 42 s |
+| 2 | Place six in the log |  | 30 s |
+| 3 | Two hundred CVs |  | 34 s |
+| 4 | Each part gets its place |  | 33 s |
+| 5 | Why the first order is rough |  | 37 s |
+| 6 | Read both together |  | 31 s |
+| 7 | Wide first, then small |  | 29 s |
+| 8 | Does it really help? |  | 41 s |
+| 9 | The price is time |  | 34 s |
+| 10 | Not in the pool |  | 29 s |
+| 11 | The full job: look first |  | 33 s |
+| 12 | The full job: the place in the code |  | 31 s |
+| 13 | The full job: two numbers |  | 31 s |
+| 14 | When do you add it? |  | 27 s |
+| 15 | Dos and don’ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:05.
+Total: about 8:47.
 
 ### 1. The first page sounds right
 

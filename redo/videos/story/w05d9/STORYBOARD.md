@@ -22,24 +22,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The delete that frees nothing |  | 43 s |
-| 2 | Grace looks at the size |  | 30 s |
-| 3 | The member book |  | 28 s |
-| 4 | Clean pages |  | 22 s |
-| 5 | The same in the database |  | 32 s |
-| 6 | Ten thousand rows |  | 32 s |
-| 7 | When the copy runs |  | 33 s |
-| 8 | The full job: count the dead rows |  | 36 s |
-| 9 | The full job: get the space back |  | 38 s |
-| 10 | A crash in the middle |  | 32 s |
-| 11 | How a search moves |  | 36 s |
-| 12 | How much RAM it needs |  | 37 s |
-| 13 | More than one computer |  | 27 s |
-| 14 | Which database do you need? |  | 29 s |
-| 15 | Dos and don’ts |  | 37 s |
-| 16 | The whole picture, and your turn |  | 36 s |
+| 1 | The delete that frees nothing |  | 42 s |
+| 2 | Grace looks at the size |  | 29 s |
+| 3 | The member book |  | 27 s |
+| 4 | Clean pages |  | 21 s |
+| 5 | The same in the database |  | 31 s |
+| 6 | Ten thousand rows |  | 31 s |
+| 7 | When the copy runs |  | 32 s |
+| 8 | The full job: count the dead rows |  | 35 s |
+| 9 | The full job: get the space back |  | 37 s |
+| 10 | A crash in the middle |  | 31 s |
+| 11 | How a search moves |  | 35 s |
+| 12 | How much RAM it needs |  | 35 s |
+| 13 | More than one computer |  | 26 s |
+| 14 | Which database do you need? |  | 28 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:48.
+Total: about 8:31.
 
 ### 1. The delete that frees nothing
 

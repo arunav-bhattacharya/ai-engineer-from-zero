@@ -1,0 +1,16 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[6, "thirty", "bad", "39 GB", 1]],
+ "3": [[3, "nobody", "bad", "400 full pages: too many", 1]],
+ "4": [[1, "same", "bad", "But two flats can look the same", 1], [4, "misses", "bad", "Photos alone miss some", 1]],
+ "5": [[6, "no", "bad", "A small code gives no sign", 1]],
+ "7": [[6, "smaller", "good", "4 times smaller", 1]],
+ "8": [[6, "enough", "good", "Often this is enough", 1]],
+ "9": [[5, "smaller", "good", "Bits: 96 bytes", 1], [6, "same", "bad", "Both become the bit 1", 1]],
+ "10": [[1, "lost", "bad", "42 %", 1], [6, "eighty", "good", "88 %", 1]],
+ "11": [[3, "eight", "good", "tickets_bits 8 MB", 1], [6, "fits", "good", "10 million: 4 GB", 1]],
+ "12": [[3, "fifty", "bad", "55 %", 1], [5, "ninety", "good", "99 %", 1]],
+ "15": [[5, "lost", "good", "Recall in our test: 99.9 %", 1]],
+ "14": [[6, "seventy", "bad", "Recall 77 %", 1]],
+ "6": [[5, "not", "bad", "The links do not get smaller", 0]],
+ "13": [[5, "ninety", "good", "=97 %", 0], [6, "product", "look", "Product quantization", 0]],
+ "17": [[5, "right", "good", "The right ticket is back", 0]]};

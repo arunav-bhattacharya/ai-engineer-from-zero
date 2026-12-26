@@ -57,7 +57,7 @@
 
   // step 13: the page is new, the index is old. Ingest makes it new
   S[13] = function () {
-    var s = '', X = 96, W = 500, R = 620, RW = 564, G = { x: 336, y: 406, rx: -14, ry: -10 }, K0 = v.on(G, { x: 0, y: 1, z: -16 }), F = { x: 500, y: 470, z: 60, rx: -10, ry: -8, rz: 5, s: .72 }, ln = function (y, q, op, bad) { return w.cmd(R + 14, y, RW - 28, q, op, bad); };
+    var s = '', X = 96, W = 500, R = 620, RW = 564, G = { x: 336, y: 406, rx: -14, ry: -10 }, K0 = v.on(G, { x: 0, y: 1, z: -16 }), F = { x: 500, y: 470, z: 60, rx: -10, ry: -8, rz: 0, s: .72 }, ln = function (y, q, op, bad) { return w.cmd(R + 14, y, RW - 28, q, op, bad); };
     s += w.ide(X, 112, W, 166, 'late-fees.md', { on: 1, now: ['1@page'], wait: 0 }) + w.src(X + 12, 194, W - 24, 4, '## Fee amount', { on: 1, wait: 0 }) + w.src(X + 12, 236, W - 24, 5, 'The late fee is $30.', { on: 1, off: '1@edits', wait: 0 }) + w.src(X + 12, 236, W - 24, 5, 'The late fee is ' + st('$25') + '.', { on: 1, now: ['1@edits'], wait: '@edits' });
     s += w.txt(X, 314, 'The index', { on: 0, now: ['3@search'] }, B);
     s += v.scene(v.shade('i9s', 430, 40, .12) + v.glass('i9g', 460, 100, '', { d: 74, r: 24, e: 7 }) + v.solid('i9o', 'The late fee is $30.', 400, 70, 'sand', { fs: 25, d: 46 }) + v.solid('i9x', 'The late fee is $30.', 400, 70, 'clay', { fs: 25, d: 46 }) + v.solid('i9n', 'The late fee is $25.', 400, 70, 'mint', { fs: 25, d: 46 }), { on: 0 }, 'i9cam', CAM);

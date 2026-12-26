@@ -1,289 +1,289 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.134
+00:00:00.800 --> 00:00:04.011
 A customer asks your help bot: can I pay with a credit card?
 
-00:00:04.834 --> 00:00:09.617
+00:00:04.711 --> 00:00:09.310
 The search of the bot finds the right help page, and this page says no.
 
-00:00:10.317 --> 00:00:14.351
+00:00:10.010 --> 00:00:13.879
 But the page never reaches the AI model, which writes the answers.
 
-00:00:15.051 --> 00:00:20.135
+00:00:14.579 --> 00:00:19.461
 So the model answers from its memory: yes, with a Visa or a Mastercard.
 
-00:00:20.835 --> 00:00:26.143
+00:00:20.161 --> 00:00:25.266
 It sounds sure, but it is wrong: on the last day, the app refuses the card.
 
-00:00:26.843 --> 00:00:32.274
+00:00:25.966 --> 00:00:31.184
 Now the customer must add a bank account. This takes up to two days, and the payment is late.
 
-00:00:32.974 --> 00:00:37.939
+00:00:31.884 --> 00:00:36.664
 The cure is a grounded answer: the model writes only from the pages that you give it.
 
-00:00:38.639 --> 00:00:43.844
+00:00:37.364 --> 00:00:42.359
 In this video, you connect the two, let the bot refuse, and show its real sources.
 
-00:00:46.044 --> 00:00:52.415
+00:00:44.559 --> 00:00:50.679
 Nina is a developer, and she builds such a help bot for a company that pays bills.
 
-00:00:53.115 --> 00:00:58.577
+00:00:51.379 --> 00:00:56.619
 The first half is ready: her search gets a question, and it finds pieces of the help pages.
 
-00:00:59.277 --> 00:01:04.116
+00:00:57.319 --> 00:01:01.966
 Such a piece is a chunk, and its score says how similar it is to the question.
 
-00:01:04.816 --> 00:01:09.817
+00:01:02.666 --> 00:01:07.479
 In the terminal, the best chunk has the rule: you cannot pay with another credit card.
 
-00:01:10.517 --> 00:01:13.310
+00:01:08.179 --> 00:01:10.851
 But the model does not see this chunk yet.
 
-00:01:14.010 --> 00:01:18.298
+00:01:11.551 --> 00:01:15.666
 We asked the model four times with no chunks, and four times it said yes.
 
-00:01:20.498 --> 00:01:26.553
+00:01:17.866 --> 00:01:23.686
 A person has the same job in a hotel, where a guest asks: can I bring my dog?
 
-00:01:27.253 --> 00:01:31.293
+00:01:24.386 --> 00:01:28.262
 The receptionist is new, and he does not know the rules of the house.
 
-00:01:31.993 --> 00:01:36.193
+00:01:28.962 --> 00:01:33.000
 So he opens the binder at the right page, and he reads it before he answers.
 
-00:01:36.893 --> 00:01:41.859
+00:01:33.700 --> 00:01:38.471
 He says yes, small dogs can stay, and he shows the page to the guest.
 
-00:01:42.559 --> 00:01:47.544
+00:01:39.171 --> 00:01:43.960
 Then the guest asks about a cat, but no page has a word about cats.
 
-00:01:48.244 --> 00:01:51.088
+00:01:44.660 --> 00:01:47.395
 He does not guess, and he says that he does not know.
 
-00:01:53.288 --> 00:01:57.479
+00:01:49.595 --> 00:01:53.614
 The binder is your help pages, and the search opens it at the right place.
 
-00:01:58.179 --> 00:02:03.582
+00:01:54.314 --> 00:01:59.492
 The receptionist is the model, and he reads the open page before he writes.
 
-00:02:04.282 --> 00:02:06.209
+00:02:00.192 --> 00:02:02.041
 The page that he shows is the source.
 
-00:02:07.009 --> 00:02:12.372
+00:02:02.841 --> 00:02:07.995
 And his answer about the cat is the refusal: the bot says that it does not know.
 
-00:02:14.572 --> 00:02:20.200
+00:02:10.195 --> 00:02:15.586
 Now Nina writes one function with the name answer, and it joins the search and the model.
 
-00:02:20.900 --> 00:02:24.210
+00:02:16.286 --> 00:02:19.467
 First, the function calls the search, and it gets the chunks.
 
-00:02:24.910 --> 00:02:29.557
+00:02:20.167 --> 00:02:24.626
 Then it puts the chunks and the question into one prompt, the text for the model.
 
-00:02:30.257 --> 00:02:33.894
+00:02:25.326 --> 00:02:28.815
 The model reads this prompt, and it writes the answer.
 
-00:02:34.594 --> 00:02:39.051
+00:02:29.515 --> 00:02:33.797
 The function returns two things: the text of the answer, and the list of the chunks.
 
-00:02:39.751 --> 00:02:44.030
+00:02:34.497 --> 00:02:38.604
 Keep the two together, because your page and your tests need this list.
 
-00:02:46.230 --> 00:02:51.401
+00:02:40.804 --> 00:02:45.769
 The prompt has three parts: the rules, the chunks and the question.
 
-00:02:52.101 --> 00:02:58.025
+00:02:46.469 --> 00:02:52.157
 The rules are the same each time: use only these chunks, and name each one that you use.
 
-00:02:58.725 --> 00:03:03.668
+00:02:52.857 --> 00:02:57.599
 Each chunk has a number and the name of its page, so the model can point to it.
 
-00:03:04.368 --> 00:03:06.422
+00:02:58.299 --> 00:03:00.277
 The question of the customer comes last.
 
-00:03:07.122 --> 00:03:13.172
+00:03:00.977 --> 00:03:06.777
 One rule is for the hard case: if the chunks have no answer, it must write one exact sentence.
 
-00:03:13.872 --> 00:03:18.297
+00:03:07.477 --> 00:03:11.728
 The sentence says that the bot does not know, and its words are always the same.
 
-00:03:18.997 --> 00:03:23.585
+00:03:12.428 --> 00:03:16.834
 So your code can find this sentence, and it can count how often the bot refuses.
 
-00:03:25.785 --> 00:03:30.248
+00:03:19.034 --> 00:03:23.325
 Nina asks the same question again, but now through her new function.
 
-00:03:30.948 --> 00:03:35.826
+00:03:24.025 --> 00:03:28.723
 The answer says: no, you cannot pay with another credit card, and it names chunk one.
 
-00:03:36.526 --> 00:03:41.399
+00:03:29.423 --> 00:03:34.121
 Under the answer, the bot prints its sources, and each one has a page and a score.
 
-00:03:42.099 --> 00:03:47.018
+00:03:34.821 --> 00:03:39.558
 Source one is the page about payment methods, and its score is zero point seven eight.
 
-00:03:47.718 --> 00:03:51.116
+00:03:40.258 --> 00:03:43.529
 The customer opens this page, and the same rule stands there.
 
-00:03:53.316 --> 00:03:57.356
+00:03:45.729 --> 00:03:49.607
 Then somebody asks the bot who won the World Cup in nineteen ninety-eight.
 
-00:03:58.056 --> 00:04:02.266
+00:03:50.307 --> 00:03:54.343
 No help page is about football, so each chunk gets a low score.
 
-00:04:02.966 --> 00:04:07.778
+00:03:55.043 --> 00:03:59.667
 Nina has set a minimum of zero point five, and here no chunk reaches it.
 
-00:04:08.678 --> 00:04:13.375
+00:04:00.567 --> 00:04:05.076
 So the list is empty, and the code gives the refusal with no call to the model.
 
-00:04:14.075 --> 00:04:18.480
+00:04:05.776 --> 00:04:10.003
 This refusal is fast, it costs nothing, and it works each time.
 
-00:04:19.180 --> 00:04:21.093
+00:04:10.703 --> 00:04:12.530
 Let the code refuse when it can.
 
-00:04:23.293 --> 00:04:26.597
+00:04:14.730 --> 00:04:17.912
 The next question is harder: do you accept Bitcoin?
 
-00:04:27.297 --> 00:04:31.312
+00:04:18.612 --> 00:04:22.466
 The page about payment methods is similar, so its chunks pass the minimum.
 
-00:04:33.012 --> 00:04:37.278
+00:04:24.166 --> 00:04:28.268
 But no chunk has the word Bitcoin, so now only the model can refuse.
 
-00:04:37.978 --> 00:04:44.122
+00:04:28.968 --> 00:04:34.871
 In our test, the small model did not refuse, and it wrote: no, we do not accept Bitcoin.
 
-00:04:44.822 --> 00:04:48.024
+00:04:35.571 --> 00:04:38.652
 This is a guess from other rules, and no page says it.
 
-00:04:48.724 --> 00:04:52.166
+00:04:39.352 --> 00:04:42.659
 So test such questions, and read what your model does with them.
 
-00:04:54.366 --> 00:04:59.776
+00:04:44.859 --> 00:04:50.055
 The answer names its chunks by number, so can the customer trust the number?
 
-00:05:00.476 --> 00:05:05.192
+00:04:50.755 --> 00:04:55.279
 Not yet, because a model writes a number in the same way as each other word.
 
-00:05:05.892 --> 00:05:10.615
+00:04:55.979 --> 00:05:00.519
 For example, it can name chunk seven, but you sent only four.
 
-00:05:11.315 --> 00:05:15.108
+00:05:01.219 --> 00:05:04.863
 But your code knows exactly what it sent, because it has the list.
 
-00:05:15.808 --> 00:05:20.209
+00:05:05.563 --> 00:05:09.798
 So print the sources from this list, and never from the text of the model.
 
-00:05:20.909 --> 00:05:25.356
+00:05:10.498 --> 00:05:14.770
 And if the answer names a number that is not in the list, take it as a warning.
 
-00:05:27.556 --> 00:05:34.049
+00:05:16.970 --> 00:05:23.197
 Does the whole bot work? Nina runs a smoke test, a fast run over a few known questions.
 
-00:05:34.749 --> 00:05:39.161
+00:05:23.897 --> 00:05:28.123
 She has eight of them, and for each one she knows the page that must come back.
 
-00:05:39.861 --> 00:05:44.997
+00:05:28.823 --> 00:05:33.767
 Seven are real questions of customers, and the last one is about the World Cup.
 
-00:05:45.697 --> 00:05:49.269
+00:05:34.467 --> 00:05:37.899
 A miss on a real question means that the right chunk scored too low.
 
-00:05:49.969 --> 00:05:54.249
+00:05:38.599 --> 00:05:42.703
 If the question about the World Cup finds a page, the minimum is too low.
 
-00:05:54.949 --> 00:05:57.304
+00:05:43.403 --> 00:05:45.662
 In our run, all eight pass.
 
-00:05:58.004 --> 00:06:02.387
+00:05:46.362 --> 00:05:50.579
 But a pass checks only the search, so Nina reads each answer too.
 
-00:06:04.587 --> 00:06:07.054
+00:05:52.779 --> 00:05:55.143
 Why does Nina send only four chunks?
 
-00:06:07.754 --> 00:06:13.755
+00:05:55.843 --> 00:06:01.615
 A model reads tokens, small pieces of text, and a server has a limit for one call.
 
-00:06:14.455 --> 00:06:18.899
+00:06:02.315 --> 00:06:06.573
 Four chunks need about eight hundred tokens, so they fit on each computer.
 
-00:06:19.599 --> 00:06:23.968
+00:06:07.273 --> 00:06:11.468
 Twenty chunks need about four thousand, and this is the full limit of a small server.
 
-00:06:24.668 --> 00:06:27.844
+00:06:12.168 --> 00:06:15.224
 Then the server can cut the prompt, and nobody gets a warning.
 
-00:06:28.544 --> 00:06:31.843
+00:06:15.924 --> 00:06:19.100
 So raise the limit first, and send more chunks after that.
 
-00:06:34.043 --> 00:06:38.317
+00:06:21.300 --> 00:06:25.401
 When do you build a bot like this? Ask three questions.
 
-00:06:39.017 --> 00:06:45.044
+00:06:26.101 --> 00:06:31.888
 Do the answers stand in long texts of yours, such as help pages, contracts or team notes?
 
-00:06:45.744 --> 00:06:49.380
+00:06:32.588 --> 00:06:36.078
 Then use a search, and give the model the best chunks.
 
-00:06:50.080 --> 00:06:53.814
+00:06:36.778 --> 00:06:40.358
 Is the answer one value of one customer, such as the amount of a bill?
 
-00:06:54.514 --> 00:06:58.436
+00:06:41.058 --> 00:06:44.823
 Then ask the database, because no help page has this value.
 
-00:06:59.136 --> 00:07:01.283
+00:06:45.523 --> 00:06:47.588
 Do you have only a few short pages?
 
-00:07:01.983 --> 00:07:05.123
+00:06:48.288 --> 00:06:51.301
 Then put all of them into the prompt, and you need no search.
 
-00:07:07.323 --> 00:07:08.365
+00:06:53.501 --> 00:06:54.502
 Four things help.
 
-00:07:09.065 --> 00:07:14.181
+00:06:55.202 --> 00:07:00.127
 Give each chunk a number and the name of its page, because a person must find it.
 
-00:07:14.881 --> 00:07:18.479
+00:07:00.827 --> 00:07:04.272
 Refuse in code first, because this works each time.
 
-00:07:19.179 --> 00:07:23.505
+00:07:04.972 --> 00:07:09.125
 Use one exact sentence for each refusal, because then you can count them.
 
-00:07:24.205 --> 00:07:29.104
+00:07:09.825 --> 00:07:14.529
 Test a question that is similar but has no answer, because models guess there.
 
-00:07:29.804 --> 00:07:32.022
+00:07:15.229 --> 00:07:17.357
 And do not do these three things.
 
-00:07:32.722 --> 00:07:37.544
+00:07:18.057 --> 00:07:22.684
 Do not print sources from the text of the model, because it can invent a number.
 
-00:07:38.244 --> 00:07:41.613
+00:07:23.384 --> 00:07:26.617
 Do not send many chunks to a small server, because it can cut them.
 
-00:07:42.313 --> 00:07:46.677
+00:07:27.317 --> 00:07:31.508
 Do not trust a passed search test alone, because the answer can still be wrong.
 
-00:07:48.877 --> 00:07:51.127
+00:07:33.708 --> 00:07:35.871
 Look at the whole path one more time.
 
-00:07:51.827 --> 00:07:57.366
+00:07:36.571 --> 00:07:41.895
 The search finds the chunks, and the minimum score stops a question with no good page.
 
-00:07:58.066 --> 00:08:02.232
+00:07:42.595 --> 00:07:46.597
 The prompt gives the model rules, numbered chunks and the question.
 
-00:08:02.932 --> 00:08:06.954
+00:07:47.297 --> 00:07:51.161
 The customer gets the answer, and the sources come from your own list.
 
-00:08:07.654 --> 00:08:10.567
+00:07:51.861 --> 00:07:54.655
 Now open a bot or a search of your own.
 
-00:08:11.267 --> 00:08:15.747
+00:07:55.355 --> 00:07:59.652
 Ask it one question that your pages do not answer, and read what it says.
 
-00:08:16.447 --> 00:08:20.906
+00:08:00.352 --> 00:08:04.630
 Then find the place where your code prints the sources, and check where they come from.

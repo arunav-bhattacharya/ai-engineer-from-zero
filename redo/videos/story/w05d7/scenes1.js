@@ -19,8 +19,9 @@
   S[3] = function () {
     var s = '', X = 806, V = 378, G = { top: '#8CA6CF', topD: '#7690BC', hair: '#7A4A32', cut: 'long', skin: '#D3A688' };
     s += h.lobby({ on: 0 }) + h.counter(0, { on: 0, off: '3@binder', now: ['2@receptionist'] }) + h.counter('binder', { on: 3, off: '3@page', now: ['3@binder'], wait: '@binder' }) + h.counter('open', { on: 3, now: ['3@page', '4@page'], wait: '@page' });
-    s += h.dog({ on: 0, now: ['1@dog'] }) + h.who(h.R, -44, -34, G, { on: 0, now: ['1@guest', '5@guest'] }) + part(label(210, 624, 'Guest'), { on: 0, now: ['1@guest', '5@guest'] }) + part(label(420, 624, 'New receptionist'), { on: 2, now: ['2@receptionist', '6@he'], wait: '@receptionist' });
-    s += t.duo(X, 118, V, 'The guest asks', 'Can I bring my dog?', { on: 1, now: ['1@can'], wait: '@guest' }, EDGE, 0, { on: 1, wait: '@can' }) + t.duo(X, 232, V, 'He shows page 12', '“Small dogs can stay.”', { on: 3, now: ['4@shows'], wait: '@reads' }, GREEN, 0, { on: 4, wait: '@says' });
+    s += h.dog({ on: 0, now: ['1@dog'] }) + h.who(h.R, -44, -34, G, { on: 0, now: ['1@guest', '5@guest'] }) + part(label(210, 624, 'Guest'), { on: 0, now: ['1@guest', '5@guest'] }) + t.duo(X, 232, V, 'The new receptionist', 'Does not know the house rules', { on: 2, off: '3@binder', now: ['2@know'], wait: '@receptionist' }, BAD, 0, { on: 2, off: '3@binder', wait: '@know' }) + part(label(420, 624, 'New receptionist'), { on: 2, now: ['2@receptionist', '6@he'], wait: '@receptionist' });
+    s += t.duo(X, 118, V, 'The guest asks', 'Can I bring my dog?', { on: 1, now: ['1@can'], wait: '@guest' }, EDGE, 0, { on: 1, wait: '@can' }) + t.duo(X, 232, V, ' ', '“Small dogs can stay.”', { on: 3, now: ['4@shows'], wait: '@reads' }, GREEN, 0, { on: 4, wait: '@says' }) + w.txt(X + 24, 271, 'He reads page 12', { on: 3, off: '4@shows', wait: '@reads' }, B) + w.txt(X + 24, 271, 'He shows page 12', { on: 4, wait: '@shows' }, B);
+    s += w.ar('M392,326 C372,280 330,272 306,288', [296, 295], { on: 4, off: 5, wait: '@shows' }, GREEN);
     s += t.duo(X, 374, V, 'The guest asks', 'And my cat?', { on: 5, now: ['5@cat'], wait: 0 }, EDGE, 0, { on: 5, wait: '@cat' }) + t.duo(X, 488, V, 'No page about cats', '“I do not know.”', { on: 5, now: ['6@guess'], wait: '@no' }, BAD, 0, { on: 6, wait: '@says' });
     return { s: s };
   };
@@ -77,7 +78,7 @@
   // step 8: the minimum score is a wall. The chunks for the football question do not get over it
   S[8] = function () {
     var s = '', X = 96, W = 1088, P = { x: 640, y: 250, rx: -14, ry: -6 }, SC = ['0.41', '0.40', '0.39', '0.39'], T = 90, WALL = v.on(P, { x: 60, y: 14, z: -10 }), FLOOR = v.on(P, { x: 0, y: 92, z: 0 }), MOD = v.on(P, { x: 420, y: 6, z: 0 });
-    var from = function (i) { return v.on(P, { x: -760, y: 44, z: 0 }); }, wait = function (i) { return v.on(P, { x: -70 - i * 122, y: 44, z: 0 }); }, off = function (i) { return mix(wait(i), { y: wait(i).y + 10, rz: (i % 2 ? 5 : -6), s: .94 }); }, w2 = L(2, '@chunk', 0), w3 = L(3, '@reaches', -300);
+    var from = function (i) { return v.on(P, { x: -760, y: 44, z: 0 }); }, wait = function (i) { return v.on(P, { x: -70 - i * 122, y: 44, z: 0 }); }, off = function (i) { return mix(wait(i), { y: wait(i).y + 10, rz: 0, s: .94 }); }, w2 = L(2, '@chunk', 0), w3 = L(3, '@reaches', -300);
     s += v.says(96, 98, ['Who won the 1998', 'World Cup?'], { on: 1, now: [], wait: '@asks' }, { size: 25, tail: 36 });
     s += v.scene(v.solid('g8f', '', 1040, 20, 'slate', { d: 90, r: 9 }) + v.solid('g8m', 'Model', 190, 132, t.ICE, { d: 80, fs: 28, r: 22 }) + v.solid('g8w', '0.5', 104, 170, 'blue', { d: 90, fs: 32, r: 14, sub: '' }) + SC.map(function (q, i) { return v.solid('g8c' + i, q, 106, 76, 'sand', { d: 24, fs: 27, r: 13 }) + v.solid('g8x' + i, q, 106, 76, 'slate', { d: 24, fs: 28, r: 13 }); }).join(''), { on: 0 }, 'g8', [2400, '50% 25%']);
     s += part(label(706, 128, 'Minimum score'), { on: 3, now: ['3@minimum'], wait: '@minimum' }) + part(label(1066, 128, 'No call'), { on: 4, now: ['4@call'], wait: '@no' });

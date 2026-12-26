@@ -22,24 +22,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The old fee in the copy |  | 37 s |
-| 2 | Seven pages, and no search |  | 35 s |
-| 3 | The list at the back of a book |  | 30 s |
-| 4 | The list is the index |  | 29 s |
-| 5 | Two programs, two moments |  | 24 s |
-| 6 | Cut a page into pieces |  | 36 s |
-| 7 | Turn a piece into numbers |  | 28 s |
-| 8 | Three files on the disk |  | 24 s |
-| 9 | One question, 27 scores |  | 27 s |
-| 10 | When no page fits |  | 36 s |
-| 11 | The same model for both |  | 34 s |
+| 1 | The old fee in the copy |  | 36 s |
+| 2 | Seven pages, and no search |  | 34 s |
+| 3 | The list at the back of a book |  | 29 s |
+| 4 | The list is the index |  | 28 s |
+| 5 | Two programs, two moments |  | 23 s |
+| 6 | Cut a page into pieces |  | 35 s |
+| 7 | Turn a piece into numbers |  | 27 s |
+| 8 | Three files on the disk |  | 23 s |
+| 9 | One question, 27 scores |  | 26 s |
+| 10 | When no page fits |  | 35 s |
+| 11 | The same model for both |  | 33 s |
 | 12 | Two commands |  | 25 s |
-| 13 | The page changes |  | 26 s |
-| 14 | File, database, or no index? |  | 34 s |
-| 15 | Dos and don’ts |  | 53 s |
-| 16 | The whole picture, and your turn |  | 34 s |
+| 13 | The page changes |  | 25 s |
+| 14 | File, database, or no index? |  | 33 s |
+| 15 | Dos and don’ts |  | 51 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:33.
+Total: about 8:16.
 
 ### 1. The old fee in the copy
 

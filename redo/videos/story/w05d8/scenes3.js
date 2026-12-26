@@ -13,7 +13,7 @@
   var up = function (n, p) { return function (m) { return m >= n && p; }; }, P0 = function (x, y, z, more) { return Object.assign({ x: x, y: y, z: z || 0, rx: -10, ry: -8 }, more); }, tiny = function (p) { return Object.assign({}, p, { s: .001 }); };
   // the thing changes: at ms `a` the first one goes and the second one is at its place
   var swap = function (id, id2, p, a) { v.move(id, true, [[0, p], [a, p], [a + 1, tiny(p)]]); v.move(id2, true, [[0, tiny(p)], [a, tiny(p)], [a + 1, Object.assign({}, p, { rx: p.rx + 60 }), v.OUT], [a + 360, p]]); };
-  var NUM = ['0.03', '-0.09', '0.11', '-0.05', '0.02', '0.08', '-0.07', '0.04', '-0.01', '0.06'];
+  var NUM = ['0.03', '-0.09', '0.031', '-0.05', '0.02', '0.08', '-0.07', '0.04', '-0.01', '0.06'];
 
   // step 6: one vector, and the two things that fill the memory
   S[6] = function () {
@@ -23,6 +23,7 @@
     var Q = [[150, 520], [246, 440], [352, 500], [250, 566], [448, 428], [430, 566], [544, 506]], E = [[0, 1], [0, 3], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [4, 6], [5, 6]];
     s += part(E.map(function (e, i) { return '<path d="M' + Q[e[0]] + ' L' + Q[e[1]] + '" stroke="#CDB88E" stroke-width="5" stroke-linecap="round"/>'; }).join(''), KP({ on: 4, now: [], wait: '@links' })) + part(Q.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="17" fill="#8DA3C4"/>'; }).join(''), KP({ on: 4, now: [], wait: '@stores' })) + t.tag('Links', 340, 616, { on: 4, now: ['4@links', '5@links'], wait: '@links' });
     s += part('<path class="wire" pathLength="1" d="M150,520 L246,440 L352,500 L448,428" fill="none" stroke="#4680DB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>', { on: 5, cls: 'draw', wait: '@follows' });
+    s += t.tag('The links do not get smaller', 860, 500, { on: 5, off: 6, now: ['5@not'], wait: '@not' });
     var P = { x: 910, y: 488, rx: -10, ry: -12 }, NB = v.on(P, { x: -46, y: 12, z: -28 }), LB = v.on(P, { x: 190, y: 12, z: -28 });
     s += v.scene(v.shade('a6s', 520, 44, .12) + v.glass('a6g', 540, 190, '', { d: 86, r: 26, e: 8 }) + v.solid('a6N', 'Numbers', 356, 116, 'sky', { d: 52, fs: 27 }) + v.solid('a6L', 'Links', 100, 116, 'sand', { d: 52, fs: 24 }), { on: 4, wait: '@index' }, 'a6c2', [2400, '70% 50%']) + t.tag('Memory', 910, 616, { on: 6, now: ['6@memory'], wait: '@memory' });
     var things = [['a6s', up(6, { x: 920, y: 596, z: -200 })], ['a6g', up(6, P)], ['a6N', up(6, NB)], ['a6L', up(6, LB)]]; NUM.forEach(function (n, i) { things.push(['a6n' + i, up(0, BX(i))]); }); C4.forEach(function (p, i) { things.push(['a6b' + i, up(2, p)]); });
@@ -40,19 +41,23 @@
     s += v.scene(C4.map(function (p, i) { return v.solid('a7c' + i, '', 68, 68, 'sky', { d: 40 }); }).join('') + v.solid('a7o', '', 68, 68, 'blue', { d: 40 }) + v.solid('a7r', '', W + 60, 74, 'sand', { d: 36, r: 12 }), { on: 0 }, 'a7cam', [2600, '50% 50%']);
     s += t.txt(104, 240, 'One number: 4 bytes', { on: 0 }) + t.ar('M432,172 H496', [508, 172], { on: 1, wait: '@one' }) + t.txt(526, 240, '1 byte', { on: 1, wait: '@byte' }, B) + t.tag('256 values, 256 marks', 860, 172, { on: 2, now: ['2@values', '2@marks'], wait: '@values' });
     s += part('<path d="' + d + '" stroke="#8A744A" stroke-width="2.2" stroke-linecap="round"/>', KP({ on: 2, wait: '@ruler' })) + t.tag('Mark 0: -0.12', X + 60, y + 72, { on: 3, now: ['3@minus'], wait: '@minus' }) + t.tag('Mark 255: 0.12', X + W - 64, y + 72, { on: 3, now: ['3@zero'], wait: L(3, '@and', 0) });
-    s += v.scene(v.solid('a7n', '0.031', 104, 54, 'blue', { d: 28, fs: 25 }), { on: 4, wait: '@number' }, 'a7c2', [2600, '50% 50%']) + part('<path d="M' + M + ',' + (y - 26) + ' v52" stroke="#4680DB" stroke-width="6" stroke-linecap="round"/>', KP({ on: 5, wait: '@mark' })) + t.tag('Mark 160', M, y + 72, { on: 5, now: ['5@one'], wait: '@one' });
-    s += t.duo(96, 548, 520, 'Stored: only 160', 'It stands for 0.0306, near 0.031', { on: 6, now: ['6@mark'], wait: '@stores' }, NAVY) + t.duo(664, 548, 520, '4 times smaller', '768 bytes, not 3,072 bytes', { on: 6, now: ['6@smaller'], wait: '@four' }, GREEN) + w.note(1184, 330, 'Only some marks are drawn', { on: 2, wait: '@marks' }, 'end');
-    var things = [['a7o', up(1, ONE)], ['a7r', up(2, RU)], ['a7n', function (n) { return n >= 5 ? N1 : n >= 4 && N0; }]]; C4.forEach(function (p, i) { things.push(['a7c' + i, up(0, p)]); });
+    s += v.scene([0, 1, 3].map(function (j) { return v.solid('a7v' + j, NUM[j], 104, 54, 'sky', { d: 28, fs: 25 }); }).join('') + v.solid('a7n', NUM[2], 104, 54, 'blue', { d: 28, fs: 25 }), { on: 3, wait: 0 }, 'a7c2', [2600, '50% 50%']) + part('<path d="M' + M + ',' + (y - 26) + ' v52" stroke="#4680DB" stroke-width="6" stroke-linecap="round"/>', KP({ on: 5, wait: '@mark' })) + t.tag('Mark 160', M, y + 72, { on: 5, now: ['5@one'], wait: '@one' });
+    s += t.duo(96, 548, 520, 'Stored: only 160', 'It stands for 0.0306, near 0.031', { on: 6, now: ['6@mark'], wait: '@stores' }, NAVY) + t.duo(664, 548, 520, '4 times smaller', '768 bytes, not 3,072 bytes', { on: 6, now: ['6@smaller'], wait: '@four' }, GREEN) + w.note(1184, 240, 'Only some marks are drawn', { on: 2, wait: '@marks' }, 'end');
+    s += t.txt(N0.x - 318, 338, 'The vector', { on: 3, wait: '@look' }, { a: 'end' }) + t.txt(N0.x + 192, 338, '...', { on: 3, wait: '@look' }, B);
+    var V0 = function (j) { return Object.assign({}, N0, { x: N0.x + (j - 2) * 120 }); };
+    // sentence 4: only this range, and each number goes to its nearest mark
+    s += part('<rect x="' + (X - 8) + '" y="' + (y - 33) + '" width="' + (W + 16) + '" height="62" rx="10" fill="none" stroke="#3F7BD8" stroke-width="3"/>', KP({ on: 4, off: 5, wait: '@range' })) + [.03, -.09, .031, -.05].map(function (z, j) { return part('<path d="M' + V0(j).x.toFixed(1) + ',362 L' + X1(z).toFixed(1) + ',' + (y - 36) + '" fill="none" stroke="#3F7BD8" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="' + X1(z).toFixed(1) + '" cy="' + (y - 32) + '" r="5" fill="#3F7BD8"/>', KP({ on: 4, off: 5, wait: L(4, '@nearest', -300) + j * 170 })); }).join('');
+    var things = [0, 1, 3].map(function (j) { return ['a7v' + j, up(3, V0(j))]; }).concat([['a7o', up(1, ONE)], ['a7r', up(2, RU)], ['a7n', function (n) { return n >= 5 ? N1 : n >= 3 && N0; }]]); C4.forEach(function (p, i) { things.push(['a7c' + i, up(0, p)]); });
     return { s: s, dy: -8, go: stage(things, {
       1: function () { v.move('a7o', true, v.slide(ONE, T(1, '@one', -200), 620, -170)); }, 2: function () { v.move('a7r', true, v.slide(RU, T(2, '@ruler', -500), 760, 300)); },
-      4: function () { v.move('a7n', true, v.drop(N0, T(4, '@number', -150), 600, 90)); }, 5: function () { var a = T(5, '@mark', -300); v.move('a7n', true, [[0, N0], [a, N0, v.IO], [a + 480, N1]]); }
+      3: function () { [0, 1, 2, 3].forEach(function (j) { v.move(j === 2 ? 'a7n' : 'a7v' + j, true, v.drop(V0(j), T(3, '@look', j * 110), 460, 70)); }); }, 5: function () { var a = T(5, '@mark', -300); v.move('a7n', true, [[0, N0], [a, N0, v.IO], [a + 480, N1]]); }
     }, 6) };
     function L(b, wd, x) { return k.when(b, wd, 0) + x; }
   };
 
   // step 8: the recall
   S[8] = function () {
-    var t = k.h, w = k.work, B = t.B, KP = t.KP, s = '', i, P = { x: 640, y: 486, rx: -12, ry: -4 }, at = function (i) { return v.on(P, { x: -484 + i * 88, y: 6, z: -22 }); }, F = { x: at(8).x, y: 604, z: 60, rx: 6, ry: -4, rz: 7 };
+    var t = k.h, w = k.work, B = t.B, KP = t.KP, s = '', i, P = { x: 640, y: 486, rx: -12, ry: -4 }, at = function (i) { return v.on(P, { x: -484 + i * 88, y: 6, z: -22 }); }, F = { x: at(8).x, y: 604, z: 60, rx: 6, ry: -4 };
     s += t.sheet(96, 112, 700, 218, { on: 0, now: [] }) + t.txt(122, 156, '200 test questions, synthetic vectors', { on: 0, now: [] }, B) + w.note(770, 156, 'One of them', { on: 2, wait: '@questions' }, 'end') + t.txt(122, 218, 'The true best 10', { on: 2, wait: '@true' }) + k.cells(372, 210, 10, 10, function () { return 'ok'; }, { on: 2, wait: '@true', step: 50 }, 34, 41) + t.txt(122, 288, 'Found', { on: 3, wait: '@finds' }) + k.cells(372, 280, 10, 10, function (i) { return i === 7 ? 'bad' : 'ok'; }, { on: 3, wait: '@counts', step: 60 }, 34, 41);
     s += t.duo(828, 112, 356, 'Recall', 'The share that is found', { on: 3, now: ['3@recall'], wait: '@share' }, NAVY) + part('<rect class="hl" x="822" y="218" width="368" height="118" rx="14"/><rect class="sheet" x="828" y="224" width="356" height="106" rx="12"/><text x="852" y="296" style="font-size:54px;font-weight:700">92 %</text>' + text(1012, 290, '1 byte', { c: 'k' }), KP({ on: 4, now: ['4@ninety'], wait: '@ninety' }));
     var IDS = []; for (i = 0; i < 12; i++) IDS.push(i);
@@ -139,7 +144,7 @@
 
   // step 14: fewer numbers
   S[14] = function () {
-    var t = k.h, w = k.work, B = t.B, KP = t.KP, s = '', i, IDS = [], N = 12, p = function (i) { return P0(140 + i * 90, 200); }, f = function (i) { return P0(150 + i * 90 + 16, 372 + (i % 3) * 14, 20, { rz: [8, -10, 5][i % 3] }); }; for (i = 0; i < N; i++) IDS.push(i);
+    var t = k.h, w = k.work, B = t.B, KP = t.KP, s = '', i, IDS = [], N = 12, p = function (i) { return P0(140 + i * 90, 200); }, f = function (i) { return P0(150 + i * 90 + 16, 380, 20); }; for (i = 0; i < N; i++) IDS.push(i);
     s += t.txt(96, 130, '768 numbers', { on: 0 }, B) + v.scene(v.shade('e4s', 420, 34, .12) + IDS.map(function (i) { return v.solid('e4b' + i, '', 82, 92, i < 4 ? 'blue' : 'sky', { d: 44 }) + (i > 3 ? v.solid('e4x' + i, '', 82, 92, 'slate', { d: 44 }) : ''); }).join(''), { on: 0 }, 'e4cam', [2600, '50% 36%']);
     s += t.tag('Most of the meaning', 274, 290, { on: 2, now: ['2@meaning'], wait: '@first' }) + part('<path d="M456,120 V300" stroke="#C15E4A" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>', KP({ on: 3, wait: '@keep' })) + t.txt(470, 130, 'Keep the first 256', { on: 3, wait: '@two' }, B);
     s += t.duo(96, 476, 340, 'Same length again', 'Then you can compare', { on: 4, now: ['4@same'], wait: '@cut' }, NAVY) + t.duo(470, 476, 340, 'A trained model', 'Its name: Matryoshka', { on: 5, now: ['5@model'], wait: '@model' }, NAVY) + t.duo(844, 476, 340, 'Recall 77 %', 'No rescore, our test', { on: 6, now: ['6@seventy'], wait: '@recall' }, t.RED);

@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right text stays outside |  | 43 s |
-| 2 | The issue about R03 |  | 28 s |
-| 3 | Half a number |  | 25 s |
-| 4 | One part is on both lists |  | 27 s |
-| 5 | Search by meaning |  | 33 s |
-| 6 | Search for words |  | 34 s |
-| 7 | Where each search is blind |  | 30 s |
-| 8 | Why not add the scores? |  | 27 s |
-| 9 | Merge by place |  | 33 s |
+| 1 | The right text stays outside |  | 42 s |
+| 2 | The issue about R03 |  | 27 s |
+| 3 | Half a number |  | 24 s |
+| 4 | One part is on both lists |  | 26 s |
+| 5 | Search by meaning |  | 32 s |
+| 6 | Search for words |  | 33 s |
+| 7 | Where each search is blind |  | 29 s |
+| 8 | Why not add the scores? |  | 26 s |
+| 9 | Merge by place |  | 32 s |
 | 10 | The right text gets in |  | 20 s |
-| 11 | One query in Postgres |  | 32 s |
-| 12 | Forty questions |  | 27 s |
-| 13 | The test and the pull request |  | 27 s |
-| 14 | When you need both searches |  | 26 s |
-| 15 | Dos and don’ts |  | 36 s |
-| 16 | The whole path, and your turn |  | 32 s |
+| 11 | One query in Postgres |  | 31 s |
+| 12 | Forty questions |  | 26 s |
+| 13 | The test and the pull request |  | 26 s |
+| 14 | When you need both searches |  | 25 s |
+| 15 | Dos and don’ts |  | 35 s |
+| 16 | The whole path, and your turn |  | 31 s |
 
-Total: about 7:58.
+Total: about 7:43.
 
 ### 1. The right text stays outside
 

@@ -16,7 +16,7 @@
   // step 11: the pool in the terminal, and the choice of the model
   S[11] = function () {
     var s = list([{ now: ['2@pool'], q: [2, '@pool'], a: [3, '@six'] }, { now: ['4@which'], q: [4, '@which'], a: [6, '@call'] }, {}, {}]);
-    s += w.term(PX, 106, PW, 248, 'Terminal', { on: 2, now: ['2@prints'], wait: '@prints' }) + [['$ python w06/emma_pool.py', 2, '@prints'], ['  4  R23', 2, '@first'], ['     ---- the model reads only the 4 texts above', 2, '@first'], ['  5  R01', 2, '@first'], ['  6  R11   <-- the right text', 3, '@six']].map(function (q, i) { return w.cmd(PX + 12, 178 + i * 37, PW - 24, q[0], { on: q[1], now: i === 4 ? ['3@six'] : [], wait: q[2] }); }).join('');
+    s += w.term(PX, 106, PW, 248, 'Terminal', { on: 2, now: ['2@prints'], wait: '@prints' }) + [['$ python emma_pool.py', 2, '@prints'], ['  4  R23', 2, '@first'], ['     ---- the model reads only the 4 texts above', 2, '@first'], ['  5  R01', 2, '@first'], ['  6  R11   <-- the right text', 3, '@six']].map(function (q, i) { return w.cmd(PX + 12, 178 + i * 37, PW - 24, q[0], { on: q[1], now: i === 4 ? ['3@six'] : [], wait: q[2] }); }).join('');
     s += w.card(PX, 376, PW, ['The search is good enough', 'The order is not'], { on: 3, now: ['3@search', '3@order'], wait: '@search' }, GREEN);
     s += w.card(PX, 484, 302, ['Messages, no chat', '6 seconds are fine'], { on: 5, now: ['5@messages', '5@seconds'], wait: '@messages' }, NAVY) + w.card(PX + 316, 484, 302, ['qwen3.5:4b', '20 texts in one call'], { on: 6, now: ['6@model', '6@call'], wait: '@model' }, GREEN);
     s += part(label(0, 590, 'Goal: the right text in the first 4', null, { left: LX }), { on: 1, now: ['1@first'], wait: '@first' });

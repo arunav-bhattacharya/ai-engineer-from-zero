@@ -23,6 +23,7 @@
     s += part(t.sheet(X, Y, 420, 1), KP({ on: 0 })) + N(10).map(function (i) { return part(t.row(X, Y, i, t.M[i]), KP({ on: i ? 2 : 1, wait: i ? L(2, '@line') + i * 130 : '@list' })); }).join('');
     s += d.map(function (i, n) { return part(t.strike(X, Y, i), { on: 3, cls: 'draw keep', wait: L(3, '@line') + n * 420 }); }).join('') + m.map(function (i, n) { return part(t.strike(X, Y, i), { on: 4, cls: 'draw keep', wait: L(4, '@crosses') + n * 700 }); }).join('');
     s += part('<rect class="sheet" x="' + X + '" y="' + Z + '" width="530" height="92" rx="12"/>' + text(X + 26, Z + 38, 'Page 11', B), KP({ on: 4, now: ['4@end'], wait: '@writes' })) + [['Ben Cole', '555-0177'], ['Omar Lund', '555-0162']].map(function (r, n) { return part(text(X + 160, Z + 38 + n * 36, r[0]) + text(X + 504, Z + 38 + n * 36, r[1], { a: 'end' }), KP({ on: 4, wait: L(4, '@writes') + 300 + n * 500 })); }).join('');
+    s += part(label(0, 578, 'This place is lost', null, { left: 96 }), { on: 3, off: 4, now: [], wait: '@nobody' });
     s += part(label(0, 578, 'More pages, fewer members', null, { left: 96 }), { on: 5, now: ['5@longer'], wait: '@longer' });
     return { s: s };
   };
@@ -30,12 +31,15 @@
   // step 4: the copy onto clean pages
   S[4] = function () {
     var s = '', px = function (i) { return X + i * 48; }, A = 160, Q = 392, dead = function (p) { return function (j) { return t.left(p * 10 + j) || t.moved(p * 10 + j) ? DEAD : LIVE; }; };
-    s += t.room({ on: 0 }) + t.table({ on: 0, off: 4, now: ['1@grace', '3@both'] }, { two: 1 }) + t.table({ on: 4, wait: 0 }, { book: 'new' });
+    s += t.room({ on: 0 }) + t.table({ on: 0, off: '1@new', now: ['1@grace'] }, { book: 0 }) + t.table({ on: 1, now: ['1@grace', '3@both'], wait: '@new' }, { book: 'new' });
+    // the old book lies on the table until the copy is complete; then it goes into the paper bin
+    var OB = t.at(-24, -4, 28.2), BN = t.at(-64, -26), IN = [BN[0] - OB[0], BN[1] - 34 - OB[1]], bin = function (o, f) { return part(k.halo(BN[0], BN[1], 27, 13) + k.draw('PaperBin', BN[0], BN[1], t.F * .92, f || {}), KP(o)); };
+    s += bin({ on: 0, off: '4@bin+350', now: ['4@paper'] }) + bin({ on: 4, now: ['4@paper'], wait: '@bin+350' }, { full: 1 }) + part('<g id="old4">' + k.draw('CashBook', OB[0], OB[1], t.F, { s: .96 }) + '</g>', KP({ on: 0 }));
     s += part(text(X, 140, 'The old book: 11 pages', B), KP({ on: 0, now: [] })) + part(N(11).map(function (p) { return t.mini(px(p), A, 41, 82, p < 10 ? dead(p) : t.all); }).join(''), KP({ on: 0, off: '4@bin' })) + part('<g opacity=".25">' + N(11).map(function (p) { return t.mini(px(p), A, 41, 82, p < 10 ? dead(p) : t.all); }).join('') + '</g>', KP({ on: 4, wait: '@bin' }));
     s += part(text(X, Q - 20, 'The new book: 7 pages', B), KP({ on: 1, wait: '@new' })) + N(7).map(function (p) { return part(t.mini(px(p), Q, 41, 82, t.all), KP({ on: 1, wait: L(1, '@copies') + p * 170 })); }).join('');
     s += part(arrow('M' + (X + 330) + ',260 V360', [X + 330, 373], NAVY, { a: 90 }), { on: 1, cls: 'draw keep', wait: '@copies' }) + part(label(0, 312, 'Only the live lines', null, { left: X + 60 }), { on: 1, now: ['1@live'], wait: '@live' });
-    s += part(label(0, 524, 'Space for two books', null, { left: X }), { on: 3, now: ['3@space'], wait: '@space' }) + part(label(0, 524, 'Old book: gone', null, { left: X + 270 }), { on: 4, now: ['4@old'], wait: '@old' });
-    return { s: s };
+    s += part(label(0, 524, 'Space for two books', null, { left: X }), { on: 3, now: ['3@space'], wait: '@space' }) + part(label(0, 524, 'Old book: gone', null, { left: X + 270 }), { on: 4, now: ['4@bin'], wait: '@bin+350' });
+    return { s: s, go: { 4: function (mv) { var a = L(4, '@goes', 0), z = L(4, '@paper', 0); k.fly('old4', mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [Math.max(z, a + 500), [IN[0] * .75, IN[1] - 34], 1, 'ease-in'], [Math.max(z, a + 500) + 300, IN, 0]]); } } };
   };
 
   // step 5: the same parts in the database
@@ -69,7 +73,7 @@
     var s = '', RX = 700, W = 484, h = '';
     N(10).forEach(function (i) { PC.forEach(function (p, j) { var q = 'q6' + p[0] + i, wd = p[1] * TW - 3; h += t.slab(q, j ? '' : 'Segment ' + (i + 1), wd, 36, 'sky', { d: 44, fs: 20, r: 7 }) + (j ? t.slab(q + 'x', '', wd, 36, 'slate', { d: 44, r: 7 }) : ''); }); });
     h += t.slab('q6n', 'Segment 11: 1,000 new rows', TW - 3, 36, 'blue', { d: 44, fs: 20, r: 7 });
-    s += v.scene(h, { on: 0 }, 'c6', t.CAM) + w.term(96, 118, 560, 170, 'A small program', { on: 1, off: 2, now: [], wait: 300 }) + w.cmd(108, 196, 536, '$ uv run python w05/segment_sim.py', { on: 1, off: 2, now: ['1@program'], wait: 700 }) + part(label(376, 336, 'It works like such a database'), { on: 1, off: 2, now: ['1@database'], wait: '@database' }) + w.note(96, 626, 'Counted by segment_sim.py, the program of this page', { on: 1, wait: '@program' });
+    s += v.scene(h, { on: 0 }, 'c6', t.CAM) + w.term(96, 118, 560, 170, 'A small program', { on: 1, off: 2, now: [], wait: 300 }) + w.cmd(108, 196, 536, '$ uv run python segment_sim.py', { on: 1, off: 2, now: ['1@program'], wait: 700 }) + part(label(376, 336, 'It works like such a database'), { on: 1, off: 2, now: ['1@database'], wait: '@database' }) + w.note(96, 626, 'Counted by segment_sim.py, the program of this page', { on: 1, wait: '@program' });
     var row = function (y, a, vals, c) { return part('<rect class="hl" x="' + (RX + 12) + '" y="' + (y - 32) + '" width="' + (W - 24) + '" height="52" rx="10"/><rect x="' + (RX + 26) + '" y="' + (y - 18) + '" width="24" height="24" rx="7" fill="' + c + '"/>' + text(RX + 66, y + 2, a, B), KP({ on: 2, now: vals.map(function (q) { return q[1] + q[2]; }), wait: '@ten' })) + vals.map(function (q, i) { var n = vals[i + 1]; return part(text(RX + W - 28, y + 4, q[0], { a: 'end', s: 'font-weight:700;font-size:30px' }), KP(Object.assign({ on: q[1], wait: q[2] }, n ? { off: n[1] + n[2] } : {}))); }).join(''); };
     s += part('<rect class="sheet" x="' + RX + '" y="118" width="' + W + '" height="244" rx="14"/>' + text(RX + 26, 160, 'Rows in the store', B), KP({ on: 2, wait: 0 }));
     s += row(222, 'Live', [['10,000', 2, '@ten'], ['7,000', 3, '@three']], '#B4CDF6') + row(278, 'Dead', [['0', 2, '@fill'], ['3,000', 3, '@tombstone'], ['4,000', 4, '@dead']], '#B4C1D6') + row(334, 'Stored', [['10,000', 2, '@segments'], ['11,000', 4, '@adds']], NAVY);

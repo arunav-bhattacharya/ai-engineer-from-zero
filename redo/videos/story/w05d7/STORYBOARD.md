@@ -22,23 +22,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that never arrived |  | 46 s |
-| 2 | The first half works |  | 35 s |
-| 3 | A binder at the reception |  | 34 s |
-| 4 | What each part means |  | 22 s |
-| 5 | One function joins the halves |  | 32 s |
-| 6 | What the prompt says |  | 40 s |
-| 7 | The same question again |  | 28 s |
-| 8 | Nothing similar: the code refuses |  | 30 s |
-| 9 | Similar, but no answer |  | 31 s |
-| 10 | A number is not proof |  | 34 s |
-| 11 | The full job: eight questions |  | 38 s |
-| 12 | How many chunks fit |  | 30 s |
-| 13 | When to build such a bot |  | 34 s |
-| 14 | Dos and don’ts |  | 42 s |
-| 15 | The whole picture, and your turn |  | 35 s |
+| 1 | The page that never arrived |  | 45 s |
+| 2 | The first half works |  | 34 s |
+| 3 | A binder at the reception |  | 33 s |
+| 4 | What each part means |  | 21 s |
+| 5 | One function joins the halves |  | 31 s |
+| 6 | What the prompt says |  | 39 s |
+| 7 | The same question again |  | 27 s |
+| 8 | Nothing similar: the code refuses |  | 29 s |
+| 9 | Similar, but no answer |  | 30 s |
+| 10 | A number is not proof |  | 33 s |
+| 11 | The full job: eight questions |  | 37 s |
+| 12 | How many chunks fit |  | 29 s |
+| 13 | When to build such a bot |  | 33 s |
+| 14 | Dos and don’ts |  | 41 s |
+| 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:31.
+Total: about 8:15.
 
 ### 1. The page that never arrived
 

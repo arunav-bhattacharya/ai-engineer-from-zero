@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right ticket is gone |  | 43 s |
-| 2 | Seventy-eight megabytes today |  | 37 s |
+| 1 | The right ticket is gone |  | 42 s |
+| 2 | Seventy-eight megabytes today |  | 35 s |
 | 3 | Small photos of flats |  | 23 s |
-| 4 | The second look |  | 23 s |
-| 5 | The same for an index |  | 33 s |
-| 6 | Why a vector is so large |  | 29 s |
-| 7 | One byte for each number |  | 36 s |
-| 8 | What does it cost? |  | 31 s |
-| 9 | One bit for each number |  | 34 s |
-| 10 | First the bits, then the full vectors |  | 34 s |
-| 11 | The full job: two changes in Postgres |  | 33 s |
-| 12 | The index grows |  | 37 s |
-| 13 | Numbers from a list |  | 35 s |
-| 14 | Fewer numbers |  | 34 s |
-| 15 | When do you shrink an index? |  | 30 s |
-| 16 | Dos and don’ts |  | 39 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 4 | The second look |  | 22 s |
+| 5 | The same for an index |  | 32 s |
+| 6 | Why a vector is so large |  | 28 s |
+| 7 | One byte for each number |  | 35 s |
+| 8 | What does it cost? |  | 30 s |
+| 9 | One bit for each number |  | 33 s |
+| 10 | First the bits, then the full vectors |  | 33 s |
+| 11 | The full job: two changes in Postgres |  | 32 s |
+| 12 | The index grows |  | 36 s |
+| 13 | Numbers from a list |  | 34 s |
+| 14 | Fewer numbers |  | 33 s |
+| 15 | When do you shrink an index? |  | 29 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:24.
+Total: about 9:06.
 
 ### 1. The right ticket is gone
 

@@ -71,5 +71,5 @@
   h.lobby = function (o) { return h.room(R, Object.assign({}, o, { now: [] })); };
   h.counter = function (book, o) { var p = h.at(R, 22, 4); return part(k.halo(p[0], p[1] - 24, 96, 74) + draw('HotelCounter', p[0], p[1], R.f * 1.12, { who: h.REC, book: book, on: 2 }), h.KP(o)); };
   h.nina = function (o, f) { return h.who(R, -44, -34, k.CAST.Nina, o, f); };
-  h.dog = function (o) { var p = h.at(R, -76, -34); return k.solid(draw('Dog', p[0], p[1], R.f * .95, {}), o, k.halo(p[0], p[1], 40, 16)); };
+  h.dog = function (o) { var p = h.at(R, -61, -49); return k.solid(draw('Dog', p[0], p[1], R.f * .5, {}), o, k.halo(p[0], p[1], 26, 11)); /* a small dog: the page says that small dogs can stay */ };
 })();
