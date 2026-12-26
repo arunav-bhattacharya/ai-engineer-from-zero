@@ -8,6 +8,7 @@ So this writes only what is different: SLUG.voice.bin has a new head of the file
   quiet.py make FILM VOICE [OUT]     VOICE: a .wav or .m4a with the same length. OUT: the folder (the default is the folder of the film)
   quiet.py join FILM OUT.mp4         puts the file together here, for a test or for a site that has no such server
   quiet.py test FILM VOICE           make, join and compare: each picture and each sound is the same as in the sources
+  quiet.py softer FILM [OUT]         a voice file from before 26 December 2026 gets 3 dB less, with no new compression ("db" in its .json tells that it is done)
   quiet.py fits FILM VOICE           is this the voice of this film? The length and the loudness over the whole time are compared
 
 The plan: {"size": bytes of the whole, "film": bytes of the film, "plan": [n0, at1, n1, n2, at3, n3 ...]}. Read it in threes:
@@ -16,6 +17,7 @@ n0 bytes from SLUG.voice.bin, then n1 bytes of the film from its byte at1, then 
 import hashlib, json, pathlib, struct, subprocess, sys, tempfile
 
 STEP = 2.0      # seconds of voice in one block. Players read a file with 1 to 5 s without a jump; fewer blocks are less work for the server
+DB = ["-af", "volume=-3.0103dB"]      # the film has the voice in stereo, 3 dB less on each side; a mono file plays with full force on both speakers
 U32 = lambda n: struct.pack(">I", n)
 
 
@@ -95,7 +97,7 @@ def make(film, voice, out=None):
     film, voice = pathlib.Path(film), pathlib.Path(voice); F = film.read_bytes()
     with tempfile.TemporaryDirectory() as t:
         q = pathlib.Path(t) / "v.mp4"      # the film with the voice, made by ffmpeg: we take only its track for the voice
-        enc = ["-c:a", "copy"] if voice.suffix == ".m4a" else ["-c:a", "aac_at" if b"aac_at" in run("ffmpeg", "-hide_banner", "-encoders") else "aac", "-b:a", "64k", "-ac", "1"]
+        enc = ["-c:a", "copy"] if voice.suffix == ".m4a" else ["-c:a", "aac_at" if b"aac_at" in run("ffmpeg", "-hide_banner", "-encoders") else "aac", "-b:a", "64k", "-ac", "1", *DB]
         run("ffmpeg", "-v", "error", "-y", "-i", film, "-i", voice, "-map", "0:v", "-map", "1:a", "-c:v", "copy", *enc, "-movflags", "+faststart", q); V = q.read_bytes()
     pic, snd = track(F, b"vide"), track(V, b"soun"); top = {x[0]: x for x in boxes(F)}; md = top["mdat"]
     # the voice in blocks: block k has the samples of second k * STEP to (k + 1) * STEP. It goes in before the first picture of this time
@@ -138,7 +140,7 @@ def make(film, voice, out=None):
         own.append(x)
     if pos < md[3]: plan += [pos, md[3] - pos, 0]
     data = b"".join(own); bin_, js = names(film, out); size = len(data) + sum(plan[2::3]); assert sum(plan[0::3]) == len(data)
-    bin_.write_bytes(data); js.write_text(json.dumps({"size": size, "film": len(F), "plan": plan}, separators=(",", ":")))
+    bin_.write_bytes(data); js.write_text(json.dumps({"size": size, "film": len(F), "plan": plan, "db": -3}, separators=(",", ":")))
     print(f"{bin_.name}: {len(data) / 2 ** 20:.1f} MiB, {k} blocks of the voice, {size / 2 ** 20:.1f} MiB when it is joined")
 
 
@@ -155,10 +157,32 @@ def test(film, voice, out=None):
         t = pathlib.Path(t); make(film, voice, t); join(film, t / "q.mp4", t); q = t / "q.mp4"
         e = subprocess.run(["ffmpeg", "-v", "error", "-i", q, "-c", "copy", "-f", "null", "-"], capture_output=True, text=True).stderr
         pic = [run("ffmpeg", "-v", "error", "-i", x, "-map", "0:v", "-c", "copy", "-f", "framemd5", "-") for x in (film, q)]      # each packet with its time
-        ref = t / "ref.mp4"; enc = ["-c:a", "copy"] if str(voice).endswith(".m4a") else ["-c:a", "aac_at", "-b:a", "64k", "-ac", "1"]
+        ref = t / "ref.mp4"; enc = ["-c:a", "copy"] if str(voice).endswith(".m4a") else ["-c:a", "aac_at", "-b:a", "64k", "-ac", "1", *DB]
         run("ffmpeg", "-v", "error", "-y", "-i", film, "-i", voice, "-map", "0:v", "-map", "1:a", "-c:v", "copy", *enc, "-movflags", "+faststart", ref)
         snd = [run("ffmpeg", "-v", "error", "-i", x, "-map", "0:a", "-c", "copy", "-f", "framemd5", "-") for x in (ref, q)]
         ok = [not e, pic[0] == pic[1], snd[0] == snd[1]]; print("no error:", ok[0], "| pictures the same:", ok[1], f"({pic[0].count(chr(10).encode())} lines) | voice the same:", ok[2]); sys.exit(0 if all(ok) else 1)
+
+
+def softer(film, out=None):
+    """Each block of AAC (mono, one channel element) has its loudness in 8 bits after the first 7. A step is 1.505 dB, so two steps less are 3.01 dB: nothing is compressed again."""
+    film = pathlib.Path(film); bin_, js = names(film, out); J = json.loads(js.read_text())
+    if J.get("db"): return print(f"{js.name}: done before")
+    with tempfile.TemporaryDirectory() as t: join(film, pathlib.Path(t) / "q.mp4", out); Q = (pathlib.Path(t) / "q.mp4").read_bytes()
+    snd = track(Q, b"soun"); B = bytearray(bin_.read_bytes()); P = J["plan"]; own = [(0, 0, P[0])]; pos = b = P[0]      # place in the whole, place in the .bin, bytes
+    for i in range(1, len(P), 3): pos += P[i + 1]; own.append((pos, b, P[i + 2])); pos += P[i + 2]; b += P[i + 2]
+    k = n = low = 0; s = 0
+    for o, first, c, _, _ in snd["chunks"]:
+        a = o
+        for z in snd["size"][first:first + c]:
+            while own[k][0] + own[k][2] <= a: k += 1
+            q = own[k][1] + a - own[k][0]; assert B[q:q + z] == Q[a:a + z]; v = B[q] << 8 | B[q + 1]
+            if v >> 13: sys.exit("not a mono block")      # the first 3 bits: 0 is one channel
+            g = v >> 1 & 255
+            if g >= 2: v -= 2 << 1; B[q], B[q + 1] = v >> 8, v & 255; n += 1
+            else: low += 1
+            a += z
+    J["db"] = -3; new = bin_.with_name(bin_.name + ".new"); new.write_bytes(B); new.replace(bin_); new = js.with_name(js.name + ".new"); new.write_text(json.dumps(J, separators=(",", ":"))); new.replace(js)
+    print(f"{bin_.name}: 3 dB less in {n} blocks" + (f", {low} silent ones stay" if low else ""))
 
 
 def loud(f):
@@ -174,4 +198,4 @@ def fits(film, voice):
 
 
 if __name__ == "__main__":
-    r = {"make": make, "join": join, "test": test, "fits": fits}[sys.argv[1]](*sys.argv[2:]); sys.exit(0 if r in (None, True) else 1)
+    r = {"make": make, "join": join, "test": test, "softer": softer, "fits": fits}[sys.argv[1]](*sys.argv[2:]); sys.exit(0 if r in (None, True) else 1)

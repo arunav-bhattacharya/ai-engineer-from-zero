@@ -232,7 +232,7 @@
      is a score, plays the track beside it. The tracks are in /scores/ and their list is read when the page needs it, so a new track shows in every
      player with no new page and no new film (redo/pipeline/addscore.py). A track runs in a loop at its own speed, also when the voice is faster.
      On a TV only the film arrives: there it is the film's own score or none. An iPhone does not let a page set the volume of a sound, so there the
-     level goes through Web Audio. */
+     level goes through Web Audio, and the audio session "playback" keeps it on when the silent switch of the phone is on (as the film itself). */
   var SC = { list: [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }], a: null, gain: null, v: null, asked: false };
   SC.load = function () {
     if (SC.asked) return; SC.asked = true;
@@ -247,10 +247,13 @@
   SC.make = function () {
     if (SC.a) return SC.a; var a = SC.a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0.3;
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (Math.abs(a.volume - 0.3) > 0.05 && AC) { try { SC.ctx = new AC(); SC.gain = SC.ctx.createGain(); SC.ctx.createMediaElementSource(a).connect(SC.gain); SC.gain.connect(SC.ctx.destination); } catch (e) { SC.ctx = SC.gain = null; } }
-    a.addEventListener('loadedmetadata', function () { SC.place(); }); return a;
+    if (Math.abs(a.volume - 0.3) > 0.05 && AC) { try { SC.ctx = new AC(); SC.gain = SC.ctx.createGain(); SC.ctx.createMediaElementSource(a).connect(SC.gain); SC.gain.connect(SC.ctx.destination); if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { SC.ctx = SC.gain = null; } }
+    a.addEventListener('loadedmetadata', function () { SC.place(); });
+    // a track with a loop: it jumps back by exactly its length, and has some more music at both ends, so nobody hears the join. Another track starts again at its end
+    a.addEventListener('timeupdate', function () { var x = SC.item(); if (x.loop && a.currentTime >= (x.from || 0) + x.loop) a.currentTime -= x.loop; }); return a;
   };
-  SC.place = function () { var a = SC.a, v = SC.v; if (a && v && a.duration > 1) { var t = v.currentTime % a.duration; if (Math.abs(a.currentTime - t) > 1) a.currentTime = t; } };
+  SC.item = function () { var s = SC.a && SC.a.getAttribute('src'); return SC.list.filter(function (x) { return x.src === s; })[0] || {}; };
+  SC.place = function () { var a = SC.a, v = SC.v, x = SC.item(); if (a && v && a.duration > 1) { var t = x.loop ? (x.from || 0) + v.currentTime % x.loop : v.currentTime % a.duration; if (Math.abs(a.currentTime - t) > 1) a.currentTime = t; } };
   SC.vol = function () {
     var v = SC.v, d = v && v.duration || 0, t = v ? v.currentTime : 0, f = Math.max(0, Math.min(1, t / 1.2 + 0.1, d ? (d - t) / 2.5 : 1));   // it comes in and goes out with the film
     var g = v && !v.muted ? Math.pow(vopt.level, 1.66) * f * (SC.gain ? 1 : v.volume) : 0; if (SC.gain) SC.gain.gain.value = g; else SC.a.volume = Math.max(0, Math.min(1, g));
