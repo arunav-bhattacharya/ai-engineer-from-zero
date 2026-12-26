@@ -125,7 +125,7 @@ Use ASD-STE100 (the skill asd-ste100). The voice reads each sentence one time, s
 | `pace` | Only for one film that must have another speed than the site |
 | `font`, `page` | Only for one film that must differ from the site: a font and a page colour |
 | `steps[].title` | At most seven words, a claim or the topic of the step |
-| `steps[].beat` | The mood of the score: QUESTION, PAIN, MAP, NAME, SHOW, BREAK, MORAL, RECAP |
+| `steps[].beat` | The mood of the score: QUESTION, PAIN, MAP, NAME, SHOW, BREAK, MORAL, RECAP. You can leave it out: then the first step asks, the last one comes home, and the steps between take turns |
 | `steps[].shows`, `picture` | Flat, 3D or both, and what comes in at which word. He reads this, so write what he will see |
 | `steps[].lines` | The sentences, in the form of the caption |
 | `say`, `fine` | How the voice reads a word (`{"SQL": "sequel"}`), and words that the text check must accept |
