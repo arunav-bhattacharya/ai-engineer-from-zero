@@ -1,334 +1,334 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.433
+00:00:00.800 --> 00:00:05.250
 A customer emails your app: please pay one hundred twenty dollars by Friday.
 
-00:00:06.133 --> 00:00:11.038
+00:00:05.950 --> 00:00:10.661
 An AI model reads the email, and it gives your code the amount and the date.
 
-00:00:11.738 --> 00:00:16.834
+00:00:11.361 --> 00:00:16.259
 The first time, your code can read the data, so it drops into the payment system.
 
-00:00:17.534 --> 00:00:22.607
+00:00:16.959 --> 00:00:21.840
 The next time, the model puts a friendly sentence in front, and your code cannot read the data.
 
-00:00:23.307 --> 00:00:28.184
+00:00:22.540 --> 00:00:27.226
 The amount is right, but the payment stops, and your customer gets a late fee.
 
-00:00:28.884 --> 00:00:34.909
+00:00:27.926 --> 00:00:33.714
 Structured output is the cure: the model must reply in one fixed form that your code can read.
 
-00:00:35.609 --> 00:00:41.273
+00:00:34.414 --> 00:00:39.847
 In this video, you learn to ask for that form, see how a server forces it, and check the values.
 
-00:00:43.473 --> 00:00:48.222
+00:00:42.047 --> 00:00:46.606
 Helen is a developer, and she builds such a service for a company that pays bills.
 
-00:00:48.922 --> 00:00:53.979
+00:00:47.306 --> 00:00:52.159
 Another email says: please pay one hundred twenty point five on the twentieth of November.
 
-00:00:54.679 --> 00:00:59.401
+00:00:52.859 --> 00:00:57.388
 The service sends the text to a model, a program that reads text and writes answers.
 
-00:01:00.101 --> 00:01:03.665
+00:00:58.088 --> 00:01:01.510
 The model finds the amount and the date, and both are right.
 
-00:01:04.365 --> 00:01:09.716
+00:01:02.210 --> 00:01:07.344
 But the service stops with an error, and the table payments in the database stays empty.
 
-00:01:11.916 --> 00:01:16.365
+00:01:09.544 --> 00:01:13.809
 Helen opens the log of the service, and she looks at the prompt and the reply.
 
-00:01:17.065 --> 00:01:22.261
+00:01:14.509 --> 00:01:19.501
 The prompt is her text for the model, and it says: reply in JSON.
 
-00:01:22.961 --> 00:01:27.064
+00:01:20.201 --> 00:01:24.137
 JSON is a simple way to write data: a name, and then its value.
 
-00:01:27.764 --> 00:01:29.966
+00:01:24.837 --> 00:01:26.951
 The code reads JSON and nothing else.
 
-00:01:30.666 --> 00:01:35.410
+00:01:27.651 --> 00:01:32.205
 But the model put a line with three small marks before the data, so the code stops there.
 
-00:01:36.110 --> 00:01:41.090
+00:01:32.905 --> 00:01:37.682
 We sent this request twenty times: sixteen replies worked, and four did not.
 
-00:01:43.290 --> 00:01:48.540
+00:01:39.882 --> 00:01:44.926
 Text in a free form is hard to use, and Helen knows this from the house where she lives.
 
-00:01:49.240 --> 00:01:55.035
+00:01:45.626 --> 00:01:51.195
 The house has eight flats, and to divide the water bill, she needs the number on each meter.
 
-00:01:55.735 --> 00:01:58.443
+00:01:51.895 --> 00:01:54.492
 First, she asked each neighbor for a short note.
 
-00:01:59.143 --> 00:02:01.161
+00:01:55.192 --> 00:01:57.129
 One note said: about two hundred.
 
-00:02:01.861 --> 00:02:04.836
+00:01:57.829 --> 00:02:00.684
 Another one said: my wife wrote it down somewhere.
 
-00:02:05.536 --> 00:02:09.266
+00:02:01.384 --> 00:02:04.963
 People can read such notes, but Helen cannot calculate with them.
 
-00:02:11.466 --> 00:02:15.540
+00:02:07.163 --> 00:02:11.085
 So Helen makes a card, and each flat gets the same one.
 
-00:02:16.240 --> 00:02:21.268
+00:02:11.785 --> 00:02:16.610
 It has a box for the flat, four boxes for the number, and boxes for the date.
 
-00:02:21.968 --> 00:02:26.415
+00:02:17.310 --> 00:02:21.595
 Each box has room for one digit, so nobody can write: about two hundred.
 
-00:02:27.115 --> 00:02:30.525
+00:02:22.295 --> 00:02:25.582
 Eight cards come back, and all eight have the same shape.
 
-00:02:31.225 --> 00:02:36.445
+00:02:26.282 --> 00:02:31.292
 But one neighbor did not look at his meter, and he wrote four digits by guess.
 
-00:02:37.145 --> 00:02:41.816
+00:02:31.992 --> 00:02:36.488
 So a card controls the shape, but it does not know if the number is true.
 
-00:02:44.016 --> 00:02:48.003
+00:02:38.688 --> 00:02:42.514
 You can give a card like this to a model, and it is called a schema.
 
-00:02:48.703 --> 00:02:54.562
+00:02:43.214 --> 00:02:48.832
 A schema is a short text that lists each field, with its name and its type.
 
-00:02:55.262 --> 00:03:00.538
+00:02:49.532 --> 00:02:54.599
 This one has two fields: the amount is a number, and the pay date is a text.
 
-00:03:01.238 --> 00:03:04.475
+00:02:55.299 --> 00:02:58.404
 Helen sends the schema and the email together to the server.
 
-00:03:05.175 --> 00:03:10.064
+00:02:59.104 --> 00:03:03.794
 The server is the program that runs the model, and hers runs on her own laptop.
 
-00:03:10.764 --> 00:03:14.170
+00:03:04.494 --> 00:03:07.772
 It lets the model write only what fits into the fields.
 
-00:03:14.870 --> 00:03:18.837
+00:03:08.472 --> 00:03:12.277
 This is called structured output: the reply has a fixed form.
 
-00:03:21.037 --> 00:03:24.845
+00:03:14.477 --> 00:03:18.137
 A model writes its reply in small pieces, one after the other.
 
-00:03:25.545 --> 00:03:29.102
+00:03:18.837 --> 00:03:22.262
 For each place, it gives points to every possible piece.
 
-00:03:29.802 --> 00:03:33.088
+00:03:22.962 --> 00:03:26.113
 Now the reply holds the word amount and a colon.
 
-00:03:33.788 --> 00:03:36.196
+00:03:26.813 --> 00:03:29.130
 The schema says that a number comes next.
 
-00:03:36.896 --> 00:03:41.387
+00:03:29.830 --> 00:03:34.142
 So the server blocks every word, and it lets only digits pass.
 
-00:03:42.087 --> 00:03:44.658
+00:03:34.842 --> 00:03:37.306
 The model picks only from the pieces that are left.
 
-00:03:45.358 --> 00:03:48.659
+00:03:38.006 --> 00:03:41.173
 So the word about can never come here, even with the most points.
 
-00:03:50.859 --> 00:03:55.149
+00:03:43.373 --> 00:03:47.494
 Many servers also have a weaker switch, with the name JSON mode.
 
-00:03:55.849 --> 00:03:58.979
+00:03:48.194 --> 00:03:51.202
 It promises only that the reply is correct JSON.
 
-00:03:59.679 --> 00:04:03.105
+00:03:51.902 --> 00:03:55.197
 We compared the two, with twenty replies for each one.
 
-00:04:03.805 --> 00:04:06.762
+00:03:55.897 --> 00:03:58.733
 With JSON mode, the code read all twenty replies.
 
-00:04:07.462 --> 00:04:12.071
+00:03:59.433 --> 00:04:03.856
 But in four of them, the date had a different field name, so the code did not find it.
 
-00:04:12.771 --> 00:04:15.595
+00:04:04.556 --> 00:04:07.270
 With the schema, all twenty had the right name.
 
-00:04:17.795 --> 00:04:22.177
+00:04:09.470 --> 00:04:13.680
 Helen writes the schema one time, as a class in Python.
 
-00:04:22.877 --> 00:04:28.464
+00:04:14.380 --> 00:04:19.759
 The real one needs two more fields, so it has four, and the first says what the customer wants.
 
-00:04:29.164 --> 00:04:32.897
+00:04:20.459 --> 00:04:24.040
 This field permits only four values, for example: pay bill.
 
-00:04:33.597 --> 00:04:37.921
+00:04:24.740 --> 00:04:28.898
 The amount and the date can also be None, the word of Python for no value.
 
-00:04:38.621 --> 00:04:42.136
+00:04:29.598 --> 00:04:32.975
 So the model has a way to say: the email does not give this.
 
-00:04:42.836 --> 00:04:47.856
+00:04:33.675 --> 00:04:38.510
 The class uses Pydantic, a ready tool that makes the schema and checks each reply.
 
-00:04:50.056 --> 00:04:53.363
+00:04:40.710 --> 00:04:43.882
 Now Helen runs the service again with the same email.
 
-00:04:54.062 --> 00:04:58.279
+00:04:44.582 --> 00:04:48.633
 One call sends the email and the class to the server.
 
-00:04:59.779 --> 00:05:04.369
+00:04:50.133 --> 00:04:54.534
 The reply comes back as an object, so the code can read each field by its name.
 
-00:05:05.069 --> 00:05:08.923
+00:04:55.234 --> 00:04:58.940
 The amount is one hundred twenty point five, and the date is right.
 
-00:05:09.623 --> 00:05:13.625
+00:04:59.640 --> 00:05:03.490
 The code adds one row to the table payments, and no error comes.
 
-00:05:15.825 --> 00:05:20.767
+00:05:05.690 --> 00:05:10.433
 Customers also send other questions, so Helen tries a message with no bill in it.
 
-00:05:21.467 --> 00:05:24.408
+00:05:11.133 --> 00:05:13.968
 It asks: what is the capital of Australia?
 
-00:05:25.108 --> 00:05:29.351
+00:05:14.668 --> 00:05:18.746
 We ran this ten times, and in ten of ten replies, the shape was right.
 
-00:05:30.051 --> 00:05:35.246
+00:05:19.446 --> 00:05:24.425
 The amount and the date must be empty here, but only two of ten replies had this.
 
-00:05:35.946 --> 00:05:41.475
+00:05:25.125 --> 00:05:30.432
 In another run, one reply had an amount of four hundred, and a date in the past.
 
-00:05:42.175 --> 00:05:45.849
+00:05:31.132 --> 00:05:34.655
 The model invented both values, and no error came.
 
-00:05:46.549 --> 00:05:50.655
+00:05:35.355 --> 00:05:39.299
 Think of the card of the neighbor: each box is full, but the number is a guess.
 
-00:05:52.855 --> 00:05:55.747
+00:05:41.499 --> 00:05:44.282
 So the code must check the values before it pays a bill.
 
-00:05:56.447 --> 00:05:59.111
+00:05:44.982 --> 00:05:47.543
 Helen writes three rules for each reply.
 
-00:05:59.811 --> 00:06:03.521
+00:05:48.243 --> 00:05:51.810
 Is the amount above zero? Is the date a real date?
 
-00:06:04.221 --> 00:06:06.779
+00:05:52.510 --> 00:05:54.984
 And are the amount and the date in the message?
 
-00:06:07.479 --> 00:06:12.866
+00:05:55.684 --> 00:06:00.866
 The amount of four hundred is not in the message, so the third rule stops this reply.
 
-00:06:13.566 --> 00:06:18.616
+00:06:01.566 --> 00:06:06.432
 Now the rules check a second reply, because another customer writes: pay next Friday.
 
-00:06:19.316 --> 00:06:24.570
+00:06:07.132 --> 00:06:12.178
 The model puts the words next Friday into the date, and the second rule stops this reply.
 
-00:06:26.770 --> 00:06:31.303
+00:06:14.378 --> 00:06:18.740
 What happens with a reply that has a problem? It must not get lost.
 
-00:06:32.003 --> 00:06:36.646
+00:06:19.440 --> 00:06:23.903
 The code saves it in a second table with the name review, and a person reads it there.
 
-00:06:37.346 --> 00:06:42.152
+00:06:24.603 --> 00:06:29.209
 Helen also writes a test, so this stays true when somebody changes the code.
 
-00:06:42.852 --> 00:06:47.446
+00:06:29.909 --> 00:06:34.327
 The test gives the invented four hundred to the code, and the answer must be: review.
 
-00:06:48.146 --> 00:06:53.648
+00:06:35.027 --> 00:06:40.318
 She runs the tests with pytest, the test tool for Python, and both tests pass.
 
-00:06:54.348 --> 00:06:58.725
+00:06:41.018 --> 00:06:45.230
 Now each bill goes into payments, and each doubtful reply goes to a person.
 
-00:07:00.925 --> 00:07:03.243
+00:06:47.430 --> 00:06:49.657
 Not every server obeys a schema.
 
-00:07:03.943 --> 00:07:09.734
+00:06:50.357 --> 00:06:55.909
 Our server takes requests at three web addresses, and one of them ignored the schema each time.
 
-00:07:10.434 --> 00:07:13.256
+00:06:56.609 --> 00:06:59.317
 It sent normal text, and it gave no error.
 
-00:07:13.956 --> 00:07:18.040
+00:07:00.017 --> 00:07:03.936
 Pydantic finds such a reply, because it checks the shape one more time.
 
-00:07:18.740 --> 00:07:22.658
+00:07:04.636 --> 00:07:08.400
 Then the code sends the error text to the model, and the model tries again.
 
-00:07:23.358 --> 00:07:29.073
+00:07:09.100 --> 00:07:14.592
 In our run, three fields were wrong in reply one, one in reply two, and reply three was right.
 
-00:07:29.773 --> 00:07:33.572
+00:07:15.292 --> 00:07:18.932
 Stop after three tries, because each try is one more full call.
 
-00:07:35.772 --> 00:07:40.454
+00:07:21.132 --> 00:07:25.638
 Not every call to a model needs a schema, so ask three questions first.
 
-00:07:41.154 --> 00:07:42.997
+00:07:26.338 --> 00:07:28.109
 Does code read the reply?
 
-00:07:43.697 --> 00:07:48.377
+00:07:28.809 --> 00:07:33.311
 If not, a person reads it, so let the model write normal text.
 
-00:07:49.077 --> 00:07:52.631
+00:07:34.011 --> 00:07:37.433
 Is the data already in a fixed form, such as a file from a bank?
 
-00:07:53.331 --> 00:07:57.610
+00:07:38.133 --> 00:07:42.254
 If yes, read it with normal code, and use no model at all.
 
-00:07:58.310 --> 00:08:01.645
+00:07:42.954 --> 00:07:46.156
 Must your code act on free text, such as an email?
 
-00:08:02.345 --> 00:08:06.186
+00:07:46.856 --> 00:07:50.545
 If yes, send a schema, and check the values with your own rules.
 
-00:08:08.386 --> 00:08:11.646
+00:07:52.745 --> 00:07:55.879
 A few rules keep wrong data out of your database.
 
-00:08:12.346 --> 00:08:16.821
+00:07:56.579 --> 00:08:00.866
 Write the class one time, and use it for the call and for the check.
 
-00:08:17.521 --> 00:08:22.334
+00:08:01.566 --> 00:08:06.185
 Permit null, the word for no value, and tell the model when to use it.
 
-00:08:23.034 --> 00:08:27.253
+00:08:06.885 --> 00:08:10.935
 Save the raw reply in the log, because you need it to find a mistake.
 
-00:08:27.953 --> 00:08:32.695
+00:08:11.635 --> 00:08:16.191
 Test with a message that does not fit, because there the model invents values.
 
-00:08:33.395 --> 00:08:36.714
+00:08:16.891 --> 00:08:20.078
 Do not trust a value only because the shape is right.
 
-00:08:37.414 --> 00:08:41.296
+00:08:20.778 --> 00:08:24.496
 Do not let a reply move money with no rule and no person.
 
-00:08:41.996 --> 00:08:46.260
+00:08:25.196 --> 00:08:29.295
 Do not try again without a limit, because each try costs time.
 
-00:08:46.960 --> 00:08:51.815
+00:08:29.995 --> 00:08:34.652
 Do not write names or card numbers into the schema, because a server can store it.
 
-00:08:54.015 --> 00:08:55.992
+00:08:36.852 --> 00:08:38.758
 Look at the whole picture one more time.
 
-00:08:56.692 --> 00:09:01.071
+00:08:39.458 --> 00:08:43.666
 The email and the schema go to the server, and the server holds the shape.
 
-00:09:01.771 --> 00:09:06.165
+00:08:44.366 --> 00:08:48.587
 Pydantic checks the shape again, and your rules check the values.
 
-00:09:06.865 --> 00:09:11.213
+00:08:49.287 --> 00:08:53.452
 A good reply goes into payments, and a doubtful one goes to a person.
 
-00:09:11.913 --> 00:09:16.053
+00:08:54.152 --> 00:08:58.127
 Now find a prompt in your own project that says: reply in JSON.
 
-00:09:16.753 --> 00:09:20.751
+00:08:58.827 --> 00:09:02.675
 Run it twenty times, and count the replies that your code can read.
 
-00:09:21.451 --> 00:09:24.781
+00:09:03.375 --> 00:09:06.572
 Then send a schema, count again, and look at each value.

@@ -43,12 +43,17 @@
   S[4] = function () {
     var s = '', X = 730, W = 450;
     s += t.room('home', { on: 0 }, ['1@zoe', '2@learned']);
+    s += t.card(X, 118, W, ['Driving license', 'First comes the theory test'], { on: 1, off: '2@sheet', now: ['1@driving', '2@theory'], wait: '@driving' }, BLUE);
     s += t.paper(X, 118, W, 442, 'Exercise sheet: 20 questions', '#8E9F66', { on: 2, now: ['2@sheet'], wait: '@sheet' });
-    for (var i = 0; i < 20; i++) s += part('<rect x="' + (X + 40 + (i % 5) * 76) + '" y="' + (208 + Math.floor(i / 5) * 82) + '" width="62" height="62" rx="10" fill="#F1F3F7" stroke="#C3CAD8" stroke-width="1.4"/>' + text(X + 71 + (i % 5) * 76, 247 + Math.floor(i / 5) * 82, String(i + 1), { a: 'middle' }), KP({ on: 2, off: '4@picture', wait: L(2, '@twenty') + i * 40 }));
+    for (var i = 0; i < 20; i++) s += part('<rect x="' + (X + 40 + (i % 5) * 76) + '" y="' + (208 + Math.floor(i / 5) * 82) + '" width="62" height="62" rx="10" fill="#F1F3F7" stroke="#C3CAD8" stroke-width="1.4"/>' + text(X + 71 + (i % 5) * 76, 247 + Math.floor(i / 5) * 82, String(i + 1), { a: 'middle' }), KP({ on: 2, off: '3@back', wait: L(2, '@twenty') + i * 40 }));
+    // the back of the sheet: each question has its answer
+    for (var j = 0; j < 20; j++) s += part('<rect x="' + (X + 40 + (j % 5) * 76) + '" y="' + (208 + Math.floor(j / 5) * 82) + '" width="62" height="62" rx="10" fill="#E4EFE6" stroke="#A9C7B0" stroke-width="1.4"/>' + text(X + 71 + (j % 5) * 76, 247 + Math.floor(j / 5) * 82, (j + 1) + ' ' + 'BACABCBACCABABCACBBA'[j], { a: 'middle', s: 'font-weight:600' }), KP({ on: 3, off: '4@picture', wait: L(3, '@back') + 150 + j * 20 }));
     s += part(label(0, 608, 'Answers on the back', null, { left: X }), { on: 3, now: ['3@back'], wait: '@back' });
+    s += part(label(0, 608, 'Known by heart', null, { left: X + 268 }), { on: 3, off: '6@twenty', now: ['3@heart'], wait: '@heart' });
     s += t.road(X + W / 2, 314, .96, 'left', { on: 4, now: ['4@crossing'], wait: '@picture' });
     s += part(label(0, 458, 'From the left', null, { left: X + 82 }), { on: 4, now: ['4@left'], wait: '@left' });
     s += t.row(X, 526, W, 'Who goes first?', 'I go first', { on: 5, now: ['5@first'], wait: '@said' });
+    s += part(k.bubble(363, 172, 'I go first'), KP({ on: 5, off: 6, wait: '@said' }));
     s += t.big(X + W, 620, '20 of 20', { on: 6, wait: '@twenty' }, 'end');
     return { s: s };
   };
@@ -134,7 +139,7 @@
     s += t.paper(Y, 112, V, 188, 'Course page', TEAL, { on: 0, now: ['1@page'] }) + part('<rect class="hl" x="' + (Y + 12) + '" y="184" width="' + (V - 24) + '" height="92" rx="8"/>' + text(Y + 26, 220, 'Help: The tutor is in room 7 on Tuesday from 10 am to 12 noon.') + text(Y + 26, 258, '(no word about an email)', { c: 'k' }), KP({ on: 0, now: ['3@room'] }));
     s += part(label(0, 340, 'The bot invented this answer', null, { left: Y }), { on: 4, now: ['4@invented'], wait: '@invented' }) + w.note(Y + V, 347, 'Real run: qwen3.5:4b', { on: 4, wait: '@first' }, 'end');
     s += w.ide(Y, 384, 440, 196, 'testset.jsonl', { on: 5, now: ['5@type'], wait: '@so' }, 'one more case') + w.src(Y + 12, 462, 416, 18, p('"question"') + ': ' + q('"Can I write'), { on: 5, wait: '@so' }) + w.src(Y + 12, 500, 416, ' ', q('  an email to the tutor?"') + ',', { on: 5, wait: '@so' }) + w.src(Y + 12, 538, 416, ' ', p('"type"') + ': ' + q('"refuse"'), { on: 5, now: ['5@refuse'], wait: '@refuse' });
-    s += t.card(Y + 466, 384, 326, ['The bot must say:', 'It is not on the page.'], { on: 5, now: ['5@say'], wait: '@must' }, GREEN);
+    s += t.card(Y + 466, 384, 326, ['The bot must say:', 'It is not on the page.'], { on: 5, now: ['5@say'], wait: '@must' }, GREEN) + t.card(Y + 466, 488, 326, ['A bot that always answers', 'A good score, and wrong'], { on: 6, now: ['6@score'], wait: '@always' }, C.BAD || '#C07F6E');
     return { s: s, dy: 6 };
   };
 

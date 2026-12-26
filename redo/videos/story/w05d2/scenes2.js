@@ -6,7 +6,7 @@
   // step 9: the real output of the script
   S[9] = function () {
     var s = '', X = 96, W = 1088, Y = 104, ln = function (i) { return Y + 70 + i * 34; }, q = function (i, h, b, wt, now, bad) { return w.cmd(X + 12, ln(i), W - 24, h, { on: b, now: now || [], wait: wt }, bad); };
-    s += w.term(X, Y, W, 378, 'Terminal', { on: 0, now: ['1@terminal'] }) + q(0, '$ uv run python w05/chunkers.py w05/runbooks/payment-queue.md', 0, 0);
+    s += w.term(X, Y, W, 378, 'Terminal', { on: 0, now: ['1@terminal'] }) + q(0, '$ uv run python chunkers.py runbooks/payment-queue.md', 0, 0);
     var a = L(1, '@prints');
     s += q(1, '[1] # Payment queue is stuck ## Check the queue Run `make queue-status`. If more …', 1, a, ['1@five']);
     s += q(2, '[2] is stuck. Then read the last error in the log of the worker.', 1, a + 200, ['1@five', '2@end']) + q(3, '    ## Restart the worker Stop the import job first, because it writes to the …', 1, a + 200, ['1@five', '2@start']);
@@ -49,7 +49,7 @@
   S[13] = function () {
     var s = '', X = 96, W = 1088, Y = 352, ln = function (i) { return 180 + i * 36; };
     s += [['A good cut', 96, '@good', d.LOC], ['An old page', 476, '@page', d.GIT], ['An old answer', 856, '@answer', d.WARM]].map(function (q, i) { return w.block(q[1], 190, 328, 90, q[0], q[3][0], q[3][1], { on: 1, off: 2, now: ['1' + q[2]], wait: q[2] }) + (i ? w.ar('M' + (q[1] - 44) + ',235 H' + (q[1] - 18), [q[1] - 6, 235], { on: 1, off: 2, wait: q[2] }) : ''); }).join('');
-    s += w.term(X, 106, W, 212, 'Terminal', { on: 2, now: ['2@script'], wait: 0 }) + w.cmd(X + 12, ln(0), W - 24, '$ uv run python w05/corpus_stats.py w05/runbooks', { on: 2, now: [], wait: 0 });
+    s += w.term(X, 106, W, 212, 'Terminal', { on: 2, now: ['2@script'], wait: 0 }) + w.cmd(X + 12, ln(0), W - 24, '$ uv run python corpus_stats.py runbooks', { on: 2, now: [], wait: 0 });
     s += w.cmd(X + 12, ln(1), W - 24, '89%  payment-queue-copy.md  ~  payment-queue.md', { on: 2, now: ['3@copy'], wait: '@lists' }, 1) + w.cmd(X + 12, ln(2), W - 24, 'payment-queue-2024.md: table, name looks like an old version', { on: 2, now: ['4@old'], wait: '@lists+300' }, 1) + w.cmd(X + 12, ln(3), W - 24, 'payment-queue.md: table', { on: 2, now: ['5@table'], wait: '@lists+600' });
     s += w.note(X + W, 342, 'From the real output for a small test folder', { on: 2, wait: '@lists' }, 'end');
     s += part(k.xmark(X + 14, 376) + text(X + 38, 384, 'Copy: take it out'), KP({ on: 3, wait: '@one#2' })) + part(k.xmark(X + 300, 376) + text(X + 324, 384, 'Old version: take it out'), KP({ on: 4, wait: '@takes' }));

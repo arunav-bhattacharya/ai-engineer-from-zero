@@ -37,10 +37,14 @@
   S[4] = function () {
     var s = '', X = 650, p = t.at(t.H, -4, -24), he = ['1@helen', '2@she', '3@she', '6@helen'], note = function (y, a, o) { var m = k.msg(X, y, a, { fill: '#F0EDE6' }); return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (m.w + 12) + '" height="' + (m.h + 12) + '" rx="12"/>' + m.s, KP(o)); };
     s += t.hall({ on: 0, now: ['1@house', '2@eight'] }, {}) + part(k.draw('StairHall', t.H.x, t.H.y, t.H.f, { meters: 1 }), KP({ on: 2, wait: '@water' }));
+    s += note(300, ['Hi, please pay 120.50', 'toward my card …'], { on: 1, off: 2, wait: '@free' }) + part(label(0, 412, 'A free form: hard to use', null, { left: X }), { on: 1, off: 2, wait: '@hard' });
     s += k.solid(k.draw('Figure', p[0], p[1], .92, k.CAST.Helen), { on: 1, now: he, wait: '@helen' }, k.halo(p[0], p[1], 32, 14)) + part(label(p[0], 560, 'Helen', [p[0], p[1] + 6]), { on: 1, now: he, wait: '@helen' });
-    s += part('<rect class="hl" x="' + (X - 6) + '" y="104" width="266" height="156" rx="12"/>' + k.paper(X, 110, 254, 144, 'Water bill', '#8DA3C4') + text(X + 26, 214, 'One for the house'), KP({ on: 2, now: ['2@bill'], wait: '@water' })) + part(label(0, 130, '÷ 8 flats', null, { left: X + 276 }), { on: 2, now: ['2@divide'], wait: '@bill' });
+    s += part('<rect class="hl" x="' + (X - 6) + '" y="104" width="266" height="156" rx="12"/>' + k.paper(X, 110, 254, 144, 'Water bill', '#8DA3C4') + text(X + 26, 214, 'One for the house'), KP({ on: 2, now: ['2@bill'], wait: '@water' })) + part(label(0, 130, 'Shared by 8 flats', null, { left: X + 276 }), { on: 2, now: ['2@divide'], wait: '@bill' });
     s += part(k.halo(1060, 232, 110, 74) + k.draw('WaterMeter', 1060, 230, .84, { num: t.NOW[0] }), { on: 2, now: ['2@number'], wait: '@number' }) + part(label(1060, 318, 'Each flat: one meter'), { on: 2, now: ['2@meter'], wait: '@meter' });
-    s += w.txt(X, 372, 'The notes', { on: 3, wait: '@note' }, B) + note(392, ['about 200'], { on: 4, now: ['4@about'], wait: '@about' }) + note(454, ['my wife wrote it down somewhere'], { on: 5, now: ['5@wife'], wait: '@my' });
+    // she asks at each door: her question, and eight empty notes, one for each flat
+    s += part(k.bubble(p[0] + 40, p[1] - 146, 'Your number, please?', p[0] + 4), KP({ on: 3, off: 4, wait: '@asked' }));
+    s += [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var nx = X + (i % 4) * 132, ny = 392 + Math.floor(i / 4) * 92; return part('<rect x="' + nx + '" y="' + ny + '" width="118" height="78" rx="8" fill="#fff" stroke="#AEB8CB" stroke-width="1.5"/><text x="' + (nx + 14) + '" y="' + (ny + 28) + '" class="k" style="font-size:20px">Flat ' + (i + 1) + '</text><path d="M' + (nx + 14) + ',' + (ny + 46) + ' h90 M' + (nx + 14) + ',' + (ny + 62) + ' h62" stroke="#D5DBE6" stroke-width="3" stroke-linecap="round"/>', KP({ on: 3, off: '4@note', wait: L(3, '@each', 0) + i * 110 })); }).join('');
+    s += w.txt(X, 372, 'The notes', { on: 3, wait: '@each' }, B) + note(392, ['about 200'], { on: 4, now: ['4@about'], wait: '@about' }) + note(454, ['my wife wrote it down somewhere'], { on: 5, now: ['5@wife'], wait: '@my' });
     s += part('<rect class="bad" x="' + X + '" y="528" width="400" height="46" rx="16"/>' + text(X + 18, 559, 'about 200 + somewhere = ?', { s: badf }), KP({ on: 6, wait: '@calculate' })) + w.note(X, 612, 'Example numbers', { on: 4, wait: '@about' });
     return { s: s };
   };
@@ -51,6 +55,8 @@
     s += part(t.card(X, Y, {}), KP({ on: 0 })) + w.who('Helen', 650, 330, 1.35, { on: 1, now: ['1@helen'], wait: '@helen' });
     s += box(Y + 66, 58, { on: 2, off: 3, now: ['2@flat'], wait: '@flat' }) + box(Y + 134, 66, { on: 2, off: 5, now: ['2@four', '3@digit'], wait: '@four' }) + box(Y + 204, 62, { on: 2, off: 3, now: ['2@boxes#2'], wait: '@boxes#2' });
     s += part('<g transform="translate(' + M + ' 118)">' + k.msg(0, 0, ['about 200'], { fill: '#F0EDE6' }).s + '</g>' + k.cross(M + 176, 141), KP({ on: 3, off: 5, wait: '@nobody' }));
+    // each flat gets the same empty card; in sentence 4 they come back with numbers
+    s += t.minis(486, { on: 1, off: '4@eight+1200' }, function (i) { return L(1, '@each') + i * 90; }, '    ');
     s += t.minis(486, { on: 4 }, function (i) { return L(4, '@eight') + i * 130; }) + part(label(0, 572, 'The same shape', null, { left: 90 }), { on: 4, now: ['4@shape'], wait: '@shape' }) + w.note(330, 580, 'Example numbers', { on: 4, wait: '@shape' });
     s += part(k.halo(M + 20, 330, 42, 20) + k.draw('Figure', M + 20, 330, 1.35, t.MAN) + label(M + 20, 370, 'Neighbor'), { on: 5, now: ['5@neighbor'], wait: '@neighbor' }) + part(k.halo(1100, 236, 96, 64) + k.draw('WaterMeter', 1100, 236, .74, { num: '    ' }) + label(1100, 370, 'He did not look'), { on: 5, now: ['5@meter'], wait: '@look' });
     s += part('<rect x="' + (152 + 5 * 139 - 71) + '" y="431" width="142" height="110" rx="12" fill="none" stroke="' + BAD + '" stroke-width="2.6"/>', KP({ on: 5, wait: '@guess' })) + part(label(152 + 5 * 139, 572, 'A guess'), { on: 5, now: ['5@guess'], wait: '@guess' });
@@ -87,7 +93,7 @@
     // the server lets a piece pass only when it fits into the place: the block with the slot from the opening
     var v = k.studio, P = { x: 1056, y: 424, rx: -14, ry: -24 }, H = 150, D = 92, over = function (d, more) { return v.on(P, Object.assign({ x: 0, y: -H / 2 - d, z: -D / 2 }, more)); }, from = function (i) { return { x: 700, y: y(i) - 26, z: 40, s: .7, o: 0 }; };
     var hit = function (i, F, a) { var up = over(108), low = over(28); return [[0, from(i)], [a, from(i)], [a + 140, mix(from(i), { o: 1 }), v.IO], [a + 760, up, v.IN], [a + 1040, low, v.OUT], [a + 1260, mix(low, { y: low.y - 40, x: low.x + (F.x - low.x) * .3, z: 90, rz: F.rz * .5 }), v.IN], [a + 1800, F, v.OUT], [a + 1900, mix(F, { y: F.y - 8 }), v.IN], [a + 2000, F]]; };
-    var FA = { x: 946, y: 590, z: 30, rx: -14, rz: -7, s: .9 }, FB = { x: 1116, y: 594, z: 30, rx: -14, rz: 6, s: .9 }, IN = over(-50), w5 = L(5, '@blocks', 200), w6 = L(6, '@picks', 0);
+    var FA = { x: 946, y: 590, z: 30, rx: -14, rz: 0, s: .9 }, FB = { x: 1116, y: 594, z: 30, rx: -14, rz: 0, s: .9 }, IN = over(-50), w5 = L(5, '@blocks', 200), w6 = L(6, '@picks', 0);
     s += v.scene(v.shade('g7s', 400, 40, .13) + t.slotbox('g7b', 250, H, D, 'Only a number', 150) + v.solid('g7a', 'about', 176, 52, 'clay', { d: 20, fs: 24 }) + v.solid('g7c', '{', 176, 52, 'clay', { d: 20, fs: 24 }) + v.solid('g7n', '42', 116, 52, 'blue', { d: 20, fs: 25 }), { on: 4, wait: 0 }, 'g7', [2200, '80% 40%']);
     var go = t.act(7, [
       { id: 'g7s', at: function () { return { x: P.x, y: P.y + 98, z: -140 }; } },

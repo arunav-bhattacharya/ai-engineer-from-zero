@@ -77,7 +77,7 @@
     [['testset.jsonl', '+ 1 case', '8@case', 6], ['course-page.md', 'clear list', '8@repair', 6], ['prompt.txt', '− 9 lines', '8@repair', 6]].forEach(function (q, i) { s += w.row(PX, Y + 100 + i * 44, 448, q[0], q[1], { on: 6, now: [q[2]], wait: L(6, '@pull') + 700 + i * 250 }); });
     s += part(text(PX + 24, Y + 228, 'Closes #8', { c: 'k' }), KP({ on: 9, now: [], wait: '@names' })) + w.approved(PX + 18, Y + 262, 'Max approved these changes', { on: 8, wait: '@yes' });
     s += w.who('Max', 1104, 508, 1.4, { on: 8, now: ['8@teammate'], wait: '@teammate' }, { flip: 1 }, 'Teammate') + part(k.bubble(1104, 326, 'Yes'), KP({ on: 8, now: ['8@yes'], wait: '@yes' }));
-    s += part(label(0, 620, 'Issue 8: closed', null, { left: PX }), { on: 9, now: ['9@closes'], wait: '@closes' }) + t.note(PX + PW, 627, 'Real counts: qwen3.5:4b', { on: 3, wait: '@eighteen' }, 'end');
+    s += part(label(0, 620, 'Accepted: issue 8 closes', null, { left: PX }), { on: 9, now: ['9@closes'], wait: '@closes' }) + t.note(PX + PW, 627, 'Real counts: qwen3.5:4b', { on: 3, wait: '@eighteen' }, 'end');
     // the closed box of glass from step 6: its lock goes, and each block turns over
     var v = k.studio, d = k.d3, A = d.grid('w15', 20, 10, 26, 31, [13, 19], { fixed: 1, off: 'violet', d: 12 }), P = { x: PX + 200, y: 225, rx: -12, ry: -7 }, LP = v.on(P, { x: 0, y: 0, z: 34 }), UP = Object.assign({}, LP, { y: LP.y - 60, z: 180, o: 0 }), IN = v.on(P, { x: 0, y: 0, z: -14 }), e = t.L(3, '@eighteen', 200), op = t.L(2, '@opens', 0);
     s += v.scene(v.glass('w15g', 334, 80, '', { d: 40, r: 18, e: 6, step: 5 }) + A.html + '<div class="a" id="w15k" style="left:-27px;top:-27px">' + d.LOCK + '</div>', { on: 0 }, 'w15c', d.CAM);

@@ -21,7 +21,7 @@
     noline: function (x, y, tick) { return '<rect x="' + (x + 26) + '" y="' + (y + 281) + '" width="30" height="30" rx="5" fill="#fff" stroke="#8793AC" stroke-width="1.6"/>' + (tick ? k.tick(x + 41, y + 296) : '') + text(x + 70, y + 304, 'I cannot read my meter'); },
     // a small card, 130 x 96, (x, y): its middle
     mini: function (i, num, c) { var j, s = '<rect class="pick" x="-64" y="-48" width="128" height="96" rx="8" fill="#fff" stroke="#AEB8CB" stroke-width="1.5"/><path d="M-64,-40 a8,8 0 0 1 8,-8 H56 a8,8 0 0 1 8,8 v2 H-64 Z" fill="' + (c || '#5E9698') + '"/><text x="-52" y="-11" class="k" style="font-size:20px">Flat ' + i + '</text>'; for (j = 0; j < 4; j++) s += '<rect x="' + (-53 + j * 27) + '" y="2" width="24" height="32" rx="4" fill="#F6F8FC" stroke="#8793AC" stroke-width="1.2"/><text x="' + (-41 + j * 27) + '" y="26" text-anchor="middle" style="font-size:22px;font-weight:650">' + num[j] + '</text>'; return s; },
-    minis: function (y, o, wait) { return NOW.map(function (v, i) { return part('<g transform="translate(' + (152 + i * 139) + ' ' + y + ')">' + t.mini(i + 1, v) + '</g>', KP(Object.assign({}, o, { wait: wait ? wait(i) : 0 }))); }).join(''); }
+    minis: function (y, o, wait, num) { return NOW.map(function (v, i) { return part('<g transform="translate(' + (152 + i * 139) + ' ' + y + ')">' + t.mini(i + 1, num || v) + '</g>', KP(Object.assign({}, o, { wait: wait ? wait(i) : 0 }))); }).join(''); }
   };
   k.so = t;
   var w = k.work, K2 = w.KP;

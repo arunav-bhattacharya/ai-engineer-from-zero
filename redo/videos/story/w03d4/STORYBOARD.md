@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that got stuck |  | 43 s |
-| 2 | The service stops |  | 29 s |
-| 3 | Three marks before the data |  | 32 s |
-| 4 | Eight notes from the neighbors |  | 29 s |
-| 5 | A card with boxes |  | 33 s |
-| 6 | A schema is the card for a model |  | 38 s |
-| 7 | How the server holds the shape |  | 31 s |
-| 8 | JSON mode is weaker |  | 28 s |
-| 9 | The class in Python |  | 33 s |
+| 1 | The payment that got stuck |  | 42 s |
+| 2 | The service stops |  | 28 s |
+| 3 | Three marks before the data |  | 31 s |
+| 4 | Eight notes from the neighbors |  | 28 s |
+| 5 | A card with boxes |  | 32 s |
+| 6 | A schema is the card for a model |  | 37 s |
+| 7 | How the server holds the shape |  | 30 s |
+| 8 | JSON mode is weaker |  | 27 s |
+| 9 | The class in Python |  | 32 s |
 | 10 | The full job: one email, one row |  | 25 s |
-| 11 | The full job: a message with no bill |  | 38 s |
-| 12 | The full job: rules in the code |  | 35 s |
-| 13 | The full job: test and review |  | 35 s |
-| 14 | When a server ignores the schema |  | 36 s |
-| 15 | When to use a schema, and when not |  | 33 s |
-| 16 | Dos and don’ts |  | 47 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 11 | The full job: a message with no bill |  | 37 s |
+| 12 | The full job: rules in the code |  | 34 s |
+| 13 | The full job: test and review |  | 34 s |
+| 14 | When a server ignores the schema |  | 34 s |
+| 15 | When to use a schema, and when not |  | 32 s |
+| 16 | Dos and don’ts |  | 45 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:36.
+Total: about 9:18.
 
 ### 1. The payment that got stuck
 

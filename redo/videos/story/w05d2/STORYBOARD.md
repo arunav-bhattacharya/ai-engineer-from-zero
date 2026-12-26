@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The warning that fell away |  | 44 s |
-| 2 | One wrong yes at night |  | 37 s |
-| 3 | The bot reads only a piece |  | 30 s |
-| 4 | Why do we cut a page? |  | 40 s |
-| 5 | One large box, one small bag |  | 35 s |
-| 6 | One room, one box, a full label |  | 25 s |
-| 7 | From boxes to chunks |  | 34 s |
-| 8 | Cut by count |  | 32 s |
-| 9 | Read the five chunks |  | 36 s |
-| 10 | Cut at the headings |  | 39 s |
-| 11 | A header on each chunk |  | 40 s |
-| 12 | How large is a good chunk? |  | 46 s |
-| 13 | Clean the pages first |  | 41 s |
-| 14 | The full job: a better cut |  | 30 s |
-| 15 | The full job: ask again |  | 44 s |
-| 16 | When to cut, and how |  | 38 s |
-| 17 | Dos and don’ts |  | 43 s |
-| 18 | The whole picture, and your turn |  | 39 s |
+| 1 | The warning that fell away |  | 42 s |
+| 2 | One wrong yes at night |  | 36 s |
+| 3 | The bot reads only a piece |  | 29 s |
+| 4 | Why do we cut a page? |  | 39 s |
+| 5 | One large box, one small bag |  | 34 s |
+| 6 | One room, one box, a full label |  | 24 s |
+| 7 | From boxes to chunks |  | 33 s |
+| 8 | Cut by count |  | 31 s |
+| 9 | Read the five chunks |  | 35 s |
+| 10 | Cut at the headings |  | 38 s |
+| 11 | A header on each chunk |  | 39 s |
+| 12 | How large is a good chunk? |  | 44 s |
+| 13 | Clean the pages first |  | 40 s |
+| 14 | The full job: a better cut |  | 29 s |
+| 15 | The full job: ask again |  | 43 s |
+| 16 | When to cut, and how |  | 37 s |
+| 17 | Dos and don’ts |  | 41 s |
+| 18 | The whole picture, and your turn |  | 37 s |
 
-Total: about 11:12.
+Total: about 10:50.
 
 ### 1. The warning that fell away
 
