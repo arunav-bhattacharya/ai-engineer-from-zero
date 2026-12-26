@@ -7,18 +7,18 @@
   S[10] = function () {
     var s = '', Y = 262;
     s += w.block(X, Y - 36, 150, 72, 'The app', '#EEF2FA', '#8DA3C4', { on: 0, now: [] }) + w.ar('M254,' + Y + ' H326', [338, Y], { on: 3, wait: '@request' }) + w.txt(294, Y - 22, 'request', { on: 3, wait: '@request' }, { a: 'middle', c: 'k' });
-    s += w.txt(370, 144, 'A small server', { on: 2, now: ['2@server'], wait: '@server' }, B);
+    s += w.tag('The agent of the other team', 764, 340, { on: 1, off: 2, now: ['1@other'], wait: '@other' }) + w.txt(370, 144, 'A small server', { on: 2, now: ['2@server'], wait: '@put' }, B);
     s += w.ar('M592,' + Y + ' H652', [664, Y], { on: 3, wait: '@calls' }) + w.ar('M902,' + Y + ' H960', [972, Y], { on: 4, wait: '@reports' }, GREEN);
     [['working', '@working'], ['artifact', '@artifact'], ['completed', '@completed']].forEach(function (r, i) { s += w.block(984, Y - 98 + i * 72, 200, 58, r[0], '#E3EFE3', '#7FA487', { on: 4, now: ['4' + r[1]], wait: r[1] }); });
     s += w.ide(X, 424, 1088, 158, 'late_fee_agent.py', { on: 5, now: ['5@line'], wait: 0 }, 'Python') + w.src(X + 12, 520, 1064, 1, 'a2a_app = ' + f('to_a2a') + '(root_agent, port=8001)', { on: 5, now: ['5@line'], wait: '@line' }) + w.ltag('The library of Google: an experiment, so test it', X, 624, { on: 6, now: ['6@experiment'], wait: '@experiment' });
-    var G = { x: 620, y: Y, rx: -10, ry: -6 }, D = k.blocks('v10', [{ k: 'g', glass: 1, w: 540, h: 180, d: 70, p: G, b: 2, at: L(2, '@server'), way: 'drop' }, { k: 'x', t: 'Executor', w: 200, h: 86, c: 'sky', fs: 28, d: 40, p: st.on(G, { x: -138, y: 2, z: -14 }), b: 3, at: L(3, '@class'), way: 'drop' }, { k: 'a', t: 'Help agent', w: 210, h: 86, c: 'violet', fs: 28, d: 40, p: st.on(G, { x: 144, y: 2, z: -14 }), b: 0, hop: [[2, L(2, '@itself')], [3, L(3, '@agent')]] }], { on: 0 }, [2600, '50% 40%']);
+    var G = { x: 620, y: Y, rx: -10, ry: -6 }, D = k.blocks('v10', [{ k: 'g', glass: 1, w: 540, h: 180, d: 70, p: G, b: 2, at: L(2, '@put'), way: 'drop' }, { k: 'x', t: 'Executor', w: 200, h: 86, c: 'sky', fs: 28, d: 40, p: st.on(G, { x: -138, y: 2, z: -14 }), b: 3, at: L(3, '@class'), way: 'drop' }, { k: 'a', t: 'Help agent', w: 210, h: 86, c: 'violet', fs: 28, d: 40, p: st.on(G, { x: 144, y: 2, z: -14 }), b: 0, hop: [[2, L(2, '@itself')], [3, L(3, '@agent')]] }], { on: 0 }, [2600, '50% 40%']);
     return { s: s + D.s, go: D.all(6) };
   };
 
   // step 11: the agent with two tools
   S[11] = function () {
     var s = '', G = { x: 340, y: 284, rx: -12, ry: -10 }, on = function (y) { return st.on(G, { x: 0, y: y, z: -14 }); }, R = 700, W = 484;
-    s += w.txt(X, 130, 'The help agent', { on: 0, now: ['2@agent'] }, B) + w.ltag('Each caller with the token can ask', X, 452, { on: 3, off: 4, now: ['3@caller'], wait: '@caller' }) + w.ltag('The shared version: only the help pages', X, 452, { on: 4, now: ['4@version'], wait: '@keeps' }) + w.txt(480, 580, 'stay inside your app', { on: 4, wait: '@keeps' }, { c: 'k' });
+    s += w.txt(X, 130, 'The help agent', { on: 0, now: ['2@agent'] }, B) + w.ltag('Inside your app: two tools', X, 452, { on: 1, off: 3, now: ['1@inside'], wait: '@inside' }) + w.ltag('Each caller with the token can ask', X, 452, { on: 3, off: 4, now: ['3@caller'], wait: '@caller' }) + w.ltag('The shared version: only the help pages', X, 452, { on: 4, now: ['4@version'], wait: '@keeps' }) + w.txt(480, 580, 'stay inside your app', { on: 4, wait: '@keeps' }, { c: 'k' });
     s += w.paper(R, 112, W, 300, 'One full reply', '#8793AC', { on: 5, now: ['5@reply'], wait: '@reply' });
     [['The answer', 5, '@reply', 1], ['Which tool the agent used', 7, '@tool', 0], ['What the tool gave back', 7, '@gave', 0]].forEach(function (r, i) { var y = 212 + i * 66; s += w[r[3] ? 'ok' : 'no'](R + 36, y - 8, { on: r[1], wait: r[2] }) + w.txt(R + 64, y, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }); });
     s += w.note(R, 446, 'From our test with the Google library', { on: 6, wait: '@test' }) + w.ltag('Read it before you share', R, 502, { on: 5, now: ['5@read'], wait: '@before' });
@@ -30,10 +30,10 @@
   S[12] = function () {
     var s = '', W = 700, U = W - 24;
     s += w.card(828, 112, 356, ['The card says', 'security: bearer token'], { on: 2, now: ['2@card'], wait: '@card' }, PL) + w.tag('Only information', 1006, 234, { on: 2, now: ['2@information'], wait: '@information' });
-    s += w.ide(X, 108, W, 212, 'help_a2a_server.py', { on: 0, now: ['3@code', '4@code'] }, 'Python');
-    ['sent = request.headers.' + f('get') + '(' + q('"authorization"') + ')', K('if not') + ' ' + f('same') + '(sent, TOKEN):', '    ' + K('return') + ' ' + f('JSONResponse') + '(status_code=401)'].forEach(function (c, i) { s += w.src(X + 12, 196 + i * 42, U, i + 1, c, { on: 4, now: [i < 2 ? '4@check' : '5@number'], wait: L(4, '@check') + i * 250 }, 'add'); });
-    s += w.note(X, 352, 'Short form of the code', { on: 4, wait: '@check' });
-    s += w.txt(X, 408, 'Everybody can call', { on: 3, off: '4@check', wait: '@everybody' }, { s: w.bold + ';fill:' + BAD });
+    s += w.ide(X, 108, W, 240, 'help_a2a_server.py', { on: 0, now: ['3@code', '4@code'] }, 'Python') + w.src(X + 12, 196, U, 1, K('async def') + ' ' + f('auth_and_trace') + '(request, call_next):', { on: 0, now: ['1@login'] });
+    ['sent = request.headers.' + f('get') + '(' + q('"authorization"') + ')', K('if not') + ' ' + f('same') + '(sent, TOKEN):', '    ' + K('return') + ' ' + f('JSONResponse') + '(status_code=401)'].forEach(function (c, i) { s += w.src(X + 12, 236 + i * 40, U, i + 2, '    ' + c, { on: 4, now: [i < 2 ? '4@check' : '5@number'], wait: L(4, '@check') + i * 250 }, 'add'); });
+    s += w.note(X, 380, 'Short form of the code', { on: 0 });
+    s += w.txt(X, 436, 'Everybody can call', { on: 3, off: '4@check', wait: '@everybody' }, { s: w.bold + ';fill:' + BAD });
     s += w.block(X, 440, 190, 70, 'Wrong token', '#F6E9E3', '#C07F6E', { on: 5, now: ['5@wrong'], wait: '@request' }) + w.ar('M296,475 H374', [386, 475], { on: 5, wait: '@wrong' }) + w.block(398, 440, 180, 70, 'The check', '#DCE5F4', '#8DA3C4', { on: 4, now: ['5@number'], wait: '@check' }, 0) + w.no(602, 475, { on: 5, wait: '@number' }) + w.txt(630, 484, '401, and no work starts', { on: 5, now: ['5@work'], wait: '@number' }, B);
     s += w.txt(X, 584, 'One token for each team', { on: 6, wait: '@each' }, B);
     ['Team A', 'Team B', 'Team C'].forEach(function (n, i) { s += w.block(428 + i * 190, 550, 164, 60, n, i === 1 ? '#F6E9E3' : '#F6EFDF', i === 1 ? '#C07F6E' : '#CDB88E', { on: 6, now: [], wait: L(6, '@each') + i * 180 }); });
@@ -46,8 +46,8 @@
     var s = '', A = 330, Y1 = 194, Y2 = 304, Y3 = 398, wall = 660;
     s += w.txt(X, Y1 + 8, 'Coordinator', { on: 0 }, B) + w.txt(X, Y2 + 8, 'Help agent', { on: 0 }, B) + part('<path d="M' + A + ',' + (Y1 + 54) + ' H1184" stroke="#D5DEEC" stroke-width="1.6"/>', KP({ on: 0 }));
     s += part('<path d="M' + (A + 332) + ',100 V436" stroke="#C07F6E" stroke-width="2.6" stroke-dasharray="8 7"/>', KP({ on: 2, wait: '@stops' })) + w.txt(A + 348, 120, '20 seconds', { on: 2, now: ['2@twenty'], wait: '@stops' }, { s: w.bold + ';fill:' + BAD });
-    s += w.ltag('A timeout ends only your wait', X, 480, { on: 4, now: ['4@timeout'], wait: '@timeout' });
-    s += w.term(X + 460, 456, 628, 164, 'Log of the help server', { on: 6, now: ['7@server'], wait: 0 }) + w.cmd(X + 472, 536, 604, '"trace_id": "9c1e…", "path": "/"', { on: 7, wait: '@work' }) + w.cmd(X + 472, 580, 604, '"trace_id": "9c1e…", "path": "/"', { on: 7, now: ['7@two'], wait: '@two' }, 1) + w.txt(X, 560, 'Our test: a limit of', { on: 6, now: ['6@short'], wait: '@short' }) + w.txt(X, 596, 'half a second', { on: 6, wait: '@short' }) + w.note(X, 634, 'The trace id is an example.', { on: 7, wait: '@work' });
+    s += w.ltag('How long does it take?', X, 480, { on: 1, off: 4, now: ['1@question'], wait: '@question' }) + w.ltag('A timeout ends only your wait', X, 480, { on: 4, now: ['4@timeout'], wait: '@timeout' });
+    s += w.term(X + 460, 456, 628, 164, 'Log of the help server', { on: 6, now: ['7@server'], wait: 0 }) + w.cmd(X + 472, 536, 604, '"trace_id": "9c1e…", "path": "/"', { on: 6, wait: '@limit' }) + w.cmd(X + 472, 580, 604, '"trace_id": "9c1e…", "path": "/"', { on: 7, now: ['7@two'], wait: '@two' }, 1) + w.txt(X, 560, 'Our test: a limit of', { on: 6, now: ['6@short'], wait: '@short' }) + w.txt(X, 596, 'half a second', { on: 6, wait: '@short' }) + w.note(X, 634, 'The trace id is an example.', { on: 7, wait: '@work' });
     var D = k.blocks('t13', [{ k: 'w', t: 'waits', w: 320, h: 66, c: 'sky', fs: 27, d: 40, p: P(A + 164, Y1), b: 2, at: L(2, '@waits'), way: 'side', dx: -120 }, { k: 'r', t: 'sends again', w: 200, h: 66, c: 'clay', fs: 27, d: 40, p: P(A + 460, Y1), b: 5, at: L(5, '@sends'), way: 'drop', up: 70 }, { k: 'a', t: 'the first work', w: 320, h: 66, c: 'blue', fs: 27, d: 40, p: P(A + 164, Y2), b: 2, at: L(2, '@waits', 500), way: 'side', dx: -120, hop: [[3, L(3, '@work')], [7, L(7, '@work')]] }, { k: 'a2', t: 'goes on', w: 300, h: 66, c: 'blue', fs: 27, d: 40, p: P(A + 490, Y2), b: 4, at: L(4, '@goes'), way: 'side', dx: -160 }, { k: 'b', t: 'the same work again', w: 380, h: 66, c: 'clay', fs: 27, d: 40, p: P(A + 610, Y3 - 8), b: 5, at: L(5, '@same#2'), way: 'drop', up: 90, hop: [[7, L(7, '@two')]] }], { on: 0 }, [2600, '50% 35%']);
     return { s: s + D.s, go: D.all(7) };
   };
@@ -66,7 +66,7 @@
   S[15] = function () {
     return { s: h.ask3([['Both in the same program?', 'Your billing agent', 'Yes', 'Call a function', 'As before', 2, 2, '@same', '@call', '@before'],
       ['Only one quick action?', 'A search', 'Yes', 'A tool', 'For example with an MCP server', 3, 3, '@search', '@tool', '@example'],
-      ['Another team, or long work?', 'A partner checks a bill for two days', 'Yes', 'A2A', 'A card, a task, a token', 4, 5, '@another', '@a2a', '@partner']], '@three', { y: [118, 272, 426] }) + w.ltag('The price: a server, a token and two logs', 146, 580, { on: 6, now: ['6@server', '6@logs'], wait: '@server' }), dy: 2 };
+      ['Another team, or long work?', 'A partner checks a bill for two days', 'Yes', 'A2A', 'A card, a task, a token', 4, 5, '@another', '@a2a', '@partner']], '@need', { y: [118, 272, 426] }) + w.ltag('The price: a server, a token and two logs', 146, 580, { on: 6, now: ['6@server', '6@logs'], wait: '@server' }), dy: 2 };
   };
 
   S[16] = function () {

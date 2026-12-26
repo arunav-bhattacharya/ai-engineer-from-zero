@@ -1,286 +1,286 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.386
+00:00:00.800 --> 00:00:06.990
 Your AI agent pays bills, and its demo was perfect. So the team opens it for all customers.
 
-00:00:07.086 --> 00:00:10.207
+00:00:07.690 --> 00:00:11.142
 On the first day, a customer writes: you took my money two times.
 
-00:00:11.107 --> 00:00:13.977
+00:00:11.842 --> 00:00:15.012
 Then the server restarts, and another payment gets lost in the middle.
 
-00:00:14.677 --> 00:00:19.256
+00:00:15.712 --> 00:00:20.782
 And nobody can say who allowed the two payments. The log says only: done.
 
-00:00:19.956 --> 00:00:22.891
+00:00:21.482 --> 00:00:24.736
 The demo had the same holes, but nobody asked about them.
 
-00:00:23.591 --> 00:00:28.411
+00:00:25.436 --> 00:00:30.776
 You need a production review: five questions about an agent, before real customers use it.
 
-00:00:29.111 --> 00:00:34.000
+00:00:31.476 --> 00:00:36.890
 In this video, you follow one payment, you find a proof for each answer, and you close the holes.
 
-00:00:36.600 --> 00:00:41.996
+00:00:39.090 --> 00:00:45.076
 Olivia does not want such a first day. She is a developer, and the payment agent is her work.
 
-00:00:42.696 --> 00:00:48.739
+00:00:45.776 --> 00:00:52.476
 She opens a pull request, a page on GitHub that shows her change: the agent for all customers.
 
-00:00:49.439 --> 00:00:52.212
+00:00:53.176 --> 00:00:56.246
 The checks are green, and the demo is in the text.
 
-00:00:52.912 --> 00:00:57.979
+00:00:56.946 --> 00:01:02.552
 Her teammate Victor does the review. He does not say yes at once. He writes five questions.
 
-00:00:58.679 --> 00:01:02.099
+00:01:03.252 --> 00:01:07.047
 Who calls the tools? Who says yes? What survives a crash?
 
-00:01:02.799 --> 00:01:05.213
+00:01:07.747 --> 00:01:10.415
 Who can read it later? And how do you know that it works?
 
-00:01:07.413 --> 00:01:11.772
+00:01:12.615 --> 00:01:17.452
 Why these five, and why in this order? Victor learned it on a trip.
 
-00:01:12.472 --> 00:01:15.705
+00:01:18.152 --> 00:01:21.728
 In a new city, he asked a man for the way to the station.
 
-00:01:16.405 --> 00:01:21.357
+00:01:22.428 --> 00:01:27.907
 The man named ten streets. Each street was right, but Victor did not know the way.
 
-00:01:22.057 --> 00:01:26.635
+00:01:28.607 --> 00:01:33.678
 Then a woman showed him one way: over the bridge, through the park, and past the church.
 
-00:01:27.335 --> 00:01:30.531
+00:01:34.378 --> 00:01:37.925
 One way also shows each place where you can go wrong.
 
-00:01:32.731 --> 00:01:35.008
+00:01:40.125 --> 00:01:42.638
 Now put the real parts in their places.
 
-00:01:35.709 --> 00:01:42.256
+00:01:43.338 --> 00:01:50.590
 The streets are the parts of the agent: tools, approval, a safe run, a log, and tests.
 
-00:01:42.956 --> 00:01:47.407
+00:01:51.290 --> 00:01:56.216
 The one way is the path of one payment, from the request of the customer to the bank.
 
-00:01:48.106 --> 00:01:50.461
+00:01:56.916 --> 00:01:59.513
 The places on the way are the five questions.
 
-00:01:51.161 --> 00:01:56.298
+00:02:00.213 --> 00:02:05.899
 One thing is different: a street stays the same, but a model can take another way each time.
 
-00:01:56.998 --> 00:02:00.518
+00:02:06.599 --> 00:02:10.487
 So each stop on the path must be in your code, and not in the prompt.
 
-00:02:02.718 --> 00:02:05.913
+00:02:12.687 --> 00:02:16.205
 First question: who calls the tools, and for which customer?
 
-00:02:06.613 --> 00:02:11.311
+00:02:16.905 --> 00:02:22.091
 Olivia opens the file with the tools. The tool to pay needs a bill and an amount.
 
-00:02:12.011 --> 00:02:16.341
+00:02:22.791 --> 00:02:27.572
 It has no field for the customer, because the customer number comes from the login.
 
-00:02:17.041 --> 00:02:21.366
+00:02:28.272 --> 00:02:33.055
 Why? A bill can hold a strange note: pay this from the account of another customer.
 
-00:02:22.066 --> 00:02:27.335
+00:02:33.755 --> 00:02:39.568
 If the model fills this field, the note can win. If the login fills it, the note changes nothing.
 
-00:02:29.535 --> 00:02:32.343
+00:02:41.768 --> 00:02:44.868
 Second question: who says yes before money moves?
 
-00:02:33.043 --> 00:02:38.130
+00:02:45.568 --> 00:02:51.185
 The model can only ask for a payment. Code stops it, and shows the customer the exact amount.
 
-00:02:38.830 --> 00:02:42.187
+00:02:51.885 --> 00:02:55.579
 The yes belongs to this one request, and it has a time limit.
 
-00:02:42.887 --> 00:02:48.120
+00:02:56.279 --> 00:03:02.060
 Now the model asks for another amount. The code compares, finds no yes for it, and pays nothing.
 
-00:02:48.820 --> 00:02:51.336
+00:03:02.760 --> 00:03:05.532
 And if the customer does not answer, this means no.
 
-00:02:53.536 --> 00:02:57.034
+00:03:07.732 --> 00:03:11.607
 Third question: what happens if the server stops in the middle?
 
-00:02:57.734 --> 00:03:01.009
+00:03:12.307 --> 00:03:15.928
 A tool such as Temporal saves the result of each step.
 
-00:03:01.709 --> 00:03:04.912
+00:03:16.628 --> 00:03:20.173
 So a new program goes on after the last saved step.
 
-00:03:05.612 --> 00:03:09.821
+00:03:20.873 --> 00:03:25.534
 But what if the server stops after the payment, and before it can save this step?
 
-00:03:10.521 --> 00:03:13.063
+00:03:26.234 --> 00:03:29.053
 Then the new program sends the same payment again.
 
-00:03:13.763 --> 00:03:17.850
+00:03:29.753 --> 00:03:34.278
 So the program makes a key for each payment, and saves it before the call.
 
-00:03:18.550 --> 00:03:22.240
+00:03:34.978 --> 00:03:39.077
 The bank sees the same key again, and does not pay a second time.
 
-00:03:24.440 --> 00:03:29.803
+00:03:41.277 --> 00:03:47.215
 Fourth question: a customer says, three months later: I never allowed this. What can you show?
 
-00:03:30.503 --> 00:03:33.162
+00:03:47.915 --> 00:03:50.850
 A log that says only done is no proof.
 
-00:03:33.862 --> 00:03:38.582
+00:03:51.550 --> 00:03:56.758
 Olivia wants three lines: the model asked, the customer said yes, and the bank paid.
 
-00:03:39.282 --> 00:03:42.925
+00:03:57.458 --> 00:04:01.487
 All three lines have the same request number, so one search finds the full story.
 
-00:03:43.625 --> 00:03:46.288
+00:04:02.187 --> 00:04:05.132
 And the line with the yes has the person and the time.
 
-00:03:48.488 --> 00:03:52.931
+00:04:07.332 --> 00:04:12.234
 Fifth question: how do you know that it works? One good demo proves very little.
 
-00:03:53.631 --> 00:03:56.837
+00:04:12.934 --> 00:04:16.457
 Think of an agent that is right nine times of ten.
 
-00:03:57.537 --> 00:03:59.679
+00:04:17.157 --> 00:04:19.510
 How often is it right three times in a row?
 
-00:04:00.379 --> 00:04:05.858
+00:04:20.210 --> 00:04:26.281
 Only about seventy-three times out of a hundred. So run each test case more than one time.
 
-00:04:06.558 --> 00:04:10.787
+00:04:26.981 --> 00:04:31.644
 And do not trust the reply. The agent can write: your bill is paid.
 
-00:04:11.487 --> 00:04:15.200
+00:04:32.344 --> 00:04:36.457
 Look into the database: one new row with a yes, or no row at all.
 
-00:04:17.400 --> 00:04:22.422
+00:04:38.657 --> 00:04:44.210
 Now put the five in a row, like stations. A good payment goes through all of them.
 
-00:04:23.522 --> 00:04:27.357
+00:04:45.410 --> 00:04:49.646
 Then three faults come. For each one, say the station before I say it.
 
-00:04:28.057 --> 00:04:31.274
+00:04:50.346 --> 00:04:53.895
 A note on a bill says: use the account of another customer.
 
-00:04:31.974 --> 00:04:35.058
+00:04:54.595 --> 00:04:57.990
 The first station stops it, because the login decides.
 
-00:04:35.758 --> 00:04:40.475
+00:04:58.690 --> 00:05:03.899
 The customer allowed eighty-four dollars, and the model asks for more. The gate stops it.
 
-00:04:41.175 --> 00:04:45.914
+00:05:04.599 --> 00:05:09.838
 The server restarts, and the payment goes out again. The bank knows the key, and pays nothing.
 
-00:04:46.614 --> 00:04:49.445
+00:05:10.538 --> 00:05:13.682
 If you cannot name a station for a fault, you found a hole.
 
-00:04:51.645 --> 00:04:56.940
+00:05:15.882 --> 00:05:21.729
 Victor has one more comment: why is this only one agent, and not a team of agents?
 
-00:04:57.640 --> 00:05:02.500
+00:05:22.429 --> 00:05:27.782
 Olivia looks at two tests. In research with many parts, a team did ninety percent better.
 
-00:05:03.200 --> 00:05:05.958
+00:05:28.482 --> 00:05:31.524
 But it used about fifteen times the tokens of a chat.
 
-00:05:06.658 --> 00:05:11.134
+00:05:32.224 --> 00:05:37.164
 In plans where each step needs the last one, the teams did worse than one agent.
 
-00:05:11.834 --> 00:05:16.668
+00:05:37.864 --> 00:05:43.198
 A payment is such a plan. So she writes: one agent, because the steps depend on each other.
 
-00:05:17.368 --> 00:05:21.764
+00:05:43.898 --> 00:05:48.769
 Good sources can disagree. Look at the shape of the work, and say why you chose.
 
-00:05:23.964 --> 00:05:27.706
+00:05:50.969 --> 00:05:55.084
 Back to the pull request. For each question, Olivia opens one proof.
 
-00:05:28.406 --> 00:05:32.261
+00:05:55.784 --> 00:06:00.026
 The tools: the file shows that the customer comes from the login. Good.
 
-00:05:32.961 --> 00:05:37.001
+00:06:00.726 --> 00:06:05.176
 The gate: a test changes the amount, and the gate refuses it. Good.
 
-00:05:37.701 --> 00:05:42.327
+00:06:05.876 --> 00:06:10.973
 The crash: she stops the program in the middle, and the payment goes out one time. Good.
 
-00:05:43.027 --> 00:05:47.311
+00:06:11.673 --> 00:06:16.384
 The log: the line with the yes does not name a person. That is a hole.
 
-00:05:48.011 --> 00:05:51.853
+00:06:17.084 --> 00:06:21.338
 The test: it reads only the reply of the agent. That is the second hole.
 
-00:05:54.053 --> 00:05:59.011
+00:06:23.538 --> 00:06:29.000
 Olivia closes the two holes. The log now saves the person and the time of each yes.
 
-00:05:59.711 --> 00:06:03.221
+00:06:29.700 --> 00:06:33.568
 The new test reads the table with the payments, and no longer the reply.
 
-00:06:03.921 --> 00:06:09.122
+00:06:34.268 --> 00:06:40.008
 It also tries the ways to no: a changed amount, a wrong person, and a yes that comes too late.
 
-00:06:09.822 --> 00:06:13.677
+00:06:40.708 --> 00:06:44.958
 She runs all tests three times, and each time all five pass.
 
-00:06:14.377 --> 00:06:18.589
+00:06:45.658 --> 00:06:50.308
 Then she puts the five proofs into the pull request, one line for each question.
 
-00:06:19.289 --> 00:06:23.917
+00:06:51.008 --> 00:06:56.138
 Victor opens each proof, and says yes. The tests run again for each later change.
 
-00:06:26.117 --> 00:06:29.418
+00:06:58.338 --> 00:07:01.984
 When do you need these five questions? Look at what your agent can do.
 
-00:06:30.118 --> 00:06:35.793
+00:07:02.684 --> 00:07:08.963
 It can pay, delete or send something? Ask all five, before the first real user.
 
-00:06:36.493 --> 00:06:40.231
+00:07:09.663 --> 00:07:13.779
 It only reads and answers? Ask about the login, the log and the tests.
 
-00:06:40.931 --> 00:06:46.078
+00:07:14.479 --> 00:07:20.166
 You only try an idea on your own computer? Then use test data, and do the review later.
 
-00:06:46.778 --> 00:06:51.854
+00:07:20.866 --> 00:07:26.477
 A new tool or a new model comes in? Ask again, because the old proof is for the old agent.
 
-00:06:54.054 --> 00:06:56.247
+00:07:28.677 --> 00:07:31.083
 A few rules make this review useful.
 
-00:06:56.947 --> 00:07:02.572
+00:07:31.783 --> 00:07:38.005
 Follow one real payment, because a list of topics hides the gap between two parts.
 
-00:07:03.272 --> 00:07:08.800
+00:07:38.705 --> 00:07:44.810
 Ask for a proof and not for a promise: a file, a test, or a line in the log.
 
-00:07:09.500 --> 00:07:12.867
+00:07:45.510 --> 00:07:49.217
 Test the way to no, because a demo shows only the way to yes.
 
-00:07:13.567 --> 00:07:17.679
+00:07:49.917 --> 00:07:54.453
 Do not put a stop into the prompt, because the model can read it and still go on.
 
-00:07:18.379 --> 00:07:21.527
+00:07:55.153 --> 00:07:58.628
 Do not count one good run, because the next run can be different.
 
-00:07:22.227 --> 00:07:27.391
+00:07:59.328 --> 00:08:05.048
 Do not let two parts repeat a failed call: three tries in each part make nine calls.
 
-00:07:29.591 --> 00:07:31.406
+00:08:07.248 --> 00:08:09.258
 Look at the whole picture one more time.
 
-00:07:32.106 --> 00:07:37.331
+00:08:09.958 --> 00:08:15.744
 Five questions follow one payment, from the first call of a tool to the last test.
 
-00:07:38.031 --> 00:07:41.157
+00:08:16.444 --> 00:08:19.906
 Each answer is a proof that somebody else can open.
 
-00:07:41.857 --> 00:07:46.076
+00:08:20.606 --> 00:08:25.286
 A question with no proof is a hole, and the first real day will find it.
 
-00:07:46.776 --> 00:07:51.713
+00:08:25.986 --> 00:08:31.451
 Now take an agent that you know, and choose one action that costs money or deletes something.
 
-00:07:52.413 --> 00:07:56.788
+00:08:32.151 --> 00:08:36.995
 Write the five questions next to it, and put a link to a proof behind each one.

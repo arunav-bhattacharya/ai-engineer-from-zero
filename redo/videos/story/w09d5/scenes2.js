@@ -65,7 +65,7 @@
 
   // step 16: the choice
   S[16] = function () {
-    return { s: d.when([['Does it only read?', 'And is it short', 'Yes', 'Start it again', 'It costs some model calls', 2, 2, '@short', '@start', '@costs', 'No'], ['Does it pay, write or send?', 'Something in the outside world', 'Yes', 'A key for each step', 'It can run two times', 3, 3, '@something', '@key', '@key', 'No'], ['Does it wait for a person?', 'Or does it run for hours', 'Yes', 'A saved history too', 'Temporal, or LangGraph', 4, 4, '@hours', '@saved', '@history']]) + w.ltag('Temporal: each result', 96, 540, { on: 5, now: ['5@temporal'], wait: '@temporal' }) + w.ltag('LangGraph: the state after each step', 420, 540, { on: 5, now: ['5@langgraph'], wait: '@langgraph' }) };
+    return { s: d.when([['Does it only read?', 'And is it short', 'Yes', 'Start it again', 'It costs some model calls', 2, 2, '@short', '@start', '@costs', 'No'], ['Does it pay, write or send?', 'Something in the outside world', 'Yes', 'A key for each step', 'It can run two times', 3, 3, '@something', '@key', '@key', 'No'], ['Does it wait for a person?', 'Or does it run for hours', 'Yes', 'A saved history too', 'Temporal, or LangGraph', 4, 4, '@hours', '@saved', '@history']], { n: 2, nw: 200 }) + k.person('Nina', 640, 420, 2.2, { on: 0, off: 2 }) + w.tag('Do you need all of this?', 850, 230, { on: 1, off: 2, now: ['1@all'], wait: '@needs' }) + w.ltag('Temporal: each result', 96, 540, { on: 5, now: ['5@temporal'], wait: '@temporal' }) + w.ltag('LangGraph: the state after each step', 420, 540, { on: 5, now: ['5@langgraph'], wait: '@langgraph' }) };
   };
 
   // step 17: dos and don'ts

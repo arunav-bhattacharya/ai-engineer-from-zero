@@ -9,7 +9,7 @@
     s += t.room({ on: 1, wait: 0 }, G) + t.desk({ on: 1, wait: 0 }, G) + t.seat(p.c2, null, { on: 1, off: '1@next', wait: 0 }, G) + t.seat(p.c1, AL, { on: 2, off: '2@today', now: ['2@hair'], wait: '@may' }, G, { mid: 1 }) + t.seat(p.c1, AL, { on: 2, now: ['3@alice'], wait: '@today' }, G, { long: 1 });
     s += t.seat(p.c2, ORG, { on: 1, now: ['1@client'], wait: '@next' }, G, { cape: '#E4E8DC' });
     s += t.sty(0, t.ONE, { on: 1, now: ['1@stylist', '2@this'], wait: '@stylist' }, G, {}, 'st3') + t.sty(p.s1, t.TWO, { on: 2, now: ['2@another', '4@stylist'], wait: L(2, '@today', 0) + 500 }, G);
-    s += part(draw('Stylist', X + 34, 250, 1.35, { who: t.ONE }) + text(X + 84, 190, 'In May', B) + text(X + 84, 226, 'this stylist'), KP({ on: 2, wait: '@may' })) + part(draw('Stylist', X + 34, 398, 1.35, { who: t.TWO }) + text(X + 84, 338, 'Today', B) + text(X + 84, 374, 'another stylist'), KP({ on: 2, wait: '@today' })) ;
+    s += part(k.ink.portrait(X + 38, 242, 1, 'Mia', 1, {}) + text(X + 96, 190, 'In May', B) + text(X + 96, 226, 'this stylist'), KP({ on: 2, wait: '@may' })) + part(k.ink.portrait(X + 38, 390, 1, 'Victor', 1, {}) + text(X + 96, 338, 'Today', B) + text(X + 96, 374, 'another stylist'), KP({ on: 2, wait: '@today' })) ;
     s += t.card(X, 440, 384, ['Alice', 'Allergy to ammonia'], { on: 3, now: ['3@allergy'], wait: '@allergy' }, t.RED) + part(label(0, 590, 'Who tells the stylist?', null, { left: X }), { on: 4, now: ['4@who'], wait: '@who' });
     var still = function (q) { return function () { k.fly('st3', false, [[0, q, 1]]); }; };
     return { s: s, go: { 0: still(a), 1: still(a), 2: function (mv) { var w = L(2, '@today', 0); k.fly('st3', mv, [[0, a, 1], [w, a, 1, 'ease-in-out'], [w + 900, b, 1]]); }, 3: still(b), 4: still(b) } };
@@ -48,11 +48,13 @@
 
   // step 6: the rules file of a code assistant
   S[6] = function () {
-    var s = '', X = 96, W = 520, X2 = 664, y = function (i) { return 172 + i * 60; };
-    s += [0, 1, 2].map(function (i) { return w.txt(X, y(i) - 8, 'Chat ' + (i + 1), { on: 2, off: '4@file', wait: L(2, '@each', 0) + i * 300 }, B) + w.chip(X + 90, y(i) - 14, W - 90, '&gt; We use pnpm, not npm.', { on: 2, off: '4@file', now: [], wait: L(2, '@each', 0) + i * 300 }); }).join('');
-    s += [0, 1, 2].map(function (i) { return w.txt(X, y(i) - 8, 'Chat ' + (i + 4), { on: 4, wait: L(4, '@each', 0) + i * 260 }, B) + w.chip(X + 90, y(i) - 14, W - 90, 'AGENTS.md is in the chat', { on: 4, now: [], wait: L(4, '@each', 0) + i * 260 }) + w.ok(X + W - 24, y(i) - 14, { on: 4, wait: L(4, '@each', 0) + 300 + i * 260 }); }).join('');
-    s += w.who('Kate', 924, 300, 2.1, { on: 0, off: '3@wrote', now: [1, '2@kate'] }) + tagL(X, 140, 'Memory of your coding assistant', { on: 1, off: 2, now: ['1@memory'], wait: '@memory' });
-    s += w.ide(X2, 116, W, 200, 'AGENTS.md', { on: 3, now: ['3@file', '4@file'], wait: '@wrote' }, 'or CLAUDE.md') + [['# Rules of this repo', '@file', []], ['- We use pnpm, not npm.', '@one', ['3@one']], ['- Run the tests before a commit.', '@rules', []]].map(function (q, i) { return w.src(X2 + 12, 200 + i * 40, W - 24, i + 1, i ? q[0] : C.c(q[0]), { on: 3, now: q[2], wait: q[1] }); }).join('');
+    var s = '', X = 96, W = 520, X2 = 664, y = function (i) { return 238 + i * 37; };
+    // the coding assistant is Claude Code in its dark terminal: one line for each new chat
+    s += w.claude(X, 108, W, 226, { on: 1, now: ['1@memory', '4@assistant'], wait: '@coding' }, { cwd: '~/bill-app' });
+    s += [0, 1, 2].map(function (i) { var o = { on: 2, off: '4@file', now: [], wait: L(2, '@each', 0) + i * 300 }; return w.did(X + 12, y(i), 124, 'Chat ' + (i + 1), '', o) + w.you(X + 144, y(i), W - 156, 'We use pnpm, not npm.', o); }).join('');
+    s += [0, 1, 2].map(function (i) { var o = { on: 4, now: [], wait: L(4, '@each', 0) + i * 260 }; return w.did(X + 12, y(i), 124, 'Chat ' + (i + 4), '', o) + w.out(X + 144, y(i), W - 156, 'reads CLAUDE.md', o) + w.ok(X + W - 32, y(i), { on: 4, wait: L(4, '@each', 0) + 300 + i * 260 }); }).join('');
+    s += w.who('Kate', 924, 300, 2.1, { on: 0, off: '3@wrote', now: [1, '2@kate'] });
+    s += w.ide(X2, 108, W, 226, 'CLAUDE.md', { on: 3, now: ['3@file', '4@file'], wait: '@wrote' }, 'or AGENTS.md') + [['# Rules of this repo', '@file', []], ['- We use pnpm, not npm.', '@one', ['3@one']], ['- Run the tests before a commit.', '@rules', []]].map(function (q, i) { return w.src(X2 + 12, 200 + i * 46, W - 24, i + 1, i ? q[0] : C.c(q[0]), { on: 3, now: q[2], wait: q[1] }); }).join('');
     s += w.term(X, 350, 1088, 150, '“Add the package zod. Which command?”', { on: 5, now: ['5@test'], wait: 0 }) + w.cmd(X + 12, 424, 1064, 'no file      npm install zod      10 of 10 times', { on: 5, now: ['5@npm'], wait: '@npm' }, 1) + w.cmd(X + 12, 468, 1064, 'with file    pnpm add zod         10 of 10 times', { on: 5, now: ['5@pnpm'], wait: '@pnpm' });
     s += w.card(X, 528, 520, ['One team: a file', 'A person writes it'], { on: 6, now: ['6@people'], wait: '@people' }) + w.card(X2, 528, 520, ['1,000 customers: a database', 'Your code writes the notes'], { on: 6, now: ['6@thousands', '6@code'], wait: '@thousands' }, GREEN);
     return { s: s };

@@ -21,38 +21,39 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Paid two times |  | 38 s |
-| 2 | Two rows for one bill |  | 29 s |
-| 3 | An agent in the memory |  | 28 s |
-| 4 | Ticks on a pattern |  | 34 s |
-| 5 | The same parts in the program |  | 29 s |
-| 6 | A server that remembers |  | 26 s |
-| 7 | The code in two parts |  | 27 s |
-| 8 | Stop it on purpose |  | 27 s |
-| 9 | A new worker reads from the top |  | 30 s |
-| 10 | The same way each time |  | 29 s |
-| 11 | The open step |  | 27 s |
-| 12 | One key for one payment |  | 31 s |
-| 13 | A yes that comes in the evening |  | 25 s |
-| 14 | When the model is down |  | 29 s |
-| 15 | The full job: from issue to deploy |  | 28 s |
-| 16 | When you need it |  | 26 s |
-| 17 | Dos and don’ts |  | 35 s |
-| 18 | The whole picture, and your turn |  | 27 s |
+| 1 | Paid two times |  | 46 s |
+| 2 | Two rows for one bill |  | 32 s |
+| 3 | An agent in the memory |  | 31 s |
+| 4 | Ticks on a pattern |  | 37 s |
+| 5 | The same parts in the program |  | 31 s |
+| 6 | A server that remembers |  | 28 s |
+| 7 | The code in two parts |  | 29 s |
+| 8 | Stop it on purpose |  | 30 s |
+| 9 | A new worker reads from the top |  | 33 s |
+| 10 | The same way each time |  | 31 s |
+| 11 | The open step |  | 29 s |
+| 12 | One key for one payment |  | 34 s |
+| 13 | A yes that comes in the evening |  | 28 s |
+| 14 | When the model is down |  | 31 s |
+| 15 | The full job: from issue to deploy |  | 31 s |
+| 16 | When you need it |  | 29 s |
+| 17 | Dos and don’ts |  | 38 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:46.
+Total: about 9:36.
 
 ### 1. Paid two times
 
-**Picture:** The finished steps of a payment stand as solid blocks on a glass plate, the memory of the program. A new version comes, the plate goes away, and all blocks fall. The program builds them again, and a second payment lands next to the first one and turns to clay. The name of the topic.
+**Picture:** A customer in his armchair, the chat with an AI assistant, and behind the scene the four steps of the run. A new version comes, and the ticks of the finished steps fall out of the memory. The customer gets no answer and asks one more time, so the new program pays the same bill again. At the end, the steps are saved, and there is one payment.
 
 1. A customer tells an AI assistant: pay my bill. It finds the bill, it asks, and it sends the money.
 2. In this moment, the team puts a new version online, and the old program stops.
 3. All that it knew was in its memory, and now this memory is empty.
-4. The new program starts from the first step, and it pays the same bill again.
-5. No error comes. Each program did its work, but the customer paid two times.
-6. The cure is called durable execution: a run that goes on where it stopped.
-7. You see who remembers the finished steps, and what protects the one step that was open.
+4. The customer gets no answer, and asks for the payment one more time.
+5. The new program starts from the first step, and it pays the same bill again.
+6. No error comes. Each program did its work, but the customer paid two times.
+7. The cure is called durable execution: a run that goes on where it stopped.
+8. You see who remembers the finished steps, and what protects the one step that was open.
 
 ### 2. Two rows for one bill
 

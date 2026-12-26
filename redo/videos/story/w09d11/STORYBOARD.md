@@ -22,34 +22,34 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The agent that moved away |  | 38 s |
-| 2 | One import, and nothing behind it |  | 31 s |
-| 3 | A drill, or a plumber |  | 29 s |
-| 4 | The plumber in your code |  | 34 s |
-| 5 | Read the Agent Card |  | 37 s |
-| 6 | Send a message, get a task |  | 28 s |
-| 7 | The life of a task |  | 39 s |
-| 8 | Ways to wait |  | 34 s |
-| 9 | One import changes |  | 31 s |
-| 10 | The server around the agent |  | 31 s |
-| 11 | Share only what the card promises |  | 35 s |
-| 12 | The card does not check anything |  | 27 s |
-| 13 | The work goes on |  | 30 s |
-| 14 | Is a repeat safe? |  | 36 s |
-| 15 | Do you need A2A? |  | 33 s |
-| 16 | Dos and don’ts |  | 41 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | The agent that moved away |  | 42 s |
+| 2 | One import, and nothing behind it |  | 33 s |
+| 3 | A drill, or a plumber |  | 32 s |
+| 4 | The plumber in your code |  | 37 s |
+| 5 | Read the Agent Card |  | 40 s |
+| 6 | Send a message, get a task |  | 31 s |
+| 7 | The life of a task |  | 43 s |
+| 8 | Ways to wait |  | 37 s |
+| 9 | One import changes |  | 33 s |
+| 10 | The server around the agent |  | 33 s |
+| 11 | Share only what the card promises |  | 38 s |
+| 12 | The card does not check anything |  | 29 s |
+| 13 | The work goes on |  | 32 s |
+| 14 | Is a repeat safe? |  | 39 s |
+| 15 | Do you need A2A? |  | 35 s |
+| 16 | Dos and don’ts |  | 45 s |
+| 17 | The whole picture, and your turn |  | 39 s |
 
-Total: about 9:29.
+Total: about 10:19.
 
 ### 1. The agent that moved away
 
-**Picture:** The question of Kate is a solid block on the way from the app to the help agent. The help agent moves to another server, a gap opens, and the block falls into it. At the end, a bridge with the name A2A closes the gap, and the block goes over it.
+**Picture:** Kate in the park with the chat of her bill app. Behind the scene, two servers: the help agent moves to the server of another team, its place in the app is switched off, and the question stops there. At the end, A2A joins the two servers, and the question arrives.
 
 1. Kate asks the chat of her bill app: is there a fee for a debit card?
 2. The app has a help agent for this: a program with an AI model that reads the help pages.
 3. But last night, another team moved this agent to its own server.
-4. The app still calls it like a function of its own, so the question reaches nobody.
+4. Your app cannot call it like a function any more, so this part of the chat is switched off.
 5. Kate only reads: the help service is not available.
 6. A2A means agent to agent: an open standard, so that one agent can give work to another.
 7. In this video, you see how to find such an agent, follow its work, and share your own agent.
@@ -61,7 +61,7 @@ Total: about 9:29.
 1. Daniel is the developer of the chat in this app.
 2. One agent, the coordinator, reads each question and gives it to the agent that knows it.
 3. This morning, the issue on GitHub says: questions about fees get no answer.
-4. He opens the code: it imports the help agent from a folder that is not there any more.
+4. He opens the code: the import of the help agent is switched off, because its folder is gone.
 5. The other team gives him only a web address.
 6. So he has three questions: what can he ask, how does he log in, and how long does it take?
 

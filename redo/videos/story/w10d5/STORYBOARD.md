@@ -23,25 +23,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill falls, and an answer is wrong |  | 40 s |
-| 2 | What does one answer cost? |  | 39 s |
-| 3 | The front desk of the animal doctor |  | 26 s |
-| 4 | The same desk in the app |  | 30 s |
-| 5 | Easy or hard? |  | 34 s |
-| 6 | The full job: a rule in code |  | 29 s |
-| 7 | The way up |  | 31 s |
-| 8 | Wrong, and very sure |  | 31 s |
-| 9 | The full job: 24 known questions |  | 29 s |
-| 10 | A mistake makes the rule better |  | 33 s |
-| 11 | The full job: the pull request |  | 29 s |
-| 12 | Where does the router live? |  | 32 s |
-| 13 | Do not pay two times |  | 31 s |
-| 14 | A limit for each day |  | 29 s |
-| 15 | When do you need a router? |  | 24 s |
-| 16 | Dos and don’ts |  | 27 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | The bill falls, and an answer is wrong |  | 43 s |
+| 2 | What does one answer cost? |  | 42 s |
+| 3 | The front desk of the animal doctor |  | 28 s |
+| 4 | The same desk in the app |  | 33 s |
+| 5 | Easy or hard? |  | 37 s |
+| 6 | The full job: a rule in code |  | 32 s |
+| 7 | The way up |  | 34 s |
+| 8 | Wrong, and very sure |  | 34 s |
+| 9 | The full job: 24 known questions |  | 32 s |
+| 10 | A mistake makes the rule better |  | 36 s |
+| 11 | The full job: the pull request |  | 32 s |
+| 12 | Where does the router live? |  | 34 s |
+| 13 | Do not pay two times |  | 33 s |
+| 14 | A limit for each day |  | 32 s |
+| 15 | When do you need a router? |  | 26 s |
+| 16 | Dos and don’ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:46.
+Total: about 9:31.
 
 ### 1. The bill falls, and an answer is wrong
 

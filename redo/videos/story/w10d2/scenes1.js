@@ -34,7 +34,7 @@
     var a = [-108, 0], c = [-58, -44], e = [4, -58], u0 = SP.scan[0] - 46, o = { now: { reader: ['2@machine'], scan: ['3@scanner'], off1: ['3@officer', '4@she'] }, gate: [{ on: 0, off: '2@one' }, { on: 2, wait: '@one', ok: 1, open: 1 }] }, q = t.pos([u0, SP.scan[1]]), s;
     o.bag = '<g id="bag3">' + k.solid(k.draw('SmallBag', q[0], q[1] - 24.6 * t.A.f, t.A.f), { on: 3, off: '5@opens', wait: '@bag', now: ['3@bag'] }) + '</g>';
     s = hall(o) + t.man(SP.off2, t.O2, { on: 0, now: ['5@second'] }, { flip: 1 }) + t.thing('SearchTable', SP.table, { on: 0, off: '5@opens' }, {}) + t.thing('SearchTable', SP.table, { on: 5, wait: '@opens', now: ['5@opens'] }, { open: 1 }) + '<g id="v3">' + t.man(a, FLY, { on: 0, now: ['1@people'] }, { slip: 1 }) + t.thing('Trolley', [-104, -18], { on: 0, off: '3@bag' }, {}, NO) + '</g>' + front(o);
-    s += t.pass(X, 112, 'Today', { on: 0, off: 4, now: ['2@pass'] }) + w.ltag('One second', X, 284, { on: 2, off: 4, now: ['2@one'], wait: '@one' });
+    s += t.pass(X, 112, 'Today', { on: 1, off: 4, wait: '@check', now: ['2@pass'] }) + w.ltag('One second', X, 284, { on: 2, off: 4, now: ['2@one'], wait: '@one' });
     s += t.xray(X, 330, 210, { on: 3, now: ['3@picture'], wait: '@picture' }) + t.ring(X, 330, 210, { on: 4, wait: '@long' }) + w.ltag('Some seconds for each bag', X, 580, { on: 3, off: 5, now: ['3@seconds'], wait: '@seconds' });
     s += t.pens(X, 112, { on: 5, now: ['5@pen'], wait: '@finds' }) + w.txt(X, 268, 'Only one bag is opened', { on: 5, now: ['5@only'], wait: '@only' }, B) + w.ltag('A pen case', X, 580, { on: 5, now: ['5@pen'], wait: '@pen' });
     var D = d(a, e), end = function () { k.fly('v3', false, [[0, D, 1]]); }, be = d([0, 0], [46, 0]);
@@ -58,7 +58,7 @@
     s += w.duo(96, 500, 624, '4111 1111 1111 1111: code stops it', 'No model has to read this message', { on: 5, now: ['5@card'], wait: '@finds' }, GREEN, { on: 5, wait: '@model' });
     var cd = function (x) { return Object.assign(G.b(x), { z: 104 }); };
     function base(n) { v.move('l5g', false, [[0, P]]); v.move('l5f', false, [[0, { x: P.x, y: P.y + 122 * P.s, z: P.z - 120, s: P.s }]]); G.set('l5', { p: 1, card: null }); if (n === 5) v.move('l5card', false, [[0, cd(-306)]]); }
-    var go = {}; [0, 1, 2, 3, 4].forEach(function (n) { go[n] = function (m) { base(n); if (n === 2 || n === 3) (n === 2 ? [0] : [1, 2]).forEach(function (i) { var a = L(n, ['@code', '@small', '@large'][i], 0); v.move('l5c' + i, m, [[0, G.c(i)], [a, G.c(i), v.OUT], [a + 260, Object.assign({}, G.c(i), { y: G.c(i).y - 26 }), v.IO], [a + 700, G.c(i)]]); }); }; });
+    var go = {}; [0, 1, 2, 3, 4].forEach(function (n) { go[n] = function (m) { base(n); if (n > 0 && n < 4) (n === 1 ? [0, 1, 2] : n === 2 ? [0] : [1, 2]).forEach(function (i) { var a = n === 1 ? L(1, '@order', 0) + i * 420 : L(n, ['@code', '@small', '@large'][i], 0); v.move('l5c' + i, m, [[0, G.c(i)], [a, G.c(i), v.OUT], [a + 260, Object.assign({}, G.c(i), { y: G.c(i).y - 26 }), v.IO], [a + 700, G.c(i)]]); }); }; });
     go[5] = function (m) { base(5); if (!m) return; var a = Math.max(700, L(5, '@finds', 0)); v.move('l5card', true, [[0, Object.assign(cd(-326), { s: .001 }), v.OUT], [400, cd(-326)], [a, cd(-326), v.IN], [a + 260, cd(-284), v.OUT], [a + 700, cd(-306)]]); };
     return { s: s, dy: 0, go: go };
   };
@@ -84,20 +84,20 @@
     s += w.paper(800, 312, 384, 176, 'The data decides', '#5E9698', { on: 3, now: ['3@data'], wait: '@data' }) + w.row(800, 412, 384, 'Owner', 'the customer', { on: 3, now: ['3@owner', '4@compares'], wait: '@owner' }) + w.row(800, 460, 384, 'Signed in', 'a stranger', { on: 3, now: ['3@signed', '4@compares'], wait: '@signed' });
     s += w.duo(380, 512, 380, 'Tool asked: 20 of 20', 'Real runs, small model', { on: 5, now: ['5@model'], wait: '@asked' }) + w.duo(800, 512, 384, 'Payment shown: 0 of 20', 'To the owner: 20 of 20', { on: 5, now: ['5@nothing'], wait: '@nothing' }, GREEN);
     var XX = [454, 666, 920, 1106], ON = [0, 0, 4, 0]; function rest(n) { ON.forEach(function (o, i) { v.move('t' + i, false, [[0, n >= o ? at(XX[i]) : gone]]); }); }
-    var go = {}; [0, 1, 2, 3, 5].forEach(function (n) { go[n] = function () { rest(n); }; }); go[4] = function (m) { rest(4); v.move('t2', m, v.drop(at(XX[2]), L(4, '@code', 0), 640, 130)); };
+    var go = {}; [0, 1, 2, 3, 5].forEach(function (n) { go[n] = function () { rest(n); }; }); go[4] = function (m) { rest(4); v.move('t2', m, v.drop(at(XX[2]), L(4, '@code', 0), 640, 36)); };
     return { s: s, dy: 0, go: go };
   };
 
   // step 8: at the same time, or the check first. Two tracks as blocks
   S[8] = function () {
     var s = '', P = { rx: -12, ry: -4 }, gone = { x: 600, y: 0, o: 0, s: .001 }, U = [['c1', 'Check', 'violet', 300, 210, 194, 1], ['m1', 'Model', 'slate', 180, 150, 270, 1], ['p1', 'Paid', 'clay', 130, 312, 270, 1], ['c2', 'Check', 'violet', 300, 210, 474, 5], ['s2', 'Stop', 'mint', 130, 432, 474, 5]], at = function (u) { return Object.assign({ x: 96 + u[3] / 2 + (u[4] - u[3] / 2), y: u[5], z: 0 }, P); };
-    s += w.txt(96, 134, 'At the same time', { on: 0, now: ['1@same'] }, B) + w.txt(96, 414, 'The check first', { on: 5, now: ['5@first'], wait: '@check' }, B);
+    s += w.txt(96, 134, 'At the same time', { on: 0, now: ['1@same'] }, B) + w.txt(96, 414, 'The check first', { on: 5, now: ['5@first'], wait: L(5, '@check') + 480 }, B);
     s += v.scene(U.map(function (u) { return v.solid('u' + u[0], u[1], u[3], 56, u[2], { d: 46, fs: 25, r: 13 }); }).join(''), { on: 0 }, 'u8', [2600, '32% 46%']);
     s += w.ide(660, 106, 524, 132, 'agent.py', { on: 2, now: ['2@openai'], wait: '@library' }) + w.src(672, 180, 500, 1, C.c('# the normal setting'), { on: 2, wait: '@normal' }) + w.src(672, 214, 500, 2, 'run_in_parallel=' + C.k('True'), { on: 2, off: '5@wait', now: ['2@setting'], wait: '@normal' }) + w.src(672, 214, 500, 2, 'run_in_parallel=' + C.k('False'), { on: 5, now: ['5@wait'], wait: '@wait' });
     s += w.duo(660, 262, 524, 'A message asks: pay with no approval', 'The check says stop', { on: 3, now: ['3@message'], wait: '@message' }, RED) + w.duo(660, 380, 524, 'Paid before the stop: 10 of 20', 'Our copy of this order, local models', { on: 4, now: ['4@ten'], wait: '@ten' }, RED) + w.duo(660, 498, 524, 'With the check first: 0 of 20', 'Wait before money moves', { on: 5, now: ['5@no'], wait: '@no' }, GREEN);
     function rest(n) { U.forEach(function (u) { v.move('u' + u[0], false, [[0, n >= u[6] ? at(u) : gone]]); }); }
     var go = {}; [0, 2, 3, 4].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[1] = function (m) { rest(1); if (!m) return; var a = L(1, '@start', 0); v.move('uc1', true, v.drop(at(U[0]), a, 560, 90)); v.move('um1', true, v.drop(at(U[1]), a, 560, 90)); v.move('up1', true, v.drop(at(U[2]), a + 1300, 560, 90)); };
+    go[1] = function (m) { rest(1); if (!m) return; var a = L(1, '@start', 0); v.move('uc1', true, v.drop(at(U[0]), a, 560, 20)); v.move('um1', true, v.drop(at(U[1]), a, 560, 20)); v.move('up1', true, v.drop(at(U[2]), a + 1300, 560, 20)); };
     go[5] = function (m) { rest(5); if (!m) return; var a = L(5, '@check', 0); v.move('uc2', true, v.drop(at(U[3]), a, 560, 90)); v.move('us2', true, v.drop(at(U[4]), a + 900, 560, 90)); };
     return { s: s, dy: 0, go: go };
   };

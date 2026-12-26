@@ -1,36 +1,30 @@
-/* Step 1, the opening, in the studio look: the bill is a stack of blocks beside a large model. A small model comes, and the stack falls down to one thin block. Then a mother gets a wrong answer, and no error comes. At the end, two models stand side by side, and each question goes to one of them. */
+/* Step 1, the opening in three parts: a mother, the chat of the choir app, and behind the scene two models with their bill: 20 blocks for the large one, 1 for the small one. The small one gives a wrong answer.
+   At the title the two questions change places: the hard one goes to the large model, the easy one to the small model. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, t = k.b7, L = k.when, HERE = { x: 186, y: 1000, z: 9.4 }, MUM = { pose: 'phone', top: '#8A9A62', topD: '#72824E', hair: '#5B4032', cut: 'long', skin: '#D9A884', skinD: '#C08D6A', pants: '#2A3350', pantsD: '#212940' };
+  var k = KIT, S = k.S, t = k.studio, LH = 238, GAP = 16, D = LH + GAP, sc, I = []; for (var i = 0; i < 20; i++) I.push(i);
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 124, u = x + 16, v = w - 32, p = (v + 4) / 20;
+    var lane = function (n, name, bill, at) { return T.svg(T.box(x, at, w, LH, 16, '#EAF1FC', 1.3)) + T.row(u + 2, at + 8, 40, name, 24, { b: 2 }) + bill + T.svg(I.map(function (i) { return T.box(u + i * p, at + 54, p - 4, 22, 4, '#CBDAF2', 0); }).join('')) + I.map(function (i) { return T.g(n + i, T.svg(T.box(u + i * p, at + 54, p - 4, 22, 4, T.BLUE, 0))); }).join(''); };
+    var bill = function (id, s, at, c) { return T.g(id, T.row(u + v - 202, at + 8, 40, s, 23, { b: 1, c: c, w: 200, al: 'right' })); };
+    var slot = function (v0, s) { return T.svg('<path d="M' + (u + 11) + ' ' + v0 + 'H' + (u + v - 11) + 'a11 11 0 0 1 11 11v112a11 11 0 0 1-11 11H' + (u + 11) + 'a11 11 0 0 1-11-11v-112a11 11 0 0 1 11-11Z" fill="#fff" stroke="#8496B8" stroke-width="1.5" stroke-dasharray="6 6"/>') + T.row(u, v0, 134, s, 21, { c: T.MUT, w: v, al: 'center' }); };
+    return T.top('h1', '', 'The bill of the month') + T.top('h2', '', 'Cheap, but wrong', T.CLAY) + T.top('h3', '$135', 'a month, two models')
+      + lane('a', 'Large model', bill('t1', '$273', y) + bill('t2', 'hard questions', y, T.BLUE), y) + lane('b', 'Small model', bill('t4', '$14', y + D, '#2F7D55') + bill('t5', 'easy questions', y + D, T.BLUE), y + D)
+      + T.g('sl', slot(y + D + 90, 'The next question'))
+      + T.g('ez', T.bar('e1', u, y + 90, v, 62, 'When is the rehearsal?', { fill: '#fff' }) + T.bar('e2', u, y + 162, v, 62, 'On Tuesday at 7', { fill: '#CFE8DF' }) + T.svg(T.tick(u + v - 32, y + 193, 14)))
+      + T.g('hd', T.bar('d1', u, y + D + 90, v, 62, 'She is 14. What does she pay?', { fill: '#fff' }) + T.bar('d2', u, y + D + 162, v, 62, '', { fill: '#F6D5CB' }) + T.bar('d3', u, y + D + 162, v, 62, '', { fill: '#C6D9F6' })
+        + T.g('w1', T.row(u + 18, y + D + 162, 62, 'She pays nothing', 22, { b: 1, c: T.CLAY })) + T.g('w2', T.row(u + v - 178, y + D + 162, 62, 'Page: $9', 23, { b: 2, c: T.CLAY, w: 160, al: 'right' })) + T.g('w3', T.row(u + 18, y + D + 162, 62, 'A test checks the answer', 22, { b: 1 })));
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu9-break', clean: 1, big: { x: 0 }, tag: 'Mother of a singer', app: 'Choir app', sad: [4, '@page'], three: [1, '@model'], off: [6, '@model'], panel: panel,
+    chat: [{ me: ['When is the', 'rehearsal?'], on: [1, '@app'] }, { from: 'Choir app', it: ['On Tuesday at 7.'], on: [1, '@answers'] }, { me: ['My daughter is 14.', 'What does she pay?'], on: [3, '@daughter'] }, { from: 'Choir app', it: ['She pays nothing.'], think: [3, '@concert'], on: [4, '@she'] }] });
+  sc.play('h1', {}, [[4, '@nine', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[4, '@nine', { o: 1 }, 300, -200], [6, '@model', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@model', { o: 1 }, 300, -200]]);
+  // the bill: one block = one part of twenty
+  I.forEach(function (i) { sc.play('b' + i, { o: 0 }, [[2, '@small', { o: 1 }, 160, 200 - i * 20]].concat(i ? [[2, '@falls', { o: 0 }, 160, -(19 - i) * 130]] : [])); sc.play('a' + i, { o: 0 }, [[1, '@bill', { o: 1 }, 160, -i * 25]].concat(i > 8 ? [[6, '@easy', { o: 0 }, 160, -(19 - i) * 60]] : [])); });
+  sc.play('t1', { o: 0 }, [[1, '@bill', { o: 1 }], [6, '@hard', { o: 0 }, 160]]); sc.play('t2', { o: 0 }, [[6, '@hard', { o: 1 }, 260, -160]]);
+  sc.play('t4', { o: 0 }, [[2, '@fourteen', { o: 1 }, 260, -160], [6, '@easy', { o: 0 }, 160]]); sc.play('t5', { o: 0 }, [[6, '@easy', { o: 1 }, 260, -160]]);
+  sc.play('sl', {}, [[3, '@daughter', { o: 0 }, 160, 160]]); sc.play('hd', { in: 1 }, [[3, '@daughter', {}], [6, '@hard', { y: -D }, 1000, 200]]); sc.play('ez', {}, [[6, '@hard', { y: D }, 1000, 200]]);
+  sc.play('d2', { o: 0 }, [[4, '@she', { o: 1 }]]); sc.play('w1', { o: 0 }, [[4, '@she', { o: 1 }], [6, '@hard', { o: 0 }, 160, 400]]); sc.play('w2', { o: 0 }, [[4, '@page', { o: 1 }, 320, -900], [6, '@hard', { o: 0 }, 160, 400]]);
+  sc.play('d3', { o: 0 }, [[6, '@hard', { o: 1 }, 260, 400]]); sc.play('w3', { o: 0 }, [[6, '@hard', { o: 1 }, 260, 200]]);
   S[1] = function () {
-    var s = v.light(), h = '', put = t.put, off = t.off, P = function (x, y, m) { return Object.assign({ x: x, y: y, rx: -5, ry: -20 }, m); }, N = [0, 1, 2, 3, 4], X = 1010;
-    var ST = N.map(function (i) { return P(X, 476 - i * 70); }), GO = N.map(function (i) { return P(X + (i % 2 ? 330 : -300), 640, { rz: i % 2 ? 24 : -22, z: 90 }); }), LOW = P(X, 484), BIG = P(424, 300), SM = P(424, 340), SR = P(690, 470), M0 = P(850, 372), M1 = P(1090, 320), Q0 = P(850, 200), Q1 = P(1090, 120);
-    s += v.person('c1p', MUM, { on: 3, off: 6, wait: 0 }, HERE) + v.person('c1q', Object.assign({}, MUM, { mood: 'sad' }), { on: 5, off: 6, wait: '@error' }, HERE) + v.tag(106, 604, 'A mother', '', { on: 3, off: 6, wait: 200 });
-    s += v.says(306, 40, ['My daughter is 14.', 'What does she pay?'], { on: 3, off: 6, wait: '@asks' }, { size: 29, tail: 34 }) + v.sheet(394, 190, 356, 128, 'Choir app', { on: 4, off: 6, wait: 0 }, 1) + v.typing('c1d', 428, 274, { on: 4, off: '4@she', wait: 0 }) + v.words(426, 256, 36, ['She pays nothing'], { on: 4, off: 6, wait: '@she' }) + v.stamp(622, 160, 'Wrong', { on: 4, off: 6, wait: '@nine' }) + v.note(572, 340, 'The page of the choir: $9', { on: 4, off: 6, wait: '@page' });
-    h += v.shade('c1s', 460, 60, .15) + N.map(function (i) { return v.solid('c1b' + i, i === 4 ? '$273' : '', 250, 62, i === 4 ? v.KIND.hot : 'sand', { d: 120, r: 16, fs: 34 }); }).join('') + v.solid('c1l', '$14', 250, 44, 'mint', { d: 120, r: 14, fs: 30 });
-    h += v.solid('c1m', 'Large AI model', 360, 260, 'violet', { d: 130, r: 34, fs: 36 }) + v.solid('c1n', 'Small model', 230, 130, 'mint', { d: 90, r: 26, fs: 30 }) + v.solid('c1x', 'Small', 170, 130, 'mint', { d: 90, r: 26, fs: 32 }) + v.solid('c1y', 'Large', 230, 230, 'violet', { d: 110, r: 32, fs: 38 }) + v.solid('c1e', 'Easy', 150, 60, 'sky', { d: 42, r: 17, fs: 28 }) + v.solid('c1h', 'Hard', 150, 60, 'sand', { d: 42, r: 17, fs: 28 });
-    s += v.scene(h, { on: 0 }, 'c1o') + v.note(X, 64, 'The bill for one month', { on: 1, off: 6, wait: '@bill' }) + v.log(830, 560, 'status 200, no error', { on: 5, off: 6, wait: '@error' });
-    s += v.name(84, 86, ['Model', 'routing'], ['Easy questions to the small model,', 'hard ones to the large one'], { on: 6, wait: '@model' }, '@routing', 124) + v.promise(92, 498, [['Build a router', '@build'], ['Test it', '@test'], ['Know which answers are wrong', '@know']], 7);
-    // stage 0: the large model and the stack; 1: the small model and one block; 2: the same beside the mother; 3: the two models and the questions
-    function base(g) { put('c1s', g < 3 ? { x: X, y: 520, z: -200 } : off({ x: X, y: 520, z: -200 })); N.forEach(function (i) { put('c1b' + i, g < 1 ? ST[i] : off(ST[i])); }); put('c1l', g === 1 || g === 2 ? LOW : off(LOW)); put('c1m', g < 1 ? BIG : off(BIG)); put('c1n', g === 1 ? SM : g === 2 ? SR : off(SR)); [['c1x', M0], ['c1y', M1], ['c1e', Q0], ['c1h', Q1]].forEach(function (q) { put(q[0], g > 2 ? q[1] : off(q[1])); }); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(0); },
-      1: function (mv) {
-        base(0); var sh = { x: X, y: 520, z: -200 }, sa = L(1, '@bill', 0) - 700; v.move('c1s', mv, [[0, off(sh)], [sa, off(sh)], [sa + 500, sh]]); v.move('c1m', mv, [[0, Object.assign({}, BIG, { ry: -60, z: -160 }), v.OUT], [1300, BIG]]); N.forEach(function (i) { v.move('c1b' + i, mv, v.drop(ST[i], L(1, '@bill', 0) - 700 + i * 230, 560, 160)); });
-        if (mv) { v.sway('c1o', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); }
-      },
-      2: function (mv) {      // the small model comes, and the stack falls to both sides
-        base(1); if (!mv) return; var a = L(2, '@small', 0), b = L(2, '@falls', 0), c = L(2, '@fourteen', 0);
-        v.move('c1m', true, [[0, BIG, v.IN], [a, BIG, v.IN], [a + 500, off(BIG, { x: BIG.x - 260, z: -200 })]]); v.move('c1n', true, v.drop(SM, a + 200, 700, 170));
-        N.forEach(function (i) { var g = b + (4 - i) * 210; v.move('c1b' + i, true, i ? [[0, ST[i]], [g, ST[i], 'ease-in-out'], [g + 260, Object.assign({}, ST[i], { x: ST[i].x + (i % 2 ? 70 : -70), y: ST[i].y - 12, z: 80, rz: i % 2 ? 6 : -6 }), v.IN], [g + 900, off(GO[i])]] : [[0, ST[0]], [c - 200, ST[0]], [c - 60, off(ST[0])]]); }); v.move('c1l', true, [[0, off(LOW)], [c - 220, off(LOW)], [c - 80, LOW], [c + 100, LOW, v.IO], [c + 400, Object.assign({}, LOW, { z: 60, y: LOW.y - 6 }), v.IO], [c + 900, LOW]]);
-      },
-      3: function (mv) { base(2); v.move('c1n', mv, [[0, SM, v.IO], [900, SR]]); if (mv) ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 30000, [[0, {}, 'ease-in-out'], [.4, { s: 1.022, x: -3 }, 'ease-in-out'], [1, {}]]); }); },
-      4: function (mv) { base(2); v.dots('c1d', mv, 100, 1300); t.up(mv, 'c1n', SR, L(4, '@app'), 70); },
-      5: function (mv) { base(2); t.up(mv, 'c1l', LOW, L(5, '@nobody'), 50); },
-      6: function (mv) {      // two models, and each question goes to one of them
-        base(3); if (!mv) return; v.move('c1n', true, [[0, SR, v.IO], [900, Object.assign({}, M0, { s: .9 })], [940, off(M0, { s: .9 })]]); v.move('c1l', true, [[0, LOW, v.IN], [400, off(LOW, { y: LOW.y + 80 })]]); v.move('c1x', true, [[0, off(M0)], [860, off(M0)], [940, M0]]); v.move('c1y', true, v.drop(M1, 500, 700, 160));
-        [['c1e', Q0, '@easy'], ['c1h', Q1, '@hard']].forEach(function (q) { var a = L(6, q[2], 0); v.move(q[0], true, [[0, off(q[1], { x: q[1].x - 260, z: 140 })], [a - 100, off(q[1], { x: q[1].x - 260, z: 140 }), v.OUT], [a + 620, q[1]]]); });
-      },
-      7: function (mv) { base(3); [['c1e', Q0], ['c1x', M0], ['c1h', Q1], ['c1y', M1]].forEach(function (q, i) { t.up(mv, q[0], q[1], L(7, '@test') + i * 180, 50); }); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Model', 'routing'], ['Easy questions to the small model,', 'hard ones to the large one'], { on: 6, wait: '@model+300' }, '@easy', 104) + t.promise(92, 462, [['Build a router', '@build'], ['Test it', '@test'], ['Pay less', '@less']], 7) };
   };
 })();

@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The check stops the wrong person |  | 36 s |
-| 2 | Two kinds of mistakes |  | 31 s |
-| 3 | At the airport |  | 23 s |
-| 4 | The same order in an app |  | 20 s |
-| 5 | Code first |  | 27 s |
-| 6 | A small model reads the meaning |  | 30 s |
-| 7 | Who asks for this payment? |  | 25 s |
-| 8 | Wait for the check |  | 27 s |
-| 9 | Check the answer too |  | 25 s |
-| 10 | Which rule stops good people? |  | 29 s |
-| 11 | Change one rule, count again |  | 28 s |
-| 12 | An order looks like a card |  | 25 s |
-| 13 | Words can fool a guard |  | 27 s |
-| 14 | Which check for which job? |  | 24 s |
-| 15 | Dos and don’ts |  | 30 s |
-| 16 | The whole path, and your turn |  | 27 s |
+| 1 | The check stops the wrong person |  | 39 s |
+| 2 | Two kinds of mistakes |  | 33 s |
+| 3 | At the airport |  | 25 s |
+| 4 | The same order in an app |  | 22 s |
+| 5 | Code first |  | 30 s |
+| 6 | A small model reads the meaning |  | 33 s |
+| 7 | Who asks for this payment? |  | 28 s |
+| 8 | Wait for the check |  | 29 s |
+| 9 | Check the answer too |  | 27 s |
+| 10 | Which rule stops good people? |  | 31 s |
+| 11 | Change one rule, count again |  | 30 s |
+| 12 | An order looks like a card |  | 28 s |
+| 13 | Words can fool a guard |  | 30 s |
+| 14 | Which check for which job? |  | 26 s |
+| 15 | Dos and don’ts |  | 32 s |
+| 16 | The whole path, and your turn |  | 30 s |
 
-Total: about 7:14.
+Total: about 7:51.
 
 ### 1. The check stops the wrong person
 

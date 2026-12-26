@@ -1,41 +1,45 @@
-/* Step 1, the opening: the finished steps of a payment stand as solid blocks on a glass plate, the memory of the program. A new version pushes the plate away, and all blocks fall out of the picture. The next program builds them again, and a second payment lands next to the first one. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: a customer in his armchair, the phone with the chat, and behind the scene the four steps of the run. The program keeps its ticks only in its memory. A new version comes, and the ticks are gone. The customer gets no answer and writes one more time, so the run starts from the first step: a second payment.
+   At the title the ticks are saved: the run goes on with the open step, and there is one payment. A blue frame shows the step that runs now. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, GONE = { x: 0, y: 0, o: 0 }, FAR = { x: -3000, y: 0 };
-  var WHO = { top: '#4F8A8B', topD: '#3F7071', hair: '#3A2A22', cut: 'crop', wears: 'jumper', skin: '#B98463', skinD: '#A06F50', pose: 'phone' }, HERE = { x: 182, y: 1000, z: 9.4 };
-  var P = { x: 890, y: 226, rx: -12, ry: -12 }, N = [['r', 'Request', 'violet', 128], ['b', 'Bill', 'sand', 104], ['y', 'Yes', 'sky', 104], ['d', 'Pay', 'blue', 104]], X = [-172, -48, 64, 176], at = function (i) { return t.on(P, { x: X[i], y: 6, z: -30 }); }, PAY = [{ x: 780, y: 520, rx: -10, ry: -10 }, { x: 1000, y: 520, rx: -10, ry: -10 }], NEW = t.on(P, { x: 0, y: 0, z: 60 });
-  function pay(id, c) { return t.solid(id, '$96.50', 190, 84, c, { d: 26, fs: 34, r: 18 }); }
+  var k = KIT, S = k.S, t = k.studio, STEPS = ['Read the request', 'Find the bill', 'Ask the customer', 'Send the money'], RH = 72, ST = 83, PY = 344, G = '#CFE8DF', C = '#F6D5CB', GT = '#1F5F40', CL = '#A03E28', sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, PW = (w - 14) / 2, py = y + PY + 38, X = [x, x + PW + 14];
+    var pay = function (id, i, over, c) { return T.g(id, T.svg(T.box(X[i], py, PW, 104, 13, '#C6D9F6', 1.3)) + T.g(over, T.svg(T.box(X[i], py, PW, 104, 13, c, 1.3))) + T.t(X[i] + 12, py + 19, i ? 'Payment 2' : 'Payment 1', 21, { w: PW - 24, al: 'center', c: '#3D4C6B' }) + T.t(X[i] + 12, py + 48, '$96.50', 30, { w: PW - 24, al: 'center', b: 2 }), X[i] + PW / 2, py + 52); };
+    var note = function (id, s, c) { return T.g(id, T.row(x + 12, y + PY - 4, 36, s, 22.5, { b: 2, c: c })); };
+    return T.top('h1', '', 'The old program') + T.top('h5', '', 'A new version comes') + T.top('h6', '', 'The old program stops') + T.top('h2', '', 'The memory is empty') + T.top('h3', '', 'The new program') + T.top('h4', '', 'The steps are saved')
+      + STEPS.map(function (q, i) { var v = y + i * ST, m = v + RH / 2; return T.svg(T.box(x, v, w, RH, 13, '#F3F6FB', 1.3)) + T.g('b' + i, T.svg(T.box(x, v, w, RH, 13, '#C6D9F6', 1.3))) + T.g('g' + i, T.svg(T.box(x, v, w, RH, 13, G, 1.3))) + T.svg('<circle cx="' + (x + 38) + '" cy="' + m + '" r="19" fill="#fff" stroke="' + T.INK + '" stroke-width="1.3"/>') + T.row(x + 19, v, RH, i + 1, 22, { b: 2, w: 38, al: 'center' }) + T.row(x + 72, v, RH, q, 26, { b: 1 }) + T.g('t' + i, T.svg(T.tick(x + w - 36, m, 17)), x + w - 36, m); }).join('')
+      + T.g('run', T.svg('<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (RH + 6) + '" rx="16" fill="none" stroke="' + T.BLUE + '" stroke-width="5"/>'))
+      + T.svg([0, 1].map(function (i) { return '<rect x="' + X[i] + '" y="' + py + '" width="' + PW + '" height="104" rx="13" fill="#F3F6FB" stroke="#9DB0D0" stroke-width="1.6" stroke-dasharray="7 7"/>'; }).join(''))
+      + pay('p0', 0, 'p0g', G) + pay('p1', 1, 'p1c', C) + note('n0', 'Money sent', '#17233F') + note('n1', 'Paid two times', CL) + note('n2', 'Paid one time', GT) + T.g('err', T.row(x + w - 162, y + PY - 4, 36, '0 errors', 21.5, { b: 1, c: '#3D4C6B', w: 150, al: 'right' }));
+  };
+  // the chat: the first talk goes up when he writes for the second time
+  var bub = function (b, T, id, y, s, me) { return '<div class="a" id="' + T.id(id) + '" style="inset:0;transform-origin:' + (me ? b.x + b.w : b.x) + 'px ' + (y + 50) + 'px"><div class="a" style="' + (me ? 'right:' + (1280 - b.x - b.w) : 'left:' + b.x) + 'px;top:' + y + 'px;padding:13px 17px 14px;border-radius:22px;border-bottom-' + (me ? 'right' : 'left') + '-radius:7px;background:' + (me ? T.BLUE : '#E8EDF5') + ';color:' + (me ? '#fff' : '#17233F') + ';font-size:calc(var(--hk)*22px);line-height:1.26;white-space:nowrap;font-weight:var(--h0)"><span class="t">' + s + '</span></div></div>'; };
+  var dots = function (b, T, id, y) { return T.g(id, T.svg(T.box(b.x, y, 86, 50, 22, '#E8EDF5', 0)) + [0, 1, 2].map(function (j) { return '<div class="a" id="' + T.id(id + 'o' + j) + '" style="left:' + (b.x + 20 + j * 18) + 'px;top:' + (y + 20) + 'px;width:11px;height:11px;border-radius:50%;background:#8FA3C8"></div>'; }).join('')); };
+  var mark = function (b, T, id, y, s) { return T.g(id, T.svg(T.cross(b.x + 14, y + 14, 13)) + T.row(b.x + 38, y, 28, s, 22.5, { c: T.CLAY, b: 2 })); };
+  var body = function (b, T) {
+    var y = b.y + 4, talk = function (n, v) { return bub(b, T, 'u' + n, v, 'Pay my bill.', 1) + dots(b, T, 'w' + n, v + 80) + bub(b, T, 'q' + n, v + 80, 'Pay $96.50?') + bub(b, T, 'y' + n, v + 146, 'Yes.', 1); };
+    return T.g('old', talk(1, y) + dots(b, T, 'v1', y + 226)) + mark(b, T, 'na', y + 236, 'No answer') + talk(2, y + 50) + bub(b, T, 'pd', y + 276, 'Paid: $96.50.') + mark(b, T, 'tw', y + 342, 'Paid two times');
+  };
+  sc = k.scr({ id: 'd1', pair: 'cu2-lamp', clean: 1, big: { x: 0 }, small: .8, tag: 'Customer', app: 'AI assistant', sad: [4, '@answer'], three: [2, 0], off: [7, '@called'], ray: [1, '@pay'], body: body, panel: panel });
+  [['u1', 1, '@pay'], ['q1', 1, '@asks'], ['y1', 1, '@and'], ['u2', 4, '@more'], ['q2', 5, '@first'], ['y2', 5, '@step'], ['pd', 5, '@same'], ['tw', 6, '@paid']].forEach(function (q) { sc.play(q[0], { s: .82, o: 0 }, [[q[1], q[2], { s: 1, o: 1 }, 300]]); });
+  [['w1', 1, '@finds', '@asks'], ['w2', 5, '@starts', '@first']].forEach(function (q) { sc.play(q[0], { o: 0 }, [[q[1], q[2], { o: 1 }, 180], [q[1], q[3], { o: 0 }, 60, 90]]); });
+  sc.play('v1', { o: 0 }, [[1, '@sends', { o: 1 }, 180], [4, '@answer', { o: 0 }, 80, 90]]); sc.play('old', {}, [[4, '@asks', { y: -24, o: 0 }, 260]]); sc.play('na', { o: 0 }, [[4, '@answer', { o: 1 }, 260], [4, '@asks', { y: -236 }, 520]]);
+  var life = function (id, a, z) { sc.play(id, { o: 0 }, (a ? [[a[0], a[1], { o: 1 }, 280, a[2] || 0]] : []).concat(z ? [[z[0], z[1], { o: 0 }, 180, z[2] || 0]] : [])); };
+  sc.play('h1', {}, [[2, '@new', { o: 0 }, 160, 150]]); life('h5', [2, '@new', 0], [2, '@old', 150]); life('h6', [2, '@old', 0], [3, '@empty', 150]); life('h2', [3, '@empty', 0], [5, '@new', 150]); life('h3', [5, '@new', 0], [7, '@called', 100]); life('h4', [7, '@durable', -100]);
+  // three ticks are in the memory, step 4 is open. The ticks fall out; the new program makes them again; at the title they stay
+  STEPS.forEach(function (q, i) {
+    var again = [-150, -620, -1250, 0][i], sent = i === 3;
+    sc.play('t' + i, sent ? { o: 0 } : {}, (sent ? [] : [[3, '@empty', { y: 60, r: 14, o: 0 }, 420, 300 - i * 120]]).concat([[5, '@starts', { y: 0, r: 0 }, 20, 0], [5, sent ? '@pays' : '@starts', { o: 1 }, 260, sent ? -500 : again]], sent ? [[7, '@called', { o: 0 }, 200], [7, '@stopped', { o: 1 }, 280, -350]] : []));
+    sc.fade('b' + i, sent ? 0 : 1, (sent ? [] : [[3, '@empty', 0, 300, 100 - i * 120]]).concat([[5, sent ? '@pays' : '@starts', 1, 260, sent ? -500 : again]], sent ? [[7, '@called', 0, 200]] : []));
+    life('g' + i, [7, sent ? '@stopped' : '@durable', sent ? -350 : -300 - i * 160]);
+  });
+  sc.play('run', { y: 3 * ST }, [[2, '@stops', { o: 0 }, 200], [5, '@starts', { y: 0 }, 20, 300], [5, '@starts', { o: 1 }, 200, 200]].concat([1, 2].map(function (i) { return [5, '@starts', { y: i * ST }, 300, [0, -400, -780][i]]; }), [[5, '@pays', { y: 3 * ST }, 300, 350], [7, '@goes', { y: 3 * ST - 8 }, 180, 100], [7, '@goes', { y: 3 * ST }, 260, -120], [7, '@stopped', { o: 0 }, 240, -600]]));
+  life('p0g', [7, '@goes', -200]); sc.play('p0', {}, []); sc.play('p1', { o: 0, s: .8 }, [[5, '@same', { o: 1, s: 1 }, 320], [7, '@called', { o: 0 }, 200]]); life('p1c', [6, '@paid'], [7, '@called']);
+  sc.play('n0', {}, [[6, '@paid', { o: 0 }, 160, 150]]); life('n1', [6, '@paid', 0], [7, '@called']); life('n2', [7, '@goes', -200]); life('err', [6, '@error', 100], [7, '@called']);
+  // the dots move while he waits
+  var go = sc.all(8), wait = function (n, id, w, ms) { var g = go[n]; go[n] = function (mv) { g(mv); if (mv) t.dots(sc.p(id + 'o'), 1, w ? k.when(n, w) : 0, ms); }; };
+  wait(1, 'w1', '@finds', 1300); wait(1, 'v1', '@sends', 900); wait(2, 'v1', 0, 4200); wait(3, 'v1', 0, 3000); wait(5, 'w2', '@starts', 720);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('c1p', WHO, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, WHO, { mood: 'sad' }), { on: 5, off: 6, wait: '@customer' }, HERE) + t.tag(92, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene(t.shade('c1f', 620, 80, .14) + t.glass('c1g', 520, 176, '', { d: 92, r: 32, e: 10 }) + N.map(function (n) { return t.solid('c1' + n[0], n[1], n[3], 96, n[2], { d: 40, fs: 26, r: 14 }); }).join('') + t.solid('c1n', 'New version', 300, 92, 'slate', { d: 30, fs: 32, r: 20 }) + pay('c1u', 'mint') + pay('c1v', 'mint') + pay('c1w', 'clay'), { on: 0 }, 'c1z');
-    s += t.says(318, 60, ['Pay my bill'], { on: 1, off: 6, wait: '@pay' }, { size: 30, tail: 34 });
-    s += t.words(652, 92, 27, ['Memory of the program'], { on: 0, off: 6 }, '#66728C') + t.words(690, 424, 27, ['Payments'], { on: 1, off: 6, wait: '@sends' }, '#66728C');
-    s += t.words(790, 200, 44, ['Empty'], { on: 3, off: 4, wait: '@empty' }, '#A14B3A') + t.stamp(960, 420, 'Paid twice', { on: 5, off: 6, wait: '@two' }, 4) + t.log(840, 586, '0 errors', { on: 5, off: 6, wait: '@no' });
-    s += t.name(84, 86, ['Durable', 'execution'], ['The run goes on', 'where it stopped'], { on: 6, wait: '@called' }, '@durable', 104) + t.promise(92, 462, [['Who remembers the steps', '@who'], ['What protects the open one', '@protects']], 7);
-    var small = Object.assign({}, P, { s: .001 });
-    function rest(n) {
-      t.move('c1f', false, [[0, { x: P.x + 10, y: 640, z: -160 }]]); t.move('c1g', false, [[0, n === 2 || n === 3 ? small : P]]);
-      N.forEach(function (q, i) { t.move('c1' + q[0], false, [[0, n === 1 || n > 3 ? at(i) : GONE]]); }); t.move('c1n', false, [[0, n === 2 ? NEW : GONE]]);
-      t.move('c1u', false, [[0, n ? PAY[0] : GONE]]); t.move('c1v', false, [[0, n === 4 ? PAY[1] : GONE]]); t.move('c1w', false, [[0, n > 4 ? PAY[1] : GONE]]);
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) {
-        rest(1); if (!mv) return; ['@pay', '@finds', '@asks', '@sends'].forEach(function (w, i) { t.move('c1' + N[i][0], true, t.drop(at(i), L(1, w, 0), 620, 130)); });
-        var a = L(1, '@money', 200), o = Object.assign({}, at(3), { z: 40, s: .6, o: 0 }); t.move('c1u', true, [[0, o], [a, o], [a + 100, Object.assign({}, o, { o: 1 }), t.IO], [a + 800, PAY[0]]]);
-        t.sway('c1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); });
-      },
-      2: function (mv) {      // the new version lands on the plate, the plate goes, and the blocks fall out of the picture
-        rest(2); if (!mv) return; var a = L(2, '@new', 0), b = Math.max(a + 900, L(2, '@stops', 0)); t.move('c1n', true, t.drop(NEW, a, 640, 150)); t.move('c1g', true, [[0, P], [b, P, t.IN], [b + 260, small]]);
-        N.forEach(function (q, i) { var p = at(i), c = b + 90 + i * 110; t.move('c1' + q[0], true, [[0, p], [c, p, t.IN], [c + 760, Object.assign({}, p, { y: 860, rz: i % 2 ? 24 : -20 })]]); });
-      },
-      3: function (mv) { rest(3); if (mv) { var a = L(3, '@memory', 0); t.move('c1n', true, [[0, NEW], [a, NEW, t.IO], [a + 700, Object.assign({}, NEW, { x: 1500 })]]); } },
-      4: function (mv) {
-        rest(4); if (!mv) return; var a = 150, b = Math.max(a + 2300, L(4, '@pays', 0)); t.move('c1g', true, [[0, small], [a, small, t.OUT], [a + 420, P]]);
-        N.forEach(function (q, i) { t.move('c1' + q[0], true, t.drop(at(i), i < 3 ? a + 420 + i * 520 : b, 560, 130)); }); var o = Object.assign({}, at(3), { z: 40, s: .6, o: 0 }); t.move('c1v', true, [[0, o], [b + 560, o], [b + 660, Object.assign({}, o, { o: 1 }), t.IO], [b + 1350, PAY[1]]]);
-      },
-      5: function (mv) { rest(5); if (mv) { var a = L(5, '@customer', 0), way = [[0, PAY[1]], [a, PAY[1], t.OUT], [a + 260, Object.assign({}, PAY[1], { y: PAY[1].y - 14, z: 50 }), t.IO], [a + 860, PAY[1]]]; t.move('c1v', true, way); t.move('c1w', true, way); t.tint('c1v', 'c1w', way, a, 260); } },
-      6: function () { rest(6); }, 7: function () { rest(7); }
-    } };
+    return { bare: 1, go: go, s: t.light() + sc.html + t.name(84, 86, ['Durable', 'execution'], ['The run goes on', 'where it stopped'], { on: 7, wait: '@called+750' }, '@goes', 104) + t.promise(92, 480, [['Who remembers the steps', '@who'], ['What protects the open one', '@protects']], 8) };
   };
 })();

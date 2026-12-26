@@ -1,7 +1,7 @@
-/* Step 1, the opening: the app and its help agent stand side by side. The agent moves to another server, a gap opens, and the question of Kate falls into it. Then a bridge with the name A2A closes the gap, and a new question goes over it. k.blocks draws the 3D diagrams of the later steps. */
+/* Step 1, the opening in three parts: Kate in the park, the chat of her bill app, and behind the scene two servers. The help agent moves down to the server of another team; its old place is switched off, and the question stops there.
+   With A2A a way goes from one server to the other, and the question arrives. k.blocks draws the 3D diagrams of the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var HERE = { x: 186, y: 1000, z: 9.4 }, KATE = Object.assign({}, k.CAST.Kate, { pose: 'phone' });
+  var k = KIT, S = k.S, t = k.studio, L = k.when, sc;
   // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
   // hop: [[sentence, ms], ...], off: [sentence, ms, x, y] = where it goes }. A glass box has glass: 1. all(n, more) gives the entries of `go`
   k.blocks = function (id, items, on, cam) {
@@ -20,26 +20,27 @@
     }
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 124, u = x + 16, v = w - 32, c = x + w - 92, slot = function (yy) { return T.svg('<path d="M' + (u + 12) + ' ' + (yy + 2) + 'H' + (u + v - 12) + 'a10 10 0 0 1 10 10v38a10 10 0 0 1-10 10H' + (u + 12) + 'a10 10 0 0 1-10-10v-38a10 10 0 0 1 10-10Z" fill="#fff" stroke="#8496B8" stroke-width="1.5" stroke-dasharray="6 6"/>'); }, emp = function (id, yy, s, o) { return T.g(id, T.row(u + 18, yy, 62, s || 'Empty', 22, o || { c: T.MUT })); };
+    var line = function (a, b, col, da) { return T.svg('<path d="M' + c + ' ' + a + 'V' + b + '" stroke="' + col + '" stroke-width="5"' + (da ? ' stroke-dasharray="8 8"' : '') + '/>'); };
+    return T.top('h1', '', 'One app, two parts') + T.top('h2', '', 'The agent moved', T.CLAY) + T.top('h3', '', 'A2A joins them')
+      + T.svg(T.box(x, y, w, 232, 16, '#EAF1FC', 1.3) + T.box(x, y + 306, w, 122, 16, '#EAF1FC', 1.3)) + T.row(u + 2, y + 6, 32, 'Your server', 21, { b: 1 }) + T.row(u + 2, y + 312, 32, 'Server of another team', 21, { b: 1 })
+      + slot(y + 154) + slot(y + 350) + emp('e1', y + 154) + emp('e3', y + 154, 'Switched off', { c: T.CLAY, b: 1 }) + emp('e4', y + 154, 'Works again', { c: '#1F5F40', b: 1 }) + emp('e2', y + 350) + line(y + 106, y + 154, T.BLUE)
+      + T.g('ln', line(y + 216, y + 350, '#2F7D55')) + T.bar('br', x, y + 246, w, 46, 'A2A: one standard way', { fill: '#CFE8DF', b: 2, z: 23 })
+      + T.bar('app', u, y + 44, v, 62, 'Your app', { fill: '#C6D9F6', b: 1, z: 24 }) + T.bar('ag', u, y + 154, v, 62, 'Help agent', { fill: '#C6D9F6', b: 1, z: 24 })
+      + T.g('q', T.bar('q1', c - 60, y + 54, 120, 42, '', { fill: T.BLUE }) + T.bar('q2', c - 60, y + 54, 120, 42, '', { fill: '#B24A31' }) + T.row(c - 60, y + 54, 42, 'A fee?', 22, { c: '#fff', b: 1, w: 120, al: 'center' }))
+      + T.bar('s0', x, y + 437, w, 52, 'The agent reads the help pages', { mid: 1 }) + T.bar('s1', x, y + 437, w, 52, 'The question reaches nobody', { fill: '#F6D5CB', b: 1, c: T.CLAY, mid: 1 }) + T.bar('s2', x, y + 437, w, 52, 'The question arrives', { fill: '#CFE8DF', b: 1, mid: 1 });
+  };
+  sc = k.scr({ id: 'a1', pair: 'kate-phone', clean: 1, big: { x: 0 }, tag: 'Kate, customer', app: 'Bill app', sad: [5, '@help'], three: [2, '@help'], off: [6, '@a2a'], panel: panel,
+    chat: [{ me: ['Is there a fee', 'for a debit card?'], on: [1, '@is'] }, { from: 'Bill app', it: ['The help service', 'is not available.'], think: [2, '@app'], on: [5, '@help'] }] });
+  sc.play('h1', {}, [[3, '@moved', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@moved', { o: 1 }, 300, -200], [6, '@a2a', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@a2a', { o: 1 }, 300, -200]]);
+  sc.play('e1', { o: 0 }, [[3, '@moved', { o: 1 }, 300, -350], [4, '@switched', { o: 0 }, 160, 160]]); sc.play('e3', { o: 0 }, [[4, '@switched', { o: 1 }, 260], [6, '@standard', { o: 0 }, 160]]); sc.play('e4', { o: 0 }, [[6, '@give', { o: 1 }, 260, -400]]); sc.play('e2', {}, [[3, '@moved', { o: 0 }, 200, -350]]);
+  sc.play('ag', {}, [[3, '@moved', { y: 196 }, 1100]]);
+  sc.play('q', { x: 30, o: 0 }, [[2, '@this', { x: 0, o: 1 }], [4, '@call', { y: 110 }, 900], [6, '@standard', { y: 306 }, 1300, -300]]);
+  sc.fade('q2', 0, [[4, '@switched', 1], [6, '@standard', 0]]);
+  sc.play('s0', { in: 1 }, [[2, '@reads', {}, 300], [4, '@switched', { o: 0 }, 200, 100]]); sc.play('s1', { in: 1 }, [[4, '@switched', {}, 300], [6, '@a2a', { o: 0 }, 200]]); sc.play('s2', { in: 1 }, [[6, '@give', {}, 300, -400]]);
+  sc.fade('ln', 0, [[6, '@standard', 1, 300, 300]]); sc.play('br', { x: 60, o: 0 }, [[6, '@standard', { x: 0, o: 1 }, 500, 500]]);
   S[1] = function () {
-    var T = { rx: 6, ry: -20 }, s = t.light(), hide = { x: 0, y: 0, o: 0 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, T, m); };
-    var APP = P(782, 424), NEAR = P(990, 424), FAR = P(1102, 424), TOPA = P(782, 306), OVER = P(944, 290), TOPB = P(1102, 306), LIE = { x: 912, y: 574, z: 70, rx: 20, ry: -14, rz: -10 }, ASIDE = { x: 690, y: 590, z: 40, rx: 22, ry: -14, rz: -10, s: .7 }, BR = P(948, 392, { z: -50 });
-    var Q = { fs: 32, d: 60, r: 18 };
-    s += t.person('h1p', KATE, { on: 0, off: 6 }, HERE) + t.person('h1q', Object.assign({}, KATE, { mood: 'sad' }), { on: 5, off: 6, wait: 0 }, HERE) + t.tag(100, 604, 'Kate', 'customer', { on: 1, off: 6, wait: '@kate' });
-    s += t.scene(t.shade('h1f', 660, 84, .15) + t.solid('h1m', 'Your app', 190, 142, 'white', { fs: 32, d: 96, r: 22 }) + t.solid('h1b', 'A2A', 150, 52, 'mint', { fs: 30, d: 96, r: 12 }) + t.solid('h1h', 'Help agent', 206, 142, 'violet', { fs: 32, d: 96, r: 22 }) + t.solid('h1a', 'Fee?', 150, 76, 'blue', Q) + t.solid('h1x', 'Fee?', 150, 76, 'clay', Q) + t.solid('h1n', 'Fee?', 150, 76, 'blue', Q), { on: 0 }, 'h1c');
-    s += t.says(306, 44, ['Is there a fee', 'for a debit card?'], { on: 1, off: 6, wait: '@is' }, { size: 30, tail: 34 }) + t.sheet(372, 206, 312, 172, 'Bill app', { on: 5, off: 6, wait: 0 }, 1) + t.words(400, 272, 31, ['The help service', 'is not available.'], { on: 5, off: 6, wait: '@help' });
-    s += t.stamp(1004, 214, 'Moved', { on: 3, off: 5, wait: '@moved' }) + t.note(1110, 512, 'Another team', { on: 3, wait: '@another' });
-    s += t.name(84, 86, ['A2A'], ['Agent to agent: a standard', 'to give work to an agent'], { on: 6, wait: '@a2a' }, '@means', 124);
-    s += t.promise(92, 420, [['Find the agent', '@find'], ['Follow its work', '@follow'], ['Share your own', '@share']], 7);
-    function rest(o) { t.move('h1f', false, [[0, { x: 970, y: 604, z: -240 }]]); [['h1m', APP], ['h1h', o.h || FAR], ['h1a', o.a], ['h1x', o.x], ['h1n', o.n], ['h1b', o.b]].forEach(function (q) { t.move(q[0], false, [[0, q[1] || hide]]); }); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest({ h: NEAR }); },
-      1: function (mv) { rest({ h: NEAR, a: TOPA }); t.move('h1a', mv, t.drop(TOPA, L(1, '@fee', -300), 700, 170)); if (mv) { t.sway('h1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['h1p', 'h1q'].forEach(function (id) { t.sway(id, 30000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { rest({ h: NEAR, a: TOPA }); var a = L(2, '@agent', 0); t.move('h1h', mv, [[0, NEAR], [a, NEAR, t.IO], [a + 320, P(990, 412, { z: 50 }), t.IO], [a + 900, NEAR]]); },
-      3: function (mv) { rest({ a: TOPA }); var a = L(3, '@moved', -200); t.move('h1h', mv, [[0, NEAR], [a, NEAR, t.IO], [a + 1100, FAR]]); },
-      4: function (mv) { rest({ x: LIE }); var a = L(4, '@question', 0), way = [[0, TOPA], [a, TOPA, t.IO], [a + 520, OVER, t.IN], [a + 1050, LIE, t.OUT], [a + 1160, Object.assign({}, LIE, { y: LIE.y - 9 }), t.IN], [a + 1260, LIE]]; if (mv) { t.move('h1a', true, way); t.tint('h1a', 'h1x', way, a + 450, 300); } },
-      5: function () { rest({ x: LIE }); },
-      6: function (mv) { rest({ x: ASIDE, b: BR, n: TOPB }); var a = Math.max(900, L(6, '@standard', -200)), b = L(6, '@give', 0); t.move('h1x', mv, [[0, LIE], [60, LIE, t.IO], [900, ASIDE]]); t.move('h1b', mv, t.drop(BR, a, 700, 160)); t.move('h1n', mv, [[0, Object.assign({}, TOPA, { o: 0 })], [b, Object.assign({}, TOPA, { o: 0 })], [b + 200, TOPA, t.IO], [b + 700, P(944, 326), t.IO], [b + 1250, TOPB]]); },
-      7: function () { rest({ x: ASIDE, b: BR, n: TOPB }); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['A2A'], ['Agent to agent: a standard', 'to give work to an agent'], { on: 6, wait: '@a2a+300' }, '@means', 124) + t.promise(92, 420, [['Find the agent', '@find'], ['Follow its work', '@follow'], ['Share your own', '@share']], 7) };
   };
 })();

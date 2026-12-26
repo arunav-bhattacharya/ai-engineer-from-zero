@@ -1,6 +1,7 @@
-/* Step 1, the opening, in the studio look: a chat is a thick board, and the promise lies on it as a solid note. A new chat starts: the board tips, the notes slide off, the promise turns to clay and falls. The new board is empty. */
+/* Step 1, the opening in three parts: Alice at the market, the phone with the promise and one week later a new chat that does not know it, and behind the scene the old chat, the memory and the new chat, one below the other. Nothing goes from the old chat to the new one.
+   At the title the note goes into the memory, and from there into the new chat. The helpers of k.d3 are for the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
+  var k = KIT, S = k.S, t = k.studio, sc;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
   var blk = function (id, W, H, d, c, inner, r, at) {
     var i, s = '<div class="a d3"' + (id ? ' id="' + id + '"' : '') + ' style="left:' + -W / 2 + 'px;top:' + -H / 2 + 'px;width:' + W + 'px;height:' + H + 'px;' + (at ? 'transform:' + at + ';' : '') + '">', R = 'border-radius:' + (r || 20) + 'px;';
@@ -19,29 +20,35 @@
   // a block turns to another colour at `a` ms and only then goes its way (rest: keys from a + 250 on). Both keep their solid side, also while they wait
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE };
-  var WHO = { pose: 'phone', top: '#8E78A8', topD: '#745F8E', hair: '#8A4B2E', long: 1, skin: '#E3B99A', skinD: '#C99C7D', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  // a place on a board that is also turned in its own plane
-  var onz = function (B, q) { var r = (B.rz || 0) * Math.PI / 180, x = q.x || 0, y = q.y || 0; return P(t.on(B, { x: x * Math.cos(r) - y * Math.sin(r), y: x * Math.sin(r) + y * Math.cos(r), z: q.z }), { rz: (B.rz || 0) + (q.rz || 0) }); };
+  // a message in the phone: own chat, because the old chat goes away before the new one starts. me = 1: of the person
+  var bub = function (b, T, id, y, ls, me) { return '<div class="a" id="' + T.id(id) + '" style="inset:0"><div class="a" style="' + (me ? 'right:' + (1280 - b.x - b.w) : 'left:' + b.x) + 'px;top:' + y + 'px;padding:13px 17px 14px;border-radius:22px;border-bottom-' + (me ? 'right' : 'left') + '-radius:7px;background:' + (me ? T.BLUE : '#E8EDF5') + ';color:' + (me ? '#fff' : '#17233F') + ';font-size:calc(var(--hk)*22px);line-height:1.26;white-space:nowrap;font-weight:var(--h0)"><span class="t">' + ls.join('<br>') + '</span></div></div>'; };
+  var dots = function (b, T, id, y) { return T.g(id, T.svg(T.box(b.x, y, 86, 50, 22, '#E8EDF5', 0) + [0, 1, 2].map(function (j) { return '<circle cx="' + (b.x + 25 + j * 18) + '" cy="' + (y + 25) + '" r="5.500" fill="#8FA3C8"/>'; }).join(''))); };
+  var mark = function (b, T, id, y, s, bad) { return T.g(id, T.svg((bad ? T.cross : T.tick)(b.x + 14, y + 14, 13)) + T.row(b.x + 38, y, 28, s, 22.5, { c: bad ? T.CLAY : '#2F7D55', b: 2 })); };
+  var body = function (b, T) {
+    var y = b.y + 4;
+    return bub(b, T, 'u1', y, ['Never take money', 'before the 1st.'], 1) + T.g('f1', T.t(b.x + 2, y + 116, 'Assistant', 19, { c: T.MUT })) + dots(b, T, 'w1', y + 144) + bub(b, T, 'r1', y + 144, ['I will remember', 'that.'])
+      + T.g('nc', T.row(b.x, y - 4, 28, 'New chat', 20, { c: T.MUT, b: 1, w: b.w, al: 'center' })) + bub(b, T, 'u2', y + 38, ['Please pay my', 'electric bill.'], 1) + T.g('f2', T.t(b.x + 2, y + 154, 'Assistant', 19, { c: T.MUT })) + dots(b, T, 'w2', y + 182) + bub(b, T, 'r2', y + 182, ['Paid today.']) + mark(b, T, 'x2', y + 256, 'Payment bounced', 1) + mark(b, T, 'x3', y + 296, 'Fee: $25', 1);
+  };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, dash = function (y, c) { return T.svg(T.box(x, y, w, 54, 11, '#FFFFFF', 1.4, c || '#8FA3C8').replace('stroke-linejoin', 'stroke-dasharray="7 6" stroke-linejoin')); }, lab = function (y, s) { return T.t(x + 2, y, s, 21, { c: T.MUT }); };
+    return T.top('h1', '', 'The model kept nothing') + T.top('h2', '', 'Saved, and sent again')
+      + lab(162, 'Chat of last week') + dash(190) + dash(252) + T.bar('a', x, 190, w, 54, 'Not before the 1st', { fill: '#DCE7F8', z: 24 }) + T.bar('a2', x, 252, w, 54, 'I will remember that.', { fill: '#F3F6FB', z: 23 })
+      + T.svg(T.box(x, 324, w, 118, 14, '#F3F6FB', 1.3)) + T.g('mb', T.svg(T.box(x, 324, w, 118, 14, T.BLUE, 1.3))) + T.g('m1', T.row(x + 18, 324, 50, 'Memory', 23, { b: 1 })) + T.g('m2', T.row(x + 18, 324, 50, 'Memory', 23, { b: 1, c: '#fff' })) + T.g('no', T.row(x + 18, 374, 54, 'No notes', 23, { c: T.CLAY, b: 1 }))
+      + lab(458, 'New chat') + dash(486) + T.g('gone', dash(486, T.CLAY) + T.row(x + 18, 486, 54, 'The promise is gone', 23, { c: T.CLAY, b: 1 }))
+      + T.bar('q', x, 548, w, 48, 'Please pay my electric bill.', { fill: '#F3F6FB', z: 23 }) + T.bar('bad', x, 604, w, 48, '', { fill: '#F6D5CB' }) + T.bar('good', x, 604, w, 48, '', { fill: '#CFE8DF' }) + T.g('p1', T.row(x + 18, 604, 48, 'Paid today: $25 fee', 23, { b: 1, c: T.CLAY })) + T.g('p2', T.row(x + 18, 604, 48, 'I pay it on the 1st.', 23, { b: 1 }))
+      + T.bar('m', x + 10, 378, w - 20, 54, 'Not before the 1st', { fill: '#DCE7F8', z: 24 }) + T.bar('s', x, 486, w, 54, 'Not before the 1st', { fill: '#CFE8DF', z: 24 });
+  };
+  sc = k.scr({ id: 'm6', pair: 'alice-phone', clean: 1, big: { x: 0 }, tag: 'Alice, customer', app: 'Bill app', sad: [4, '@bounces'], three: [5, '@the'], off: [6, '@missing'], ray: [1, '@never'], body: body, panel: panel });
+  var NEW = [3, '@opens', { x: -24, o: 0 }, 300], IN = function (id, a, w, more) { sc.play(id, { in: 1 }, [[a, w, {}, 300]].concat(more || [])); };
+  IN('u1', 1, '@never', [NEW]); IN('f1', 2, '@assistant', [NEW]); IN('w1', 2, '@assistant', [[2, '@will', { o: 0 }, 60, 90]]); IN('r1', 2, '@will', [NEW]); IN('nc', 3, '@new'); IN('u2', 3, '@please'); IN('f2', 4, '@the'); IN('w2', 4, '@the', [[4, '@today', { o: 0 }, 60, 90]]); IN('r2', 4, '@today'); IN('x2', 4, '@bounces'); IN('x3', 4, '@fee');
+  sc.play('h1', {}, [[6, '@saves', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[6, '@saves', { o: 1 }, 300, -200]]);
+  // the old chat goes away; at the title its first message comes back, a copy goes into the memory and from there into the new chat
+  sc.play('a', {}, [[5, '@chat', { o: 0 }, 420], [6, '@memory', { o: 1 }, 320]]); sc.play('a2', {}, [[5, '@chat', { o: 0 }, 420, -240], [6, '@memory', { o: 1 }, 320, -160]]);
+  sc.play('gone', { o: 0 }, [[5, '@promise', { o: 1 }], [6, '@sends', { o: 0 }, 200]]);
+  sc.fade('mb', 0, [[6, '@memory', 1, 400]]); sc.play('m1', {}, [[6, '@memory', { o: 0 }, 160]]); sc.play('m2', { o: 0 }, [[6, '@memory', { o: 1 }, 260, -160]]); sc.play('no', {}, [[6, '@memory', { o: 0 }, 200]]);
+  sc.play('m', { y: -188, o: 0 }, [[6, '@saves', { o: 1 }, 40, 350], [6, '@saves', { y: 0 }, 640, 300]]); sc.play('s', { y: -108, o: 0 }, [[6, '@sends', { o: 1 }, 40], [6, '@sends', { y: 0 }, 640, -60]]);
+  sc.fade('good', 0, [[6, '@again', 1]]); sc.play('p1', {}, [[6, '@again', { o: 0 }, 160]]); sc.play('p2', { o: 0 }, [[6, '@again', { o: 1 }, 260, -160]]);
   S[1] = function () {
-    var B = { x: 850, y: 424, ry: -26, rx: 10, rz: 0 }, T = P(B, { x: 876, y: 396, rz: 34 }), s = t.light(), tr = {}, N = { x: 0, y: -48, z: 32 }, M1 = { x: -92, y: 62, z: 26 }, M2 = { x: 84, y: 62, z: 26 }, F = { x: 988, y: 560, z: 190, rx: 26, rz: 8, s: .8 };
-    s += t.person('m6p', WHO, { on: 0, off: 6 }, HERE) + t.person('m6q', Object.assign({}, WHO, { mood: 'sad' }), { on: 4, off: 6, wait: '@fee' }, HERE) + t.tag(100, 604, 'Alice', 'customer', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene(grp('m6all', t.caustic('m6f', 700, 90) + blk('m6b', 440, 300, 60, PALE, '', 30) + blk('m6n', 340, 104, 34, t.KIND.me, txt(0, 0, 30, 'Not before the 1st', '#fff', 700), 20) + blk('m6x', 340, 104, 34, t.KIND.hot, txt(0, 0, 30, 'Not before the 1st', '#fff', 700), 20) + blk('m6m1', 150, 66, 28, WHITE, txt(0, 0, 25, 'Hello!', NAVY, 600), 18) + blk('m6m2', 160, 66, 28, WHITE, txt(0, 0, 25, 'Thanks.', NAVY, 600), 18) + blk('m6d', 300, 104, 34, WHITE, txt(0, 0, 32, 'Paid today', NAVY, 700), 20)), { on: 0 }, 'm6cam');
-    s += t.says(306, 40, ['Never take money', 'before the 1st.'], { on: 1, off: 3, wait: '@never' }, { size: 30, tail: 34 }) + t.says(306, 40, ['Please pay my', 'electric bill.'], { on: 3, off: 6, wait: '@please' }, { size: 30, tail: 34 });
-    s += t.sheet(354, 172, 370, 104, 'Bill assistant', { on: 2, off: 3, wait: '@says' }) + t.words(385, 228, 32, ['I will remember that.'], { on: 2, off: 3, wait: '@remember' });
-    s += t.stamp(640, 56, 'Payment bounced: $25 fee', { on: 4, off: 6, wait: '@bounces' }) + t.note(850, 616, 'Chat of last week', { on: 2, off: 3, wait: '@model' }) + t.note(770, 616, 'New chat', { on: 3, off: 6, wait: '@new' });
-    s += t.name(84, 96, ['Memory'], ['Notes that your app saves', 'and sends to the model again'], { on: 6, wait: '@memory' }, '@notes') + t.promise(92, 420, [['What to save', '@save'], ['What to keep out', '@keep'], ['How to stop a false note', '@false']], 7);
-    tr.m6all = { 0: function () { return [[0, { x: 60, z: -120 }]]; }, 1: function () { return [[0, { x: 60, z: -120 }, t.OUT], [1500, {}]]; }, 6: function () { return [[0, {}], [330, {}, t.IO], [1450, { x: 318, y: 176, s: .74 }]]; } };
-    tr.m6f = { 0: function () { return [[0, { x: 900, y: 616, z: -240, s: 1.1 }]]; } };
-    tr.m6b = { 0: function () { return [[0, B]]; }, 3: function () { var a = L(3, '@opens', 0); return [[0, B], [a, B, t.IO], [a + 520, T], [a + 1100, T, t.IO], [a + 1700, B]]; } };
-    tr.m6m1 = { 0: function () { return [[0, { o: 0 }]]; }, 1: function () { return t.drop(onz(B, M1), 500, 620, 200); } }; tr.m6m2 = { 0: function () { return [[0, { o: 0 }]]; }, 2: function () { return t.drop(onz(B, M2), L(2, '@says', 0), 620, 200); } };
-    // a small message leaves with the board: it slides to the low corner and falls out of the picture
-    var gone = function (id, M) { tr[id][3] = function () { var a = L(3, '@opens', 0), p = onz(T, M), e = onz(T, { x: M.x + 260, y: M.y, z: M.z }); return [[0, onz(B, M)], [a, onz(B, M), t.IO], [a + 520, p, t.IN], [a + 900, e, 'linear'], [a + 1250, P(e, { x: e.x + 110, y: 830, rz: 70 })], [a + 1251, { o: 0 }]]; }; }; gone('m6m1', M1); gone('m6m2', M2);
-    tr.m6n = { 0: function () { return [[0, { o: 0 }]]; }, 1: function () { return t.drop(onz(B, N), L(1, '@never', 0) + 500, 700, 240); } }; tr.m6x = { 0: function () { return [[0, { o: 0 }]]; } };
-    tr.m6d = { 0: function () { return [[0, { o: 0 }]]; }, 4: function () { return t.drop(onz(B, { x: 0, y: 0, z: 32 }), L(4, '@pays', 0), 700, 240); } };
-    var lost = function () { t.move('m6n', false, [[0, { o: 0 }]]); t.move('m6x', false, [[0, F]]); };
-    return { s: s, bare: 1, go: play(tr, 7, {
-      1: function (mv) { if (!mv) return; t.sway('m6cam', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['m6p', 'm6q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      3: function (mv) { if (!mv) return lost(); var a = L(3, '@opens', 0), p = onz(T, N), e = onz(T, { x: N.x + 120, y: N.y, z: N.z }), q = P(p, { s: 1.006 }); t.move('m6n', true, [[0, onz(B, N)], [a, onz(B, N), t.IO], [a + 520, p], [a + 770, p], [a + 771, P(p, { s: .001 })], [a + 790, { o: 0 }]]); t.move('m6x', true, [[0, P(q, { o: 0 })], [a + 520, P(q, { o: 0 })], [a + 760, q, t.IN], [a + 1080, e, t.IN], [a + 1520, F, t.OUT], [a + 1640, P(F, { y: F.y - 12 }), t.IN], [a + 1760, F]]); },
-      4: lost, 5: function (mv) { lost(); if (mv) { var a = L(5, '@promise', 0); t.move('m6x', true, [[0, F], [a, F, t.IO], [a + 420, P(F, { y: F.y - 34, rz: 4 }), t.IO], [a + 1200, P(F, { y: F.y - 34, rz: 4 }), t.IO], [a + 1600, F]]); } }, 6: lost, 7: lost }) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Memory'], ['Notes that your app saves', 'and sends to the model again'], { on: 6, wait: '@memory' }, '@notes', 104) + t.promise(92, 400, [['What to save', '@save'], ['What to keep out', '@keep'], ['How to stop a false note', '@false']], 7) };
   };
 })();

@@ -15,7 +15,7 @@
 
   // the animal doctor, one time
   S[3] = function () {
-    var s = '', R1 = t.R1, R2 = t.R2, X = 372, W = 400;
+    var s = '', R1 = t.R1, R2 = t.R2, X = 350, W = 400;
     s += t.person(OL, 156, 470, 1.4, { on: 0, now: ['1@olivia'] }, { pose: 'phone' }, 'Olivia') + t.desk(590, 440, 1.5, { on: 0, now: ['2@desk'] }) + t.tag('Front desk', 590, 540, { on: 2, now: ['2@desk'], wait: '@desk' });
     s += t.room(R1, { on: 0 }) + t.room(R2, { on: 0 }) + t.who(R1, -40, -14, t.ASS, { on: 0, now: ['3@assistant', '4@assistant'] }) + t.who(R2, -40, -14, t.DOC, { on: 0, now: ['3@doctor', '5@doctor'] }) + t.tag('Assistant', 836, 126, { on: 0, now: ['3@assistant', '4@assistant'] }) + t.tag('Doctor', 850, 396, { on: 0, now: ['3@doctor', '4@doctor', '5@doctor'] });
     s += t.paper(X, 112, W, 176, 'Two short questions', '#8E9F66', { on: 2, now: ['2@questions'], wait: '@asks' }) + t.row(X, 212, W, 'Does he walk normally?', '', { on: 2, wait: '@two' }) + t.row(X, 260, W, 'Does he eat?', '', { on: 2, wait: '@questions' });
@@ -35,10 +35,10 @@
 
   // step 5: one line of the page, or two lines and a sum
   S[5] = function () {
-    var s = '', X = 96, W = 420, RW = [['Rehearsal', 'Tuesday, 7 pm'], ['Fee, students half', '$20 a month'], ['Late fee', '$3'], ['Lost book', '$12']], Y = function (i) { return 218 + i * 66; }, pos = function (x, y) { return P(x, y); }, q = [['a5', '7 pm', 'sky', 760, 196, 3, '@line', 0], ['b5', '$10', 'mint', 760, 398, 6, '@ten', 1], ['c5', '$3', 'mint', 960, 398, 6, '@three', 2], ['d5', '$12', v.KIND.hot, 760, 560, 7, '@twelve', 3], ['e5', '$1', v.KIND.hot, 960, 560, 7, '@lost', 2]], sub = { a5: 'Both models', b5: 'Half fee', c5: 'Late fee', d5: 'Lost book', e5: 'Half late fee' };
+    var s = '', X = 96, W = 420, RW = [['Rehearsal', 'Tuesday, 7 pm'], ['Fee, students half', '$20 a month'], ['Late fee', '$3'], ['Lost book', '$12']], Y = function (i) { return 218 + i * 66; }, pos = function (x, y) { return P(x, y); }, q = [['a5', '7 pm', 'sky', 760, 196, 3, '@line', 0], ['b5', '$10', 'mint', 760, 398, 6, '@ten', 1], ['c5', '$3', 'mint', 960, 398, 6, '@three', 2], ['d5', '$12', v.KIND.hot, 760, 560, 7, '@twelve', 3], ['e5', '$1', v.KIND.hot, 960, 560, 7, '@twelve+500', 2]], sub = { a5: 'Both models', b5: 'Half fee', c5: 'Late fee', d5: 'Lost book', e5: 'Half late fee' };
     s += w.paper(X, 112, W, 366, 'The page of the choir', '#5E9698', { on: 0 }) + RW.map(function (r, i) { return w.row(X, Y(i), W, r[0], r[1], { on: 0, now: [['3@line'], ['5@two', '6@ten'], ['5@two', '6@three'], ['7@twelve']][i] }); }).join('');
     s += w.txt(580, 134, 'When does the rehearsal start?', { on: 2, now: [], wait: '@when' }, B) + w.txt(580, 312, 'Why must I pay $13 this month?', { on: 4, now: [], wait: '@why' }, B) + part(label(306, 536, 'No line says $13'), { on: 5, now: ['5@no'], wait: '@no' });
-    s += w.txt(580, 406, 'Large', { on: 6, wait: '@large' }) + w.txt(580, 568, 'Small', { on: 7, wait: '@small' }) + w.ok(1110, 196, { on: 3, wait: '@seven' }) + w.ok(1110, 398, { on: 6, wait: '@three' }) + w.no(1110, 560, { on: 7, wait: '@lost' }) + [398, 560].map(function (y, i) { return head(862, y + 10, '+', { on: i ? 7 : 6, wait: i ? '@lost' : '@three' }); }).join('') + v.scene(q.map(function (r) { return v.solid(r[0], r[1], r[0] === 'a5' ? 190 : 160, 90, r[2], { d: 58, fs: 30, r: 20, sub: sub[r[0]] }); }).join(''), { on: 0 }, 'c5s', CAM);
+    s += w.txt(580, 406, 'Large', { on: 6, wait: '@large' }) + w.txt(580, 568, 'Small', { on: 7, wait: '@small' }) + w.ok(1110, 196, { on: 3, wait: '@seven' }) + w.ok(1110, 398, { on: 6, wait: '@three' }) + w.no(1110, 560, { on: 7, wait: L(7, '@twelve') + 1100 }) + [398, 560].map(function (y, i) { return head(862, y + 10, '+', { on: i ? 7 : 6, wait: i ? L(7, '@twelve') + 900 : '@three' }); }).join('') + v.scene(q.map(function (r) { return v.solid(r[0], r[1], r[0] === 'a5' ? 190 : 160, 90, r[2], { d: 58, fs: 30, r: 20, sub: sub[r[0]] }); }).join(''), { on: 0 }, 'c5s', CAM);
     return { s: s, dy: 2, go: each(8, function (n, mv) { q.forEach(function (r) { var p = pos(r[3], r[4]), a = Object.assign({}, p, { x: 420, y: Y(r[7]) - 8, z: 90, s: .7 }); put(r[0], n >= r[5] ? p : off(p)); if (n === r[5]) { var c = L(n, r[6]); v.move(r[0], mv, [[0, off(a)], [Math.max(0, c - 200), off(a)], [Math.max(140, c - 60), a, v.IO], [Math.max(140, c - 60) + 900, p]]); } }); }) };
   };
 
