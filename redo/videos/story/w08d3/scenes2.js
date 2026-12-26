@@ -10,14 +10,14 @@
     var line = function (n, on, off, now, wt) { return w.src(R + 12, 218, RW - 24, 2, '    ' + C.k('if') + ' days_late &gt; ' + C.n(n) + ':', { on: on, off: off, now: now, wait: wt }); };
     s += w.ide(R, 108, RW, 204, 'fees.py', { on: 0 }, 'Python') + w.src(R + 12, 184, RW - 24, 1, C.k('def') + ' ' + C.f('late_fee') + '(days_late):', { on: 0, now: [] }) + line(0, 0, '3@changes', ['2@fee'], 0) + line(1, 3, '5@changes', ['3@number'], '@changes') + line(2, 5, undefined, ['5@number'], '@changes') + w.src(R + 12, 252, RW - 24, 3, '        ' + C.k('return') + ' ' + C.n(30), { on: 0, now: ['2@thirty'] }) + w.src(R + 12, 286, RW - 24, 4, '    ' + C.k('return') + ' ' + C.n(0), { on: 0, now: ['2@zero'] });
     s += w.txt(R, 350, 'Fee for 2 days late', { on: 2, wait: '@fee' }, B) + [['First code: &gt; 0', '$30', 2, '@thirty', 1], ['First change: &gt; 1', '$30', 4, '@red', 1], ['Second change: &gt; 2', '$0', 6, '@green', 0]].map(function (q, i) { var Y = 372 + i * 62; return part('<rect class="hl" x="' + (R - 5) + '" y="' + (Y - 5) + '" width="' + (RW + 10) + '" height="62" rx="11"/><rect class="sheet" x="' + R + '" y="' + Y + '" width="' + RW + '" height="52" rx="8"/>' + text(R + 22, Y + 34, q[0]) + text(R + 400, Y + 34, q[1], { a: 'end', s: w.bold }) + (q[4] ? k.xmark(R + 460, Y + 26) : k.tick(R + 460, Y + 26)), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })); }).join('');
-    s += w.note(X, 586, 'A real run of a small local model, shortened', { on: 2, wait: '@runs' }) + w.tag('The model picked each step', R + RW / 2, 596, { on: 7, now: ['7@picked'], wait: '@picked' });
+    s += [['run_tests', '@tests'], ['read_file', '@read'], ['edit_file', '@edit']].map(function (q, i) { return w.ltag(q[0], R + i * 168, 346, { on: 1, off: 2, now: ['1' + q[1]], wait: q[1] }); }).join('') + w.note(X, 586, 'A real run of a small local model, shortened', { on: 2, wait: '@runs' }) + w.tag('The model picked each step', R + RW / 2, 596, { on: 7, now: ['7@picked'], wait: '@picked' });
     return { s: s };
   };
 
   // step 12: the bill app
   S[12] = function () {
     var s = '', X = 96, W = 250, R = 374, RW = 810, y = function (i) { return 186 + i * 36; }, c = function (i, q, b, wt, now, bad) { return w.cmd(R + 12, y(i), RW - 24, q, { on: b, now: now, wait: wt }, bad); };
-    s += w.phone(X, 110, W, { on: 0, now: ['1@bill'] }, { name: 'Bill app' }) + w.chat(X, 110, W, [{ me: 1, t: ['Did both payments', 'go through? If one', 'failed, how much', 'is still due?'], o: { on: 2, now: ['2@user'], wait: '@did' } }, { t: ['PAY-0043 failed.', 'Still due: $41.75'], o: { on: 7, now: ['7@answer'], wait: '@writes' } }]);
+    s += k.person('Max', X + W / 2, 300, 1.8, { on: 0, off: 2, now: ['1@max'] }) + w.phone(X, 110, W, { on: 2, now: [], wait: 0 }, { name: 'Bill app' }) + w.chat(X, 110, W, [{ me: 1, t: ['Did both payments', 'go through? If one', 'failed, how much', 'is still due?'], o: { on: 2, now: ['2@user'], wait: '@did' } }, { t: ['PAY-0043 failed.', 'Still due: $41.75'], o: { on: 7, now: ['7@answer'], wait: '@writes' } }]);
     s += w.txt(R, 616, 'Its tools: get_payment_status, get_bill', { on: 1, wait: '@tools' }, { c: 'k' });
     s += w.term(R, 112, RW, 400, 'What the loop does', { on: 0, now: ['1@loop'] }) + c(0, '$ uv run python w08/agent_loop.py', 1, '@loop', ['1@loop']) + c(1, 'step 1: get_payment_status("PAY-0042")', 3, '@asks', ['3@payments']) + c(2, 'step 1: get_payment_status("PAY-0043")', 3, '@both', ['3@payments']);
     s += c(3, '-&gt; PAY-0042: POSTED', 4, '@one', ['4@through']) + c(4, '-&gt; PAY-0043: FAILED', 4, '@failed', ['4@failed'], 1) + c(5, '   bill_id: BILL-1002', 4, '@names', ['4@bill', '5@bill']) + c(6, 'step 2: get_bill("BILL-1002")', 5, '@asks', ['5@asks']) + c(7, '-&gt; amount_due_usd: 41.75', 6, '@says', ['6@forty']) + c(8, 'stop_reason: end_turn', 7, '@ends', ['7@ends']);
@@ -40,6 +40,7 @@
   S[14] = function () {
     var s = '', X = 96, V = 700;
     s += t.card(X, 116, 420, ['Answer of the model', 'Amount due: $500.00'], { on: 1, now: ['2@amount', '2@five'], wait: '@answer' }, t.RED);
+    s += k.d3.duo(V, 116, 484, 'Your code checks it', 'Before the user sees it', { on: 1, off: 3, now: ['1@checks'], wait: '@checks' }, '#7FA487', { c: 'k' }, { on: 1, off: 3, wait: '@before' });
     s += part(text(V, 128, 'Tool results', B), KP({ on: 3, wait: '@tool' })) + ['PAY-0042: POSTED', 'PAY-0043: FAILED, bill BILL-1002'].map(function (r, i) { return t.msg(V, 146 + i * 62, 484, r, GREEN, { on: 3, now: ['3@result'], wait: L(3, '@tool', 0) + i * 260 }); }).join('');
     s += part(arrow('M524,168 H676', [688, 168], NAVY, { dash: 1 }) + label(606, 212, '$500.00?'), { on: 3, cls: 'keep', wait: '@is' }) + part(k.cross(606, 168), KP({ on: 4, wait: '@not' }));
     s += t.card(X, 300, 420, ['Second try', 'Read the bill first.'], { on: 4, now: ['4@again', '4@read'], wait: '@asks' }) + part(arrow('M524,347 H676', [688, 347], NAVY), { on: 4, cls: 'draw keep', wait: '@more' }) + t.model(784, 340, .66, 'm13', { on: 4, now: ['4@model'], wait: '@model' }, 0);
@@ -55,6 +56,7 @@
       ['Is the answer in the text you send?', 'Example: make a text shorter', 'Yes', 'One call is enough', 'No tools, no loop', 2, 2, '@text', '@one', '@enough', 'No'],
       ['Are the steps always the same?', 'Example: a report each night', 'Yes', 'Write the steps in code', 'It costs less', 3, 3, '@same', '@write', '@costs', 'No'],
       ['Does a step need the last result?', 'Example: repair a red test', 'Yes', 'Use the agent loop', 'With limits and a check', 4, 4, '@result', '@use', '@loop']], { n: 1, nw: '@three', w: 520, rx: 780, g: 142, y: 112 });
+    s += w.tag('Does this job need an agent?', 640, 310, { on: 1, off: 2, now: ['1@every'], wait: '@every' });
     s += ['Repair a red test', 'Find an error in a log', 'Answer about a bill'].map(function (q, i) { return w.ltag(q, [96, 340, 620][i], 584, { on: 5, now: [['5@repair', '5@error', '5@answer'][i]], wait: ['@repair', '@look', '@answer'][i] }); }).join('') + w.txt(880, 592, 'Good jobs for a loop', { on: 5, wait: '@example' }, B) + w.note(1184, 634, 'Next: Workflow or agent?', { on: 6, wait: '@lesson' }, 'end');
     return { s: s };
   };

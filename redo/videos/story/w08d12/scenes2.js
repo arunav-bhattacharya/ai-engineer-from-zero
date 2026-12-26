@@ -16,7 +16,7 @@
   // step 11: the test with a false service
   S[11] = function () {
     var s = '', X = 96, WD = 640, R = 768, RW = 416;
-    s += t.file(X, 112, WD, 'test_silent.py', [[C.k('def') + ' ' + C.f('silent_service') + '(name, args):', { on: 2, now: ['2@false', '3@call'], wait: '@builds' }], ['    time.' + C.f('sleep') + '(' + C.n('60') + ')', { on: 3, now: ['3@sleeps'], wait: '@sleeps' }], ['', { on: 3, wait: 0 }], [C.k('def') + ' ' + C.f('test_silent_service') + '():', { on: 4, wait: 0 }], ['    result, seconds = ' + C.f('run_with') + '(silent_service)', { on: 4, now: ['4@run'], wait: 200 }], ['    ' + C.k('assert') + ' seconds &lt; ' + C.n('5'), { on: 4, now: ['4@five'], wait: '@less' }], ['    ' + C.k('assert') + ' result.' + C.f('startswith') + '(' + C.s('"FAILED"') + ')', { on: 4, now: ['4@failed'], wait: '@result' }]], { on: 1, wait: '@test' });
+    s += t.file(X, 112, WD, 'test_silent.py', [[C.k('def') + ' ' + C.f('silent_service') + '(name, args):', { on: 2, now: ['2@false', '3@call'], wait: '@cannot' }], ['    time.' + C.f('sleep') + '(' + C.n('60') + ')', { on: 3, now: ['3@sleeps'], wait: '@sleeps' }], ['', { on: 4, wait: 0 }], [C.k('def') + ' ' + C.f('test_silent_service') + '():', { on: 4, wait: 0 }], ['    result, seconds = ' + C.f('run_with') + '(silent_service)', { on: 4, now: ['4@run'], wait: 200 }], ['    ' + C.k('assert') + ' seconds &lt; ' + C.n('5'), { on: 4, now: ['4@five'], wait: '@less' }], ['    ' + C.k('assert') + ' result.' + C.f('startswith') + '(' + C.s('"FAILED"') + ')', { on: 4, now: ['4@failed'], wait: '@result' }]], { on: 1, wait: '@writes' });
     s += w.who('Kate', 976, 270, 1.6, { on: 0, off: 5, now: ['1@kate'] });
     s += w.txt(R, 134, 'Without the limit', { on: 5, wait: 0 }, B) + t.shell(R, 152, RW, 2, 'Terminal', [['$ uv run pytest', { on: 5, wait: 200 }], ['1 failed', { on: 5, now: ['5@fails'], wait: '@fails' }, 1]], { on: 5, wait: 0 });
     s += w.txt(R, 336, 'With the limit', { on: 6, wait: 0 }, B) + t.shell(R, 354, RW, 2, 'Terminal', [['$ uv run pytest', { on: 6, wait: 200 }], ['1 passed', { on: 6, now: ['6@passes'], wait: '@passes' }]], { on: 6, wait: 0 });
@@ -67,7 +67,7 @@
       ['Your own loop, with tools?', 'As in the app of Kate', 'Build each part', 'Limits, FAILED, state, trace', 6, 7, '@tools', '@build', '@limits', NAVY]];
     P.forEach(function (r, i) {
       var y = Y[i], g = { on: r[5], now: [r[5]], wait: r[7] };
-      s += t.num(112, y + 47, i + 1, { on: i ? 1 : 0, now: [r[4]], wait: i ? '@three+' + i * 250 : 0 }) + duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4]], wait: 0 }, '#8DA3C4', 0, { on: r[4], wait: r[6] });
+      s += t.num(112, y + 47, i + 1, { on: i ? 1 : 0, now: [r[4]], wait: i ? '@three+' + i * 250 : 0 }) + duo(X, y, W, r[0], r[1], { on: i ? 1 : 0, now: [r[4]], wait: i ? '@three+' + i * 250 : 0 }, '#8DA3C4', 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[9] === NAVY ? NAVY : GREEN) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: bold }), KP(Object.assign({}, g, { now: [] })));
       s += duo(RX, y, RW, r[2], r[3], g, r[9], {}, { on: r[5], wait: r[8] });
       if (i < 2) s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], { on: P[i + 1][4], now: [], wait: 0 }, '#8793AC', { a: 90 }) + w.txt(X + 82, y + 142, 'Next question', { on: P[i + 1][4], wait: 0 }, { c: 'k' });
@@ -79,7 +79,7 @@
   // step 16: two columns. Each rule has its reason under it
   S[16] = function () {
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 114, CO = [['Do', '#E3EFE3', [
-      ['Limit each tool call', 'One silent tool stops the whole run', 2, '@limit', '@silent'],
+      ['Limit each tool call', 'One silent tool stops the whole run', 2, '@give', '@limit'],
       ['Turn faults into a clear FAILED', 'So the model does not guess', 3, '@turn', '@guess'],
       ['Save before each model call', 'No finished call runs again', 4, '@save', '@finished'],
       ['Break each part on purpose', 'Five runs: one good run proves nothing', 5, '@break', '@five']]],

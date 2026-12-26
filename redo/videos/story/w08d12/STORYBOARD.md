@@ -23,25 +23,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The answer that never comes |  | 39 s |
-| 2 | An empty chat |  | 31 s |
-| 3 | A clock that does not help |  | 26 s |
-| 4 | The office of the lawyer | Office | 22 s |
-| 5 | Only music | Office | 17 s |
-| 6 | The red note | Office | 20 s |
-| 7 | The same in the app |  | 23 s |
-| 8 | The harness |  | 35 s |
-| 9 | A limit for each call |  | 27 s |
-| 10 | The same question again |  | 33 s |
-| 11 | A test with a silent service |  | 32 s |
-| 12 | An okay with no data |  | 27 s |
-| 13 | Save before each call |  | 33 s |
-| 14 | Break it on purpose |  | 30 s |
-| 15 | When do you need a harness? |  | 32 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | The answer that never comes |  | 40 s |
+| 2 | An empty chat |  | 33 s |
+| 3 | A clock that does not help |  | 27 s |
+| 4 | The office of the lawyer | Office | 23 s |
+| 5 | Only music | Office | 18 s |
+| 6 | The red note | Office | 21 s |
+| 7 | The same in the app |  | 24 s |
+| 8 | The harness |  | 36 s |
+| 9 | A limit for each call |  | 28 s |
+| 10 | The same question again |  | 34 s |
+| 11 | A test with a silent service |  | 33 s |
+| 12 | An okay with no data |  | 28 s |
+| 13 | Save before each call |  | 34 s |
+| 14 | Break it on purpose |  | 32 s |
+| 15 | When do you need a harness? |  | 34 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:23.
+Total: about 8:44.
 
 ### 1. The answer that never comes
 

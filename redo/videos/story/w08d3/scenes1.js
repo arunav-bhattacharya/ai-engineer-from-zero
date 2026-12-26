@@ -6,13 +6,14 @@
   S[2] = function () {
     var s = '', X = 96, W = 470, R = 590, RW = 594, l = function (i) { return 252 + i * 38; };
     s += k.person('Max', R + RW / 2, 420, 2, { on: 0, off: '4@starts', now: ['1@max', '3@he'] });
-    s += w.win(X, 110, W, 124, 'Bill app', 'web', { on: 0, now: ['2@app'] }) + w.txt(X + 24, 204, 'Payment, 2 days late', { on: 0 }) + w.txt(X + W - 24, 204, 'Fee: $30', { on: 0, off: '6@green', now: [] }, { a: 'end', c: 'badt' }) + w.txt(X + W - 24, 204, 'Fee: $0', { on: 6, wait: '@green' }, { a: 'end', c: 'okt' });
+    s += w.tag('This time he watches it', R + RW / 2, 580, { on: 1, off: 2, now: ['1@watches'], wait: '@watches' });
+    s += w.win(X, 110, W, 124, 'Bill app', 'web', { on: 2, now: ['2@app'], wait: 0 }) + w.txt(X + 24, 204, 'Payment, 2 days late', { on: 2, wait: '@payment' }) + w.txt(X + W - 24, 204, 'Fee: $30', { on: 2, wait: '@payment', off: '6@green', now: [] }, { a: 'end', c: 'badt' }) + w.txt(X + W - 24, 204, 'Fee: $0', { on: 6, wait: '@green' }, { a: 'end', c: 'okt' });
     s += w.ltag('New rule: 2 days late, no fee', X, 268, { on: 2, now: ['2@late'], wait: '@late' });
     s += w.ide(X, 302, W, 142, 'test_fees.py', { on: 3, now: ['3@test'], wait: 0 }) + w.src(X + 12, 384, W - 24, 1, C.k('def') + ' test_no_fee_two_days():', { on: 3, now: [], wait: '@writes' }) + w.src(X + 12, 418, W - 24, 2, '    ' + C.k('assert') + ' late_fee(2) == 0', { on: 3, now: [], wait: '@rule' });
-    s += w.term(X, 460, W, 142, 'Terminal', { on: 3, now: ['3@terminal'], wait: '@runs' }) + w.cmd(X + 12, 532, W - 24, '$ pytest -q', { on: 3, now: ['3@pytest'], wait: '@runs' }) + w.cmd(X + 12, 570, W - 24, '1 failed, 1 passed', { on: 3, now: ['3@red'], wait: '@red' }, 1);
+    s += w.term(X, 460, W, 142, 'Terminal', { on: 3, now: [], wait: '@runs' }) + w.cmd(X + 12, 532, W - 24, '$ pytest -q', { on: 3, now: ['3@pytest'], wait: '@runs' }) + w.cmd(X + 12, 570, W - 24, '1 failed, 1 passed', { on: 3, now: ['3@red'], wait: '@red' }, 1);
     s += w.claude(R, 110, RW, 492, { on: 4, now: ['4@agent'], wait: '@starts' }, { cwd: '~/bill-app' }) + w.you(R + 12, l(0), RW - 24, 'the late fee test is red, repair it', { on: 4, wait: '@program' });
     s += w.did(R + 12, l(1), RW - 24, 'Bash', 'pytest -q', { on: 5, now: ['5@runs'], wait: '@runs' }) + w.out(R + 12, l(2), RW - 24, '1 failed, 1 passed', { on: 5, now: [], wait: '@runs+350' }, 1) + w.did(R + 12, l(3), RW - 24, 'Read', 'fees.py', { on: 5, now: ['5@reads'], wait: '@reads' }) + w.did(R + 12, l(4), RW - 24, 'Update', 'fees.py', { on: 5, now: ['5@changes'], wait: '@changes' }) + w.out(R + 12, l(5), RW - 24, 'Changed 1 line', { on: 5, now: [], wait: '@line' }) + w.did(R + 12, l(6), RW - 24, 'Bash', 'pytest -q', { on: 5, now: ['5@runs#2'], wait: '@runs#2' }) + w.out(R + 12, l(7), RW - 24, '2 passed', { on: 6, now: ['6@green'], wait: '@green' }) + w.says(R + 12, l(8), RW - 24, 'The late fee test is green.', { on: 6, now: ['6@stops'], wait: '@stops' });
-    s += w.note(R + RW, 640, 'A drawing of the screen', { on: 4, wait: '@claude' }, 'end') + w.tag('Who picked these steps?', X + W / 2, 624, { on: 7, now: ['7@who'], wait: '@who' });
+    s += w.note(R + RW, 640, 'A drawing of the screen', { on: 4, wait: '@claude' }, 'end') + w.tag('Who picked these steps?', X + W / 2, 625, { on: 7, now: ['7@who'], wait: '@who' });
     return { s: s };
   };
 
@@ -30,7 +31,7 @@
 
   // step 5: the desk with the job card, the clock and the price list
   S[5] = function () {
-    var s = '', X = 700, W = 484, Y = 112, R = function (i) { return Y + 112 + i * 44; };
+    var s = '', X = 700, W = 484, Y = 112, R = function (i) { return Y + 108 + i * 50; };
     s += t.room({ on: 0 }) + t.car({ on: 0 }, A, { wheel: 0 }) + t.mech({ on: 0, now: ['1@mechanic', '2@mechanic', '4@mechanic'] }) + t.desk({ on: 0, off: 5, now: ['1@desk', '2@desk', '4@desk'] }) + t.desk({ on: 5, now: ['5@desk'], wait: 0 }, A, { who: Object.assign({ pose: 'phone' }, t.DESK) }) + t.max({ on: 0, now: ['3@max', '5@max'] });
     s += w.tag('Desk: owns the job', 502, 610, { on: 1, now: ['1@owns'], wait: '@owns' }) + w.tag('Mechanic: picks the test', 226, 610, { on: 1, now: ['2@mechanic'], wait: '@mechanic' });
     s += t.job(X, Y, W, 238, { on: 0, now: ['2@card'] }) + t.line(X, R(0), W, 'Noise in the car', { on: 0 }, 1) + t.line(X, R(1), W, 'Drive: noise with the brakes', { on: 2, now: ['2@result'], wait: '@result' }) + t.line(X, R(2), W, 'Front wheel: brake pads are thin', { on: 2, now: ['2@reads'], wait: '@reads' });
