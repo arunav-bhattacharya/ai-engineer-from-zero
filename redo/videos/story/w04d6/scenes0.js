@@ -35,6 +35,6 @@
   sc.play('old', {}, [[4, '@source', { y: 362, s: .94 }, 520], [6, '@cure', { o: 0 }, 240]]); sc.fade('a1', 0, [[4, '@source', 1, 260, -400]]);
   sc.play('doc', { y: 60, o: 0 }, [[6, '@source', { y: 0, o: 1 }, 520]]); sc.play('new', { y: -40, o: 0 }, [[6, '@answer', { y: 0, o: 1 }, 460]]); sc.play('ok', { s: 1, o: 0 }, [[6, '@check', { o: 1 }, 260]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Hallucination'], ['It sounds right, but', 'no source supports it'], { on: 5, wait: '@hallucination+300' }, '@sounds', 92) + t.promise(92, 400, [['Why a model guesses', '@guesses'], ['How to give it sources', '@sources'], ['How to check the answer', '@check']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Hallucination'], ['It sounds right, but', 'no source supports it'], { on: 5, wait: '@hallucination+750' }, '@sounds', 92) + t.promise(92, 400, [['Why a model guesses', '@guesses'], ['How to give it sources', '@sources'], ['How to check the answer', '@check']], 7) };
   };
 })();
