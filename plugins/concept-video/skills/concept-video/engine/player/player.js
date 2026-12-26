@@ -16,7 +16,7 @@
   var O = { site: document.title }, CK_IC = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.3 5.3 4.2 7.2 7.8 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  var VRATES = [0.85, 0.9, 1, 1.2], vopt = { caps: store.get('vp-caps', 'on'), score: store.get('vp-score', 'film'), level: +store.get('vp-level', 0.5) };
+  var VRATES = [0.85, 0.9, 1, 1.1, 1.2, 1.5], vopt = { caps: store.get('vp-caps', 'on'), score: store.get('vp-score', 'film'), level: +store.get('vp-level', 0.5) };
   function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('vp-caps', vopt.caps); SK.forEach(function (K) { K.sync(); }); }
   // The background score: which sound a video needs now, and the track beside it. An iPhone does not let a page set the volume of a sound, so there the level goes through Web Audio.
   var SC = { list: [], a: null, gain: null, v: null, asked: false };
@@ -259,7 +259,7 @@
       else if (k === 'prev' || k === 'next') o.go(k === 'next' ? 1 : -1);
       else if (k === 'mute') K.mute();
       else if (k === 'cc') setCaps(vopt.caps !== 'on');
-      else if (k === 'speed') menu.hidden = !menu.hidden;
+      else if (k === 'speed') { f.classList.toggle('is-low', f.clientHeight < 290); menu.hidden = !menu.hidden; }
       else if (k === 'score') { f.classList.toggle('is-low', f.clientHeight < 290); smenu.style.maxHeight = Math.max(100, f.clientHeight - 66) + 'px'; smenu.hidden = !smenu.hidden; }
       else if (k === 'cast') K.toTV();
       else return K.full();

@@ -339,7 +339,7 @@
     e.preventDefault(); e.stopImmediatePropagation(); K.skip(e.key === 'ArrowRight' ? 10 : -10);
   }, true);
   // A video starts at 0.9x (owner), and one with its pace in the voice at 1x (cvNow below). A choice in the speed menu is kept.
-  var VRATES = [0.85, 0.9, 1, 1.2], vrate = +store.get('afz-vrate', 0.9) || 0.9;
+  var VRATES = [0.85, 0.9, 1, 1.1, 1.2, 1.5], vrate = +store.get('afz-vrate', 0.9) || 0.9;
   if (VRATES.indexOf(vrate) < 0) vrate = 0.9;
   // The narration runs at 191.3 words a minute since the evening of 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
   // before that day has "slow" (build_page.py): the player runs it slower by that part, and the button shows the speed that the learner chose.
@@ -561,7 +561,7 @@
       else if (k === 'prev' || k === 'next') o.go(k === 'next' ? 1 : -1);
       else if (k === 'mute') K.mute();
       else if (k === 'cc') setCaps(vopt.caps !== 'on');
-      else if (k === 'speed') menu.hidden = !menu.hidden;
+      else if (k === 'speed') { f.classList.toggle('is-low', f.clientHeight < 290); menu.hidden = !menu.hidden; }
       else if (k === 'score') { SC.load(); f.classList.toggle('is-low', f.clientHeight < 290); smenu.style.maxHeight = Math.max(100, f.clientHeight - 66) + 'px'; smenu.hidden = !smenu.hidden; var ck = !smenu.hidden && smenu.querySelector('.yp__scg [aria-checked="true"]'); if (ck) smenu.scrollTop = ck.closest('.yp__scg').offsetTop - 80; }
       else if (k === 'cast') K.toTV();
       else return K.full();
