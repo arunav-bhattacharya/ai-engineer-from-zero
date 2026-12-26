@@ -10,6 +10,49 @@ So step 1 of each film is a scene and a clear statement. The developer with his 
 3. **The name of the topic**, with its meaning in the same sentence.
 4. **What he can do at the end of the video.** Two or three things.
 
+## The story must be true to life
+
+[Owner, 26 December 2026, about a coding agent that wrote a call to a function that does not exist, and the code went live] "The code will not compile if that method doesn't exist. It is a wrong example." A check of all 160 openings then found 77 to change. The story comes before the picture, so test it first:
+
+- **Say each link with "so".** The model guesses 3 days, *so* the code takes a fee on day 5, *so* a customer pays a wrong fee. If one "so" is not true, the viewer stops to believe.
+- **Does the thing really move?** The words of a bot do not move money: AutoPay pays by its own rule. Only a tool call, a click, or a person who believes the words does something.
+- **Would somebody see it before the customer?** A compiler, a test, the first start or a review stops many faults. A fault that comes in each run never gets to a customer. Good faults are silent: a wrong number, an old rule, a missing case, a second payment.
+- **Do people do this?** Nobody asks a help chat to find a product, and an inbox has no button "Back to version 7". Three customers do not have the same order number.
+- **Step 2 tells the same case**, with the same names, amounts and dates.
+- Use a real error text and a real command of the lesson. Measure what a model does before you say it.
+
+## One look for each tool
+
+The same thing looks the same in all films, also in the later steps. [Owner] "Check the appropriateness of a chat app vs a coding assistant, and they are rightly shown in the diagrams, in a consistent manner."
+
+| What the person does | Look | Parts in the engine |
+|---|---|---|
+| Talks to a bot | A chat in the phone. The sender has the name of the app, never "AI model" | `chat` |
+| Lets an AI write or change code | Claude Code in the dark terminal. If the measured run used another tool: the same look, title "Coding agent", no brand | `T.cc`, `T.you`, `T.did`, `T.card2`; later steps: `w.claude(..., { plain: 1 })` |
+| Starts a script or a test, reads a log | A dark terminal with the real command | `T.cmd` |
+| Reads or writes code | A dark editor | `T.ed` |
+| Pays, reads a bill, uploads, searches | A page of that app: rows, an amount, a button, a search field. No line "Message" at the bottom | `T.line`, `T.sum`, `T.btn`, `T.note`, `T.input`, `T.load` |
+| Writes or gets an email | A mail app: from, subject, text | `T.mail` |
+| Speaks on the phone | A call screen with a clock. Spoken words stand in quotes, never in bubbles | `T.call`, `T.wave`, `T.says` |
+| Has an interview or shows a demo | A video call: tiles, a clock, the shared board or editor | `T.video`, `T.run`, `T.says` |
+| An issue, a pull request, a README | A GitHub page | `T.gh`, `T.pill`, `T.file`, `T.diff`, `T.cmt` |
+
+A customer never sees a test result, a label, or the text that the model writes for the program.
+
+## "Behind the scene" only where something is hidden
+
+[Owner] "Not every opening scene needs to have it. ... Not all will follow the same template." One question decides: **can the person of the scene see this thing?** If not, the panel is right: it shows what the model gets, what the search picks, what the code does. If yes, take another form:
+
+| Form | When | Example in `example/opening-screen/` |
+|---|---|---|
+| Person, screen, panel | A hidden cause in the system | `customer.js`, `developer.js`, `terminal.js`, `video-call.js` |
+| The full screen of the person | The person sees all of it | a wide editor, a whiteboard: `free` |
+| Screens side by side | Two or three people, or yesterday and today | `side-by-side.js` (`T.phone`) |
+| The real thing, large | A license, a letter, a page on GitHub | `real-page.js` |
+| A line of time | The time is the story: a night, a day | `line-of-time.js` |
+
+`free` draws one wide place beside the person, and `fin` draws the board beside the title (`js/screen.js`, the comment at the top). A panel that shows a list, a plan or a page that the person knows gets another head line (`head:`) and the normal font (`panelFont: 'text'`).
+
 ## The words: 5 to 8 sentences, 65 to 120 words
 - **The hook, 3 to 5 sentences.** The first sentence is already the situation: "A customer writes to your support app: an agent promised my refund by June twelfth." Speak to the viewer: *your* app, *your* bot. No list of tools, no issue, no database, no log file as a start: that is step 2. The viewer must feel: this can happen in my app.
 - **Say who writes the answers and which thing gets lost.** A fresh reader stopped at "the model" (which model?) and at "the oldest message falls out" (which one?). So: "An AI model writes the answers ..." and "... the oldest message falls out: the one with the promised date."
@@ -22,7 +65,7 @@ So step 1 of each film is a scene and a clear statement. The developer with his 
 
 [Owner, 25 December 2026] "The chat part can be zoomed into the mobile screen and beside that you can show what goes behind the scene. Keep everything aligned and straight. Try making best use of the screen real-estate." After three rounds of pictures he said: "Yes, all films." The forms before (a thing in space next to the person, bubbles in the air, glass, everything a little turned) are out: "The tilted stack of messages doesn't look good."
 
-Look at `assets/frames/0-the-opening.jpg` first. It needs `"style": 2`.
+This is the form for a hidden cause, and most openings have it. Look at `assets/frames/0-the-opening.jpg` first. It needs `"style": 2`.
 
 1. **The person and the screen, both large.** A drawn person in a real place (`references/people.md`). A light goes from the phone in the hand to a large phone with the chat. The person writes at the first words of the voice.
 2. **The reply comes and is wrong.** A line "Wrong" stands below it, and the face of the person gets worried at this word.
@@ -35,7 +78,7 @@ Look at `assets/frames/0-the-opening.jpg` first. It needs `"style": 2`.
 - **The reply is never larger than the question** ("The Autopay text looks a bit large").
 - **The panel is full**, from its head to its lower edge, also beside the title. Its large line is a number that stands out, or 2 to 4 words.
 - **Colours in the panel:** white and pale blue = a part or not decided, one strong blue for what leads, green = right, pale clay = wrong or lost. No yellow, no brown.
-- **Fonts:** the panel has its own hand font, Kanchenjunga. The phone, the title and all slides are in Google Sans Flex. "Don't change the font from the Hero Title onwards."
+- **Fonts:** the hand font Kanchenjunga is for a drawing of something hidden, so only for the panel "Behind the scene" ("it is not mandatory", owner). A real page, a letter, a plan or a line of time is in Google Sans Flex, like the phone, the title and all slides. Code, commands and logs are in the code font, also in a panel. "Don't change the font from the Hero Title onwards."
 - **Each opening has another person, another place and another thing** than the one before and after it.
 - **At once:** person and screen stand there from the first word, and something new comes at least each four seconds, at its word.
 - Texts stay between x 80 and 1206 and over y 650.
@@ -70,10 +113,11 @@ The parts of the older openings are still in the engine for films that have them
 - Text in the panel starts at `B.x + 38` for a panel at the left, and ends above y 645. Its content is at most 490 units high from `B.y + 124`.
 - A centred text counts with its whole box. Over the full width of a bar use `T.row(x + 14, y, h, text, size, { w: w - 28, al: 'center' })` and not `mid`.
 - The head line has room for about 20 letters in a panel of 340 to 350, 24 in a wide one.
-- A person at the right side: the panel crosses the page at the title, so the title waits `'@word+800'`. `big: { x: 0 }` takes a pale strip away from the edge.
+- A person at the right side: the panel crosses the page at the title, so the title waits `'@word+800'`. 
 - Laptop at the right: `x: 420, wide: 330, panelWidth: 345, shift: { x: 96 }, fade: 540 to 600`. At the left: `x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580`.
 
 **The moves**
+- `sc.fade` takes one change in each sentence. For two changes in one sentence use `sc.play` with `o`.
 - `rz` turns a part (`r` does nothing). Only a thing that falls turns.
 - `T.g` needs its middle point when the part grows or shrinks.
 - A block that changes its colour: fade the boxes, and write the word one time above them. A text that changes: the old one out, the new one 160 ms later.
