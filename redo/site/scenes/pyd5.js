@@ -1,4 +1,4 @@
-/* pyd5 · Errors, HTTP and async: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* pyd5 · Errors, HTTP and async: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/pyd5.tour.json). A file, a block or the partner API (in) goes through a branch or a tool (rule) into the screen (app), and out is the result. */
 (function () {
   var APP = 'Support screen';
@@ -8,14 +8,15 @@
   var OPEN = { state: 'open', arm: '-V' }, SHUT = { state: 'closed', arm: '-V' };
   var API = ['Partner API', 'Server', { a: 33 }], ABC = ['Amount', 'Form', { rows: [row('abc', 'bad')] }];
   var TALE = [
-    { t: 'One bad amount', label: 'A test file holds amounts, and one is only letters. The except branch skips it, and the total holds the good amounts.', beats: [
+    { t: 'The screen stays empty', label: 'The support screen asks a partner about three payments. The second answer is a 503, the script stops, and the screen is empty.', beats: [
+      { in: API, out: ['Rows', 'Form', { rows: [row('1', 'ok'), {}, {}] }], hi: ['in'], hot: ['ia', 'ao'], notes: { out: ['one is there', 'mint'] }, go: [['ia', 'back'], ['ao', 'back', 1000]] },
+      { out: ['Rows', 'Form', { rows: [row('1', 'ok'), row('503', 'bad'), {}] }], hi: ['in'], hot: ['ia'], notes: { in: ['503: busy', 'danger'], out: null }, go: [['ia', 'poison'], ['ao', 'poison', 1000]] },
+      { out: ['Rows', 'Form', { rows: [{}, {}, {}] }], hi: ['app', 'out'], hot: ['ao'], notes: { app: ['no plan', 'danger'], out: ['all empty', 'danger'] }, go: [['ao', 'poison']] }] },
+    { t: 'Errors with names', label: 'A test file holds amounts, and one is only letters. The except branch skips it, and the total holds the good amounts.', beats: [
       { in: ['Test file', 'Form', { rows: [row('84.20'), row('abc', 'bad'), row('59.99')] }], out: ['Total', 'Receipt', { lines: 2, total: '?' }], hi: ['in'], hot: ['ia'], notes: { in: ['one bad amount', 'danger'] }, go: [['ia', 'msg']] },
       { rule: ['except', 'Funnel', { in: 4, out: 2 }], hi: ['rule'], hot: ['ir'], notes: { rule: ['skip abc', 'violet'] }, go: [['ir', 'msg']] },
-      { out: ['Total', 'Receipt', { lines: 2, total: '144.19' }], hi: ['out'], hot: ['ra', 'ao'], notes: { app: ['else: add it', 'sand'], out: ['the good rows', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] }] },
-    { t: 'An error of your own', label: 'Python reports a ValueError. Victor raises his own error with a clear name, and it keeps the first error as its cause.', beats: [
-      { in: ABC, out: ['ValueError', 'Form', { rows: [row('abc', 'bad')] }], hi: ['out'], hot: ['ia', 'ao'], notes: { in: ['not a number', 'sand'], out: ['a vague name', 'danger'] }, go: [['ia', 'msg'], ['ao', 'poison', 1000]] },
-      { rule: ['raise', 'Tool', { mat: 'purple' }], out: ['Own error', 'Form', { rows: [row('abc', 'bad')] }], hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { out: ['InvalidAmount', 'mint'] }, go: ALL },
-      { rule: ['raise', 'Tool', { mat: 'purple' }], out: ['Own error', 'Form', { rows: [row('abc', 'bad'), row('cause', 'ok')] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['... from e', 'violet'], out: ['+ ValueError', 'mint'] }, go: ALL }] },
+      { out: ['Total', 'Receipt', { lines: 2, total: '144.19' }], hi: ['out'], hot: ['ra', 'ao'], notes: { app: ['else: add it', 'sand'], out: ['the good rows', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] },
+      { in: ABC, rule: ['raise', 'Tool', { mat: 'purple' }], out: ['Own error', 'Form', { rows: [row('abc', 'bad'), row('cause', 'ok')] }], hi: ['rule', 'out'], hot: ['ir', 'ra', 'ao'], notes: { in: ['not a number', 'sand'], app: null, rule: ['... from e', 'violet'], out: ['InvalidAmount', 'mint'] }, go: ALL }] },
     { t: 'Clean-up that always runs', label: 'An error in a block jumps over the clean-up. The with statement runs the clean-up each time.', beats: [
       { in: ['Your block', 'Docs', {}], out: ['Clean-up', 'Form', { rows: [row('close')] }], hi: ['in'], hot: ['ia'], notes: { in: ['opens a client', 'sand'] }, go: [['ia', 'msg']] },
       { out: ['Clean-up', 'Form', { rows: [row('close', 'bad')] }], hi: ['out'], hot: ['ia'], notes: { in: ['an error', 'danger'], out: ['still open', 'danger'] }, go: [['ia', 'poison']] },
@@ -23,7 +24,7 @@
     { t: 'A call with a timeout', label: 'The screen asks the partner API for a status. A 404 becomes an error, and a slow answer stops at the timeout.', beats: [
       { in: API, out: ['Status', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['GET /status', 'sand'] }, go: [['ia', 'req', 0, true], ['ia', 'back', 1000]] },
       { rule: ['Status check', 'Lens', {}], out: ['Status', 'Form', { rows: [row('404', 'bad')] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { in: ['unknown id', 'sand'], rule: ['404: raise', 'violet'], out: ['an error', 'danger'] }, go: [['ir', 'poison'], ['ra', 'poison', 1000], ['ao', 'poison', 2000]] },
-      { rule: ['Timeout', 'Stopwatch', { value: 1 }], out: ['Status', 'Form', { rows: [row('late', 'bad')] }], hi: ['rule'], hot: ['ir'], notes: { in: ['a slow answer', 'sand'], rule: ['1 second', 'violet'], out: ['ReadTimeout', 'danger'] }, go: [['ir', 'heavy']] }] },
+      { rule: ['Timeout', 'Stopwatch', { value: 1 }], out: ['Status', 'Form', { rows: [row('late', 'bad')] }], hi: ['rule'], hot: ['ir'], notes: { in: ['a slow answer', 'sand'], rule: ['the limit', 'violet'], out: ['ReadTimeout', 'danger'] }, go: [['ir', 'heavy']] }] },
     { t: 'Try again, with a limit', label: 'The partner API is busy two times. The retry loop waits and tries again, and the third try works. A 422 stops at once.', beats: [
       { in: API, out: ['Status', 'Form', { rows: [row('503', 'bad'), row('503', 'bad'), {}] }], hi: ['in'], hot: ['ia', 'ao'], notes: { in: ['503: busy', 'danger'] }, go: [['ia', 'poison'], ['ao', 'poison', 1000]] },
       { rule: ['Retry loop', 'Gate', OPEN], out: ['Status', 'Form', { rows: [row('503', 'bad'), row('503', 'bad'), row('200', 'ok')] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['0.2 s, 0.4 s', 'violet'], out: ['third try', 'mint'] }, go: ANSWER },
@@ -31,7 +32,15 @@
     { t: 'Three calls at once', label: 'One after another, three calls take three seconds. With gather, one thread waits for all three, and the answers arrive in about one second.', beats: [
       { in: API, out: ['Answers', 'Form', { rows: [row('1', 'ok'), {}, {}] }], hi: ['app'], hot: ['ia', 'ao'], notes: { app: ['3 seconds', 'danger'] }, go: [['ia', 'back'], ['ia', 'back', 1000], ['ia', 'back', 2000]] },
       { rule: ['gather', 'Hourglass', {}], hi: ['rule'], hot: ['ir'], notes: { app: null, rule: ['3 waits, 1 thread', 'violet'] }, go: [['ir', 'req', 0, true], ['ir', 'req', 250, true], ['ir', 'req', 500, true]] },
-      { out: ['Answers', 'Form', { rows: [row('1', 'ok'), row('2', 'ok'), row('3', 'ok')] }], hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { app: ['1 second', 'mint'] }, say: ['Fast enough.', 'ask'], go: ANSWER }] }
+      { out: ['Answers', 'Form', { rows: [row('1', 'ok'), row('2', 'ok'), row('3', 'ok')] }], hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { app: ['1 second', 'mint'] }, say: ['Fast enough.', 'ask'], go: ANSWER }] },
+    { t: 'The full job', label: 'One function holds the limit, the retry and the 404. gather runs it for each payment, and the screen shows three rows.', beats: [
+      { in: API, rule: ['one()', 'Tool', { mat: 'green' }], out: ['Rows', 'Form', { rows: [{}, {}, {}] }], hi: ['rule'], hot: ['ir'], notes: { rule: ['limit, 4 tries', 'violet'] }, go: [['ir', 'req', 0, true]] },
+      { hi: ['app', 'rule'], hot: ['ir', 'ra'], notes: { app: ['gather', 'sand'] }, go: [['ir', 'req', 0, true], ['ir', 'req', 250, true], ['ir', 'req', 500, true]] },
+      { out: ['Rows', 'Form', { rows: [row('1', 'ok'), row('2', 'ok'), row('?')] }], hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { out: ['0.5 seconds', 'mint'] }, go: ANSWER }] },
+    { t: 'When to use which, dos and don’ts', label: 'One call needs no async code. Many calls that wait need gather. Each call needs a time limit.', beats: [
+      { in: API, out: ['Status', 'Form', { rows: [row('1', 'ok')] }], hi: ['app'], hot: ['ia', 'ao'], notes: { app: ['normal code', 'mint'] }, go: [['ia', 'back'], ['ao', 'back', 1000]] },
+      { rule: ['gather', 'Hourglass', {}], out: ['Status', 'Form', { rows: [row('1', 'ok'), row('2', 'ok'), row('3', 'ok')] }], hi: ['rule'], hot: ['ir', 'ra'], notes: { app: null, rule: ['many waits', 'violet'] }, go: ANSWER },
+      { rule: ['Timeout', 'Stopwatch', { value: 1 }], hi: ['rule'], hot: ['ir'], notes: { rule: ['on each call', 'violet'] }, go: [['ir', 'heavy']] }] }
   ];
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // The five places are the same in the lessons about Python: in -(U)-> rule -(U)-> app -(U)-> out, and Victor -(-V)-> app.

@@ -1,328 +1,307 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.292
-Victor writes a support screen in Python.
+00:00:00.800 --> 00:00:04.446
+A customer calls your support team and asks about three payments.
 
-00:00:03.992 --> 00:00:08.326
-It asks a partner about three payments, and it must answer in about a second.
+00:00:05.146 --> 00:00:10.235
+The support screen asks a partner about the first payment, and the answer comes after a second.
 
-00:00:09.026 --> 00:00:11.107
-But each call takes about one second.
+00:00:10.935 --> 00:00:15.764
+Then it asks about the second one, but the partner is busy, and it answers with an error.
 
-00:00:11.807 --> 00:00:15.759
-On a busy day, the partner sometimes says that its service is not available.
+00:00:16.464 --> 00:00:20.686
+Nobody planned for this error, so the script stops, and the screen stays empty.
 
-00:00:16.459 --> 00:00:19.310
-And in the test file, one amount is not even a number.
+00:00:21.386 --> 00:00:25.929
+Even the first answer is lost, and the customer hears: please call again later.
 
-00:00:20.010 --> 00:00:23.921
-How does the screen stay correct and fast when so much can go wrong?
+00:00:26.629 --> 00:00:30.524
+This lesson is about errors, web calls and async code in Python.
 
-00:00:24.621 --> 00:00:25.839
-Keep that question in mind.
+00:00:31.224 --> 00:00:36.307
+You catch each error by its name, set a time limit, try again, and let three calls wait together.
 
-00:00:28.039 --> 00:00:30.390
-Victor adds up the amounts of the test file.
+00:00:38.507 --> 00:00:42.379
+Victor is the developer of this screen, and he opens the log.
 
-00:00:31.090 --> 00:00:32.764
-One amount is only letters.
+00:00:43.079 --> 00:00:47.231
+He writes Kotlin in his daily work, and this script is in Python.
 
-00:00:33.464 --> 00:00:37.681
-Python cannot make a number from it, so it raises an error, and the script stops.
+00:00:47.931 --> 00:00:52.167
+Python prints a long report, the traceback, and he reads it from the bottom.
 
-00:00:38.381 --> 00:00:39.653
-Victor gets no total.
+00:00:52.867 --> 00:00:58.238
+The last line has the name of the error: here, the partner answered with the number five oh three.
 
-00:00:40.353 --> 00:00:41.865
-Kotlin has try and catch.
+00:00:58.938 --> 00:01:01.914
+Above it is the line of code where it happened.
 
-00:00:42.565 --> 00:00:45.436
-In Python, the second word is "except".
+00:01:02.614 --> 00:01:06.334
+So the script got one bad answer, and it had no plan for it.
 
-00:00:46.136 --> 00:00:48.151
-Victor names the one error that he expects.
+00:01:08.534 --> 00:01:14.251
+Victor knows a better plan from his breakfast: water, toast and eggs, four minutes for each.
 
-00:00:48.851 --> 00:00:51.099
-He skips the bad row, and the script goes on.
+00:01:14.951 --> 00:01:18.712
+One after the other, he waits twelve minutes, and the water is cold.
 
-00:00:53.299 --> 00:00:58.265
-Python also has a branch that Kotlin does not have, with the name "else".
+00:01:19.412 --> 00:01:23.608
+So he starts all three, and then he waits for them together: four minutes.
 
-00:00:58.965 --> 00:01:01.491
-It runs only when the first part had no error.
+00:01:24.308 --> 00:01:29.236
+If a slice of bread burns, he does not stop the breakfast, he puts in a new slice.
 
-00:01:02.191 --> 00:01:05.243
-So Victor puts only the risky line into the try part.
+00:01:29.936 --> 00:01:33.599
+And if the kettle is still cold after ten minutes, he stops the wait.
 
-00:01:05.943 --> 00:01:08.022
-The next step goes into the else part.
+00:01:35.799 --> 00:01:39.385
+The kettle, the toaster and the pan are three calls to the partner.
 
-00:01:08.722 --> 00:01:11.715
-Then he cannot catch a fault of that next step by mistake.
+00:01:40.085 --> 00:01:43.729
+Start all of them and then wait: this is the function gather.
 
-00:01:12.415 --> 00:01:14.262
-Catch the narrowest error that you can.
+00:01:44.429 --> 00:01:48.294
+The new slice is a retry: the script tries one more time.
 
-00:01:16.462 --> 00:01:19.016
-Python calls this problem a value error.
+00:01:48.994 --> 00:01:53.314
+And the end of the wait is a timeout: after this time, the call stops.
 
-00:01:19.716 --> 00:01:21.564
-The name says nothing about payments.
+00:01:55.514 --> 00:02:01.587
+First the errors, with a small file: each row has an amount, but one amount is only letters.
 
-00:01:22.264 --> 00:01:25.556
-So Victor defines his own error, with the name invalid amount.
+00:02:02.287 --> 00:02:07.786
+Python cannot make a number from letters, so it raises a value error, and the script stops.
 
-00:01:26.256 --> 00:01:28.599
-It is a small class with almost no code.
+00:02:08.486 --> 00:02:12.545
+Kotlin has try and catch, and in Python the second word is except.
 
-00:01:29.299 --> 00:01:31.559
-It belongs to a family, the payment errors.
+00:02:13.245 --> 00:02:17.358
+Victor writes the name of the one error that he expects, and he skips this row.
 
-00:01:32.259 --> 00:01:34.903
-Then a caller can catch one problem, or the whole family.
+00:02:18.058 --> 00:02:21.852
+The part else runs only when nothing went wrong, so the sum goes there.
 
-00:01:37.103 --> 00:01:40.716
-But the first error still matters, because it shows the real cause.
+00:02:22.552 --> 00:02:26.042
+The part finally runs each time, and the script now prints a total.
 
-00:01:41.416 --> 00:01:42.975
-Python can connect the two.
+00:02:28.243 --> 00:02:32.587
+A value error can come from many places, and the name says nothing about payments.
 
-00:01:43.675 --> 00:01:46.830
-With the word "from", the new error carries the old one with it.
+00:02:33.287 --> 00:02:37.351
+So Victor makes his own error, a small class with the name invalid amount.
 
-00:01:47.530 --> 00:01:49.332
-The error report then shows both.
+00:02:38.051 --> 00:02:42.504
+With the word raise, he throws it, as with throw in Kotlin.
 
-00:01:50.032 --> 00:01:53.145
-Give your problem its own name, and keep the first cause.
+00:02:43.204 --> 00:02:47.273
+And with the word from, the new error keeps the first one as its cause.
 
-00:01:55.345 --> 00:01:57.160
-The script now opens a connection.
+00:02:47.973 --> 00:02:51.826
+The report then shows both, so the next developer sees what happened and why.
 
-00:01:57.860 --> 00:01:59.844
-At the end, Victor must close it.
+00:02:54.026 --> 00:02:58.138
+A web call opens a connection, and at the end, somebody must close it.
 
-00:02:00.544 --> 00:02:05.687
-But an error in the middle can jump over the last line, and then the connection stays open.
+00:02:58.838 --> 00:03:03.043
+But an error in the middle jumps over the last line, and the connection stays open.
 
-00:02:06.387 --> 00:02:08.818
-Kotlin has a function for this, with the name use.
+00:03:03.743 --> 00:03:06.618
+After many such errors, no connection is free.
 
-00:02:09.518 --> 00:02:11.015
-Python has the word "with".
+00:03:07.318 --> 00:03:10.990
+Kotlin has the function use for this, and Python has the word with.
 
-00:02:11.715 --> 00:02:15.495
-You open something with it, and you do your work in the block under it.
+00:03:11.690 --> 00:03:16.986
+The block under it does the work, and then Python closes the connection, also after an error.
 
-00:02:16.195 --> 00:02:19.028
-When the block ends, Python runs the clean-up.
+00:03:19.186 --> 00:03:24.115
+Now the call itself, with a library that works like a web client in Kotlin.
 
-00:02:19.728 --> 00:02:21.925
-It also does this when the block fails.
+00:03:24.815 --> 00:03:31.056
+The partner sends a number with each answer: two hundred is good, and four oh four is not found.
 
-00:02:24.125 --> 00:02:28.270
-You can also write your own helper, for example to measure the time of a block.
+00:03:31.756 --> 00:03:36.167
+But Python does not raise an error for a four oh four: it is only an answer.
 
-00:02:28.970 --> 00:02:31.037
-Put its clean-up into a finally part.
+00:03:36.867 --> 00:03:41.041
+If you forget this, your screen shows an error text as if it were a payment.
 
-00:02:31.737 --> 00:02:34.046
-Without that, an error skips it again.
+00:03:41.741 --> 00:03:46.940
+So Victor calls one more method, raise for status, and now he can catch a bad number.
 
-00:02:34.746 --> 00:02:37.575
-If you open something, open it with the word "with".
+00:03:49.140 --> 00:03:51.003
+An answer can also come too late.
 
-00:02:39.775 --> 00:02:41.479
-Now the screen calls the partner.
+00:03:51.703 --> 00:03:57.233
+Without a word from you, this library waits five seconds at each step, and then it gives up.
 
-00:02:42.179 --> 00:02:47.347
-This course uses the library HTTPX, which works much like a Kotlin web client.
+00:03:57.933 --> 00:04:01.281
+For a customer on the phone, that is a long time.
 
-00:02:48.047 --> 00:02:49.373
-Two things can surprise Victor.
+00:04:01.981 --> 00:04:05.935
+So Victor writes his own limit into the code: two seconds.
 
-00:02:50.073 --> 00:02:53.036
-First, a bad answer is not an error by itself.
+00:04:06.635 --> 00:04:11.794
+When the time is over, he gets a timeout error, and the screen can say: no answer yet.
 
-00:02:53.736 --> 00:02:57.874
-If the partner does not know a payment, it sends the status four oh four, not found.
+00:04:12.494 --> 00:04:16.966
+A limit that you can read in the code is better than a limit that nobody knows.
 
-00:02:58.574 --> 00:03:01.118
-Python gives that back as a normal response.
+00:04:19.166 --> 00:04:23.936
+Five oh three means: this service is busy now, so a second try can help.
 
-00:03:01.818 --> 00:03:05.743
-One extra method checks the status, and it raises an error when the status is bad.
+00:04:24.636 --> 00:04:27.579
+Victor writes a loop with at most four tries.
 
-00:03:07.943 --> 00:03:10.154
-Second, an answer can come late.
+00:04:28.279 --> 00:04:32.701
+Between two tries it waits, and each wait is double the one before.
 
-00:03:10.854 --> 00:03:14.274
-By default, the library waits five seconds, and then it gives up.
+00:04:33.401 --> 00:04:35.616
+So a busy partner gets time to recover.
 
-00:03:14.974 --> 00:03:18.039
-That is too long here, so Victor sets the limit himself.
+00:04:36.316 --> 00:04:40.239
+In our test, the first two tries fail, and the third one gets the answer.
 
-00:03:18.739 --> 00:03:22.822
-In the test on the page, the call stops after one second with a timeout error.
+00:04:40.939 --> 00:04:45.215
+Without a last try, the loop can run for hours, so it always needs a limit.
 
-00:03:23.522 --> 00:03:25.742
-Check the status, and set the timeout yourself.
+00:04:47.415 --> 00:04:49.085
+But do not repeat each error.
 
-00:03:27.942 --> 00:03:30.815
-On a busy day, the partner answers with five oh three.
+00:04:49.785 --> 00:04:54.324
+A wrong request stays wrong: four oh four is the same answer again tomorrow.
 
-00:03:31.515 --> 00:03:34.441
-It means that the service is not available now.
+00:04:55.024 --> 00:05:00.672
+Repeat only a timeout, a lost connection, too many requests, and an error of the server.
 
-00:03:35.141 --> 00:03:36.633
-A second try can help.
+00:05:01.372 --> 00:05:04.557
+And be careful when a call changes something, such as a payment.
 
-00:03:37.333 --> 00:03:38.828
-Victor writes a small loop.
+00:05:05.257 --> 00:05:09.515
+If the answer gets lost and you try again, the partner can pay two times.
 
-00:03:39.528 --> 00:03:42.634
-The first two tries fail, and the third one gets the answer.
+00:05:10.215 --> 00:05:14.656
+So send one unique key with each try of this payment, and the partner sees the repeat.
 
-00:03:43.334 --> 00:03:47.553
-Between the tries, the loop waits, and each wait is double the one before.
+00:05:16.856 --> 00:05:21.841
+Now the time: three calls, one after the other, took more than three seconds in our test.
 
-00:03:48.253 --> 00:03:49.590
-After four tries, it gives up.
+00:05:22.541 --> 00:05:26.294
+But the computer does almost nothing in this time, it only waits.
 
-00:03:51.790 --> 00:03:53.411
-But some errors never get better.
+00:05:26.994 --> 00:05:31.694
+With async, one thread starts all three calls, and then it waits for all of them.
 
-00:03:54.111 --> 00:03:57.181
-A bad request stays bad, so the loop does not repeat it.
+00:05:32.394 --> 00:05:37.214
+In Kotlin, this is a suspend function, and in Python, you write async def.
 
-00:03:57.881 --> 00:04:03.107
-It repeats only timeouts, lost connections, server errors and the answer "too many requests".
+00:05:37.914 --> 00:05:41.432
+The function gather starts them together, and the answers come in the same order.
 
-00:04:03.807 --> 00:04:05.363
-A write needs one more thing.
+00:05:42.132 --> 00:05:44.109
+The same three calls took one second.
 
-00:04:06.063 --> 00:04:09.542
-If the script sends a payment two times, the work can happen two times.
+00:05:46.309 --> 00:05:48.614
+Async code in Python has two traps.
 
-00:04:10.242 --> 00:04:13.870
-So each try carries the same key, and the partner can see the repeat.
+00:05:49.314 --> 00:05:54.861
+What happens if Victor calls an async function, and he forgets the word await? Make a guess.
 
-00:04:14.570 --> 00:04:18.134
-Repeat only what can get better, and stop after a few tries.
+00:05:55.561 --> 00:05:58.911
+The call never goes out, and Python only prints a warning.
 
-00:04:20.334 --> 00:04:23.268
-Three calls, one after the other, take about three seconds.
+00:05:59.611 --> 00:06:03.100
+So read the warnings, because the script goes on as if all were well.
 
-00:04:23.968 --> 00:04:26.598
-Most of that time, the program only waits.
+00:06:03.800 --> 00:06:06.814
+The second trap is a normal sleep in async code.
 
-00:04:27.298 --> 00:04:31.489
-Kotlin has coroutines for this, and Python has almost the same idea.
+00:06:07.514 --> 00:06:10.891
+It stops the one thread, so all the other calls stop too.
 
-00:04:32.189 --> 00:04:33.525
-A function can be async.
+00:06:13.091 --> 00:06:15.820
+Now Victor puts all of it into the support screen.
 
-00:04:34.225 --> 00:04:37.223
-One thread starts all three calls, and it waits for them together.
+00:06:16.520 --> 00:06:21.343
+Each call has its limit, its loop with four tries, and its own except.
 
-00:04:37.923 --> 00:04:40.041
-The answers arrive after about one second.
+00:06:22.043 --> 00:06:27.098
+A payment that the partner does not know is no error here: the row says unknown.
 
-00:04:42.241 --> 00:04:44.259
-Victor knows this from his breakfast.
+00:06:27.798 --> 00:06:30.079
+And gather runs the three calls together.
 
-00:04:44.959 --> 00:04:49.140
-He needs hot water, toast and eggs, and each of them takes four minutes.
+00:06:30.779 --> 00:06:34.387
+In our test, the simple screen stays empty after the busy answer.
 
-00:04:49.840 --> 00:04:51.309
-First he waits for the kettle.
+00:06:35.087 --> 00:06:37.774
+The new screen shows all three rows, in about half a second.
 
-00:04:52.009 --> 00:04:54.991
-Then he puts the bread in the toaster, and he waits again.
+00:06:39.974 --> 00:06:43.342
+Async is not always better, so ask three questions.
 
-00:04:55.691 --> 00:04:57.284
-Last, he makes the eggs.
+00:06:44.042 --> 00:06:46.026
+Does your script make one call at a time?
 
-00:04:57.984 --> 00:05:00.939
-After twelve minutes he can eat, but the water is cold.
+00:06:46.726 --> 00:06:49.652
+Then write normal code, because it is easier to read.
 
-00:05:03.139 --> 00:05:07.052
-The next morning, he switches on the kettle, the toaster and the pan.
+00:06:50.352 --> 00:06:54.078
+Do many slow calls wait at the same time, such as calls to a model?
 
-00:05:07.752 --> 00:05:11.096
-Now all three work at the same time, and Victor waits.
+00:06:54.778 --> 00:06:56.407
+Then use async and gather.
 
-00:05:11.796 --> 00:05:15.306
-When one of them is ready, he takes it, and then he waits for the others.
+00:06:57.107 --> 00:07:01.047
+Is your code slow because it calculates, and not because it waits?
 
-00:05:16.006 --> 00:05:19.002
-After about four minutes, his breakfast is on the table.
+00:07:01.747 --> 00:07:05.006
+Then async does not help, and you need more processes.
 
-00:05:19.702 --> 00:05:23.281
-Victor is still one person, and he does not work faster.
+00:07:07.206 --> 00:07:08.456
+Do these four things.
 
-00:05:23.981 --> 00:05:26.645
-He only stopped the waste of time between the things.
+00:07:09.156 --> 00:07:12.563
+Catch the smallest error that fits, and write its name.
 
-00:05:28.845 --> 00:05:32.034
-The kettle, the toaster and the pan are the three calls.
+00:07:13.263 --> 00:07:16.831
+Set a time limit for each call, so that each developer can see it.
 
-00:05:32.934 --> 00:05:35.118
-Victor is the one thread that runs the code.
+00:07:17.531 --> 00:07:21.359
+Give each loop a last try, and a longer wait each time.
 
-00:05:35.818 --> 00:05:39.948
-When he starts all three and waits, that is the function gather.
+00:07:22.059 --> 00:07:24.422
+Open files and connections with the word with.
 
-00:05:40.948 --> 00:05:44.119
-And each await is a moment when he can look after another thing.
+00:07:25.122 --> 00:07:27.190
+And do not do these three things.
 
-00:05:46.319 --> 00:05:47.831
-But Python has a trap.
+00:07:27.890 --> 00:07:32.473
+Do not write an except for all errors, because it also hides your own mistakes.
 
-00:05:48.531 --> 00:05:50.193
-Pause, and make a guess.
+00:07:33.173 --> 00:07:36.635
+Do not repeat a request that is wrong, because it stays wrong.
 
-00:05:53.193 --> 00:05:56.849
-What happens if Victor calls an async function and forgets the word "await"?
+00:07:37.335 --> 00:07:41.579
+Do not use a normal sleep in async code, because it stops all the calls.
 
-00:05:57.549 --> 00:05:58.343
-Nothing runs.
+00:07:43.779 --> 00:07:48.361
+So the customer from the start gets three answers, and nobody must call again.
 
-00:05:59.043 --> 00:06:02.982
-Kotlin refuses to compile a wrong call, but Python only gives a warning.
+00:07:49.061 --> 00:07:53.075
+The three calls start together, and each one has its time limit.
 
-00:06:03.682 --> 00:06:05.270
-The request never goes out.
+00:07:53.775 --> 00:07:58.081
+A busy partner gets a second try, and a wrong request gets none.
 
-00:06:05.970 --> 00:06:08.861
-A second trap is a normal sleep inside async code.
+00:07:58.781 --> 00:08:02.555
+And one bad answer costs one row, and not the full screen.
 
-00:06:09.561 --> 00:06:12.387
-It blocks the one thread, and all the other calls stop with it.
+00:08:03.255 --> 00:08:06.235
+Now open a script of your own that calls a service.
 
-00:06:13.087 --> 00:06:17.073
-Use async when many slow calls can wait together, and never forget the await.
+00:08:06.935 --> 00:08:10.925
+Find the place where a call has no limit, or no plan for a bad answer.
 
-00:06:19.273 --> 00:06:21.541
-How does the screen stay correct and fast?
-
-00:06:22.241 --> 00:06:26.075
-It expects each fault, and it waits for all three calls together.
-
-00:06:26.775 --> 00:06:29.621
-Catch narrow errors, and give your own problems a name.
-
-00:06:30.321 --> 00:06:31.697
-Open things with the word "with".
-
-00:06:32.397 --> 00:06:35.387
-Set a timeout, and repeat only what can get better.
-
-00:06:36.087 --> 00:06:38.291
-And write await before each async call.
-
-00:06:38.991 --> 00:06:41.768
-Now go to the page, and start the fake partner service.
-
-00:06:42.468 --> 00:06:45.591
-Run the three calls one by one, and then all at once.
+00:08:11.625 --> 00:08:14.695
+Add it, turn the service off, and look what your user sees.

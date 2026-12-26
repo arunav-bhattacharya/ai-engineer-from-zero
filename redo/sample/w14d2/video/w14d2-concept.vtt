@@ -1,301 +1,319 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:02.872
-Zoe sits in a system design round.
+00:00:00.800 --> 00:00:04.954
+A customer asks your support bot: when does my automatic payment run?
 
-00:00:03.572 --> 00:00:06.517
-The interviewer wants a support chatbot for a bill-pay product.
+00:00:05.654 --> 00:00:09.727
+The bot searches its texts, and it takes the three that fit the question best.
 
-00:00:07.217 --> 00:00:09.841
-It must handle one million conversations a day.
+00:00:10.427 --> 00:00:12.993
+But two of these texts belong to another customer.
 
-00:00:10.541 --> 00:00:13.164
-Zoe has fifty minutes and an empty page.
+00:00:13.693 --> 00:00:18.062
+The model reads all three, and the payment dates of a stranger go into the answer.
 
-00:00:13.864 --> 00:00:16.150
-Many candidates start to draw boxes at once.
+00:00:18.762 --> 00:00:22.613
+Your tests did not show this, because they had only one customer.
 
-00:00:16.850 --> 00:00:19.869
-Then the clock runs out before they talk about failures or tests.
+00:00:23.313 --> 00:00:28.538
+This lesson is about system design: a chatbot that searches texts for a million chats a day.
 
-00:00:20.569 --> 00:00:22.410
-So how does she spend these fifty minutes?
+00:00:29.238 --> 00:00:34.787
+You plan your time, say the numbers out loud, put the filter in its place, and plan for failures.
 
-00:00:23.110 --> 00:00:24.268
-Keep that question in mind.
+00:00:36.987 --> 00:00:41.571
+Zoe is a developer, and today she must design this bot in fifty minutes.
 
-00:00:26.468 --> 00:00:29.053
-Zoe plans her time before she draws anything.
+00:00:42.271 --> 00:00:46.879
+It is an interview, but you get the same task when your team starts a new bot.
 
-00:00:29.753 --> 00:00:33.328
-About seven minutes go to questions, and five more to the task.
+00:00:47.579 --> 00:00:54.118
+The idea has a short name, RAG: first search the texts, and then let the model answer from them.
 
-00:00:34.028 --> 00:00:37.010
-She decides what the model does, and what stays plain code.
+00:00:54.818 --> 00:00:56.605
+Three boxes are easy to draw.
 
-00:00:37.710 --> 00:00:40.183
-For ten minutes, she draws the path of a message.
+00:00:57.305 --> 00:01:02.291
+But who may read which text, what does it cost, and what happens when a part fails?
 
-00:00:40.883 --> 00:00:44.615
-Then she spends fifteen minutes on the one part that decides success.
+00:01:02.991 --> 00:01:06.913
+Her design must answer all three, and the first one is the reason for the leak.
 
-00:00:45.315 --> 00:00:47.753
-After that, she tests her design against failures.
+00:01:09.113 --> 00:01:14.119
+Zoe knows the correct place for this check from the shop where she collects her parcels.
 
-00:00:48.453 --> 00:00:50.522
-The last five minutes are for a short close.
-
-00:00:52.722 --> 00:00:54.923
-The plan protects her from the usual faults.
-
-00:00:55.623 --> 00:00:58.697
-One fault is to trust the model as a source of truth.
-
-00:00:59.397 --> 00:01:04.297
-Another one is to have no plan for evals, the repeatable tests that score the answers.
-
-00:01:04.997 --> 00:01:08.356
-Give each part its minutes, or the first part takes them all.
-
-00:01:10.556 --> 00:01:12.235
-Zoe's first question is simple.
-
-00:01:12.935 --> 00:01:16.253
-Does the bot only answer, or can it also move money?
-
-00:01:16.953 --> 00:01:20.584
-Then she asks about languages, speed, budget and private data.
-
-00:01:21.284 --> 00:01:22.924
-Each answer changes the design.
-
-00:01:23.624 --> 00:01:25.166
-Now she does the math out loud.
-
-00:01:25.866 --> 00:01:29.491
-She assumes four turns in a conversation, and she says that this is an assumption.
-
-00:01:30.191 --> 00:01:32.596
-That gives about forty-six model calls each second.
-
-00:01:34.796 --> 00:01:36.100
-Next comes the price.
-
-00:01:36.800 --> 00:01:40.533
-With no cache, the sample numbers give sixty thousand dollars a day.
-
-00:01:41.233 --> 00:01:46.299
-With a cache, and a small model for most turns, it is about fifteen and a half thousand.
-
-00:01:46.999 --> 00:01:48.726
-One more number can change everything.
-
-00:01:49.426 --> 00:01:54.491
-If all the help texts are under about five hundred pages, they can fit in one cached prompt.
-
-00:01:55.191 --> 00:01:57.570
-Then the bot perhaps needs no search at all.
-
-00:01:58.270 --> 00:02:01.553
-Say each number as an assumption, and then do the math out loud.
-
-00:02:03.753 --> 00:02:07.370
-A customer asks a question, and the service checks who that customer is.
-
-00:02:08.070 --> 00:02:11.612
-Then the bot searches the documents, and the model writes an answer.
-
-00:02:12.312 --> 00:02:14.546
-The index holds texts of many customers.
-
-00:02:15.246 --> 00:02:16.810
-Pause, and make a guess.
-
-00:02:19.810 --> 00:02:22.171
-Where must the bot check what this customer may see?
-
-00:02:24.371 --> 00:02:26.488
-The check goes inside the search itself.
-
-00:02:27.188 --> 00:02:30.618
-The search returns only texts that this customer may read.
-
-00:02:31.318 --> 00:02:34.588
-The model never sees the other texts, so it cannot leak them.
-
-00:02:35.288 --> 00:02:38.901
-A line in the prompt is not enough, because the model can ignore it.
-
-00:02:39.601 --> 00:02:41.873
-A check after the search is also weak.
-
-00:02:42.573 --> 00:02:46.017
-In our small example, it left only one useful text out of three.
-
-00:02:48.217 --> 00:02:51.888
-Zoe knows this rule from the shop where she collects her parcels.
-
-00:02:52.588 --> 00:02:55.615
+00:01:14.819 --> 00:01:17.795
 The shelves in the back hold the parcels of many people.
 
-00:02:56.315 --> 00:02:58.544
-First, she shows her card at the counter.
+00:01:18.495 --> 00:01:22.817
+Zoe shows her card, and the clerk brings only the parcels with her name.
 
-00:02:59.244 --> 00:03:03.106
-Then the clerk goes to the shelves, and takes only the parcels with her name.
+00:01:23.517 --> 00:01:26.549
+So the parcel of a stranger never comes to the counter.
 
-00:03:03.806 --> 00:03:08.215
-The shelves are the index, and the clerk is the search with its filter.
+00:01:27.249 --> 00:01:31.197
+A sign with the words, please take only your own, is much weaker.
 
-00:03:08.915 --> 00:03:11.999
-What comes over the counter is all that the model can read.
+00:01:33.397 --> 00:01:38.333
+The shelves are the index: the place with all the texts, cut into small pieces.
 
-00:03:12.699 --> 00:03:17.218
-But a clerk can read a name wrong, and a filter in code compares it exactly.
+00:01:39.033 --> 00:01:43.057
+The clerk is the search, and he checks the name before he takes a thing.
 
-00:03:19.418 --> 00:03:21.754
-Zoe also draws the work that runs offline.
+00:01:43.757 --> 00:01:49.050
+The counter is the text that the model reads: only this can go into an answer.
 
-00:03:22.454 --> 00:03:25.911
-When a document changes, a worker puts the new version into the index.
+00:01:49.750 --> 00:01:53.323
+And the sign is a rule in the prompt: the model can ignore it.
 
-00:03:26.611 --> 00:03:29.009
-Tests with known answers run on every change.
+00:01:55.523 --> 00:02:00.430
+Many people draw boxes at once, and then the time is over before they talk about failures.
 
-00:03:29.709 --> 00:03:31.699
-Put the permission filter inside the search.
+00:02:01.130 --> 00:02:03.182
+So Zoe makes a plan first.
 
-00:03:33.899 --> 00:03:37.429
-The interviewer now asks Zoe to explain one part in depth.
+00:02:03.882 --> 00:02:05.714
+Seven minutes for questions and numbers.
 
-00:03:38.129 --> 00:03:41.452
-She picks the search, because it decides the quality of a support bot.
+00:02:06.414 --> 00:02:10.953
+Five minutes for the task: what does the model do, and what stays normal code?
 
-00:03:42.152 --> 00:03:43.923
-She cuts the documents at their headings.
+00:02:11.653 --> 00:02:16.596
+Ten minutes for the path of one message, and fifteen for the one part that decides the quality.
 
-00:03:44.623 --> 00:03:48.265
-She searches by words and by meaning, and she merges the two lists.
+00:02:17.296 --> 00:02:20.400
+Eight minutes for failures, and five for a short close.
 
-00:03:48.965 --> 00:03:53.063
-Then a second model ranks the best fifty results again, and it keeps five.
+00:02:22.600 --> 00:02:26.899
+Zoe asks before she draws, because each answer changes the design.
 
-00:03:55.263 --> 00:03:56.778
-Then she names her measure.
+00:02:27.599 --> 00:02:34.105
+Does the bot only answer, or can it also move money? If it moves money, a person must say yes.
 
-00:03:57.478 --> 00:04:01.032
-For how many test questions does the right text arrive in the results?
+00:02:34.805 --> 00:02:39.014
+How fast must the first word come? That decides how many steps you can have.
 
-00:04:01.732 --> 00:04:04.730
-If it does not arrive, no prompt can save the answer.
+00:02:39.714 --> 00:02:44.543
+Which private data can come in? Card numbers must not go into the prompt or the log.
 
-00:04:05.430 --> 00:04:07.562
-She also warns about one kind of cache.
+00:02:45.243 --> 00:02:49.044
+And how much text is there? A small amount needs no search at all.
 
-00:04:08.262 --> 00:04:11.859
-It reuses an old answer when a new question seems to mean the same.
+00:02:49.744 --> 00:02:51.633
+Then you put all of it into one prompt.
 
-00:04:12.559 --> 00:04:16.373
-But "turn on AutoPay" and "turn off AutoPay" look almost equal.
+00:02:53.833 --> 00:02:57.274
+Now the numbers, and Zoe says each one as an assumption.
 
-00:04:17.073 --> 00:04:19.947
-In our example, the wrong steps came back, very fast.
+00:02:57.974 --> 00:03:03.368
+One million chats a day, with four turns in each chat: this is four million calls to the model.
 
-00:04:20.647 --> 00:04:22.845
-Measure the search before you touch the prompt.
+00:03:04.068 --> 00:03:09.043
+A day has eighty-six thousand seconds, so this is about forty-six calls each second.
 
-00:04:25.045 --> 00:04:27.362
-Then the interviewer turns off the model provider.
+00:03:09.743 --> 00:03:14.413
+Already this is eight times more text than the first limit of our example provider permits.
 
-00:04:28.062 --> 00:04:29.543
-What does the customer get now?
+00:03:15.113 --> 00:03:19.510
+And at the busiest time, she plans for three times as many, about a hundred forty.
 
-00:04:30.243 --> 00:04:33.771
-First, the service tries again a few times, with random waits.
+00:03:20.210 --> 00:03:23.761
+So she must ask for a higher limit before the first customer comes.
 
-00:04:34.471 --> 00:04:38.162
-If the failures go on, it stops its calls to that provider for a while.
+00:03:25.961 --> 00:03:31.724
+Next, the price: with our example prices, the simple design costs sixty thousand dollars a day.
 
-00:04:38.862 --> 00:04:40.388
-It tries a second provider.
+00:03:32.424 --> 00:03:36.821
+The start of each prompt is always the same, so the provider can keep it in a cache.
 
-00:04:41.088 --> 00:04:44.343
-If that fails, the customer still gets the search results.
+00:03:37.521 --> 00:03:40.451
+This brings the price to about forty-five thousand.
 
-00:04:45.043 --> 00:04:46.977
-And a customer can always reach a person.
+00:03:41.151 --> 00:03:46.738
+Then a router, a small step before the model, sends seven of ten questions to a cheaper model.
 
-00:04:49.177 --> 00:04:50.548
-Answers can also be wrong.
+00:03:47.438 --> 00:03:50.118
+Now it is about fifteen and a half thousand dollars a day.
 
-00:04:51.248 --> 00:04:55.033
-A second model can judge each answer, but that costs time and money.
+00:03:50.818 --> 00:03:53.588
+So two decisions make it almost four times cheaper.
 
-00:04:55.733 --> 00:04:57.055
-DoorDash used two steps.
+00:03:55.788 --> 00:03:58.242
+Now Zoe draws the path of one message.
 
-00:04:57.755 --> 00:05:02.030
-A cheap check looked at every answer, and the judge saw only the suspicious ones.
+00:03:58.942 --> 00:04:01.406
+First, the service finds out who the customer is.
 
-00:05:02.730 --> 00:05:06.860
-The company reported ninety percent fewer hallucinations, the false statements of a model.
+00:04:02.106 --> 00:04:05.275
+The router chooses the small model or the large one.
 
-00:05:07.560 --> 00:05:09.989
-Plan the failure, and always keep a way to a person.
+00:04:05.975 --> 00:04:09.658
+Then comes the search, and a second model ranks the results again.
 
-00:05:12.189 --> 00:05:15.256
-At the end, Zoe connects her choices to real systems.
+00:04:10.358 --> 00:04:14.381
+The model writes the answer from the best texts, and it names its sources.
 
-00:05:15.956 --> 00:05:18.412
-Dropbox built a search across the apps of a company.
+00:04:15.081 --> 00:04:17.980
+A last check reads the answer before the customer sees it.
 
-00:05:19.112 --> 00:05:22.085
-It chose keyword search and a second ranking.
+00:04:18.680 --> 00:04:22.824
+And beside this path, a worker brings each changed document into the index.
 
-00:05:22.785 --> 00:05:26.212
-More than ninety-five percent of its queries took under one to two seconds.
+00:04:25.024 --> 00:04:28.392
+Where on this path does the permission check go? Make a guess.
 
-00:05:26.912 --> 00:05:28.953
-Uber built an assistant for its engineers.
+00:04:29.092 --> 00:04:32.842
+We tested three places with eight small texts of two customers.
 
-00:05:29.653 --> 00:05:32.609
-It measured first, and then it repaired its documents before the prompt.
+00:04:33.542 --> 00:04:36.795
+Without a filter, the model reads two texts of a stranger.
 
-00:05:34.809 --> 00:05:37.335
-Then Zoe closes in three lines.
+00:04:37.495 --> 00:04:42.410
+With a filter after the search, only one of three texts is left, and the answer is weak.
 
-00:05:38.035 --> 00:05:40.071
-She says what she optimized, with a number.
+00:04:43.110 --> 00:04:47.591
+With the filter inside the search, all three texts belong to this customer.
 
-00:05:40.771 --> 00:05:42.498
-She names the main risk.
+00:04:48.291 --> 00:04:53.156
+For this, each text holds the id of its customer, and the search gets the id from the login.
 
-00:05:43.198 --> 00:05:45.350
-And she names what she gave up for it.
+00:04:53.856 --> 00:04:57.435
+Text that the model never reads cannot go into an answer.
 
-00:05:46.050 --> 00:05:48.110
-A real system shows that your choice can work.
+00:04:59.635 --> 00:05:02.335
+The interviewer says: explain one part in depth.
 
-00:05:50.310 --> 00:05:52.340
-How does Zoe spend her fifty minutes?
+00:05:03.035 --> 00:05:08.029
+Zoe picks the search, because without the correct text, no prompt can save the answer.
 
-00:05:53.040 --> 00:05:58.076
-She asks, she counts, she draws, she goes deep, and then she breaks her own design.
+00:05:08.729 --> 00:05:14.609
+She searches in two ways, by the same words and by the same meaning, and she merges the two lists.
 
-00:05:58.776 --> 00:06:00.801
-Say each number as an assumption.
+00:05:15.309 --> 00:05:19.527
+Then the second model ranks the best fifty again, and it keeps five.
 
-00:06:01.501 --> 00:06:03.541
-Put the permission filter inside the search.
+00:05:20.227 --> 00:05:24.290
+Her measure is simple: for how many test questions is the correct text in the results?
 
-00:06:04.241 --> 00:06:05.928
-Measure the search before the prompt.
+00:05:24.990 --> 00:05:27.483
+She improves this number first, and only then the prompt.
 
-00:06:06.628 --> 00:06:08.330
-And keep a path to a person.
+00:05:29.683 --> 00:05:33.507
+One idea to save money is a cache of old answers.
 
-00:06:09.030 --> 00:06:10.916
-Now go to the first practice on the page.
+00:05:34.207 --> 00:05:39.209
+A new question comes, it looks like an old one, and the old answer goes out again.
 
-00:06:11.616 --> 00:06:14.407
-Set the clock, and sketch this chatbot in ten minutes.
+00:05:39.909 --> 00:05:43.112
+But turn on and turn off look almost the same.
+
+00:05:43.812 --> 00:05:49.279
+In our small example, a customer wants to turn a payment off, and gets the steps to turn it on.
+
+00:05:49.979 --> 00:05:55.748
+So use such a cache only for a few general questions that you tested, and never for private data.
+
+00:05:56.448 --> 00:06:01.088
+The cache for the start of the prompt is different: there, the model still writes each answer.
+
+00:06:03.288 --> 00:06:08.503
+Then the interviewer asks: the provider of your model is down, so what does the customer get?
+
+00:06:09.203 --> 00:06:14.110
+First, the service tries again a few times, and each time it waits a little longer.
+
+00:06:14.810 --> 00:06:19.070
+If the failures go on, it stops these calls, and it goes to a second provider.
+
+00:06:19.770 --> 00:06:25.759
+If this one fails too, the customer gets the search results: the same filter, but no model.
+
+00:06:26.459 --> 00:06:28.271
+And a person can always take over.
+
+00:06:28.971 --> 00:06:33.226
+Each step is worse than the one before, but the customer never gets an empty page.
+
+00:06:35.426 --> 00:06:40.507
+An answer can also be wrong, so a judge, one more model, can read each answer.
+
+00:06:41.207 --> 00:06:46.158
+In our example, this adds six hundred milliseconds, and sixteen hundred dollars each day.
+
+00:06:46.858 --> 00:06:51.560
+So a cheap check looks at each answer first: does it use the words of the sources?
+
+00:06:52.260 --> 00:06:56.300
+Only one answer of ten looks strange, and only this one goes to the judge.
+
+00:06:57.000 --> 00:07:01.934
+Now both checks take eighty milliseconds on average, and the judge costs a tenth of the money.
+
+00:07:02.634 --> 00:07:05.734
+A delivery company, DoorDash, built its support bot in this way.
+
+00:07:07.934 --> 00:07:10.862
+Before you build all this, ask three questions.
+
+00:07:11.562 --> 00:07:14.865
+Is there little text, less than about five hundred pages?
+
+00:07:15.565 --> 00:07:19.800
+Then put all of it into one prompt with a cache, and skip the search.
+
+00:07:20.500 --> 00:07:22.610
+Does the correct answer depend on the customer?
+
+00:07:23.310 --> 00:07:25.792
+Then the filter goes inside the search.
+
+00:07:26.492 --> 00:07:29.414
+Can a wrong answer cost money, or hurt a person?
+
+00:07:30.114 --> 00:07:32.607
+Then add a check, and keep a way to a person.
+
+00:07:34.807 --> 00:07:35.990
+Do these four things.
+
+00:07:36.690 --> 00:07:38.804
+Ask first, and draw second.
+
+00:07:39.504 --> 00:07:43.336
+Say each number as an assumption, so that others can correct it.
+
+00:07:44.036 --> 00:07:47.763
+Test with two customers, because one customer never shows a leak.
+
+00:07:48.463 --> 00:07:51.580
+Say what you give up: each good choice has a price.
+
+00:07:52.280 --> 00:07:54.053
+And do not do these three things.
+
+00:07:54.753 --> 00:07:57.705
+Do not trust a sentence in the prompt with private data.
+
+00:07:58.405 --> 00:08:02.737
+Do not go deep on each part, because then no time is left for failures.
+
+00:08:03.437 --> 00:08:07.404
+Do not stop at the boxes: say how you measure that the bot is good.
+
+00:08:09.604 --> 00:08:14.728
+So the stranger from the start stays out, because the filter is inside the search.
+
+00:08:15.428 --> 00:08:19.517
+Zoe asks, she counts, and she draws the path of one message.
+
+00:08:20.217 --> 00:08:23.933
+She goes deep on the search, and then she breaks her own design.
+
+00:08:24.633 --> 00:08:27.483
+Now take a chatbot that you know, or our support bot.
+
+00:08:28.183 --> 00:08:31.622
+Set a clock to ten minutes, and draw the path of one message.
+
+00:08:32.322 --> 00:08:35.346
+Mark the place where the bot checks who may read what.

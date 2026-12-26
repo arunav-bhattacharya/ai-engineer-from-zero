@@ -1,4 +1,4 @@
-/* w14d3 · System design: agent platform: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w14d3.tour.json).
+/* w14d3 · System design: agent platform: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w14d3.tour.json).
    The design of Zoe: hub (platform) -(-U)-> `near` -(-U)-> `far` (payments); hub -(-V)-> `low`; hub -(U)-> `in` (Zoe). The interviewer asks.
    Each step is data: objects, links and beats. The places are the ones of scenes/w14d2.js, and the engine is the one of scenes/w12d5.js. */
 (function () {
@@ -60,7 +60,13 @@
         { hi: 'in who', hot: 'pi', ask: 'Who does it like this?', go: [['pi', 'back']] },
         { hi: 'near', hot: 'pn', note: { near: ['Spotify', 'violet'] }, go: [['pn', 'req']] },
         { hi: 'far', hot: 'nf', note: { far: ['Shopify: over 50', 'violet'] }, go: [['nf', 'heavy']] },
-        { hi: 'low', hot: 'nl', note: { low: ['Anthropic', 'violet'] }, go: [['nl', 'req']] }] }
+        { hi: 'low', hot: 'nl', note: { low: ['Anthropic', 'violet'] }, go: [['nl', 'req']] }] },
+    { t: 'How much platform do you need?', obj: { who: BOSS, hub: ['Platform', 'app'], near: ['Gateway', 'gate', { state: 'closed' }], far: ['Payments', 'vdb'], low: ['Run history', 'ledger', { rows: 3 }], in: ZOE },
+      links: [PI, PN, NF, NL], label: 'An agent that only reads needs limits and a trace. When it pays, it needs the history and a stable key. For many teams, a gateway stands before all tools.',
+      beats: [
+        { hi: 'in hub', hot: 'pi', ask: 'Do you need all of it?', note: { hub: ['limits, a trace', 'mint'] }, go: [['pi', 'back']] },
+        { hi: 'low', hot: 'nl', set: { low: { rows: 6 } }, note: { hub: null, low: ['and the same key', 'violet'] }, go: [['nl', 'msg']] },
+        { hi: 'near far', hot: 'pn nf', set: { near: { state: 'open' } }, note: { near: ['for all teams', 'mint'] }, go: [['pn', 'req'], ['nf', 'req', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

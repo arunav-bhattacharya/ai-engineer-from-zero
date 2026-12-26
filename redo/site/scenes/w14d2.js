@@ -1,4 +1,4 @@
-/* w14d2 · System design: RAG chatbot at scale: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w14d2.tour.json).
+/* w14d2 · System design: RAG chatbot at scale: the stage is the map of the page. Eight steps, with the names and the order of the eight parts (content/w14d2.tour.json).
    The design of Zoe: hub (chat service) -(-U)-> `near` (search) -(-U)-> `far` (documents); hub -(-V)-> `low` (model); hub -(U)-> `in` (Zoe). The interviewer asks.
    Each step is data: objects, links and beats. The engine is the one of scenes/w12d5.js. */
 (function () {
@@ -16,23 +16,30 @@
   var DRAW = { app: D.App, docs: D.Docs, form: D.Form, model: D.Model, person: D.Person, stopwatch: D.Stopwatch, table: D.Table, vdb: function (o) { return D.Cylinder({ x: o.x, y: o.y, rx: 32, h: 30, icon: 'database', highlight: o.highlight, enter: o.enter }); } };
   var TOP = { app: 44, docs: 34, form: 34, model: 50, person: 54, stopwatch: 40, table: 40, vdb: 40 };   // how far a note stands over the centre of its object
   var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'bob', hair: '#6B3F2A', shirt: '#8E78A8', skin: 'light' }];
   var BOSS = ['Interviewer', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan', glasses: true }];   // the same person in w14d1 to w14d5
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var PI = ['pi', 'in', 'hub'], PN = ['pn', 'hub', 'near'], NF = ['nf', 'far', 'near', 'end'], NL = ['nl', 'hub', 'low'];
   var plan = function (a, b, c) { return [r('ask', a), r('draw', b), r('fail', c)]; };
   var DESIGN = { who: BOSS, hub: ['Chat service', 'app'], near: ['Search', 'vdb'], far: ['Documents', 'docs'], low: ['Model', 'model'], in: ZOE };
   var STEP = [
-    { t: 'Fifty minutes on a clock', obj: { who: BOSS, hub: ['Her plan', 'form', { rows: [{}, {}, {}] }], near: ['The clock', 'stopwatch', { value: .1 }], far: ['Boxes first', 'app'], low: ['Failures', 'table', { rows: 3, cols: 2, status: ['ok', 'bad', 'ok'] }], in: ZOE },
+    { t: 'A stranger in the answer', obj: Object.assign({}, DESIGN, { who: null, in: CUST }),
+      links: [PI, PN, NF, NL], label: 'A customer asks for a payment date. The search takes the texts that fit best, and two belong to another customer. The model reads them, and the reply holds the data of a stranger.',
+      beats: [
+        { hi: 'in', hot: 'pi', ask: 'When does my AutoPay run?', go: [['pi', 'req']] },
+        { hi: 'near', hot: 'pn nf', note: { near: ['2 of a stranger', 'danger'] }, go: [['nf', 'poison'], ['pn', 'poison', 1000, 1]] },
+        { hi: 'low hub', hot: 'nl pi', note: { low: ['reads them all', 'danger'] }, go: [['nl', 'poison'], ['nl', 'poison', 1000, 1], ['pi', 'poison', 2000, 1]] }] },
+    { t: 'A time plan, and questions', obj: { who: BOSS, hub: ['Her plan', 'form', { rows: [{}, {}, {}] }], near: ['The clock', 'stopwatch', { value: .1 }], far: ['Boxes first', 'app'], low: ['Failures', 'table', { rows: 3, cols: 2, status: ['ok', 'bad', 'ok'] }], in: ZOE },
       links: [PI, PN, ['nf', 'far', 'near', 'end'], ['nl', 'hub', 'low', 'end']], label: 'The interviewer asks for a support chatbot. A person who draws boxes first uses all 50 minutes. Zoe writes a plan for her minutes and keeps time for failures.',
       beats: [
         { hi: 'who in', hot: 'pi', ask: 'A chatbot for 1M conversations a day.', go: [['pi', 'req']] },
         { hi: 'far near', hot: 'nf', set: { near: { value: 1 } }, note: { far: ['time is up', 'danger'] }, go: [['nf', 'poison']] },
-        { hi: 'hub low', hot: 'pn nl', set: { near: { value: .3 }, hub: { rows: plan('ok', 'ok', 'ok') } }, note: { far: null, near: ['50 minutes', 'sand'], low: ['13 minutes left', 'mint'] }, go: [['pn', 'msg', 0, 1], ['nl', 'msg', 1000]] }] },
-    { t: 'Questions, then the math', obj: DESIGN,
-      links: [PI, PN, NF, NL], label: 'The design has a chat service, a search over documents, and a model. Zoe asks what the bot may do. She says 46 calls a second and 60,000 dollars a day. A cache and a small model bring the cost down to about 15,500 dollars.',
+        { hi: 'hub low', hot: 'pn nl', set: { near: { value: .3 }, hub: { rows: plan('ok', 'ok', 'ok') } }, note: { far: null, near: ['50 minutes', 'sand'], low: ['13 minutes left', 'mint'] }, go: [['pn', 'msg', 0, 1], ['nl', 'msg', 1000]] },
+        { hi: 'in who', hot: 'pi', ask: null, note: { near: null, low: null, in: ['can it move money?', 'sand'] }, go: [['pi', 'req']] }] },
+    { t: 'Say the numbers out loud', obj: DESIGN,
+      links: [PI, PN, NF, NL], label: 'The design has a chat service, a search over documents, and a model. Zoe says 46 calls a second and 60,000 dollars a day. A cache and a small model bring the cost down to about 15,500 dollars.',
       beats: [
-        { hi: 'in who', hot: 'pi', note: { in: ['can it move money?', 'sand'] }, go: [['pi', 'req']] },
-        { hi: 'hub', hot: 'pi', note: { in: null, hub: ['46 calls a second', 'violet'] }, go: [['pi', 'req'], ['pi', 'req', 400], ['pi', 'req', 800]] },
+        { hi: 'hub', hot: 'pi', note: { hub: ['46 calls a second', 'violet'] }, go: [['pi', 'req'], ['pi', 'req', 400], ['pi', 'req', 800]] },
         { hi: 'low', hot: 'nl', note: { low: ['$60,000 a day', 'danger'] }, go: [['nl', 'heavy']] },
         { hi: 'low hub', hot: 'nl', note: { low: ['$15,500 a day', 'mint'] }, go: [['nl', 'msg']] }] },
     { t: 'The filter goes inside', obj: DESIGN,
@@ -61,7 +68,13 @@
         { hi: 'in who', hot: 'pi', ask: 'Who does it like this?', go: [['pi', 'req', 0, 1]] },
         { hi: 'near', hot: 'pn', note: { near: ['Dropbox', 'violet'] }, go: [['pn', 'msg', 0, 1]] },
         { hi: 'far', hot: 'nf', note: { far: ['Uber', 'violet'] }, go: [['nf', 'msg']] },
-        { hi: 'in', hot: 'pi', note: { in: ['closes in 3 lines', 'mint'] }, go: [['pi', 'back']] }] }
+        { hi: 'in', hot: 'pi', note: { in: ['closes in 3 lines', 'mint'] }, go: [['pi', 'back']] }] },
+    { t: 'When to use which, dos and don’ts', obj: Object.assign({}, DESIGN, { who: null, in: CUST, far: ['Documents', 'docs'] }),
+      links: [PI, PN, NF, NL], label: 'A small text goes into one prompt with no search. Texts of single customers need the filter inside the search. Answers about money need a check and a person.',
+      beats: [
+        { hi: 'low', hot: 'nl', note: { low: ['one prompt', 'mint'] }, go: [['nl', 'msg']] },
+        { hi: 'near', hot: 'pn', note: { near: ['with a filter', 'violet'] }, go: [['pn', 'req'], ['pn', 'msg', 1000, 1]] },
+        { hi: 'hub in', hot: 'pi', note: { hub: ['a check, a person', 'sand'] }, go: [['pi', 'msg', 0, 1]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

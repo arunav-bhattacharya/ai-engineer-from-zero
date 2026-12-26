@@ -44,7 +44,7 @@
   {
    "h": "Twenty minutes for one design",
    "q": "Zoe has 20 minutes for a design. Where does the time go?",
-   "body": "Zoe draws boxes and arrows, and the timer ends before she mentions a test. She knows the topic well. But in 20 minutes she must choose what to say, and that is another skill than the long designs in w14d2 and w14d3.\n\nSo practice it. There are five cases of 20 minutes, and then a talk of ten minutes about one of them. That is 110 minutes at least, so split it over two or three sittings.\n\nTwo of the cases are an optional step in an earlier lesson:\n\n| Case | Earlier lesson | The prompt |\n|---|---|---|\n| Incident | w13d10 | A model update doubles the refund approvals overnight |\n| Docs bot | w13d4 | A bot updates the API docs through a pull request |\n\nIf you wrote and passed one of them there, it counts here once. Keep the design in `cases/designs/`, and pass the finished lessons with `--done`. The checker scores the design again first. With both credits, the practice takes 70 minutes. Nothing credits a case that you did not write.",
+   "body": "For most people, almost all of the time goes to boxes and arrows. A short design is another skill than the long ones in w14d2 and w14d3, because you must choose what to say.\n\nThis lesson has five cases of 20 minutes, and then a talk of ten minutes about one of them. That is 110 minutes at least, so split it over two or three sittings.\n\nTwo of the cases are an optional step in an earlier lesson:\n\n| Case | Earlier lesson | The prompt |\n|---|---|---|\n| Incident | w13d10 | A model update doubles the refund approvals overnight |\n| Docs bot | w13d4 | A bot updates the API docs through a pull request |\n\nIf you wrote and passed one of them there, it counts here once. Copy this design into `cases/designs/`, and pass the finished lessons with `--done`. The checker scores the design again first. With both credits, the practice takes 70 minutes. Nothing credits a case that you did not write.",
    "refs": [
     {
      "title": "Managing incidents (Google SRE book)",
@@ -52,12 +52,7 @@
      "kind": "book"
     }
    ],
-   "fig": {
-    "id": "credit",
-    "title": "A credit needs a design that passes, not only a finished lesson",
-    "lead": "The path from an earlier lesson to a credit.",
-    "caption": "One earlier lesson credits one case, once."
-   },
+   "fig": null,
    "try": {
     "title": "Score the examples, then use your credits",
     "minutes": 4,
@@ -68,17 +63,17 @@
     ],
     "expect": "Step 2: five lines at `10/10  pass`, the talk at `3 parts, 10 min  ok`, and `time: 110 min (110 min with no credit)`. Step 3: `incident  credited once: Roll back a bad release`, `docs  credited once: Write the README`, and `time: 70 min (110 min with no credit)`."
    },
-   "next": "Zoe needs a shape that leaves no part out. Which parts does each design have?",
+   "next": "Which parts does each design have?",
    "steps": [
     1,
-    4
+    5
    ],
-   "still": "3.5"
+   "still": "2.98"
   },
   {
    "h": "Five parts, each scored",
    "q": "Which parts does each design have?",
-   "body": "Each design has five parts, each under its own heading:\n\n| Part | What you write |\n|---|---|\n| Assumptions | The numbers you choose, such as 60 pull requests per day |\n| Flow | The steps in order |\n| Tests | How you know it works, before and after a release |\n| Failures | What breaks, and what happens then |\n| Cost | A number per unit, such as dollars per review |\n\nThe checker gives each part 0, 1 or 2 points:\n\n- 1 point for the general signal, such as a number or a test.\n- 2 points when the part also makes the point that this case needs. For code review, that point is a seeded bug in the tests.\n\nThe figure shows a design that fails at 8. **A design passes at 7 of 10, with no part at 0.**\n\nThe score matches words, so treat each line as a prompt to look again. A design that games the words still fails the interviewer.",
+   "body": "The same five, each under its own heading:\n\n| Part | What you write |\n|---|---|\n| Assumptions | The numbers you choose, such as 60 pull requests per day |\n| Flow | The steps in order |\n| Tests | How you know it works, before and after a release |\n| Failures | What breaks, and what happens then |\n| Cost | A number per unit, such as dollars per review |\n\nThe checker gives each part 0, 1 or 2 points:\n\n- 1 point for the general signal, such as any number.\n- 2 points when the part also makes the point of this case. For the tests of the code review, that is a seeded bug: an old, known bug that you put back in.\n\n**A design passes at 7 of 10, with no part at 0.** The try box below shows both rules.\n\nThe score matches words, so treat each line as a prompt to look again. A design that games the words still fails the interviewer.",
    "refs": [
     {
      "title": "How to do a code review (Google engineering practices)",
@@ -86,12 +81,7 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "parts",
-    "title": "One empty part fails a design, even at 8 of 10",
-    "lead": "The code review example with no Cost section.",
-    "caption": "The box below gives this score."
-   },
+   "fig": null,
    "try": {
     "title": "Score one part at a time",
     "minutes": 3,
@@ -101,17 +91,17 @@
     ],
     "expect": "`code-review: 8/10 FAIL` with `cost 0`: a part at 0 fails the design, even above 7."
    },
-   "next": "The shape is clear. What does Zoe say first in each design?",
+   "next": "What does Zoe say first in each design?",
    "steps": [
-    5,
+    6,
     8
    ],
-   "still": "8.6"
+   "still": "6.98"
   },
   {
    "h": "Split model and code",
    "q": "What does Zoe say first in each design?",
-   "body": "First say which part the model does, and which part code does. The model does the part that needs language. Code does the part that needs to be exact.\n\nEach of the three new cases also has one point that a strong answer makes:\n\n| Case | The strong answer |\n|---|---|\n| Fact check the fee answers | Check each fee claim against the fee table. Say \"unresolved\" when no row supports it. A guessed fee is worse than no fee. |\n| Review code with an assistant | Run the linters and tests first. A human approves each comment. Test it with old pull requests that have a known bug put back in. |\n| Design a workflow with model steps | Code checks the totals, and the model only writes the summary. |\n\nIn the workflow, a crash in the middle of a run resumes at the last finished step. An idempotency key stops a second send.",
+   "body": "The split between model and code: language on one side, exact work on the other. This sentence fits each case with AI in it.\n\nThen comes the one point that a strong answer makes. It is different for each of the three new cases:\n\n| Case | The strong answer |\n|---|---|\n| Fact check the fee answers | Check each fee claim against the fee table. Say \"unresolved\" when no row supports it. A guessed fee is worse than no fee. |\n| Review code with an assistant | Run the linters and tests first. A human approves each comment. Test it with old pull requests that have a known bug put back in. |\n| Design a workflow with model steps | Code checks the totals, and the model only writes the summary. |\n\nIn the workflow, a crash in the middle of a run resumes at the last finished step. An idempotency key stops a second send.",
    "refs": [
     {
      "title": "Workflows (Temporal docs)",
@@ -119,12 +109,7 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "halves",
-    "title": "The model does the language, and code does the exact part",
-    "lead": "The same three cases, in two halves.",
-    "caption": "The steps come from the example designs in `cases/examples/`. In the code review, a person approves each comment."
-   },
+   "fig": null,
    "try": {
     "title": "Write one case",
     "minutes": 20,
@@ -134,17 +119,17 @@
     ],
     "expect": "A score out of 10 with one number per part. Fix each part at 0 or 1 before you look at the example."
    },
-   "next": "The designs are on paper. How does Zoe say one of them out loud?",
+   "next": "How does Zoe say a design out loud?",
    "steps": [
     9,
-    10
+    9
    ],
-   "still": "10.6"
+   "still": "9.98"
   },
   {
    "h": "Ten minutes out loud",
    "q": "How does Zoe say a design out loud?",
-   "body": "Zoe gives one design as a talk of ten minutes, in three timed parts:\n\n1. The problem and its numbers.\n2. The flow, and the one failure that matters most.\n3. Tests, cost and the next step.\n\nThe checker reads the minute marks, and it fails a talk over ten minutes. Say the numbers out loud. A spoken design without a number sounds like an opinion.\n\nFirst practice on a weak design. The file `code-review-weak.md` is a typical first attempt. It says that the assistant reads the code and writes comments, with a strong model for accuracy. If it fails, it retries.\n\nThis design scores 2 of 10. It has no assumptions, no tests and no cost, and its flow and failures are only general.",
+   "body": "In three timed parts. This is `cases/examples/talk.md`, a talk about the workflow case, which checks and sends monthly statements:\n\n```text\n- 2 min: the problem and the numbers (120,000 statements per month)\n- 5 min: the flow, and the one failure that matters most (a crash between check and send)\n- 3 min: tests, cost, and what I would build next\n```\n\nThe checker reads the minute marks, and it fails a talk over ten minutes.\n\nFirst practice on a weak design. The file `code-review-weak.md` is a typical first attempt. It says that the assistant reads the code and writes comments, with a strong model for accuracy. If it fails, it retries.\n\nThis design scores 2 of 10. With the three missing parts from the good example, it scores 8 of 10 and passes. Its flow and failures are still general, with 1 point each.",
    "refs": [
     {
      "title": "Postmortem culture: learning from failure (Google SRE book)",
@@ -152,12 +137,7 @@
      "kind": "book"
     }
    ],
-   "fig": {
-    "id": "talk",
-    "title": "Half of the talk goes to the flow and one failure",
-    "lead": "The three timed parts of the example talk.",
-    "caption": "From `cases/examples/talk.md`. Your own talk can have other minutes, with ten at most."
-   },
+   "fig": null,
    "try": {
     "title": "Fix the weak design and time a talk",
     "minutes": 15,
@@ -167,17 +147,17 @@
     ],
     "expect": "The fixed design passes at 7 or more with no part at 0, and the talk shows `3 parts` and 10 minutes or less."
    },
-   "next": "Two extra cases are harder. In the first one, what does Zoe calculate before she draws?",
+   "next": "What does Zoe calculate before she draws a search?",
    "steps": [
-    11,
-    12
+    10,
+    11
    ],
-   "still": "11.5"
+   "still": "10.98"
   },
   {
    "h": "Size before boxes",
    "q": "What does Zoe calculate before she draws a search?",
-   "body": "Calculate the size of the vectors first, because the size decides the design.\n\nThe prompt: a company wants one search box over 10 million documents, and each user sees only the documents that they can open. Take 3 chunks for each document and 768 numbers for each vector. That is 30 million vectors.\n\n[The pgvector docs](https://github.com/pgvector/pgvector) give the bytes for each vector, and the figure shows the result for three types. The smallest type keeps 1 bit of each number, so it loses detail. The docs tell you to sort the best results again with the full vectors.\n\nA strong answer makes these five points:\n\n- Assumptions: the number of chunks and the gigabytes.\n- Flow: the filter for the groups of the user runs in the database, before the list of results.\n- Tests: compare the index with an exact search, and give the recall. Recall is the part of the right results that the index finds.\n- Failures: a deleted document that still shows, and a change of the embedding model.\n- Cost: the memory for the index, each month, and the one time that you embed all chunks.\n\nThe usual weak point is the permission filter. If the code filters after the search, the 10 best results can all be secret, and the user gets an empty page.\n\nAs an exercise, calculate the sizes again with 1,024 numbers for each vector.",
+   "body": "The size of the vectors. Take 10 million documents, 3 chunks for each one, and 768 numbers for each vector. [The pgvector docs](https://github.com/pgvector/pgvector) give the bytes for each type:\n\n| Type | Bytes for one vector | 30 million vectors |\n|---|---|---|\n| `vector`, 32 bits | 4 x 768 + 8 | 92 GB |\n| `halfvec`, 16 bits | 2 x 768 + 8 | 46 GB |\n| `bit`, 1 bit | 768 / 8 + 8 | 3 GB |\n\nThe index needs more space on top of this. With `bit`, the docs tell you to sort the best results again with the full vectors.\n\nA strong answer makes these five points:\n\n- Assumptions: the number of chunks and the gigabytes.\n- Flow: the filter for the groups of the user runs in the database, before the list of results.\n- Tests: compare the index with an exact search, and give the recall. Recall is the part of the right results that the index finds.\n- Failures: a deleted document that still shows, and a change of the embedding model.\n- Cost: the memory for the index, each month, and the one time that you embed all chunks.\n\nThe usual weak point is the permission filter. With an approximate index, a query with a filter can give fewer results than you want. The pgvector docs name some cures: an index on the column of the filter, a partition for each group, or an iterative scan.\n\nAs an exercise, calculate the sizes again with 1,024 numbers for each vector.",
    "refs": [
     {
      "title": "pgvector: storage, indexes, filtering and recall (README)",
@@ -185,12 +165,7 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "sizes",
-    "title": "One bit for each number makes the vectors about 30 times smaller",
-    "lead": "30 million vectors with 768 numbers each.",
-    "caption": "Calculated from the bytes in the pgvector docs: 4 x 768 + 8, 2 x 768 + 8, and 768 / 8 + 8. The index graph needs more space."
-   },
+   "fig": null,
    "try": {
     "title": "Write the search case",
     "minutes": 20,
@@ -201,17 +176,17 @@
     ],
     "expect": "One line with the score and five numbers. The example in `cases/examples/big-search.md` gets `10/10 pass`. Read it after your own try."
    },
-   "next": "The last case has an agent that writes code. What must exist before it starts?",
+   "next": "An agent writes code from a paper. What must exist before it starts?",
    "steps": [
-    13,
-    14
+    12,
+    13
    ],
-   "still": "13.9"
+   "still": "12.98"
   },
   {
    "h": "Checks before the agent",
    "q": "An agent writes code from a paper. What must exist before it starts?",
-   "body": "The checks must exist before the agent writes code. If the agent chooses its own checks at the end, each run looks like a success.\n\nThe prompt: an agent reads a machine learning paper and writes code that reproduces one result. This task is hard. [PaperBench](https://arxiv.org/abs/2504.01848) tested agents on 20 papers, with rubrics that the authors of the papers helped to write. The best agent in that paper got 21.0% on average.\n\nSo design for a run that fails, and make the failure useful:\n\n1. The model writes a rubric: small yes or no checks from the paper.\n2. A researcher approves it. From now on, the agent can read it and cannot change it.\n3. The agent writes the code and does a small run, in a sandbox with no network and no keys.\n4. Code compares the numbers with the paper. Only a good small run starts the full run.\n\nA strong answer also has these points:\n\n- Assumptions: one result for each run, and not the full paper.\n- Failures: a setting that the paper does not give. The agent writes it down as a missing detail.\n- Cost: a limit of tokens and GPU hours for each paper.\n\nThe report can say \"not reproduced\". That is a result, and the list of checks shows how far the agent came.",
+   "body": "The checks, in a list that the agent can read and cannot change. The task is hard, so you need them: [PaperBench](https://arxiv.org/abs/2504.01848) tested agents on 20 papers, with rubrics that the authors of the papers helped to write. The best agent in that paper got 21.0% on average.\n\nSo design for a run that fails, and make the failure useful:\n\n1. The model writes a rubric: small yes or no checks from the paper.\n2. A researcher approves it. From now on, the agent can read it and cannot change it.\n3. The agent writes the code and does a small run, in a sandbox with no network and no keys.\n4. Code compares the numbers with the paper. Only a good small run starts the full run.\n\nA strong answer also has these points:\n\n- Assumptions: one result for each run, and not the full paper.\n- Failures: a setting that the paper does not give. The agent writes it down as a missing detail.\n- Cost: a limit of tokens and GPU hours for each paper.\n\nThe report can say \"not reproduced\". That is a result, and the list of checks shows how far the agent came.",
    "refs": [
     {
      "title": "PaperBench: Evaluating AI's Ability to Replicate AI Research (OpenAI)",
@@ -219,12 +194,7 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "rubric",
-    "title": "The checks come first, and the agent cannot change them",
-    "lead": "The path from the paper to the report.",
-    "caption": "A small run costs little. It stops a wrong program before the full run."
-   },
+   "fig": null,
    "try": {
     "title": "Write the paper case, then score all seven",
     "minutes": 22,
@@ -237,13 +207,13 @@
    },
    "next": "Zoe can now design on a short clock. One interviewer has another question: can the helper run in Kotlin? In w14d10, she builds it again and proves that both versions do the same.",
    "steps": [
-    15,
+    14,
     17
    ],
-   "still": "15.7"
+   "still": "14.98"
   }
  ],
- "analogy": "Design case practice works like a pianist who plays five short pieces before a recital, not one long one. Each piece trains one hard passage, and the teacher marks the same five things every time.\n\nMap it part by part. A piece is a case, and the 20 minutes are the length of the piece. The five marks are assumptions, flow, tests, failures and cost. A piece that the pianist played at an earlier lesson counts once, not again. The recital is the ten-minute talk.\n\nThe picture breaks at one point. A pianist plays notes that are fixed. You choose your own assumptions, so you must say them out loud before you design.",
+ "analogy": "A 20-minute design is like a driving test with a sheet:\n\n- the drive is the design\n- the sheet with five parts is the list of headings: assumptions, flow, tests, failures and cost\n- the mirror is the part that you forget, often the tests or the cost\n- the examiner is the script that gives the points\n\nThe picture breaks at the examiner. An examiner sees how you drive. The script sees only words and numbers, so a person must judge your idea.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Five design cases, each written in five parts and scored out of 10. Two cases from earlier lessons are credited once. A ten-minute talk closes the practice: 110 minutes, or 70 with both credits.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Five designs in five parts, then one short talk</text><rect class=\"bx\" x=\"2\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"44\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Five cases</text><text class=\"ts\" x=\"44\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">20 min each</text><rect class=\"bxp\" x=\"110\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"152\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Five parts</text><text class=\"tk\" x=\"152\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">0 to 2 each</text><rect class=\"bxg\" x=\"218\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Pass</text><text class=\"tk\" x=\"260\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">7 of 10, no 0</text><rect class=\"bxp\" x=\"326\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"368\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Talk</text><text class=\"tk\" x=\"368\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">10 minutes</text><rect class=\"bxo\" x=\"434\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"476\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Total</text><text class=\"tk\" x=\"476\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">110 min</text><line class=\"ln\" x1=\"86\" y1=\"110\" x2=\"108\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"194\" y1=\"110\" x2=\"216\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"110\" x2=\"324\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"410\" y1=\"110\" x2=\"432\" y2=\"110\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"98\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">assumptions, flow, tests,</text><text class=\"ts\" x=\"98\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">failures, cost</text><text class=\"ts\" x=\"422\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">70 min when two earlier</text><text class=\"ts\" x=\"422\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">cases are credited</text><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">a case from an earlier lesson counts once, never twice</text></svg>",
  "diagram_caption": "Five cases, each written in five parts and scored out of 10, then a ten-minute talk. Two earlier cases are credited once, which takes the practice from 110 to 70 minutes.",
  "worked": {
@@ -473,7 +443,7 @@
    }
   ]
  },
- "lead": "An interviewer gives Zoe a design prompt and starts a timer for 20 minutes. She knows the topic, but she draws boxes until the time ends. She never says how she tests the system or what it costs.",
+ "lead": "Zoe has 20 minutes to design a system. She draws until the time is over. Then the interviewer asks how she tests it and what it costs, and she has no answer.",
  "form": "one-video",
  "video": "w14d9-concept"
 }

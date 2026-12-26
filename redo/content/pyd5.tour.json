@@ -3,18 +3,38 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/pyd5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One bad amount",
+   "title": "The screen stays empty",
    "beats": [
     {
-     "text": "Victor adds up the amounts of a test file, and one amount says abc.",
-     "say": "Victor adds up the amounts of a test file, and one amount is only letters."
+     "text": "The support screen asks a partner about three payments, one by one."
     },
     {
-     "text": "The except branch catches this one error, and the script skips the bad row."
+     "text": "The second reply is a 503, and nobody planned for it."
     },
     {
-     "text": "The else branch adds the good amounts, and Victor gets his total: 144.19.",
-     "say": "The else branch adds the good amounts, and Victor gets his total."
+     "text": "The script stops, and the row that was there is gone too."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One error without a plan costs the whole screen."
+   ]
+  },
+  {
+   "title": "Errors with names",
+   "beats": [
+    {
+     "text": "Victor adds up the amounts of a test file, and one amount says abc."
+    },
+    {
+     "text": "The except branch catches this one error, and the bad row is out."
+    },
+    {
+     "text": "The else branch adds the good amounts: 144.19."
+    },
+    {
+     "text": "For payments, he raises his own error, and it keeps the first one as its cause."
     }
    ],
    "rule": [
@@ -24,37 +44,16 @@
    ]
   },
   {
-   "title": "An error of your own",
-   "beats": [
-    {
-     "text": "Python reports a ValueError, and this name says nothing about payments.",
-     "say": "Python reports a value error, and this name says nothing about payments."
-    },
-    {
-     "text": "Victor raises his own error, InvalidAmount, and the name says the problem.",
-     "say": "Victor raises his own error, invalid amount, and the name says the problem."
-    },
-    {
-     "text": "With the word from, his error keeps the first error as its cause."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Kotlin twin",
-    "raise is throw, and from e is the cause argument."
-   ]
-  },
-  {
    "title": "Clean-up that always runs",
    "beats": [
     {
-     "text": "A block of code opens a connection, so it needs a clean-up at the end."
+     "text": "A block of code opens a connection, so it needs a clean-up."
     },
     {
-     "text": "An error in the block jumps over the clean-up, and the connection stays open."
+     "text": "An error in the block skips the clean-up, and the connection is never free again."
     },
     {
-     "text": "The with statement runs the clean-up each time, also after an error."
+     "text": "The with statement runs the clean-up each time."
     }
    ],
    "rule": [
@@ -70,11 +69,10 @@
      "text": "Now the screen asks the partner for the status of a payment."
     },
     {
-     "text": "An unknown payment gives a 404, and a status check makes it an error.",
-     "say": "An unknown payment gives a four oh four, and a status check makes it an error."
+     "text": "An unknown payment gives a 404, and a status check makes it an error."
     },
     {
-     "text": "A slow answer runs into the timeout, and the call stops after one second."
+     "text": "A slow reply runs into the timeout, and the call ends at this limit."
     }
    ],
    "rule": [
@@ -87,15 +85,13 @@
    "title": "Try again, with a limit",
    "beats": [
     {
-     "text": "On a busy day, the first two tries get a 503.",
-     "say": "On a busy day, the first two tries get a five oh three."
+     "text": "On a busy day, the first two tries get a 503."
     },
     {
-     "text": "The retry loop waits longer after each try, and the third try gets the answer."
+     "text": "The retry loop waits longer after each try, and then a 200 comes."
     },
     {
-     "text": "A 422 means a bad request, so the loop stops at once.",
-     "say": "A four twenty-two means a bad request, so the loop stops at once."
+     "text": "A 422 means a bad request, so the loop ends at once."
     }
    ],
    "rule": [
@@ -111,16 +107,54 @@
      "text": "One after another, three calls take three seconds, and most of it is a wait."
     },
     {
-     "text": "With gather, one thread waits for all three calls at the same time."
+     "text": "With gather, one thread waits for all three at the same time."
     },
     {
-     "text": "All three answers arrive in about one second, and the screen is fast enough."
+     "text": "All replies are there after about one second."
     }
    ],
    "rule": [
     "tip",
-    "Analogy",
-    "A cashier who serves the next customer while the first one searches for a card."
+    "Kotlin twin",
+    "async def is suspend fun, and gather is awaitAll."
+   ]
+  },
+  {
+   "title": "The full job",
+   "beats": [
+    {
+     "text": "Now one small function holds the limit, the retry and the 404."
+    },
+    {
+     "text": "gather runs it for each payment."
+    },
+    {
+     "text": "A busy partner costs half a second, and an unknown payment is only one row."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Handle the error where it happens, in the function for one call."
+   ]
+  },
+  {
+   "title": "When to use which, dos and don’ts",
+   "beats": [
+    {
+     "text": "One call needs no async code."
+    },
+    {
+     "text": "Many calls that wait need gather."
+    },
+    {
+     "text": "And each call needs a limit, sync or async."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Async helps when code waits, and not when it calculates."
    ]
   }
  ]

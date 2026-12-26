@@ -42,9 +42,20 @@
  ],
  "sections": [
   {
-   "h": "One bad amount",
-   "q": "One amount in the file says `abc`. How does the script go on?",
-   "body": "Victor adds up the amounts of a test file. One amount says `abc`, and `float(\"abc\")` raises a `ValueError`. Without a handler, the script stops there, and Victor gets no total.\n\nPython has `except` in place of the `catch` of Kotlin, and one extra branch:\n\n- `try:` holds the code that can fail.\n- `except ValueError as e:` handles one kind of error. Several `except` blocks can follow.\n- `else:` runs only when the `try` block raised (threw) nothing.\n- `finally:` runs every time, error or not.\n\nThe `else` branch keeps the `try` block small. Put only the risky line in `try`, such as `amount = float(text)`. Put the follow-up work in `else`, such as `save(amount)`. Then `except ValueError` cannot catch a bug inside `save`.\n\nAs in Kotlin, no exception is checked. Nothing forces a caller to handle an error, so read the docs of the functions that you call. These built-in errors appear all the time:\n\n| Error | Cause |\n|---|---|\n| `ValueError` | The right type with a bad value, such as `float(\"abc\")` |\n| `KeyError`, `IndexError` | A missing dict key or list index |\n| `TypeError` | The wrong type, such as `\"1\" + 1` |\n\n`Exception` is the parent of almost every error. So a bare `except:` or an `except Exception:` around a big block hides real bugs, your own typos too. **Catch the narrowest error that you can.**",
+   "h": "The screen stays empty",
+   "q": "One call of three fails. Why does the whole screen stay empty?",
+   "body": "Python has no plan for you. When nobody handles an error, the script stops at that line. The rows that you already have live in a variable of the script, so they are gone too.\n\nRead a traceback, the stack trace of Python, from the bottom up:\n\n1. The end: the name of the error, and its message. A message can have two lines, as here.\n2. Above it: the file, the line and the code that raised it. This can be a file of a library.\n3. Further up: the first line with a file of your own. Start your repair there.\n\nThis is the end of the log of the simple screen, without the lines of the library:\n\n```text\n  File \"pya/screen.py\", line 17, in simple_screen\n    resp.raise_for_status()\nhttpx.HTTPStatusError: Server error '503 Service Unavailable' for url 'http://127.0.0.1:8765/flaky'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503\n```\n\nAs in Kotlin, no exception is checked. Nothing forces a caller to handle an error, so read the docs of the functions that you call. Python 3.13 also marks the failing part of a line with `^` signs. The script in the box below uses `raise ... from e`, and the next part explains it. Look only at the report now.",
+   "try": {
+    "title": "Raise, catch and read a traceback",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/raise_demo.py`.",
+     "Read the traceback at the end from the bottom up: the error, the line that raised it, then the cause above it.",
+     "Delete `from e` from the `raise` line, and run it again. Compare the middle sentence of the traceback.",
+     "Put `from e` back."
+    ],
+    "expect": "`84.2`, `InvalidAmount | must be above zero: -5.0` and `InvalidAmount | not a number: 'abc'`. Then two tracebacks, joined by `The above exception was the direct cause of the following exception:`, that end in `InvalidAmount: not a number: 'abc'`. Without `from e`, the middle line becomes `During handling of the above exception, another exception occurred:`. That line reads like a second bug."
+   },
    "refs": [
     {
      "title": "Errors and exceptions (Python tutorial)",
@@ -52,33 +63,17 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "branches",
-    "title": "else runs only when try raises nothing, and finally runs on both paths",
-    "lead": "The two paths through one try statement.",
-    "caption": "The four branches and their rules come from this part."
-   },
-   "try": {
-    "title": "Skip the bad rows",
-    "minutes": 4,
-    "steps": [
-     "From the repo root, run `uv run python pya/errors_demo.py`.",
-     "Match every line to a branch: `except`, `else` or `finally`.",
-     "Add `None` to `raw_amounts`, and run it again. Read the new error. Then add a second `except` for it."
-    ],
-    "expect": "`checked` lines for all four values, `skip 'abc': could not convert string to float: 'abc'` and a skip for `''`, then `total 144.19`. With `None`, the script stops with `TypeError: float() argument must be a string or a real number, not 'NoneType'`. A second `except TypeError` block fixes it."
-   },
-   "next": "`ValueError` can come from anywhere. How do you name your own problem?",
+   "next": "Which error do you catch, and how do you name your own?",
    "steps": [
     1,
-    3
+    4
    ],
-   "still": "3.6"
+   "still": "2.98"
   },
   {
-   "h": "An error of your own",
-   "q": "`ValueError` can come from anywhere. How do you name your own problem?",
-   "body": "Define an exception class, and raise it with `raise`, the `throw` of Python. The parent class goes in parentheses, so `class PaymentError(Exception):` is `class PaymentError : Exception()` in Kotlin. The body is often only a docstring, or `pass`, the do-nothing line for a block that cannot stay empty.\n\n1. `class PaymentError(Exception):` is the base for your service.\n2. `class InvalidAmount(PaymentError):` is one specific problem.\n3. `except PaymentError:` catches both, so each caller chooses how wide to catch.\n\nSubclass `ValueError` when callers already catch bad values. Subclass `Exception` for a new family of errors.\n\nWhen you turn a low-level error into your own, chain it: `raise InvalidAmount(...) from e`. The row with `abc` now raises `InvalidAmount: not a number: 'abc'`, with the `ValueError` as its cause. You keep the root cause for debugging, as with the `cause` argument in Kotlin.\n\nThe traceback, the stack trace of Python, shows both errors. Between them sits the line \"The above exception was the direct cause of the following exception\". Read a traceback from the bottom up: the error, the line that raised it, and then the way there. Python 3.13 also marks the failing part of a line with `^` signs.",
+   "h": "Errors with names",
+   "q": "Which error do you catch, and how do you name your own?",
+   "body": "Start with a file of amounts, where one amount says `abc`. `float(\"abc\")` raises a `ValueError`.\n\nPython has `except` in place of the `catch` of Kotlin, and one extra branch:\n\n- `try:` holds the code that can fail.\n- `except ValueError as e:` handles one kind of error. Several `except` blocks can follow.\n- `else:` runs only when the `try` block raised (threw) nothing.\n- `finally:` runs every time, error or not.\n\nThe `else` branch keeps the `try` block small. Put only the risky line in `try`, such as `amount = float(text)`. Put the follow-up work in `else`, such as `save(amount)`. Then `except ValueError` cannot catch a bug inside `save`.\n\nThese built-in errors appear all the time:\n\n| Error | Cause |\n|---|---|\n| `ValueError` | The right type with a bad value, such as `float(\"abc\")` |\n| `KeyError`, `IndexError` | A missing dict key or list index |\n| `TypeError` | The wrong type, such as `\"1\" + 1` |\n\n`Exception` is the parent of almost every error. So a bare `except:` or an `except Exception:` around a big block hides real bugs, your own typos too. **Catch the narrowest error that you can.**\n\nNow your own error. A `ValueError` can come from anywhere, so define an exception class, and raise it with `raise`, the `throw` of Python. The parent class goes in parentheses, so `class PaymentError(Exception):` is `class PaymentError : Exception()` in Kotlin. The body is often only a docstring, or `pass`, the do-nothing line for a block that cannot stay empty.\n\n1. `class PaymentError(Exception):` is the base for your service.\n2. `class InvalidAmount(PaymentError):` is one specific problem.\n3. `except PaymentError:` catches both, so each caller chooses how wide to catch.\n\nSubclass `ValueError` when callers already catch bad values. Subclass `Exception` for a new family of errors.\n\nWhen you turn a low-level error into your own, chain it: `raise InvalidAmount(...) from e`. The row with `abc` now raises `InvalidAmount: not a number: 'abc'`, with the `ValueError` as its cause. You keep the root cause for debugging, as with the `cause` argument in Kotlin.\n\nThe traceback then shows both errors, with this line between them: \"The above exception was the direct cause of the following exception\".",
    "refs": [
     {
      "title": "Errors and exceptions (Python tutorial)",
@@ -92,22 +87,21 @@
     }
    ],
    "try": {
-    "title": "Raise, catch and read a traceback",
+    "title": "Skip the bad rows",
     "minutes": 4,
     "steps": [
-     "Run `uv run python pya/raise_demo.py`.",
-     "Read the traceback at the end from the bottom up: the error, the line that raised it, then the cause above it.",
-     "Delete `from e` from the `raise` line, and run it again. Compare the middle sentence of the traceback.",
-     "Put `from e` back."
+     "From the repo root, run `uv run python pya/errors_demo.py`.",
+     "Match every line to a branch: `except`, `else` or `finally`.",
+     "Add `None` to `raw_amounts`, and run it again. Read the new error. Then add a second `except` for it."
     ],
-    "expect": "`84.2`, `InvalidAmount | must be above zero: -5.0` and `InvalidAmount | not a number: 'abc'`. Then two tracebacks, joined by `The above exception was the direct cause of the following exception:`, that end in `InvalidAmount: not a number: 'abc'`. Without `from e`, the middle line becomes `During handling of the above exception, another exception occurred:`. That line reads like a second bug."
+    "expect": "`checked` lines for all four values, `skip 'abc': could not convert string to float: 'abc'` and a skip for `''`, then `total 144.19`. With `None`, the script stops with `TypeError: float() argument must be a string or a real number, not 'NoneType'`. A second `except TypeError` block fixes it."
    },
    "next": "An error can jump over the clean-up code. What makes it run?",
    "steps": [
-    4,
-    5
+    5,
+    6
    ],
-   "still": "5.5"
+   "still": "5.98"
   },
   {
    "h": "Clean-up that always runs",
@@ -132,15 +126,15 @@
    },
    "next": "The script now calls the API. What if the answer is bad, or late?",
    "steps": [
-    6,
+    7,
     7
    ],
-   "still": "6.8"
+   "still": "7.98"
   },
   {
    "h": "A call with a timeout",
    "q": "The script now calls the API. What if the answer is bad, or late?",
-   "body": "A bad answer and a late answer must become errors that you can catch. Victor calls the API with httpx, the HTTP client of this course, much like the Ktor client or OkHttp. The repo already lists it.\n\nTo stay offline, run the fake payments API of the course in a second Terminal tab: `uv run python pya/fake_api.py`. It listens on `127.0.0.1:8765`, and prints one line for each request.\n\n- `httpx.get(url, timeout=2.0)` makes one call. `resp.status_code` and `resp.json()` read the answer.\n- `httpx.Client(base_url=..., timeout=...)` reuses connections across calls. Use it with `with` for more than one call.\n- `resp.raise_for_status()` turns a 4xx or a 5xx into an error. Without it, a 404 is only a response.\n\nBy default, httpx waits 5 seconds, and then gives up. Still, set the timeout yourself on every client, so every reader sees the choice.\n\n| Problem | The error of httpx | A `TransportError`? |\n|---|---|---|\n| The time runs out | A subclass of `httpx.TimeoutException`, such as `ReadTimeout` | Yes |\n| No connection | `httpx.ConnectError` | Yes |\n| A 4xx or 5xx, after `raise_for_status()` | `httpx.HTTPStatusError` | No |\n\nFor tests, `httpx.MockTransport(handler)` is the fake. It answers requests with a plain Python function, so no server runs. The exercise tests use it.",
+   "body": "httpx is the HTTP client of this course, much like the Ktor client or OkHttp. The repo already lists it.\n\nTo stay offline, run the fake payments API of the course in a second Terminal tab: `uv run python pya/fake_api.py`. It listens on `127.0.0.1:8765`, and prints one line for each request.\n\n- `httpx.get(url, timeout=2.0)` makes one call. `resp.status_code` and `resp.json()` read the answer.\n- `httpx.Client(base_url=..., timeout=...)` reuses connections across calls. Use it with `with` for more than one call.\n- `resp.raise_for_status()` turns a 4xx or a 5xx into an error, and also a 3xx, because httpx does not follow a redirect by default. Without it, a 404 is only a response.\n\nBy default, httpx waits 5 seconds for each step: the connection, the write, each read, and a free place in the pool. So one slow call can take longer than 5 seconds in all. For one limit around the whole call, use `asyncio.timeout(...)` in async code. It raises a `TimeoutError` of Python, and not an error of httpx. Still, set the timeout yourself on every client, so every reader sees the choice.\n\n| Problem | The error of httpx | A `TransportError`? |\n|---|---|---|\n| The time runs out | A subclass of `httpx.TimeoutException`, such as `ReadTimeout` | Yes |\n| No connection | `httpx.ConnectError` | Yes |\n| A 4xx or 5xx, after `raise_for_status()` | `httpx.HTTPStatusError` | No |\n\nFor tests, `httpx.MockTransport(handler)` is the fake. It answers requests with a plain Python function, so no server runs. The exercise tests use it.",
    "refs": [
     {
      "title": "HTTPX documentation",
@@ -168,12 +162,12 @@
     8,
     9
    ],
-   "still": "9.5"
+   "still": "8.98"
   },
   {
    "h": "Try again, with a limit",
    "q": "The API answers `503` on a busy day. When do you try again?",
-   "body": "Try again when the problem can clear with time. A good retry loop makes three decisions, and you already make them in payment code:\n\n1. What to retry: timeouts, connection errors, `429` and `5xx`.\n2. What never to retry: every other `4xx` answer. A bad request stays bad.\n3. How long to wait: back off, with double the wait each time, and stop after a few attempts.\n\n`retry_http.py` follows those rules in about 15 lines. It catches `httpx.TransportError` for the network side, and checks the status code for the server side.\n\nhttpx has a built-in option, `httpx.HTTPTransport(retries=2)`. It retries only failed connections, and never a `503` or a read timeout. So lab code writes its own loop, or uses a library such as tenacity.\n\nA retry of a `POST` can do the work twice. Send an idempotency key with every try: one unique id for the action, in a header. The server then spots the repeat, and returns the first result. The `/summaries` endpoint of the fake API honors `Idempotency-Key`, and pyd7 uses it.",
+   "body": "Try again when the problem can clear with time. A good retry loop makes three decisions, and you already make them in payment code:\n\n1. What to retry: timeouts, connection errors, `429` and `5xx`.\n2. What never to retry: every other `4xx` answer. A bad request stays bad. Two rare ones are different: `408` and `425` ask for a later try.\n3. How long to wait: back off, with double the wait each time, and stop after a few attempts.\n\n`retry_http.py` follows those rules in about 15 lines. It catches `httpx.TransportError` for the network side, and checks the status code for the server side.\n\nhttpx has a built-in option, `httpx.HTTPTransport(retries=2)`. It retries only failed connections, and never a `503` or a read timeout. So lab code writes its own loop, or uses a library such as tenacity.\n\nA retry of a `POST` can do the work twice. Send an idempotency key with every try: one unique id for the action, in a header. The server then spots the repeat, and returns the first result. The `/summaries` endpoint of the fake API honors `Idempotency-Key`, and pyd7 uses it.",
    "refs": [
     {
      "title": "Transports, including MockTransport (HTTPX docs)",
@@ -196,12 +190,12 @@
     10,
     11
    ],
-   "still": "10.7"
+   "still": "11.98"
   },
   {
    "h": "Three calls at once",
    "q": "Three calls take about three seconds. How do they fit into one?",
-   "body": "Let one thread wait for all three calls at the same time. One after another, the three status calls take about three seconds, and most of that time is a wait. With async code, they take about one second.\n\nThe tools live in `asyncio`, a module of the standard library. They map almost one to one to Kotlin coroutines:\n\n| Python | Kotlin |\n|---|---|\n| `async def fetch(...)` | `suspend fun fetch(...)` |\n| `await fetch(...)` | a suspend call: it pauses this coroutine, and lets others run |\n| `asyncio.run(main())` | `runBlocking { }`: it starts the event loop, and waits for `main` |\n| `await asyncio.gather(a(), b(), c())` | `awaitAll` over three `async { }` blocks |\n\n`httpx.AsyncClient` is the async twin of `httpx.Client`, used with `async with`.\n\nThe event loop is the scheduler. On one thread, it runs a coroutine until that coroutine reaches an `await` that must wait. Then it runs another coroutine that is ready, like a Kotlin dispatcher with a single thread.\n\nTwo differences trip people up:\n\n- A call to an `async def` function without `await` does nothing. It only creates a coroutine, and Python warns that nobody awaited it. Kotlin refuses to compile that.\n- One blocking call stalls the whole loop. `time.sleep(1)` inside async code freezes every coroutine, like `Thread.sleep` inside a Kotlin coroutine. Use `await asyncio.sleep(1)`.\n\nUse async when you make many slow calls at once, such as several model calls or tool calls. For one call at a time, plain sync code is simpler.",
+   "body": "Async code needs three things: an `async def` function, an `await` in front of each slow call, and one `asyncio.run(...)` that starts it all.\n\nThe tools live in `asyncio`, a module of the standard library. They map almost one to one to Kotlin coroutines:\n\n| Python | Kotlin |\n|---|---|\n| `async def fetch(...)` | `suspend fun fetch(...)` |\n| `await fetch(...)` | a suspend call: it pauses this coroutine, and lets others run |\n| `asyncio.run(main())` | `runBlocking { }`: it starts the event loop, and waits for `main` |\n| `await asyncio.gather(a(), b(), c())` | `awaitAll` over three `async { }` blocks |\n\n`httpx.AsyncClient` is the async twin of `httpx.Client`, used with `async with`.\n\nThe event loop is the scheduler. On one thread, it runs a coroutine until that coroutine reaches an `await` that must wait. Then it runs another coroutine that is ready, like a Kotlin dispatcher with a single thread.\n\nTwo differences trip people up:\n\n- A call to an `async def` function without `await` does nothing. It only creates a coroutine, and Python warns that nobody awaited it. Kotlin has no such trap: a suspend call runs when you call it.\n- One blocking call stalls the whole loop. `time.sleep(1)` inside async code freezes every coroutine, like `Thread.sleep` inside a Kotlin coroutine. Use `await asyncio.sleep(1)`.",
    "refs": [
     {
      "title": "Async support (HTTPX docs)",
@@ -219,12 +213,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "waits",
-    "title": "Three waits one by one take 3 seconds, and together they take 1",
-    "lead": "Three status calls of the support screen, one by one and with `gather`.",
-    "caption": "The times of this part. `pya/async_demo.py` prints `one by one: 3.0 s` and `gather: 1.0 s`."
-   },
    "try": {
     "title": "One by one, then all at once",
     "minutes": 5,
@@ -235,15 +223,60 @@
     ],
     "expect": "`one by one: 3.0 s` (or 3.1 s), then `gather: 1.0 s, results [1.0, 1.0, 1.0]`. Without `await`: `RuntimeWarning: coroutine 'fetch' was never awaited` and `one by one: 0.0 s`, because no request went out. Five calls with gather still take about 1 second."
    },
-   "next": "The screen now gets its three answers in about one second. You understand each line of this code, but can you type it into a blank file? pyd6 gives you 30 short drills and a clock.",
+   "next": "You have all the parts. How do they fit into one screen?",
    "steps": [
     12,
+    13
+   ],
+   "still": "12.98"
+  },
+  {
+   "h": "The full job",
+   "q": "You have all the parts. How do they fit into one screen?",
+   "body": "Put the try, the retry and the 404 into one small function for one payment. Then `gather` runs this function three times.\n\nOne rule makes the screen safe: the function `one` returns a text for each case, and it raises only for a real mistake of yours, such as a `400`. This matters, because `gather` raises the first error at once. The other calls go on, but you do not get their results. An `asyncio.TaskGroup` is stricter: it cancels the others, as `coroutineScope` does in Kotlin. Do you want each error as a value in the list? Then pass `return_exceptions=True`, as the worked example below does.\n\nThis is the output on the test Mac:\n\n```text\nsimple screen: empty, HTTPStatusError 503\nP-1001: settled\nP-1002: ok\nP-9999: unknown\n0.5 s\n```\n\nThe row `P-1002` uses the `/flaky` address of the fake API, so it says `ok` and no real status. This address answers 503, 503 and then 200. The simple screen got the first 503, so the new screen met one more, and waited 0.2 seconds. The other two rows did not wait for it.",
+   "try": {
+    "title": "Repair the empty screen",
+    "minutes": 6,
+    "steps": [
+     "Save `pya/screen.py` below. Start the fake API in a second tab: `uv run python pya/fake_api.py`.",
+     "Run `uv run python pya/screen.py`. Compare the first line with the rows under it.",
+     "Stop the fake API with Ctrl+C. Comment out the `try` with `simple_screen()` at the bottom, and run the script again."
+    ],
+    "expect": "The first line is `simple screen: empty, HTTPStatusError 503`. Then you see three rows: `P-1001: settled`, `P-1002: ok` and `P-9999: unknown`, after about half a second. With the API off, each row says `no answer (ConnectError)`, and the script still ends in a normal way.",
+    "code": {
+     "lang": "python",
+     "title": "pya/screen.py",
+     "src": "# pya/screen.py: the support screen, first with no plan for errors, then with all the tools of pyd5.\n# Start pya/fake_api.py first. The second call goes to /flaky: it answers 503, 503, then 200.\nimport asyncio\nimport time\n\nimport httpx\n\nBASE = \"http://127.0.0.1:8765\"\nCALLS = {\"P-1001\": \"/status/P-1001\", \"P-1002\": \"/flaky\", \"P-9999\": \"/status/P-9999\"}\nRETRY_STATUS = {429, 500, 502, 503, 504}\n\n\ndef simple_screen() -> dict:\n    rows = {}\n    for pid, url in CALLS.items():\n        resp = httpx.get(BASE + url)\n        resp.raise_for_status()\n        rows[pid] = resp.json()\n    return rows                                    # one bad answer, and nothing comes back\n\n\nasync def one(client: httpx.AsyncClient, url: str, attempts: int = 4) -> str:\n    for attempt in range(attempts):\n        try:\n            resp = await client.get(url)\n        except httpx.TransportError as e:\n            last = type(e).__name__\n        else:\n            if resp.status_code == 404:\n                return \"unknown\"\n            if resp.status_code not in RETRY_STATUS:\n                resp.raise_for_status()\n                return resp.json().get(\"status\", \"ok\")\n            last = f\"HTTP {resp.status_code}\"\n        await asyncio.sleep(0.2 * 2 ** attempt)\n    return f\"no answer ({last})\"\n\n\nasync def screen() -> dict:\n    async with httpx.AsyncClient(base_url=BASE, timeout=2.0) as client:\n        rows = await asyncio.gather(*(one(client, url) for url in CALLS.values()))\n    return dict(zip(CALLS, rows, strict=True))\n\n\nif __name__ == \"__main__\":\n    try:\n        print(simple_screen())\n    except httpx.HTTPStatusError as e:\n        print(\"simple screen: empty,\", type(e).__name__, e.response.status_code)\n    start = time.perf_counter()\n    for pid, row in asyncio.run(screen()).items():\n        print(f\"{pid}: {row}\")\n    print(f\"{time.perf_counter() - start:.1f} s\")\n"
+    }
+   },
+   "refs": [
+    {
+     "title": "asyncio (Python docs)",
+     "url": "https://docs.python.org/3/library/asyncio.html",
+     "kind": "docs"
+    }
+   ],
+   "next": "Does each script need async code?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.98"
+  },
+  {
+   "h": "When to use which, dos and don’ts",
+   "q": "Does each script need async code?",
+   "body": "Look at what makes your script slow, and pick the tool:\n\n| Your script | Use |\n|---|---|\n| One call, or one after the other | Sync code with `httpx.Client` |\n| Many calls to a model or an API | `asyncio` with `httpx.AsyncClient` |\n| A long calculation | `ProcessPoolExecutor`, so that several cores work |\n| A library with no async version | `asyncio.to_thread(...)`, so that it does not block the loop |\n\nDo this in your project:\n\n1. Put the client, the timeout and the retry rules into one module. Then each call has the same rules.\n2. Write one test for a `503`, one for a timeout and one for a `404`, with `httpx.MockTransport`.\n3. Log each retry, with the name of the error and the number of the try.\n\nDo not do this:\n\n- Do not start 500 calls in one `gather`. The \"Go deeper\" part shows a limit with `asyncio.Semaphore`.\n- Do not mix `requests` or another sync library into async code. It blocks the loop.\n- Do not return `None` for an error without a log line. Nobody finds the reason later.",
+   "refs": [],
+   "next": "The screen now gets its three answers in about one second. You understand each line of this code, but can you type it into a blank file? pyd6 gives you 30 short drills and a clock.",
+   "steps": [
+    15,
     17
    ],
-   "still": "14.4"
+   "still": "17.98"
   }
  ],
- "analogy": "Sync code is a cashier who serves one customer from start to finish, and waits while that customer searches for a card. Async code is a cashier who starts with the next customer while the first one searches, and then comes back. Each customer takes as long as before, and the queue moves faster. A blocking call is a cashier who stares at the searching customer, and ignores the queue. The picture breaks in one place. The async cashier never works on two customers at the same instant, because only one coroutine runs at a time.",
+ "analogy": "Three slow calls are like a breakfast with water, toast and eggs, four minutes for each:\n\n- One after the other, you wait twelve minutes. This is sync code.\n- You start all three and wait for them together: four minutes. This is `asyncio.gather`.\n- A slice burns, so you put in a new slice, and not a new breakfast. This is a retry.\n- The kettle stays cold, so you stop the wait after ten minutes. This is a timeout.\n- You stare at the kettle and see nothing else. This is a blocking call, such as `time.sleep` in async code.\n\nThe picture breaks at one point. You can look at two things in one moment. The event loop of Python runs only one coroutine at a time, and it changes to another one only at an `await`.",
  "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three one-second calls take three seconds one by one, and about one second with asyncio.gather\"><text class=\"t\" x=\"20\" y=\"28\" font-size=\"13\">one by one: about 3 s</text><rect class=\"bxo\" x=\"20\" y=\"40\" width=\"150\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"95\" y=\"60\" font-size=\"13\" text-anchor=\"middle\">call 1</text><rect class=\"bxo\" x=\"180\" y=\"40\" width=\"150\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"255\" y=\"60\" font-size=\"13\" text-anchor=\"middle\">call 2</text><rect class=\"bxo\" x=\"340\" y=\"40\" width=\"150\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"415\" y=\"60\" font-size=\"13\" text-anchor=\"middle\">call 3</text><text class=\"t\" x=\"20\" y=\"104\" font-size=\"13\">asyncio.gather: about 1 s</text><rect class=\"bxt\" x=\"20\" y=\"114\" width=\"150\" height=\"26\" rx=\"10\"/><text class=\"tk\" x=\"95\" y=\"132\" font-size=\"13\" text-anchor=\"middle\">call 1</text><rect class=\"bxt\" x=\"20\" y=\"146\" width=\"150\" height=\"26\" rx=\"10\"/><text class=\"tk\" x=\"95\" y=\"164\" font-size=\"13\" text-anchor=\"middle\">call 2</text><rect class=\"bxt\" x=\"20\" y=\"178\" width=\"150\" height=\"26\" rx=\"10\"/><text class=\"tk\" x=\"95\" y=\"196\" font-size=\"13\" text-anchor=\"middle\">call 3</text><line class=\"lnd\" x1=\"180\" y1=\"159\" x2=\"330\" y2=\"159\"/><text class=\"ts\" x=\"420\" y=\"150\" font-size=\"11\" text-anchor=\"middle\">one thread waits</text><text class=\"ts\" x=\"420\" y=\"166\" font-size=\"11\" text-anchor=\"middle\">for all three</text></svg>",
  "diagram_caption": "Calls that wait overlap under `asyncio.gather`, so three calls of one second finish in about one second.",
  "worked": {
@@ -480,6 +513,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Victor writes a support screen in Python. It asks a partner about three payments, and must answer in about a second. The partner API answers `503` now and then, and one amount in a test file says `abc`.",
+ "lead": "A support screen asks a partner about three payments. The second answer is a `503`, the script stops, and the screen stays empty. Here, you repair it with errors, time limits, retries and async code.",
  "video": "pyd5-concept"
 }

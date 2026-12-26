@@ -1,4 +1,4 @@
-/* w08d11 · Tools from an OpenAPI file: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w08d11 · Tools from an OpenAPI file: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/w08d11.tour.json). API file -(U)-> Tools -(U)-> Code -(U)-> Model; Kate or a customer -(-V)-> Code. One more place (x)
    at the tools: the rejected operations, the functions, the questions and the reviewed list. On a phone, x takes the place of the file. */
 (function () {
@@ -7,12 +7,12 @@
     wide: { viewBox: [-266, -206, 492, 360], app: [34, 0], cust: [146, -56], llm: [146, 56], tools: [-70, -52], file: [-190, -112], x: [-190, 8], left: -240, right: 194, dx: -20, ask: [92, -173, 190, 'bl'] },
     phone: { viewBox: [-180, -222, 360, 400], app: [0, -13], cust: [-124, 49], llm: [124, 49], tools: [124, -75], file: [0, -137], x: [0, -137], left: -162, right: 162, dx: 0, ask: [-106, -25, 104, 'bl'] }
   };
-  var STEPS = ['One operation, one tool', 'Keep the dangerous ones out', 'Load each function by name', 'The price of more tools', 'Change a text, measure again', 'When the file changes']
+  var STEPS = ['One operation, one tool', 'Keep the dangerous ones out', 'Load each function by name', 'The price of more tools', 'Change a text, measure again', 'When the file changes', 'By hand, or from the file?']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['ft'], ['ft'], ['ca']], [['ca', 'al'], ['al'], ['tx']], [['al', 'ta', 'tx'], ['ta'], ['tx']], [['ta', 'al'], ['ta', 'al'], ['ta']], [['ta'], ['tx', 'ta', 'al'], ['tx', 'ta', 'al']], [['ft'], ['ft'], ['tx']]];
-  var HI = [['file', 'tools', 'app'], ['cust', 'llm', 'x'], ['llm', '', 'app'], ['llm', 'llm', 'tools'], ['tools', 'x', 'x'], ['file', 'tools', 'x']];
-  var XN = [null, 'Rejected', 'Functions', null, '24 questions', 'Reviewed list'], XG = [null, 'trays', 'shelf', null, 'docs', 'form'], XFROM = [9, 2, 0, 9, 1, 2];
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var HOT = [[['ft'], ['ft'], ['ca']], [['ca', 'al'], ['al'], ['tx']], [['al', 'ta', 'tx'], ['ta'], ['tx']], [['ta', 'al'], ['ta', 'al'], ['ta']], [['ta'], ['tx', 'ta', 'al'], ['tx', 'ta', 'al']], [['ft'], ['ft'], ['tx']], [['ta'], ['ft'], ['ca', 'al']]];
+  var HI = [['file', 'tools', 'app'], ['cust', 'llm', 'x'], ['llm', '', 'app'], ['llm', 'llm', 'tools'], ['tools', 'x', 'x'], ['file', 'tools', 'x'], ['tools', 'file', 'cust']];
+  var XN = [null, 'Rejected', 'Functions', null, '24 questions', 'Reviewed list', null], XG = [null, 'trays', 'shelf', null, 'docs', 'form', null], XFROM = [9, 2, 0, 9, 1, 2, 9];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -20,7 +20,7 @@
     var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, hasX = b >= XFROM[s], hasFile = !(phone && hasX), client = s === 1;
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), tools: g('tool', 'tools') };
     if (hasFile) O.file = g('docs', 'file'); if (hasX) O.x = g(XG[s], 'x');
-    var N = { app: 'Code of Kate', cust: client ? 'A customer' : 'Kate', llm: 'Model', file: 'API file', x: XN[s], tools: s === 0 ? (b ? '44 tools' : 'Tools') : s === 1 && b < 2 ? '44 tools' : s === 5 && at(1) ? '17 tools' : '16 tools' };
+    var N = { app: 'Code of Kate', cust: client ? 'A customer' : 'Kate', llm: 'Model', file: 'API file', x: XN[s], tools: s === 0 ? (b ? '44 tools' : 'Tools') : s === 1 && b < 2 ? '44 tools' : s === 5 && at(1) ? '17 tools' : s === 6 && b < 1 ? '3 tools' : '16 tools' };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('ta', 'tools', 'app', { heads: 'end' }) + link('ft', 'file', 'tools', { heads: 'end' }) + link('tx', 'tools', 'x', { heads: s === 1 ? 'end' : 'both' });
     var X = !hasX ? '' : (function () {
@@ -86,8 +86,16 @@
       if (now(1)) go('ft', 'poison');
       if (now(2)) go('tx', 'msg');
     }
+    if (s === 6) {
+      if (b === 0) note('tools', 'written by hand', 'mint', 0); else note('tools', 'after the rules', 'mint', 1);
+      if (at(1)) note('file', '44 operations', 'violet', 1);
+      if (at(2)) { note('llm', 'asks for createPayment', 'sand', 2); say('Yes, pay this bill.', 2); }
+      if (now(0)) go('ta', 'msg');
+      if (now(1)) go('ft', 'heavy');
+      if (now(2)) { go('al', 'mine', { back: true }); go('ca', 'req', { delay: 1000 }); }
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Kate has an API file with 44 operations. Her code makes a tool from each one, and it adds the user ID itself.', 'A customer wants money back, and the model calls the refund tool. Then the dangerous operations go to a separate place, and 16 tools stay.', 'The model picks a tool. The code compares the name with a list, and then it loads the function.', 'All tools go to the model with each question. 44 tools need 3,110 tokens, and 16 need 1,318.', 'Kate writes longer texts for the tools, and she asks the same 24 questions again.', 'One changed word in the API file adds a tool. A test compares the tools with the reviewed list, and it fails.'][s] };
+      ['Kate has an API file with 44 operations. Her code makes a tool from each one, and it adds the user ID itself.', 'A customer wants money back, and the model calls the refund tool. Then the dangerous operations go to a separate place, and 16 tools stay.', 'The model picks a tool. The code compares the name with a list, and then it loads the function.', 'All tools go to the model with each question. 44 tools need 3,110 tokens, and 16 need 1,318.', 'Kate writes longer texts for the tools, and she asks the same 24 questions again.', 'One changed word in the API file adds a tool. A test compares the tools with the reviewed list, and it fails.', 'For a few operations, Kate writes the tools by hand. For a large API, the file gives the tools and rules make the list short. A person says yes before a payment.'][s] };
   }
   window.LESSON_STAGE = { id: 'w08d11', title: 'Tools from an OpenAPI file', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['tool call', '#b79ce6'], ['tools and texts', '#efb041', 1], ['forbidden', '#e5534b', 1]],

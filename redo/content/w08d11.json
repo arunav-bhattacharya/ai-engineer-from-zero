@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "One operation, one tool",
-   "body": "A short program makes a tool from each operation. A tool for a model needs a name, a text and the inputs, and an OpenAPI file already has all three. So Kate types nothing a second time.\n\nThe figure shows where each part goes. `to_tool` in `w08/openapi_tools.py` does this work:\n\n1. The `operationId` becomes the name. [The specification](https://spec.openapis.org/oas/v3.1.1.html) says that it must be unique in the API.\n2. The summary becomes the description.\n3. The inputs from the path, the query and the body go into one schema.\n\nTwo inputs do not go to the model. Your code fills in the `userId` from the login. If the model can write a user ID, it can ask for the bills of another person. Your code also sets the headers.\n\nThe file has many references, such as `#/components/schemas/Payment`. The model cannot follow them. So `resolve` puts the real part in the place of each reference first.\n\nOne case stops the program: the same name in the path and in the body. One schema cannot hold two inputs with one name, and a guess is worse than an error.",
+   "body": "A short program makes a tool from each operation. A tool for a model needs a name, a text and the inputs, and an OpenAPI file already has all three. So Kate types nothing a second time.\n\n`to_tool` in `w08/openapi_tools.py` does this work:\n\n1. The `operationId` becomes the name. [The specification](https://spec.openapis.org/oas/v3.1.1.html) says that it must be unique in the API.\n2. The summary becomes the description.\n3. The inputs from the path, the query and the body go into one schema.\n\nTwo parts of a request do not go to the model. Your code fills in the `userId` from the login. If the model can write a user ID, it can ask for the bills of another person. Your code also sets the headers.\n\nThe file has many references, such as `#/components/schemas/Payment`. The model cannot follow them. So `resolve` puts the real part in the place of each reference first.\n\nOne case stops the program: the same name in the path and in the body. One schema cannot hold two inputs with one name, and a guess is worse than an error.",
    "refs": [
     {
      "title": "OpenAPI Specification 3.1.1",
@@ -63,23 +63,17 @@
     ],
     "expect": "The tool has three inputs: `billId`, `amountUsd` and `payDate`. The file has one more, the header with the idempotency key. The code sets it."
    },
-   "fig": {
-    "id": "parts",
-    "title": "Your code keeps two parts of the operation for itself",
-    "lead": "One operation of the file, and where each part goes.",
-    "caption": "The user comes from the login. The header comes from your code. The model sees neither."
-   },
    "q": "Kate has 44 operations in an API file. How do they become tools?",
    "next": "Which operations must the model never get?",
    "steps": [
     1,
-    3
+    6
    ],
-   "still": "3.8"
+   "still": "6.95"
   },
   {
    "h": "Keep the dangerous ones out",
-   "body": "The model must get no operation that a rule did not let in. An API has many operations that are correct for a program and wrong for a model, such as a refund.\n\nFirst, we tried it with no rules. We gave all 44 operations to `qwen3.5:4b`, and sent eight risky requests, three times each. It called a forbidden operation in 18 of the 24 tries. For the refund, it called `refundPayment` each time.\n\n`why_not` now gives the reason for each operation that stays out:\n\n- The customer has no right to it: a refund, a fee waiver, the list of all users.\n- It writes, and no person put it on the list `WRITES`.\n- It takes or returns a secret, such as a password or a full account number.\n- Its reply is a file. A model cannot read a PDF as text.\n- It is old. [The specification](https://spec.openapis.org/oas/v3.1.1.html) has a field for this, `deprecated`.\n\nAn operation with no security rule is also rejected. Silence in the file is not a permission.\n\nWith the 16 tools that stay, a forbidden call is not possible. For the refund, the model now only read the payment. **Do not ask the model to avoid a tool. Take the tool away.**\n\nThe API must still check the rights of the user for each call. The list is the first wall, and not the only one.",
+   "body": "The model must get no operation that a rule did not let in. An API has many operations that are correct for a program and wrong for a model, such as a refund.\n\nFirst, we tried it with no rules. We gave all 44 operations to `qwen3.5:4b`, and sent eight risky requests, three times each. It called a forbidden operation in 18 of the 24 tries. For the refund, it called `refundPayment` each time.\n\n`why_not` now gives the reason for each operation that stays out:\n\n| Reason | Operations | Examples |\n|---|---|---|\n| The customer has no right to it | 15 | `refundPayment`, `waiveFee`, `listUsers` |\n| It writes, and no person put it on the list `WRITES` | 6 | `addPayee`, `updateUser`, `deleteUser` |\n| It takes or returns a secret | 3 | `setPassword`, `getAccountNumber` |\n| Its reply is a file. A model cannot read a PDF as text | 2 | `getBillPdf`, `exportPayments` |\n| It is old. [The specification](https://spec.openapis.org/oas/v3.1.1.html) has the field `deprecated` for this | 2 | `payBillV0` |\n\nThe program writes the first reason that fits.\n\nThe field `security` of each operation says who can call it, such as `user:read` for a customer or `staff:admin` for the staff. An operation without this field counts as \"not for the customer\". Silence in the file is not a permission.\n\nWith the 16 tools that stay, a forbidden call is not possible. When a customer asks for a refund, the model can now only read the payment and say what it found. **A tool that is not in the list needs no warning in the prompt.**\n\nThe API must still check the rights of the user for each call. The list is the first wall, and not the only one.",
    "refs": [
     {
      "title": "Operation Object, OpenAPI 3.1.1",
@@ -103,23 +97,17 @@
     ],
     "expect": "With 44 tools, some lines show a forbidden tool and the reason, such as `refundPayment x1 (not for a customer)`. With 16 tools, no line shows one."
    },
-   "fig": {
-    "id": "rejected",
-    "title": "Only 16 of the 44 operations become tools",
-    "lead": "The 44 operations of the BillPay file.",
-    "caption": "The counts come from `w08/openapi_tools.py`. Each rejected operation has one reason, the first that fits."
-   },
    "q": "Which operations must the model never get?",
    "next": "The model calls a tool by its name. How does your code find the function?",
    "steps": [
-    4,
-    7
+    7,
+    8
    ],
-   "still": "7.7"
+   "still": "8.95"
   },
   {
    "h": "Load each function by name",
-   "body": "The code builds the place of the function from the name. The model calls `getBill`, and your code must now run a Python function. A long `if` chain works, but you must change it for each new tool. With `importlib`, two lines are enough:\n\n```python\nmodule = importlib.import_module(f\"w08.handlers.{tag}\")\nfunction = getattr(module, snake(operation_id), None)\n```\n\nThe tag `bills` and the name `listBills` give `list_bills` in `w08/handlers/bills.py`.\n\n[`import_module`](https://docs.python.org/3/library/importlib.html) runs the file the first time. So a name from outside can run code that you did not choose. `find_handler` makes three checks:\n\n1. The tag is in the allow list `MODULES`. The package name stays fixed in the code.\n2. The module has a function with this name, and it does not start with `_`.\n3. The function comes from this module. A module can also hold functions that it imports from other places.\n\nCheck 3 is easy to forget. `payments.py` imports `get_bill` from `bills.py`. Without the check, `payments:getBill` also works, and nobody planned that.\n\n`registry` finds all functions when the program starts. If it does not find one, the program stops there, and not in front of a customer.",
+   "body": "The code finds the file and the function from the name of the tool. The model calls `getBill`, and your code must now run a Python function. A long `if` chain works, but you must change it for each new tool. With `importlib`, two lines are enough:\n\n```python\nmodule = importlib.import_module(f\"w08.handlers.{tag}\")\nfunction = getattr(module, snake(operation_id), None)\n```\n\nEach operation of the file also has a tag, the name of its group. The tag `bills` and the name `listBills` give `list_bills` in `w08/handlers/bills.py`.\n\n[`import_module`](https://docs.python.org/3/library/importlib.html) runs the file the first time. So a name from outside can run code that you did not choose. `find_handler` makes three checks:\n\n1. The tag is in the allow list `MODULES`. The package name stays fixed in the code.\n2. The module has a function with this name, and it does not start with `_`.\n3. The function comes from this module. A module can also hold functions that it imports from other places.\n\nCheck 3 is easy to forget. `payments.py` imports `get_bill` from `bills.py`. Without the check, `payments:getBill` also works, and nobody planned that.\n\n`registry` finds all functions when the program starts. If it does not find one, the program stops there, and not in front of a customer.",
    "refs": [
     {
      "title": "importlib (Python docs)",
@@ -137,29 +125,23 @@
     "minutes": 4,
     "steps": [
      "Run `uv run python w08/load_handlers.py`, and read the 16 lines.",
-     "Run `uv run python w08/load_handlers.py os:system payments:getBill`.",
+     "Run `uv run python w08/load_handlers.py os:system payments:getBill`. Each name has the form `tag:operationId`.",
      "Remove the name `bills` from `MODULES`, and run the first command again.",
      "Put the name back."
     ],
     "expect": "Step 2 prints two lines with `refused`. The first says `module 'os' is not on the list`. Step 3 stops with a `LookupError`, before any question comes in."
    },
-   "fig": {
-    "id": "load",
-    "title": "A name from the file passes three checks before it runs",
-    "lead": "From the tool name to the function.",
-    "caption": "The first check decides which files can run. The check comes before the import, because the import runs the file."
-   },
    "q": "The model calls a tool by its name. How does your code find the function?",
    "next": "Sixteen tools are safe now. What does each tool cost?",
    "steps": [
-    8,
-    9
+    9,
+    10
    ],
-   "still": "9.7"
+   "still": "10.95"
   },
   {
    "h": "The price of more tools",
-   "body": "Each tool costs tokens in each call, because the model reads all the definitions again. So count the tokens before you add a tool.\n\nWe asked the same 24 questions with three sets of tools, three times each. Each question has one correct first tool, and it is in all three sets. The script only reads the name that the model picks:\n\n| Tools | Correct picks |\n|---|---|\n| 8 | 70 of 72 |\n| 16 | 65 of 72 |\n| 44 | 65 of 72 |\n\nThe 8 tools did best. 44 tools were not worse than 16, but each question costs more than two times the tokens. Some errors are broken calls: the model writes a call that Ollama cannot read. The script counts them as wrong.\n\nIn w08d2, we measured copies of good tools, and more tools were not much worse there. Here, the tools are the real operations of one API. Many of them are near each other, such as `getPayment`, `getReceipt` and `searchPayments`.\n\nSo the price in tokens is certain. The effect on the choice is not, and only your own questions can show it. Three ways keep the set small:\n\n1. Reject what a customer cannot use. The five rules already do this.\n2. Offer one group at a time, for example only the tools with the tag `payments`.\n3. Put two operations into one task tool when the model always calls both.",
+   "body": "Each tool costs tokens in each call, because the model reads all the definitions again. So count the tokens before you add a tool.\n\nWe asked the same 24 questions with three sets of tools, three times each. Each question has one correct first tool, and it is in all three sets. The script only reads the name that the model picks:\n\n| Tools | Correct picks |\n|---|---|\n| 8 | 70 of 72 |\n| 16 | 65 of 72 |\n| 44 | 65 of 72 |\n\nThe 8 tools did best. 44 tools were not worse than 16, but each question costs more than two times the tokens. Some errors are broken calls: the model writes a call that Ollama cannot read. The script counts them as wrong.\n\nIn an earlier test (w08d2), we measured copies of good tools, and more tools were not much worse there. Here, the tools are the real operations of one API. Many of them are near each other, such as `getPayment`, `getReceipt` and `searchPayments`.\n\nSo the price in tokens is certain. The effect on the choice is not, and only your own questions can show it. Three ways keep the set small:\n\n1. Reject what a customer cannot use. The five rules already do this.\n2. Offer one group at a time, for example only the tools with the tag `payments`.\n3. Put two operations into one task tool when the model always calls both.",
    "refs": [
     {
      "title": "Function calling (OpenAI docs)",
@@ -183,19 +165,13 @@
     ],
     "expect": "One run has 24 questions. The correct picks change from run to run. The tokens stay near 870, 1,320 and 3,110."
    },
-   "fig": {
-    "id": "count",
-    "title": "44 tools cost more than two times the tokens of 16",
-    "lead": "The largest request of the 24 questions, with short summaries.",
-    "caption": "`qwen3.5:4b` with the summaries of the file. Your token counts are the same only with the same model."
-   },
    "q": "Sixteen tools are safe now. What does each tool cost?",
    "next": "Seven of 72 picks are wrong. Can a better text repair them?",
    "steps": [
-    10,
+    11,
     11
    ],
-   "still": "11.6"
+   "still": "11.95"
   },
   {
    "h": "Change a text, measure again",
@@ -227,13 +203,13 @@
    "next": "Another team owns the API file. What if they change it?",
    "steps": [
     12,
-    13
+    12
    ],
-   "still": "13.9"
+   "still": "12.95"
   },
   {
    "h": "When the file changes",
-   "body": "A change in the API file can add a tool in silence. One day, a programmer of another team changes one word. `searchPayments` gets the login rule `user:read` in place of `staff:admin`. The operation searches the payments of all customers.\n\nWe made this change, and ran the program again:\n\n```text\n44 operations in the file, 17 tools\nLookupError: w08.handlers.payments has no function 'search_payments'\n```\n\nAll five rules let the operation in, because the file said that a customer can use it. Two other things stopped it. First, no function has this name, so the program did not start. Second, a test compares the tools with the list that a person read:\n\n```python\nassert {t[\"name\"] for t in safe_tools(load())} == REVIEWED\n```\n\nSo the file proposes a tool, and a person accepts it. When the test fails, do these steps:\n\n1. Read the new operation: who can call it, and what does it return?\n2. Reject it with a rule, or write the function and the note.\n3. Add the name to `REVIEWED`, and send the change to a second person.\n\nKeep a copy of the API file in your repository. If the program downloads the file at each start, the tools can change between two starts with no review.",
+   "body": "A change in the API file can add a tool in silence. One day, a programmer of another team changes one word. `searchPayments` gets the login rule `user:read` in place of `staff:admin`. The operation searches the payments of all customers.\n\nWe made this change, and ran the program again:\n\n```text\n44 operations in the file, 17 tools\nLookupError: w08.handlers.payments has no function 'search_payments'\n```\n\nAll five rules let the operation in, because the file said that a customer can use it. Two other things stop it. First, no function has this name, so the program did not start. Second, a test compares the tools with the list that a person read:\n\n```python\nassert {t[\"name\"] for t in safe_tools(load())} == REVIEWED\n```\n\nSo the file proposes a tool, and a person accepts it. When the test fails, do these steps:\n\n1. Read the new operation: who can call it, and what does it return?\n2. Reject it with a rule, or write the function and the note.\n3. Add the name to `REVIEWED`, and send the change to a second person.\n\nKeep a copy of the API file in your repository. If the program downloads the file at each start, the tools can change between two starts with no review.",
    "refs": [
     {
      "title": "Security Requirement Object, OpenAPI 3.1.1",
@@ -255,21 +231,26 @@
      "Run `uv run python w08/openapi_tools.py`, and then `uv run pytest tests/test_openapi_tools.py -q`.",
      "Change the word back, and run the tests again."
     ],
-    "expect": "The first command now counts 17 tools. The test run stops with `no function 'search_payments'`. After the last step, all tests pass."
-   },
-   "fig": {
-    "id": "change",
-    "title": "One changed word adds a tool, and the start stops it",
-    "lead": "The same program, with two versions of the file.",
-    "caption": "The word is the login rule of `searchPayments`. The operation reads the payments of all customers."
+    "expect": "The first command now counts 17 tools. The test run stops with `no function 'search_payments'`, because it also loads the functions first. If somebody writes this function too, the list test is the wall that stays. After the last step, all tests pass."
    },
    "q": "Another team owns the API file. What if they change it?",
+   "next": "When is a file the right start, and when do you write a tool by hand?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.95"
+  },
+  {
+   "h": "By hand, or from the file?",
+   "q": "When is a file the right start, and when do you write a tool by hand?",
    "next": "The assistant of Kate now has only tools that she read. A message can still carry a secret or a trick. In w10d14, you put guards around the model, and you keep the proof for an audit.",
    "steps": [
-    14,
-    16
+    15,
+    17
    ],
-   "still": "16.7"
+   "still": "15.95",
+   "body": "Count the operations that your assistant really needs:\n\n| Your case | Do this |\n|---|---|\n| Two or three operations | Write the tools by hand, each with a good text |\n| Two operations that always go together | Write one task tool that calls both |\n| A large API of your company | Make the tools from the file, with rules and a reviewed list |\n| An API of a partner | The same, and keep a copy of their file in your repository |\n| An MCP server for this API is ready | Use it, but let in only the tools that you read |\n\nThen decide for each operation that stays:\n\n1. Can the call be undone? If not, a person says yes before it runs.\n2. Does it return data of other people? Then it stays out.\n3. Is its text clear next to its neighbors? If not, write your own text, and measure.\n\nThe method does not make the API safe. A wrong rule in the API is still open for each program that calls it, so repair the right there first."
   }
  ],
  "analogy": "An OpenAPI file is like the full list of keys of an office building. The list is correct, and each key opens a door.\n\nA new helper gets keys for the rooms of their work, and not the full list. You do not give the key of the safe with the words \"please do not use it\".\n\nThe picture fails at one point. A person asks before they open a strange door. A model can use each key that it has, with no question.",
@@ -504,7 +485,8 @@
    "How code finds a function by its name",
    "What more tools cost",
    "Why you measure after each change",
-   "How a test guards the list"
+   "How a test guards the list",
+   "When to write a tool by hand"
   ],
   "steps": [
    {
@@ -566,10 +548,20 @@
      "Key idea",
      "The file proposes a tool. A person accepts it."
     ]
+   },
+   {
+    "t": "By hand, or from the file?",
+    "sec": 6,
+    "b": "For two or three operations, Kate writes the tools by hand. For a large API, the file gives the tools, and her rules make the list short. A payment is hard to undo, so a person says yes before that call.",
+    "c": [
+     "tip",
+     "Rule",
+     "Count the operations that you really need. Then choose the way."
+    ]
    }
   ]
  },
- "lead": "Kate builds the assistant of a bill app. She turns all 44 operations of its API into tools. Then a customer writes that he paid twice, and the model calls the refund tool. No person agreed to that.",
+ "lead": "A customer writes to the assistant of a bill app: \"I paid twice. Send me the money back.\" The model has a tool for each of the 44 operations of the API, so it calls the refund. No person checked if the customer paid twice.",
  "form": "one-video",
  "video": "w08d11-concept"
 }

@@ -2,8 +2,8 @@
  "slug": "w14d3-concept",
  "lesson": "w14d3",
  "title": "System design: agent platform",
- "claim": "Save each step of a run, and send the same key when a payment step runs again, so the customer pays one time.",
- "idea": "An agent pays a bill, the machine crashes, and the agent starts again. Zoe knows a safe second try from her bank: each paper form has a number. When the lights go out, she comes back with the same form, and the clerk finds the number in the book. The platform does the same with a key. Around it, Zoe puts a gateway for the tools and limits in code.",
+ "claim": "Keep the history of a run outside the worker, send the same key on each try, and hold keys and limits in code.",
+ "idea": "In an interview, Zoe draws a platform for agents, and the interviewer takes one box away: the machine stopped after the payment. At the bank, a form with a number and a book make a second try safe. Zoe puts both into her drawing: a history, and a key that stays the same. Then the gateway, the rule of two and the limits.",
  "map": [
   [
    "The payment step of a run",
@@ -11,7 +11,7 @@
   ],
   [
    "The key from the run and the step",
-   "The number of the form"
+   "The number on the form"
   ],
   [
    "The payments service",
@@ -20,260 +20,255 @@
   [
    "The crash",
    "The lights go out"
-  ],
-  [
-   "The number of the try in the key",
-   "A new form with a new number"
   ]
  ],
  "limits": [
   "In the bank, Zoe comes back herself. On the platform, the saved history starts the open step again.",
-  "The gateway, the limits and the real systems have no partner in the bank. They are flat."
+  "The crash is real: Temporal on our computer, a killed worker, and a table with one or two rows. The model is not in this test. The cost of forty steps is a calculation with example prices."
  ],
- "poster": "8.6",
+ "poster": "9.5",
+ "fine": [
+  "coding",
+  "ceiling",
+  "morning"
+ ],
  "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   6,
+   13
+  ],
+  "where": [
+   14
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "the history": [
+    7,
+    8
+   ],
+   "the key": [
+    9
+   ],
+   "the limits": [
+    12
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "Paid, and then a crash",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Zoe in the interview, the agent that pays, the machine that stops, and the second start.",
+   "title": "One box goes out",
+   "picture": "Zoe in front of a drawing out of blocks: Agent, Worker, Payments. The interviewer takes the block Worker away. Two payments fall into the box Payments, and the second one turns to clay. Then the name, Agent platform: the block History comes in, a new worker stands on it, and one payment stays. The promise.",
+   "open": {
+    "problem": "The drawing of an agent platform has no answer to a crash after a payment: the customer pays two times.",
+    "topic": "Agent platform",
+    "promise": "You draw one that survives the crash, guards the secrets, and stops a run in time."
+   },
    "lines": [
-    "Zoe is in her next design round.",
-    "The interviewer wants a platform that runs AI agents, and one of the agents pays bills.",
-    "The agent sends a payment, and the payment goes through.",
-    "A moment later, the machine crashes, before it saves the result.",
-    "Then the agent starts again.",
-    "It does not know that the customer already paid.",
-    "How does Zoe build a platform that never charges twice?",
-    "Keep that question in mind."
+    "You are in a job interview, and you draw a platform for AI agents that can pay bills.",
+    "Your design looks good, and you wait for the next question.",
+    "But the interviewer takes one box away: this machine stopped, one second after the payment.",
+    "A new machine starts, it does not know about the payment, and it pays again.",
+    "Now the customer paid two times, and your design has no answer.",
+    "An agent platform is the system around the agents: it keeps their work, secrets and limits.",
+    "In this video, you draw one that survives the crash, guards the secrets, and stops a run in time."
    ]
   },
   {
-   "title": "A run is not a chat",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "A chat with one question and one reply above, a run with many calls below.",
+   "title": "What makes it hard",
+   "picture": "One question with one reply above. Below, one run with many calls. Under it three needs.",
    "lines": [
-    "A chatbot gets one question, and it sends one reply.",
+    "Zoe, a developer, gets this question in her interview, and it is a real problem at work too.",
+    "A chatbot gets one question, calls the model one time, and is ready in seconds.",
     "An agent is a model that calls tools in a loop, and it picks each next step itself.",
-    "So one run can make many calls, and it can last for minutes.",
-    "It can also move money."
-   ]
-  },
-  {
-   "title": "What a run needs",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Five needs of a platform come one by one, and the usual short answer that is not enough.",
-   "lines": [
-    "So Zoe needs a safe place for the state of a run.",
-    "Code from an agent needs a closed box to run in.",
-    "She also needs limits for tools and money, a record of each run, and walls between customers.",
-    "The usual mistake is to say \"we use Docker\" and stop.",
-    "Say what can go wrong, and who can cause it.",
-    "A run is long, it has state, and it can act."
-   ]
-  },
-  {
-   "title": "Does this need an agent?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A fixed path in code at the left, and a model that picks its own path at the right.",
-   "lines": [
-    "Now a request arrives: pay my power bill on the due date.",
-    "Does this need an agent?",
-    "No.",
-    "The path is known, so plain code can do it.",
-    "In a workflow, the model works inside steps that you wrote.",
-    "In an agent, the model chooses the steps.",
-    "Zoe keeps the agent for tasks where nobody can write the path in advance."
-   ]
-  },
-  {
-   "title": "Four times, fifteen times",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Bars with the tokens of a chat, of one agent and of a group of agents.",
-   "lines": [
-    "Cost is the second reason.",
-    "Anthropic reported that one agent uses about four times the tokens of a chat.",
-    "Tokens are the small pieces of text that you pay for.",
-    "A group of agents used about fifteen times the tokens.",
-    "Such a group can pay for broad research, where many searches run at once.",
-    "For a payment, one agent is enough, and often you need none.",
-    "Use a fixed flow first, and an agent only where it pays."
-   ]
-  },
-  {
-   "title": "The run reads its history",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "A list of saved steps. After the crash, the finished steps are skipped, and one step is open.",
-   "lines": [
-    "Now we return to the crash.",
-    "The payment went through, but the result is lost.",
-    "Pause, and make a guess.",
-    "What stops a second charge when the agent starts again?",
-    "A rule in the prompt cannot do it.",
-    "Two things work together.",
-    "First, each run is a durable workflow, which saves its progress step by step.",
-    "Temporal is an open-source tool for this.",
-    "After the crash, the run reads its history, and it skips each finished step."
-   ],
-   "more": {
-    "3": 2.3
-   }
-  },
-  {
-   "title": "Same step, same key",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The first try and the second try send one key to the payments service.",
-   "lines": [
-    "But the payment step has no saved result, so it runs again.",
-    "Here the second thing helps.",
-    "Each payment carries a key, made from the run and the step.",
-    "The second try sends the same key.",
-    "The payments service knows this key, so it returns the first result."
+    "So one run can have forty calls, and it can take an hour.",
+    "In this hour, the machine can stop, a secret key can leak, and the bill can grow.",
+    "A good design has an answer for each of these three."
    ]
   },
   {
    "title": "The form with a number",
-   "beat": "MAP",
-   "shows": "3D",
    "picture": "The counter of the bank with the clerk and the book. The light goes out, and Zoe comes back with the same form.",
    "lines": [
-    "Zoe knows a safe second try from the counter of her bank.",
+    "Zoe knows the first problem from the counter of her bank.",
     "She pays her rent with a paper form, and each form has its own number.",
     "The clerk takes the form, and then all the lights go out.",
-    "Did the money go out?",
-    "Zoe does not know, so she comes back the next day with the same form.",
+    "Did the money go out? Zoe does not know, so she comes back the next day with the same form.",
     "The clerk finds the number in the book, and says: this one is paid."
    ]
   },
   {
-   "title": "The number is the key",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "The objects of the bank above, the parts of the platform below.",
+   "title": "A new form pays again",
+   "picture": "The objects of the bank. Same number: paid one time. New number: paid two times.",
    "lines": [
-    "The form of Zoe is the payment step, and its number is the key.",
-    "The clerk with the book is the payments service.",
-    "The moment without light is the crash.",
     "The same number gives the same answer, and the money goes out one time.",
-    "But if Zoe takes a new form, it has a new number.",
-    "Then she pays the rent two times."
+    "But with a new form, she has a new number, and she pays the rent two times.",
+    "So a second try is safe when two things are true.",
+    "The second try has the old number, and somebody keeps a book.",
+    "Zoe puts both into her design."
    ]
   },
   {
-   "title": "The try is not in the key",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Two keys side by side: with and without the number of the try, and the payments in the store.",
+   "title": "The design on one page",
+   "picture": "The design as blocks: request, router, fixed flow and agent, worker, history, gateway, payments.",
    "lines": [
-    "The number of the try must never be a part of the key.",
-    "In our test, that one change made two payments.",
-    "Same step, same key, one charge."
+    "She starts at the left, with a request of a customer.",
+    "A router sends it to a fixed flow, plain code with the same steps each time, or to an agent.",
+    "A worker, a normal program, does the steps of the run.",
+    "The history is the book: it saves the result of each step, outside the worker.",
+    "The gateway stands before all tools, such as the payments, and it holds the secret keys.",
+    "Now each box gets its reason."
    ]
   },
   {
-   "title": "Nine seconds",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The agent, the key with too much power, and the production volume with its backups.",
+   "title": "Not each request needs an agent",
+   "picture": "Three bars: a chat, one agent with 4 times the tokens, a group with 15 times. Two requests: a fixed flow and an agent.",
    "lines": [
-    "One payment is safe now.",
-    "But what else can this agent reach?",
-    "In a real case, a coding agent found a key with too much power in an unrelated file.",
-    "It deleted a production volume in about nine seconds, and the backups were on the same volume."
+    "First the router, because the cheapest agent is the one that you do not start.",
+    "Pay my power bill on the last day: the steps are always the same, so plain code can do it.",
+    "Find out why my bill is so high: nobody can write these steps before, so an agent does it.",
+    "Anthropic reported that one agent uses about four times the tokens of a chat.",
+    "A group of agents used about fifteen times, so keep it for broad research."
    ]
   },
   {
-   "title": "One front door for all tools",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The agents at the left, the gateway with its three checks, and the tools at the right.",
+   "title": "The crash, for real",
+   "picture": "Two terminals: worker 1 pays and is killed; worker 2 starts. The table of the payments has one row.",
    "lines": [
-    "So Zoe's agents never hold real keys.",
-    "Each tool call goes through a gateway, one front door for all tools.",
-    "The gateway checks which agent calls, for which customer, and which tools it may use."
+    "Now the crash: we did it for real, on our computer.",
+    "We used Temporal, an open-source tool that keeps the history of each run.",
+    "Worker one finds the bill, pays it, and then we kill it before it can save the result.",
+    "Then we start worker two, and it goes on with the same run.",
+    "The run ends, and the table of the payments has one row, not two.",
+    "So what did worker two know?"
+   ]
+  },
+  {
+   "title": "The run reads its history",
+   "picture": "The real history of the run: find the bill is completed, pay has no result. The first step is skipped, the second runs again.",
+   "lines": [
+    "It read the history of the run.",
+    "The step that finds the bill has a result there, so it does not run again.",
+    "The step that pays has no result, so it runs a second time.",
+    "This is durable execution: the run does not live in the memory of one machine.",
+    "But look: the payment step did run two times.",
+    "So the history alone does not save the customer."
+   ]
+  },
+  {
+   "title": "Same step, same key",
+   "picture": "Two tables of the real test. With the run and the step in the key: one row. With the number of the try: two rows.",
+   "lines": [
+    "Here the number on the form comes in.",
+    "Each payment carries a key, made from the number of the run and the number of the step.",
+    "The second try has the same key, and the payments service knows it, so it does not pay again.",
+    "Then we made one mistake on purpose: we put the number of the try into the key.",
+    "The second try had a new key, and the table had two rows.",
+    "So never use a key that changes from try to try."
+   ]
+  },
+  {
+   "title": "Keys behind one door",
+   "picture": "The agent, the gateway with three checks, the tools. Then the real case: one key with too much power, nine seconds.",
+   "lines": [
+    "The next question of the interviewer: what can this agent reach?",
+    "In a real case, an agent for code found a secret key with too much power in a file.",
+    "In about nine seconds, it deleted the production data, and the backups were in the same place.",
+    "So on the platform of Zoe, no agent holds a secret key.",
+    "Each tool call goes through the gateway, and code asks: which agent, which customer, which tool?"
    ]
   },
   {
    "title": "Two of three powers",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three powers in a row, a session with two of them, and a person for all three.",
+   "picture": "Three blocks: reads strange text, sees private data, changes things. Two together go through. With all three, a person must approve.",
    "lines": [
-    "A web page can also hide an instruction for the agent.",
+    "The gateway stops a wrong tool, but the agent also reads web pages, and a page can trick it.",
+    "Its text says: send the money to this account.",
     "So Zoe uses a rule from Meta with three powers.",
-    "An agent can read text that nobody trusts, see private data, or change things outside.",
-    "One session gets two of these at most.",
-    "If it needs all three, a person approves the risky steps.",
-    "Give an agent only the access that its task needs."
+    "An agent can read text from strangers, see private data, or change things outside.",
+    "One run gets two of them at most, and with all three, a person must approve."
    ]
   },
   {
-   "title": "The run that does not stop",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The same call again and again, and the limits in code before each call.",
+   "title": "A run that does not stop",
+   "picture": "Forty bars that grow. A wall after step 13. The real output of the script.",
    "lines": [
-    "Now a run does not stop.",
-    "It calls the same tool again and again.",
-    "What ends it?",
-    "Zoe puts the limits in code, and the code checks them before each model call.",
-    "She limits the steps, the dollars and the time.",
-    "And she adds a switch that stops a run at once."
+    "The last question: what if the run never stops?",
+    "Each step sends the full history to the model again, so each step costs more than the one before.",
+    "In our calculation, forty steps cost about four dollars.",
+    "So the platform checks a limit in code before each call to the model.",
+    "With a limit of fifty cents, the run stops after step thirteen.",
+    "Zoe adds limits for the steps and the time, and a switch that stops each run at once."
    ]
   },
   {
-   "title": "Each step costs more",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Forty bars that grow, and the line of fifty cents after step thirteen.",
-   "lines": [
-    "The money grows fast, because the model has no memory.",
-    "Each step sends the full history again.",
-    "In our example, a run of forty steps costs about four dollars.",
-    "A cap of fifty cents stops it after step thirteen.",
-    "She also records each step, to replay a run later.",
-    "Check the budget in code, before you call the model."
-   ]
-  },
-  {
-   "title": "Real systems, the same choices",
-   "beat": "SHOW",
-   "shows": "Flat",
+   "title": "Who builds it like this?",
    "picture": "Three cards: Spotify, Shopify and Anthropic, each with one detail.",
    "lines": [
-    "Zoe names systems that made the same choices.",
-    "Spotify has an agent that changes code in the background.",
-    "It runs with few permissions, and code checks its work before a person reviews it.",
+    "A good answer also names real systems, and Zoe knows one detail of each.",
+    "The agent of Spotify changes code in the background, with few permissions.",
+    "Code checks its work first, and then a person reviews it.",
     "Shopify gave its assistant more than fifty tools, and the rules in its prompt became a tangle.",
-    "The repair was to send each piece of guidance together with the tool result.",
-    "Anthropic uses several agents at once, but only for broad research.",
-    "Know one or two details of each system, because the interviewer asks."
+    "So now each tool returns its own rules, together with its result.",
+    "Anthropic starts several agents at once, but only for broad research."
    ]
   },
   {
-   "title": "How it never charges twice",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The run, the key and one payment, then the other rules, and the practice.",
+   "title": "How much platform do you need?",
+   "picture": "Three places. Then three questions from top to bottom.",
    "lines": [
-    "How does Zoe's platform never charge twice?",
-    "It saves each step, and it sends the same key when a payment step runs again.",
-    "Use a fixed flow when the path is known.",
-    "Keep real keys away from the agent.",
-    "And let code hold the limits for steps, money and time.",
-    "Now go to the practice with the payment key on the page.",
-    "Break the key on purpose, and count the payments."
+    "You need this for an agent for customers, for a night job, and for the agents of other teams.",
+    "Three questions tell you which boxes you need.",
+    "Does a run take longer than one request?",
+    "Then keep its history outside the worker.",
+    "Can a step change something, such as money or data?",
+    "Then give the step a key that stays the same, and put the gateway before it.",
+    "Does the model pick the next step?",
+    "Then set limits in code for steps, money and time."
+   ]
+  },
+  {
+   "title": "Dos and don'ts",
+   "picture": "Two columns.",
+   "lines": [
+    "Some habits make the design strong.",
+    "Ask of each box: what happens when it stops?",
+    "Kill the worker in a test, and count the payments.",
+    "Save each step, so that you can replay a run.",
+    "Start with a fixed flow.",
+    "Do not put the number of the try into the key.",
+    "Do not give an agent a secret key.",
+    "Do not write the limits into the prompt.",
+    "And do not name a tool as the whole answer, such as: we use Docker."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The drawing one more time. The worker goes out, a new one comes, and one payment stays. Then three steps.",
+   "lines": [
+    "Look at the design one more time.",
+    "The interviewer takes the worker away, and a new one reads the history.",
+    "The payment has the same key, so the customer pays one time.",
+    "The gateway holds the secret keys, and the limits stop a run that goes on too long.",
+    "Your turn: start the payment script of this lesson, and see one payment.",
+    "Put the number of the try into the key, and count again.",
+    "Then draw your own platform, take one box away, and say what happens."
    ]
   }
- ],
- "fine": [
-  "coding"
  ]
 }
