@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that does not exist |  | 29 s |
-| 2 | What can break in this app? |  | 28 s |
-| 3 | The fire drill |  | 22 s |
-| 4 | A fault is a thin wrapper |  | 29 s |
-| 5 | First, a normal day |  | 22 s |
-| 6 | The bank does not answer |  | 28 s |
-| 7 | No record is not the same as no answer |  | 25 s |
-| 8 | An empty answer |  | 29 s |
-| 9 | A crash in the middle |  | 25 s |
-| 10 | The fault that nobody sees |  | 30 s |
-| 11 | The pinned hash |  | 26 s |
-| 12 | What one solved case costs |  | 30 s |
-| 13 | The drill runs each night |  | 24 s |
-| 14 | Which fault do you test first? |  | 25 s |
-| 15 | Dos and don’ts |  | 29 s |
-| 16 | The whole path, and your turn |  | 28 s |
+| 1 | The payment that does not exist |  | 30 s |
+| 2 | What can break in this app? |  | 30 s |
+| 3 | The fire drill |  | 23 s |
+| 4 | A fault is a thin wrapper |  | 31 s |
+| 5 | First, a normal day |  | 23 s |
+| 6 | The bank does not answer |  | 30 s |
+| 7 | No record is not the same as no answer |  | 27 s |
+| 8 | An empty answer |  | 30 s |
+| 9 | A crash in the middle |  | 26 s |
+| 10 | The fault that nobody sees |  | 32 s |
+| 11 | The pinned hash |  | 27 s |
+| 12 | What one solved case costs |  | 31 s |
+| 13 | The drill runs each night |  | 25 s |
+| 14 | Which fault do you test first? |  | 26 s |
+| 15 | Dos and don’ts |  | 30 s |
+| 16 | The whole path, and your turn |  | 29 s |
 
-Total: about 7:12.
+Total: about 7:30.
 
 ### 1. The payment that does not exist
 

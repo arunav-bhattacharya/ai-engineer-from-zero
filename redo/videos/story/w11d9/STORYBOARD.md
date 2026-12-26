@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Many rows, few sentences |  | 36 s |
-| 2 | What good examples need |  | 33 s |
-| 3 | A trip with a small phrase book |  | 25 s |
-| 4 | The book is the training file |  | 18 s |
-| 5 | Real messages, with real problems |  | 31 s |
-| 6 | Hide personal data first |  | 27 s |
-| 7 | Do two people agree? |  | 34 s |
-| 8 | The full job: one pipeline |  | 32 s |
-| 9 | What is a near copy? |  | 34 s |
-| 10 | The full job: twelve strange rows |  | 34 s |
-| 11 | Keep the test apart |  | 33 s |
-| 12 | Does more data help? |  | 38 s |
-| 13 | New words from another model |  | 38 s |
-| 14 | Two texts to read first |  | 32 s |
-| 15 | When do you have enough? |  | 25 s |
-| 16 | Dos and don’ts |  | 24 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | Many rows, few sentences |  | 37 s |
+| 2 | What good examples need |  | 34 s |
+| 3 | A trip with a small phrase book |  | 27 s |
+| 4 | The book is the training file |  | 19 s |
+| 5 | Real messages, with real problems |  | 32 s |
+| 6 | Hide personal data first |  | 28 s |
+| 7 | Do two people agree? |  | 36 s |
+| 8 | The full job: one pipeline |  | 34 s |
+| 9 | What is a near copy? |  | 36 s |
+| 10 | The full job: twelve strange rows |  | 35 s |
+| 11 | Keep the test apart |  | 34 s |
+| 12 | Does more data help? |  | 40 s |
+| 13 | New words from another model |  | 39 s |
+| 14 | Two texts to read first |  | 33 s |
+| 15 | When do you have enough? |  | 27 s |
+| 16 | Dos and don’ts |  | 25 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:42.
+Total: about 9:04.
 
 ### 1. Many rows, few sentences
 

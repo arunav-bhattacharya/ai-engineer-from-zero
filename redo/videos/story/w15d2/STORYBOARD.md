@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The repair that made it worse |  | 40 s |
-| 2 | Thirty-six runs, fourteen in a circle |  | 28 s |
-| 3 | The cook and the kitchen |  | 26 s |
-| 4 | Each part gets its place |  | 24 s |
-| 5 | Four limits for each run |  | 30 s |
-| 6 | Three answers from a tool |  | 32 s |
-| 7 | The same call again |  | 33 s |
-| 8 | Save before each call |  | 33 s |
-| 9 | Write first, then swap |  | 30 s |
-| 10 | The full job: does the circle stop? |  | 29 s |
-| 11 | The full job: pull the plug |  | 29 s |
-| 12 | The full job: count again |  | 29 s |
-| 13 | A stop is safer than a wrong answer |  | 33 s |
-| 14 | When do you need a harness? |  | 29 s |
-| 15 | Dos and don’ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The repair that made it worse |  | 41 s |
+| 2 | Thirty-six runs, fourteen in a circle |  | 29 s |
+| 3 | The cook and the kitchen |  | 27 s |
+| 4 | Each part gets its place |  | 25 s |
+| 5 | Four limits for each run |  | 31 s |
+| 6 | Three answers from a tool |  | 34 s |
+| 7 | The same call again |  | 34 s |
+| 8 | Save before each call |  | 35 s |
+| 9 | Write first, then swap |  | 32 s |
+| 10 | The full job: does the circle stop? |  | 31 s |
+| 11 | The full job: pull the plug |  | 31 s |
+| 12 | The full job: count again |  | 30 s |
+| 13 | A stop is safer than a wrong answer |  | 34 s |
+| 14 | When do you need a harness? |  | 30 s |
+| 15 | Dos and don’ts |  | 35 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:10.
+Total: about 8:30.
 
 ### 1. The repair that made it worse
 

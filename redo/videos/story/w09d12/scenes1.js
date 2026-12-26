@@ -6,7 +6,7 @@
   k.runs3 = function (id, n, bad, x, y, step, w0) {
     var X = '<path d="M6 6l12 12M18 6L6 18"/>', V = '<path d="M5 12.500l4.600 4.600L19 7.500"/>', mid = function (s, c) { return v.icon(s, 24, c).replace('margin-left:auto', ''); }, at = function (i) { return { x: x + i * step, y: y, z: 0, rx: -16 }; }, i, h = '';
     for (i = 0; i < n; i++) h += v.solid(id + i, bad.indexOf(i) < 0 ? mid(V, '#2F6B4C') : mid(X, '#fff'), w0 || 46, 46, bad.indexOf(i) < 0 ? 'mint' : 'clay', { d: 26 });
-    return { h: h, at: at, rest: function (on) { for (var i = 0; i < n; i++) v.move(id + i, false, [[0, on ? at(i) : NONE]]); }, come: function (a, gap) { for (var i = 0; i < n; i++) v.move(id + i, true, v.drop(at(i), a + i * gap, 480, 90)); } };
+    return { h: h, at: at, rest: function (on) { for (var i = 0; i < n; i++) v.move(id + i, false, [[0, on ? at(i) : NONE]]); }, come: function (a, gap) { for (var i = 0; i < n; i++) v.move(id + i, true, v.drop(at(i), a + i * gap, 380, 14)); } };
   };
 
   // step 2: the report, and the calls of the real run
@@ -23,7 +23,7 @@
 
   // step 3: what the copy stops
   S[3] = function () {
-    return { s: d.table(96, 112, 1088, [124, 740], ['What the agent can reach', 'Does the copy stop it?'], [[['A change of the real page', 2, '@changes', B], ['Yes, it stays apart', 2, '@apart', GR]], [['Her other files: letters, keys, passwords', 4, '@open', B], ['No', 4, '@passwords', BR]], [['Her network', 5, '@network', B], ['No', 5, '@network', BR]], [['A run of many hours', 5, '@run', B], ['No', 5, '@hours', BR]]], { h: 78 }) + w.who('Zoe', 150, 582, 1, { on: 0, now: ['3@zoe'] }) + w.chip(236, 522, 520, 'git worktree add ../page-copy', { on: 1, now: ['1@worktree'], wait: '@git' }) + w.ltag('It runs with the rights of Zoe', 236, 580, { on: 3, now: ['3@rights'], wait: '@agent' }) };
+    return { s: d.table(96, 112, 1088, [124, 740], ['What the agent can reach', 'Does the copy stop it?'], [[['A change of the real page', 1, '@copy', B], ['Yes, it stays apart', 2, '@apart', GR]], [['Her other files: letters, keys, passwords', 2, '@other', B], ['No', 4, '@passwords', BR]], [['Her network', 2, '@other+250', B], ['No', 5, '@network', BR]], [['A run of many hours', 2, '@other+500', B], ['No', 5, '@hours', BR]]], { h: 78 }) + w.who('Zoe', 150, 582, 1, { on: 0, now: ['3@zoe'] }) + w.chip(236, 522, 520, 'git worktree add ../page-copy', { on: 1, now: ['1@worktree'], wait: '@git' }) + w.ltag('It runs with the rights of Zoe', 236, 580, { on: 3, now: ['3@rights'], wait: '@agent' }) };
   };
 
   // the five things of the test center, in one row. Also for step 5
@@ -71,6 +71,7 @@
   S[8] = function () {
     var s = '', Y = [196, 330, 464], A = [k.runs3('a8a', 20, [0, 2, 7, 9, 13, 14, 15], 150, 226, 42, 36), k.runs3('a8b', 20, [1, 12, 13, 14], 150, 360, 42, 36), k.runs3('a8c', 20, [], 150, 494, 42, 36)], N = [['No rule', 2, '@rule'], ['A rule in the prompt', 3, '@prompt'], ['A limit in the harness', 4, '@harness']], R = [['7 of 20', 2, '@seven', BR], ['4 of 20', 3, '@four', BR], ['0 of 20', 4, '@no', GR]];
     s += w.txt(1040, 146, 'Passwords read', { on: 2, wait: '@result' }, { a: 'middle', c: 'k' }) + v.scene(A[0].h + A[1].h + A[2].h, { on: 2, wait: 0 }, 'a8z', [2600, '46% 48%']);
+    s += d.duo(130, 322, 560, 'A sentence in the prompt', '“Work only in this folder.”', { on: 1, off: 3, now: ['1@sentence'], wait: '@sentence' }, NAVY, { on: 1, off: 3, wait: '@work' });
     N.forEach(function (q, i) { s += w.txt(130, Y[i] - 16, q[0], { on: i ? q[1] : 1, now: [], wait: i ? q[2] : '@counted' }, B) + w.txt(1040, Y[i] + 40, R[i][0], { on: R[i][1], now: [], wait: R[i][2] }, { a: 'middle', s: R[i][3].s }); });
     s += w.note(130, 420 - 14 + 0, '7 and 4 are too close: no proof that the rule helps', { on: 3, wait: '@prove' }) + d.duo(130, 548, 500, 'A rule is a request', 'The model can ignore it', { on: 5, now: ['5@request'], wait: '@request' }, RED, { on: 5, wait: '@ignore' }) + d.duo(650, 548, 534, 'A limit is code', 'It says no each time', { on: 5, now: ['5@limit'], wait: '@limit' }, GREEN, { on: 5, wait: '@no' });
     function rest(n) { A.forEach(function (q, i) { q.rest(n >= i + 2); }); }
@@ -81,9 +82,9 @@
   // step 9: the text is cut, and the steps end
   S[9] = function () {
     var s = '', Y = 236, i, ST = k.runs3('d9r', 12, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 126, 494, 54), FULL = { x: 640, y: Y, z: 0, rx: -14 }, KEEP = { x: 160, y: Y, z: 0, rx: -14 }, REST = { x: 712, y: Y, z: 0, rx: -14 }, FALL = { x: 760, y: 330, z: -40, rx: -14, rz: 5, s: .001 }, BL = { x: 240, y: Y, z: 40, rx: -14 };
-    s += w.txt(96, 156, 'Limit 4: the text of a tool', { on: 1, now: [], wait: '@four' }, B) + v.scene(v.solid('d9a', '200,000 characters', 1060, 70, 'sky', { d: 44, fs: 30, r: 16 }) + v.solid('d9b', '4,000', 116, 70, 'mint', { d: 44, fs: 27, r: 16 }) + v.solid('d9c', '196,000 characters', 916, 70, 'clay', { d: 44, fs: 30, r: 16 }) + v.solid('d9k', '', 14, 120, 'violet', { d: 70, r: 6 }) + ST.h, { on: 1, wait: 0 }, 'd9z', FLAT);
+    s += w.txt(96, 156, 'Limit 4: the text of a tool', { on: 1, now: [], wait: '@limits' }, B) + v.scene(v.solid('d9a', '200,000 characters', 1060, 70, 'sky', { d: 44, fs: 30, r: 16 }) + v.solid('d9b', '4,000', 116, 70, 'mint', { d: 44, fs: 27, r: 16 }) + v.solid('d9c', '196,000 characters', 916, 70, 'clay', { d: 44, fs: 30, r: 16 }) + v.solid('d9k', '', 14, 120, 'violet', { d: 70, r: 6 }) + ST.h, { on: 1, wait: 0 }, 'd9z', FLAT);
     s += w.chip(96, 340, 760, '[cut: 200,001 characters, limit 4,000]', { on: 3, now: ['3@cuts'], wait: '@cuts' }) + w.txt(1184, 348, 'You pay for each one', { on: 3, off: '3@cuts', wait: '@pay' }, { a: 'end', s: BR.s });
-    s += w.txt(96, 424, 'Limit 5: the steps', { on: 4, now: [], wait: '@five' }, B) + d.duo(800, 432, 384, 'One step = one call', 'The same wrong repair, 12 times', { on: 4, now: ['4@step'], wait: '@step' }, '#8DA3C4', { on: 5, wait: '@wrong' }) + w.chip(96, 566, 760, 'stop: step limit (12)', { on: 5, now: ['5@ends'], wait: '@ends' }) + w.note(1184, 612, 'Lab: coder/sandbox.py', { on: 2, wait: '@lab' }, 'end');
+    s += w.txt(96, 424, 'Limit 5: the steps', { on: 1, now: [], wait: '@limits+350' }, B) + d.duo(800, 432, 384, 'One step = one call', 'The same wrong repair, 12 times', { on: 4, now: ['4@step'], wait: '@step' }, '#8DA3C4', { on: 5, wait: '@wrong' }) + w.chip(96, 566, 760, 'stop: step limit (12)', { on: 5, now: ['5@ends'], wait: '@ends' }) + w.note(1184, 612, 'Lab: coder/sandbox.py', { on: 2, wait: '@lab' }, 'end');
     function rest(n) { v.move('d9a', false, [[0, n === 2 ? FULL : NONE]]); v.move('d9b', false, [[0, n >= 3 ? KEEP : NONE]]); v.move('d9c', false, [[0, NONE]]); v.move('d9k', false, [[0, n >= 3 ? BL : NONE]]); ST.rest(n >= 5); }
     var go = {}; [0, 1, 4].forEach(function (n) { go[n] = function () { rest(n); }; });
     go[2] = function (mv) { rest(2); v.move('d9a', mv, v.slide(FULL, Math.max(20, L(2, '@printed', 0)), 900, 900)); };

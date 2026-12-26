@@ -9,13 +9,13 @@
     put(W1, 0, 178, 2); put(W2, 1, 276, 2);
     s += w.txt(96, 186, 'Question 1', { on: 0, now: ['1@repeat'] }, B) + w.txt(96, 284, 'Question 2', { on: 0, now: ['1@repeat'] }, B) + v.scene(html, { on: 0 }, 'g9', [2600, '50% 40%']) + part(label(0, 128, 'No model necessary', null, { right: 1184 }), { on: 1, now: ['1@model'], wait: '@model' }) + part(label(0, 276, '“is” is too short', null, { right: 1184 }), { on: 2, now: ['2@short'], wait: '@short' });
     s += t.duo(96, 346, 530, '3 words in both, 7 in all', '3 / 7 = 0.43', { on: 3, now: ['3@seven', '4@three'], wait: '@seven' }, NAVY, 0, { on: 4, wait: '@zero' }) + t.duo(654, 346, 530, 'The limit is 0.4', 'So this is a repeat', { on: 4, now: ['4@limit'], wait: '@limit' }, GREEN, 0, { on: 4, wait: '@repeat' });
-    s += t.duo(96, 456, 1088, 'what late fee do I pay if I am late', '0.29: the script misses it', { on: 5, now: ['5@different', '5@misses'], wait: '@different' }, BAD, 0, { on: 5, wait: '@misses' }) + t.duo(96, 558, 1088, 'Larger teams use a small model', 'The script is a good start', { on: 6, now: ['6@model'], wait: '@teams' }, EDGE, 0, { on: 6, wait: '@start' });
+    s += t.duo(96, 452, 1088, 'what late fee do I pay if I am late', '0.29: the script misses it', { on: 5, now: ['5@different', '5@misses'], wait: '@different' }, BAD, 0, { on: 5, wait: '@misses' }) + t.duo(96, 562, 1088, 'Larger teams use a small model', 'The script is a good start', { on: 6, now: ['6@model'], wait: '@teams' }, EDGE, 0, { on: 6, wait: '@start' });
     return { s: s, dy: -10, go: t.act(6, list) };
   };
 
   // step 10: all answers, and the ones with a vote
   S[10] = function () {
-    var s = '', TW = 500, CX = [350, 930], html = '', list = [], CL = [[2, 7, 11, 16], [0, 2, 5, 7, 9, 12, 14, 17, 18]], N0 = [2, 3], WD = ['@twenty', '@forty'];
+    var s = '', TW = 500, CX = [350, 930], html = '', list = [], CL = [[2, 7, 11, 16], [0, 2, 5, 7, 9, 12, 14, 17, 18]], N0 = [2, 3], WD = ['@practice', '@forty'];
     s += [['All the answers', '@all'], ['The answers with a vote', '@vote']].map(function (q, j) { return w.txt(CX[j], 134, q[0], { on: 0, now: [N0[j] + q[1]] }, mid); }).join('');
     CX.forEach(function (cx, j) { var P = { x: cx, y: 240, rx: -16, ry: -5 }; html += v.shade('g10s' + j, 520, 60, .1) + v.glass('g10w' + j, TW, 142, '', { d: 74, r: 24, e: 7 }); list.push({ id: 'g10s' + j, at: function () { return { x: cx, y: 340, z: -200 }; } }, { id: 'g10w' + j, at: function () { return P; } });
       for (var i = 0; i < 20; i++) (function (i) { var q = v.on(P, { x: -TW / 2 + 45 + (i % 10) * 45.5, y: i < 10 ? -29 : 29, z: -16 }), id = 'g10t' + j + '_' + i; html += v.solid(id, '', 38, 46, CL[j].indexOf(i) < 0 ? 'mint' : 'clay', { d: 34, r: 9 }); var m = {}; m[N0[j]] = function () { return v.drop(q, L(N0[j], WD[j], -300) + i * 50, 480, 100); }; list.push({ id: id, at: function (n) { return n >= N0[j] && q; }, m: m }); })(i); });
@@ -37,7 +37,7 @@
 
   // step 12: signal, trace, cause, test
   S[12] = function () {
-    var s = '', X = 96, W = 1088, xs = function (i) { return X + 116 + i * 285; }, at = function (i) { return { x: xs(i), y: 178, z: 0, rx: -14, ry: -4 }; }, ST = [['Signals', 'sand', 2, '@points'], ['Trace', 'sky', 3, '@trace'], ['Cause', 'clay', 4, '@bot'], ['Test', 'mint', 5, '@test']];
+    var s = '', X = 96, W = 1088, xs = function (i) { return X + 116 + i * 285; }, at = function (i) { return { x: xs(i), y: 178, z: 0, rx: -14, ry: -4 }; }, ST = [['Signals', 'sand', 1, '@feedback'], ['Trace', 'sky', 3, '@trace'], ['Cause', 'clay', 4, '@bot'], ['Test', 'mint', 5, '@test']];
     s += v.scene(v.shade('g12g', 1100, 60, .1) + ST.map(function (b, i) { return v.solid('g12b' + i, b[0], 208, 92, b[1], { d: 60, fs: 30, r: 18 }); }).join(''), { on: 0 }, 'g12', [2600, '50% 25%']) + [0, 1, 2].map(function (i) { return w.ar('M' + (xs(i) + 118) + ',180 H' + (xs(i) + 152), [xs(i) + 166, 180], { on: ST[i + 1][2], wait: ST[i + 1][3] }); }).join('');
     s += w.term(X, 270, W, 184, 'The answer at the top of the list', { on: 2, now: [], wait: '@answer' }) + w.cmd(X + 12, 346, W - 24, 'score 7   down, regen, stop, rephrase', { on: 2, now: ['2@points', '3@stopped'], wait: '@top' }) + w.cmd(X + 12, 388, W - 24, 'bot:   AutoPay runs on the due date. [1]', { on: 4, now: ['4@said'], wait: '@said' }, 1) + w.cmd(X + 12, 430, W - 24, 'page:  AutoPay runs 2 days before the due date.', { on: 4, now: ['4@page'], wait: '@page' });
     s += w.ide(X, 474, W, 120, 'testset.jsonl', { on: 5, now: [], wait: 0 }) + w.src(X + 12, 558, W - 24, 1, '{' + C.s('"question"') + ': ' + C.s('"when does autopay take the money"') + ', ' + C.s('"must_contain"') + ': ' + C.s('"2 days before"') + '}', { on: 5, now: ['5@question', '5@right'], wait: '@writes' }) + w.txt(X, 636, 'If the fault comes back, this test shows it at once', { on: 6, now: ['6@test'], wait: '@test' }, w.G);
@@ -73,10 +73,10 @@
       ['Send the full chat with a vote', 'It can hold private data', 9, '@send', '@private']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

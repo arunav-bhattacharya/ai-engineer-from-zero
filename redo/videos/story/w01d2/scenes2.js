@@ -29,10 +29,10 @@
     s += part(pg, KP({ on: 2, wait: '@public' })) + t.tag('Public text and code', 254, 322, { on: 2, now: ['2@public', '2@code'], wait: '@text' }) + t.ar('M418,232 H524', [536, 232], { on: 2, now: ['2@training'], wait: '@training' }) + part(text(472, 218, 'Training', { a: 'middle' }), KP({ on: 2, wait: '@training' }));
     s += t.tag('Writes names that are common in code', MX, 396, { on: 3, now: ['3@names'], wait: '@name' });
     s += k.duo(906, 184, 278, 'paydates.py', 'Private: only the team', { on: 4, now: ['4@file'], wait: '@file' }, '#8793AC') + part('<path class="wire dash" d="M896,232 H838" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(818, 232) + '<path class="wire dash" d="M798,232 H756" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 4, now: ['4@never'], wait: '@never' })) + part(text(1045, 316, 'never read by the model', { a: 'middle', c: 'badt' }), KP({ on: 4, wait: '@never' }));
-    s += part('<rect class="sheet" x="' + TX + '" y="' + TY + '" width="' + W + '" height="198" rx="12"/><path d="M' + TX + ',' + (TY + 62) + ' H' + (TX + W) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 5, wait: 0 }));
+    s += part('<rect class="sheet" x="' + TX + '" y="' + TY + '" width="' + W + '" height="64" rx="12"/>', KP({ on: 5, wait: 0 })) + part('<rect class="sheet" x="' + TX + '" y="' + (TY + 76) + '" width="' + W + '" height="122" rx="12"/>', KP({ on: 7, wait: 0 }));
     s += t.chip(TX + 24, TY + 32, 376, 'paydates.add_working_day(due)', { on: 5, now: [], wait: 0 }) + t.txt(TX + 424, TY + 40, 'It sounds sure, and it is false', { on: 5, wait: '@warning' }, { c: 'badt' }) + t.tag('Hallucination', TX + W - 112, TY + 32, { on: 6, now: ['6@hallucination'], wait: '@hallucination' });
-    s += t.txt(TX + 24, TY + 106, 'Does the grandfather know that he made it up?', { on: 7, wait: '@grandfather' }) + part(k.tick(TX + 640, TY + 98) + text(TX + 662, TY + 106, 'Yes', B), KP({ on: 7, now: [], wait: '@knows' }));
-    s += t.txt(TX + 24, TY + 160, 'Does the model know it?', { on: 7, wait: '@model' }) + part(k.xmark(TX + 640, TY + 152) + text(TX + 662, TY + 160, 'No, it has no such check', B), KP({ on: 7, wait: '@no' }));
+    s += t.txt(TX + 24, TY + 122, 'Does the grandfather know that he made it up?', { on: 7, wait: '@grandfather' }) + part(k.tick(TX + 640, TY + 114) + text(TX + 662, TY + 122, 'Yes', B), KP({ on: 7, now: [], wait: '@knows' }));
+    s += t.txt(TX + 24, TY + 172, 'Does the model know it?', { on: 7, wait: '@model' }) + part(k.xmark(TX + 640, TY + 164) + text(TX + 662, TY + 172, 'No, it has no such check', B), KP({ on: 7, wait: '@no' }));
     return { s: s, go: { 2: function (mv) { k.pulse('m10', mv, [L(2, '@read')]); } } };
   };
 
@@ -74,7 +74,7 @@
       ['Is it private, new or exact?', 'Your own file, or a price', 'Put the text into the prompt', 'Then the model can read it', 4, '@private', '@file', 5, '@put', '@text', NAVY],
       ['Is it a count or a sum?', 'The model is weak at this', 'Ask for code that does it', 'Then run the code', 7, '@count', '@weak', 8, '@ask', '@run', GREEN]];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[7], now: [r[7]], wait: r[8] };
-      s += k.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: i ? L(1, '@three', 0) + i * 200 : 0 }) + k.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4]], wait: i === 0 ? 0 : 0 }, '#8DA3C4', 0, { on: r[4], wait: r[6] });
+      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@question', 0) + i * 200 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4]], wait: L(1, '@three', 0) + i * 420 }, '#8DA3C4');
       s += t.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duo(RX, y, RW, r[2], r[3], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[7], wait: r[9] });
     });

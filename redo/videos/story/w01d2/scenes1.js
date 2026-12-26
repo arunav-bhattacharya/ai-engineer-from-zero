@@ -121,7 +121,7 @@
     var FLY = function (i, from, at) { var p = R.P(i), f = { x: from[0], y: from[1], z: 60, rx: -16 }; return [[0, Object.assign({ o: 0 }, f)], [at, Object.assign({ o: 0 }, f)], [at + 160, f, v.IO], [at + 760, Object.assign({}, p, { y: p.y - 46, z: 70 }), v.IN], [at + 980, p, v.OUT], [at + 1080, Object.assign({}, p, { y: p.y - 4 }), 'ease-in'], [at + 1180, p]]; };
     NW.forEach(function (w, i) { var id = 'r8' + i; tr[id] = { 0: function () { return [[0, i < 5 ? R.P(i) : { o: 0 }]]; } }; if (i < 5) tr[id][2] = function () { return HOP(R.P(i), L(2, '@longer', -200) + i * 90); }; });
     tr.r85[2] = function () { return FLY(5, [BX + 60, BY[3]], 0); }; tr.r86[3] = function () { return FLY(6, [BX + 60, BY[0]], L(3, '@working', -100)); };
-    [['@day', 7, 0], ['@date', 8, 0], ['@date', 9, 260], ['@brackets', 10, 0]].forEach(function (q) { tr['r8' + q[1]][4] = function () { return v.drop(R.P(q[1]), L(4, q[0], 0) + q[2], 620, 90); }; });
+    [['@day', 7, 0], ['@date', 8, 0], ['@date', 9, 260], ['@brackets', 10, 0]].forEach(function (q) { tr['r8' + q[1]][4] = function () { return v.drop(R.P(q[1]), L(4, q[0], 0) + q[2], 620, 34); }; });
     s += v.scene(R.svg, { on: 0 }, 'r8c', [2600, '40% 22%']);
     s += part(k.slot(W[5].x, RY, W[5].w, '?'), KP({ on: 0, off: 2 })) ;
     s += k.model(250, 390, 1.1, 'm7', { on: 0, now: ['2@model', '3@gives'] }) + t.ar('M250,190 V268', [250, 280], { on: 0, now: ['2@reads'] }, NAVY, { a: 90 }) + t.txt(268, 240, 'Read', { on: 0 }) + t.ar('M366,390 H546', [558, 390], { on: 0, now: ['3@gives'] }) + part(text(462, 376, 'Chances', { a: 'middle' }), KP({ on: 0 })) + t.txt(BX, 262, 'The next token', { on: 0 }, B);

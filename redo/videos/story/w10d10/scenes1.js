@@ -7,8 +7,10 @@
   S[2] = function () {
     var s = '', X = 262, W = 922, html = '', list = [], at = function (i) { return { x: X + 46 + i * 69, y: 402, z: 0, rx: -14, ry: -3 }; };
     s += w.who('Emma', 158, 440, 1.6, { on: 0, now: ['1@emma', '2@she'] }) + part(k.paper(X, 104, W, 104, 'The dashboard: thumbs up', NAVY), KP({ on: 0, now: ['1@number'] })) + w.txt(X + 26, 193, 'Day 1', { on: 1, wait: '@one' }) + w.txt(X + W - 26, 193, '61%', { on: 1, now: ['1@share'], wait: '@share' }, { a: 'end', s: w.bold });
-    s += [['1,783 answers', 'In one week', 4, '@eighteen'], ['138 votes', 'Thumbs up or down', 4, '@hundred'], ['8% coverage', 'Answers with a vote', 5, '@coverage']].map(function (q, i) { return t.duo(X + i * 313, 232, 296, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, i === 2 ? BAD : EDGE); }).join('') + w.note(X, 606, 'Practice logs, made up: feedback/make_fake_logs.py', { on: 2, wait: '@practice' });
-    for (var i = 0; i < 13; i++) (function (i) { var q = at(i); html += v.solid('g2t' + i, i ? '' : '+1', 58, 70, i ? t.ICE : 'blue', { d: 44, fs: 27, r: 13 }); list.push({ id: 'g2t' + i, at: function (n) { return n > 5 && q; }, m: { 6: function () { return v.drop(q, i ? L(6, '@twelve', 0) + i * 90 : L(6, '@vote', 0), 520, 110); } } }); })(i);
+    s += [['1,783 answers', 'In one week', 4, '@eighteen'], ['138 votes', 'Thumbs up or down', 4, '@hundred'], ['8% coverage', 'Answers with a vote', 5, '@coverage']].map(function (q, i) { return t.duo(X + i * 313, 232, 296, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, i === 2 ? BAD : EDGE); }).join('') + w.note(X, 612, 'Practice logs, made up: feedback/make_fake_logs.py', { on: 2, wait: '@practice' });
+    for (var i = 0; i < 13; i++) (function (i) { var q = at(i); html += v.solid('g2t' + i, i ? '' : '+1', 58, 70, i ? t.ICE : 'blue', { d: 44, fs: 27, r: 13 }); list.push({ id: 'g2t' + i, at: function (n) { return n > 5 && q; }, m: { 6: function () { return v.drop(q, i ? L(6, '@twelve', 0) + i * 90 : L(6, '@vote', 0), 520, 36); } } }); })(i);
+    // the logs of one week stand in the free place until the thirteen answers come
+    var LG = { x: 723, y: 440, z: 0, rx: -14, ry: -5 }; html += v.shade('g2g', 480, 60, .1) + v.solid('g2l', 'Practice logs,<br>one week', 340, 130, 'sand', { d: 76, fs: 32, r: 22 }); list.push({ id: 'g2g', at: function (n) { return n > 1 && n < 6 && { x: 723, y: 540, z: -200 }; } }, { id: 'g2l', at: function (n) { return n > 1 && n < 6 && LG; }, m: { 2: function () { return v.drop(LG, L(2, '@logs', 0), 640, 90); }, 3: function () { return hop(LG, L(3, '@form', 0)); }, 6: function () { return t.goes(LG, 0); } } });
     s += v.scene(html, { on: 0 }, 'g2', [2600, '60% 50%']) + t.duo(X, 480, W, 'One vote for thirteen answers', 'The others say nothing on the dashboard', { on: 6, now: ['6@twelve', '6@nothing'], wait: '@twelve' }, NAVY, 0, { on: 6, wait: '@nothing' });
     return { s: s, go: t.act(6, list) };
   };
@@ -43,7 +45,9 @@
     s += w.phone(110, 104, 246, { on: 0, now: [] }, { name: 'Help bot' }) + w.chat(110, 104, 246, [{ me: 1, t: 'How much is the late fee?', o: { on: 1, wait: '@vote' } }, { t: 'The late fee is $30.', o: { on: 3, wait: '@answer' } }]);
     s += part('<rect class="hl" x="124" y="366" width="110" height="50" rx="12"/>' + f.thumb(154, 391, 1, 1.2) + f.thumb(204, 391, 0, 1.2), KP({ on: 4, now: ['4@thumbs'], wait: '@thumbs' })) + part('<rect class="hl" x="120" y="418" width="226" height="102" rx="16"/><rect class="sheet" x="126" y="424" width="214" height="90" rx="14"/>' + text(142, 456, 'Did this work?', B) + text(142, 494, 'Yes', { s: w.G.s }) + text(214, 494, 'No', { s: w.BAD.s }), KP({ on: 5, now: ['5@question'], wait: '@question' }));
     s += [['While the answer comes in', 'Ask nothing', 3, '@still', '@nobody', BAD], ['After the answer', 'Two thumbs, one tap', 4, '@after', '@tap', GREEN], ['After a full job', 'One question', 5, '@job', '@question', GREEN], ['Each time', 'Say what happens with the vote', 6, '@say', '@happens', NAVY]].map(function (q, i) { return t.duo(X, 118 + i * 118, W, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[5], 0, { on: q[2], wait: q[4] }); }).join('');
-    return { s: s };
+    // the vote itself, until the four moments come
+    var VT = { x: 792, y: 280, z: 0, rx: -14, ry: -5 }; s += v.scene(v.shade('g5g', 420, 60, .1) + v.solid('g5v', 'A vote', 300, 140, 'mint', { d: 80, fs: 38, r: 24 }), { on: 0 }, 'g5', [2600, '60% 40%']) + part(label(792, 430, 'A person gives it on purpose'), { on: 1, off: 3, now: ['1@person'], wait: '@person' });
+    return { s: s, go: t.act(6, [{ id: 'g5g', at: function (n) { return n > 0 && n < 3 && { x: 792, y: 390, z: -200 }; } }, { id: 'g5v', at: function (n) { return n > 0 && n < 3 && VT; }, m: { 1: function () { return v.drop(VT, L(1, '@vote', 0), 640, 120); }, 2: function () { return hop(VT, L(2, '@tap', 0)); }, 3: function () { return t.goes(VT, 0); } } }]) };
   };
 
   // step 6: four signals, and the line in the log
@@ -62,7 +66,7 @@
     s += w.txt(96, 250, 'Bad signals,', { on: 0 }, B) + w.txt(96, 282, 'in percent', { on: 0 }, { c: 'k' }) + w.txt(96, 424, 'Copies', { on: 0, now: ['6@copy'] }, B);
     s += v.scene(html, { on: 0 }, 'g7', [2600, '55% 45%']) + BADS.map(function (n, i) { return w.txt(xs(i), 384, 'Day ' + (i + 1), { on: 1, now: i === 2 ? ['4@three'] : i === 3 ? ['4@four'] : [], wait: 200 + i * 160 }, { a: 'middle' }) + w.txt(xs(i), 424, COPY[i] + '%', { on: 6, now: i === 2 || i === 3 ? ['6@fewer'] : [], wait: L(6, '@copy') + i * 80 }, { a: 'middle', s: i === 2 || i === 3 ? w.BAD.s : w.bold }); }).join('');
     s += t.duo(96, 454, 350, 'A copy', 'Perhaps for a complaint', { on: 2, now: ['2@copies'], wait: '@copies' }, EDGE, 0, { on: 2, wait: '@complaint' }) + t.duo(465, 454, 350, 'A stop', 'Perhaps only too long', { on: 3, now: ['3@stops'], wait: '@stops' }, EDGE, 0, { on: 3, wait: '@long' }) + t.duo(834, 454, 350, 'Three together', 'On the same two days', { on: 5, now: ['5@answer', '5@complain'], wait: '@more' }, BAD);
-    s += t.duo(96, 556, 1088, 'Several signals move together', 'Much stronger than one alone', { on: 6, now: ['6@stronger'], wait: '@stronger' }, GREEN, 0, { on: 6, wait: '@alone' });
+    s += t.duo(96, 562, 1088, 'Several signals move together', 'Much stronger than one alone', { on: 6, now: ['6@stronger'], wait: '@stronger' }, GREEN, 0, { on: 6, wait: '@alone' });
     return { s: s, dy: -12, go: t.act(6, list) };
   };
 

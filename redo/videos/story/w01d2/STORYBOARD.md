@@ -23,24 +23,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bridge that was not there |  | 40 s |
-| 2 | Two names, two errors |  | 32 s |
-| 3 | A story from memory |  | 31 s |
-| 4 | The name of the bear |  | 29 s |
-| 5 | What is behind the chat app |  | 37 s |
-| 6 | The pieces are tokens |  | 27 s |
-| 7 | A chance for every token |  | 32 s |
-| 8 | Pick one, add it, start again |  | 34 s |
-| 9 | Some luck in each pick |  | 38 s |
-| 10 | Zero is not a promise |  | 29 s |
-| 11 | Why the wrong name sounds right |  | 36 s |
-| 12 | The full job: give it the file |  | 34 s |
-| 13 | The full job: run and check |  | 29 s |
-| 14 | When memory is enough |  | 37 s |
-| 15 | Dos and don’ts |  | 43 s |
-| 16 | The whole picture, and your turn |  | 35 s |
+| 1 | The bridge that was not there |  | 42 s |
+| 2 | Two names, two errors |  | 34 s |
+| 3 | A story from memory |  | 32 s |
+| 4 | The name of the bear |  | 30 s |
+| 5 | What is behind the chat app |  | 39 s |
+| 6 | The pieces are tokens |  | 28 s |
+| 7 | A chance for every token |  | 33 s |
+| 8 | Pick one, add it, start again |  | 35 s |
+| 9 | Some luck in each pick |  | 39 s |
+| 10 | Zero is not a promise |  | 30 s |
+| 11 | Why the wrong name sounds right |  | 37 s |
+| 12 | The full job: give it the file |  | 35 s |
+| 13 | The full job: run and check |  | 30 s |
+| 14 | When memory is enough |  | 38 s |
+| 15 | Dos and don’ts |  | 44 s |
+| 16 | The whole picture, and your turn |  | 36 s |
 
-Total: about 9:00.
+Total: about 9:22.
 
 ### 1. The bridge that was not there
 

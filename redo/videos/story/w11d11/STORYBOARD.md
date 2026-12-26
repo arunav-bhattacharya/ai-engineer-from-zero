@@ -22,24 +22,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rule that the app skips |  | 35 s |
-| 2 | The number on the model card |  | 22 s |
-| 3 | Each token looks back |  | 24 s |
-| 4 | The clipboard at the bed |  | 26 s |
-| 5 | One person reads all pages |  | 21 s |
-| 6 | A window of four |  | 23 s |
-| 7 | What a window saves |  | 24 s |
-| 8 | A summary of a summary |  | 22 s |
-| 9 | The first tokens must stay |  | 20 s |
-| 10 | Count the global layers |  | 25 s |
-| 11 | One fact, three places |  | 31 s |
-| 12 | The limit of your own server |  | 33 s |
-| 13 | The repair and the pull request |  | 23 s |
-| 14 | When does a long text make sense? |  | 22 s |
-| 15 | Dos and don’ts |  | 33 s |
-| 16 | The whole path, and your turn |  | 30 s |
+| 1 | The rule that the app skips |  | 36 s |
+| 2 | The number on the model card |  | 23 s |
+| 3 | Each token looks back |  | 25 s |
+| 4 | The clipboard at the bed |  | 27 s |
+| 5 | One person reads all pages |  | 22 s |
+| 6 | A window of four |  | 24 s |
+| 7 | What a window saves |  | 25 s |
+| 8 | A summary of a summary |  | 23 s |
+| 9 | The first tokens must stay |  | 21 s |
+| 10 | Count the global layers |  | 26 s |
+| 11 | One fact, three places |  | 32 s |
+| 12 | The limit of your own server |  | 34 s |
+| 13 | The repair and the pull request |  | 24 s |
+| 14 | When does a long text make sense? |  | 23 s |
+| 15 | Dos and don’ts |  | 34 s |
+| 16 | The whole path, and your turn |  | 31 s |
 
-Total: about 6:53.
+Total: about 7:10.
 
 ### 1. The rule that the app skips
 
