@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Forty-four buttons |  | 42 s |
-| 2 | One file, forty-four operations |  | 30 s |
-| 3 | A cabinet full of keys |  | 16 s |
-| 4 | Only some keys |  | 28 s |
-| 5 | One operation becomes a tool |  | 25 s |
-| 6 | Two inputs stay with the code |  | 29 s |
-| 7 | Eighteen of twenty-four |  | 31 s |
-| 8 | Five rules at the door |  | 32 s |
-| 9 | From a name to a function |  | 25 s |
-| 10 | Three checks first |  | 27 s |
-| 11 | Each tool costs text |  | 29 s |
-| 12 | A better text? |  | 33 s |
-| 13 | One word changes |  | 22 s |
-| 14 | Two things stop it |  | 26 s |
-| 15 | When do you make tools from a file? |  | 33 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | Forty-four buttons |  | 44 s |
+| 2 | One file, forty-four operations |  | 31 s |
+| 3 | A cabinet full of keys |  | 17 s |
+| 4 | Only some keys |  | 30 s |
+| 5 | One operation becomes a tool |  | 26 s |
+| 6 | Two inputs stay with the code |  | 30 s |
+| 7 | Eighteen of twenty-four |  | 32 s |
+| 8 | Five rules at the door |  | 33 s |
+| 9 | From a name to a function |  | 26 s |
+| 10 | Three checks first |  | 28 s |
+| 11 | Each tool costs text |  | 30 s |
+| 12 | A better text? |  | 35 s |
+| 13 | One word changes |  | 23 s |
+| 14 | Two things stop it |  | 28 s |
+| 15 | When do you make tools from a file? |  | 34 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:09.
+Total: about 8:29.
 
 ### 1. Forty-four buttons
 
