@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: a customer at her desk, the phone with the wrong day, and behind the scene the way of the plan: it goes through the checker and comes out at the customer. The checker says yes to the wrong day.
+/* Step 1, the opening in three parts: a customer in her armchair with her phone, the phone with the wrong day, and behind the scene the way of the plan: it goes through the checker and comes out at the customer. The checker says yes to the wrong day.
    At the title the checker is tested: the wrong plan stays above it, and the repaired plan goes through. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, PH = 92, sc;
@@ -12,7 +12,7 @@
       + ver('v0', '...', '#DCE5F2') + ver('v1', 'Yes', '#CFE8DF') + ver('v2', 'Yes', '#F6D5CB', T.CLAY) + ver('v3', 'No', '#F6D5CB', T.CLAY) + ver('v4', 'Yes', '#CFE8DF');
   };
   var DN = PH + 44 + 148 + 44 + 44, HID = PH + 72;
-  sc = k.scr({ id: 'c1', pair: 'cu5-letters', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@fail'], three: [3, '@checker'], off: [6, '@test'], panel: panel,
+  sc = k.scr({ id: 'c1', pair: 'cu5-window', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Bill app', sad: [2, '@fail'], three: [3, '@checker'], off: [6, '@test'], panel: panel,
     chat: [{ from: 'Bill app', it: ['Your payment', 'came back.'], on: [1, '@bank'] }, { me: ['Please not before', 'the 12th.'], on: [1, '@my'] }, { from: 'AI helper', it: ['Your new payment:', 'on the 5th.'], think: [2, '@ai'], on: [2, '@plans'] }, { bad: 'It can fail again', on: [2, '@fail'] }] });
   var NO = { o: 0 }, ON = { o: 1 };
   // the plan goes behind the checker and comes out below it. Its words are not there while it is behind

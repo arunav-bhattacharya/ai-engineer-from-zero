@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: a customer at her desk with a letter, the phone with the chat, and behind the scene a board with 100 answers. Only 8 have a vote, so the dashboard shows no problem.
+/* Step 1, the opening in three parts: a customer in her armchair with her phone, the phone with the chat, and behind the scene a board with 100 answers. Only 8 have a vote, so the dashboard shows no problem.
    At the title the things that people do after an answer count too, and the wrong answers can be seen. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, N = 100, VOTE = [7, 18, 32, 44, 59, 65, 83, 96], BAD = [4, 13, 26, 29, 37, 41, 52, 60, 68, 74, 81, 95], NEXT = [41, 52, 60], sc;
@@ -17,7 +17,7 @@
       + T.svg(all) + VOTE.map(function (i) { return lay('v', i, T.BLUE); }).join('') + BAD.map(function (i) { return lay('b', i, '#F6D5CB') + lay('c', i, '#D9806A'); }).join('')
       + dash('s1', '#CFE8DF', 'No problems', 'tick', '#23614A') + dash('s2', '#C6D9F6', '12 wrong answers', 'tick');
   };
-  sc = k.scr({ id: 'f1', pair: 'cu5-letters', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your bot', sad: [2, '@fails'], three: [4, '@dashboard'], off: [6, '@cure'], body: body, panel: panel,
+  sc = k.scr({ id: 'f1', pair: 'cu5-window', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your bot', sad: [2, '@fails'], three: [4, '@dashboard'], off: [6, '@cure'], body: body, panel: panel,
     chat: [{ me: ['When does autopay', 'take the money?'], on: [1, '@asks'] }, { from: 'Your bot', it: ['On the 15th.'], think: [2, '@the'], on: [2, '@wrong'] }] });
   sc.play('th', { in: 1 }, [[3, '@two', {}]]); sc.play('nv', { in: 1 }, [[3, '@touch', {}]]); sc.play('pf', { in: 1 }, [[2, '@payment', {}]]);
   sc.play('s1', { in: 1 }, [[4, '@shows', {}], [6, '@people', { o: 0 }, 160, -760]]); sc.play('s2', { o: 0 }, [[6, '@people', { o: 1 }, 260, -900]]);

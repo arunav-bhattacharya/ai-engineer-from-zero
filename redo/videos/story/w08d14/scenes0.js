@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: a customer in the hall of her house, the phone with a wrong answer, and behind the scene the list of the check. Four rows get a tick, and the check says yes. The fifth row, the company, is not on the list, so she pays the wrong company, and the water bill stays open.
+/* Step 1, the opening in three parts: a customer at her kitchen table in the evening, the phone with a wrong answer, and behind the scene the list of the check. Four rows get a tick, and the check says yes. The fifth row, the company, is not on the list, so she pays the wrong company, and the water bill stays open.
    At the title it comes onto the list, the wrong company turns to the right one, and only then the check says yes. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, ROW = [['Format', '@format'], ['Status', '@status'], ['Amount', '@amount'], ['Sources', '@sources']], H = 66, ST = 78, sc;
@@ -14,7 +14,7 @@
   };
   // below the chat: the payment that she makes, and what stays open
   var body = function (b, T) { var y = b.y + 304; return T.g('pay', T.note('py', b.x, y, b.w, ['Paid: $41.75', 'to City Power'], 'ok') + T.svg(T.tick(b.x + b.w - 28, y + 38, 13)), b.x + b.w / 2, y + 38) + T.g('open', T.svg(T.cross(b.x + 14, y + 102, 13)) + T.row(b.x + 38, y + 88, 28, 'Water bill: open', 22.5, { c: T.CLAY, b: 2 })); };
-  sc = k.scr({ id: 'c1', pair: 'cu9-hall', clean: 1, small: .8, tag: 'Customer', app: 'Bill app', sad: [6, '@wrong'], three: [3, '@check'], off: [7, '@harness'], body: body, panel: panel,
+  sc = k.scr({ id: 'c1', pair: 'cu12-night', clean: 1, small: .8, tag: 'Customer', app: 'Bill app', sad: [6, '@wrong'], three: [3, '@check'], off: [7, '@harness'], body: body, panel: panel,
     chat: [{ me: ['Did my payment', 'for the water', 'go through?'], on: [1, '@did'] }, { from: 'AI agent', it: ['It failed. Pay', '$41.75 to', 'City Power.'], think: [2, '@agent'], on: [2, '@failed'] }] });
   sc.play('pay', { s: .82, o: 0 }, [[5, '@pays', { s: 1, o: 1 }, 300]]); sc.play('open', { o: 0 }, [[6, '@open', { o: 1 }, 280]]);
   ROW.forEach(function (q, i) { sc.fade('g' + i, 0, [[3, q[1], 1, 260]]); sc.play('t' + i, { s: .5, o: 0 }, [[3, q[1], { s: 1, o: 1 }, 260]]); });

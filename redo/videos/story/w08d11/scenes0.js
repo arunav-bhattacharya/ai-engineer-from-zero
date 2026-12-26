@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: Kate at her high desk, the window with the chat of a customer, and behind the scene the panel of buttons that the model can press: forty-four, one of them is Refund. The model presses it, and money goes out.
+/* Step 1, the opening in three parts: a customer in the hall of his home, the phone with his chat, and behind the scene the panel of buttons that the model can press: forty-four, one of them is Refund. The model presses it, and money goes out.
    At the title twenty-eight buttons fall out, also Refund, and sixteen safe ones stay, turn green and stand in four rows. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc, RE = 28, CELLS = [], KEEP = [0, 3, 5, 8, 11, 12, 14, 15, 18, 21, 24, 27, 33, 36, 39, 42], G = 8, BH = 34, P = 43, Y0 = 168, i;
@@ -12,10 +12,10 @@
       + T.bar('mo', x, 574, w, 86, 'Money out: $84.20', { fill: '#F6D5CB', c: T.CLAY, b: 1, z: 27, mid: 1, r: 13 }) + T.bar('sf', x, 574, w, 86, 'No Refund button', { fill: '#CFE8DF', b: 1, z: 27, mid: 1, r: 13 })
       + T.g('wa', T.svg(T.dash(x, 574, w, 86, 13)) + T.g('wt', T.row(x, 574, 86, 'The model can press', 24, { c: T.MUT, w: w, al: 'center' })));
   };
-  sc = k.scr({ id: 'i1', pair: 'kate-office', clean: 1, title: 'Support chat', tag: 'Kate, developer', sad: [4, '@nobody'], three: [0], off: [6, '@openapi'], ray: [1, '@customer'], x: 506, wide: 332, panelWidth: 350, shift: { x: -76 }, big: { x: 0 }, fade: 560, panel: panel,
+  sc = k.scr({ id: 'i1', pair: 'cu10-hallway', clean: 1, app: 'Bill app', tag: 'Customer', sad: [4, '@nobody'], three: [2, '@model'], off: [6, '@openapi'], ray: [1, '@customer'], big: { x: 0 }, panel: panel,
     chat: [{ from: 'AI model', it: ['Hello. How can', 'I help?'], on: [0, ''] }, { me: ['I paid twice.', 'Send me the', 'money back.'], on: [1, '@paid'] }, { from: 'AI model', it: ['Done. I sent you', '$84.20.'], think: [3, '@buttons'], on: [4, '@money'] }, { bad: 'Nobody checked', on: [4, '@nobody'] }] });
   // the sixteen that stay go into four straight rows and get larger
-  var out = 0, wd = 318, bw = (wd - 4 * G) / 5, Z = 1.32, to = function (n, c) { var j = KEEP.indexOf(n); return { x: bw * Z / 2 + (j % 4) * (wd - bw * Z) / 3 - ((c % 5) * (bw + G) + bw / 2), y: 34 + Math.floor(j / 4) * 98 - (Math.floor(c / 5) * P + BH / 2), s: Z }; };
+  var out = 0, wd = 420, bw = (wd - 4 * G) / 5, Z = 1.28, to = function (n, c) { var j = KEEP.indexOf(n); return { x: bw * Z / 2 + (j % 4) * (wd - bw * Z) / 3 - ((c % 5) * (bw + G) + bw / 2), y: 34 + Math.floor(j / 4) * 98 - (Math.floor(c / 5) * P + BH / 2), s: Z }; };
   CELLS.forEach(function (c, n) {
     if (c === RE) return; var keep = KEEP.indexOf(n) >= 0, col = c % 5, a = -col * 160, r = -Math.floor(c / 5) * 60;
     sc.play('b' + n, {}, [[2, '@functions', { y: -5 }, 160, a + r], [2, '@functions', { y: 0 }, 220, a + r - 160]].concat(keep ? [[6, '@api', to(n, c), 700, 0]] : [[6, '@code', { y: 90, o: 0 }, 460, -(out++) * 45]]));
