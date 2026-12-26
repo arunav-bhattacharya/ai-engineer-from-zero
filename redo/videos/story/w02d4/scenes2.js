@@ -69,7 +69,7 @@
     s += w.win(PX, 402, PW, 208, 'The first three pages', 'data', { on: 4, off: 5, wait: 0 }) + [['Payment declined', '0.65'], ['Order a new card', '0.60'], ['Pay your bill', '0.58']].map(function (r, i) { return w.row(PX, 494 + i * 48, PW, r[0], r[1], { on: 4, off: 5, now: i ? [] : ['4@payment'], wait: L(4, '@first', 0) + i * 250 }); }).join('');
     s += file(112, 'test_search.py', [[C.k('def') + ' ' + C.f('test_card_rejected') + '():'], ['    asked = ' + C.s('"my card got rejected in a shop"'), { now: ['6@words'] }], ['    best = ' + C.f('search') + '(asked)[' + C.n('0') + ']'], ['    ' + C.k('assert') + ' best[' + C.n('0') + '] == ' + C.s('"Payment declined"'), { now: ['6@find'] }]], { on: 5, wait: '@search' });
     s += w.term(PX, 360, PW, 132, 'Terminal', { on: 6, wait: '@must' }) + w.cmd(PX + 12, 430, PW - 24, '$ uv run pytest', { on: 6, now: [], wait: '@must+200' }) + w.cmd(PX + 12, 468, PW - 24, '1 passed', { on: 7, now: ['7@passes'], wait: '@passes' });
-    s += w.pr(PX, 514, 470, 108, 'New search', 119, { on: 7, now: ['7@pull'], wait: '@pull' }) + w.ok(PX + 36, 592, { on: 7, wait: '@request' }) + w.txt(PX + 60, 600, 'All tests pass', { on: 7, wait: '@request' }) + part(k.halo(PX + 560, 590, 34, 16) + draw('Figure', PX + 560, 590, .95, Object.assign({ flip: 1 }, k.CAST.Max)) + label(PX + 560, 622, 'Teammate'), { on: 7, now: ['7@teammate'], wait: '@teammate' });
+    s += w.pr(PX, 514, 470, 108, 'New search', 119, { on: 7, now: ['7@pull'], wait: '@pull' }) + w.ok(PX + 36, 592, { on: 7, wait: '@request' }) + w.txt(PX + 60, 600, 'All tests pass', { on: 7, wait: '@request' }) + w.who('Max', PX + 560, 574, .8, { on: 7, now: ['7@teammate'], wait: '@teammate' }, { flip: 1 }, 'Teammate');
     return { s: s, dy: 2 };
   };
 

@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that nobody found |  | 40 s |
-| 2 | The issue on GitHub |  | 24 s |
-| 3 | The search compares words |  | 28 s |
-| 4 | Emma asks a clerk |  | 32 s |
-| 5 | Each product has a place | Supermarket | 28 s |
-| 6 | A place for a text |  | 34 s |
-| 7 | The pages get their places |  | 28 s |
-| 8 | The question gets a place |  | 37 s |
-| 9 | How near is near? |  | 37 s |
-| 10 | Who decides the places? |  | 29 s |
-| 11 | The whole sentence counts |  | 31 s |
-| 12 | The full job: save the numbers |  | 35 s |
-| 13 | The full job: search and test |  | 37 s |
-| 14 | Near is only a hint |  | 34 s |
-| 15 | When to use embeddings |  | 29 s |
-| 16 | Dos and don’ts |  | 47 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 1 | The page that nobody found |  | 42 s |
+| 2 | The issue on GitHub |  | 25 s |
+| 3 | The search compares words |  | 30 s |
+| 4 | Emma asks a clerk |  | 33 s |
+| 5 | Each product has a place | Supermarket | 29 s |
+| 6 | A place for a text |  | 36 s |
+| 7 | The pages get their places |  | 29 s |
+| 8 | The question gets a place |  | 39 s |
+| 9 | How near is near? |  | 39 s |
+| 10 | Who decides the places? |  | 31 s |
+| 11 | The whole sentence counts |  | 33 s |
+| 12 | The full job: save the numbers |  | 37 s |
+| 13 | The full job: search and test |  | 38 s |
+| 14 | Near is only a hint |  | 36 s |
+| 15 | When to use embeddings |  | 30 s |
+| 16 | Dos and don’ts |  | 49 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 9:25.
+Total: about 9:48.
 
 ### 1. The page that nobody found
 
-**Picture:** A customer types: my card got rejected. A large lens with the word rejected goes past six help pages, also past the right one, payment declined. The app shows no results. Then the name of the topic.
+**Picture:** A customer and a card that turns to clay: refused. Six help pages stand on a table, one behind the other, and in front of them the word rejected. Each page without this word falls under the table, also the right one, payment declined. It comes back in clay, and the app shows zero results. At the end the page and the question stand together, each with its list of numbers, and the name of the topic.
 
 1. In a shop, a customer pays by card, and the card machine says no.
 2. So the customer opens the help of your card app and types: my card got rejected.

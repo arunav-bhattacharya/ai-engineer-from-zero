@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, arrow = k.arrow, NAVY = k.NAVY, B = { s: 'font-weight:650' };
   var F = 1.42, CX = 372, CY = 424, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
-  var CLERK = { top: '#6E7F9E', topD: '#5A6A88', hair: '#2F2624', skin: '#A97C5F', skinD: '#946A50', pants: '#4A5672', pantsD: '#3A4560', apron: '#CFC4DC' };
+  var CLERK = { who: 'Daniel', top: '#6E7F9E', topD: '#5A6A88', hair: '#2F2624', skin: '#A97C5F', skinD: '#946A50', pants: '#4A5672', pantsD: '#3A4560', apron: '#CFC4DC' };
   var X = 716, Y = 112, W = 474, R1 = 264, R2 = 412; // the front of the shelf: its two boards
   var PACK = { flour: ['#EFE6D6', ['Flour']], yeast: ['#E3D3C0', ['Yeast']], powder: ['#EBD3CB', ['Baking', 'powder']], sugar: ['#E1E8F4', ['Sugar']], salt: ['#F1EFEA', ['Salt']], cocoa: ['#DCCBB8', ['Cocoa']], dog: ['#E8D6BC', ['Dog', 'food']], cat: ['#D9E2D3', ['Cat', 'food']] };
   // one pack with its name: (cx, bottom)
