@@ -27,6 +27,8 @@
   // the text tools. n = the prefix of the ids in this layer; cls = the font of the layer
   var tools = function (n) {
     var T = { deco: function (s) { return s.replace('class="a t"', 'class="a"'); }, INK: INK, BLUE: BLUE, CLAY: CLAY, MUT: MUT, box: box, tick: tick, cross: cross, svg: I.svg, id: function (i) { return n + i; } };
+    // an empty place that waits for something: a box with a broken line
+    T.dash = function (x, y, w, h, r, c) { return '<path d="' + edge(x, y, w, h, Math.min(r || 11, w / 2, h / 2)) + '" fill="#F3F6FB" stroke="' + (c || '#8EA3C6') + '" stroke-width="2" stroke-dasharray="9 8"/>'; };
     // a text. x, y = its upper left corner. o.w and o.al: a width and right or center; o.b: 0 normal, 1 medium, 2 strong; o.c colour
     T.t = function (x, y, s, z, o) { o = o || {}; return '<div class="a t"' + (o.id ? ' id="' + n + o.id + '"' : '') + ' style="left:' + f(x) + 'px;top:' + f(y) + 'px;font-size:calc(var(--hk)*' + z + 'px);line-height:' + (o.lh || 1.22) + ';white-space:nowrap;font-weight:var(--h' + (o.b || 0) + ');color:' + (o.c || '#17233F') + (o.w ? ';width:' + o.w + 'px' : '') + (o.al ? ';text-align:' + o.al : '') + '">' + s + '</div>'; };
     // a text in the middle of a row. y, h = the row
