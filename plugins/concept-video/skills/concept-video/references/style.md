@@ -115,6 +115,8 @@ These faults pass the automatic checks, so look for them in frames, one for each
 - A window, a tray, a table or a card stands empty for more than 5 seconds. It comes together with its first content.
 - The card "Do not" comes with its first sentence, not at the start of the "Do" list.
 - Nothing new comes for 7 seconds or more.
+- In the step "When to use it", the three questions come together with their numbers, in the first sentence. The answers come later, one at a time. Numbers alone are an empty picture.
+- A block that falls or moves goes over no text and no label, also not for a moment. If the way is not free, it comes from the side.
 - An arrow is still being drawn when the voice ends, or it points at nothing.
 - Green terminal text needs its black field. On the white page nobody can read it.
 - Nothing moves over the title or over the step counter. The engine does this by itself: a fall that would start there starts just below (`studio.clear`).
