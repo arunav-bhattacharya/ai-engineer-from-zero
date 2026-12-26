@@ -6,6 +6,7 @@
            items: [{ src, poster, vtt, name }]; pl.open(i, play); one item makes a player with no next and previous buttons.
    The background score (owner, 2026-12-25): give an item the address of the film with the voice alone, { voice: 'x.voice.mp4' } (audio/quiet.py makes
    it), and give the option scores: a list [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }, ...] or the address of a .json with it.
+   { group: 'Warm piano', label: 'Composed' } puts a score into the row of its group, so a list of 20 scores stays short.
    Then a note button switches the score off, makes it louder or quieter, and plays another one beside the film. The first of the list is the score that
    is mixed into the film: with it, at the middle of the slider, the film itself plays, so a TV and each phone get it with no extra work.
    One <video> plays every item, so full screen stays when the next video starts.
@@ -142,7 +143,13 @@
       if (!SC.list.length) { q('.yp__score').hidden = true; return; }      // the site gave no scores, or the list is on its way
       var it = v._cv, off = vopt.score === 'off', now = off ? 'off' : SC.track().id, b = q('.yp__note'); q('.yp__score').hidden = !(it && it.voice && SC.list.length);
       b.innerHTML = off ? IC.noteoff : IC.note; b.setAttribute('aria-pressed', String(!off)); name(b, off ? 'Background score: off' : 'Background score');
-      q('.yp__scl').innerHTML = [{ id: 'off', name: 'Off' }].concat(K.cast ? SC.list.slice(0, 1) : SC.list).map(function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '">' + CK_IC + esc(x.name) + '</button>'; }).join('');
+      // a track with a group (Warm piano) and a label (Composed, AI 1) stands in the row of its group; the others stand alone
+      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.list[0].id, name: SC.list[0].name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
+      var h = l.map(function (x) {
+        if (!x.group) return one(x); if (seenG[x.group]) return ''; seenG[x.group] = 1;
+        return '<span class="yp__scg"><b>' + esc(x.group) + '</b><span>' + l.filter(function (y) { return y.group === x.group; }).map(one).join('') + '</span></span>';
+      }).join('');
+      if (K._sch !== h) { K._sch = h; q('.yp__scl').innerHTML = h; }   // not drawn again without a change: the list keeps its place and the focus
       q('.yp__lev').hidden = off || K.cast; lev.value = vopt.level; lev.style.setProperty('--p', vopt.level * 100 + '%'); lev.setAttribute('aria-valuetext', Math.round(vopt.level * 100) + ' percent' + (vopt.level === 0.5 ? ', as in the film' : ''));
     };
     lev.oninput = function () { vopt.level = +lev.value; lev.style.setProperty('--p', vopt.level * 100 + '%'); if (v._sc && SC.v === v) SC.vol(); K.show(); };   // the new loudness is heard at once
