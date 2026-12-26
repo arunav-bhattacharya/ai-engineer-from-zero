@@ -19,23 +19,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The model that is gone |  | 34 s |
-| 2 | Three questions, three screens |  | 35 s |
-| 3 | Screen one: the test run |  | 29 s |
-| 4 | Facts, or a habit? |  | 27 s |
-| 5 | A headache at the doctor |  | 29 s |
-| 6 | Measure before the pill |  | 23 s |
-| 7 | Screen two: the wait times |  | 27 s |
-| 8 | Each stage has its own repair |  | 26 s |
-| 9 | How many customers fit? |  | 28 s |
-| 10 | Do it by hand |  | 30 s |
-| 11 | Screen three: the shutdown list |  | 29 s |
-| 12 | The training that must not start again |  | 30 s |
-| 13 | Do you need a model of your own? |  | 28 s |
-| 14 | Dos and don'ts |  | 33 s |
-| 15 | Half a page for the manager |  | 28 s |
+| 1 | The model that is gone |  | 35 s |
+| 2 | Three questions, three screens |  | 36 s |
+| 3 | Screen one: the test run |  | 30 s |
+| 4 | Facts, or a habit? |  | 28 s |
+| 5 | A headache at the doctor |  | 30 s |
+| 6 | Measure before the pill |  | 24 s |
+| 7 | Screen two: the wait times |  | 28 s |
+| 8 | Each stage has its own repair |  | 27 s |
+| 9 | How many customers fit? |  | 29 s |
+| 10 | Do it by hand |  | 31 s |
+| 11 | Screen three: the shutdown list |  | 30 s |
+| 12 | The training that must not start again |  | 31 s |
+| 13 | Do you need a model of your own? |  | 29 s |
+| 14 | Dos and don'ts |  | 35 s |
+| 15 | Half a page for the manager |  | 29 s |
 
-Total: about 7:14.
+Total: about 7:33.
 
 ### 1. The model that is gone
 

@@ -19,7 +19,7 @@
 
   S[13] = function () {
     var s = '', X = 96, W = 1088, ln = function (i, q, op) { return w.src(X + 12, 194 + i * 44, W - 24, i + 1, q, op); };
-    s += w.ide(X, 112, W, 280, 'assistant.py', { on: 0, now: ['1@program'] });
+    s += w.ide(X, 112, W, 280, 'assistant.py', { on: 1, now: ['1@program'], wait: '@program' });
     s += ln(0, 'client = OpenAI(', { on: 1, now: [], wait: '@calls' }) + ln(1, '    base_url=' + st('"http://localhost:11434/v1"') + ',', { on: 1, now: ['2@address', '3@localhost'], wait: L(1, '@calls') + 100 }) + ln(2, '    api_key=' + st('"ollama"') + ')    # any text', { on: 1, now: ['3@key'], wait: L(1, '@calls') + 200 }) + ln(3, 'r = client.chat.completions.create(model=' + st('"qwen3.5:4b"') + ',', { on: 1, now: ['1@calls', '4@model'], wait: L(1, '@calls') + 400 }) + ln(4, '    messages=[{' + st('"role"') + ': ' + st('"user"') + ', ' + st('"content"') + ': question + note}])', { on: 1, now: [], wait: L(1, '@calls') + 600 });
     s += w.win(X, 418, 532, 184, 'The app of the doctor', 'chat', { on: 1, now: ['1@doctor'], wait: 0 }) + t.msg(X + 24, 484, ['Who is allergic to penicillin?'], { on: 1, wait: '@doctor' }) + t.msg(X + 24, 542, ['One patient: note 14.'], { on: 3, wait: '@computer' });
     s += k.duo(652, 418, 532, 'On this computer', 'No key, no cloud', { on: 3, now: ['3@computer'], wait: '@computer' }, '#7FA487', 0, { on: 3, wait: '@key' }) + k.duo(652, 520, 532, 'A large cloud model?', 'Only for data that may leave', { on: 4, now: ['4@public', '4@cloud'], wait: '@public' }, '#8DA3C4', 0, { on: 4, wait: '@cloud' });

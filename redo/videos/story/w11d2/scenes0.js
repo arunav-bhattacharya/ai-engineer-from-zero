@@ -8,6 +8,7 @@
     s += t.person('d1p', DOC, { on: 0, off: 6 }, HERE) + t.person('d1q', Object.assign({}, DOC, { mood: 'sad' }), { on: 4, off: 5, wait: '@fit' }, HERE) + t.tag(106, 604, 'Doctor', '', { on: 1, off: 6, wait: '@doctor' });
     s += t.sheet(330, 60, 268, 214, 'Patient notes', { on: 1, off: 6, wait: '@notes' }) + t.words(360, 146, 28, ['Private:', 'stay on', 'this laptop'], { on: 2, off: 6, wait: '@private' });
     s += t.scene(t.caustic('d1f', 700, 100) + t.shade('d1u', 420, 50, .16) + t.glass('d1g', 540, 230, '', { d: 110, r: 32, e: 9 }) + t.solid('d1s', 'System', 130, 150, 'slate', { d: 60, r: 20, fs: 25 }) + t.solid('d1m', 'AI model', 480, 190, 'blue', { d: 90, r: 28, fs: 38, sub: '16 GB' }) + t.solid('d1n', 'AI model', 480, 190, 'clay', { d: 90, r: 28, fs: 38, sub: '16 GB' }) + t.solid('d1o', 'Same model', 196, 150, 'mint', { d: 60, r: 20, fs: 26, sub: '5 GB' }), { on: 0 }, 'd1z');
+    s += t.note(916, 590, 'The laptop', { on: 2, off: '3@laptop', wait: '@laptop' });
     s += t.note(916, 590, 'Memory of the laptop: 16 GB', { on: 3, off: 6, wait: '@laptop' }) + t.stamp(890, 446, 'Does not fit', { on: 4, off: 5, wait: '@fit' }, -4);
     s += t.name(84, 84, ['Your own', 'model'], ['On your laptop,', 'and private'], { on: 6, wait: 0 }, '@calculate', 96);
     s += t.promise(92, 464, [['Calculate its size', '@calculate'], ['Load it on your laptop', '@load'], ['Keep it private', '@keep']], 6);

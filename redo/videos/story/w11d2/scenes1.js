@@ -11,7 +11,7 @@
   S[2] = function () {
     var s = '', X = 330;
     s += w.who('Jack', 190, 330, 1.8, { on: 0, now: ['1@jack', '1@he'] });
-    s += w.paper(X, 112, 854, 150, 'The model: 8 billion weights', '#84749B', { on: 1, now: ['2@model', '2@weights'], wait: '@size' }) + ['0.0213', '-0.31', '0.12', '0.05', '0.27', '...'].map(function (q, i) { return part(k.mono(X + 26 + i * 138, 232, q), KP({ on: 2, wait: L(2, '@numbers') + i * 160 })); }).join('');
+    s += w.paper(X, 112, 854, 150, 'The model: 8 billion weights', '#84749B', { on: 1, now: ['2@model', '2@weights'], wait: '@builds' }) + ['0.0213', '-0.31', '0.12', '0.05', '0.27', '...'].map(function (q, i) { return part(k.mono(X + 26 + i * 138, 232, q), KP({ on: 2, wait: L(2, '@model') + i * 200 })); }).join('');
     s += k.duo(X, 288, 415, 'One weight', '16 bits = 2 bytes', { on: 3, now: ['3@weight', '3@bytes'], wait: '@normal' }, '#8DA3C4') + k.duo(X + 439, 288, 415, 'One weight', 'about 4 bits', { on: 5, now: ['5@four'], wait: '@four' }, '#7FA487');
     s += bar(X, 414, 710, '8 billion × 2', '16 GB', 1, '#8DA3C4', { on: 4, now: ['4@sixteen'], wait: '@make' }) + bar(X, 476, 710, 'With 4 bits', '5 GB', 5 / 16, '#7FA487', { on: 5, now: ['5@five'], wait: '@five' });
     s += w.txt(X, 584, '4 bits: only 16 different values', { on: 6, now: ['6@sixteen'], wait: '@sixteen' }, B) + part([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (i) { return '<rect x="' + (X + 410 + i * 27) + '" y="562" width="21" height="30" rx="6" fill="' + BLUE[0] + '" stroke="' + BLUE[1] + '" stroke-width="1.4"/>'; }).join(''), KP({ on: 6, wait: '@values' }));
