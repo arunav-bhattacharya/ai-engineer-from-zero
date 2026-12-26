@@ -28,33 +28,35 @@
 
   // step 3: the grandfather tells a story from memory, one word at a time
   S[3] = function () {
-    var s = '', cx = 950, cy = 330, i, books = '', BC = ['#8DA3C4', '#C07F6E', '#93AB90', '#A394B8', '#5E9698', '#8E9F66', '#6E86AB'], W = k.words(h.SX, h.SY, ['Once', 'upon', 'a', 'time', 'there']), G = [520, 316];
-    s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '1@she'] }) + h.seat({ on: 0 }) + h.nChild('Child', { on: 1, off: 4, now: ['1@child'], wait: '@child' }) + part(k.bubble(500, 236, 'A story about a bear!', 404), { on: 1, off: 2, now: ['1@story'], wait: '@wants' });
+    var s = '', cx = 950, cy = 330, i, books = '', BC = ['#8DA3C4', '#C07F6E', '#93AB90', '#A394B8', '#5E9698', '#8E9F66', '#6E86AB'], W = k.words(h.SX, h.SY, ['Once', 'upon', 'a', 'time', 'there']), G = [h.head[0] + 34, h.head[1] - 40];
+    s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '1@she'] }) + h.seat({ on: 0 }) + h.nChild('Child', { on: 1, off: 4, now: ['1@child'], wait: '@child' }) + part(k.bubble(540, 236, 'A story about a bear!', 420), { on: 1, off: 2, now: ['1@story'], wait: '@wants' });
     s += h.man({ on: 2, now: ['2@grandfather', '4@says', '6@says'], wait: '@grandfather' }) + h.nMan('Grandfather', { on: 2, now: ['2@grandfather'], wait: '@grandfather+300' });
-    s += part(draw('Book', 720, 604, 2) + k.cross(720, 594) + label(0, 598, 'No book', null, { left: 768 }), { on: 2, now: ['2@book'], wait: '@book' });
-    s += part(k.cloud(cx, cy, 420, 190, 470, 380), { on: 2, now: [], cls: 'keep', wait: '@memory' });
+    s += part(draw('Book', 772, 632, 2) + k.cross(772, 622) + label(0, 626, 'No book', null, { left: 820 }), { on: 2, now: ['2@book'], wait: '@book' });
+    s += part(k.cloud(cx, cy, 420, 190, h.head[0] + 34, h.head[1] + 6), { on: 2, now: [], cls: 'keep', wait: '@memory' });
     for (i = 0; i < 14; i++) { var x = cx - 156 + (i % 7) * 52, y = cy - 40 + Math.floor(i / 7) * 78; books += '<g transform="translate(' + x + ' ' + y + ')"><rect x="-17" y="-25" width="34" height="50" rx="3" fill="' + BC[(i * 3) % 7] + '"/><path d="M-11,-25 V25" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="-5" y="-14" width="16" height="9" rx="1.5" fill="#fff" fill-opacity=".85"/></g>'; }
     s += part(books, KP({ on: 2, now: [3], wait: '@memory+300' })) + t.tag('Stories that he heard', cx, 466, { on: 3, now: [3], wait: '@stories' });
     ['@once', '@upon', '@a'].forEach(function (w, j) { s += card(W[j], '', { on: 4, now: ['4@before', '5' + w], wait: L(4, '@word', 0) + j * 250 }); });
-    s += part(k.slot(W[3].x, h.SY, W[3].w, '?'), KP({ on: 4, off: '5@time', now: ['4@fit'], wait: '@fit' })) + part(k.bubble(G[0], G[1] - 20, 'time', 446), { on: 5, off: 6, now: ['5@time'], wait: '@time' }) + card(W[3], 'wt', { on: 6, now: ['6@says'] });
+    s += part(k.slot(W[3].x, h.SY, W[3].w, '?'), KP({ on: 4, off: '5@time', now: ['4@fit'], wait: '@fit' })) + part(k.bubble(G[0], G[1], 'time', h.head[0]), { on: 5, off: 6, now: ['5@time'], wait: '@time' }) + card(W[3], 'wt', { on: 6, now: ['6@says'] });
     s += part(k.slot(W[4].x, h.SY, W[4].w, '?'), KP({ on: 6, now: ['6@next'], wait: '@next' })) + part(arrow('M' + (W[4].x + W[4].w + 12) + ',' + h.SY + ' h54', [W[4].x + W[4].w + 78, h.SY], NAVY) + text(W[4].x + W[4].w + 92, h.SY + 8, 'and so on'), { on: 6, now: ['6@grows'], cls: 'draw keep', wait: '@story' });
-    return { s: s, go: { 6: function (mv) { flyIn('wt', mv, L(6, '@says', 200), [G[0] - W[3].cx, G[1] - 4 - h.SY], 800); } } };
+    return { s: s, go: { 6: function (mv) { flyIn('wt', mv, L(6, '@says', 200), [G[0] - W[3].cx, G[1] + 16 - h.SY], 800); } } };
   };
 
   // step 4: the name that he does not know, and then the book
   S[4] = function () {
-    var s = '', W = k.words(h.SX, h.SY, ['The', 'bear', 'is', 'called', 'Bruno']), O = k.words(W[4].x, h.SY, ['Otto'])[0], G = [530, 296], c = [960, 340], X = 740, Y = 214, PW = 440, R = [308, 356, 404], e = W[4].x + W[4].w;
-    s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '5@child'] }) + h.seat({ on: 0 }) + h.man({ on: 0, off: '5@opens', now: ['2@grandfather', '3@says'] }) + h.man({ on: 5, now: ['5@opens', '6@read'], wait: '@opens' }, { book: 'open' }) + h.nMan('Grandfather', { on: 0, now: ['2@grandfather'] });
-    s += part(k.bubble(500, 236, 'What is his name?', 404), { on: 1, off: 3, now: ['1@what'], wait: '@asks' });
-    s += part(k.cloud(c[0], c[1], 380, 220, 470, 380) + text(852, 302, 'The forest') + text(852, 350, 'The honey') + k.tick(1062, 294) + k.tick(1062, 342), KP({ on: 1, off: 5, now: [], wait: 400 })) + part(k.hi(838, 390, 244, 1) + text(852, 398, 'The name', { c: 'badt' }) + k.xmark(1062, 390), KP({ on: 2, off: 5, now: ['2@name'], wait: '@name' }));
+    var s = '', W = k.words(h.SX, h.SY, ['The', 'bear', 'is', 'called', 'Bruno']), O = k.words(W[4].x, h.SY, ['Otto'])[0], G = [h.head[0] + 34, h.head[1] - 40], c = [960, 340], X = 740, Y = 214, PW = 440, R = [308, 356, 404], e = W[4].x + W[4].w;
+    s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '5@child'] }) + h.seat({ on: 0 }) + h.man({ on: 0, off: '5@opens', now: ['2@grandfather', '3@says'] }) + h.man({ on: 5, now: ['5@opens', '6@read'], wait: '@opens' }, { book: 'open' }) + h.book('bk', { on: 5, off: '5@opens', now: ['5@book'], wait: '@gives' }) + h.nMan('Grandfather', { on: 0, now: ['2@grandfather'] });
+    s += part(k.bubble(540, 236, 'What is his name?', 420), { on: 1, off: 3, now: ['1@what'], wait: '@asks' });
+    s += part(k.cloud(c[0], c[1], 380, 220, h.head[0] + 34, h.head[1] + 6) + text(852, 302, 'The forest') + text(852, 350, 'The honey') + k.tick(1062, 294) + k.tick(1062, 342), KP({ on: 1, off: 5, now: [], wait: 400 })) + part(k.hi(838, 390, 244, 1) + text(852, 398, 'The name', { c: 'badt' }) + k.xmark(1062, 390), KP({ on: 2, off: 5, now: ['2@name'], wait: '@name' }));
     ['@the', '@bear', '@is', '@called'].forEach(function (w, i) { s += card(W[i], '', { on: 3, now: ['3' + w], wait: w }); });
-    s += part(k.bubble(G[0], G[1], 'Bruno', 446), { on: 3, off: 5, now: ['3@bruno'], wait: '@bruno' }) + card(W[4], '', { on: 3, off: '6@otto', now: ['3@bruno', '4@bruno'], wait: '@bruno' });
+    s += part(k.bubble(G[0], G[1], 'Bruno', h.head[0]), { on: 3, off: 5, now: ['3@bruno'], wait: '@bruno' }) + card(W[4], '', { on: 3, off: '6@otto', now: ['3@bruno', '4@bruno'], wait: '@bruno' });
     s += part(k.tick(e + 36, h.SY - 1) + text(e + 56, h.SY + 8, 'sounds right'), KP({ on: 4, off: 6, wait: '@right' })) + part(k.xmark(e + 226, h.SY) + text(e + 246, h.SY + 8, 'he made it up', { c: 'badt' }), KP({ on: 4, off: 6, wait: '@made' }));
-    s += part(k.bubble(500, 236, 'Look in the book!', 404), { on: 5, off: 6, now: ['5@gives'], wait: '@gives' });
-    s += part('<path d="M472,452 L' + X + ',' + (Y + 12) + ' V' + (Y + 238) + ' Z" fill="' + NAVY + '" fill-opacity=".07"/>', KP({ on: 5, now: [], wait: '@opens' })) + part(k.paper(X, Y, PW, 236, 'Page 1', NAVY), KP({ on: 5, now: [], wait: '@opens' }));
+    s += part(k.bubble(540, 236, 'Look in the book!', 420), { on: 5, off: 6, now: ['5@gives'], wait: '@gives' });
+    s += part('<path d="M' + (h.knees[0] + 6) + ',' + h.knees[1] + ' L' + X + ',' + (Y + 12) + ' V' + (Y + 238) + ' Z" fill="' + NAVY + '" fill-opacity=".07"/>', KP({ on: 5, now: [], wait: '@opens' })) + part(k.paper(X, Y, PW, 236, 'Page 1', NAVY), KP({ on: 5, now: [], wait: '@opens' }));
     ['Once upon a time', 'there lived a bear.', 'His name was Otto.'].forEach(function (q, i) { s += part(k.hi(X + 14, R[i], PW - 28) + text(X + 30, R[i] + 8.2, q), KP({ on: 5, now: i === 2 ? ['6@otto'] : [], wait: L(5, '@opens', 0) + 300 + i * 250 })); });
     s += card(O, '', { on: 6, now: ['6@otto'], wait: '@otto' }) + part(k.tick(O.x + O.w + 26, h.SY - 1) + text(O.x + O.w + 46, h.SY + 8, 'he read it'), KP({ on: 6, wait: '@read' }));
-    return { s: s };
+    // the closed book goes from the bed to his knees
+    var d = [h.hand[0] - h.knees[0], h.hand[1] - h.knees[1]], g = L(5, '@book', 0);
+    return { s: s, go: { 5: function (mv) { k.fly('bk', mv, [[0, d, 1], [g, d, 1, E], [g + 900, [0, 0], 1]]); } } };
   };
 
   // step 5: the laptop with Claude Code and the project, the server with the model, and the page of the wiki that nobody sends

@@ -44,7 +44,7 @@
     var cy = row(4) + 3;
     return s + T.g('pay', T.svg(T.box(x + 100, cy, 92, RH - 6, 9, T.BLUE, 0)) + '<div class="a" id="' + T.id('payc') + '" style="inset:0">' + T.svg(T.box(x + 100, cy, 92, RH - 6, 9, '#B24A31', 0)) + '</div>' + T.row(x + 100, cy, RH - 6, 'Paid', 21, { c: '#fff', b: 2, w: 92, al: 'center' }), x + 146, cy + 16);
   };
-  sc = k.scr({ id: 't1', pair: 'tom-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Tom, developer', sad: [4, '@wrong'], three: [0], off: [6, '@llm'], ray: [1, '@late'], x: 414, wide: 326, panelWidth: 340, shift: { x: 150 }, big: { x: 0 }, body: body, panel: panel });
+  sc = k.scr({ id: 't1', pair: 'tom-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Tom, developer', sad: [4, '@wrong'], three: [0], off: [6, '@llm'], ray: [1, '@late'], x: 414, wide: 326, panelWidth: 340, shift: { x: 150 }, big: { x: 0 }, cue: { want: ['No fee on day 5', [4, '@seven']], got: ['A fee of $25', [3, '@takes']] }, body: body, panel: panel });
   [['w1', 1, '@ask'], ['w2', 2, '@writes'], ['w3', 2, '@tests'], ['w4', 2, '@live'], ['w5', 3, '@takes'], ['w6', 4, '@seven']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
   // the head line of the panel
   [[null, [3, '@takes']], [[3, '@takes'], [4, '@seven']], [[4, '@seven'], [5, '@likely']], [[5, '@likely'], [6, '@one']], [[6, '@one'], null]].forEach(function (q, i) { sc.play('h' + (i + 1), q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
