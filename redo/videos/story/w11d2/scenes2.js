@@ -31,7 +31,7 @@
     s += k.duo(X, 112, 532, 'qwen3.5:4b', 'Runs on this computer', { on: 1, now: [], wait: '@local' }, '#7FA487') + k.duo(652, 112, 532, 'A name with “cloud”', 'Runs on a server', { on: 1, now: ['1@cloud'], wait: '@cloud' }, CLAY, 0, { on: 1, wait: '@server' });
     s += w.term(X, 234, W, 172, 'Terminal', { on: 2, now: ['2@look'], wait: 0 }) + w.cmd(X + 14, 312, W - 28, '$ lsof -nP -iTCP:11434 -sTCP:LISTEN', { on: 2, now: ['2@look'], wait: '@look' }) + w.cmd(X + 14, 362, 640, 'ollama   TCP ' + yes('127.0.0.1:11434') + ' (LISTEN)', { on: 2, now: ['2@address', '2@number'], wait: '@address' });
     s += k.duo(X, 436, 532, '127.0.0.1', 'Only programs on this computer', { on: 2, now: ['2@programs'], wait: '@number' }, '#7FA487', 0, { on: 2, wait: '@only' }) + k.duo(652, 436, 532, 'OLLAMA_HOST=0.0.0.0', 'The network, and no password', { on: 3, now: ['3@setting', '3@network'], wait: '@setting' }, CLAY, 0, { on: 3, wait: '@network' });
-    s += w.block(X, 552, 532, 62, 'Logs: no private text in them', SAND[0], SAND[1], { on: 5, now: ['5@log'], wait: '@log' }) + w.block(652, 552, 532, 62, '1,139 open servers found', BAD[0], BAD[1], { on: 4, now: ['4@thousand'], wait: '@thousand' });
+    s += w.block(X, 552, 532, 62, 'A note in a log: not private', BAD[0], BAD[1], { on: 5, now: ['5@log'], wait: '@log' }) + w.block(652, 552, 532, 62, '1,139 open servers found', BAD[0], BAD[1], { on: 4, now: ['4@thousand'], wait: '@thousand' });
     return { s: s, dy: 0 };
   };
 

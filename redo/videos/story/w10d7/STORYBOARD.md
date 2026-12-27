@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One layer is left |  | 42 s |
-| 2 | Three questions before the release |  | 32 s |
-| 3 | The key stays on the wall |  | 31 s |
-| 4 | The hotel in your code |  | 28 s |
-| 5 | A normal request |  | 38 s |
-| 6 | The false email |  | 33 s |
-| 7 | The gate asks three things |  | 37 s |
-| 8 | One key for one payment |  | 34 s |
-| 9 | I paid it |  | 37 s |
-| 10 | Does a change make it worse? |  | 31 s |
-| 11 | A second gate with a fixed line |  | 27 s |
-| 12 | Mia waits ten minutes |  | 30 s |
-| 13 | Write the settings down |  | 38 s |
-| 14 | Explain it in two minutes |  | 35 s |
-| 15 | How much review do you need? |  | 31 s |
-| 16 | Dos and don’ts |  | 42 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 1 | One layer is left |  | 40 s |
+| 2 | Three questions before the release |  | 31 s |
+| 3 | The key stays on the wall |  | 30 s |
+| 4 | The hotel in your code |  | 27 s |
+| 5 | A normal request |  | 37 s |
+| 6 | The false email |  | 32 s |
+| 7 | The gate asks three things |  | 36 s |
+| 8 | One key for one payment |  | 33 s |
+| 9 | I paid it |  | 36 s |
+| 10 | Does a change make it worse? |  | 30 s |
+| 11 | A second gate with a fixed line |  | 26 s |
+| 12 | Mia waits ten minutes |  | 29 s |
+| 13 | Write the settings down |  | 37 s |
+| 14 | Explain it in two minutes |  | 34 s |
+| 15 | How much review do you need? |  | 30 s |
+| 16 | Dos and don’ts |  | 41 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:41.
+Total: about 9:23.
 
 ### 1. One layer is left
 

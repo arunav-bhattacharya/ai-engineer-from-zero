@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[4, "another", "bad", "label cancel_payment", 1], [5, "no", "bad", "reply \"The late fee is $10.\"", 1], [6, "none", "bad", "No numbers yet", 1]],
+ "3": [[3, "finds", "good", "2 The hand finds", 1]],
+ "4": [[1, "not", "bad", "Practice does not help", 1]],
+ "6": [[6, "hundreds", "good", "The right label comes", 1]],
+ "7": [[3, "weak", "bad", "A weak push", 1], [5, "cannot", "bad", "No source", 1], [2, "habit", "good", "A habit", 1]],
+ "8": [[3, "three", "bad", "5 tries, 3 different", 1], [4, "right", "good", "5 tries, 5 right", 1]],
+ "9": [[5, "wrong", "bad", "13 labels are wrong", 1]],
+ "10": [[3, "normal", "bad", "label schedule_payment", 1], [4, "forty", "good", "46", 1]],
+ "11": [[4, "last", "bad", "Training keeps the old", 1]],
+ "12": [[4, "saves", "good", "$5,820", 1], [5, "nothing", "bad", "$15", 1]],
+ "15": [[4, "ended", "bad", "OpenAI: ended", 1], [3, "close", "bad", "It can close", 0], [5, "own", "good", "On your own disk", 1]],
+ "16": [[2, "no", "bad", "A second model, and", 1], [3, "not", "bad", "The page is not clear", 1], [4, "memory", "bad", "Memory, and not", 1], [5, "counts", "good", "Only this number counts", 1]],
+ "5": [[4, "needs", "bad", "It needs a new training", 0]],
+ "13": [[1, "examples", "good", "Examples", 0], [1, "not", "bad", "Documents", 0]]};

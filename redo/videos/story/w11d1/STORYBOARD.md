@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The free model that nobody may sell |  | 43 s |
-| 2 | A tool for card disputes |  | 32 s |
-| 3 | A taxi or a car of her own |  | 29 s |
-| 4 | Each part gets its place |  | 29 s |
-| 5 | What you download |  | 36 s |
-| 6 | Free is not open source |  | 33 s |
-| 7 | Read the license |  | 33 s |
-| 8 | How good is an open model? |  | 33 s |
-| 9 | Where do the texts go? |  | 30 s |
-| 10 | Where the costs meet |  | 33 s |
-| 11 | Who can take it away? |  | 30 s |
-| 12 | The full job: rules first |  | 30 s |
-| 13 | The full job: thirty old cases |  | 34 s |
-| 14 | The full job: one setting |  | 31 s |
-| 15 | Which kind, and when? |  | 29 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The free model that nobody may sell |  | 41 s |
+| 2 | A tool for card disputes |  | 31 s |
+| 3 | A taxi or a car of her own |  | 28 s |
+| 4 | Each part gets its place |  | 28 s |
+| 5 | What you download |  | 35 s |
+| 6 | Free is not open source |  | 32 s |
+| 7 | Read the license |  | 32 s |
+| 8 | How good is an open model? |  | 32 s |
+| 9 | Where do the texts go? |  | 29 s |
+| 10 | Where the costs meet |  | 32 s |
+| 11 | Who can take it away? |  | 29 s |
+| 12 | The full job: rules first |  | 29 s |
+| 13 | The full job: thirty old cases |  | 33 s |
+| 14 | The full job: one setting |  | 30 s |
+| 15 | Which kind, and when? |  | 28 s |
+| 16 | Dos and don’ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:11.
+Total: about 8:53.
 
 ### 1. The free model that nobody may sell
 

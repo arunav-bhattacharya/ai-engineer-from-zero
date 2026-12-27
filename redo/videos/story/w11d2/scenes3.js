@@ -14,8 +14,9 @@
     // n: 0 all stand, 1 the small ones are zero, 2 only the neighbours of the large one are lower
     function rest(n) { v.move('q6s', false, [[0, { x: 640, y: BASE + 18, z: -200 }]]); H.forEach(function (h, i) { var z = n === 1 && flat(i) || n === 2 && i === 7; v.move('q6a' + i, false, [[0, z ? GONE : at(i, h)]]); if (flat(i)) v.move('q6z' + i, false, [[0, z ? at(i, 12) : GONE]]); }); }
     return { s: s, dy: 2, go: { 0: function () { rest(0); },
-      1: function (mv) { rest(0); H.forEach(function (h, i) { v.move('q6a' + i, mv, v.drop(at(i, h), (i === 5 ? L(1, '@large') : 200 + i * 60), 560, 100)); }); },
-      2: function () { rest(0); },
+      1: function (mv) { rest(1); if (!mv) return; var a = L(1, '@round'); H.forEach(function (h, i) { var W = v.drop(at(i, h), (i === 5 ? L(1, '@large') : 200 + i * 60), 560, 100); if (!flat(i)) return v.move('q6a' + i, true, W); var P = at(i, h), q = a + i * 40, D = { x: P.x, y: BASE - 6, z: 0, rx: -8, ry: -16 }; v.move('q6a' + i, true, W.concat([[q, P, v.IN], [q + 340, Object.assign({}, D, { s: .2 })], [q + 341, tiny(D)]])); v.move('q6z' + i, true, [[0, tiny(D)], [q + 330, tiny(D)], [q + 340, D]]); }); },
+      // the real weights: all stand again, before the same scale is tried on them
+      2: function (mv) { rest(0); if (!mv) return; var a = L(2, '@real'); H.forEach(function (h, i) { if (!flat(i)) return; var P = at(i, h), q = a + i * 40, D = at(i, 12); v.move('q6z' + i, true, [[0, D], [q, D], [q + 1, tiny(D)]]); v.move('q6a' + i, true, [[0, tiny(P)], [q, tiny(P), v.OUT], [q + 460, P]]); }); },
       3: function (mv) { rest(1); if (!mv) return; var a = L(3, '@eighty'); H.forEach(function (h, i) { if (!flat(i)) return; var P = at(i, h), q = a + i * 40, D = { x: P.x, y: BASE - 6, z: 0, rx: -8, ry: -16 }; v.move('q6a' + i, true, [[0, P], [q, P, v.IN], [q + 340, Object.assign({}, D, { s: .2 })], [q + 341, tiny(D)]]); v.move('q6z' + i, true, [[0, tiny(D)], [q + 330, tiny(D)], [q + 340, D]]); }); },
       4: function (mv) { rest(2); if (!mv) return; var a = L(4, '@sixty'); H.forEach(function (h, i) { if (!flat(i) || i === 7) return; var P = at(i, h), q = a + i * 40, D = at(i, 12); v.move('q6z' + i, true, [[0, D], [q, D], [q + 1, tiny(D)]]); v.move('q6a' + i, true, [[0, tiny(P)], [q, tiny(P), v.OUT], [q + 460, P]]); }); },
       5: function () { rest(2); } } };

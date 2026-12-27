@@ -21,11 +21,15 @@
 
   // step 3: a taxi, or a car of her own
   S[3] = function () {
-    var C = { x: 392, y: 380, f: 1.42 }, a = function (u, z1) { return t.at(C, u, z1); }, tx = a(-108, 26), own = a(104, 26), kp = a(24, -32), X = 760, W = 424;
-    var s = t.pic('StopStreet', C.x, C.y, C.f, { on: 0 }) + t.pic('Taxi', tx[0], tx[1], 1.42, { on: 0, now: ['2@taxi'] }, {}, [54, 26]) + t.pic('Car', own[0], own[1], 1.42, { on: 0, now: ['3@car'] }, { c: 'blue' }, [54, 26]) + part(k.halo(kp[0], kp[1], 38, 18) + k.draw('Figure', kp[0], kp[1], 1.36, Object.assign({}, k.CAST.Kate)), KP({ on: 0, now: ['1@kate'] })) + t.tag('Kate', kp[0] - 10, kp[1] + 84, { on: 0, now: ['1@kate'] });
-    s += t.tag('Taxi', tx[0] + 10, 176, { on: 2, now: ['2@taxi'], wait: '@taxi' }) + t.tag('Her own car', 610, 330, { on: 3, now: ['3@own'], wait: '@own' }) + t.tag('No paid passengers', 560, 616, { on: 5, now: ['5@passengers'], wait: '@may' });
+    var C = { x: 392, y: 380, f: 1.42 }, a = function (u, z1) { return t.at(C, u, z1); }, tx = a(-98, 26), far = a(-132, 26), own = a(104, 26), kp = a(24, -32), X = 760, W = 424;
+    var s = t.pic('StopStreet', C.x, C.y, C.f, { on: 0 }) + '<g id="tx3">' + t.pic('Taxi', tx[0], tx[1], 1.42, { on: 0, now: ['2@taxi'] }, {}, [54, 26]) + '</g>' + t.pic('Car', own[0], own[1], 1.42, { on: 0, now: ['3@car'] }, { c: 'blue' }, [54, 26]) + part(k.halo(kp[0], kp[1], 38, 18) + k.draw('Figure', kp[0], kp[1], 1.36, Object.assign({}, k.CAST.Kate)), KP({ on: 0, now: ['1@kate'] })) + t.tag('Kate', kp[0] - 10, kp[1] + 84, { on: 0, now: ['1@kate'] });
+    s += t.tag('Taxi', tx[0], tx[1] - 108, { on: 2, now: ['2@taxi'], wait: '@taxi' }) + t.tag('Her own car', 610, 330, { on: 3, now: ['3@own'], wait: '@own' }) + t.tag('No paid passengers', 560, 616, { on: 5, now: ['5@passengers'], wait: '@may' });
     s += w.card(X, 112, W, ['She pays for each ride', 'The driver knows where she goes'], { on: 2, now: ['2@pays', '2@driver'], wait: '@pays' }, NAVY) + w.card(X, 230, W, ['She holds the key', 'Nobody else knows the way'], { on: 3, now: ['3@key', '3@nobody'], wait: '@key' }, GREEN) + w.card(X, 348, W, ['She pays for the garage', 'And for the repairs'], { on: 4, now: ['4@garage', '4@repairs'], wait: '@garage' }, BAD) + w.card(X, 466, W, ['The papers say what is allowed', 'Not each car may take paid guests'], { on: 5, now: ['5@papers', '5@paid'], wait: '@papers' }, NAVY);
-    return { s: s };
+    // the taxi comes to her, the key of her own car goes into her hand, and the papers of the car come
+    var E = 'cubic-bezier(.45,0,.3,1)', hand = [kp[0] + 26, kp[1] - 50], door = [own[0] - 20, own[1] - 40], off = [far[0] - tx[0], far[1] - tx[1]], go = {};
+    s += part('<g id="ky3">' + k.draw('Keys', hand[0], hand[1], .85) + '</g>', KP({ on: 3, wait: '@holds' })) + part(k.draw('Sheet', own[0] + 74, own[1] - 62, 1, { c: '#C07F6E' }), KP({ on: 5, wait: '@papers' }));
+    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { var u = L(2, '@taxi', 0); k.fly('tx3', mv && n === 2, n < 2 ? [[0, off, 1]] : n > 2 || !mv ? [[0, [0, 0], 1]] : [[0, off, 1], [u, off, 1, E], [u + 1000, [0, 0], 1]]); var h = L(3, '@holds', 0), dk = [door[0] - hand[0], door[1] - hand[1]]; k.fly('ky3', mv && n === 3, n === 3 && mv ? [[0, dk, 1], [h + 150, dk, 1, E], [h + 850, [0, 0], 1]] : [[0, [0, 0], 1]]); }; });
+    return { s: s, go: go };
   };
 
   // step 4: the parts and their names
@@ -40,16 +44,19 @@
 
   // step 5: the weights come to the laptop, the cable goes away, and the answer still comes. With the vendor, only texts travel
   S[5] = function () {
-    var s = '', LAP = at(300, 268), WT = at(300, 262, { z: -34 }), VEN = at(980, 268), VW = at(980, 262, { z: -34 });
+    var s = '', LAP = at(300, 268), TX = at(966, 268), NU = at(652, 268), WT = at(300, 262, { z: -34 }), VEN = at(980, 268), VW = at(980, 262, { z: -34 });
     s += part(label(300, 418, 'Your computer'), { on: 0, now: ['2@laptop'] }) + part(label(980, 418, 'The vendor'), { on: 6, now: ['6@vendor'], wait: '@closed' });
     s += part(label(300, 134, 'Network off'), { on: 5, off: 6, now: ['5@network'], wait: '@network' });
     s += w.card(85, 474, 430, ['Weights', '4 billion numbers, from the training'], { on: 1, now: ['1@weights', '2@billion'], wait: '@weights' }, VIO) + w.card(541, 474, 300, ['You have the weights', 'You can run the model'], { on: 4, now: ['4@weights', '4@run'], wait: '@have' }, GREEN) + w.card(867, 474, 317, ['The weights stay there', 'Only texts travel'], { on: 6, now: ['6@text', '6@stay'], wait: '@text' }, NAVY);
     s += w.note(85, 602, 'qwen3.5:4b: 4.5 billion numbers', { on: 2, wait: '@billion' });
-    s += v.scene(v.glass('l5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('w5', 'Weights', 158, 92, 'violet', { d: 54, fs: 30 }) + v.solid('q5', 'Question', 150, 58, 'sky', { d: 32, fs: 27 }) + v.solid('a5', 'Answer', 150, 58, 'mint', { d: 32, fs: 27 }) + v.glass('g5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('u5', 'Weights', 158, 92, 'violet', { d: 54, fs: 30 }) + v.solid('p5', 'Text', 128, 58, 'sky', { d: 32, fs: 27 }) + v.solid('b5', 'Answer', 138, 58, 'mint', { d: 32, fs: 27 }), { on: 0 }, 'q5c', d.CAM);
-    var set = function (n) { put('l5', 1, LAP); put('w5', n >= 1, WT); put('q5', 0, at(560, 232)); put('a5', n === 5, at(560, 312)); put('g5', n >= 6, VEN); put('u5', n >= 6, VW); put('p5', n >= 6, at(640, 224)); put('b5', n >= 6, at(640, 316)); };
+    // sentence 3: the text becomes numbers, and the numbers go to the weights
+    s += part(label(300, 134, 'Ollama'), { on: 3, off: 4, now: ['3@ollama'], wait: '@ollama' }) + w.ar('M862,268 H800', [786, 268], { on: 3, off: 4, wait: '@into' }, NAVY, { a: 180 }) + w.ar('M516,268 H470', [456, 268], { on: 3, off: 4, wait: '@uses' }, NAVY, { a: 180 });
+    s += v.scene(v.glass('l5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('w5', 'Weights', 158, 92, 'violet', { d: 54, fs: 30 }) + v.solid('q5', 'Question', 150, 58, 'sky', { d: 32, fs: 27 }) + v.solid('a5', 'Answer', 150, 58, 'mint', { d: 32, fs: 27 }) + v.glass('g5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('u5', 'Weights', 158, 92, 'violet', { d: 54, fs: 30 }) + v.solid('p5', 'Text', 128, 58, 'sky', { d: 32, fs: 27 }) + v.solid('b5', 'Answer', 138, 58, 'mint', { d: 32, fs: 27 }) + v.solid('t5', 'Your text', 170, 62, 'sky', { d: 32, fs: 27 }) + v.solid('n5', '318 · 42 · 977', 236, 62, 'sand', { d: 32, fs: 27 }), { on: 0 }, 'q5c', d.CAM);
+    var set = function (n) { put('t5', n === 3, TX); put('n5', n === 3, NU); put('l5', 1, LAP); put('w5', n >= 1, WT); put('q5', 0, at(560, 232)); put('a5', n === 5, at(560, 312)); put('g5', n >= 6, VEN); put('u5', n >= 6, VW); put('p5', n >= 6, at(640, 224)); put('b5', n >= 6, at(640, 316)); };
     return { s: s, dy: 6, go: d.go(6, set, {
       1: function () { v.move('l5', true, [[0, at(300, 268, { ry: -50, z: -160 }), v.OUT], [1000, LAP]]); var a = L(1, '@weights', 0); v.move('w5', true, [[0, at(760, 180, { s: .001 })], [a, at(760, 180, { s: .001 }), v.OUT], [a + 360, at(700, 190), v.IO], [a + 1100, at(470, 160, { z: 60 }), v.IO], [a + 1700, WT]]); },
-      3: function () { hop('w5', WT, L(3, '@weights', 0), 14); },
+      3: function () { v.move('t5', true, v.drop(TX, L(3, '@your', 0), 620, 90)); var a = L(3, '@numbers', 0); v.move('n5', true, [[0, at(690, 268, { s: .001 })], [a, at(690, 268, { s: .001 }), v.OUT], [a + 600, NU]]); hop('w5', WT, L(3, '@weights', 0), 14); },
+      4: function () { [['t5', TX], ['n5', NU]].forEach(function (q) { v.move(q[0], true, [[0, q[1]], [260, none(q[1])]]); }); },
       5: function () { var a = L(5, '@ask', 0), b = Math.max(a + 1300, L(5, '@answer', 0)); v.move('q5', true, [[0, at(600, 232, { s: .001 })], [a, at(600, 232, { s: .001 }), v.OUT], [a + 260, at(590, 232), v.IO], [a + 950, at(330, 262, { z: -20, s: .6 }), 'ease-in'], [a + 1100, at(320, 262, { z: -20, s: .001 })]]); v.move('a5', true, [[0, at(320, 262, { z: 10, s: .001 })], [b, at(320, 262, { z: 10, s: .001 }), v.OUT], [b + 180, at(340, 270, { z: 30, s: .6 }), v.IO], [b + 850, at(560, 312)]]); },
       6: function () { v.move('g5', true, v.slide(VEN, 200, 700, 240)); v.move('u5', true, v.slide(VW, 200, 700, 240)); var a = L(6, '@text', 0), b = a + 1200; v.move('p5', true, [[0, at(420, 224, { s: .001 })], [a, at(420, 224, { s: .001 }), v.OUT], [a + 240, at(450, 224), v.IO], [a + 1000, at(640, 224)]]); v.move('b5', true, [[0, at(880, 316, { s: .001 })], [b, at(880, 316, { s: .001 }), v.OUT], [b + 240, at(850, 316), v.IO], [b + 1000, at(640, 316)]]); }
     }) };
