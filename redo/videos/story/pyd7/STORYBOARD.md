@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Twelve dollars too low |  | 42 s |
-| 2 | The quick script |  | 29 s |
+| 1 | Twelve dollars too low |  | 40 s |
+| 2 | The quick script |  | 28 s |
 | 3 | Ten slips on a desk |  | 22 s |
-| 4 | A letter with a number |  | 23 s |
-| 5 | Four files, four jobs |  | 29 s |
-| 6 | An empty project first |  | 27 s |
-| 7 | A rule for each field |  | 28 s |
-| 8 | Loud, but not dead |  | 25 s |
-| 9 | A test without a server |  | 33 s |
-| 10 | Try again, or stop |  | 25 s |
-| 11 | Two ways out |  | 30 s |
-| 12 | A key from the file |  | 28 s |
-| 13 | The same file two times |  | 27 s |
-| 14 | When do you build such a tool? |  | 35 s |
-| 15 | Dos and don'ts |  | 30 s |
-| 16 | The whole picture, and your turn |  | 30 s |
+| 4 | A letter with a number |  | 22 s |
+| 5 | Four files, four jobs |  | 28 s |
+| 6 | An empty project first |  | 26 s |
+| 7 | A rule for each field |  | 27 s |
+| 8 | Loud, but not dead |  | 24 s |
+| 9 | A test without a server |  | 32 s |
+| 10 | Try again, or stop |  | 24 s |
+| 11 | Two ways out |  | 29 s |
+| 12 | A key from the file |  | 27 s |
+| 13 | The same file two times |  | 26 s |
+| 14 | When do you build such a tool? |  | 34 s |
+| 15 | Dos and don'ts |  | 29 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:42.
+Total: about 7:28.
 
 ### 1. Twelve dollars too low
 

@@ -31,10 +31,10 @@
   S[14] = function () {
     var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@test'], a: [5, '@both'] }, { now: ['6@four'], q: [6, '@teammate'], a: [6, '@request'] }]), l = function (y, n, a, o, c) { return w.src(PX + 12, y, PW - 24, n, a, o, c); };
     s += w.ide(PX, 106, PW, 148, 'test_mask.py', { on: 1, now: [], wait: '@writes' }, 'two tests') + l(184, 5, C.k('assert') + ' mask(...) == ' + C.s('"************1234"'), { on: 1, now: ['1@same', '2@green'], wait: '@same' }) + l(224, 9, C.k('assert') + ' mask(' + C.s('"123"') + ') == ' + C.s('"***"'), { on: 3, now: ['3@second', '3@three'], wait: '@second' }, 'add');
-    s += w.term(PX, 270, PW, 104, 'Terminal', { on: 3, now: [], wait: '@red' }) + w.cmd(PX + 12, 346, PW - 24, "assert '123' == '***'    1 failed, 1 passed", { on: 3, now: ['3@red', '3@hidden'], wait: '@red' });
+    s += w.term(PX, 270, PW, 104, 'Terminal', { on: 2, now: [], wait: '@green' }) + w.cmd(PX + 12, 346, PW - 24, '1 passed', { on: 2, off: '3@red', now: ['2@green'], wait: '@green' }) + w.cmd(PX + 12, 346, PW - 24, "assert '123' == '***'    1 failed, 1 passed", { on: 3, off: '5@green', now: ['3@red', '3@hidden'], wait: '@red' }, 1) + w.cmd(PX + 12, 346, PW - 24, '2 passed', { on: 5, now: ['5@green'], wait: '@green' });
     s += w.ide(PX, 390, PW, 148, 'mask.py', { on: 5, now: [], wait: 0 }, 'the new part') + l(468, 2, C.k('if') + ' len(card) &lt;= 4:', { on: 5, now: ['5@digits'], wait: 0 }, 'add') + l(508, 3, '    ' + C.k('return') + ' ' + C.s('"*"') + ' * len(card)', { on: 5, now: ['5@stars'], wait: '@stars' }, 'add');
     s += w.pr(PX, 554, PW, 60, 'Hide the card number in the log', 119, { on: 6, now: ['6@pull'], wait: '@pull' });
-    s += part(label(0, 590, 'In no drill: time to think', null, { left: LX }), { on: 4, now: ['4@drill', '4@think'], wait: '@drill' }) + part(label(LX + 350, 590, '2 passed'), { on: 5, now: ['5@green'], wait: '@green' }) + w.note(LX, 640, 'Real runs of pytest', { on: 3, wait: '@red' });
+    s += part(label(0, 590, 'In no drill: time to think', null, { left: LX }), { on: 4, now: ['4@drill', '4@think'], wait: '@drill' }) + w.note(LX, 640, 'Real runs of pytest', { on: 3, wait: '@red' });
     return { s: s, dy: 0 };
   };
 
@@ -64,7 +64,7 @@
 
   // step 17: the keyboard, and now the keys go down
   S[17] = function () {
-    var P = { x: 632, y: 254, rx: 48, rz: -12, s: .62 }, F = d.board('c17', P, 52), s = '';
+    var P = { x: 632, y: 254, rx: 48, rz: 0, s: .62 }, F = d.board('c17', P, 52), s = '';
     s += w.card(85, 122, 300, ['One tiny function', 'Memory, clock, test'], { on: 2, now: ['2@tiny', '2@clock'], wait: '@drill' }, NAVY) + w.card(85, 236, 300, ['A fail, a slow pass', 'On the list'], { on: 3, now: ['3@slow', '3@list'], wait: '@fail' }, BAD);
     s += w.card(884, 122, 300, ['After longer gaps', 'You repeat them'], { on: 3, now: ['3@repeat', '3@gaps'], wait: '@repeat' }, NAVY) + w.card(884, 236, 300, ['Your head is free', 'For the hard lines'], { on: 4, now: ['4@head', '4@hard'], wait: '@head' }, GREEN);
     s += w.who('Victor', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });

@@ -92,11 +92,16 @@
     for (i = 0; i < 13; i++) if (i % 7 !== 2 && i % 7 !== 6) w += face([Q(x, y, -23.4 + i * 3.72, -15, 25.7), Q(x, y, -21.4 + i * 3.72, -15, 25.7), Q(x, y, -21.4 + i * 3.72, -10, 25.7), Q(x, y, -23.4 + i * 3.72, -10, 25.7)], '#2B3750', { R: .2 });
     return s + w;
   };
+  // the pianist on her stool, with the hands on the keys; (x, y): the place of the piano, as in UprightPiano. She is drawn in front of the piano
+  K.Pianist = function (x, y) {
+    var q = Q(x, y, -3, -30);
+    return shadow(q[0], q[1], -8, 8, -8, 8) + [[-6, 5], [5, 5], [-6, -6], [5, -6]].map(function (a) { return box(q[0], q[1], a[0] - 1, a[0] + 1, a[1] - 1, a[1] + 1, 0, 17, WOOD, { R: .6 }); }).join('') + box(q[0], q[1], -8, 8, -8, 8, 17, 21, { t: '#6A5A7E', l: '#574968', r: '#463A55' }, { R: 2 }) + K.Figure(x - 25, y + 23, { sit: 'legs', who: 'sit3', nr: 2 });
+  };
   K.ChoirRoom = function (x, y) {
-    var U = 112, V = 72, H = 98, b, w, p = Q(x, y, -46, 58), q = Q(x, y, 96, 56);
-    b = r(4, 18, 34, 42, '#fff', { s: 1, w: .8, rx: 1.4 }) + r(7, 21, 28, 36, '#CFD3E8', { rx: 1 }) + line('M17,46 V30 l10,-3 V43', '#2C4273', 1.8) + '<ellipse cx="14.6" cy="46.4" rx="2.9" ry="2.2" fill="#2C4273"/><ellipse cx="24.6" cy="43.4" rx="2.9" ry="2.2" fill="#2C4273"/>' + r(54, 26, 40, 30, '#D9C3A2', { s: 1, w: .8, rx: 1.6 }) + [[58, 30, '#fff'], [73, 30, '#E3C9C0'], [58, 43, '#C6DAD8'], [73, 43, '#fff']].map(function (a) { return r(a[0], a[1], 12, 9.6, a[2], { s: 1, w: .5, rx: .8 }); }).join('');
-    w = P.view(-44, 20, 64, 40, 2, { green: 1 });
-    return P.room(x, y, U, V, H, T.plum, b, w, [-36, 74, -50, 20]) + K.UprightPiano(p[0], p[1]) + P.plant(q[0], q[1]);
+    var U = 78, V = 58, H = 98, b, w, p = Q(x, y, -14, 46), q = Q(x, y, 64, 44);
+    b = '<g transform="translate(30 2)">' + r(4, 18, 34, 42, '#fff', { s: 1, w: .8, rx: 1.4 }) + r(7, 21, 28, 36, '#CFD3E8', { rx: 1 }) + line('M17,46 V30 l10,-3 V43', '#2C4273', 1.8) + '<ellipse cx="14.6" cy="46.4" rx="2.9" ry="2.2" fill="#2C4273"/><ellipse cx="24.6" cy="43.4" rx="2.9" ry="2.2" fill="#2C4273"/>' + '</g>';
+    w = P.view(-40, 22, 56, 38, 2, { green: 1 });
+    return P.room(x, y, U, V, H, T.plum, b, w, [-44, 44, -44, 4]) + K.UprightPiano(p[0], p[1]) + P.plant(q[0], q[1]);
   };
   var WOOD = { t: '#B98A6A', l: '#A5785A', r: '#855C44' }, LEAF = { f: '#7E9FA6', d: '#567880', g: '#93B1B7' };
   // ---- a door on a wall, drawn in the plane of the wall. X: its left edge, H: the height of the wall, w and h: the size of the opening

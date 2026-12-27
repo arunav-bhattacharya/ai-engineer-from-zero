@@ -1,280 +1,280 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.521
+00:00:00.800 --> 00:00:04.361
 You write a small Python script that adds up the payments of one day.
 
-00:00:05.221 --> 00:00:09.615
+00:00:05.061 --> 00:00:09.283
 It runs, it prints a total, and it sends this total to the finance team.
 
-00:00:10.315 --> 00:00:15.773
+00:00:09.983 --> 00:00:15.230
 But the total is twelve dollars too low, because one row in the file is bad, and nobody sees it.
 
-00:00:16.473 --> 00:00:22.079
+00:00:15.930 --> 00:00:21.312
 Then the network fails, you start the script again, and now finance has two reports.
 
-00:00:22.779 --> 00:00:25.739
+00:00:22.012 --> 00:00:24.856
 The script was quick to write, but nobody can trust it.
 
-00:00:26.439 --> 00:00:32.524
+00:00:25.556 --> 00:00:31.394
 You need a command-line tool: a program for the terminal that checks, reports and repeats safely.
 
-00:00:33.224 --> 00:00:39.727
+00:00:32.094 --> 00:00:38.342
 In this video, you split it into four files, test it with no server, and send one report, not two.
 
-00:00:41.927 --> 00:00:45.193
+00:00:40.542 --> 00:00:43.682
 Victor, a Kotlin developer, wrote this quick script in Python.
 
-00:00:45.893 --> 00:00:51.421
+00:00:44.382 --> 00:00:49.695
 It reads ten payments, and it adds up all that have the status settled, so the money arrived.
 
-00:00:52.121 --> 00:00:57.249
+00:00:50.395 --> 00:00:55.317
 One settled row has the amount minus twelve, and the script adds it like all the others.
 
-00:00:57.949 --> 00:01:01.767
+00:00:56.017 --> 00:00:59.684
 No error comes, so Victor finds out only when finance calls.
 
-00:01:02.467 --> 00:01:07.860
+00:01:00.384 --> 00:01:05.564
 He wants two things: a bad row must be loud, and a second start must do no harm.
 
-00:01:10.060 --> 00:01:13.547
+00:01:07.764 --> 00:01:11.116
 The treasurer of his sports club does the same work with paper.
 
-00:01:14.247 --> 00:01:16.315
+00:01:11.816 --> 00:01:13.819
 Ten payment slips are on the desk.
 
-00:01:17.015 --> 00:01:21.427
+00:01:14.519 --> 00:01:18.771
 One slip has an amount below zero, and one slip has no name.
 
-00:01:22.126 --> 00:01:26.384
+00:01:19.471 --> 00:01:23.572
 These two go into another tray, and a note says what is wrong.
 
-00:01:27.084 --> 00:01:29.742
+00:01:24.272 --> 00:01:26.851
 The treasurer still adds up the eight good slips.
 
-00:01:31.942 --> 00:01:34.424
+00:01:29.051 --> 00:01:31.430
 The treasurer sends the total in a letter.
 
-00:01:35.124 --> 00:01:38.613
+00:01:32.130 --> 00:01:35.483
 It goes to the main office, and no answer comes.
 
-00:01:39.313 --> 00:01:42.166
+00:01:36.183 --> 00:01:38.928
 Was the letter lost, or only the answer?
 
-00:01:42.866 --> 00:01:46.916
+00:01:39.628 --> 00:01:43.524
 The treasurer sends a second letter, and it has the same number as the first one.
 
-00:01:47.616 --> 00:01:51.893
+00:01:44.224 --> 00:01:48.323
 The office sees the same number again, and it keeps only one letter.
 
-00:01:54.093 --> 00:01:58.742
+00:01:50.523 --> 00:01:54.997
 Victor builds his tool in the same way, and first he splits the work.
 
-00:01:59.442 --> 00:02:01.853
+00:01:55.697 --> 00:01:58.006
 The first file has the rules for the data.
 
-00:02:02.553 --> 00:02:04.456
+00:01:58.706 --> 00:02:00.522
 The second one does the sums.
 
-00:02:05.156 --> 00:02:10.161
+00:02:01.222 --> 00:02:06.026
 The third one sends the report, and it is the only one that touches the network.
 
-00:02:10.861 --> 00:02:14.034
+00:02:06.726 --> 00:02:09.769
 The fourth one reads the command, and prints the result.
 
-00:02:14.734 --> 00:02:20.410
+00:02:10.469 --> 00:02:15.923
 In Kotlin, he makes a class for each job: here, a file with a few functions is enough.
 
-00:02:22.610 --> 00:02:28.992
+00:02:18.124 --> 00:02:24.255
 He starts with an empty project, and in Python, the tool U V makes it, like Gradle in Kotlin.
 
-00:02:29.692 --> 00:02:33.232
+00:02:24.955 --> 00:02:28.379
 One command makes the folder, and the next ones add the libraries.
 
-00:02:33.932 --> 00:02:37.849
+00:02:29.079 --> 00:02:32.851
 The project gets its own place for them, so other projects do not change.
 
-00:02:38.549 --> 00:02:40.964
+00:02:33.551 --> 00:02:35.894
 Then he runs the empty tool, and it says hello.
 
-00:02:41.664 --> 00:02:46.985
+00:02:36.594 --> 00:02:41.687
 First make an empty program run, and then add your code, step by step.
 
-00:02:49.185 --> 00:02:53.120
+00:02:43.887 --> 00:02:47.663
 In Kotlin, the compiler checks the types before the program runs.
 
-00:02:53.820 --> 00:02:58.908
+00:02:48.363 --> 00:02:53.258
 But a file comes in when the program runs, so something must check it at that moment.
 
-00:02:59.608 --> 00:03:03.879
+00:02:53.958 --> 00:02:58.058
 Victor uses the library Pydantic, and he writes a rule for each field.
 
-00:03:04.579 --> 00:03:09.286
+00:02:58.758 --> 00:03:03.281
 The amount must be above zero, and the status must be one of the three known words.
 
-00:03:09.986 --> 00:03:14.499
+00:03:03.981 --> 00:03:08.316
 The amount is an exact decimal number, like Big Decimal, and never a float.
 
-00:03:16.699 --> 00:03:19.333
+00:03:10.516 --> 00:03:13.047
 Now ten rows go through the rules.
 
-00:03:20.033 --> 00:03:26.213
+00:03:13.747 --> 00:03:19.672
 Row nine has a bad amount, and row ten has three bad fields, but it was never settled.
 
-00:03:26.913 --> 00:03:30.217
+00:03:20.372 --> 00:03:23.550
 The tool prints one line for each of them, and it goes on.
 
-00:03:30.917 --> 00:03:34.118
+00:03:24.250 --> 00:03:27.325
 Eight good rows give the total, and now it is right.
 
-00:03:34.818 --> 00:03:39.197
+00:03:28.025 --> 00:03:32.227
 So a bad row does not stop the work, and it does not hide.
 
-00:03:41.397 --> 00:03:46.345
+00:03:34.427 --> 00:03:39.196
 Next, the tool must send the report, and Victor wants to test this without a real server.
 
-00:03:47.045 --> 00:03:51.242
+00:03:39.896 --> 00:03:43.944
 If the function makes its own network client, each test needs the network.
 
-00:03:51.942 --> 00:03:54.971
+00:03:44.644 --> 00:03:47.565
 So he passes the client in, as a parameter.
 
-00:03:55.671 --> 00:04:01.972
+00:03:48.265 --> 00:03:54.331
 The real tool passes a real client, and the test passes a fake one, a small function that answers.
 
-00:04:02.672 --> 00:04:07.560
+00:03:55.031 --> 00:03:59.735
 The tool must wait between two tries, so he passes in a fake sleep function, too.
 
-00:04:08.260 --> 00:04:11.790
+00:04:00.435 --> 00:04:03.834
 Four tests run in about one second, and no server is on.
 
-00:04:13.990 --> 00:04:16.659
+00:04:06.034 --> 00:04:08.603
 The fake client can also play a bad day.
 
-00:04:17.359 --> 00:04:21.561
+00:04:09.303 --> 00:04:13.347
 It says: I am busy, so the tool waits a moment, and tries again.
 
-00:04:22.261 --> 00:04:28.607
+00:04:14.047 --> 00:04:20.138
 But if the request itself is wrong, the tool stops at once, because a second try cannot help.
 
-00:04:29.307 --> 00:04:32.514
+00:04:20.838 --> 00:04:23.914
 After three tries, it gives up, and it says why.
 
-00:04:33.214 --> 00:04:36.483
+00:04:24.614 --> 00:04:27.755
 With a fake client, Victor tests all of this in no time.
 
-00:04:38.683 --> 00:04:42.855
+00:04:29.955 --> 00:04:33.973
 The tool prints two kinds of text: the report, and the problems.
 
-00:04:43.555 --> 00:04:45.534
+00:04:34.673 --> 00:04:36.589
 On the screen, both look fine together.
 
-00:04:46.234 --> 00:04:53.115
+00:04:37.289 --> 00:04:43.902
 But often another program reads the report, as JSON, and now the first line is a problem.
 
-00:04:53.815 --> 00:04:55.936
+00:04:44.602 --> 00:04:46.655
 So this program stops with an error.
 
-00:04:56.636 --> 00:05:02.570
+00:04:47.355 --> 00:04:53.056
 Each program has two outputs, one for results and one for errors, and Java has the same two.
 
-00:05:03.270 --> 00:05:07.021
+00:04:53.756 --> 00:04:57.355
 Victor prints the report to the first one, and the problems to the second one.
 
-00:05:09.221 --> 00:05:13.611
+00:04:59.555 --> 00:05:03.787
 One question is left: the tool sends the report, and the connection breaks.
 
-00:05:14.311 --> 00:05:19.887
+00:05:04.487 --> 00:05:09.873
 Did the server save it? The tool cannot know, because perhaps only the answer was lost.
 
-00:05:20.587 --> 00:05:24.032
+00:05:10.573 --> 00:05:13.905
 So each request carries a key, like the number on the letter.
 
-00:05:24.732 --> 00:05:28.686
+00:05:14.605 --> 00:05:18.420
 The tool makes this key from the content of the file, with a hash function.
 
-00:05:29.386 --> 00:05:34.519
+00:05:19.120 --> 00:05:24.057
 This function turns a file into a short text, like a fingerprint: same file, same key.
 
-00:05:36.719 --> 00:05:41.784
+00:05:26.257 --> 00:05:31.126
 Now Victor sends the same file two times, to a small server on his own computer.
 
-00:05:42.484 --> 00:05:46.535
+00:05:31.826 --> 00:05:35.716
 The first time, the server saves the report, and gives it an id.
 
-00:05:47.235 --> 00:05:51.869
+00:05:36.416 --> 00:05:40.861
 The second time, it knows the key, and it answers: this is a duplicate.
 
-00:05:52.569 --> 00:05:55.984
+00:05:41.561 --> 00:05:44.843
 It sends back the first id, and it saves nothing new.
 
-00:05:56.684 --> 00:06:00.762
+00:05:45.543 --> 00:05:49.453
 All nine tests are green, and finance gets one report with the right total.
 
-00:06:02.962 --> 00:06:09.368
+00:05:51.653 --> 00:05:57.809
 You need this for a report each night, a file from a partner, or a job in a pipeline.
 
-00:06:10.068 --> 00:06:13.068
+00:05:58.509 --> 00:06:01.398
 Three questions tell you how much of it you need.
 
-00:06:13.768 --> 00:06:15.770
+00:06:02.098 --> 00:06:04.028
 Do you run it only one time?
 
-00:06:16.470 --> 00:06:20.214
+00:06:04.728 --> 00:06:08.327
 Then a quick script is enough, but check the result by hand.
 
-00:06:20.914 --> 00:06:22.981
+00:06:09.027 --> 00:06:11.007
 Does the data come from other people?
 
-00:06:23.681 --> 00:06:26.747
+00:06:11.707 --> 00:06:14.628
 Then check each row, and report the bad ones.
 
-00:06:27.447 --> 00:06:30.898
+00:06:15.328 --> 00:06:18.641
 Does it change something, such as a report or a payment?
 
-00:06:31.598 --> 00:06:34.686
+00:06:19.341 --> 00:06:22.306
 Then send a key, and test it with a fake client.
 
-00:06:36.886 --> 00:06:39.351
+00:06:24.506 --> 00:06:26.877
 Some habits make a small tool strong.
 
-00:06:40.051 --> 00:06:42.238
+00:06:27.577 --> 00:06:29.681
 Give each file one job.
 
-00:06:42.938 --> 00:06:45.253
+00:06:30.381 --> 00:06:32.606
 Report each bad row with its number.
 
-00:06:45.953 --> 00:06:47.594
+00:06:33.306 --> 00:06:34.884
 Pass the network client in.
 
-00:06:48.294 --> 00:06:50.247
+00:06:35.584 --> 00:06:37.462
 Send the problems to the error output.
 
-00:06:50.947 --> 00:06:53.252
+00:06:38.162 --> 00:06:40.374
 Do not add up money with float numbers.
 
-00:06:53.952 --> 00:06:57.311
+00:06:41.074 --> 00:06:44.298
 Do not stop the whole file for one bad row.
 
-00:06:58.011 --> 00:07:00.658
+00:06:44.998 --> 00:06:47.541
 Do not try again when the request is wrong.
 
-00:07:01.358 --> 00:07:03.657
+00:06:48.241 --> 00:06:50.453
 And do not make a new key for each try.
 
-00:07:05.857 --> 00:07:07.514
+00:06:52.653 --> 00:06:54.242
 Look at the tool one more time.
 
-00:07:08.214 --> 00:07:11.953
+00:06:54.942 --> 00:06:58.537
 Ten rows go in, and the rules take two of them out, with a message.
 
-00:07:12.653 --> 00:07:18.129
+00:06:59.237 --> 00:07:04.498
 The sums use the eight good rows, and the client sends one report with one key.
 
-00:07:18.829 --> 00:07:21.990
+00:07:05.198 --> 00:07:08.231
 Your turn: make the empty project, and run it.
 
-00:07:22.690 --> 00:07:27.144
+00:07:08.931 --> 00:07:13.202
 Then build file after file, and go on only when the tests are green.
 
-00:07:27.844 --> 00:07:33.091
+00:07:13.902 --> 00:07:18.944
 At the end, send the same file two times, and look for the word: duplicate.

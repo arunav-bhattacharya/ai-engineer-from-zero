@@ -77,7 +77,8 @@
       things.forEach(function (q) {
         v.move(q[0], false, [[0, pose(q[1], n) || NO]]);
         if (mv) q[1].forEach(function (z, i) { if (z[0] !== n || !z[2]) return; var p = pose(q[1], n, i);
-          if (z[2] === 'cut') { if (!q[1].some(function (y, j) { return j < i && y[0] === n; })) v.move(q[0], false, [[0, p]]); k.el(q[0]).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: z[3] * k.RATE, fill: 'forwards' }); }
+          if (z[2] === 'cut' && n === 1) v.move(q[0], true, [[0, p], [z[3], p], [z[3] + 60, copy(p, { s: .001 })]]);      // sentence 1 is also started one time before the voice, so a delay of its own would come too early
+          else if (z[2] === 'cut') { if (!q[1].some(function (y, j) { return j < i && y[0] === n; })) v.move(q[0], false, [[0, p]]); k.el(q[0]).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: z[3] * k.RATE, fill: 'forwards' }); }
           else v.move(q[0], true, way(z, p)); });
       });
       if (more && more[n]) more[n](mv);
