@@ -18,16 +18,22 @@
   // step 3: the archive
   S[3] = function () {
     var s = part(V.racks(), KP({ on: 0 })), X = 836, NM = ['client 1', 'client 2', 'client 3', 'client 4', 'client 5', 'client 6'];
-    s += V.OLD.map(function (q) { return V.boxAt(q[0], q[1], { on: 1, now: [], wait: 0 }); }).join('') + NM.map(function (q, i) { return V.edge(i, q, { on: 3, now: ['3@shelf'], wait: L(3, '@shelf') + i * 120 }); }).join('');
-    s += V.pic('Figure', 910, 296, 1.5, { on: 0, now: ['2@clerk'] }, Object.assign({}, V.CLERK, { top: '#B98A7A', topD: '#9E7263' }), 40) + w.tag('Clerk', 910, 336, { on: 0, now: ['2@clerk'] }) + V.pic('Figure', 1110, 296, 1.5, { on: 0, now: ['1@leo', '1@he'] }, Object.assign({}, k.CAST.Leo, { pose: 'stand' }), 40) + w.tag('Leo', 1110, 336, { on: 0, now: ['1@leo'] });
-    s += V.pic('ArchiveBox', 1012, 294, 1.7, { on: 1, off: '4@box', now: ['1@box'], wait: '@brings' }, { c: 'navy' }, 34) + V.boxAt(10, 'navy', { on: 4, now: ['4@box', '4@place'], wait: '@box' });
-    s += k.duo(X, 380, 348, 'The archive is “full”', '7 of 24 places are used', { on: 2, now: ['2@full', '2@empty'], wait: '@full' }, CLAY, 0, { on: 2, wait: '@most' }) + k.duo(X, 488, 348, 'The new rule', 'Any free place, and a list', { on: 4, now: ['4@rule', '4@list'], wait: '@rule' }, '#7FA487', 0, { on: 4, wait: '@any' });
-    return { s: s, dy: 0 };
+    s += V.OLD.map(function (q) { return V.boxAt(q[0], q[1], { on: 1, now: [], wait: 0 }); }).join('') + NM.map(function (q, i) { return V.edge(i, q, { on: 3, off: '4@rule', now: ['3@shelf'], wait: L(3, '@shelf') + i * 120 }) + V.edge(i, 'shelf ' + (i + 1), { on: 4, now: [], wait: '@free' }); }).join('');
+    s += V.pic('Figure', 910, 280, 1.5, { on: 0, now: ['2@clerk'] }, Object.assign({}, V.CLERK, { top: '#B98A7A', topD: '#9E7263' }), 40) + w.tag('Clerk', 910, 320, { on: 0, now: ['2@clerk'] }) + V.pic('Figure', 1110, 280, 1.5, { on: 0, now: ['1@leo', '1@he'] }, Object.assign({}, k.CAST.Leo, { pose: 'hold', flip: 1 }), 40) + w.tag('Leo', 1110, 320, { on: 0, now: ['1@leo'] });
+    s += part(k.draw('ArchiveBox', 1076, 220, 1.4, { c: 'navy' }), { on: 0, off: '4@box', now: ['1@box'] }) + V.boxAt(10, 'navy', { on: 4, now: ['4@box', '4@place', '4@list'], wait: '@box' }, 'nb3');
+    s += k.duo(X, 356, 348, 'The archive is “full”', '7 of 24 places are used', { on: 2, off: '4@rule', now: ['2@full', '2@empty'], wait: '@full' }, CLAY, 0, { on: 2, off: '4@rule', wait: '@most' }) + k.duo(X, 356, 348, 'The new rule', 'Any free place, and a list', { on: 4, now: ['4@rule', '4@list'], wait: '@rule' }, '#7FA487', 0, { on: 4, wait: '@any' });
+    // the list: it says where each box is. The row of Leo and his box glow together
+    s += V.paper(X, 466, 348, 176, 'The list', '#7FA487', { on: 4, now: [], wait: '@list' }) + V.row(X, 563, 348, 'Client 1', 'shelf 1, place 1', { on: 4, now: [], wait: '@list+150' }) + V.row(X, 609, 348, 'Leo', 'shelf 3, place 2', { on: 4, now: ['4@where'], wait: '@where' });
+    var p0 = V.place(10), d = [1076 - p0.x, 218 - p0.y], a = L(4, '@goes'), go = {}; [0, 1, 2, 3].forEach(function (n) { go[n] = function () { k.fly('nb3', false, [[0, d, 1]]); }; });
+    go[4] = function (mv) { k.fly('nb3', mv, [[0, d, 1], [a, d, 1, 'cubic-bezier(.4,0,.2,1)'], [a + 1000, [0, 0], 1]]); };
+    return { s: s, dy: 0, go: go };
   };
 
   S[4] = function () {
     var s = '', Q = [['A client', 'He brings boxes', 'A chat', 'It brings tokens', 1, '@client', '@chat'], ['The full shelf', 'For all that can come', 'The reserved maximum', 'For the longest text', 2, '@shelf', '@longest'], ['A box', 'On any free place', 'A block', '16 tokens, any free place', 3, '@box', '@block'], ['The list', 'Where is each box?', 'The block table', 'Where is each block?', 3, '@list', '@table']];
     Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duo(726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]], wait: q[6] }, '#8DA3C4'); });
+    // sentence 1: the room of the archive is the memory
+    s += k.duo(150, 218, 420, 'The room', 'For the boxes of all clients', { on: 1, off: 2, now: ['1@room'], wait: '@room' }, '#A06353') + w.ar('M590,265 H698', [710, 265], { on: 1, off: 2, wait: '@memory' }) + k.duo(726, 218, 420, 'The memory', 'For the tokens of all chats', { on: 1, off: 2, now: ['1@memory'], wait: '@memory' }, '#8DA3C4');
     s += w.block(150, 556, 490, 66, 'A box: one client', SAND[0], SAND[1], { on: 4, now: ['4@clients'], wait: '@clients' }) + w.block(656, 556, 490, 66, 'A block: also two chats', OK[0], OK[1], { on: 4, now: ['4@chats'], wait: '@chats' });
     return { s: s, dy: 0 };
   };

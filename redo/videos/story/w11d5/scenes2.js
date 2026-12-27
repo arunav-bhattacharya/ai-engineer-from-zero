@@ -8,7 +8,7 @@
   // step 9: the run in the terminal
   S[9] = function () {
     var s = '', X = 96, W = 700, R = [['Trainable parameters: 0.894% (16.819M of 1882M)', 1, '@training', [], 0], ['step   20    train loss  0.330', 3, '@training', [], 0], ['step   25    val loss    0.101', 4, '@validation', ['5@lowest'], 0], ['step   50    train loss  0.003', 3, '@fell', [], 0], ['step   50    val loss    0.243', 5, '@up', ['5@up'], 1], ['step   60    train loss  0.000', 3, '@zero', ['3@zero'], 0], ['step  100    val loss    0.158', 5, '@again', [], 1]];
-    s += w.term(X, 106, W, 340, '$ mlx_lm.lora -c w11/intent_lora.yaml --train', { on: 1, now: ['1@command'], wait: '@command' }) + R.map(function (q, i) { return w.cmd(X + 12, 176 + i * 41, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
+    s += w.term(X, 106, W, 340, '$ mlx_lm.lora -c intent_lora.yaml --train', { on: 1, now: ['1@command'], wait: '@command' }) + R.map(function (q, i) { return w.cmd(X + 12, 176 + i * 41, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
     s += w.who('Olivia', 1000, 300, 2.1, { on: 0, now: ['1@she'] }) + w.card(836, 366, 348, ['Loss', 'Error: lower is better'], { on: 2, now: ['2@loss', '2@lower'], wait: '@loss' });
     s += w.card(X, 474, 520, ['Training loss', 'Practice messages: down to 0'], { on: 3, now: ['3@training', '3@practice'], wait: '@training' }) + w.card(664, 474, 520, ['Validation loss', 'New wording: lowest at step 25'], { on: 4, now: ['4@validation', '5@lowest'], wait: '@validation' }, GREEN) + w.note(X, 604, 'Real run on our test Mac, shortened', { on: 3, wait: '@training' });
     return { s: s };
@@ -34,6 +34,7 @@
     T.forEach(function (q, j) { var n = j ? 3 : 1, ws = j ? '@mlx' : '@form';
       s += w.win(X[j], 106, W, 324, q, 'model', { on: n, now: j ? ['3@on'] : ['2@form'], wait: ws });
       s += cell(X[j], 0, 'Label this bill-pay message.', '#E7E0F1', { on: n, now: ['6@first'], wait: ws }) + cell(X[j], 1, '“Has the water bill been paid yet?”', '#D8E3F5', { on: n, wait: ws }) + cell(X[j], 2, j ? '&lt;think&gt;' : '&lt;think&gt;&lt;/think&gt;', j ? '#F4E2DD' : '#E3E9F3', { on: j ? 4 : 2, now: j ? ['4@another'] : ['2@exact'], wait: j ? '@ends' : '@exact' }, 1) + cell(X[j], 3, j ? 'The user asks about a bill, so ...' : 'payment_status', j ? '#F4E2DD' : '#DDEBDD', { on: j ? 4 : 2, now: j ? ['4@notes'] : ['2@label'], wait: j ? '@notes' : '@label' }, !j); });
+    s += part(label(0, 134, 'A trap: the form of the prompt', null, { left: 664 }), { on: 1, off: 3, now: ['1@trap'], wait: '@trap' });
     s += w.no(X[1] + W - 34, 132, { on: 4, wait: '@notes' }) + w.ok(X[0] + W - 34, 132, { on: 2, wait: '@label' });
     s += w.card(96, 462, 520, ['The score falls toward zero', 'The model still knows the labels'], { on: 5, now: ['5@score', '5@knows'], wait: '@score' }, RED) + w.card(664, 462, 520, ['One form for all', 'Training, test and app'], { on: 6, now: ['6@same', '6@app'], wait: '@same' }, GREEN) + w.note(96, 604, 'In the code: enable_thinking=False', { on: 6, wait: '@form' });
     return { s: s };
@@ -42,9 +43,10 @@
   // step 12: three scores to write down
   S[12] = function () {
     var s = '', X = 96, W = 1088, R = [['1', 'The small model alone', 'No training', 2, '@alone'], ['2', 'The long rules', 'The score to beat', 3, '@rules'], ['3', 'The small model with the adapter', 'Trained to step 25', 4, '@adapter']], y = function (i) { return 150 + i * 104; };
+    s += w.card(X, 150, 520, ['1 score', 'Says little'], { on: 1, off: '1@three', now: ['1@little'], wait: 0 }, RED);
     s += w.txt(X + 760, 136, 'Right, of 48', { on: 2, wait: '@alone' }, { c: 'k' }) + w.card(X, 150, 520, ['3 scores', 'On the same 48 messages'], { on: 1, off: '2@small', now: ['1@three', '1@same'], wait: '@three' });
     s += R.map(function (q, i) { var o = { on: q[3], now: [q[3] + q[4]].concat(i === 1 ? ['3@beat'] : []), wait: q[4] }; return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y(i) - 6) + '" width="' + (W + 12) + '" height="100" rx="18"/><rect class="sheet" x="' + X + '" y="' + y(i) + '" width="' + W + '" height="88" rx="14"/><g class="own"><circle cx="' + (X + 42) + '" cy="' + (y(i) + 44) + '" r="20" fill="#3D74CE"/></g><text x="' + (X + 42) + '" y="' + (y(i) + 52) + '" text-anchor="middle" style="font-size:23px;font-weight:700;fill:#fff">' + q[0] + '</text>' + text(X + 84, y(i) + 38, q[1], B) + text(X + 84, y(i) + 70, q[2], { c: 'k' }) + '<rect x="' + (X + 760) + '" y="' + (y(i) + 20) + '" width="220" height="48" rx="12" fill="#F3F6FB" stroke="#A9B8CF" stroke-width="1.6" stroke-dasharray="7 6"/>' + text(X + 870, y(i) + 52, 'your run', { a: 'middle', c: 'k' }), KP(o)); }).join('');
-    s += w.card(X, 484, 344, ['1 message: 2 points', '1 or 2 messages: chance'], { on: 5, now: ['5@two', '5@chance'], wait: '@message' }) + w.card(X + 372, 484, 344, ['No score from us', 'Your own run decides'], { on: 6, now: ['6@run'], wait: '@scores' }) + w.card(X + 744, 484, 344, ['No clear win?', 'Keep the long rules'], { on: 7, now: ['7@win', '7@keep'], wait: '@win' }, RED);
+    s += w.card(X, 484, 344, ['1 message: 2 points', '1 or 2 messages: chance'], { on: 5, now: ['5@two', '5@chance'], wait: '@message' }) + w.card(X + 372, 484, 344, ['No score from us', 'Your own run decides'], { on: 6, now: ['6@run'], wait: '@scores' }) + w.card(X + 744, 484, 344, ['No clear win?', 'Keep the long rules'], { on: 7, now: ['7@win', '7@keep'], wait: '@win' });
     return { s: s };
   };
 
@@ -64,7 +66,7 @@
   // step 14: the same test on the served copy
   S[14] = function () {
     var s = '', X = 96, W = 700, bar = function (y, n, wd, c, o) { return w.txt(X, y - 14, n, o, B) + part('<rect x="' + X + '" y="' + y + '" width="' + W + '" height="38" rx="10" fill="#EEF2F9"/><rect x="' + X + '" y="' + y + '" width="' + wd + '" height="38" rx="10" fill="' + c + '"/>', KP(o)); };
-    s += w.term(X, 106, 1088, 150, 'Terminal of Olivia', { on: 1, now: ['1@copy'], wait: '@copy' }) + w.cmd(X + 12, 180, 1064, '$ python w11/eval_adapter.py                  the adapter', { on: 1, now: [], wait: '@copy' }) + w.cmd(X + 12, 222, 1064, '$ SERVER=mlx python w11/eval_served.py       the served copy', { on: 2, now: ['2@test', '2@server'], wait: '@test' });
+    s += w.term(X, 106, 1088, 150, 'Terminal of Olivia', { on: 1, now: ['1@done'], wait: 0 }) + w.cmd(X + 12, 180, 1064, '$ python eval_adapter.py                  the adapter', { on: 1, now: [], wait: 0 }) + part(label(0, 312, 'The served model: a new copy', null, { left: X }), { on: 1, off: 3, now: ['1@copy'], wait: '@served' }) + w.cmd(X + 12, 222, 1064, '$ SERVER=mlx python eval_served.py       the served copy', { on: 2, now: ['2@test', '2@server'], wait: '@test' });
     s += bar(312, 'The adapter', 560, '#A9C1EA', { on: 3, wait: '@score' }) + bar(398, 'The served copy', 560, '#9FD3B4', { on: 3, wait: '@same' }) + w.ok(X + W + 34, 417, { on: 3, wait: '@before' }) + part('<path d="M656,300 V446" stroke="#6E7C97" stroke-width="2.4" stroke-dasharray="7 6"/>', KP({ on: 3, wait: '@same' })) + bar(484, 'Or like this', 210, '#E3A592', { on: 4, wait: '@worse' }) + w.no(X + W + 34, 503, { on: 4, wait: '@worse' });
     s += w.card(880, 300, 304, ['Same numbers,', 'same score'], { on: 3, now: ['3@same'], wait: '@same' }, GREEN) + w.card(880, 412, 304, ['Worse?', 'Look at the prompt form'], { on: 4, now: ['4@form'], wait: '@another' }, RED) + w.card(880, 524, 304, ['label(message)', 'The app stays as it is'], { on: 5, now: ['5@function', '5@app'], wait: '@function' }) + w.note(X, 566, 'Example bars, not a measurement', { on: 3, wait: '@score' });
     return { s: s };
@@ -72,7 +74,7 @@
 
   // step 15: when a training helps
   S[15] = function () {
-    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 196 + i * 112; }, R = [['One small task, very often', 'Labels for each message', 'Train a small model', 'It can save money', '@small', '@trained', 1], ['One fixed form or tone', 'Each answer looks the same', 'Training can help', 'First try a good prompt', '@fixed', '@training', 1], ['Facts', 'Prices, rules, dates', 'Put them into the prompt', 'They change, a model does not', '@facts', '@put', 0], ['No test set yet', 'Nobody can say if it works', 'Begin with the test set', 'Then decide', '@no', '@begin', 0]];
+    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 196 + i * 112; }, R = [['One small task, very often', 'Labels for each message', 'Train a small model', 'It can save money', '@small', '@trained', 1], ['One fixed form or tone', 'Each answer looks the same', 'Training can help', 'First try a good prompt', '@fixed', '@training', 1], ['Facts', 'Prices, rules, dates', 'Put them into the prompt', 'Do not train them: they change', '@facts', '@put', 1], ['No test set yet', 'Nobody can say if it works', 'Begin with the test set', 'And not with the training', '@no', '@begin', 1]];
     s += part('<rect class="sheet" x="' + X + '" y="108" width="' + W + '" height="502" rx="14"/>' + text(X + 28, 142, 'Your case', { c: 'k' }) + text(X2 + 50, 142, 'What to do', { c: 'k' }), KP({ on: 0 }));
     R.forEach(function (q, i) { var Y = y(i), n = i + 2;
       if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[4] }));

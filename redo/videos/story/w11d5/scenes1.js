@@ -18,11 +18,14 @@
   // step 3: the practice pile, then letters that the clerk never saw
   S[3] = function () {
     var s = h.room(null, { on: 0, now: ['1@clerk', '3@he'] });
-    s += h.desk('MailPile', -16, { on: 2, now: ['2@pile'], wait: '@pile' }, { n: 6, c: h.TC[0] }) + h.desk('MailPile', 16, { on: 5, now: ['5@letters'], wait: '@letters' }, { n: 3 });
+    // sentence 3: three letters go from the pile into their trays, then the pile is full again and they go a second time, faster
+    var EZ = 'cubic-bezier(.4,0,.2,1)', P0 = h.at(h.R, -16, -30, 44), HD = h.at(h.R, -10, 4, 52), tray = function (i) { return h.at(h.R, -5 + (i % 3) * 33, 44, 70 - 27 - (i / 3 | 0) * 32); }, FL = [[0, '@sorts', 0, 700, 0], [1, '@sorts', 210, 700, 1], [2, '@sorts', 420, 700, 2], [3, '@again#2', 0, 560, 3], [4, '@again#2', 150, 560, 4], [5, '@again#2', 300, 560, 5]];
+    s += h.desk('MailPile', -16, { on: 2, off: '3@sorts+250', now: ['2@pile'], wait: '@pile' }, { n: 6, c: h.TC[0] }) + h.desk('MailPile', -16, { on: 3, off: '3@again+250', now: [], wait: '@sorts' }, { n: 3 }) + h.desk('MailPile', -16, { on: 3, off: '3@again#2+250', now: [], wait: '@again' }, { n: 6, c: h.TC[0] }) + h.desk('MailPile', -16, { on: 3, off: '3@soon+500', now: [], wait: '@again#2' }, { n: 3 }) + h.desk('MailPile', -16, { on: 3, now: ['4@pile'], wait: '@soon+250' }, { n: 6, c: h.TC[0] }) + h.desk('MailPile', 16, { on: 5, now: ['5@letters'], wait: '@letters' }, { n: 3 });
     s += h.tag('New clerk', 180, 616, { on: 0, now: ['1@clerk', '3@he'] }) + h.lead('Six trays', 610, 616, h.at(h.R, 62, 44, 22), { on: 0, now: ['1@trays'] });
     s += h.paper(X4, 116, W4, 214, 'Practice pile', h.TEAL, { on: 2, now: ['2@pile', '3@pile'], wait: '@practice' }) + [0, 1, 2].map(function (i) { return h.pic('Mail', X4 + 80 + i * 126, 262, 2.6, { on: 2, wait: L(2, '@letter', 0) + i * 200 }, { stamp: h.TC[i] }, 8) + h.raw('<rect x="' + (X4 + 50 + i * 126) + '" y="276" width="60" height="12" rx="4" fill="' + h.TC[i] + '"/>', { on: 2, wait: L(2, '@right', 0) + i * 150 }) + w.ok(X4 + 80 + i * 126, 308, { on: 3, wait: L(3, '@no', 0) + i * 160 }); }).join('');
     s += h.paper(X4, 356, W4, 170, 'Test: letters that he never saw', h.RED, { on: 5, now: ['5@letters'], wait: '@test' }) + [0, 1, 2].map(function (i) { return h.pic('Mail', X4 + 80 + i * 126, 504, 2.6, { on: 5, wait: L(5, '@never', 0) + i * 200 }, {}, 8); }).join('') + tag(X4 + W4 / 2, 440, 'Is he ready?', { on: 4, off: 5, now: ['4@ready'], wait: '@ready' });
-    return { s: s };
+    FL.forEach(function (q, i) { var p = tray(q[0]); s += h.raw('<g id="ml' + i + '">' + k.draw('Mail', p[0], p[1] + 10, 1.05, { stamp: h.TC[q[4]] }) + '</g>', { on: 3, off: '3' + q[1] + '+' + (q[2] + q[3] + 250), wait: q[1] + '+' + q[2] }); });
+    return { s: s, go: { 3: function (mv) { FL.forEach(function (q, i) { var p = tray(q[0]), a = L(3, q[1], 0) + q[2], T = q[3], f = [P0[0] - p[0], P0[1] - p[1]], m = [HD[0] + 34 - p[0], HD[1] - p[1]]; k.fly('ml' + i, mv, [[0, f, 1], [a, f, 1, EZ], [a + T * .45, m, 1, EZ], [a + T, [0, 0], 1]]); }); } } };
   };
 
   // step 4: he knows only the stamps

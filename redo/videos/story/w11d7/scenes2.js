@@ -46,7 +46,8 @@
     items.push({ k: 'h', t: '♥ file 40', w: 176, h: 58, c: 'violet', f: { d: 30, r: 28, fs: 24 }, at: at(47.6, 196, { x: 1096 }), dx: 160, path: [[3, 'slide', L(3, '@sign', 0), 680], [5, 'hop', L(5, '@reads', 0)]] });
     var d = k.d3({ id: 'k12', g: 0, cam: [2500, '50% 36%'], items: items }); s += d.s;
     s += t.txt(96, 132, 'The training, step after step', { on: 1, now: ['1@train'], wait: '@train' }, B) + t.ar('M' + (X0 + 45.6 * U) + ',352 C' + (X0 + 44 * U) + ',392 ' + (X0 + 40.5 * U) + ',392 ' + (X0 + 39.2 * U) + ',356', [X0 + 38.8 * U, 346], { on: 5, now: ['5@goes'], wait: '@goes' }, GREEN, { a: -106 }) + t.mid(X0 + 42.2 * U, 408, 'Go on from 40', { on: 5, wait: '@goes' }, t.G);
-    s += t.duo(96, 436, 340, 'Checkpoint', 'A file at every 20 steps', { on: 2, now: ['2@checkpoint'], wait: '@file' }, '#7FA487', 0, { on: 2, wait: '@twenty' }) + t.duo(470, 436, 340, 'Heartbeat', 'Alive, and the last file', { on: 3, now: ['3@heartbeat'], wait: '@sign' }, '#84749B', 0, { on: 3, wait: '@name' }) + t.duo(844, 436, 340, 'Step 45: it stops', 'The next try uses both', { on: 4, now: ['4@stops', '5@try'], wait: '@forty' }, RED, 0, { on: 5, wait: '@try' });
+    s += t.duo(96, 436, 340, 'Checkpoint', 'A file at every 20 steps', { on: 2, now: ['2@checkpoint'], wait: '@file' }, '#7FA487', 0, { on: 2, wait: '@twenty' }) + t.duo(470, 436, 340, 'Heartbeat', 'Alive, and the last file', { on: 3, now: ['3@heartbeat'], wait: '@sign' }, '#84749B', 0, { on: 3, wait: '@name' }) + t.duo(844, 436, 340, 'Step 45: it stops', 'Steps 41 to 45 are lost', { on: 4, now: ['4@stops', '5@try'], wait: '@forty' }, RED, 0, { on: 5, wait: '@try' });
+    s += t.mid(640, 412, 'The computer can stop in the night', { on: 1, off: 2, now: [], wait: '@computer' }, { s: 'font-weight:650' });
     s += part(label(640, 572, 'Only 5 steps run again'), { on: 6, now: ['6@five'], wait: '@five' });
     return { s: s, dy: 4, go: d.go };
   };

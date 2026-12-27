@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: a customer on a garden bench, the phone with his message, and behind the scene the practice messages of a small model. Each practice message fits its place exactly. The new message says the same in other words, fits no place, and gets a wrong label.
+/* Step 1, the opening in three parts: a customer on a garden bench, the phone with his message, and behind the scene the practice messages of a small model as flash cards on a ring: on each card a message and its label. The new message, a loose card, says the same in other words. It is like none of the cards, and it gets a wrong label.
    At the title the model is tested with new words. k.d3 has the solid pieces for the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when, sc;
@@ -20,22 +20,23 @@
   // a block turns to another colour at `a` ms and only then goes its way (rest: keys from a + 250 on). Both keep their solid side, also while they wait
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE };
-  var OLD = [['Turn off autopay', 'autopay'], ['What is this fee?', 'fee'], ['I lost my card', 'card'], ['Send my money back', 'refund']], STEP = 70, H = 58;
+  var OLD = [['Turn off autopay', 'autopay'], ['What is this fee?', 'late fee'], ['My card is new', 'card'], ['Stop my payment', 'cancel']], STEP = 58, H = 58;
   var panel = function (B, T) {
-    var x = B.x + 20, w = B.w - 40, y = B.y + 122, lw = 118, mw = w - lw - 10, ey = y + 4 * STEP + 6, ny = ey + 78;
-    var err = function (id, c, a, b, col) { return T.g(id, T.svg(T.box(x, ey, w, 66, 13, c, 1.3)) + T.row(x + 20, ey, 66, a, 24, { b: 1 }) + T.row(x + w - 150, ey, 66, b, 34, { w: 130, al: 'right', b: 2, c: col })); };
-    var lab = function (id, c, s, col) { return T.bar(id, x + w - lw - 12, ny + 26, lw, 74, s, { fill: c, mid: 1, z: 24, b: 2, c: col }); };
-    return T.top('h1', '', 'The practice messages') + T.top('h2', '', 'The same wish, new words') + T.top('h3', '', 'Learned by heart', T.CLAY) + T.top('h4', '', 'Tested with new words')
-      + T.svg(OLD.map(function (q, i) { return T.dash(x + 2, y + i * STEP + 2, mw - 4, H - 4, 11); }).join('')) + OLD.map(function (q, i) { return T.bar('l' + i, x + mw + 10, y + i * STEP, lw, H, q[1], { fill: '#C6D9F6', mid: 1, z: 23, b: 1 }); }).join('')
-      + OLD.map(function (q, i) { return T.bar('m' + i, x, y + i * STEP, mw, H, q[0], { fill: '#CFE8DF', z: 24, r: 12 }); }).join('')
-      + err('e0', '#F3F6FB', 'Training error', '?') + err('e1', '#CFE8DF', 'Training error', '0', '#23614A') + err('e2', '#CFE8DF', 'Error with new words', 'low', '#23614A')
-      + T.g('ns', T.svg(T.dash(x, ny, w, 126, 14)) + T.t(x, ny + 48, 'A new message', 23, { w: w, al: 'center', c: T.MUT }))
-      + T.g('nw', T.svg(T.box(x, ny, w, 126, 14, '#DCE5F2', 1.4)) + T.g('nc', T.svg(T.box(x, ny, w, 126, 14, '#F6D5CB', 1.4))) + T.g('ng', T.svg(T.box(x, ny, w, 126, 14, '#CFE8DF', 1.4))) + T.t(x + 20, ny + 16, 'Do not pay my<br>internet bill<br>on its own', 24, { b: 1, lh: 1.3 }), x + w / 2, ny + 63)
-      + lab('b1', '#B24A31', 'refund', '#FFFFFF') + lab('b2', '#FFFFFF', 'autopay', '#23614A');
+    // cards of growing length hang on one ring, so each shows its lower strip. i = 0 is in front
+    var d = T.d, x = B.x, w = B.w, y = B.y + 158, lw = 112, ey = B.y + 408, ny = B.y + 480, rx = x + w - 42, hole = function (cx, cy) { return d.disc(cx, cy, 8, '#fff', 1.4); };
+    var err = function (id, a, b, col, bw) { return T.g(id, T.row(x + 4, ey, 54, a, 24, { b: 1 }) + T.svg(d.box(x + w - bw, ey + 3, bw, 48, 6, col ? d.c.green : '#fff', 1.5)) + T.row(x + w - bw, ey + 3, 48, b, 32, { w: bw, al: 'center', b: 2, c: col })); };
+    var lab = function (id, c, s, col) { return T.bar(id, x + w - lw - 20, ny + 52, lw, 66, s, { fill: c, mid: 1, z: 24, b: 2, c: col, r: 6 }); };
+    var card = function (i) { var v = y + i * STEP; return T.svg(d.box(x, B.y + 106, w, v + H - B.y - 106, 10, '#fff', 1.5)) + T.g('m' + i, T.svg('<path d="M' + (x + 1) + ' ' + (v + 1) + 'h' + (w - 2) + 'v' + (H - 11) + 'a9 9 0 0 1-9 9H' + (x + 10) + 'a9 9 0 0 1-9-9Z" fill="' + d.c.green + '"/>') + T.row(x + 20, v, H, OLD[i][0], 24)) + T.bar('l' + i, x + w - lw - 14, v + 8, lw, H - 16, OLD[i][1], { fill: '#C6D9F6', mid: 1, z: 22.5, b: 1, r: 6 }); };
+    var loose = function (fill) { return T.svg(d.box(x, ny, w, 152, 10, fill, 1.5) + hole(rx, ny + 20)); };
+    return T.top('h1', '', 'The practice messages') + T.top('h2', '', 'The same wish, new words') + T.top('h3', '', 'Learned by heart') + T.top('h4', '', 'Tested with new words', '#23614A')
+      + T.svg(d.disc(rx, B.y + 100, 24, 'none', 6.4) + d.disc(rx, B.y + 100, 24, 'none', 3.6, d.c.mid)) + [3, 2, 1, 0].map(card).join('') + T.svg(hole(rx, B.y + 124) + d.line('M' + rx + ' ' + (B.y + 124) + 'a24 24 0 0 0 24-24', T.INK, 6.4) + d.line('M' + rx + ' ' + (B.y + 124) + 'a24 24 0 0 0 24-24', d.c.mid, 3.6))
+      + err('e0', 'Training error', '?', 0, 72) + err('e1', 'Training error', '0', '#23614A', 72) + err('e2', 'Error with new words', 'low', '#23614A', 92)
+      + T.g('ns', T.svg(T.dash(x + 1, ny + 1, w - 2, 150, 10)) + T.row(x, ny, 152, 'A new message', 23, { w: w, al: 'center', c: T.MUT }))
+      + T.g('nw', loose('#DCE5F2') + T.g('nc', loose(d.c.clay)) + T.g('ng', loose(d.c.green)) + T.t(x + 22, ny + 29, 'Do not pay my<br>internet bill<br>on its own', 24.5, { b: 1, lh: 1.3 }) + lab('b1', '#B24A31', 'cancel', '#FFFFFF') + lab('b2', '#FFFFFF', 'autopay', '#23614A'), x + w / 2, ny + 76);
   };
-  sc = k.scr({ id: 'o1', pair: 'cu2-garden', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your app', sad: [5, '@wrong'], three: [2, '@practice'], off: [7, '@fine'], panel: panel,
-    chat: [{ me: ['Do not pay my', 'internet bill', 'on its own.'], on: [1, '@small'] }, { from: 'Your app', it: ['Thank you. The', 'refund team has', 'your message.'], think: [4, '@model'], on: [4, '@wrong'] }, { bad: 'Wrong team', on: [5, '@wrong'] }, { bad: 'Paid again', on: [5, '@again'] }] });
-  OLD.forEach(function (_, i) { sc.play('m' + i, { x: -26, o: 0 }, [[2, '@messages', { x: 0, o: 1 }, 380, 100 - i * 280]]); });
+  sc = k.scr({ id: 'o1', open: 1, pair: 'cu2-garden', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your app', sad: [5, '@wrong'], three: [0], off: [7, '@fine'], cue: { want: ['Turn autopay off', [3, '@not']], got: ['To the payment team', [4, '@wrong']] }, panel: panel,
+    chat: [{ from: 'Your app', it: ['How can I help?'], on: [1, '@customers'] }, { me: ['Do not pay my', 'internet bill', 'on its own.'], on: [3, '@not'] }, { from: 'Your app', it: ['The payment team', 'has your message.'], think: [4, '@model'], on: [4, '@wrong'] }, { bad: 'Paid again', on: [5, '@again'] }] });
+  OLD.forEach(function (_, i) { sc.play('m' + i, { o: 0 }, [[2, '@messages', { o: 1 }, 380, 100 - i * 280]]); });
   sc.play('e0', {}, [[2, '@zero', { o: 0 }, 160]]); sc.play('e1', { o: 0 }, [[2, '@zero', { o: 1 }, 260, -120], [8, '@train', { o: 0 }, 160]]); sc.play('e2', { o: 0 }, [[8, '@train', { o: 1 }, 260, -160]]);
   // the new message looks for its place: it goes up to the practice messages, finds none, and comes back
   sc.play('ns', {}, [[3, '@customer', { o: 0 }, 160]]); sc.play('nw', { in: 1 }, [[3, '@customer', {}, 320, -140], [4, '@practice', { y: -92 }, 620], [4, '@words', { y: 0 }, 560]]);

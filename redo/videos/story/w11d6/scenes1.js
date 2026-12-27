@@ -7,7 +7,7 @@
   S[2] = function () {
     var s = '', X = 324, W = 860;
     s += k.person('Olivia', 180, 250, 1.5, { on: 0, now: ['1@olivia'] }) + w.issue(X, 110, W, 132, 'Wrong amount from a photo', 318, { on: 1, now: ['1@report'], wait: '@report' }, { by: 'support', repo: 'billbird / app' });
-    s += w.txt(X, 296, 'The saved photo', { on: 2, wait: '@saved' }, B) + h.photo(X, 316, 100, 62, { on: 2, now: ['2@photo'], wait: '@photo' }, {}) + w.txt(X + 120, 356, '100 px wide', { on: 2, wait: '@hundred' }) + w.txt(652, 296, 'The answer of the model', { on: 3, wait: '@answer' }, B) + w.block(652, 316, 532, 62, '{"amount_due": 84.29, …}', d.LOC[0], d.LOC[1], { on: 3, now: ['3@json', '3@number'], wait: '@json' });
+    s += w.txt(X, 296, 'The saved photo', { on: 2, wait: '@saved' }, B) + h.photo(X, 316, 100, 62, { on: 2, now: ['2@photo'], wait: '@photo' }, {}) + w.txt(X + 120, 356, '100 px wide', { on: 2, wait: '@hundred' }) + w.txt(652, 296, 'The answer of the model', { on: 3, wait: '@answer' }, B) + w.block(652, 316, 532, 62, '{"amount_due": 84.29, …}', d.CLI[0], d.CLI[1], { on: 3, now: ['3@json', '3@number'], wait: '@json' });
     s += d.duo(X, 416, W, 'The check of the form', 'JSON: ok. A number: ok. Nothing to report', { on: 4, now: ['4@code', '4@form'], wait: '@code' }, '#C9B07F', { c: 'k' }, { on: 4, wait: '@problem' });
     s += [['What the model sees', '@sees'], ['How small it can be', '@small'], ['What to check', '@check']].map(function (q, i) { return w.tag(q[0], 310 + i * 330, 560, { on: 5, now: ['5' + q[1]], wait: q[1] }); }).join('');
     return { s: s };
@@ -27,9 +27,11 @@
   // step 4: the copy shop
   S[4] = function () {
     var R = { x: 340, y: 388, f: 1.4 }, CLERK = { top: '#6E86AB', topD: '#566E93', hair: '#4A3325', cut: 'crop', wears: 'shirt' };
-    var s = part(k.under(R.x, R.y, 104, 62, R.f) + draw('CopyShop', R.x, R.y, R.f), KP({ on: 0 })) + h.thing('ShopCopier', R, -48, 14, 0, { on: 0, now: ['1@prints'] }, { sheet: 1 }) + h.who(R, 16, -14, CLERK, { on: 0, now: ['5@person', '5@tells'] }) + h.tag('Copy shop', 400, 604, { on: 0, now: ['1@shop'] });
+    // the tiny poster on the counter, between the two
+    var c = [[-7, -5], [7, -5], [7, 5], [-7, 5]].map(function (q) { return h.at(R, 42 + q[0], -6 + q[1], 33.4).map(function (n) { return n.toFixed(1); }).join(','); }), mini = part('<path d="M' + c.join(' L') + ' Z" fill="#fff" stroke="#8793AC" stroke-width="1.4" stroke-linejoin="round"/>', KP({ on: 4, now: [], wait: '@stamp' }));
+    var s = part(k.under(R.x, R.y, 104, 62, R.f) + draw('CopyShop', R.x, R.y, R.f), KP({ on: 0 })) + h.thing('ShopCopier', R, -48, 14, 0, { on: 0, now: ['1@prints'] }, { sheet: 1 }) + h.who(R, 42, 20, CLERK, { on: 0, now: ['5@person', '5@tells'] }) + h.thing('ShopCounter', R, 42, -6, 0, { on: 0, now: ['5@counter'] }) + mini + h.who(R, 40, -42, 'Olivia', { on: 0, now: ['1@olivia', '2@she', '5@her'] }) + h.tag('Copy shop', 400, 604, { on: 0, now: ['1@shop'] });
     s += h.photo(690, 116, 324, 216, { on: 1, now: ['1@poster', '2@sheets'], wait: '@poster' }, { plain: 1, n: [6, 4], gap: 1 }) + h.txt(1040, 200, '24 sheets', { on: 2, wait: '@pays' }, { s: h.bold }) + h.photo(690, 364, 162, 108, { on: 3, now: ['3@smaller'], wait: '@smaller' }, { n: [3, 2], gap: 1 }) + h.txt(880, 412, '6 sheets: costs less', { on: 3, wait: '@fewer' }, { s: h.bold });
-    s += h.photo(690, 516, 45, 30, { on: 4, now: ['4@stamp'], wait: '@small' }) + h.txt(760, 540, 'Like a stamp', { on: 4, wait: '@stamp' }, { s: h.bold }) + h.msg(940, 500, ['I cannot read this.'], { on: 5, now: ['5@tells'], wait: '@cannot' }, { fill: '#EEF1F7' });
+    s += h.photo(690, 516, 45, 30, { on: 4, now: ['4@stamp'], wait: '@small' }) + h.txt(760, 540, 'Like a stamp', { on: 4, wait: '@stamp' }, { s: h.bold }) + h.msg(392, 204, ['I cannot read this.'], { on: 5, now: ['5@tells'], wait: '@cannot' }, { fill: '#EEF1F7' });
     return { s: s };
   };
 
@@ -65,7 +67,7 @@
   S[8] = function () {
     var s = '', X = function (i) { return 96 + i * 276; }, N = [['4,032 px', 232, 174, 2, '@full', '1 of 5 tries', 'over a minute', '@four', 0], ['1,000 px', 132, 99, 3, '@pixels', 'Right', '2 to 3 seconds', '@right', 1], ['150 px', 40, 25, 4, '@pixels', 'Right', '10 of 10 answers', '@right', 1], ['100 px', 27, 17, 5, '@pixels', 'Wrong', '9 of 10 answers', '@only', 0]];
     s += N.map(function (n, i) { return h.photo(X(i) + 130 - n[1] / 2, 300 - n[2], n[1], n[2], { on: n[3], now: [n[3] + n[4]], wait: n[4] }, {}) + w.txt(X(i) + 130, 346, n[0], { on: n[3], wait: n[4] }, { a: 'middle', s: 'font-weight:650' }) + d.duo(X(i) + 6, 376, 248, n[5], n[6], { on: n[3], now: [n[3] + n[7]], wait: n[7] }, n[8] ? '#7FA487' : '#C79C8C', { c: 'k' }, { on: n[3], wait: n[7] }); }).join('');
-    s += w.block(96, 104, 250, 46, 'read_bill.py', d.WARM[0], d.WARM[1], { on: 1, off: 2, now: ['1@script'], wait: '@script' }) + w.tag('Smaller is faster, down to a limit', 400, 530, { on: 6, now: ['6@limit'], wait: '@faster' }) + w.tag('Stay far above it', 780, 530, { on: 6, now: ['6@above'], wait: '@above' });
+    s += w.block(96, 104, 250, 46, 'read_bill.py', d.WARM[0], d.WARM[1], { on: 1, off: 2, now: ['1@script'], wait: '@script' }) + [[200, 150, 96], [120, 90, 330], [44, 32, 484], [28, 20, 562]].map(function (q, i) { return h.photo(q[2], 400 - q[1], q[0], q[1], { on: 1, off: 2, now: ['1@sizes'], wait: L(1, '@different', 0) + i * 160 }, {}); }).join('') + w.txt(96, 446, 'The same bill in different sizes', { on: 1, off: 2, wait: '@different' }) + w.ar('M620,325 H752', [764, 325], { on: 1, off: 2, wait: '@small#2' }, NAVY) + w.block(780, 292, 320, 66, 'Small local model', d.GIT[0], d.GIT[1], { on: 1, off: 2, now: ['1@local'], wait: '@small#2' }) + w.tag('Smaller is faster, down to a limit', 400, 530, { on: 6, now: ['6@limit'], wait: '@faster' }) + w.tag('Stay far above it', 780, 530, { on: 6, now: ['6@above'], wait: '@above' });
     s += w.note(96, 612, 'Small local model on our computer. 4,032 and 1,000 px: a photo on a desk. 150 and 100 px: the drawn bill', { on: 2, wait: '@full' });
     return { s: s };
   };

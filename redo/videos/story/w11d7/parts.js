@@ -50,5 +50,7 @@
     var s = P.shadow(x, y, -20, 20, -9, 9) + P.box(x, y, -20, 20, -9, 9, 0, 21, { t: '#fff', l: '#F1E4DF', r: '#DDBFB4' }, { R: 2 });
     return s + '<g transform="' + P.onU(x, y, 9, 21) + '"></g><g transform="' + P.onU(x, y, -9, 21) + '"><rect x="-20" y="2.4" width="40" height="4.4" fill="#C07F6E"/><path d="M-13,10.4 v6.4 M-16.2,13.6 h6.4" stroke="#C07F6E" stroke-width="2.4" stroke-linecap="round"/><path d="M-4,11.6 h18 M-4,15.6 h12" stroke="#C9A79C" stroke-width="1.7" stroke-linecap="round"/></g>';
   };
+  // a small table for the pill box, 28 high
+  P.K.PillTable = function (x, y) { var a = 24, b = 14, s = P.shadow(x, y, -a, a, -b, b), L = { t: '#fff', l: '#E3E8EF', r: '#C6CEDB' }; [[-a + 2, b - 4], [a - 4.6, b - 4], [-a + 2, -b + 1.6], [a - 4.6, -b + 1.6]].forEach(function (q) { s += P.box(x, y, q[0], q[0] + 2.6, q[1], q[1] + 2.6, 0, 25, L); }); return s + P.box(x, y, -a, a, -b, b, 25, 28, { t: '#F4F7FB', l: '#D5DDE8', r: '#B7C2D2' }, { R: 2 }); };
   k.z = t;
 })();

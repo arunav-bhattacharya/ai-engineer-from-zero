@@ -1,262 +1,262 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.117
+00:00:00.800 --> 00:00:05.914
 Leo is a customer. He asks the chat of his bill app: is my water bill paid?
 
-00:00:06.817 --> 00:00:12.435
+00:00:06.614 --> 00:00:12.019
 The question goes to a server with an AI model. The answer is: busy, please wait.
 
-00:00:13.135 --> 00:00:18.687
+00:00:12.719 --> 00:00:18.060
 Twelve chats run on this server. The plan gives each one the place for the longest possible text.
 
-00:00:19.387 --> 00:00:24.965
+00:00:18.760 --> 00:00:24.124
 But look inside. Most of this memory, the cache, is empty, and Leo still gets nothing.
 
-00:00:25.665 --> 00:00:30.036
+00:00:24.824 --> 00:00:29.036
 If each chat takes only what it needs, many more chats fit into the same memory.
 
-00:00:30.736 --> 00:00:35.894
+00:00:29.736 --> 00:00:34.698
 In this video, you see what fills this memory, how blocks help, and which limit makes people wait.
 
-00:00:38.094 --> 00:00:42.154
+00:00:36.898 --> 00:00:40.785
 Emma is the developer who runs this server. She reads its log.
 
-00:00:42.854 --> 00:00:45.726
+00:00:41.485 --> 00:00:44.243
 Twelve chats are running, and twenty-eight are waiting.
 
-00:00:46.426 --> 00:00:50.727
+00:00:44.943 --> 00:00:49.083
 The line also names a cache. Only seventeen percent of it is in use.
 
-00:00:51.427 --> 00:00:56.446
+00:00:49.783 --> 00:00:54.607
 So the memory has room, and still people wait. A larger chip does not help here.
 
-00:00:57.146 --> 00:00:59.947
+00:00:55.307 --> 00:00:57.999
 So first, Emma wants to know what lies in this cache.
 
-00:01:02.147 --> 00:01:07.629
+00:01:00.199 --> 00:01:05.464
 Leo knows this from an archive that keeps old papers for many firms. He brings one box.
 
-00:01:08.329 --> 00:01:13.353
+00:01:06.164 --> 00:01:10.989
 The clerk says: sorry, we are full. But most places on the shelves are empty.
 
-00:01:14.053 --> 00:01:18.836
+00:01:11.689 --> 00:01:16.294
 The rule is one full shelf for each client, because nobody knows how many boxes will come.
 
-00:01:19.536 --> 00:01:25.497
+00:01:16.994 --> 00:01:22.726
 Then comes a new rule. Each box goes to any free place, and a list says where it is.
 
-00:01:27.697 --> 00:01:33.178
+00:01:24.926 --> 00:01:30.185
 A client is one chat with the model. The room is the memory for all chats.
 
-00:01:33.878 --> 00:01:40.155
+00:01:30.885 --> 00:01:36.916
 The full shelf is the longest text that a chat can have. Old servers reserved this for each one.
 
-00:01:40.855 --> 00:01:45.905
+00:01:37.616 --> 00:01:42.464
 A box is a block, a small piece of memory. And the list is the block table.
 
-00:01:46.605 --> 00:01:51.387
+00:01:43.164 --> 00:01:47.754
 One thing is different. Two clients never share a box, but two chats can share a block.
 
-00:01:53.587 --> 00:01:58.635
+00:01:49.954 --> 00:01:54.802
 What lies in a block? A model reads text in small pieces, the tokens.
 
-00:01:59.335 --> 00:02:04.674
+00:01:55.502 --> 00:02:00.635
 For each token, it keeps two lists of numbers that it needs again. This store is the KV cache.
 
-00:02:05.374 --> 00:02:10.397
+00:02:01.335 --> 00:02:06.158
 How large is it for one token? Multiply five numbers, such as the layers of the model.
 
-00:02:11.097 --> 00:02:14.858
+00:02:06.858 --> 00:02:10.470
 For this large model, one token needs about a third of a megabyte.
 
-00:02:15.558 --> 00:02:20.434
+00:02:11.170 --> 00:02:15.853
 The chip has eighty gigabytes of memory. The model and the software take almost forty-eight.
 
-00:02:21.134 --> 00:02:24.917
+00:02:16.553 --> 00:02:20.176
 The rest holds about ninety-nine thousand tokens, for all chats together.
 
-00:02:27.117 --> 00:02:32.000
+00:02:22.376 --> 00:02:27.086
 An old server does not know how long an answer will be. So it reserves the maximum.
 
-00:02:32.700 --> 00:02:38.043
+00:02:27.786 --> 00:02:32.934
 Here this is about eight thousand tokens for each chat. After twelve chats, the memory is gone.
 
-00:02:38.743 --> 00:02:43.643
+00:02:33.634 --> 00:02:38.353
 But a usual chat needs only fifteen hundred tokens. The rest of its place stays empty.
 
-00:02:44.343 --> 00:02:48.579
+00:02:39.053 --> 00:02:43.121
 The team behind the server vLLM measured this in older servers.
 
-00:02:49.279 --> 00:02:52.457
+00:02:43.821 --> 00:02:46.900
 Only twenty to thirty-eight percent of the cache held real tokens.
 
-00:02:54.657 --> 00:02:59.299
+00:02:49.100 --> 00:02:53.579
 vLLM gives out the memory in blocks. One block holds sixteen tokens.
 
-00:02:59.999 --> 00:03:04.497
+00:02:54.279 --> 00:02:58.621
 A chat gets its next block only when the last one is full. It takes any free place.
 
-00:03:05.197 --> 00:03:10.246
+00:02:59.321 --> 00:03:04.185
 So the blocks of three chats lie mixed. This does no harm, because each chat has its table.
 
-00:03:10.946 --> 00:03:13.623
+00:03:04.885 --> 00:03:07.475
 Only the last block of a chat has some empty room.
 
-00:03:14.323 --> 00:03:20.611
+00:03:08.175 --> 00:03:14.233
 A chat of fifteen hundred tokens takes ninety-four blocks. Now sixty-five chats fit, not twelve.
 
-00:03:22.811 --> 00:03:28.796
+00:03:16.433 --> 00:03:22.185
 How does the server find a token again? Take token thirty-seven of a chat, and count from zero.
 
-00:03:29.496 --> 00:03:33.818
+00:03:22.885 --> 00:03:27.034
 Divide it by sixteen. The result is two, and five is left.
 
-00:03:34.518 --> 00:03:37.107
+00:03:27.734 --> 00:03:30.242
 So it is in block two, at position five.
 
-00:03:37.807 --> 00:03:41.482
+00:03:30.942 --> 00:03:34.474
 The table says where block two really is: at place six.
 
-00:03:42.182 --> 00:03:45.001
+00:03:35.174 --> 00:03:37.876
 Your computer does the same for each program, with pages of memory.
 
-00:03:47.201 --> 00:03:51.629
+00:03:40.076 --> 00:03:44.329
 Many chats start with the same text, for example the rules of your app.
 
-00:03:52.329 --> 00:03:57.949
+00:03:45.029 --> 00:03:50.433
 The server keeps this text one time, and three block tables point to the same blocks.
 
-00:03:58.649 --> 00:04:01.835
+00:03:51.133 --> 00:03:54.197
 A full block never changes, so it is safe to share it.
 
-00:04:02.535 --> 00:04:06.782
+00:03:54.897 --> 00:03:58.971
 If a chat must write into a shared block, it first gets its own copy.
 
-00:04:07.482 --> 00:04:12.195
+00:03:59.671 --> 00:04:04.189
 In our small program, three answers to one question needed five blocks, not nine.
 
-00:04:14.395 --> 00:04:18.652
+00:04:06.389 --> 00:04:10.486
 Back to the log. When vLLM starts, it writes one important line.
 
-00:04:19.352 --> 00:04:21.937
+00:04:11.186 --> 00:04:13.677
 The first number is the size of the cache in tokens.
 
-00:04:22.637 --> 00:04:28.092
+00:04:14.377 --> 00:04:19.623
 The second one is the maximum concurrency: twelve requests of eight thousand tokens each.
 
-00:04:28.792 --> 00:04:34.481
+00:04:20.323 --> 00:04:25.799
 Somebody read this as: only twelve chats fit. So they set the limit, max num seqs, to twelve.
 
-00:04:35.181 --> 00:04:39.997
+00:04:26.499 --> 00:04:31.134
 But the line means the worst case: twelve chats, if each one is as long as possible.
 
-00:04:40.697 --> 00:04:45.407
+00:04:31.834 --> 00:04:36.364
 Usual chats are much shorter. So the limit of twelve is the reason why Leo waits.
 
-00:04:47.607 --> 00:04:51.967
+00:04:38.564 --> 00:04:42.768
 Emma tests this in a small program, with forty customers and the same cache.
 
-00:04:52.667 --> 00:04:59.612
+00:04:43.468 --> 00:04:50.148
 With twelve, a chat waits seven hundred thirty steps. In one step, each chat gets one new token.
 
-00:05:00.312 --> 00:05:04.214
+00:04:50.848 --> 00:04:54.607
 This is as slow as the old server. The blocks do not help at all.
 
-00:05:04.914 --> 00:05:10.377
+00:04:55.307 --> 00:05:00.553
 With a limit of forty, a chat waits one step, and fifty-seven percent of the cache is in use.
 
-00:05:11.077 --> 00:05:16.687
+00:05:01.253 --> 00:05:06.646
 In as many steps, it gives three times more answers. On a real chip, measure the time too.
 
-00:05:18.887 --> 00:05:23.826
+00:05:08.846 --> 00:05:13.594
 Can the limit be as high as you want? No. Blocks do not make new memory.
 
-00:05:24.526 --> 00:05:28.513
+00:05:14.294 --> 00:05:18.128
 With one hundred twenty customers, seventy chats run, and the cache is full.
 
-00:05:29.213 --> 00:05:34.822
+00:05:18.828 --> 00:05:24.219
 All chats grow with each token. When no block is free, the server pauses the newest chat.
 
-00:05:35.522 --> 00:05:39.695
+00:05:24.919 --> 00:05:28.939
 Later it must compute the text of this chat again. This costs time.
 
-00:05:40.395 --> 00:05:45.229
+00:05:29.639 --> 00:05:34.299
 In our test, this happened two hundred eight times. The log shows it as preemptions.
 
-00:05:45.929 --> 00:05:51.151
+00:05:34.999 --> 00:05:40.017
 So raise the limit in steps, for example from twelve to forty. Stop when such pauses come often.
 
-00:05:53.351 --> 00:05:58.543
+00:05:42.217 --> 00:05:47.200
 Now the texts fit. But for each new token, the chip must also read them.
 
-00:05:59.243 --> 00:06:03.869
+00:05:47.900 --> 00:05:52.348
 To compare all tokens of a long text with each other, it makes a very large table.
 
-00:06:04.569 --> 00:06:08.715
+00:05:53.048 --> 00:05:57.026
 The old way writes this table to the slow memory, and reads it back.
 
-00:06:09.415 --> 00:06:15.466
+00:05:57.726 --> 00:06:03.541
 FlashAttention computes one tile of the table at a time, in a memory that is ten times faster.
 
-00:06:16.166 --> 00:06:21.602
+00:06:04.241 --> 00:06:09.465
 Between the tiles, it keeps only three small results. The end result is the same.
 
-00:06:22.302 --> 00:06:25.927
+00:06:10.165 --> 00:06:13.645
 In most servers, this is already on. You only need to know its name.
 
-00:06:28.127 --> 00:06:31.727
+00:06:15.845 --> 00:06:19.305
 Do you work with these settings? It depends on who runs the model.
 
-00:06:32.427 --> 00:06:38.111
+00:06:20.005 --> 00:06:25.464
 You call a service of a company: you never see these blocks. But a shared start is often cheaper.
 
-00:06:38.811 --> 00:06:44.687
+00:06:26.164 --> 00:06:31.803
 You run a model on your laptop, for yourself: look only at the longest text that you allow.
 
-00:06:45.387 --> 00:06:49.944
+00:06:32.503 --> 00:06:36.884
 You run a server for many people: then these three numbers are your daily work.
 
-00:06:50.644 --> 00:06:55.937
+00:06:37.584 --> 00:06:42.675
 Begin with the real length of your requests. Without it, each limit is a guess.
 
-00:06:58.137 --> 00:07:00.671
+00:06:44.875 --> 00:06:47.312
 Four things to do, and four things to leave out.
 
-00:07:01.371 --> 00:07:06.537
+00:06:48.012 --> 00:06:52.971
 Do calculate the cache for one token. The model alone is never the full plan.
 
-00:07:07.237 --> 00:07:11.939
+00:06:53.671 --> 00:06:58.184
 Do measure how long your chats really are. The maximum says very little.
 
-00:07:12.639 --> 00:07:16.144
+00:06:58.884 --> 00:07:02.256
 Do look at three numbers: running, waiting, and cache usage.
 
-00:07:16.844 --> 00:07:21.335
+00:07:02.956 --> 00:07:07.271
 Do put the shared text at the start. Then many chats use the same blocks.
 
-00:07:22.035 --> 00:07:24.580
+00:07:07.971 --> 00:07:10.420
 Do not buy a larger chip before you read the log.
 
-00:07:25.280 --> 00:07:29.509
+00:07:11.120 --> 00:07:15.184
 Do not take the worst case as your limit. Most of the memory stays empty.
 
-00:07:30.209 --> 00:07:34.834
+00:07:15.884 --> 00:07:20.319
 Do not raise the limit without a test. Paused chats must be computed again.
 
-00:07:35.534 --> 00:07:41.275
+00:07:21.019 --> 00:07:26.530
 Do not allow very long texts for everybody. A chat of thirty-two thousand tokens takes a third.
 
-00:07:43.475 --> 00:07:48.827
+00:07:28.730 --> 00:07:33.870
 Now the whole picture. The memory holds the model and one block after the other.
 
-00:07:49.527 --> 00:07:53.881
+00:07:34.570 --> 00:07:38.753
 Each chat takes only what it needs, and its table finds the blocks again.
 
-00:07:54.581 --> 00:07:59.064
+00:07:39.453 --> 00:07:43.755
 The limit fits the real length of the chats, and Leo gets his answer at once.
 
-00:07:59.764 --> 00:08:05.858
+00:07:44.455 --> 00:07:50.315
 Now it is your turn. Open the config file of a model, and calculate the cache for one token.
 
-00:08:06.558 --> 00:08:11.284
+00:07:51.015 --> 00:07:55.546
 Then multiply it by the usual length of your chats. How many fit into your memory?

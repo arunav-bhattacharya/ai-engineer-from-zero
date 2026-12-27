@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Perfect in training |  | 46 s |
-| 2 | Long rules in each call |  | 33 s |
-| 3 | A new clerk in the mail room |  | 26 s |
-| 4 | He knows the stamps |  | 20 s |
-| 5 | Each part has its place |  | 28 s |
-| 6 | Three groups of messages |  | 26 s |
-| 7 | What the training changes |  | 30 s |
-| 8 | The full job: one settings file |  | 32 s |
-| 9 | The full job: watch two numbers |  | 28 s |
-| 10 | Stop at step twenty-five |  | 25 s |
-| 11 | The same form in the test |  | 37 s |
-| 12 | Three scores on the same messages |  | 32 s |
-| 13 | The full job: make one model |  | 33 s |
-| 14 | The full job: test the copy |  | 30 s |
-| 15 | When fine-tuning helps |  | 28 s |
-| 16 | Dos and don'ts |  | 34 s |
+| 1 | Perfect in training |  | 45 s |
+| 2 | Long rules in each call |  | 32 s |
+| 3 | A new clerk in the mail room |  | 25 s |
+| 4 | He knows the stamps |  | 19 s |
+| 5 | Each part has its place |  | 27 s |
+| 6 | Three groups of messages |  | 25 s |
+| 7 | What the training changes |  | 29 s |
+| 8 | The full job: one settings file |  | 31 s |
+| 9 | The full job: watch two numbers |  | 27 s |
+| 10 | Stop at step twenty-five |  | 24 s |
+| 11 | The same form in the test |  | 36 s |
+| 12 | Three scores on the same messages |  | 31 s |
+| 13 | The full job: make one model |  | 32 s |
+| 14 | The full job: test the copy |  | 29 s |
+| 15 | When fine-tuning helps |  | 27 s |
+| 16 | Dos and don'ts |  | 33 s |
 | 17 | The whole picture, and your turn |  | 26 s |
 
-Total: about 8:35.
+Total: about 8:18.
 
 ### 1. Perfect in training
 

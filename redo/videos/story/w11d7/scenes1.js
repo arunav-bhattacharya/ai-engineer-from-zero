@@ -8,6 +8,8 @@
     var F = { d: 34, r: 24, fs: 27 }, T = { rx: -6 }, at = function (x) { return Object.assign({ x: x, y: 420, z: 0 }, T); }, s = '';
     s += part(k.halo(170, 262, 42, 18) + k.draw('Figure', 170, 262, 1.6, OL) + label(170, 294, 'Olivia'), { on: 0, now: ['1@olivia', '3@she'] });
     s += t.duo(290, 120, 420, 'The voice messages', 'New model name: they work again', { on: 1, now: ['1@voice'], wait: '@writes' }, '#7FA487', t.G, { on: 1, wait: '@work' }) + t.duo(740, 120, 444, 'The label job', 'The same vendor, all day long', { on: 2, now: ['2@label'], wait: '@label' }, RED, 0, { on: 2, wait: '@thousands' });
+    // the change in the code: the old name goes, the new name comes
+    s += w.ide(290, 246, 894, 168, 'voice.py', { on: 1, off: 2, now: ['1@code'], wait: '@writes' }) + w.src(302, 326, 870, 12, 'model = ' + C.s('"old-voice-model"'), { on: 1, off: 2, now: [], wait: '@writes+200' }, 'del') + w.src(302, 370, 870, 12, 'model = ' + C.s('"new-voice-model"'), { on: 1, off: 2, now: ['1@name'], wait: '@new' }, 'add');
     s += part(label(737, 266, 'Must this job run on a model of our own?'), { on: 3, now: ['3@own'], wait: '@own' });
     var d = k.d3({ id: 'k2', g: 0, cam: [2500, '50% 60%'], items: [
       { k: 'a', t: 'Good enough?', sub: 'Screen 1: the test run', w: 330, h: 150, c: 'sky', f: F, at: at(266), up: 30, path: [[4, 'drop', L(4, '@good', 200), 760]] },
@@ -39,13 +41,27 @@
 
   // step 5: the doctor, one time
   S[5] = function () {
-    var g = { x: 336, y: 356, f: 1.34 }, DOC = { who: 'cu13', coat: 1, steth: 1, hair: '#7E7A78', cut: 'bob', pants: '#53606F', pantsD: '#434E5B' }, s = z.room('Clinic', g, 104, 66, { on: 0 }) + z.who('Olivia', g, -46, -10, { on: 0, now: ['2@olivia', '3@her'] }) + z.who(DOC, g, 26, -2, { on: 0, now: ['2@doctor', '3@nothing', '4@question'] }, { flip: 1 });
-    s += part(label(150, 566, 'Olivia'), { on: 0, now: ['2@olivia'] }) + part(label(500, 566, 'Doctor'), { on: 0, now: ['2@doctor'] }) + part(label(330, 566, 'Headache'), { on: 2, now: ['2@headache'], wait: '@headache' });
+    var g = { x: 390, y: 398, f: 1.66 }, DOC = { who: 'cu13', coat: 1, steth: 1, hair: '#7E7A78', cut: 'bob', pants: '#53606F', pantsD: '#434E5B' }, OU = -44, OV = -8, F = g.f, o = z.at(g, OU, OV), near = z.at(g, OU + 33, OV + 2), far = z.at(g, 30, -2), tb = z.at(g, 48, -42), bx = z.at(g, 48, -42, 28);
+    var s = z.room('Clinic', g, 104, 66, { on: 0 }), oh = function (q) { return Object.assign({}, OL, q); }, dh = function (q) { return Object.assign({}, DOC, { flip: 1 }, q); };
+    s += z.who(oh(), g, OU, OV, { on: 0, off: '5@glass', now: ['2@olivia', '3@her'] }) + z.who(oh({ pose: 'hold' }), g, OU, OV, { on: 5, now: ['5@glass'], wait: '@glass' });
+    // the doctor: she comes to Olivia at "first came", and holds the cuff and later the glass with her hands forward
+    s += '<g id="dr5">' + z.who(dh(), g, OU + 33, OV + 2, { on: 0, off: '3@blood', now: ['2@doctor', '3@nothing'] }) + z.who(dh({ pose: 'type' }), g, OU + 33, OV + 2, { on: 3, off: 4, now: ['3@blood'], wait: '@blood' }) + z.who(dh(), g, OU + 33, OV + 2, { on: 4, now: ['4@question'], wait: 0 }) + '</g>';
+    var px = function (x, y) { return [o[0] + x * F, o[1] - y * F]; }, c = px(8, 56), d = px(21, 40), nk = px(1, 71);
+    s += part('<path d="M' + c[0] + ',' + (c[1] + 6) + ' q4,30 ' + (d[0] - c[0]) + ',' + (d[1] - c[1]) + '" fill="none" stroke="#36425C" stroke-width="2.6" stroke-linecap="round"/><rect x="' + (c[0] - 9) + '" y="' + (c[1] - 11) + '" width="18" height="24" rx="4" fill="#4680DB" stroke="#2C4273" stroke-width="1.6"/><circle cx="' + d[0] + '" cy="' + d[1] + '" r="14" fill="#fff" stroke="#2C4273" stroke-width="2.4"/><path d="M' + (d[0] - 8) + ',' + (d[1] + 4) + ' a9,9 0 1 1 16,0" fill="none" stroke="#A9B7D0" stroke-width="2"/><path d="M' + d[0] + ',' + d[1] + ' l4,-7" stroke="#C15E4A" stroke-width="2.4" stroke-linecap="round"/>', t.KP({ on: 3, off: '3@look', now: [], wait: '@blood' }));
+    s += part('<ellipse cx="' + nk[0] + '" cy="' + nk[1] + '" rx="17" ry="10" fill="#4680DB" fill-opacity=".14" stroke="#3767B8" stroke-width="3.2"/>', t.KP({ on: 3, off: 4, now: [], wait: '@look' }));
+    // the pill in its box on a small table: closed from the start to the end
+    s += part(k.halo(tb[0], tb[1], 52, 26) + k.draw('PillTable', tb[0], tb[1], F) + k.draw('PillBox', bx[0], bx[1], F * .62), t.KP({ on: 2, now: ['2@pill', '5@pill', '5@box'], wait: '@pill' })) + part(label(tb[0] - 118, tb[1] + 32, 'Strong pill'), { on: 2, off: '5@pill', now: ['2@pill'], wait: '@pill' }) + part(label(tb[0] - 118, tb[1] + 32, 'Stays closed'), { on: 5, now: ['5@pill'], wait: '@pill' });
+    // the water goes from the hands of the doctor to the hands of Olivia
+    var gl = px(15, 42), from = [near[0] - 20 * F - gl[0], 0]; s += '<g id="gl5">' + part(k.draw('WaterGlass', gl[0], gl[1], F * .64), t.KP({ on: 5, now: ['5@glass', '5@water'], wait: '@got' })) + '</g>';
+    s += part(label(150, 624, 'Olivia'), { on: 0, now: ['2@olivia'] }) + part(label(540, 624, 'Doctor'), { on: 0, now: ['2@doctor'] }) + part(label(340, 624, 'Headache'), { on: 2, now: ['2@headache'], wait: '@headache' });
     s += t.duo(740, 116, 444, 'The model is slow', 'Many buy a larger computer', { on: 1, off: 2, now: ['1@slow', '1@larger'], wait: '@slow' }, RED, 0, { on: 1, off: 2, wait: '@buy' });
     s += t.duo(740, 116, 444, 'She wants a strong pill', 'But first, she gets nothing', { on: 2, now: ['2@pill', '3@nothing'], wait: '@pill' }, RED, 0, { on: 3, wait: '@nothing' });
     [['1. Blood pressure', 'normal', 3, '@blood'], ['2. The neck', 'normal', 3, '@neck'], ['3. Water today', 'one small coffee', 4, '@water']].forEach(function (q, i) { s += t.row(740, 268 + i * 56, 444, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, i === 2 ? t.BAD : 0); });
     s += t.duo(740, 440, 444, 'A large glass of water', 'The pill stays in the box', { on: 5, now: ['5@water', '5@pill'], wait: '@glass' }, '#7FA487', 0, { on: 5, wait: '@pill' });
-    return { s: s, dy: 0 };
+    var E = 'cubic-bezier(.4,0,.2,1)', D0 = [far[0] - near[0], far[1] - near[1]], go = {}; [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) {
+      if (n === 3) k.fly('dr5', mv, [[0, D0, 1], [L(3, '@first', 0), D0, 1, E], [L(3, '@first', 0) + 850, [0, 0], 1]]); else k.fly('dr5', mv, [[0, n < 3 ? D0 : [0, 0], 1]]);
+      if (n === 5) k.fly('gl5', mv, [[0, from, 1], [L(5, '@glass', 0) - 150, from, 1, E], [L(5, '@glass', 0) + 450, [0, 0], 1]]); else k.fly('gl5', mv, [[0, from, 1]]); }; });
+    return { s: s, dy: 0, go: go };
   };
 
   // step 6: the parts get their real names
