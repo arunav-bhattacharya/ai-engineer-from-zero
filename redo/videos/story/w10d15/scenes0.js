@@ -1,7 +1,7 @@
-/* Step 1, the opening in three parts: Olivia at her desk, the terminal with the price of the two models and her two test calls of the small one, and behind the scene a sum: the tries above the line, the right answers below it.
-   Two tries are wrong, and each one is paid, so below the line nothing stands. At the title the third try is right, and the sum has a result. */
+/* Step 1, the opening in three parts: Olivia at her desk, the terminal with the price of the two models and her two test calls of the small one, and behind the scene a coin machine: each try costs a coin, and the right answers come out into its tray.
+   Two tries are wrong, and each one is paid, so the tray is empty. At the title the third try is right, and the display shows what one right answer costs. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, H = 62, ST = 72, sc;
+  var k = KIT, S = k.S, t = k.studio, sc;
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y;
     return T.t(x, y, 'Price of each answer', 22, { b: 2, c: '#fff' }) + T.t(x, y + 36, 'Large model', 21, { c: T.dark.dim }) + T.svg(T.box(x, y + 66, w, 24, 6, '#C6D9F6', 0))
@@ -9,24 +9,30 @@
       + T.cmd('a0', x, y + 190, '$ python3 ask.py small') + T.you('a1', x, y + 230, w, ['Did my water payment', 'go through?']) + T.did('a2', x, y + 312, 'Yes, it went through.') + T.did('a3', x, y + 348, 'Check: status = failed', { bad: 1 })
       + T.cmd('a4', x, y + 398, '$ python3 ask.py small') + T.did('a5', x, y + 434, 'Yes, it went through.') + T.did('a6', x, y + 470, 'Check: status = failed', { bad: 1 });
   };
+  // the panel has the shape of its topic: a coin machine. Each try costs a coin, also the wrong one. The coins stand in the glass tube, the right answers come out into the tray
   var panel = function (B, T) {
-    // a text in the middle keeps 14 units to both ends of its bar, so it stays inside the limits of the page
-    var T0 = T; T = Object.assign({}, T0, { bar: function (id, x, y, w, h, s, o) { return o && o.mid ? T0.g(id, T0.bar(id + 'm', x, y, w, h, '', { fill: o.fill, sw: o.sw, r: o.r }) + T0.row(x + 14, y + h / 2 - 19, 38, s, o.z || 22, { b: o.b, c: o.c, w: w - 28, al: 'center' }), x + w / 2, y + h / 2) : T0.bar(id, x, y, w, h, s, o); } });
-    var x = B.x + 16, w = B.w - 32, y = B.y + 124, l = y + 3 * ST + 6, r = l + 20, c = r + H + 18, h = 656 - c;
-    var tr = function (i) { var v = y + i * ST; return T.svg(T.dash(x, v, w, H, 11)) + T.g('d' + i, T.row(x + 14, v, H, 'Try ' + (i + 1), 23, { c: T.MUT, w: w - 28, al: 'center' })) + T.g('t' + i, T.bar('b' + i, x, v, w, H, '', { fill: '#C6D9F6' }) + T.bar('x' + i, x, v, w, H, '', { fill: i < 2 ? '#F6D5CB' : '#CFE8DF' }) + T.svg('<circle cx="' + (x + 32) + '" cy="' + (v + H / 2) + '" r="18" fill="' + T.BLUE + '"/>') + T.row(x + 14, v, H, '$', 23, { b: 2, c: '#fff', w: 36, al: 'center' }) + T.row(x + 64, v, H, 'Try ' + (i + 1), 24, { b: 1 }) + T.g('w' + i, T.row(x + w - 118, v, H, i < 2 ? 'Wrong' : 'Right', 24, { b: 1, w: 100, al: 'right', c: i < 2 ? T.CLAY : '#23614A' }))); };
+    var d = T.d, C = d.c, x = B.x, y = B.y, w = B.w, rx = x + 82, rw = w - 98, RY = function (i) { return y + 112 + i * 62; }, tx = x + 43, CY = function (i) { return y + 268 - i * 48; }, dy = y + 310, ty = y + 456, tw = w - 114, kx = x + w - 48, ky = y + 520;
+    var tr = function (i) { var v = RY(i), ok = i > 1; return T.svg(T.box(rx, v, rw, 54, 4, '#fff', 1.3)) + T.g('d' + i, T.row(rx + 14, v, 54, 'Try ' + (i + 1), 23, { c: T.MUT })) + T.g('t' + i, T.svg(T.box(rx, v, rw, 54, 4, '#C6D9F6', 1.3))) + T.g('x' + i, T.svg(T.box(rx, v, rw, 54, 4, ok ? C.green : C.clay, 1.3))) + T.g('n' + i, T.row(rx + 14, v, 54, 'Try ' + (i + 1), 23, { b: 1 }))
+      + T.g('w' + i, T.row(rx + rw - 124, v, 54, ok ? 'Right' : 'Wrong', 23, { b: 1, w: 110, al: 'right', c: ok ? '#23614A' : T.CLAY })) + T.g('co' + i, T.svg(d.disc(tx, CY(i), 22, T.BLUE, 1.6) + d.disc(tx, CY(i), 17, 'none', 1.2, '#fff')) + T.row(tx - 22, CY(i) - 22, 44, '$', 24, { b: 2, c: '#fff', w: 44, al: 'center' }), tx, CY(i)); };
     return T.top('h1', '', 'What you pay for') + T.top('h2', '2', 'tries, 0 right', T.CLAY) + T.top('h3', '3', 'tries, 1 right')
-      + [0, 1, 2].map(tr).join('') + T.svg(T.box(x - 4, l, w + 8, 6, 3, T.INK, 0))
-      + T.svg(T.dash(x, r, w, H, 11)) + T.g('r0', T.row(x + 14, r, H, 'No right answer', 23, { c: T.MUT, w: w - 28, al: 'center' })) + T.bar('r1', x, r, w, H, '1 right answer', { fill: '#CFE8DF', z: 24, b: 1, mid: 1 })
-      + T.bar('k0', x, c, w, h, '', { fill: '#F3F6FB' }) + T.bar('k1', x, c, w, h, '', { fill: '#F6D5CB' }) + T.bar('k2', x, c, w, h, '', { fill: '#CFE8DF' }) + T.t(x + 14, c + 28, 'One right answer costs', 22, { w: w - 28, al: 'center' }) + T.g('q', T.t(x + 14, c + 60, '?', 62, { b: 2, w: w - 28, al: 'center', lh: 1.1 }), x + w / 2, c + 94) + T.g('q3', T.t(x + 14, c + 66, '3 tries', 48, { b: 2, w: w - 28, al: 'center', lh: 1.15, c: '#23614A' }), x + w / 2, c + 94);
+      + T.svg([x + 22, x + w - 72].map(function (q) { return T.box(q, y + 618, 50, 14, 3, C.mid, 1.4); }).join('') + T.box(x, y + 94, w, 526, 14, C.blue, 1.8)
+        // the tube for the coins, with its slot
+        + T.box(x + 16, y + 112, 54, 178, 4, '#fff', 1.5) + T.box(x + 22, y + 118, 42, 6, 3, C.ink, 0) + T.box(x + 16, dy, w - 32, 126, 6, C.ink, 0))
+      + [0, 1, 2].map(tr).join('')
+      + T.t(x + 16, dy + 16, 'One right answer costs', 21, { w: w - 32, al: 'center', c: '#D9E1F0' }) + T.g('q', T.t(x + 16, dy + 44, '?', 58, { b: 2, w: w - 32, al: 'center', lh: 1.15, c: '#fff' }), x + w / 2, dy + 78) + T.g('q1', T.t(x + 16, dy + 44, '?', 58, { b: 2, w: w - 32, al: 'center', lh: 1.15, c: '#F4B3A3' }), x + w / 2, dy + 78) + T.g('q3', T.t(x + 16, dy + 52, '3 tries', 46, { b: 2, w: w - 32, al: 'center', lh: 1.15, c: '#A9E0BC' }), x + w / 2, dy + 78)
+      // the tray and the handle
+      + T.svg(T.box(x + 16, ty, tw, 146, 5, C.mid, 1.6) + T.box(x + 26, ty + 10, tw - 20, 90, 3, '#fff', 1.4) + T.box(x + 26, ty + 10, tw - 20, 9, 2, C.ink, 0)) + T.row(x + 16, ty + 104, 38, 'Right answers', 21, { b: 1, w: tw, al: 'center' }) + T.g('r0', T.row(x + 26, ty + 32, 54, '0', 30, { c: T.MUT, w: tw - 20, al: 'center' }))
+      + T.g('r1', T.svg(T.box(x + 38, ty + 30, tw - 44, 58, 3, C.green, 1.5) + T.tick(x + 62, ty + 59, 13)) + T.row(x + 86, ty + 30, 58, '1 right', 24, { b: 2, c: '#23614A' }), x + 16 + tw / 2, ty + 59)
+      + T.svg(d.disc(kx, ky, 33, '#fff', 1.7) + d.many(12, function (n) { var u = n * Math.PI / 6; return d.disc(kx + 26.5 * Math.sin(u), ky - 26.5 * Math.cos(u), 1.6, C.ink, 0); })) + T.g('kn', T.svg(T.box(kx - 6, ky - 20, 12, 40, 6, C.ink, 0)), kx, ky);
   };
-  sc = k.scr({ id: 'f1', pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Olivia, developer', sad: [3, '@failed'], three: [0], off: [6, '@cost'], ray: [1, '@app'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
-  var NO = { o: 0 }, ON = { o: 1 }, drop = function (i, n, w, d) { sc.play('t' + i, { y: -26, o: 0 }, [[n, w, { y: 0, o: 1 }, 380, d]]); sc.play('d' + i, {}, [[n, w, NO, 140, d + 100]]); };
+  sc = k.scr({ id: 'f1', open: 1, pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Olivia, developer', sad: [3, '@failed'], three: [0], off: [6, '@cost'], cue: { want: ['No, it failed', [3, '@failed']], got: ['Yes, it went through', [3, '@but']] }, ray: [1, '@app'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
+  var NO = { o: 0 }, ON = { o: 1 }, drop = function (i, n, w, d) { sc.play('co' + i, { y: -150 + i * 48, o: 0 }, [[n, w, { o: 1 }, 80, d], [n, w, { y: 0 }, 380, d - 80]]); sc.play('t' + i, NO, [[n, w, ON, 240, d - 300]]); sc.play('n' + i, NO, [[n, w, ON, 240, d - 300]]); sc.play('d' + i, {}, [[n, w, NO, 140, d - 300]]); };
   [['c1', 1, '@finds'], ['a0', 2, '@asks'], ['a1', 2, '@did'], ['a2', 3, '@yes'], ['a3', 3, '@failed'], ['a4', 4, '@asks'], ['a5', 4, '@answer'], ['a6', 4, '@wrong']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
   drop(0, 3, '@model', 0); drop(1, 4, '@asks', -300); drop(2, 6, '@count', 0);
   sc.fade('x0', 0, [[3, '@failed', 1]]); sc.play('w0', NO, [[3, '@failed', ON]]); sc.fade('x1', 0, [[4, '@wrong', 1]]); sc.play('w1', NO, [[4, '@wrong', ON]]); sc.fade('x2', 0, [[6, '@tries', 1]]); sc.play('w2', NO, [[6, '@tries', ON]]);
-  sc.play('r1', { y: -74, o: 0 }, [[6, '@divide', { o: 1 }, 40], [6, '@divide', { y: 0 }, 560]]); sc.play('r0', {}, [[6, '@divide', NO, 140, 100]]);
-  sc.fade('k1', 0, [[5, '@much', 1], [6, '@right', 0]]); sc.fade('k2', 0, [[6, '@right', 1]]); sc.play('q', {}, [[5, '@much', { s: 1.25 }, 240], [5, '@much', { s: 1 }, 300], [6, '@right', NO, 140]]); sc.play('q3', NO, [[6, '@right', ON, 280, -160]]);
-  sc.play('h1', {}, [[4, '@wrong', NO, 140]]); sc.play('h2', NO, [[4, '@wrong', ON, 280, -160], [6, '@divide', NO, 140]]); sc.play('h3', NO, [[6, '@divide', ON, 280, -160]]);
+  sc.play('kn', {}, [[3, '@model', { rz: 90 }, 400], [4, '@asks', { rz: 180 }, 400, -300], [6, '@count', { rz: 270 }, 400]]); sc.play('r1', { y: -16, o: 0 }, [[6, '@divide', { y: 0, o: 1 }, 320]]); sc.play('r0', {}, [[6, '@divide', NO, 140, 100]]);
+  sc.play('q', {}, [[5, '@much', NO, 140]]); sc.play('q1', NO, [[5, '@much', { s: 1.25, o: 1 }, 240], [5, '@much', { s: 1 }, 300, -240], [6, '@right', NO, 140]]); sc.play('q3', NO, [[6, '@right', ON, 280, -160]]);
+  sc.play('h1', {}, [[4, '@wrong', NO, 140]]); sc.play('h2', NO, [[4, '@wrong', ON, 280, -160], [6, '@cost', NO, 140]]); sc.play('h3', NO, [[6, '@tries', ON, 280, 0]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Cost per', 'successful', 'task'], ['All tries,', 'divided by the right ones'], { on: 6, wait: '@cost+800' }, '@count', 92) + t.promise(92, 510, [['Measure it', '@measure'], ['Two numbers that mislead', '@two'], ['Choose the model', '@choose']], 7) };
   };

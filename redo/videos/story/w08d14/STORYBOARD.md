@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right amount, the wrong company |  | 45 s |
-| 2 | Where to start? |  | 29 s |
-| 3 | A cake for a wedding |  | 30 s |
+| 1 | The right amount, the wrong company |  | 44 s |
+| 2 | Where to start? |  | 28 s |
+| 3 | A cake for a wedding |  | 29 s |
 | 4 | What each part means |  | 23 s |
 | 5 | Write down what done means |  | 25 s |
-| 6 | Three ways to end |  | 26 s |
-| 7 | The harness runs one attempt |  | 36 s |
-| 8 | The loop acts after each attempt |  | 29 s |
-| 9 | What the loop hides |  | 35 s |
-| 10 | The graph puts steps in order |  | 33 s |
-| 11 | One layer at a time |  | 34 s |
-| 12 | Test the check itself |  | 33 s |
-| 13 | Now read the sentence |  | 42 s |
-| 14 | Which part do you need? |  | 27 s |
-| 15 | Dos and don’ts |  | 43 s |
-| 16 | The whole picture, and your turn |  | 30 s |
+| 6 | Three ways to end |  | 25 s |
+| 7 | The harness runs one attempt |  | 35 s |
+| 8 | The loop acts after each attempt |  | 28 s |
+| 9 | What the loop hides |  | 34 s |
+| 10 | The graph puts steps in order |  | 32 s |
+| 11 | One layer at a time |  | 33 s |
+| 12 | Test the check itself |  | 32 s |
+| 13 | Now read the sentence |  | 41 s |
+| 14 | Which part do you need? |  | 26 s |
+| 15 | Dos and don’ts |  | 41 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:41.
+Total: about 8:24.
 
 ### 1. The right amount, the wrong company
 

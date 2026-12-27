@@ -17,9 +17,11 @@
     var g = t.HOME, s = part(draw('HomeDesk', g.x, g.y, g.f, {}), KP({ on: 0 }));
     s += printer(g, { on: 0, off: '4@prints' }, {}) + printer(g, { on: 4, now: ['4@prints'], wait: '@prints' }, { sheet: 'stripe' });
     s += t.alice(g, -34, -10, { on: 0, now: ['1@alice', '4@she'] }, { pose: 'stand' });
+    var af = t.at(g, -34, -10);
+    s += part(label(150, 612, 'Alice', [af[0], af[1] + 6], { from: [162, 594] }), { on: 0, now: ['1@alice', '2@she', '4@she'] }) + t.inv(880, 224, 230, ST[2], { on: 2, off: '4@prints', now: ['2@invitations'], wait: '@invitations' }) + part(label(880, 350, 'An invitation for a party'), { on: 2, off: '4@prints', now: ['2@party'], wait: '@party' });
     COL.forEach(function (x, i) { [180, 310].forEach(function (y, j) { s += t.inv(x, y, 144, ST[i], { on: 4, now: [['4@stripe', '4@crooked', '5@clean'][i]], wait: L(4, '@six') + (j * 3 + i) * 260 }); }); });
     s += part(label(700, 408, 'A stripe'), { on: 4, now: ['4@stripe'], wait: '@stripe' }) + part(label(880, 408, 'Crooked'), { on: 4, now: ['4@crooked'], wait: '@crooked' }) + part(label(1060, 408, 'Clean'), { on: 5, now: ['5@clean'], wait: '@clean' });
-    s += part(label(300, 566, 'At home: 30 cents for a card'), { on: 2, now: ['2@thirty'], wait: '@thirty' }) + part(label(880, 540, 'Copy shop: 60 cents for a card'), { on: 3, now: ['3@sixty'], wait: '@sixty' });
+    s += part(label(400, 580, 'At home: 30 cents for a card'), { on: 2, now: ['2@thirty'], wait: '@thirty' }) + part(label(880, 540, 'Copy shop: 60 cents for a card'), { on: 3, now: ['3@sixty'], wait: '@sixty' });
     return { s: s };
   };
   S[4] = function () {
@@ -29,7 +31,7 @@
     s += part(label(300, 612, '4 cards: also paid'), { on: 1, now: ['1@paid'], wait: '@paid' }) + part(label(460, 344, '2 clean cards'), { on: 3, now: ['3@two'], wait: '@two' });
     s += t.paper(630, 112, 550, 262, 'Old printer at home', '#74977A', { on: 2, now: ['2@six'], wait: '@six' }) + t.row(630, 208, 550, '6 cards for 30 cents each', '$1.80', { on: 2, now: ['2@eighty'], wait: '@thirty' }) + t.row(630, 254, 550, 'Clean cards', '2', { on: 3, now: ['3@two'], wait: '@two' }) + t.row(630, 300, 550, 'One clean card: $1.80 ÷ 2', '90 cents', { on: 3, now: ['3@ninety'], wait: '@ninety' });
     s += t.paper(630, 408, 550, 120, 'Copy shop', NAVY, { on: 4, now: ['4@copy'], wait: '@copy' }) + t.row(630, 504, 550, 'One clean card', '60 cents', { on: 4, now: ['4@sixty'], wait: '@sixty' });
-    s += t.pic('CardPile', 690, 606, 1.5, { on: 5, now: ['5@printer'], wait: '@cheap' }, { n: 8 }) + part(label(0, 600, 'The cheap printer is the expensive one', null, { left: 734 }), { on: 5, now: ['5@expensive'], wait: '@expensive' });
+    s += t.pic('OldPrinter', 686, 616, 1.1, { on: 5, now: ['5@printer'], wait: '@cheap' }, {}) + part(label(0, 600, 'The cheap printer is the expensive one', null, { left: 734 }), { on: 5, now: ['5@expensive'], wait: '@expensive' });
     fly = function (f, i) { return function (mv) { var w = L(1, '@bad') + i * 320, dx = b[0] - f[1], dy = b[1] - 120 - f[2]; k.fly(f[0], mv, [[0, [0, 0], 1], [w, [0, 0], 1, 'cubic-bezier(.4,.1,.4,1)'], [w + 760, [dx, dy], 1, 'ease-in'], [w + 1080, [dx, dy + 60], 0]]); }; };
     go[1] = function (mv) { F.forEach(function (f, i) { fly(f, i)(mv); }); };
     [2, 3, 4, 5].forEach(function (n) { go[n] = function () { F.forEach(function (f) { k.fly(f[0], false, [[0, [b[0] - f[1], b[1] - 60 - f[2]], 0]]); }); }; });
@@ -47,7 +49,7 @@
   // step 6: thirty real tries in three trays
   S[6] = function () {
     var s = '', T = { rx: -10, ry: -8 }, Y = [180, 328, 476], N = [10, 4, 8], Q = [['Simple', 'How much is due?', 2, '@simple'], ['Messy', 'did it go thru, and ...', 3, '@messy'], ['No answer', 'My gas bill?', 4, '@without']], html = '', th = [], w = L(5, '@twenty');
-    Q.forEach(function (q, r) { var P = Object.assign({ x: 726, y: Y[r] }, T), i; html += v.glass('t6g' + r, 560, 100, '', { d: 60, r: 20, e: 7 }); th.push(['t6g' + r, [[q[2], P, 'slide', L(q[2], q[3]) - 200, 600]]]); s += w4.txt(96, Y[r] - 6, q[0], { on: q[2], now: [], wait: q[3] }, B) + w4.txt(96, Y[r] + 28, q[1], { on: q[2], wait: q[3] }, { c: 'k' }) + part(text(1184, Y[r] + 10, N[r] + ' of 10', { a: 'end', s: 'font-size:28px;font-weight:700' }), KP(r === 2 ? { on: 5, wait: '@thirty' } : { on: 6, wait: r ? '@messy' : '@simple' }));
+    Q.forEach(function (q, r) { var P = Object.assign({ x: 726, y: Y[r] }, T), i; html += v.glass('t6g' + r, 560, 100, '', { d: 60, r: 20, e: 7 }); th.push(['t6g' + r, [[q[2], P, 'slide', L(q[2], q[3]) - 200, 600]]]); s += w4.txt(96, Y[r] - 6, q[0], { on: q[2], now: [], wait: q[3] }, B) + w4.txt(96, Y[r] + 28, q[1], { on: q[2], wait: q[3] }, { c: 'k' }) + part(text(1184, Y[r] + 10, N[r] + ' of 10', { a: 'end', s: 'font-size:28px;font-weight:700' }), KP({ on: 6, wait: ['@simple', '@messy', '@last'][r] }));
       for (i = 0; i < 10; i++) { var I = v.on(P, { x: -239 + i * 53, y: 0, z: -12 }); html += v.solid('t6w' + r + i, '', 44, 58, 'sky', { d: 30, r: 10 }) + v.solid('t6x' + r + i, '', 44, 58, i < N[r] ? 'mint' : 'clay', { d: 30, r: 10 }); th.push(['t6w' + r + i, [[q[2], I, 'drop', L(q[2], q[3]) + 150 + i * 45, 480], [5, 0, 'cut', w + (r * 10 + i) * 30]]], ['t6x' + r + i, [[5, I, 'in', w + (r * 10 + i) * 30 - 40]]]); } });
     s += v.scene(html, { on: 0 }, 't6s', k.cam3) + part(label(0, 126, 'Three questions, ten times each', null, { left: 96 }), { on: 1, off: 2, now: ['1@three'], wait: '@three' }) + part(label(0, 572, '22 of 30 are right', null, { left: 96 }), { on: 5, now: ['5@twenty'], wait: '@twenty' }) + w4.note(1184, 580, 'Real runs of qwen3.5:4b', { on: 5, wait: '@small' }, 'end');
     return { s: s, go: k.d3(6, th) };
@@ -55,7 +57,7 @@
   // step 7: the real output of the script, and the price of each question
   S[7] = function () {
     var s = '', X = 96, W = 1088, z = 640 / 8651, R = [['All three', 3403, 2, '@three', NAVY, '3,403'], ['Simple', 2523, 3, '@two', '#5C8FD6', '2,523'], ['Messy', 8651, 4, '@eight', '#C4604A', '8,651']];
-    s += w4.term(X, 108, W, 164, 'w10/cost_per_success.py', { on: 0, now: [] }) + [['small model, all docs: 22 of 30 pass, 72,698 input + 2,170 output tokens', 1, '@tries', ['1@tokens']], ['  3,403 tokens per pass', 2, '@costs', ['2@costs']]].map(function (q, i) { return w4.cmd(X + 12, 190 + i * 46, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += w4.term(X, 108, W, 164, 'cost_per_success.py', { on: 0, now: [] }) + [['small model, all docs: 22 of 30 pass, 72,698 input + 2,170 output tokens', 1, '@tries', ['1@tokens']], ['  3,403 tokens per pass', 2, '@costs', ['2@costs']]].map(function (q, i) { return w4.cmd(X + 12, 190 + i * 46, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
     s += w4.txt(X, 326, 'Tokens for one right answer', { on: 2, wait: '@costs' }, B) + w4.txt(1184, 326, '74,868 / 22', { on: 2, wait: '@divide' }, { a: 'end', c: 'k' });
     s += R.map(function (q, i) { var y = 352 + i * 68; return w4.txt(X, y + 32, q[0], { on: q[2], wait: q[3] }) + part('<rect x="250" y="' + y + '" width="' + q[1] * z + '" height="46" rx="10" fill="' + q[4] + '"/>' + text(250 + q[1] * z + 18, y + 32, q[5], B), KP({ on: q[2], now: [], wait: q[3] })); }).join('');
     s += part(label(0, 590, '6 of 10 tries failed', null, { left: 250 }), { on: 4, now: ['4@failed'], wait: '@six' }) + part(label(0, 590, 'The price depends on the question', null, { right: 1184 }), { on: 5, now: ['5@depends'], wait: '@depends' });

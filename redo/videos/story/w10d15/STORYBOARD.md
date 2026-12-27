@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The cheap model tries again |  | 38 s |
-| 2 | A change of one line |  | 30 s |
-| 3 | Six cards from the old printer |  | 25 s |
-| 4 | The price of a clean card |  | 24 s |
-| 5 | The same sum for an app |  | 25 s |
-| 6 | Three questions, thirty tries |  | 34 s |
-| 7 | Divide by the right ones |  | 26 s |
-| 8 | Two numbers that mislead |  | 28 s |
-| 9 | Each call reads everything again |  | 28 s |
+| 1 | The cheap model tries again |  | 37 s |
+| 2 | A change of one line |  | 29 s |
+| 3 | Six cards from the old printer |  | 24 s |
+| 4 | The price of a clean card |  | 23 s |
+| 5 | The same sum for an app |  | 24 s |
+| 6 | Three questions, thirty tries |  | 33 s |
+| 7 | Divide by the right ones |  | 25 s |
+| 8 | Two numbers that mislead |  | 27 s |
+| 9 | Each call reads everything again |  | 27 s |
 | 10 | Take the pages out |  | 23 s |
-| 11 | Now the large model |  | 30 s |
-| 12 | Four times or twenty times |  | 32 s |
-| 13 | The table in the pull request |  | 31 s |
-| 14 | When do you need this number? |  | 30 s |
-| 15 | Dos and don'ts |  | 30 s |
-| 16 | The whole picture, and your turn |  | 32 s |
+| 11 | Now the large model |  | 29 s |
+| 12 | Four times or twenty times |  | 31 s |
+| 13 | The table in the pull request |  | 30 s |
+| 14 | When do you need this number? |  | 29 s |
+| 15 | Dos and don'ts |  | 29 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:46.
+Total: about 7:31.
 
 ### 1. The cheap model tries again
 

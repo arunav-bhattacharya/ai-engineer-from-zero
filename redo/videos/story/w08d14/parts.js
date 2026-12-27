@@ -13,8 +13,8 @@
 
 
   // ---- this video: the shop at the left, four work places in one row, and flat cards
-  var A = { x: 348, y: 420, f: 1.17 }, at = function (u, v, z, g) { g = g || A; var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  var ST = { baker: -114, deco: -50, helper: 14, packer: 78 }, TV = -14, PV = 13;
+  var A = { x: 376, y: 452, f: 1.3 }, at = function (u, v, z, g) { g = g || A; var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
+  var ST = { baker: -114, helper: -50, deco: 14, packer: 78 }, TV = -14, PV = 13;
   var WHO = {
     baker: { who: 'work', nr: 1, cap: 1, pose: 'type', top: '#8DA3C4', topD: '#6E86AB', skin: '#A97C5F', skinD: '#946A50', hair: '#2B2523' },
     helper: { who: 'work2', nr: 1, pose: 'carry', slip: 1, paper: '#2C4273', top: '#93AB90', topD: '#748D72', hair: '#A8663C', apron: '#F4EFE6' },
