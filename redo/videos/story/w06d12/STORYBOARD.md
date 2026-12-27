@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot names the wrong bank |  | 38 s |
-| 2 | Look at the log of the search |  | 38 s |
-| 3 | One card names the next one |  | 25 s |
-| 4 | The family tree in your data |  | 33 s |
-| 5 | You use a graph already |  | 28 s |
+| 1 | The bot names the wrong bank |  | 37 s |
+| 2 | Look at the log of the search |  | 36 s |
+| 3 | One card names the next one |  | 24 s |
+| 4 | The family tree in your data |  | 32 s |
+| 5 | You use a graph already |  | 27 s |
 | 6 | Two tables are enough |  | 26 s |
-| 7 | One query follows the links |  | 33 s |
-| 8 | The search finds the start |  | 27 s |
-| 9 | Test three ways |  | 28 s |
-| 10 | One name with too many links |  | 31 s |
-| 11 | A fact gets an end date |  | 29 s |
-| 12 | Who writes the links? |  | 36 s |
-| 13 | Do you need a graph? |  | 27 s |
-| 14 | Dos and don’ts |  | 32 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 7 | One query follows the links |  | 32 s |
+| 8 | The search finds the start |  | 26 s |
+| 9 | Test three ways |  | 27 s |
+| 10 | One name with too many links |  | 30 s |
+| 11 | A fact gets an end date |  | 28 s |
+| 12 | Who writes the links? |  | 35 s |
+| 13 | Do you need a graph? |  | 26 s |
+| 14 | Dos and don’ts |  | 31 s |
+| 15 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:42.
+Total: about 7:27.
 
 ### 1. The bot names the wrong bank
 

@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: Daniel in a cafe, his payment did not arrive, the phone with the name of a wrong bank, and behind the scene the two notes of the bot. The search finds note 1, and the bank stands in note 2. Both notes have the name ClearPath.
-   At the title the second note moves up until the two equal names lie on each other: one chain, from the company to the right bank. k.blocks draws the 3D diagrams of the later steps. */
+/* Step 1, the opening in three parts: Daniel in a cafe, his payment did not arrive, the phone with the name of a wrong bank, and behind the scene a pin board with the two notes of the bot. The search finds note 1, and the bank stands in note 2. Both notes have the name ClearPath.
+   At the title a thread goes from fact to fact, from the company over the equal name to the right bank. k.blocks draws the 3D diagrams of the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc;
   // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
@@ -20,25 +20,26 @@
     }
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
+  // the panel is a pin board: the two notes hang on it, and a thread goes from fact to fact, over the equal name from note 1 to note 2
   var panel = function (B, T) {
-    var x = B.x + 20, w = B.w - 40, y = B.y + 124, G = '#23614A', H = 74, N = [y + 50, y + 160, y + 300, y + 410];
-    var fact = function (id, i, s, c, col) { return T.g(id, T.svg(T.box(x + 28, N[i], w - 56, H, 13, c, 1.5)) + T.row(x + 28, N[i], H, s, 29, { b: 1, c: col, w: w - 56, al: 'center' })); };
-    var link = function (id, i) { return T.g(id, T.svg('<path d="M' + (x + w / 2) + ' ' + (N[i] + H) + 'V' + N[i + 1] + '" stroke="' + T.BLUE + '" stroke-width="6"/>')); };
-    var note = function (i, v, s) { return T.g('n' + i, T.svg(T.box(x, v, w, 240, 16, '#EEF3FB', 1.4)) + T.row(x + 28, v + 7, 38, s, 23, { b: 1 })); };
-    var tag = function (id, v, m, s, c) { return T.g(id, T.svg(m(x + w - 160, v + 26, 12)) + T.row(x + w - 140, v + 7, 38, s, 22, { b: 1, c: c })); };
+    var d = T.d, C = d.c, x = B.x, w = B.w, y = B.y, G = '#23614A', H = 60, W = 292, N = [[x + 32, y + 126], [x + w - 32 - W, y + 398]], P = [];
+    var note = function (i, s) { var q = N[i]; return T.svg(d.sheet(q[0], q[1], W, 208, '#fff', 0) + d.disc(q[0] + W / 2, q[1] + 1, 7.5, C.mid, 1.4) + d.disc(q[0] + W / 2, q[1] + 1, 2.6, '#fff', 0)) + T.row(q[0] + 18, q[1] + 10, 34, s, 22, { b: 1 }); };
+    var fact = function (i, j, s, id) { var q = N[i], v = q[1] + 50 + j * 78; P[2 * i + j] = [q[0] + W - 40, v + H / 2]; return T.svg(d.box(q[0] + 16, v, W - 32, H, 6, C.pale, 1.3)) + T.g(id, T.svg(d.box(q[0] + 16, v, W - 32, H, 6, j && i ? C.green : '#C6D9F6', 1.5))) + T.row(q[0] + 34, v, H, s, 25, { b: 1 }); };
+    var tag = function (id, i, m, s, c, wide) { var q = N[i]; return T.g(id, T.svg(m(q[0] + W - 24 - wide, q[1] + 27, 11)) + T.row(q[0] + W - 7 - wide, q[1] + 10, 34, s, 21, { b: 1, c: c })); };
+    var pin = function (q) { return d.disc(q[0], q[1], 8.5, C.deep, 1.4) + d.disc(q[0], q[1], 2.8, '#fff', 0); }, r = d.rnd(5);
+    var n0 = note(0, 'Note 1') + fact(0, 0, 'Orchard Water', 'a9') + fact(0, 1, 'ClearPath', 'b9'), n1 = note(1, 'Note 2') + fact(1, 0, 'ClearPath', 'c9') + fact(1, 1, 'Cedar Bank', 'd9');
+    var thread = function (id, i) { var a = P[i], b = P[i + 1]; return T.g(id, T.svg(d.line('M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1], T.BLUE, 3.6) + pin(a) + pin(b))); };
     return T.top('h0', '', 'The bot knows the bank') + T.top('h1', '2', 'notes, and 1 is found', T.CLAY) + T.top('h2', '', 'It follows the link')
-      + note(0, y, 'Note 1') + note(1, y + 250, 'Note 2') + tag('t0', y, T.tick, 'Found', G) + tag('t1', y + 250, T.cross, 'Not found', T.CLAY)
-      + link('k0', 0) + fact('a', 0, 'Orchard Water', '#C6D9F6') + fact('b', 1, 'ClearPath', '#FFFFFF') + fact('b9', 1, 'ClearPath', '#C6D9F6')
-      + T.g('two', link('k1', 2) + fact('c', 2, 'ClearPath', '#FFFFFF') + fact('d', 3, 'Cedar Bank', '#CFE8DF', G))
-      + T.g('gl', T.row(x + 28, y + 7, 38, 'The graph', 23, { b: 1 })) + T.g('res', T.svg(T.box(x, y + 396, w, 88, 14, '#CFE8DF', 1.4) + T.tick(x + 42, y + 440, 16)) + T.row(x + 74, y + 396, 88, 'The right bank', 27, { b: 1, c: G }));
+      + T.svg(d.box(x, y + 92, w, 540, 6, C.mid, 1.8) + d.box(x + 14, y + 106, w - 28, 512, 2, C.blue, 1.3) + d.many(150, function () { return d.disc(x + 22 + r() * (w - 44), y + 114 + r() * 496, 1.5, '#A9BFE4', 0); }) + [[x + 7, y + 99], [x + w - 7, y + 99], [x + 7, y + 625], [x + w - 7, y + 625]].map(function (q) { return d.disc(q[0], q[1], 2.6, '#fff', 1); }).join(''))
+      + T.g('n0', n0) + T.g('n1', n1) + tag('t0', 0, T.tick, 'Found', G, 62) + tag('t1', 1, T.cross, 'Not found', T.CLAY, 98) + T.g('res', T.svg(T.tick(P[3][0] - 44, P[3][1], 13)))
+      + thread('k2', 2) + thread('k1', 1) + thread('k0', 0) + T.g('pa', T.svg(pin(P[0])));
   };
-  sc = k.scr({ id: 'h1', pair: 'daniel-phone', clean: 1, tag: 'Daniel, customer', app: 'Help bot', sad: [2, '@not'], three: [3, '@right'], off: [5, '@graph'], panel: panel,
+  sc = k.scr({ open: 1, id: 'h1', pair: 'daniel-phone', clean: 1, tag: 'Daniel, customer', app: 'Help bot', sad: [2, '@not'], three: [3, '@right'], off: [5, '@graph'], cue: { want: ['Cedar Bank', [3, '@cedar']], got: ['Harbor Bank', [2, '@but']] }, panel: panel,
     chat: [{ me: ['My payment to', 'Orchard Water', 'did not arrive.'], on: [1, '@money'] }, { me: ['Which bank', 'got it?'], on: [1, '@which'] }, { from: 'Help bot', it: ['Harbor Bank.'], think: [2, '@bot'], on: [2, '@harbor'] }, { bad: 'Not there', on: [2, '@not'] }] });
-  sc.play('n0', { in: 1 }, [[3, '@facts', {}, 320, 200], [5, '@first', { o: 0 }, 260, 300]]); ['k0', 'a', 'b'].forEach(function (id) { sc.play(id, { in: 1 }, [[3, '@facts', {}, 320, 200]].concat(id === 'b' ? [[5, '@link', { o: 0 }, 20, -250]] : [])); });
-  sc.play('n1', { in: 1 }, [[3, '@bank', {}, 320, 100], [5, '@first', { o: 0 }, 260, 300]]);
-  // note 2 moves up until ClearPath lies on ClearPath
-  sc.play('two', { in: 1 }, [[3, '@bank', {}, 320, 100], [5, '@follow', { y: -140 }, 900]]); sc.play('c', {}, [[5, '@link', { o: 0 }, 20, -250]]); sc.play('b9', { o: 0 }, [[5, '@link', { o: 1 }, 20, -250]]);
-  sc.play('gl', { o: 0 }, [[5, '@follow', { o: 1 }, 300]]); sc.play('t0', { in: 1 }, [[4, '@finds', {}, 320], [5, '@graph', { o: 0 }, 200]]); sc.play('t1', { in: 1 }, [[4, '@one', {}, 320], [5, '@graph', { o: 0 }, 200]]);
+  sc.play('n0', { in: 1 }, [[3, '@facts', {}, 320, 200]]); sc.play('n1', { in: 1 }, [[3, '@bank', {}, 320, 100]]);
+  // the thread: from the first fact to the next one, over ClearPath in both notes
+  sc.play('pa', { o: 0 }, [[5, '@first', { o: 1 }, 200]]); sc.play('k0', { o: 0 }, [[5, '@follow', { o: 1 }]]); sc.play('k1', { o: 0 }, [[5, '@link', { o: 1 }]]); sc.play('k2', { o: 0 }, [[5, '@next', { o: 1 }, 320, 100]]);
+  sc.fade('a9', 0, [[5, '@first', 1]]); sc.fade('b9', 0, [[5, '@follow', 1]]); sc.fade('c9', 0, [[5, '@link', 1]]); sc.fade('d9', 0, [[5, '@next', 1, 320, 100]]); sc.play('t0', { in: 1 }, [[4, '@finds', {}, 320], [5, '@graph', { o: 0 }, 200]]); sc.play('t1', { in: 1 }, [[4, '@one', {}, 320], [5, '@graph', { o: 0 }, 200]]);
   sc.play('res', { in: 1 }, [[5, '@next', {}, 340, -100]]);
   sc.play('h0', {}, [[4, '@two', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@two', { o: 1 }, 260, -170], [5, '@graph', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@graph', { o: 1 }, 260, -170]]);
   S[1] = function () {

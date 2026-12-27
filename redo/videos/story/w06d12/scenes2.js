@@ -19,6 +19,9 @@
     var ln = function (p, q, o, c, wd) { return part('<path d="M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' L' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + '" stroke="' + c + '" stroke-width="' + wd + '"/>', KP(o)); };
     for (i = 0; i < N; i++) s += ln(A[i], A[(i + 1) % N], { on: 2, wait: L(2, '@links') + i * 40 }, '#B9C3D6', 2) + (i % 3 === 0 ? ln(A[i], A[(i + 5) % N], { on: 2, wait: L(2, '@links') + 300 + i * 40 }, '#B9C3D6', 2) : '') + ln(A[i], [CX, CY], { on: 3, now: [], wait: L(3, '@link') + i * 60 }, RE, 2.6);
     A.forEach(function (p, n) { I.push({ k: 'p' + n + 'x', t: '', w: 50, h: 42, c: 'sky', d: 30, r: 13, p: { x: p[0], y: p[1], rx: -13, ry: -8 }, b: 1, at: L(1, '@trap') + n * 60, way: 'drop', up: 50, hop: [[2, L(2, '@people') + n * 30], [4, L(4, '@people') + n * 40]] }); });
+    // 1: what a hub is; it goes away before the test of sentence 2
+    A.forEach(function (p, n) { s += ln(p, [CX, CY], { on: 1, off: 2, now: [], wait: L(1, '@many') + n * 40 }, '#8DA3C4', 2.6); });
+    I.push({ k: 'e', t: 'Hub', w: 150, h: 80, c: 'blue', fs: 32, d: 54, r: 18, p: P(CX, CY), b: 1, at: L(1, '@one'), way: 'drop', up: 100, off: [2, 0, CX, CY], hop: [] });
     I.push({ k: 'h', t: 'Shared computer', w: 236, h: 80, c: 'clay', fs: 26, d: 54, r: 18, p: P(CX, CY), b: 3, at: L(3, '@shared'), way: 'drop', up: 100, hop: [] });
     s += w.txt(X, 136, 'Hub: one name with very many links', { on: 1, now: ['1@hub'], wait: '@hub' }, B);
     s += w.txt(770, 200, 'Paths with 3 hops', { on: 2, now: ['2@paths'], wait: '@paths' }, { c: 'k' }) + w.txt(770, 262, '35', { on: 2, now: ['2@thirty'], wait: '@thirty' }, { s: 'font-size:48px;font-weight:700' }) + w.txt(860, 256, 'without the hub', { on: 2, wait: '@thirty' }) + w.txt(770, 340, '14,030', { on: 4, now: ['4@fourteen'], wait: '@fourteen' }, { s: 'font-size:48px;font-weight:700;fill:' + BAD }) + w.txt(950, 334, 'with one hub', { on: 4, wait: '@fourteen' });

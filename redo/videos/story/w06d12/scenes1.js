@@ -15,12 +15,15 @@
   // step 3: the family cards, and then the tree
   S[3] = function () {
     var s = '', Y = 500, C = [250, 640, 1010];
-    s += w.txt(X, 134, 'A box with family cards', { on: 1, wait: '@box' }, B);
-    s += t.card(X, 158, 420, 'Karl, your grandfather', [['Mother', 'Anna'], ['Village', '?']], { on: 1, now: ['1@card'], wait: '@card' }, [['2@names'], ['2@live']]) + t.card(620, 158, 420, 'Anna', [['Lived in', 'Oakfield']], { on: 3, now: ['3@anna'], wait: '@anna' }, [['3@village']]);
+    // the box with one card for each person; a card comes out of it and grows to its place
+    var BX = [640, 560], slip = function (id, n) { return part('<g id="' + id + '"><rect x="-210" y="-80" width="420" height="160" rx="12" fill="#fff" stroke="#C48C7D" stroke-width="2"/><path d="M-210,-34 V-68 a12,12 0 0 1 12,-12 H198 a12,12 0 0 1 12,12 V-34 Z" fill="#E9B8A9"/></g>', { on: n, off: n + 1, cls: 'plain keep' }); };
+    s += part('<ellipse class="halo" cx="' + BX[0] + '" cy="' + (BX[1] + 4) + '" rx="150" ry="72"/>' + k.draw('CardBox', BX[0], BX[1], 6.4, { n: 6 }), KP({ on: 1, off: 4, now: ['1@box'], wait: '@box' })) + part(k.label(0, 540, 'One card for each person', null, { left: 800 }), { on: 1, off: 4, now: ['1@each'], wait: '@each' }) + slip('fk', 1) + slip('fa', 3);
+    s += t.card(X, 158, 420, 'Karl, your grandfather', [['Mother', 'Anna'], ['Village', '?']], { on: 1, now: ['1@family'], wait: L(1, '@family', 50) }, [['2@names'], ['2@live']]) + t.card(620, 158, 420, 'Anna', [['Lived in', 'Oakfield']], { on: 3, now: ['3@anna'], wait: L(3, '@anna', 500) }, [['3@village']]);
     s += w.ar('M528,234 H590', [602, 234], { on: 3, wait: '@next' });
     s += t.man(C[0], Y, 1.3, F.karl, { on: 4, now: ['4@family'], wait: '@draw' }) + t.man(C[1], Y, 1.3, F.anna, { on: 4, now: ['4@family'], wait: L(4, '@draw') + 300 }) + t.place('Village', C[2], Y - 16, .86, { on: 4, now: ['4@family'], wait: L(4, '@draw') + 600 }) + ['Karl', 'Anna', 'Oakfield'].map(function (n, i) { return w.tag(n, C[i], Y + (i === 2 ? 74 : 44), { on: 4, wait: L(4, '@draw') + i * 300 }); }).join('');
     s += t.link(C[0] + 48, C[1] - 48, Y - 40, 'mother', { on: 4, now: ['4@lines'], wait: '@follow' }, '#A06353') + t.link(C[1] + 48, C[2] - 110, Y - 40, 'lived in', { on: 4, now: ['4@lines'], wait: L(4, '@follow') + 500 }, '#A06353') + w.note(1184, 634, 'Example family', { on: 1 }, 'end');
-    return { s: s };
+    var out = function (id, n, u, x, y) { return function (mv) { var b = [BX[0], BX[1] - 90]; k.morph(id, mv, [[0, b, .3, 0], [Math.max(1, u - 850), b, .3, 0], [Math.max(2, u - 700), b, .3, 1, 'ease-in-out'], [u + 50, [x, y], 1, 1], [u + 350, [x, y], 1, 0]]); }; };
+    return { s: s, go: { 1: out('fk', 1, L(1, '@family'), X + 210, 238), 3: out('fa', 3, L(3, '@anna', 500), 830, 238) } };
   };
 
   S[4] = function () {

@@ -61,7 +61,8 @@
   };
   // the hall of an office with the person at the door and a visitor
   h.hall = function (g, oG, oV) {
-    var a = h.at(g, 14, 40), b = h.at(g, -30, -30);
-    return part(P.draw('FlatHall', g.x, g.y, g.f, {}), KP({ on: 0 })) + k.solid(k.draw('Inspector', a[0], a[1], g.f * 1.05, { flip: 1 }), oG, k.halo(a[0], a[1], 32 * g.f, 15 * g.f)) + k.solid(k.draw('Figure', b[0], b[1], g.f * 1.05, Object.assign({}, k.CAST.Tom, { pose: 'carry' })), oV, k.halo(b[0], b[1], 32 * g.f, 15 * g.f));
+    var a = h.at(g, 14, 40), b = h.at(g, -30, -30), VIS = k.solid(k.draw('Figure', b[0], b[1], g.f * 1.05, Object.assign({}, k.CAST.Tom, { pose: 'carry' })), oV, k.halo(b[0], b[1], 32 * g.f, 15 * g.f));
+    // the visitor (id vis) walks to the green door behind the person, and it is open then: oV.open = the time of the open door
+    return part(P.draw('FlatHall', g.x, g.y, g.f, {}), KP({ on: 0 })) + part('<g transform="translate(' + g.x + ' ' + g.y + ') scale(' + g.f + ')"><g transform="' + P.onU(0, 0, 66, 100) + '">' + P.r(-46, 28, 36, 72, '#3F6266', { s: 1, w: .8 }) + P.r(-46, 28, 7, 72, '#74A8AA', { s: 1, w: .8 }) + '</g></g>', KP(oV.open)) + '<g id="vis">' + VIS + '</g>' + k.solid(k.draw('Inspector', a[0], a[1], g.f * 1.05, { flip: 1 }), oG, k.halo(a[0], a[1], 32 * g.f, 15 * g.f));
   };
 })();
