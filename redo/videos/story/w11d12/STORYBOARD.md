@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One hundred times too much |  | 39 s |
-| 2 | Forty-eight test calls |  | 27 s |
+| 1 | One hundred times too much |  | 38 s |
+| 2 | Forty-eight test calls |  | 26 s |
 | 3 | An order in a loud kitchen |  | 24 s |
-| 4 | The same order for a payment |  | 24 s |
-| 5 | Speech at the two ends |  | 31 s |
-| 6 | Code reads the numbers |  | 33 s |
-| 7 | Why the amount goes wrong |  | 24 s |
-| 8 | Why the bill number goes wrong |  | 28 s |
-| 9 | First check: the records |  | 26 s |
-| 10 | Second check: the caller |  | 29 s |
-| 11 | The full job: measure the rules |  | 29 s |
-| 12 | The wait after her last word |  | 28 s |
-| 13 | A yes that comes too early |  | 27 s |
-| 14 | When do you build one? |  | 28 s |
-| 15 | Dos and don’ts |  | 36 s |
-| 16 | The whole picture, and your turn |  | 24 s |
+| 4 | The same order for a payment |  | 23 s |
+| 5 | Speech at the two ends |  | 30 s |
+| 6 | Code reads the numbers |  | 32 s |
+| 7 | Why the amount goes wrong |  | 23 s |
+| 8 | Why the bill number goes wrong |  | 27 s |
+| 9 | First check: the records |  | 25 s |
+| 10 | Second check: the caller |  | 28 s |
+| 11 | The full job: measure the rules |  | 28 s |
+| 12 | The wait after her last word |  | 27 s |
+| 13 | A yes that comes too early |  | 26 s |
+| 14 | When do you build one? |  | 27 s |
+| 15 | Dos and don’ts |  | 35 s |
+| 16 | The whole picture, and your turn |  | 23 s |
 
-Total: about 7:38.
+Total: about 7:23.
 
 ### 1. One hundred times too much
 

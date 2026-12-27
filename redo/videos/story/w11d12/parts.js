@@ -37,7 +37,7 @@
     // the kitchen: the cook at the stove, Rosa with a phone behind the table. m: { cook, rosa, note, room } = when they glow; soup: { on, wait }; note: the words on the paper
     kitchen: function (g, o, m, soup) {
       var a = at(g, 20, 30), b = at(g, -64, 12), c = at(g, -26, -30), d = at(g, -40, -28, 30), s = part(k.under(g.x, g.y, 118, 76, g.f) + draw('Kitchen', g.x, g.y, g.f), KP(Object.assign({}, o, { now: m.room || [] })));
-      s += part('<ellipse class="halo" cx="' + a[0] + '" cy="' + (a[1] - 40 * g.f) + '" rx="' + 32 * g.f + '" ry="' + 44 * g.f + '"/>' + draw('Cook', a[0], a[1], g.f, { cap: 1, hair: '#2B2523', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', top: '#8793AC', topD: '#6F7C97' }), KP(Object.assign({}, o, { now: m.cook || [] })));
+      s += part('<ellipse class="halo" cx="' + a[0] + '" cy="' + (a[1] - 40 * g.f) + '" rx="' + 32 * g.f + '" ry="' + 44 * g.f + '"/>' + draw('Cook', a[0], a[1], g.f, { who: 'work', nr: 1, cap: 1, hair: '#2B2523', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', top: '#8793AC', topD: '#6F7C97' }), KP(Object.assign({}, o, { now: m.cook || [] })));
       s += part('<ellipse class="halo" cx="' + b[0] + '" cy="' + (b[1] - 40 * g.f) + '" rx="' + 32 * g.f + '" ry="' + 44 * g.f + '"/>' + draw('Cook', b[0], b[1], g.f, Object.assign({ pose: 'phone' }, k.CAST.Rosa)), KP(Object.assign({}, o, { now: m.rosa || [] })));
       s += k.solid(draw('KitchenTable', c[0], c[1], g.f), KP(o));
       s += part('<path d="M' + (d[0] - 17) + ',' + d[1] + ' l17,-9 l17,9 l-17,9 Z" fill="#fff" stroke="#46536E" stroke-width="1.6" stroke-linejoin="round"/><path d="M' + (d[0] - 7) + ',' + d[1] + ' l10,-5 M' + (d[0] - 1) + ',' + (d[1] + 3) + ' l10,-5" stroke="#8793AC" stroke-width="2"/>', KP(m.noteOn || o));

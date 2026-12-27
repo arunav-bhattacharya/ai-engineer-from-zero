@@ -19,6 +19,19 @@
     s += '<rect x="' + n(x - 12) + '" y="' + n(y - 62) + '" width="28" height="19" rx="4" fill="#5B7195" stroke="#3E4F70" stroke-width="1.1"/><path d="M' + n(x - 12) + ',' + n(y - 57) + ' l-10,-4 v17 l10,-4 Z" fill="#8DA3C4" stroke="#3E4F70" stroke-width="1.1" stroke-linejoin="round"/><circle cx="' + n(x - 2) + '" cy="' + n(y - 68) + '" r="6.6" fill="#8DA3C4" stroke="#3E4F70" stroke-width="1.1"/><circle cx="' + n(x + 10) + '" cy="' + n(y - 68) + '" r="6.6" fill="#8DA3C4" stroke="#3E4F70" stroke-width="1.1"/>';
     return s + '<circle cx="' + n(x + 10) + '" cy="' + n(y - 52) + '" r="2.4" fill="#C07F6E"/>';
   };
+  // ---- an open drawer of the CookCounter with the salt in it. (x, y): the place of the counter
+  K.SaltDrawer = function (x, y) {
+    var q = Q(x, y, 0, -24, 17);
+    return box(x, y, -12, 12, -32, -15, 13, 24, { t: '#F4F1EB', l: '#F4F1EB', r: '#DDD5C8' }) + P.well(x, y, -10.4, 10.4, -30.4, -16, 24, 8, 1.5, '#8D8372', '#A89D8A') + K.Salt(q[0], q[1]);
+  };
+  // ---- a pot, and a small stove for a home with the pot on it. o.steam: it is hot
+  K.SoupPot = function (x, y, o) {
+    return '<g transform="translate(' + n(x) + ' ' + n(y) + ')"><path d="M-9.500,-12 V-2 Q-9.500,2.600 0,2.600 Q9.500,2.600 9.500,-2 V-12 Z" fill="#8DA3C4" stroke="#3E4F70" stroke-width=".9"/><path d="M-9.500,-9 h-3.600 M9.500,-9 h3.600" stroke="#3E4F70" stroke-width="2" stroke-linecap="round"/><ellipse cx="0" cy="-12" rx="9.500" ry="4.200" fill="#C3D0E4" stroke="#3E4F70" stroke-width=".9"/><ellipse cx="0" cy="-11.600" rx="7.600" ry="3" fill="#E3B27A"/>' + (o && o.steam ? '<path d="M-3.400,-19 q-2,-3 0,-5.600 q2,-2.600 0,-5.400 M3,-19 q-2,-3 0,-5.600 q2,-2.600 0,-5.400" fill="none" stroke="#8792A8" stroke-width="1.300" stroke-linecap="round"/>' : '') + '</g>';
+  };
+  K.HomeStove = function (x, y) {
+    var p = Q(x, y, 0, 0, 31);
+    return box(x, y, -16, 16, -14, 14, 0, 30, { t: '#46536E', l: '#F4F1EB', r: '#DDD5C8' }) + g('translate(' + n(x - 14) + ' ' + n(y - 1) + ')', '<path d="M-12,-19.500 L12,-7.500 V6.500 L-12,-5.500 Z" fill="#5A6884" stroke="#3E4F70" stroke-width=".9" stroke-linejoin="round"/>') + K.SoupPot(p[0], p[1], { steam: 1 });
+  };
   var t = {
     B: B, bold: bold, KP: KP, RED: '#C07F6E', hl: hl, L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },
     tag: function (s, x, y, o, f) { return part(label(x, y, s, null, f), o); }, ltag: function (s, x, y, o, f) { return part(label(0, y, s, null, Object.assign({ left: x }, f)), o); },

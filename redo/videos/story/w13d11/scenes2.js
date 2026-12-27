@@ -17,7 +17,7 @@
   // step 11: one line in the manifest, all five checks pass
   S[11] = function () {
     var X = 324, W = 860, q = C.s, s = k.person('Zoe', 190, 280, 1.6, { on: 0, now: ['2@zoe', '3@she'] }), D = ['deps', 'results', 'tests', 'docs', 'secrets'];
-    s += w.ide(X, 110, W, 150, 'projects.json', { on: 0 }, 'JSON') + code(X, 188, W, [[q('"helper/protected_check.py"') + ',', 0, 0], [q('"helper/protected_starter.py"') + ',', 1, '@one', ['1@line', '1@starter']]], 38, 12);
+    s += w.ide(X, 110, W, 150, 'projects.json', { on: 0 }, 'JSON') + code(X, 188, W, [[q('"helper/check.py"') + ',', 0, 0], [q('"helper/starter.py"') + ',', 1, '@one', ['1@line', '1@starter']]], 38, 12);
     s += w.term(X, 284, W, 256, 'Terminal', { on: 2, wait: '@runs' }) + D.map(function (n, i) { return w.cmd(X + 12, 356 + i * 34, 400, '  ' + (n + '         ').slice(0, 9) + 'ok', { on: 2, now: [i === 2 ? '2@fourteen' : '2@five'], wait: i === 2 ? '@fourteen' : '@five' }); }).join('') + w.tag('14 of 14 tests', 960, 424, { on: 2, now: ['2@fourteen'], wait: '@fourteen' });
     s += w.tag('The program did not change', 540, 584, { on: 3, now: ['3@change', '3@right'], wait: '@change' }) + w.tag('Only the list', 900, 584, { on: 4, now: ['4@list'], wait: '@list' });
     return { s: s };

@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: Zoe in a job interview, the video call with the shared whiteboard, and behind the scene the score sheet of the interviewer: five parts with two points each. Boxes and arrows fill the board, and only the flow gets its points. Then two parts are asked for, tests and cost: zero.
-   At the title the sheet has five full parts, each with a number. k.d3 holds the solid pieces of the later steps. */
+/* Step 1, the opening in three parts: Zoe in a job interview, the video call with the shared whiteboard, and behind the scene the points of the interviewer on an abacus: five rods for five parts, with two beads on each. Boxes and arrows fill the board, and only the beads of the flow go to the right. Then two parts are asked for, tests and cost: zero.
+   At the title all beads are at the right, and each part has a number. k.d3 holds the solid pieces of the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -21,7 +21,7 @@
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   var gone = function (p, a) { return [[0, p], [a, p], [a + 1, P(p, { s: .001 })], [a + 20, { o: 0 }]]; }, come = function (p, a) { return [[0, P(p, { o: 0 })], [a - 1, P(p, { o: 0 })], [a, P(p, { s: .9 }), t.OUT], [a + 260, p]]; };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE, gone: gone, come: come };
-  var sc, BOX = ['App', 'Chat', 'Model', 'Queue', 'Search', 'Files', 'Users', 'Agent', 'API', 'Cache', 'Store', 'Log'], BW = 80, BG = 15, BH = 48, BP = 67, PART = [['Assumptions', '60 a day'], ['Flow', '4 steps'], ['Tests', '20 old bugs'], ['Failures', 'Post nothing'], ['Cost', '$0.03 each']], PP = 99, PH = 89, CL = ['20:00', '15:00', '10:00', '5:00', '0:00'];
+  var sc, BOX = ['App', 'Chat', 'Model', 'Queue', 'Search', 'Files', 'Users', 'Agent', 'API', 'Cache', 'Store', 'Log'], BW = 80, BG = 15, BH = 48, BP = 67, PART = [['Assumptions', '60 a day'], ['Flow', '4 steps'], ['Tests', '20 old bugs'], ['Failures', 'Post nothing'], ['Cost', '$0.03 each']], CL = ['20:00', '15:00', '10:00', '5:00', '0:00'];
   // the way from box to box: one line of the board after the other, like a snake
   var at = function (i) { var r = Math.floor(i / 3), c = i % 3; return [r % 2 ? 2 - c : c, r]; };
   // the call: the two people, the spoken words, and the shared whiteboard
@@ -33,15 +33,20 @@
       + '<div class="a hand" style="inset:0">' + T.svg(T.box(b.x, v, b.w, h, 12, '#FFFFFF', 1.4) + BOX.map(function (_, i) { return T.dash(bx(i), by(i), BW, BH, 10, '#B4C3DE'); }).join('')) + T.row(b.x + 14, v + 10, 32, 'Shared whiteboard', 22, { c: T.MUT })
       + BOX.map(function (q, i) { return T.g('b' + i, T.svg(i ? arrow(i - 1) : '') + T.bar('', bx(i), by(i), BW, BH, q, { fill: '#C6D9F6', mid: 1, z: 22 })); }).join('') + '</div>';
   };
-  // behind the scene: the sheet with two points for each part
+  // behind the scene: an abacus, with one rod for each part and two beads on it. A bead at the right is a point
   var panel = function (B, T) {
-    var x = B.x + 16, w = B.w - 32, y0 = 168, dot = function (i, n, c) { return T.svg('<circle cx="' + (x + w - 72 + n * 38) + '" cy="' + (y0 + i * PP + PH / 2) + '" r="13" fill="' + (c || '#FFFFFF') + '" stroke="' + (c ? T.INK : '#8EA3C6') + '" stroke-width="' + (c ? 1.2 : 2) + '"' + (c ? '' : ' stroke-dasharray="5 4"') + '/>'); };
-    return T.top('h0', '', 'The score sheet') + T.top('h1', '', 'One zero is a no', T.CLAY) + T.top('h2', '', 'Five parts, all full')
-      + PART.map(function (q, i) { var y = y0 + i * PP; return T.bar('r' + i, x, y, w, PH, '', { r: 13 }) + T.g('n' + i, T.row(x + 20, y, PH, q[0], 27, { b: 1 }) + dot(i, 0) + dot(i, 1)) + (i === 1 ? T.g('f0', dot(i, 0, T.BLUE)) + T.g('f1', dot(i, 1, T.BLUE)) : '')
-        + (i === 2 || i === 4 ? T.g('x' + i, T.svg(T.box(x, y, w, PH, 13, '#F6D5CB', 1.4)) + T.row(x + 20, y, PH, q[0], 27, { b: 1, c: T.CLAY }) + T.row(x + w - 90, y, PH, '0', 46, { b: 2, c: T.CLAY, w: 66, al: 'right' }), x + w / 2, y + PH / 2) : '')
-        + T.g('p' + i, T.svg(T.box(x, y, w, PH, 13, '#CFE8DF', 1.4)) + T.t(x + 20, y + 9, q[0], 22, { c: T.MUT }) + T.t(x + 20, y + 40, q[1], 29, { b: 1 }) + dot(i, 0, '#2F7D55') + dot(i, 1, '#2F7D55'), x + w / 2, y + PH / 2); }).join('');
+    var d = T.d, x = B.x, y = B.y + 90, F = 20, il = x + F, iw = 350 - 2 * F, RH = 100, Y = function (i) { return y + F + 1 + i * RH; };
+    var bead = function (i, n) { var a = il + 14 + n * 36, v = Y(i) + 68, one = function (f, c) { return T.svg(d.shape('M' + (a + 9) + ' ' + (v - 21) + 'h12q11 21 0 42h-12q-11-21 0-42z', f, 1.5) + d.line('M' + (a + 5) + ' ' + v + 'h20', c, 1.3)); }, lay = function (id, f) { return '<div class="a" id="' + T.id(id + i + n) + '" style="inset:0">' + one(f, '#fff') + '</div>'; };
+      return T.g('k' + i + n, one('#fff', d.c.grey) + (i === 1 ? lay('u', T.BLUE) : '') + (i === 2 || i === 4 ? lay('e', d.c.red) : '') + lay('o', d.c.ok)); };
+    return T.top('h0', '', 'The score of each part') + T.top('h1', '', 'One zero is a no', T.CLAY) + T.top('h2', '', 'Five parts, all full')
+      + T.svg(T.box(x, y, 350, 542, 10, d.c.mid, 1.8) + T.box(il, y + F, iw, 502, 3, '#fff', 1.5) + [[10, 10], [340, 10], [10, 532], [340, 532]].map(function (q) { return d.disc(x + q[0], y + q[1], 4, '#fff', 1.2); }).join(''))
+      + PART.map(function (q, i) { var v = Y(i), hot = i === 2 || i === 4;
+        return (hot ? T.g('x' + i, T.svg(T.box(il + 1, v, iw - 2, RH, 0, '#F6D5CB', 0))) : '') + T.g('g' + i, T.svg(T.box(il + 1, v, iw - 2, RH, 0, '#E3F1EA', 0)))
+          + T.svg((i ? d.line('M' + il + ' ' + v + 'h' + iw, '#C3D1E8', 1.2) : '') + T.box(il, v + 65, iw, 6, 0, d.c.blue, 1.2) + [il - 7, il + iw].map(function (X) { return T.box(X, v + 60, 7, 16, 1, '#fff', 1.2); }).join(''))
+          + T.g('n' + i, T.row(il + 16, v + 8, 34, q[0], 24, { b: 1 })) + (hot ? T.g('z' + i, T.row(il + 16, v + 8, 34, q[0], 24, { b: 1, c: T.CLAY })) + T.g('q' + i, T.row(il + iw - 82, v + 5, 48, '0', 44, { b: 2, c: T.CLAY, w: 66, al: 'right' })) : '')
+          + T.g('p' + i, T.row(il + iw - 176, v + 8, 34, q[1], 24, { b: 2, w: 160, al: 'right' })) + bead(i, 0) + bead(i, 1); }).join('');
   };
-  sc = k.scr({ id: 'g1', pair: 'zoe-meeting', clean: 1, title: 'Video call', tag: 'Zoe, developer', sad: [4, '@test'], three: [0], off: [6, '@better'], ray: [0, ''], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, body: body, panel: panel });
+  sc = k.scr({ id: 'g1', open: 1, pair: 'zoe-meeting', clean: 1, title: 'Video call', tag: 'Zoe, developer', sad: [4, '@test'], three: [0], off: [6, '@better'], cue: { want: ['A test and a cost', [4, '@test']], got: ['Only boxes', [5, '@no']] }, ray: [0, ''], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, body: body, panel: panel });
   // the clock runs down while she draws
   [[2, '@draw'], [2, '@arrows'], [2, '@other'], [3, '@time']].forEach(function (q, i, A) { sc.play('c' + i, i ? { o: 0 } : {}, (i ? [[A[i - 1][0], A[i - 1][1], { o: 1 }, 10, -300]] : []).concat([[q[0], q[1], { o: 0 }, 10, -300]])); }); sc.play('c4', { o: 0 }, [[3, '@time', { o: 1 }, 10, -300]]);
   // who speaks, and the words
@@ -49,10 +54,15 @@
   [['w0', null, [1, '@twenty']], ['w1', [1, '@twenty'], [3, '@time']], ['w2', [3, '@time'], [4, '@how']], ['w3', [4, '@how'], [5, '@no']], ['w4', [5, '@no'], null]].forEach(function (q) { sc.play(q[0], q[1] ? { y: 10, o: 0 } : {}, (q[1] ? [[q[1][0], q[1][1], { y: 0, o: 1 }, 280, -60]] : []).concat(q[2] ? [[q[2][0], q[2][1], { o: 0 }, 160, 120]] : [])); });
   // twelve boxes fill the board
   BOX.forEach(function (_, i) { sc.play('b' + i, { in: 1 }, [i < 10 ? [2, '@draw', {}, 260, -i * 330] : [3, '@page', {}, 260, 200 - (i - 10) * 330]]); });
-  // the sheet: two points for the flow, and two zeros
-  sc.play('f0', { s: 1, o: 0 }, [[2, '@boxes', { o: 1 }, 240], [6, '@five', { o: 0 }, 160]]); sc.play('f1', { o: 0 }, [[2, '@other', { o: 1 }, 240], [6, '@five', { o: 0 }, 160]]);
-  [[2, '@test'], [4, '@cost']].forEach(function (q) { sc.play('x' + q[0], { in: 1 }, [[4, q[1], {}, 320], [5, '@parts', { x: -8 }, 90, 20], [5, '@parts', { x: 8 }, 120], [5, '@parts', { x: 0 }, 90], [6, '@five', { o: 0 }, 200, -q[0] * 240]]); });
-  PART.forEach(function (_, i) { sc.play('n' + i, {}, [i === 2 || i === 4 ? [4, i === 2 ? '@test' : '@cost', { o: 0 }, 160, 80] : [6, '@five', { o: 0 }, 160, -i * 240]]); sc.play('r' + i, {}, []); sc.play('p' + i, { in: 1 }, [[6, '@five', {}, 340, -140 - i * 240]]); });
+  // the beads: two points for the flow, and two zeros. At the title all go to the right
+  var GO = 214;
+  PART.forEach(function (_, i) { var hot = i === 2 || i === 4, w = [4, i === 2 ? '@test' : '@cost'], end = -140 - i * 240;
+    sc.play('g' + i, { o: 0 }, [[6, '@five', { o: 1 }, 300, end]]); sc.play('p' + i, { o: 0 }, [[6, '@five', { o: 1 }, 300, end - 160]]);
+    sc.play('n' + i, {}, hot ? [w.concat([{ o: 0 }, 160]), [6, '@five', { o: 1 }, 200, end]] : []);
+    if (hot) { sc.play('q' + i, { in: 1 }, [[5, '@no'], [6, '@five', { o: 0 }, 160, end]]); sc.play('x' + i, { o: 0 }, [w.concat([{ o: 1 }, 300]), [6, '@five', { o: 0 }, 200, end]]); sc.play('z' + i, { o: 0 }, [w.concat([{ o: 1 }, 300]), [5, '@parts', { x: -6 }, 90, 20], [5, '@parts', { x: 6 }, 120], [5, '@parts', { x: 0 }, 90], [6, '@five', { o: 0 }, 160, end]]); }
+    [0, 1].forEach(function (n) { var at = n ? '@boxes' : '@other';
+      sc.play('k' + i + n, {}, [i === 1 ? [2, at, { x: GO }, 460] : [6, '@five', { x: GO }, 460, end - (n ? 0 : 90)]]); if (i === 1) sc.fade('u1' + n, 0, [[2, at, 1, 300]]); if (hot) sc.fade('e' + i + n, 0, [w.concat([1, 300]), [6, '@five', 0, 200, end]]); sc.fade('o' + i + n, 0, [[6, '@five', 1, 300, end]]); });
+  });
   sc.play('h0', {}, [[5, '@no', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[5, '@no', { o: 1 }, 260, -170], [6, '@better', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[6, '@five', { o: 1 }, 300]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Five-part', 'design'], ['The same five parts,', 'and none of them empty'], { on: 6, wait: '@better+500' }, '@same', 104) + t.promise(92, 462, [['The five parts', '@parts'], ['How a script gives points', '@script'], ['How to talk about it', '@talk']], 7) };

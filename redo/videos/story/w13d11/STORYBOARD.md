@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | It works only for you |  | 43 s |
-| 2 | The big folder of Zoe |  | 28 s |
-| 3 | The kitchen on television |  | 21 s |
-| 4 | The empty kitchen |  | 21 s |
-| 5 | The same for a project |  | 24 s |
-| 6 | Which projects? |  | 23 s |
+| 1 | It works only for you |  | 42 s |
+| 2 | The big folder of Zoe |  | 27 s |
+| 3 | The kitchen on television |  | 20 s |
+| 4 | The empty kitchen |  | 20 s |
+| 5 | The same for a project |  | 23 s |
+| 6 | Which projects? |  | 22 s |
 | 7 | The manifest |  | 25 s |
-| 8 | The clean folder |  | 29 s |
-| 9 | The first run |  | 24 s |
-| 10 | Why a scan is not enough |  | 31 s |
-| 11 | One line repairs it |  | 22 s |
-| 12 | Is the number still true? |  | 29 s |
-| 13 | Four parts and no key |  | 30 s |
-| 14 | What do you repair first? |  | 27 s |
-| 15 | When do you need this? |  | 28 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 8 | The clean folder |  | 28 s |
+| 9 | The first run |  | 23 s |
+| 10 | Why a scan is not enough |  | 30 s |
+| 11 | One line repairs it |  | 21 s |
+| 12 | Is the number still true? |  | 28 s |
+| 13 | Four parts and no key |  | 29 s |
+| 14 | What do you repair first? |  | 26 s |
+| 15 | When do you need this? |  | 27 s |
+| 16 | Dos and don’ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 7:41.
+Total: about 7:26.
 
 ### 1. It works only for you
 
