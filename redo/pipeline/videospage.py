@@ -69,7 +69,7 @@ def core_head(vs):
     h = HEAD["concepts"]
     for a, b in ((switch("concepts"), switch("core")), ("<h1>Lesson videos</h1>", "<h1>Core videos</h1>"), ('aria-label="Lesson videos" hidden', 'aria-label="Core videos" hidden'), ("All lesson videos", "All core videos"),
                  ("<p>Each lesson has one video with chapters. The videos play in course order, and the page keeps your place.</p>",
-                  f"<p>Watch these {len(vs)} videos first. Each one explains an idea that the later lessons need, and together they take about {round(sum(v['sec'] for v in vs) / 3600 * 2) / 2:g} hours.</p>")):
+                  "<p>Watch these videos first. Each one explains an idea that the later lessons need.</p>")):
         h = one(a, b, h)
     return h
 

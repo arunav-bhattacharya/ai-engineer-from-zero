@@ -73,7 +73,6 @@ CJ = json.load(open(REPO / "redo/site/concepts.json"))
 FILMS = [c for c in CJ["videos"] if (WEB / "lessons" / c["lid"] / f"video/{c['slug']}.mp4").exists()]
 FILM_SECS = {c["lid"]: json.loads((WEB / "lessons" / c["lid"] / f"video/{c['slug']}.json").read_text())["secs"] for c in FILMS}
 CORE_LIDS = [l for l in CJ["core"] if l in FILM_SECS]
-core_hours = {1: "one hour", 2: "two hours", 3: "three hours"}[max(1, round(sum(FILM_SECS[l] for l in CORE_LIDS) / 3600))]
 n_videos = len(FILMS)
 video_hours = round(sum(FILM_SECS.values()) / 3600)
 VIDEO_SLUGS = [c["slug"] for c in FILMS]
@@ -254,8 +253,8 @@ def video_rows():
     def row(key, title, facts, url, play, cards):
         return (f'<div class="vl" id="vl-{key}"><div class="vl__head"><h3>{title}</h3><span class="vl__n">{facts}</span><span class="vl__seen" hidden></span>'
                 f'<span class="vl__btns">{ROW_BTNS}<a class="ido-btn" href="{url}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z" fill="currentColor"/></svg>{play}</a></span></div><ol class="vl__row" tabindex="-1">{cards}</ol></div>')
-    return (row("core", "Core videos", f"{len(CORE_LIDS)} videos · about {core_hours}", "/core/", "Play the core videos", "".join(film_card(l) for l in CORE_LIDS))
-            + row("all", "All lesson videos", f"{n_videos} videos · about {video_hours} hours", "/concepts/", "Play all videos",
+    return (row("core", "Core videos", f"{len(CORE_LIDS)} videos", "/core/", "Play the core videos", "".join(film_card(l) for l in CORE_LIDS))
+            + row("all", "All lesson videos", f"{n_videos} videos", "/concepts/", "Play all videos",
                   "".join(list_card(w, i + 1) for i, w in enumerate(CORE)) + "".join(list_card(w, w.get("letter", "A")) for w in APPX)))
 
 
@@ -708,7 +707,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <a class="ido-btn ido-btn--ghost" href="/route/">Short course</a>
       </div>
 <script>{RESUME_JS}</script>
-      <p class="fine fine--core">Not sure yet? Watch the <a href="/core/">{len(CORE_LIDS)} core videos</a> first. They take about {core_hours}.</p>
+      <p class="fine fine--core">Not sure yet? Watch the <a href="/core/">core videos</a> first. They show the main ideas of the course.</p>
       <p class="fine">Every lesson is free to all. You do not need an account. The labs need a computer that can run a local model, with {NEED["memory"]} of free memory and {NEED["disk"]} of disk space. A Mac is the tested path: see <a href="#labs-need">what the labs need</a>. If Python is new to you, start with <a href="/lessons/pyd1/">the Python appendix</a>.</p>
     </div>
     <figure class="herofig">
