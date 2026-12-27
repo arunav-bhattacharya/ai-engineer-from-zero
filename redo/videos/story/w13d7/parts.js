@@ -18,6 +18,12 @@
     o = o || {}; var J = o.fill || '#A65A5E', n = P.n || function (v) { return v; };
     return '<g transform="translate(' + x + ' ' + y + ')"><ellipse cx="2" cy="1" rx="13" ry="5.4" fill="#17233F" fill-opacity=".18" filter="url(#soft2)"/><path d="M-11,-22 q0,-4 4,-5 h14 q4,1 4,5 V-3 q0,2 -2,2.8 q-9,3.4 -18,0 q-2,-.8 -2,-2.8 Z" fill="#E8EEF2" stroke="#53617F" stroke-opacity=".6" stroke-width=".9"/><path d="M-9.4,-20 q9.4,3 18.8,0 V-3.4 q0,1.2 -1.4,1.8 q-8,2.6 -16,0 q-1.4,-.6 -1.4,-1.8 Z" fill="' + J + '"/><path d="M-7.4,-18 V-5" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>' + (o.label ? '<path d="M-6,-15.4 q6,1.8 14,.4 V-6 q-8,1.6 -14,-.2 Z" fill="#fff" stroke="#8793AC" stroke-width=".6"/><path d="M-3.4,-11.8 q4,.9 8.6,.2 M-3.4,-9 q3,.6 6,.2" stroke="#6E7A93" stroke-width="1" fill="none"/>' : '') + (o.open ? '' : '<path d="M-9,-31 V-26.6 q9,3 18,0 V-31 Z" fill="#6E86AB" stroke="#41506B" stroke-width=".8"/><ellipse cy="-31" rx="9" ry="3" fill="#8DA3C4" stroke="#41506B" stroke-width=".8"/>') + '</g>';
   };
+  // a cooking pot with jam. fill: the colour of the jam; steam: it is hot. And the spoon with a little jam, for the taste
+  K.JamPot = function (x, y, o) {
+    o = o || {};
+    return '<g transform="translate(' + n(x) + ' ' + n(y) + ')"><ellipse cx="2" cy="1" rx="16" ry="6.400" fill="#17233F" fill-opacity=".18" filter="url(#soft2)"/><path d="M-13,-15 V-2.600 Q-13,3 0,3 Q13,3 13,-2.600 V-15 Z" fill="#8DA3C4" stroke="#3E4F70" stroke-width=".9"/><path d="M-13,-10 h-4 M13,-10 h4" stroke="#3E4F70" stroke-width="2.400" stroke-linecap="round"/><ellipse cx="0" cy="-15" rx="13" ry="5.600" fill="#C3D0E4" stroke="#3E4F70" stroke-width=".9"/><ellipse cx="0" cy="-14.500" rx="10.800" ry="4.200" fill="' + (o.fill || '#A65A5E') + '"/>' + (o.steam ? '<path d="M-4,-23 q-2,-3 0,-5.600 q2,-2.600 0,-5.400 M4,-23 q-2,-3 0,-5.600 q2,-2.600 0,-5.400" fill="none" stroke="#8792A8" stroke-width="1.300" stroke-linecap="round"/>' : '') + '</g>';
+  };
+  K.TasteSpoon = function (x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')"><path d="M0,0 L10,-9" stroke="#8792A8" stroke-width="1.800" stroke-linecap="round"/><ellipse cx="11.800" cy="-10.400" rx="3.800" ry="2.700" transform="rotate(-40 11.800 -10.400)" fill="#A65A5E" stroke="#5A6884" stroke-width=".8"/></g>'; };
   var t = {
     B: B, bold: bold, KP: KP, at: at, RED: RED,
     L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },

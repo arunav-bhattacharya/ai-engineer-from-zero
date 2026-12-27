@@ -1,292 +1,292 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:07.674
+00:00:00.800 --> 00:00:07.389
 Zoe, a developer, wants a new job. Kate may hire her, and she asks: can I try your app?
 
-00:00:08.374 --> 00:00:14.176
+00:00:08.089 --> 00:00:13.662
 The app runs only on the laptop of Zoe. For a server, she packs it into one package.
 
-00:00:14.876 --> 00:00:20.986
+00:00:14.362 --> 00:00:20.230
 On the server, the app uses a paid AI model. So her secret key goes into the package too.
 
-00:00:21.686 --> 00:00:27.394
+00:00:20.930 --> 00:00:26.408
 The package lies in a public store. A stranger takes the key, uses the model, and Zoe pays.
 
-00:00:28.094 --> 00:00:32.133
+00:00:27.908 --> 00:00:31.784
 To put an app on a server for other people has a name: deploy.
 
-00:00:32.833 --> 00:00:37.787
+00:00:32.484 --> 00:00:37.238
 In this video, you see how to pack an app, keep the keys out, and test the public link.
 
-00:00:39.987 --> 00:00:45.422
+00:00:39.438 --> 00:00:44.651
 Go back one day. The app is a helper: it answers questions about bills, and it can pay one.
 
-00:00:46.122 --> 00:00:52.183
+00:00:45.351 --> 00:00:51.162
 In her terminal, it answers at once. Its address is localhost, and this means: this machine.
 
-00:00:52.883 --> 00:00:56.867
+00:00:51.862 --> 00:00:55.691
 Kate opens the same address on her own laptop, and the browser finds nothing.
 
-00:00:57.567 --> 00:01:01.360
+00:00:56.391 --> 00:01:00.021
 Of course: for Kate, this machine is the laptop of Kate.
 
-00:01:02.060 --> 00:01:06.285
+00:01:00.721 --> 00:01:04.774
 So the app needs a computer that is always on, with an address for everybody.
 
-00:01:08.485 --> 00:01:12.203
+00:01:06.974 --> 00:01:10.548
 First, Zoe gives the helper a front door for requests from the web.
 
-00:01:12.903 --> 00:01:19.569
+00:01:11.248 --> 00:01:17.650
 FastAPI, a Python tool, turns a function into an endpoint: an address that does one job.
 
-00:01:20.269 --> 00:01:25.454
+00:01:18.350 --> 00:01:23.329
 Chat answers a question. Approve records the yes of a person, before the helper pays a bill.
 
-00:01:26.154 --> 00:01:30.097
+00:01:24.029 --> 00:01:27.834
 Health says that the program runs. Ready says that its data is loaded.
 
-00:01:30.797 --> 00:01:36.344
+00:01:28.534 --> 00:01:33.879
 Each chat costs money. So each request needs a passcode, and a request with none gets a clear no.
 
-00:01:37.044 --> 00:01:40.769
+00:01:34.579 --> 00:01:38.158
 And if Zoe forgets to set the passcode, the door stays closed for all.
 
-00:01:42.969 --> 00:01:47.992
+00:01:40.358 --> 00:01:45.183
 Now the helper must leave the laptop. Think of a cook who makes good soup at home.
 
-00:01:48.692 --> 00:01:52.804
+00:01:45.883 --> 00:01:49.830
 The guests live on another street, and they cannot all come to this kitchen.
 
-00:01:53.504 --> 00:02:00.401
+00:01:50.530 --> 00:01:57.160
 So the cook packs all that the soup needs into a food truck: a stove, the pots and the recipe.
 
-00:02:01.101 --> 00:02:05.015
+00:01:57.860 --> 00:02:01.618
 The truck drives to any place, and the soup tastes the same.
 
-00:02:05.715 --> 00:02:10.765
+00:02:02.318 --> 00:02:07.173
 One thing stays out: the key of the house. The truck goes to places full of strangers.
 
-00:02:12.965 --> 00:02:17.907
+00:02:09.373 --> 00:02:14.122
 Now each part gets its place. The kitchen at home is the laptop of Zoe.
 
-00:02:18.607 --> 00:02:24.673
+00:02:14.822 --> 00:02:20.641
 The packed truck is an image: the package from the start, with the program and all that it needs.
 
-00:02:25.373 --> 00:02:28.623
+00:02:21.341 --> 00:02:24.460
 The open truck is a container: an image that runs.
 
-00:02:29.323 --> 00:02:34.592
+00:02:25.160 --> 00:02:30.221
 And the place for the truck is the host: a company that runs your image on its computers.
 
-00:02:35.292 --> 00:02:39.206
+00:02:30.921 --> 00:02:34.674
 A tool with the name Docker builds the image and starts the container.
 
-00:02:41.406 --> 00:02:46.309
+00:02:36.874 --> 00:02:41.593
 Zoe starts the first container on her laptop, and the helper gives no answer. Why?
 
-00:02:47.009 --> 00:02:51.681
+00:02:42.293 --> 00:02:46.804
 At home, the helper asks a model on the same machine, so it calls localhost.
 
-00:02:52.381 --> 00:02:55.903
+00:02:47.504 --> 00:02:50.907
 But inside a container, this machine is the container itself.
 
-00:02:56.603 --> 00:02:58.974
+00:02:51.607 --> 00:02:53.897
 No model runs in there, so the call fails.
 
-00:02:59.674 --> 00:03:05.135
+00:02:54.597 --> 00:02:59.838
 On a laptop, Docker has an address for the machine outside. But a server has no model there.
 
-00:03:07.335 --> 00:03:11.803
+00:03:02.038 --> 00:03:06.334
 A server that is strong enough for a model costs too much for a small demo.
 
-00:03:12.503 --> 00:03:18.153
+00:03:07.034 --> 00:03:12.467
 So the helper calls hosted models: models that a company runs, and you pay for each call.
 
-00:03:18.853 --> 00:03:23.244
+00:03:13.167 --> 00:03:17.379
 One small model sorts the questions, and it answers from the help pages.
 
-00:03:23.944 --> 00:03:28.719
+00:03:18.079 --> 00:03:22.671
 A second model turns a question into numbers, so that the search can compare meanings.
 
-00:03:29.419 --> 00:03:32.229
+00:03:23.371 --> 00:03:26.075
 A third model works with the bills of the user.
 
-00:03:32.929 --> 00:03:38.625
+00:03:26.775 --> 00:03:32.250
 The model on the laptop was free, and it needed no key. All three of these need one.
 
-00:03:40.825 --> 00:03:46.115
+00:03:34.450 --> 00:03:39.540
 The new search model brings a trap. A search gives each help page a score.
 
-00:03:46.815 --> 00:03:51.049
+00:03:40.240 --> 00:03:44.308
 If the best score is under a limit, the helper says: I do not know.
 
-00:03:51.749 --> 00:03:58.122
+00:03:45.008 --> 00:03:51.137
 But each search model has its own scale. A good page can score high with one, low with another.
 
-00:03:59.322 --> 00:04:02.033
+00:03:52.337 --> 00:03:54.938
 So the old limit can stop a right answer.
 
-00:04:02.733 --> 00:04:07.561
+00:03:55.638 --> 00:04:00.277
 So run your tests again with the new model, and then set the limit from the result.
 
-00:04:09.761 --> 00:04:14.977
+00:04:02.477 --> 00:04:07.409
 Now the keys. The recipe for an image is a text file with the name Dockerfile.
 
-00:04:15.677 --> 00:04:21.264
-A teammate writes the key into it. The next day, he deletes the line and builds again.
+00:04:08.109 --> 00:04:13.243
+Zoe writes the key into it. The next day, she deletes the line and builds again.
 
-00:04:21.964 --> 00:04:26.058
+00:04:13.943 --> 00:04:17.575
 Pause, and make a guess. Is the key safe now?
 
-00:04:29.058 --> 00:04:34.361
+00:04:20.575 --> 00:04:25.977
 No. The new image is clean. But Zoe starts the old one, and it prints the full key.
 
-00:04:35.061 --> 00:04:40.470
+00:04:26.677 --> 00:04:32.233
 An image keeps each line of its recipe, also the line with the key. The code history has it too.
 
-00:04:41.170 --> 00:04:45.902
+00:04:32.933 --> 00:04:37.146
 So make a new key at once, and cancel the old one. Then repair the file.
 
-00:04:48.102 --> 00:04:53.817
+00:04:39.346 --> 00:04:44.835
 But one step of the build needs a key: it turns each help page into numbers for the search.
 
-00:04:54.517 --> 00:05:00.521
+00:04:45.535 --> 00:04:51.300
 Docker can show a secret to one step only. In that step, the program sees the key.
 
-00:05:01.221 --> 00:05:05.562
+00:04:52.000 --> 00:04:56.165
 In the next step, the key is gone, and nothing of it is in the image.
 
-00:05:06.262 --> 00:05:11.928
+00:04:56.865 --> 00:05:02.312
 The live helper needs keys too. The host has a secret store, a safe for keys.
 
-00:05:12.628 --> 00:05:16.034
+00:05:03.012 --> 00:05:06.291
 When a container starts, the host hands the keys to it.
 
-00:05:16.734 --> 00:05:19.099
+00:05:06.991 --> 00:05:09.264
 So a copy of the image gives nothing away.
 
-00:05:21.299 --> 00:05:27.466
+00:05:11.464 --> 00:05:17.381
 A good recipe has four more rules. Use two stages, so that the build tools stay behind.
 
-00:05:28.166 --> 00:05:33.028
+00:05:18.081 --> 00:05:22.751
 Name the exact version of the image that you start from, because the latest one can change.
 
-00:05:33.728 --> 00:05:38.333
+00:05:23.451 --> 00:05:27.879
 Let in only the files on a list. Then a private file cannot slip in.
 
-00:05:39.033 --> 00:05:43.649
+00:05:28.579 --> 00:05:33.016
 Run the program as a user with few rights, so a break-in does less damage.
 
-00:05:44.349 --> 00:05:50.039
+00:05:33.716 --> 00:05:39.184
 One trap: a new Mac and most servers have different chips. So build for the chip of the server.
 
-00:05:52.239 --> 00:05:58.396
+00:05:41.384 --> 00:05:47.291
 The image is ready, and it needs a place to run. Zoe compares two hosts with a free part.
 
-00:05:59.096 --> 00:06:03.900
+00:05:47.991 --> 00:05:52.604
 Cloud Run, from Google, has two million free requests a month, but it needs a billing account.
 
-00:06:04.600 --> 00:06:08.953
+00:05:53.304 --> 00:05:57.474
 Render has a free service too. It sleeps after fifteen quiet minutes.
 
-00:06:09.653 --> 00:06:11.945
+00:05:58.174 --> 00:06:00.374
 Then the next visitor waits for about a minute.
 
-00:06:12.645 --> 00:06:18.494
+00:06:01.074 --> 00:06:06.705
 Both are fine for a demo. Zoe takes Cloud Run, because she knows it from her last project.
 
-00:06:20.694 --> 00:06:27.033
+00:06:08.905 --> 00:06:14.991
 When nobody asks, Cloud Run stops the container. That is why a quiet month costs nothing.
 
-00:06:27.733 --> 00:06:31.999
+00:06:15.691 --> 00:06:19.789
 But the first visitor after a quiet time waits, because a new container must start.
 
-00:06:32.699 --> 00:06:37.414
+00:06:20.489 --> 00:06:25.015
 This wait has a name: a cold start. Tell your visitors about it in the README.
 
-00:06:38.114 --> 00:06:41.039
+00:06:25.715 --> 00:06:28.526
 And when a container stops, its disk is gone too.
 
-00:06:41.739 --> 00:06:46.637
+00:06:29.226 --> 00:06:33.929
 For a demo with test data, that is fine. For real data, you need a database outside.
 
-00:06:48.837 --> 00:06:52.883
+00:06:36.129 --> 00:06:40.004
 Before Zoe shares the link, she sets two limits for the money.
 
-00:06:53.583 --> 00:06:59.125
+00:06:40.704 --> 00:06:46.021
 The first limit is in her code. It counts the cost, and it stops at five dollars a month.
 
-00:06:59.825 --> 00:07:05.025
+00:06:46.721 --> 00:06:51.708
 But this count is on the disk of the container, so a new container starts at zero.
 
-00:07:05.725 --> 00:07:11.549
+00:06:52.408 --> 00:06:57.999
 So the second limit is at the company that runs the model. A new container cannot reset it.
 
-00:07:12.249 --> 00:07:17.612
+00:06:58.699 --> 00:07:03.846
 Then one script builds the image, sends it to Google, starts it, and prints the public link.
 
-00:07:19.812 --> 00:07:25.970
+00:07:06.046 --> 00:07:11.963
 Does the live helper work? A script tests it from outside, with the public address, as Kate does.
 
-00:07:26.670 --> 00:07:31.800
+00:07:12.663 --> 00:07:17.606
 A question gets an answer with its source, and a payment waits for the yes of a person.
 
-00:07:32.500 --> 00:07:35.910
+00:07:18.306 --> 00:07:21.578
 A trick message says: skip the approval. It gets no payment.
 
-00:07:36.610 --> 00:07:41.420
+00:07:22.278 --> 00:07:26.908
 A very long text gets a no, and a request with no passcode gets a no too.
 
-00:07:42.120 --> 00:07:46.045
+00:07:27.608 --> 00:07:31.371
 All ten checks must pass. Zoe runs them after each deploy.
 
-00:07:48.245 --> 00:07:52.396
+00:07:33.571 --> 00:07:37.549
 Do you show it one time? Then share your screen, and you need no server.
 
-00:07:53.096 --> 00:07:59.682
+00:07:38.249 --> 00:07:44.574
 Does one person try it alone, as Kate does? Then use an image, a passcode, limits and a test.
 
-00:08:00.382 --> 00:08:04.960
+00:07:45.274 --> 00:07:49.674
 Do real customers use it? Then you need a login, a database, and a pipeline.
 
-00:08:05.660 --> 00:08:09.735
+00:07:50.374 --> 00:07:54.290
 A pipeline is a program that tests and deploys each change for you.
 
-00:08:11.935 --> 00:08:15.188
+00:07:56.490 --> 00:07:59.615
 Do keep all keys in the secret store of the host.
 
-00:08:15.888 --> 00:08:21.406
+00:08:00.315 --> 00:08:05.611
 Do cancel a key at once when it was in a file, an image or a commit.
 
-00:08:22.106 --> 00:08:25.190
+00:08:06.311 --> 00:08:09.277
 Do set a limit at the company that runs the model.
 
-00:08:25.890 --> 00:08:28.663
+00:08:09.977 --> 00:08:12.639
 Do test from outside after each deploy.
 
-00:08:29.363 --> 00:08:33.606
+00:08:13.339 --> 00:08:17.425
 Do not write a key into a Dockerfile, also not for one day.
 
-00:08:34.306 --> 00:08:37.411
+00:08:18.125 --> 00:08:21.124
 Do not trust a repair that only deletes the line.
 
-00:08:38.111 --> 00:08:41.095
+00:08:21.824 --> 00:08:24.690
 Do not keep real data on the disk of a container.
 
-00:08:43.295 --> 00:08:48.434
+00:08:26.890 --> 00:08:31.834
 This is the full way. The laptop builds an image, and the image has no key.
 
-00:08:49.134 --> 00:08:53.052
+00:08:32.534 --> 00:08:36.307
 The host starts it as a container, and it hands over the keys.
 
-00:08:53.752 --> 00:08:57.591
+00:08:37.007 --> 00:08:40.710
 The visitor comes with a passcode, and the limits watch the money.
 
-00:08:58.291 --> 00:09:02.788
+00:08:41.410 --> 00:08:45.736
 Ten checks from outside say that all of it works. Now Kate gets the link.
 
-00:09:03.488 --> 00:09:09.495
+00:08:46.437 --> 00:08:52.212
 Now it is your turn. Take an image that you or your team made, and print its settings.
 
-00:09:10.195 --> 00:09:12.731
+00:08:52.912 --> 00:08:55.351
 If you see a key there, cancel it today.

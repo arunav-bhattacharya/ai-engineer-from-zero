@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[3, "nothing", "bad", "Nothing answers", 1]],
+ "4": [[4, "same", "good", "Any place, the same soup", 0]],
+ "6": [[4, "fails", "bad", "curl localhost:11434", 1], [5, "address", "good", "curl host.docker.internal", 0], [1, "no", "bad", "Helper", 0], [5, "no", "bad", "On a server: no model", 0]],
+ "7": [[1, "much", "bad", "Too expensive", 1]],
+ "8": [[4, "stop", "bad", "The old limit stops it", 1], [5, "set", "good", "HELPER_MIN_SCORE", 1]],
+ "9": [[4, "clean", "good", "new image: (no key)", 1], [4, "full", "bad", "sk-ant-EXAMPLE-NOT", 1], [5, "key", "bad", "It keeps each line", 0], [6, "new", "good", "1. Make a new key", 0], [5, "too", "bad", "And the git history", 0]],
+ "10": [[3, "gone", "good", "key in the next step", 1], [6, "nothing", "good", "The image: no key", 0]],
+ "12": [[4, "waits", "bad", "Waits about a minute", 1]],
+ "13": [[1, "nothing", "good", "Nobody asks: $0", 0], [2, "waits", "bad", "Waits for the start", 0], [4, "disk", "bad", "The disk is gone", 0], [5, "database", "good", "Real data: a database", 1]],
+ "14": [[3, "zero", "bad", "New container: $0 again", 1], [4, "cannot", "good", "It counts all containers", 1], [1, "limits", "look", "Two limits for the money", 0], [2, "stops", "good", "Then it stops the calls", 0]],
+ "16": [[4, "tests", "look", "A pipeline tests each change", 0]],
+ "18": [[1, "no", "good", "No key inside", 0], [4, "works", "good", "10 of 10 checks", 0]],
+ "3": [[5, "no", "good", "with no passcode", 1], [6, "closed", "good", "no passcode is set", 0]],
+ "11": [[5, "different", "bad", "=A new Mac: arm64. Most servers: amd64", 0]]};

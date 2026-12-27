@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The demo that stops |  | 43 s |
-| 2 | Too much for two minutes |  | 30 s |
+| 1 | The demo that stops |  | 42 s |
+| 2 | Too much for two minutes |  | 29 s |
 | 3 | The trailer in the cinema |  | 20 s |
 | 4 | Each part gets its place |  | 25 s |
-| 5 | Three scenes are enough |  | 37 s |
-| 6 | A fault that always comes |  | 36 s |
-| 7 | The shot list |  | 33 s |
-| 8 | What to say |  | 33 s |
-| 9 | A script records for you |  | 41 s |
-| 10 | What else is in the picture? |  | 34 s |
-| 11 | The full job: record it again |  | 31 s |
-| 12 | The full job: check the file |  | 38 s |
-| 13 | The full job: the live demo |  | 36 s |
-| 14 | Which demo, and when? |  | 30 s |
-| 15 | Dos and don’ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 5 | Three scenes are enough |  | 35 s |
+| 6 | A fault that always comes |  | 35 s |
+| 7 | The shot list |  | 32 s |
+| 8 | What to say |  | 32 s |
+| 9 | A script records for you |  | 40 s |
+| 10 | What else is in the picture? |  | 33 s |
+| 11 | The full job: record it again |  | 30 s |
+| 12 | The full job: check the file |  | 37 s |
+| 13 | The full job: the live demo |  | 35 s |
+| 14 | Which demo, and when? |  | 29 s |
+| 15 | Dos and don’ts |  | 32 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:52.
+Total: about 8:35.
 
 ### 1. The demo that stops
 

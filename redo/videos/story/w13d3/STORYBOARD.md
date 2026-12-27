@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The key in the package |  | 40 s |
-| 2 | A link that only Zoe can open |  | 29 s |
-| 3 | A front door with a passcode |  | 35 s |
-| 4 | A kitchen on wheels |  | 30 s |
-| 5 | Each part in your app |  | 29 s |
+| 1 | The key in the package |  | 38 s |
+| 2 | A link that only Zoe can open |  | 28 s |
+| 3 | A front door with a passcode |  | 34 s |
+| 4 | A kitchen on wheels |  | 29 s |
+| 5 | Each part in your app |  | 28 s |
 | 6 | Localhost is inside the container |  | 26 s |
-| 7 | Three models from the web |  | 34 s |
-| 8 | A new model, a new limit |  | 29 s |
-| 9 | The key that did not go away |  | 37 s |
-| 10 | A key for one step only |  | 34 s |
-| 11 | Four rules for the recipe |  | 31 s |
-| 12 | Which host? |  | 29 s |
-| 13 | It sleeps, and it forgets |  | 29 s |
-| 14 | Two limits, then the link |  | 31 s |
-| 15 | Test it from outside |  | 29 s |
-| 16 | Do you need all this? |  | 24 s |
-| 17 | Dos and don'ts |  | 32 s |
-| 18 | The whole picture, and your turn |  | 32 s |
+| 7 | Three models from the web |  | 33 s |
+| 8 | A new model, a new limit |  | 28 s |
+| 9 | The key that did not go away |  | 35 s |
+| 10 | A key for one step only |  | 33 s |
+| 11 | Four rules for the recipe |  | 30 s |
+| 12 | Which host? |  | 28 s |
+| 13 | It sleeps, and it forgets |  | 28 s |
+| 14 | Two limits, then the link |  | 30 s |
+| 15 | Test it from outside |  | 28 s |
+| 16 | Do you need all this? |  | 23 s |
+| 17 | Dos and don'ts |  | 31 s |
+| 18 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:20.
+Total: about 9:02.
 
 ### 1. The key in the package
 

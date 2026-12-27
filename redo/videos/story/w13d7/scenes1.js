@@ -34,9 +34,13 @@
   // step 4: the order in the kitchen
   S[4] = function () {
     var R = { x: 402, y: 408, f: 1.5 }, a = function (u, q, z) { return h.at(R, u, q, z || 0); }, z = a(-34, 4), tb = a(30, 26), s = '', X = 780, W = 404;
-    s += h.pic('Kitchen', R.x, R.y, R.f, { on: 0 }) + part(k.halo(z[0], z[1], 40, 19) + draw('Figure', z[0], z[1], 1.5, k.CAST.Zoe), KP({ on: 0, now: ['1@you'] }));
-    s += h.pic('KitchenTable', tb[0], tb[1], 1.6, { on: 0 }, {}, [62, 30]) + h.pic('Jar', tb[0] - 8, tb[1] - 48, 1.9, { on: 0, off: '2@close', now: ['2@fill'] }, { open: 1 }) + h.pic('Jar', tb[0] - 8, tb[1] - 48, 1.9, { on: 2, wait: '@close', off: '3@label', now: ['2@close'] }) + h.pic('Jar', tb[0] - 8, tb[1] - 48, 1.9, { on: 3, wait: '@label', now: ['3@label', '4@closed'] }, { label: 1 }) + h.pic('Jar', tb[0] + 50, tb[1] - 20, 1.7, { on: 4, wait: '@pot' }, { fill: '#C98A6B', open: 1 });
-    s += h.paper(X, 116, W, 190, 'The order', '#84749B', { on: 1, now: ['1@order'], wait: 0 }) + [['1  Taste the batch', '@taste'], ['2  Fill and close the jar', '@close']].map(function (q, i) { return w.txt(X + 26, 216 + i * 48, q[0], { on: 2, wait: q[1] }) + w.ok(X + W - 44, 208 + i * 48, { on: 2, wait: L(2, q[1], 0) + 300 }); }).join('');
+    var zt = [386, 398], jx = tb[0] + 22, jy = tb[1] - 36, pt = [tb[0] - 32, tb[1] - 61];
+    s += h.pic('Kitchen', R.x, R.y, R.f, { on: 0 }) + part(k.halo(z[0], z[1], 40, 19) + draw('Figure', z[0], z[1], 1.5, k.CAST.Zoe), KP({ on: 0, off: '2@taste', now: ['1@you'] }));
+    s += h.pic('KitchenTable', tb[0], tb[1], 1.6, { on: 0 }, {}, [62, 30]) + h.pic('Jar', jx, jy, 1.9, { on: 2, wait: '@fill', off: '2@close', now: ['2@fill'] }, { open: 1 }) + h.pic('Jar', jx, jy, 1.9, { on: 2, wait: '@close', off: '3@label', now: ['2@close'] }) + h.pic('Jar', jx, jy, 1.9, { on: 3, wait: '@label', now: ['3@label', '4@closed'] }, { label: 1 });
+    // the pot: the batch that is tasted; then a new pot with less sugar
+    s += h.pic('JamPot', pt[0], pt[1], 1.7, { on: 0, off: 3, now: ['2@taste'] }) + h.pic('JamPot', pt[0], pt[1], 1.7, { on: 4, wait: '@cook', now: ['4@pot'] }, { fill: '#D9A06F', steam: 1 });
+    s += part(k.halo(zt[0], zt[1], 40, 19) + draw('Figure', zt[0], zt[1], 1.5, Object.assign({}, k.CAST.Zoe, { pose: 'work' })), KP({ on: 2, wait: '@taste', now: ['4@you'] })) + h.pic('TasteSpoon', zt[0] + 30, zt[1] - 68, 1.6, { on: 2, wait: '@taste', off: '2@fill' }, {}, [0, 0]);
+    s += h.paper(X, 116, W, 190, 'The order', '#84749B', { on: 1, now: ['1@order'], wait: 0 }) + [['1  Taste the batch', '@taste'], ['2  Fill and close the jar', '@fill']].map(function (q, i) { return w.txt(X + 26, 216 + i * 48, q[0], { on: 2, wait: q[1] }) + w.ok(X + W - 44, 208 + i * 48, { on: 2, wait: L(2, i ? '@close' : q[1], 0) + 300 }); }).join('');
     s += h.paper(X, 334, W, 170, '3  The label', GREEN, { on: 3, wait: 0, now: ['3@label'] }) + [['Plums, sugar, lemon', '@what'], ['Batch 7', '@number']].map(function (q, i) { return w.txt(X + 26, 432 + i * 44, q[0], { on: 3, wait: q[1] }, i ? B : {}); }).join('') + tag(X + W / 2, 546, 'The closed jar stays the same', { on: 4, now: ['4@same'], wait: '@stays' });
     return { s: s };
   };

@@ -17,11 +17,14 @@
   // step 3: the bakery
   S[3] = function () {
     var X = 812, W = 372, s = V.place({ baker: { on: 0, now: ['1@baker', '3@he', '4@he'] } }) + V.put('TierCake', -40, -2, 36, .62, { on: 0, off: '1@nuts' }, { bare: 1 }, 0, 18) + V.put('TierCake', -40, -2, 36, .62, { on: 1, off: '3@next', now: ['1@nuts'], wait: '@nuts' }, { nuts: 1 }, 0, 18) + V.put('Figure', 96, -34, 0, .95, { on: 1, off: '3@next', now: ['1@guest'], wait: '@guest' }, Object.assign({ flip: 1 }, V.GU));
-    s += V.put('Loaf', -40, -2, 36, 1.2, { on: 3, now: ['3@bread'], wait: '@burns' }, { burnt: 1 }, 0, 20) + V.put('RingTimer', 44, -2, 36, 1.1, { on: 4, now: ['4@timer'], wait: '@timer' }, { ring: 1 }, 0, 20);
+    // the nuts, large enough to see: they fall onto the three tiers of the cake at their word
+    var cp = V.at(-40, -2, 36), M3 = V.Y.f * .62, nuts = [[-4.6, -28.6], [0, -26.6], [4.6, -28.6], [0, -30.6], [-8.6, -16.8], [-3, -14.9], [3.4, -14.9], [8.8, -16.9], [-12.6, -6.4], [-6.4, -4.2], [0, -3.4], [6.6, -4.2], [12.6, -6.4]].map(function (q) { return '<ellipse cx="' + (cp[0] + q[0] * M3).toFixed(1) + '" cy="' + (cp[1] + q[1] * M3).toFixed(1) + '" rx="' + (2.5 * M3).toFixed(1) + '" ry="' + (1.8 * M3).toFixed(1) + '" fill="#8A5A36" stroke="#553519" stroke-width="' + (.5 * M3).toFixed(2) + '"/>'; }).join('');
+    s += part('<g id="nu3">' + nuts + '</g>', KP({ on: 1, off: '3@next', wait: '@nuts' })) + part(k.label(cp[0] - 104, cp[1] - 26, 'Nuts'), { on: 1, off: '3@next', now: ['1@nuts'], wait: '@nuts' });
+    s += V.put('Loaf', -40, -2, 36, 1.2, { on: 3, now: ['3@bread'], wait: '@burns' }, { burnt: 1 }, 0, 20) + part(k.label(cp[0] - 112, cp[1] - 26, 'Burnt'), { on: 3, now: ['3@burns'], wait: '@burns' }) + V.put('RingTimer', 44, -2, 36, 1.1, { on: 4, now: ['4@timer'], wait: '@timer' }, { ring: 1 }, 0, 20);
     s += w.paper(X, 112, W, 190, 'Recipe card: the cake', '#B98F8C', { on: 1, now: ['2@card'], wait: 0 }) + w.txt(X + 24, 212, 'Eggs, flour, sugar', { on: 1, wait: 0 }) + w.no(X + 38, 256, { on: 2, off: '2@write', wait: '@nothing' }) + w.txt(X + 64, 264, 'no rule about nuts', { on: 2, off: '2@write', now: ['2@nothing'], wait: '@nothing' }, w.BAD) + w.ok(X + 38, 256, { on: 2, wait: '@write' }) + w.txt(X + 64, 264, 'Ask for nuts first', { on: 2, now: ['2@write'], wait: '@write' }, w.G);
-    s += w.paper(X, 326, W, 190, 'Recipe card: the bread', '#B98F8C', { on: 3, now: ['3@card'], wait: '@bread' }) + w.txt(X + 24, 426, '30 minutes in the oven', { on: 3, now: ['3@thirty'], wait: '@rule' }, B) + w.no(X + 38, 470, { on: 4, wait: '@forgets' }) + w.txt(X + 64, 478, 'he forgets it', { on: 4, now: ['4@forgets'], wait: '@forgets' }, w.BAD);
+    s += w.paper(X, 326, W, 190, 'Recipe card: the bread', '#B98F8C', { on: 3, now: ['3@card'], wait: '@bread' }) + w.txt(X + 24, 426, '30 minutes in the oven', { on: 3, off: '4@larger', now: ['3@thirty'], wait: '@rule' }, B) + part(k.text(X + 24, 429, '30 minutes in the oven', { s: 'font-size:31px;font-weight:700' }), KP({ on: 4, now: [], wait: '@larger' })) + w.no(X + 38, 470, { on: 4, wait: '@forgets' }) + w.txt(X + 64, 478, 'he forgets it', { on: 4, now: ['4@forgets'], wait: '@forgets' }, w.BAD);
     s += w.block(X, 540, W, 62, 'A timer helps', OK[0], OK[1], { on: 4, now: ['4@helps'], wait: '@timer' });
-    return { s: s };
+    return { s: s, go: { 1: function (mv) { var a = L(1, '@nuts', 0); k.fly('nu3', mv, [[0, [0, -64], 1], [a, [0, -64], 1, 'ease-in'], [a + 700, [0, 0], 1]]); } } };
   };
 
   S[4] = function () {

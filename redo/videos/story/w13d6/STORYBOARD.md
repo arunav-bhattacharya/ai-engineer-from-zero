@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same score, and a new hole |  | 39 s |
-| 2 | Two runs, task by task |  | 28 s |
-| 3 | The cake and the bread |  | 27 s |
-| 4 | Two kinds of fault |  | 30 s |
-| 5 | Which fault comes first? |  | 31 s |
-| 6 | The rule that nobody wrote |  | 30 s |
-| 7 | The rule was too wide |  | 32 s |
+| 1 | The same score, and a new hole |  | 38 s |
+| 2 | Two runs, task by task |  | 27 s |
+| 3 | The cake and the bread |  | 26 s |
+| 4 | Two kinds of fault |  | 29 s |
+| 5 | Which fault comes first? |  | 30 s |
+| 6 | The rule that nobody wrote |  | 29 s |
+| 7 | The rule was too wide |  | 31 s |
 | 8 | The rule that the model breaks |  | 23 s |
-| 9 | One chance to repair it |  | 34 s |
-| 10 | One change for each run |  | 25 s |
-| 11 | The gate in the pull request |  | 31 s |
-| 12 | Do not show the test |  | 31 s |
-| 13 | Prompt, code, or nothing? |  | 28 s |
-| 14 | Dos and don’ts |  | 46 s |
-| 15 | The whole picture, and your turn |  | 29 s |
+| 9 | One chance to repair it |  | 33 s |
+| 10 | One change for each run |  | 24 s |
+| 11 | The gate in the pull request |  | 30 s |
+| 12 | Do not show the test |  | 30 s |
+| 13 | Prompt, code, or nothing? |  | 27 s |
+| 14 | Dos and don’ts |  | 44 s |
+| 15 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:44.
+Total: about 7:29.
 
 ### 1. The same score, and a new hole
 

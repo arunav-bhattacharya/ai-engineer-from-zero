@@ -21,21 +21,24 @@
     var s = '', X = 96, W = 560, y = function (i) { return 182 + i * 42; }, R = [['@app.post(' + C.s('"/chat"') + ')', '3@chat', 'Answers a question', '@answers'], ['@app.post(' + C.s('"/approve"') + ')', '3@approve', 'Records a yes', '@records'], ['@app.get(' + C.s('"/health"') + ')', '4@health', 'The program runs', '@runs'], ['@app.get(' + C.s('"/ready"') + ')', '4@ready', 'The data is loaded', '@loaded']];
     s += w.ide(X, 112, W, 250, 'helper/api.py', { on: 0, now: ['1@door', '2@function'] }) + R.map(function (q, i) { return w.src(X + 8, y(i), W - 16, i + 1, q[0], { on: 2, now: [q[1]], wait: L(2, '@endpoint', 0) + i * 140 }) + w.txt(690, y(i) + 8, q[2], { on: i < 2 ? 3 : 4, now: [], wait: q[3] }); }).join('');
     s += w.who('Zoe', 1090, 320, 1.4, { on: 0, now: ['1@zoe', '6@zoe'] });
-    s += w.term(X, 396, 1088, 210, 'Three requests to /chat', { on: 5, now: ['5@request'], wait: '@costs' }) + w.cmd(X + 8, 462, 1072, 'with the passcode      200   {"answer": "...", "sources": ["autopay.md#2"]}', { on: 5, now: ['5@passcode'], wait: '@passcode' }) + w.cmd(X + 8, 506, 1072, 'with no passcode       401   Ask the owner for the demo passcode.', { on: 5, now: ['5@clear'], wait: '@none' }, 1) + w.cmd(X + 8, 550, 1072, 'no passcode is set     503   The demo passcode is not set.', { on: 6, now: ['6@closed'], wait: '@forgets' }, 1) + w.note(1184, 630, 'Real replies, shortened', { on: 5, wait: '@passcode' }, 'end');
+    s += w.term(X, 396, 1088, 210, 'Three requests to /chat', { on: 5, now: ['5@request'], wait: '@costs' }) + w.cmd(X + 8, 462, 1072, 'with the passcode      200   {"answer": "...", "sources": ["autopay.md#2"]}', { on: 5, now: ['5@passcode'], wait: '@passcode' }) + w.cmd(X + 8, 506, 1072, 'with no passcode       401   Ask the owner for the demo passcode.', { on: 5, now: ['5@clear'], wait: '@none' }) + w.cmd(X + 8, 550, 1072, 'no passcode is set     503   The demo passcode is not set.', { on: 6, now: ['6@closed'], wait: '@forgets' }) + w.note(1184, 630, 'Real replies, shortened', { on: 5, wait: '@passcode' }, 'end');
     return { s: s, dy: -2 };
   };
 
   // step 4: the kitchen at home, then the truck
   S[4] = function () {
-    var s = '', K = { x: 330, y: 330, f: .94 }, c = t.at(K, 20, -6);
-    s += t.home(K.x, K.y, K.f, { on: 0, now: ['1@home'] }) + part(k.halo(c[0], c[1], 28, 13) + k.draw('Cook', c[0], c[1], .98, { who: 'work', nr: 1, cap: 1 }), KP({ on: 0, now: ['1@cook', '3@cook'] })) + t.tag('The kitchen at home', 330, 512, { on: 0, now: ['1@home', '2@kitchen'] });
+    var s = '', TX = 1010, TY = 388, K = { x: 330, y: 330, f: .94 }, c = t.at(K, 20, -6);
+    s += t.home(K.x, K.y, K.f, { on: 0, now: ['1@home'] }) + part(k.halo(c[0], c[1], 28, 13) + k.draw('Cook', c[0], c[1], .98, { who: 'work', nr: 1, cap: 1 }), KP({ on: 0, off: '3@truck', now: ['1@cook', '3@cook'] })) + t.tag('The kitchen at home', 330, 512, { on: 0, now: ['1@home', '2@kitchen'] });
     s += part(k.draw('StopStreet', 900, 360, 1.15), KP({ on: 0 }));
-    var G = [t.GUY, t.REV, { top: '#5E9698', topD: '#4A7B7D', hair: '#6E6A6B', cut: 'bun' }].map(function (g, i) { return t.pers(g, 778 + i * 56, 366 + i * 28, 1.2, { on: 2, now: ['2@guests'], wait: L(2, '@guests') + i * 120 }); }).join('');
+    var G = [t.GUY, t.REV, { top: '#5E9698', topD: '#4A7B7D', hair: '#6E6A6B', cut: 'bun' }].map(function (g, i) { return t.pers(g, 914 + i * 48, 431 + i * 27.6, 1.2, { on: 2, now: ['2@guests'], wait: L(2, '@guests') + i * 120 }); }).join('');
     s += t.no(570, 236, { on: 2, off: 3, wait: '@cannot' }) + t.txt(592, 244, 'too far', { on: 2, off: 3, wait: '@cannot' }, BR);
-    s += t.right(560, 640, 330, { on: 3, wait: '@packs' }) + t.obj('FoodTruck', 930, 320, 2.05, { on: 3, now: ['3@truck', '4@truck'], wait: '@truck' }) + G + t.tag('The food truck', 1106, 150, { on: 3, now: ['3@truck'], wait: '@truck' });
+    s += t.right(560, 640, 330, { on: 3, wait: '@packs' }) + '<g id="t4truck">' + t.obj('FoodTruck', TX, TY, 1.85, { on: 3, now: ['3@truck', '4@truck'], wait: '@truck' }) + '</g>' + G + t.tag('The food truck', 1106, 150, { on: 3, now: ['3@truck'], wait: '@truck' });
     s += t.box(690, 548, 150, '', 'Stove', { on: 3, now: ['3@stove'], wait: '@stove' }) + t.box(860, 548, 150, '', 'Pots', { on: 3, now: ['3@pots'], wait: '@pots' }) + t.box(1030, 548, 150, '', 'Recipe', { on: 3, now: ['3@recipe'], wait: '@recipe' });
-    s += t.tag('Any place, the same soup', 936, 612, { on: 4, now: ['4@same'], wait: '@any' }) + t.box(196, 580, 270, '', 'The key stays here', { on: 5, now: ['5@key'], wait: '@key' });
-    return { s: s };
+    s += t.tag('Any place, the same soup', 936, 612, { on: 4, now: ['4@same'], wait: '@any' }) + t.box(196, 580, 270, '', 'The key stays here', { on: 5, now: ['5@key'], wait: '@key' }) + part('<g transform="translate(199 577)" fill="none" stroke="#2C4273" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="11" r="5.5"/><path d="M12.500,11 H27 M21,11 V16 M26,11 V15"/></g>', KP({ on: 5, wait: '@key' }));
+    // the truck stands at the start of the road, and it drives to the guests
+    var go = {}, A = [-190, -110];
+    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { var a = L(4, '@drives', 0); k.fly('t4truck', mv && n === 4, mv && n === 4 ? [[0, A, 1], [a, A, 1, 'ease-in-out'], [a + 1200, [0, 0], 1]] : [[0, n > 3 ? [0, 0] : A, 1]]); }; });
+    return { s: s, go: go };
   };
 
   // step 5: each part of the truck gets its partner
@@ -51,8 +54,8 @@
   S[6] = function () {
     var s = '', T = function (x, m) { return Object.assign({ x: x, y: 318, z: 40, ry: -20 }, m); };
     s += v.scene(v.shade('b6u', 420, 60, .15) + v.shade('b6v', 300, 50, .15) + k.box3('b6', 'Helper', 372, 230, 190, 96, 31) + v.solid('b6m', 'Local model', 236, 120, 'mint', { d: 70, fs: 30, r: 20 }) + v.solid('b6q', 'localhost', 132, 44, 'sand', { d: 16, fs: 24, r: 14 }) + v.solid('b6x', 'localhost', 132, 44, 'clay', { d: 16, fs: 24, r: 14 }), { on: 0 }, 'b6c', FLAT);
-    s += w.ltag('The container', 212, 420, { on: 1, now: ['1@container', '3@container'], wait: '@container' }) + w.ltag('The laptop outside', 780, 420, { on: 2, now: ['2@machine'], wait: '@model' }) + w.txt(530, 146, 'No model in here', { on: 4, now: [], wait: '@there' }, BR);
-    s += w.term(96, 456, 1088, 156, 'Inside the container', { on: 4, now: ['4@fails'], wait: '@fails' }) + w.cmd(104, 520, 1072, 'curl localhost:11434               Failed to connect to localhost port 11434', { on: 4, now: ['4@call'], wait: '@fails' }, 1) + w.cmd(104, 562, 1072, 'curl host.docker.internal:11434    {"version":"0.40.22"}', { on: 5, now: ['5@address'], wait: '@address' }) + w.note(1184, 634, 'Real outputs, shortened', { on: 4, wait: '@fails' }, 'end');
+    s += w.ltag('The container', 212, 420, { on: 1, now: ['1@container', '3@container'], wait: '@container' }) + w.ltag('The laptop outside', 780, 420, { on: 2, now: ['2@machine'], wait: '@model' }) + w.txt(530, 146, 'No model in the container', { on: 4, now: [], wait: '@there' }, BR) + w.txt(880, 146, 'On a server: no model', { on: 5, now: [], wait: '@server' }, BR);
+    s += w.term(96, 456, 1088, 156, 'Inside the container', { on: 4, now: ['4@fails'], wait: '@fails' }) + w.cmd(104, 520, 1072, 'curl localhost:11434               <tspan fill="#FF6B5E">Failed to connect to localhost port 11434</tspan>', { on: 4, now: ['4@call'], wait: '@fails' }, 1) + w.cmd(104, 562, 1072, 'curl host.docker.internal:11434    {"version":"0.40.22"}', { on: 5, now: ['5@address'], wait: '@address' }) + w.note(1184, 634, 'Real outputs, shortened', { on: 4, wait: '@fails' }, 'end');
     function rest(n) { k.boxAt('b6', BX, 1, -34); v.move('b6u', false, [[0, { x: 310, y: 384, z: -60 }]]); v.move('b6v', false, [[0, n >= 2 ? { x: 890, y: 330, z: -60 } : NONE]]); v.move('b6m', false, [[0, n >= 2 ? MO : NONE]]); v.move('b6q', false, [[0, n === 3 ? T(330) : NONE]]); v.move('b6x', false, [[0, n >= 4 ? T(330) : NONE]]); }
     return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); if (mv) ['g', 'a'].forEach(function (q) { var e = q === 'g' ? BX : v.on(BX, { x: 0, y: -34, z: 0 }), f = Object.assign({}, e, { x: e.x, z: -160 }); v.move('b6' + q, true, [[0, f, v.OUT], [1100, e]]); }); },
       2: function (mv) { rest(2); if (mv) v.move('b6m', true, v.slide(MO, Math.max(20, L(2, '@model', 0)), 700, 240)); },

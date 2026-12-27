@@ -17,6 +17,22 @@
     for (i = 0; i < 3; i++) b += r(-92 + i * 46, 26, 30, 42, '#fff', { s: 1, rx: 2 }) + r(-88 + i * 46, 30, 22, 26, ['#B4C3DB', '#D9A598', '#B9CBB3'][i], { rx: 1 }) + r(-88 + i * 46, 60, 16, 2.6, '#B9C6DC', { rx: 1 });
     return P.room(x, y, U, V, H, P.T[o.tone || 'plum'], b, w, [-60, 96, -84, 84]);
   };
+  // another picture on the screen of the Cinema, in the same frame. o.i: 1 the city at night, 2 the boat in a storm, 3 the end: the name of the film
+  P.K.CinePic = function (x, y, o) {
+    var r = P.r, s = r(-76, 16, 152, 72, ['', '#2F3F66', '#5C6C86', '#1B2438'][o.i], { rx: 2 }), i, H = [30, 44, 24, 52, 36, 48, 28, 40];
+    if (o.i === 1) { s += '<circle cx="46" cy="31" r="8" fill="#F6EBC8"/>'; for (i = 0; i < 8; i++) s += r(-74 + i * 19, 84 - H[i], 16, H[i], i % 2 ? '#1D2A4A' : '#223257') + r(-70 + i * 19, 90 - H[i], 3, 4, '#F3D58C') + r(-64 + i * 19, 98 - H[i], 3, 4, '#F3D58C'); s += r(-76, 80, 152, 8, '#141C33') + '<path d="M-22,82 q1,-7 8,-7 l4,-5 h14 l6,5 q8,0 8,7 Z" fill="#C9604A"/><circle cx="-12" cy="82" r="3.4" fill="#0E1424"/><circle cx="9" cy="82" r="3.4" fill="#0E1424"/><path d="M18,78 L46,74 V84 Z" fill="#F6EBC8" fill-opacity=".6"/>'; }
+    if (o.i === 2) s += '<path d="M-76,16 H76 V34 q-14,10 -28,2 q-14,10 -30,1 q-16,11 -32,1 q-16,9 -30,0 q-18,8 -32,-2 Z" fill="#36435C"/><path d="M34,34 l-12,17 h8 l-9,17 l21,-22 h-9 l9,-12 Z" fill="#F7E08A"/><path d="M-76,70 q14,-14 28,-2 q16,-16 34,0 q18,-14 34,0 q18,-14 34,-1 q12,-8 22,0 V86 q0,2 -2,2 H-74 q-2,0 -2,-2 Z" fill="#2C4A6E"/><g transform="translate(-24 66) rotate(-16)"><path d="M-16,0 h32 l-6,8 h-20 Z" fill="#C9604A"/><path d="M-1,-2 V-26 l16,22 Z" fill="#fff"/></g>';
+    if (o.i === 3) s += '<text x="0" y="61" text-anchor="middle" style="font-size:27px;font-weight:700;fill:#fff">The storm</text>';
+    return '<g transform="' + P.onV(x, y, -104, 112) + '">' + s + '</g>';
+  };
+  // a person in a seat, from the back (the seats look at the screen): the shoulders and the hair, above the back of the seat. o.hair, o.top, o.cut: curls | long | short
+  P.K.CineHead = function (x, y, o) {
+    var e = ' stroke="#2A2F3D" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"', s = '<path d="M-14,10 C-14,-3 -9,-6 -3,-8 H3 C9,-6 14,-3 14,10 Z" fill="' + o.top + '"' + e + '/><path d="M-3.4,-14 h6.8 v8 q-3.400,2.500 -6.8,0 Z" fill="' + o.skin + '"/>';
+    if (o.cut === 'curls') s += '<path d="M-9,-14 q-4,-3 -1.500,-7 q-1.500,-5 3,-7 q3,-5 7.500,-3 q5,-2 7.500,3 q4.500,2 3,7 q2.500,4 -1.500,7 q-3,4.500 -8,3.500 q-7,1.500 -10,-3.5 Z" fill="' + o.hair + '"' + e + '/>';
+    else if (o.cut === 'long') s += '<path d="M-7.500,2 C-9.500,-8 -9,-28 0,-28 C9,-28 9.500,-8 7.500,2 Q0,5 -7.500,2 Z" fill="' + o.hair + '"' + e + '/>';
+    else s += '<path d="M-7.600,-17 h-1.400 q-1.200,3 1,5 Z M7.600,-17 h1.400 q1.200,3 -1,5 Z" fill="' + o.skin + '"/><path d="M-7.600,-14 C-9,-22 -6,-28 0,-28 C6,-28 9,-22 7.600,-14 Q5,-9.500 0,-9.500 Q-5,-9.500 -7.600,-14 Z" fill="' + o.hair + '"' + e + '/>';
+    return '<g transform="translate(' + x + ' ' + y + ')">' + s + '</g>';
+  };
   P.K.CineSeat = function (x, y) { var c = { t: '#C07F6E', l: '#A8604F', r: '#8E4F41' }; return P.box(x, y, -13, 15, -14, 14, 0, 17, c, { R: 3, f: .8 }); };
   P.K.CineBack = function (x, y) { var c = { t: '#C98E7E', l: '#B06C5B', r: '#97574A' }; return P.box(x, y, 13, 20, -15, 15, 4, 46, c, { R: 3, f: .8 }) + P.box(x, y, -13, 13, -17, -14, 17, 25, { t: '#E9DDCD', l: '#8E4F41', r: '#7C4438' }, { R: 1.2, f: .5 }); };
   var tok = function (l) { return l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/("[^"]*")/g, '<tspan fill="#067D17">$1</tspan>'); };
@@ -49,9 +65,11 @@
     model: function (x, y, z, id, o, n) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>', KP(o)) + (n ? part(label(x, y + 74 * z + 26, n), { on: o.on, off: o.off, wait: o.wait, now: o.now }) : ''); },
     CINE: { x: 392, y: 404, f: 1.36 },
     // the cinema with six seats: two rows. o: when it is there; f: { dark }; z: when Zoe glows
-    cine: function (g, o, f, z) {
-      var row = function (u, vs) { return vs.map(function (v, i) { var q = at(g, u, v), a = at(g, u + 3, v, 17), me = u > 20 && i === 1, who = me ? k.CAST.Zoe : u > 20 ? null : { 0: { top: '#7C93A3', topD: '#637987', hair: '#6B4A35' }, 2: { top: '#B0757C', topD: '#935C64', hair: '#241D1B', long: 1 } }[i], fg = who ? draw('Figure', a[0], a[1] + 12 * g.f, g.f, Object.assign({ sit: 1, flip: 1 }, who)) : ''; return part(draw('CineSeat', q[0], q[1], g.f) + (me ? '' : fg), KP(o)) + (me ? part('<ellipse class="halo" cx="' + a[0] + '" cy="' + (a[1] - 16) + '" rx="50" ry="52"/>' + fg, KP(Object.assign({}, o, { now: z || [] }))) : '') + k.solid(draw('CineBack', q[0], q[1], g.f), KP(o)); }).join(''); };
-      return part(k.under(g.x, g.y, 104, 92, g.f) + draw('Cinema', g.x, g.y, g.f, f), KP(Object.assign({}, o, { now: (f || {}).now || [] }))) + row(0, [56, 6, -44]) + row(62, [56, 6, -44]);
+    // The people sit and look at the screen, so the viewer sees them from the back; pics: other pictures on the screen, one after the other: [[number, times]]
+    cine: function (g, o, f, z, pics) {
+      var WHO = { '0,56': { top: '#7C93A3', hair: '#6B4A35', skin: '#E2B08C', cut: 'short' }, '0,6': { top: '#8E9F66', hair: '#A8794F', skin: '#EBC3A4', cut: 'short' }, '0,-44': { top: '#B0757C', hair: '#3A2A22', skin: '#C9966F', cut: 'long' }, '62,6': { top: '#7F7A4B', hair: '#2A2220', skin: '#8A583C', cut: 'curls', me: 1 }, '62,56': { top: '#5B7195', hair: '#8C9099', skin: '#E2B08C', cut: 'short' } };
+      var row = function (u, vs) { return vs.map(function (v) { var q = at(g, u, v), a = at(g, u + 6, v, 47), p = WHO[u + ',' + v]; return part(draw('CineSeat', q[0], q[1], g.f), KP(o)) + (p ? part((p.me ? '<ellipse class="halo" cx="' + a[0] + '" cy="' + (a[1] - 16) + '" rx="42" ry="44"/>' : '') + draw('CineHead', a[0], a[1], g.f * 1.16, p), KP(Object.assign({}, o, { now: p.me ? z || [] : [] }))) : '') + k.solid(draw('CineBack', q[0], q[1], g.f), KP(o)); }).join(''); };
+      return part(k.under(g.x, g.y, 104, 92, g.f) + draw('Cinema', g.x, g.y, g.f, f), KP(Object.assign({}, o, { now: (f || {}).now || [] }))) + (pics || []).map(function (q) { return part(draw('CinePic', g.x, g.y, g.f, { i: q[0] }), KP(q[1])); }).join('') + row(0, [56, 6, -44]) + row(62, [56, 6, -44]);
     },
     // one frame of a film: a dark strip with holes, the picture in the middle
     frame: function (x, y, w, h, o, inner) { var s = '', i, n = Math.floor((w - 16) / 26); for (i = 0; i < n; i++) s += '<rect x="' + (x + 14 + i * 26) + '" y="' + (y + 7) + '" width="13" height="9" rx="2" fill="#FBFAF7"/><rect x="' + (x + 14 + i * 26) + '" y="' + (y + h - 16) + '" width="13" height="9" rx="2" fill="#FBFAF7"/>'; return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="12"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#46536E"/>' + s + '<rect x="' + (x + 8) + '" y="' + (y + 24) + '" width="' + (w - 16) + '" height="' + (h - 48) + '" rx="5" fill="#fff"/>' + (inner || ''), KP(o)); },

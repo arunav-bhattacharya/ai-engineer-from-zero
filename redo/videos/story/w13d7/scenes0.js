@@ -73,7 +73,7 @@
       + T.svg(T.box(x, y + 134, w, 142, 14, '#DCE5F2', 1.4)) + T.g('u0', T.row(x + 22, y + 134, 142, 'Today', 30, { b: 1 })) + T.g('u1', T.svg(T.box(x, y + 134, w, 142, 14, '#CFE8DF', 1.8)) + T.t(x + 22, y + 152, 'Version 1.0', 36, { b: 2 })) + T.g('u2', T.svg(T.tick(x + w - 40, y + 174, 19)) + T.t(x + 22, y + 214, 'Checked: 80% pass', 27, { b: 1, c: '#23614A' }))
       + V.map(function (q, i) { return i ? T.svg(T.box(x, v(i), w, 74, 12, '#F3F6FB', 1.3)) + T.row(x + 22, v(i), 74, q, 25) : ''; }).join('') + tag('o1', 2, '95%', '#FFFFFF', '', 86) + tag('o2', 4, 'Secret key', '#F6D5CB', T.CLAY, 146) + tag('o3', 4, 'Cancelled', '#CFE8DF', '#23614A', 146);
   };
-  sc = k.scr({ id: 'k1', pair: 'cu3-desk', clean: 1, tag: 'Visitor', sad: [3, '@only'], three: [0], off: [6, '@release'], ray: [0], x: X, wide: W, panelWidth: 452, shift: { x: 74 }, big: { x: 74 }, fade: 500, free: free, fin: fin });
+  sc = k.scr({ id: 'k1', pair: 'cu3-desk', clean: 1, tag: 'Visitor', sad: [3, '@only'], three: [0], off: [6, '@release'], cue: { want: ['An answer', [2, '@pass']], got: ['No answer', [5, '@never']] }, ray: [0], x: X, wide: W, panelWidth: 452, shift: { x: 74 }, big: { x: 74 }, fade: 500, free: free, fin: fin });
   var OPEN = [2, '@opens'], CLOSE = [5, '@close'], at = function (q, o, ms, lead) { return [q[0], q[1], o, ms, lead]; };
   // the mail comes, and she opens the link; at the end she closes the page and does not answer
   sc.play('m0', { x: 0, y: -26, o: 0 }, [[1, '@send', { y: 0, o: 1 }, 420]]); sc.play('mn', { o: 0 }, [[1, '@send', { o: 1 }, 300, -200], at(OPEN, { o: 0 }, 160, 0)]); sc.play('e0', {}, [[1, '@link', { o: 0 }, 160, 100]]); sc.play('e1', { o: 0 }, [[1, '@link', { o: 1 }, 300, -100]]); sc.play('e2', { in: 1 }, [[1, '@company', {}, 320, 100]]);

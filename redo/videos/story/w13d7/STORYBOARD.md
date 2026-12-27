@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One link, and two bad surprises |  | 36 s |
-| 2 | What a visitor sees |  | 28 s |
+| 1 | One link, and two bad surprises |  | 35 s |
+| 2 | What a visitor sees |  | 27 s |
 | 3 | A jar with no label |  | 17 s |
-| 4 | Taste, close, label |  | 21 s |
-| 5 | Each part has its place |  | 24 s |
-| 6 | The full job: the ship check |  | 31 s |
-| 7 | A deleted key is still there |  | 30 s |
-| 8 | Which test run counts? |  | 33 s |
+| 4 | Taste, close, label |  | 20 s |
+| 5 | Each part has its place |  | 23 s |
+| 6 | The full job: the ship check |  | 30 s |
+| 7 | A deleted key is still there |  | 29 s |
+| 8 | Which test run counts? |  | 32 s |
 | 9 | A tag stays, a branch moves |  | 23 s |
-| 10 | The full job: tag and release |  | 33 s |
-| 11 | Show the misses too |  | 30 s |
-| 12 | The full job: a clean copy |  | 32 s |
-| 13 | A test that you did not plan |  | 35 s |
-| 14 | The full job: one honest line |  | 33 s |
+| 10 | The full job: tag and release |  | 32 s |
+| 11 | Show the misses too |  | 29 s |
+| 12 | The full job: a clean copy |  | 31 s |
+| 13 | A test that you did not plan |  | 34 s |
+| 14 | The full job: one honest line |  | 32 s |
 | 15 | Which size of release? |  | 26 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 16 | Dos and don'ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:13.
+Total: about 7:57.
 
 ### 1. One link, and two bad surprises
 
