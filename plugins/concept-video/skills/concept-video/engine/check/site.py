@@ -24,7 +24,7 @@ def record(f):
 
 print(f"{len(films)} films in {D}")
 point("style 2", without(lambda f: int(S[f].get("style") or C["style"]) > 1)); point("speed 199.2 words a minute, plus or minus 2%", without(lambda f: 195.2 <= pace(f) <= 203.2))
-point("fonts: Google Sans Flex, Hanken Grotesk, DM Mono", [f"{k} is {C[k]}" for k, v in (("font", "Google Sans Flex"), ("hand", "Hanken Grotesk"), ("mono", "DM Mono")) if C[k] != v]); point("no other font in a scene", without(lambda f: not re.search(r"Kanchenjunga|Google Sans Code|font-family:\s*(monospace|Menlo|Courier|SF Mono)", J[f])))
+point("fonts: Google Sans Flex, Hanken Grotesk, Maple Mono Normal", [f"{k} is {C[k]}" for k, v in (("font", "Google Sans Flex"), ("hand", "Hanken Grotesk"), ("mono", "Maple Mono Normal")) if C[k] != v]); point("no other font in a scene", without(lambda f: not re.search(r"Kanchenjunga|Google Sans Code|font-family:\s*(monospace|Menlo|Courier|SF Mono)", J[f])))
 point("the opening shows Expected and Wrong", without(lambda f: re.search(r"cue: ?\{ ?want", J[f]))); point("the panel has its own shape (open: 1)", without(lambda f: "panel:" not in J[f] or re.search(r"open: ?1", J[f])))
 pairs = {}; [pairs.setdefault(m[1], []).append(name(f)) for f in films if (m := re.search(r"pair: '([\w-]+)'", J[f]))]; point("a person in a place for not more than three films", [f"{k} in {len(v)}" for k, v in pairs.items() if len(v) > 3])
 point("signs on problems and explanations (parts-cues.js)", without(lambda f: (f / "parts-cues.js").exists())); point("sentences of 98 characters at most", lines(lambda t: len(t) > 98))

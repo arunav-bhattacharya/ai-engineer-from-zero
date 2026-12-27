@@ -41,7 +41,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 199.2, "slowest": .789, "fastest": 1.053, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "records": "", "course": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "DM Mono", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "records": "", "course": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "Maple Mono Normal", "score": "soft marimba", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -59,8 +59,12 @@ HANDS = {"Hanken Grotesk": ((400, 500, 600), 1.03, ["https://fonts.gstatic.com/s
          "Livvic": ((500, 600, 700), 1.05, ["https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlffm8Aesg.ttf", "https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlfft8cesg.ttf", "https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlff08Yesg.ttf"]),
          "Playpen Sans": ((400, 500, 600), .95, ["https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IvRhunQ.ttf", "https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IsZhunQ.ttf", "https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IipmunQ.ttf"])}
 TITLE = {"Google Sans Flex": "https://fonts.gstatic.com/s/googlesansflex/v28/t5svIQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5Vwd0N3l9sIcwowNJwGpVd4AZzz0v6lJ4qFXNZhGjLvDSkV4W6GGn9Q3I8i.woff2"}      # the same font with all weights between 400 and 700, for the titles: a little lighter than semibold (owner, 25 December: "The title on each page can be little less bold and little bigger", "The hero title also can be slightly less bold")
-MONO = {"DM Mono": ["https://fonts.gstatic.com/s/dmmono/v16/aFTU7PB1QTsUX8KYhh0.ttf", "https://fonts.gstatic.com/s/dmmono/v16/aFTR7PB1QTsUX8KYvumzIYQ.ttf"],      # terminal and code since 26 December 2026 (owner: "use DM Mono font"); the letters are as wide as those of Google Sans Code
+MONO = {"Maple Mono Normal": ["fonts/MapleMonoNormal.ttf"],      # terminal and code since 27 December 2026 (owner: "Use Maple Mono Normal, signs joined"): one file of the engine with all weights (OFL 1.1)
+        "DM Mono": ["https://fonts.gstatic.com/s/dmmono/v16/aFTU7PB1QTsUX8KYhh0.ttf", "https://fonts.gstatic.com/s/dmmono/v16/aFTR7PB1QTsUX8KYvumzIYQ.ttf"],      # terminal and code since 26 December 2026 (owner: "use DM Mono font"); the letters are as wide as those of Google Sans Code
         "Google Sans Code": ["https://fonts.gstatic.com/s/googlesanscode/v22/pxihyogzv91QhV44Z_GQBHsGf5PuckJMZfIVTPZaiXEp_ht12EVEHsN1sCQNQGTVsw.ttf", "https://fonts.gstatic.com/s/googlesanscode/v22/pxihyogzv91QhV44Z_GQBHsGf5PuckJMZfIVTPZaiXEp_ht12EVEHsN1sCQNlWPVsw.ttf"]}      # "mono" in cv.json: another font for code. The pages say JetBrains Mono, so it takes this name
+JOINED = {"Maple Mono Normal"}
+# the score that is mixed into a film ("score" in cv.json). A TV plays only the film, so the score that most people hear must be in it (owner, 27 December 2026: on his TV came only the score, or only the voice). id: its name in the menu of the player; gain in dB
+SCORES = {"soft marimba": {"id": "marimba-ai2", "file": "audio/soft-marimba-ai2.mp3", "from": 0.5, "loop": 122.72746, "gain": -10.0}}
 # a page without warm paper: the few warm greys of the style become cool ones, or they look dirty next to white
 COOL = {"#E1DED7": "#E3E7EF", "#E3E0D9": "#DFE4ED", "#F0EDE6": "#EFF2F7", "#F4F1EB": "#F5F7FA", "stroke:#D5D9E2": "stroke:#C9D1DF"}
 # "tone": "bright" (owner, 2026-12-25: "reduce the muteness of the colors ... a little more brighter, including the text and the dialog boxes"). The files are written in the calm tones; this table gives each one its bright tone when the page is built.
@@ -270,6 +274,7 @@ def times():
 
 def font_file(f):
     """A font from an address is kept on this computer after the first time, so a film does not need the network for it."""
+    if f.startswith("fonts/"): return (E / f).as_uri()
     if "://" not in f: return "file:///Library/Fonts/" + f
     d = CACHE / "fonts"; d.mkdir(parents=True, exist_ok=True); n = f.rsplit("/", 1)[1]; p = d / (n if len(n) < 120 else hashlib.sha1(f.encode()).hexdigest()[:20] + n[-6:])
     if not p.exists():
@@ -324,7 +329,9 @@ def build():
         heads = f"text.title{{font-size:36px!important;font-weight:530!important{';font-family:Title,' + chr(39) + font + chr(39) + '!important' if font in TITLE else ''}}}" + (f".sl .big{{font-family:Title,'{font}'!important;font-weight:545!important}}" if font in TITLE else "")
     else: heads = ""
     mono = os.environ.get("CV_MONO") or S.get("mono") or C["mono"]
-    if mono in MONO: face += "".join(f"@font-face{{font-family:'JetBrains Mono';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(("100 474", "475 900") if mono == "DM Mono" else ("100 599", "600 900"), MONO[mono]))
+    if mono in MONO: face += "".join(f"@font-face{{font-family:'JetBrains Mono';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(("100 800",) if len(MONO[mono]) == 1 else ("100 474", "475 900") if mono == "DM Mono" else ("100 599", "600 900"), MONO[mono]))
+    # joined signs (-> and != are one sign). The plain letters of this font (a, @, $) come from the same feature: without it, or in a line whose letters stand nearer, the playful ones come back. So it is forced everywhere
+    if mono in JOINED: heads += ':is(text.mono,[style*="JetBrains Mono"]),:is(text.mono,[style*="JetBrains Mono"]) *{font-variant-ligatures:normal!important;font-feature-settings:"calt" 1,"liga" 1!important}'
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 {'' if mono in MONO and not web else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}{"" if mono in MONO else "family=JetBrains+Mono:wght@500;700&"}display=swap">'}
 <style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}{heads}</style></head><body><div id="stage"></div>{sec}
@@ -425,18 +432,23 @@ def render(only=None, captions=False):
 def mix(captions=False):
     """The parts, the voice and the score become one file. Alone it takes a minute: for a new score, with no new pictures (cv.py DIR mix publish)."""
     T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); N = len(STEPS); out = W / f"{SLUG}{'-review' if captions else ''}.mp4"; t0 = time.time()
-    log = subprocess.run([C["python"]["score"], str(E / "audio/score.py"), str(W / "clip/timeline.json"), str(X / "score.wav"), "cinema", "7"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    if log.returncode: raise SystemExit("score: " + log.stdout[-800:])
+    loop = SCORES.get(C["score"])      # a track that runs in a loop, or music that score.py composes for the length of this film
+    if loop:
+        sh("ffmpeg", "-v", "error", "-y", "-i", E / loop["file"], "-af", f"aresample=48000,atrim=start={loop['from']}:duration={loop['loop']},asetpts=PTS-STARTPTS,aloop=loop=-1:size={round(loop['loop'] * 48000)},atrim=0:{T['duration'] + 2:.2f}", X / "score.wav")
+    else:
+        log = subprocess.run([C["python"]["score"], str(E / "audio/score.py"), str(W / "clip/timeline.json"), str(X / "score.wav"), "cinema", "7"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if log.returncode: raise SystemExit("score: " + log.stdout[-800:])
     for x in "va": (X / f"{x}.txt").write_text("".join(f"file '{x}{i}.{'mp4' if x == 'v' else 'wav'}'\n" for i in range(N)))
     sh("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", X / "v.txt", "-c", "copy", X / "v.mp4"); sh("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", X / "a.txt", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", X / "voice.wav")
     def lufs(p, af=""): return float(re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-af", af + "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr, re.M)[-1])
-    D = seconds(X / "v.mp4"); eq = "equalizer=f=2500:t=q:w=1.2:g=-5"; vl = lufs(X / "voice.wav"); g = vl - 19 - lufs(X / "score.wav", eq + ",")      # the score is 19 dB under the voice
+    D = seconds(X / "v.mp4"); eq = "anull" if loop else "equalizer=f=2500:t=q:w=1.2:g=-5"; vl = lufs(X / "voice.wav"); under = 19; g = vl - under - lufs(X / "score.wav", eq + ",")      # the score is 19 dB under the voice
+    if loop: g = loop["gain"]; under = vl - lufs(X / "score.wav", f"volume={g}dB,")      # as loud as the player plays this track beside a film, so nobody hears a change
     sh("ffmpeg", "-v", "error", "-y", "-i", X / "v.mp4", "-i", X / "voice.wav", "-i", X / "score.wav", "-filter_complex",
        f"[1:a]aformat=channel_layouts=stereo[v];[2:a]{eq},volume={g:.2f}dB,aresample=48000,apad,atrim=0:{D:.3f},afade=t=in:d=1.2,afade=t=out:st={D - 2.5:.3f}:d=2.5,aformat=channel_layouts=stereo[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]",
        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out)
     ts = lambda x: f"{int(x // 3600):02d}:{int(x // 60) % 60:02d}:{x % 60:06.3f}"
     (W / f"{SLUG}.vtt").write_text("WEBVTT\n\n" + "\n\n".join(f"{ts(l['start'])} --> {ts(l['end'])}\n{l['text']}" for s in T["scenes"] for l in s["lines"]) + "\n")
-    print(f"{out}: {clock(D)} (timeline {clock(T['duration'])}), {out.stat().st_size / 2 ** 20:.1f} MiB, voice {vl:.1f} LUFS, score {vl - 19:.1f} LUFS, in {time.time() - t0:.0f} s")
+    print(f"{out}: {clock(D)} (timeline {clock(T['duration'])}), {out.stat().st_size / 2 ** 20:.1f} MiB, voice {vl:.1f} LUFS, score {vl - under:.1f} LUFS, in {time.time() - t0:.0f} s")
     if abs(D - T["duration"]) > 1 + N / 30: sys.exit("the video and the timeline have different lengths: render all steps again")
 
 
@@ -479,7 +491,7 @@ def publish():
     voice = W / "part/voice.wav"      # the same film without the score, for the score button of the player: only the bytes that are different (quiet.py)
     if voice.exists(): print(sh(C["python"]["score"], E / "audio/quiet.py", "make", dst / f"{SLUG}.mp4", voice).strip())
     poster(dst)
-    secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE, **({"keep": 1} if S.get("pace") else {}), **({"voice": 1} if voice.exists() else {})}, indent=1, ensure_ascii=False))
+    secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE, **({"keep": 1} if S.get("pace") else {}), **({"voice": 1} if voice.exists() else {}), "score": SCORES.get(C["score"], {}).get("id", "film")}, indent=1, ensure_ascii=False))
     print(f"{dst / SLUG}.mp4: {clock(secs)}, {(dst / f'{SLUG}.mp4').stat().st_size / 2 ** 20:.1f} MiB ({how}), with .vtt, .jpg and .json")
 
 
