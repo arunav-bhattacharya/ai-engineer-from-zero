@@ -19,23 +19,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | No open bills |  | 40 s |
-| 2 | The line that lost the list |  | 29 s |
-| 3 | Books on a shelf |  | 29 s |
-| 4 | Two ways to sort |  | 23 s |
-| 5 | The repair |  | 29 s |
-| 6 | Take a piece of a list |  | 31 s |
-| 7 | A bill with no status |  | 34 s |
-| 8 | Six bills in, four ids out |  | 33 s |
-| 9 | One total, and no list between |  | 27 s |
-| 10 | Sort by what? |  | 30 s |
+| 1 | No open bills |  | 39 s |
+| 2 | The line that lost the list |  | 28 s |
+| 3 | Books on a shelf |  | 28 s |
+| 4 | Two ways to sort |  | 22 s |
+| 5 | The repair |  | 28 s |
+| 6 | Take a piece of a list |  | 30 s |
+| 7 | A bill with no status |  | 33 s |
+| 8 | Six bills in, four ids out |  | 32 s |
+| 9 | One total, and no list between |  | 26 s |
+| 10 | Sort by what? |  | 29 s |
 | 11 | Pairs that say nothing |  | 25 s |
-| 12 | A shape that shows a mistake |  | 39 s |
-| 13 | List, dict or class? |  | 28 s |
-| 14 | Dos and don'ts |  | 33 s |
-| 15 | Five open bills |  | 27 s |
+| 12 | A shape that shows a mistake |  | 38 s |
+| 13 | List, dict or class? |  | 27 s |
+| 14 | Dos and don'ts |  | 32 s |
+| 15 | Five open bills |  | 26 s |
 
-Total: about 7:38.
+Total: about 7:23.
 
 ### 1. No open bills
 

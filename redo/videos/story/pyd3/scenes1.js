@@ -1,7 +1,7 @@
 /* Steps 2 to 8: the issue and the function, the hint as a note, the warehouse (the comparison), the type checker, where it runs, a name that can be missing, three records */
 (function () {
   var k = KIT, S = k.S, z = k.zz, w = k.z, v = k.studio, draw = k.draw, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, KP = z.KP, B = z.B, C = k.tokd, GONE = k.jn.GONE;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#C9B08F', NO = 'font-weight:650;fill:#8E4636', P = { rx: -11, ry: -8 }, at = function (x, y) { return Object.assign({ x: x, y: y, z: 0 }, P); };
+  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#5E9698', NO = 'font-weight:650;fill:#8E4636', P = { rx: -11, ry: -8 }, at = function (x, y) { return Object.assign({ x: x, y: y, z: 0 }, P); };
   function steps(n, f) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (m) { f(i, m); }; })(i); return go; }
   k.stepsOf = steps; k.flatAt = at;
   // blocks of a flat 3D scene: [id, text, color, x, y, w, h, first beat, word, last beat, sub]
@@ -15,7 +15,7 @@
     s += w.who('Victor', 330, 578, 2, { on: 0, now: ['1@victor', '5@why'] });
     s += w.ide(R2, 106, RW, 158, 'fees.py', { on: 1, now: ['2@function'], wait: 0 }) + w.src(R2 + 12, 184, RW - 24, 1, DEF, { on: 1, now: ['2@amount', '3@float'], wait: 300 }) + w.src(R2 + 12, 226, RW - 24, 2, '    ' + C.k('return') + ' amount + fee', { on: 1, now: ['2@sum'], wait: 500 });
     s += w.duo(R2, 288, RW, 'float: a number with decimals', 'In Kotlin, a text cannot go in here', { on: 3, now: ['3@float'], wait: '@number' }, BLUE, { on: 3, wait: '@kotlin' });
-    s += w.ide(R2, 406, RW, 158, 'payment.json', { on: 4, now: ['4@json'], wait: '@json' }) + w.src(R2 + 12, 484, RW - 24, 1, '{ ' + C.s('"biller"') + ': ' + C.s('"Power Co"') + ',', { on: 4, now: [], wait: '@json' }) + w.src(R2 + 12, 526, RW - 24, 2, '  ' + C.s('"amount"') + ': ' + C.s('"100"') + ' }', { on: 4, now: ['4@amount', '5@text'], wait: '@amount' });
+    s += w.ide(R2, 406, RW, 158, 'payment.json', { on: 4, now: ['4@json'], wait: '@json' }) + w.src(R2 + 12, 484, RW - 24, 1, '{ ' + C.s('"biller"') + ': ' + C.s('"Power Co"') + ',', { on: 4, now: [], wait: '@json' }) + w.src(R2 + 12, 526, RW - 24, 2, '  ' + C.s('"amount"') + ': ' + C.s('"100"') + ', ' + C.s('"fee"') + ': ' + C.s('"1.5"') + ' }', { on: 4, now: ['4@amount', '5@text'], wait: '@amount' });
     return { s: s, dy: 0 };
   };
 
@@ -28,16 +28,27 @@
     return { s: s, dy: 0, go: steps(5, q.go) };
   };
 
+  var label4 = function (t, p, to) { return k.label(p[0], p[1], t, to); };
   // step 4: a warehouse with a receiving desk
   S[4] = function () {
-    var R = { x: 356, y: 396, f: 1.36 }, HAND = { top: '#5E9698', topD: '#47787B', hair: '#3A2C28', cut: 'bob', pants: '#36425C', pantsD: '#2A3550' }, q = function (u, vv) { return z.at(R, u, vv); }, c = q(-20, 2), g = q(76, 14), b = q(-34, -48), wk = q(-14, 28), TH = 27 * R.f, X = 736;
+    var R = { x: 390, y: 420, f: 1.55 }, HAND = { top: '#5E9698', topD: '#47787B', hair: '#3A2C28', cut: 'bob', pants: '#36425C', pantsD: '#2A3550' }, q = function (u, vv, h) { return z.at(R, u, vv, h); }, D = [4, -4], c = q(D[0], D[1]), wk = q(D[0] - 22, D[1] + 27), TB = 28, bx = q(D[0] + 14, D[1] + 1, TB), sh = q(-4, 55, 80), dr = q(-78, 0), od = q(D[0] - 19, D[1] - 3, TB), out = q(-66, -4), X = 736, F = R.f * .62;
+    // a small sheet that lies on the desk: the order
+    var pt = function (u, vv) { var e = q(u, vv, TB + .4); return e[0].toFixed(1) + ',' + e[1].toFixed(1); }, u0 = D[0] - 31, v0 = D[1] - 14, sheet = '<path d="M' + pt(u0, v0) + ' L' + pt(u0 + 20, v0) + ' L' + pt(u0 + 20, v0 + 24) + ' L' + pt(u0, v0 + 24) + ' Z" fill="#fff" stroke="#6E7F9E" stroke-width="1.4" stroke-linejoin="round"/>' + [18, 13, 8].map(function (e, i) { return '<path d="M' + pt(u0 + 4, v0 + e) + ' L' + pt(u0 + (i === 2 ? 11 : 16), v0 + e) + '" stroke="' + (i ? '#A9B5CB' : NAVY) + '" stroke-width="2.4" stroke-linecap="round"/>'; }).join('');
+    // the open box with the stones, and the list of faults that goes on it
+    var stones = draw('MoveBox', bx[0], bx[1], F, { open: 1, label: 'plates', p: 'back' }) + draw('Stones', bx[0], bx[1] - 24 * F, F * 1.15) + draw('MoveBox', bx[0], bx[1], F, { open: 1, label: 'plates', p: 'front' });
+    var lx = bx[0] + 4, ly = bx[1] - 74, list = '<g transform="rotate(5 ' + lx + ' ' + (ly + 30) + ')"><rect x="' + (lx - 19) + '" y="' + ly + '" width="42" height="54" rx="4" fill="#fff" stroke="#6E7F9E" stroke-width="1.4"/>' + [14, 27, 40].map(function (e) { return '<path d="M' + (lx - 12) + ',' + (ly + e - 3) + ' l6,6 m0,-6 l-6,6" stroke="#B4513C" stroke-width="2.2" stroke-linecap="round"/><path d="M' + lx + ',' + (ly + e) + ' h15" stroke="#C98B7D" stroke-width="2.6" stroke-linecap="round"/>'; }).join('') + '</g>';
     var s = part(k.under(R.x, R.y, 112, 70, R.f) + draw('Warehouse', R.x, R.y, R.f), KP({ on: 0, now: ['1@warehouse'] }));
-    s += part(k.halo(wk[0], wk[1], 44, 21) + draw('Figure', wk[0], wk[1], R.f, HAND), { on: 0, now: ['2@worker', '4@worker'] }) + part(k.halo(c[0], c[1], 70, 36) + draw('ShopTable', c[0], c[1], R.f), KP({ on: 4, now: ['4@desk'], wait: '@receiving' })) + part(draw('MoveBox', c[0], c[1] - TH, R.f * .62, { label: 'plates' }), KP({ on: 4, wait: '@opens' }));
-    s += part(k.halo(g[0], g[1], 50, 26) + draw('MoveBox', g[0], g[1], R.f * .62, { label: 'plates' }), KP({ on: 3, now: ['3@shelf'], wait: '@stones' })) + part(k.halo(b[0], b[1], 50, 26) + draw('MoveBox', b[0], b[1], R.f * .62, { label: 0 }), KP({ on: 5, now: ['5@back'], wait: '@back' }));
+    s += part('<g id="sb">' + draw('MoveBox', sh[0], sh[1], F, { label: 'plates' }) + '</g>', KP({ on: 3, off: 4, now: ['3@shelf'], wait: '@box' }));
+    s += part(k.halo(wk[0], wk[1], 44, 21) + draw('Figure', wk[0], wk[1], R.f, HAND), { on: 0, off: '4@opens', now: ['2@worker', '4@worker'] }) + part(k.halo(wk[0], wk[1], 44, 21) + draw('Figure', wk[0], wk[1], R.f, Object.assign({ pose: 'type' }, HAND)), { on: 4, now: ['4@opens', '4@compares'], wait: '@opens' });
+    s += part(k.halo(c[0], c[1], 88, 46) + draw('PackTable', c[0], c[1], R.f), KP({ on: 4, now: ['4@desk'], wait: '@receiving' })) + part(sheet, KP({ on: 4, now: [], wait: '@desk' })) + part(draw('MoveBox', bx[0], bx[1], F, { label: 'plates' }), KP({ on: 4, off: '4@opens', wait: '@desk' }));
+    s += part('<g id="bb">' + stones + part(list, KP({ on: 5, wait: '@list' })) + '</g>', KP({ on: 4, wait: '@opens' }));
+    s += part(label4('Order: plates', q(-22, -56), od), { on: 4, off: 5, now: ['4@order'], wait: '@compares' }) + part(label4('List of faults', q(-20, -56), [out[0] + 6, out[1] - 24]), { on: 5, now: ['5@list'], wait: '@list' });
     s += part('<rect class="hl" x="' + (X - 6) + '" y="106" width="460" height="252" rx="18"/><rect class="sheet" x="' + X + '" y="112" width="448" height="240" rx="14"/>', KP({ on: 1, now: ['1@box'], wait: '@box' })) + part(draw('MoveBox', 960, 268, 1.6, { label: 'plates' }), KP({ on: 1, off: '2@stones', wait: '@box' })) + part(draw('MoveBox', 960, 268, 1.6, { open: 1, label: 'plates', p: 'back' }) + draw('Stones', 960, 268 - 24 * 1.6, 1.6 * 1.15) + draw('MoveBox', 960, 268, 1.6, { open: 1, label: 'plates', p: 'front' }), KP({ on: 2, wait: '@stones' }));
     s += w.txt(X + 22, 334, 'Label: plates', { on: 1, now: [], wait: '@plates' }, B) + w.txt(X + 426, 334, 'Inside: stones', { on: 2, now: [], wait: '@stones' }, { a: 'end', s: NO });
     s += w.duo(X, 376, 448, 'Nobody opens it', 'The stones go to the shelf', { on: 3, now: ['3@nobody'], wait: '@nobody' }, RED, { on: 3, wait: '@shelf' }) + w.duo(X, 494, 448, 'The receiving desk opens each box', 'A bad box goes back with a list', { on: 4, now: ['4@receiving', '5@list'], wait: '@receiving' }, GREEN, { on: 5, wait: '@back' });
-    return { s: s, dy: 0 };
+    var E = 'cubic-bezier(.4,0,.2,1)', d1 = [dr[0] - sh[0], dr[1] - sh[1]], up = [d1[0] * .5, -46], t1 = L(3, '@go', 0), d2 = [out[0] - bx[0], out[1] - bx[1]], t2 = L(5, '@goes', 0);
+    // 3: the closed box goes from the door up to the shelf. 5: the bad box goes from the desk back to the door
+    return { s: s, dy: 0, go: { 3: function (mv) { k.fly('sb', mv, [[0, d1, 1], [t1, d1, 1, E], [t1 + 500, up, 1, E], [t1 + 1000, [0, 0], 1]]); }, 4: function (mv) { k.fly('bb', mv, [[0, [0, 0], 1]]); }, 5: function (mv) { k.fly('bb', mv, [[0, [0, 0], 1], [t2, [0, 0], 1, E], [t2 + 450, [d2[0] * .5, d2[1] * .5 - 40], 1, E], [t2 + 950, d2, 1]]); } } };
   };
 
   // step 5: the type checker. The lines are the output of mypy for this file

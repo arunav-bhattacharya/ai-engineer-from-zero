@@ -63,6 +63,12 @@
     });
     return s;
   };
+  // the same books, one flat on the other, the largest at the bottom; o.order: [[height, colour], ...]
+  K.BookStack = function (x, y, o) {
+    var s = P.shadow(x, y, -16, 16, -10, 10), H = 4.4;
+    (o && o.order || []).forEach(function (q, i) { var a = q[0] * .27, z = i * H, c = C[q[1]], b = 8 + q[0] * .03; s += P.box(x, y, -a, a, -b, b, z, z + H - .3, { t: c.t, l: c.l, r: '#F4EEE1' }, { R: 1 }); });
+    return s;
+  };
   // a row of items with their index above: items [[text, on, wait, now, fill]]
   h.items = function (x, y, w, H, items, idx, o) { return items.map(function (t, i) { var X = x + i * (w + 14); return (idx ? h.txt(X + w / 2, y - 16, String(idx[i]), { on: o.ion || 0, wait: o.iw || 0 }, { a: 'middle', c: 'k' }) : '') + part(h.hl(X, y, w, H, 12) + '<rect class="sheet" x="' + X + '" y="' + y + '" width="' + w + '" height="' + H + '" rx="9"/>' + text(X + w / 2, y + H / 2 + 8, t, { a: 'middle', s: h.bold }), KP({ on: o.on || 0, wait: o.wait ? h.L(o.on || 0, o.wait, i * (o.dt || 90)) : 0, now: o.now ? o.now(i) : [] })); }).join(''); };
   // a coloured band under or behind a piece of code

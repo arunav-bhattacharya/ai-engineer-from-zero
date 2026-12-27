@@ -1,7 +1,7 @@
 /* Steps 9 to 15: the model with rules, one error with four faults, the list goes back, the repair, which record, the rules, the whole path */
 (function () {
   var k = KIT, S = k.S, w = k.z, v = k.studio, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, KP = k.zz.KP, B = k.zz.B, C = k.tokd, steps = k.stepsOf, at = k.flatAt, GONE = k.jn.GONE;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#C9B08F';
+  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#5E9698';
 
   // step 9: the model, its two jobs
   S[9] = function () {

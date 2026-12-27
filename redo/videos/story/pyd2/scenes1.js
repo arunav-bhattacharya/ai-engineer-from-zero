@@ -18,12 +18,15 @@
 
   // step 3: Emma works on the shelf, one time
   S[3] = function () {
-    var g = { x: 400, y: 344, f: 1.66 }, mix = [[34, 'b'], [54, 'r'], [24, 's'], [60, 't'], [44, 'v'], [38, 'o'], [28, 'b'], [49, 's']], srt = mix.slice().sort(function (a, b) { return b[0] - a[0]; }), s = '';
-    s += part(draw('BookRow', g.x, g.y, g.f, { order: mix }), KP({ on: 0, off: '2@moves', now: ['1@books', '1@shelf'] })) + part(draw('BookRow', g.x, g.y, g.f, { order: srt }), KP({ on: 2, off: '5@shelf', now: ['2@order'], wait: '@moves' })) + part(draw('BookRow', g.x, g.y, g.f, { order: mix }), KP({ on: 5, now: ['5@shelf'], wait: '@shelf' })) + part(draw('BookRow', 430, 552, .82, { order: srt }), KP({ on: 4, now: ['4@stack', '5@something'], wait: '@stack' })) + part(label(300, 600, 'The new stack'), { on: 4, now: ['5@something'], wait: '@stack' });
-    s += h.person('Emma', 170, 430, 1.6, { on: 0, now: ['1@emma', '2@emma', '3@she'] }) + h.person('Victor', 640, 470, 1.6, { on: 0, now: ['1@victor', '3@victor', '4@he'] });
+    var g = { x: 352, y: 306, f: 1.4 }, mix = [[34, 'b'], [54, 'r'], [24, 's'], [60, 't'], [44, 'v'], [38, 'o'], [28, 'b'], [49, 's']], srt = mix.slice().sort(function (a, b) { return b[0] - a[0]; }), s = '', VX = 520, VY = 566, TX = 660, TY = 566, VF = 1.9, hand = [VX + 50, VY - 86], top = [TX, TY - 28 * 1.7];
+    s += part(draw('BookRow', g.x, g.y, g.f, { order: mix }), KP({ on: 0, off: '2@moves', now: ['1@books', '1@shelf'] })) + part(draw('BookRow', g.x, g.y, g.f, { order: srt }), KP({ on: 2, off: '5@shelf', now: ['2@order'], wait: '@moves' })) + part(draw('BookRow', g.x, g.y, g.f, { order: mix }), KP({ on: 5, now: ['5@shelf'], wait: '@shelf' }));
+    // his own table, and the stack that goes from the table into his hands
+    s += h.person('Emma', 140, 500, VF, { on: 0, off: 2, now: ['1@emma'] }) + '<g id="em3">' + h.person('Emma', 285, 462, VF, { on: 2, now: ['2@emma', '3@she'], wait: 0 }, { pose: 'hold' }) + '</g>' + h.person('Victor', VX, VY, VF, { on: 0, off: '5@something', now: ['1@victor', '3@victor', '4@he'] }) + h.person('Victor', VX, VY, VF, { on: 5, now: ['5@something'], wait: '@something' }, { pose: 'hold' });
+    s += part(k.halo(TX, TY, 62, 32) + draw('ShopTable', TX, TY, 1.7), KP({ on: 4, now: ['4@table'], wait: '@stack' })) + part('<g id="st3">' + draw('BookStack', top[0], top[1], 1.5, { order: srt }) + '</g>', KP({ on: 4, now: [], wait: '@stack' }));
     s += t.duo(752, 112, 432, 'On the shelf itself', 'Now the books stand in order', { on: 2, now: ['2@shelf', '2@order'], wait: '@shelf' }, '#8DA3C4', 0, { on: 2, wait: '@now' }) + t.duo(752, 228, 432, 'Victor has empty hands', 'She does not bring him anything', { on: 3, now: ['3@empty'], wait: '@bring' }, RED, t.BAD, { on: 3, wait: '@anything' });
     s += t.duo(752, 344, 432, 'Something else: a stack', 'On his own table, in order', { on: 4, now: ['4@stack'], wait: '@stack' }, '#7FA487', 0, { on: 4, wait: '@table' }) + t.duo(752, 460, 432, 'The shelf stays as it was', 'And he has something in his hands', { on: 5, now: ['5@hands'], wait: '@stays' }, '#7FA487', t.G, { on: 5, wait: '@something' });
-    return { s: s, dy: 0 };
+    var dh = [hand[0] - top[0], hand[1] - top[1]], a5 = L(5, '@something', 0), E = 'cubic-bezier(.4,0,.2,1)';
+    return { s: s, dy: 0, go: { 2: function (mv) { k.fly('em3', mv, [[0, [-145, 38], 1, E], [700, [0, 0], 1]]); }, 4: function (mv) { k.fly('st3', mv, [[0, [0, 0], 1]]); }, 5: function (mv) { k.fly('st3', mv, [[0, [0, 0], 1], [a5 - 200, [0, 0], 1, E], [a5 + 650, dh, 1]]); } } };
   };
 
   // step 4: the names
@@ -39,7 +42,7 @@
 
   // step 5: the repair
   S[5] = function () {
-    var X = 96, s = t.ide(X, 106, 720, 152, 'app.py', { on: 1, now: [], wait: 0 }) + t.src(X + 12, 192, 696, '-', 'bills = bills.' + C.f('sort') + '(…)', { on: 1, now: ['1@repair'], wait: 0 }, 'del') + t.src(X + 12, 230, 696, '+', 'bills = ' + C.f('sorted') + '(bills, …)', { on: 1, now: ['1@sorted', '1@new'], wait: '@sorted' }, 'add');
+    var X = 96, s = t.ide(X, 106, 720, 152, 'app.py', { on: 1, now: [], wait: 0 }) + t.src(X + 12, 192, 696, 1, 'bills = bills.' + C.f('sort') + '(…)', { on: 1, now: ['1@repair'], wait: 0 }, 'del') + t.src(X + 12, 230, 696, 1, 'bills = ' + C.f('sorted') + '(bills, …)', { on: 1, now: ['1@sorted', '1@new'], wait: '@sorted' }, 'add');
     s += t.paper(844, 106, 340, 352, 'Your app: open bills', '#5E9698', { on: 2, now: ['2@customer'], wait: 0 }) + [['Card Co', '$1,250.00'], ['Power Co', '$91.10'], ['Power Co', '$84.20'], ['Net Co', '$59.99'], ['Net Co', '$59.99']].map(function (q, i) { return t.row(844, 202 + i * 50, 340, q[0], q[1], { on: 2, now: i ? [] : ['2@largest'], wait: '@five+' + i * 110 }, i ? 0 : t.G); }).join('');
     s += t.term(X, 278, 720, 180, 'Terminal: Python', { on: 3, now: ['3@other'], wait: 0 }) + t.cmd(X + 12, 358, 696, '&gt;&gt;&gt; print(bills.append(new_bill))', { on: 3, now: ['3@append'], wait: '@append' }) + t.cmd(X + 12, 400, 696, 'None', { on: 3, now: ['3@none'], wait: '@none' }, 1);
     s += t.duo(X, 480, 532, 'What does the method return?', 'Look first, then store it', { on: 4, now: ['4@returns', '4@store'], wait: '@look' }, NAVY, 0, { on: 4, wait: '@store' }) + t.duo(652, 480, 532, 'A name is None by surprise?', 'Look some lines above', { on: 5, now: ['5@surprise', '5@above'], wait: '@name' }, '#8DA3C4', 0, { on: 5, wait: '@look' });
@@ -51,7 +54,9 @@
     var F = { d: 44, r: 16, fs: 25 }, s = '', V = [['Card Co', '$1,250.00'], ['Power Co', '$91.10'], ['Power Co', '$84.20'], ['Net Co', '$59.99'], ['Net Co', '$59.99']];
     var d = k.d3({ id: 'k6', g: 0, cam: [2500, '50% 32%'], items: V.map(function (q, i) { return { k: 'b' + i, t: q[0], sub: q[1], w: 196, h: 96, c: 'white', c2: i < 3 ? 'sky' : 0, f: F, at: at(194 + i * 223, 190), up: 0, path: [[0], i < 3 ? [3, 'hop', L(3, '@zero', 0) + i * 180, 700, 0, 1] : [2, 'hop', L(2, '@out', 0), 1]] }; }) });
     s += d.s + V.map(function (q, i) { return t.mid(194 + i * 223, 284, i, { on: 2, now: i === 0 ? ['2@start'] : i === 3 ? ['2@stop'] : [], wait: '@names' }, { s: 'font-weight:650;fill:#4A5670' }); }).join('');
+    s += t.mid(250, 284, 'is in', { on: 2, wait: '@in' }, { s: 'font-weight:650;fill:#4C7A57' }) + t.mid(926, 284, 'is out', { on: 2, wait: '@out' }, { s: 'font-weight:650;fill:#8E4636' });
     s += part('<path d="M90,124 V250 H748 V124 Z" fill="none" stroke="#2F6FD6" stroke-width="2.6" stroke-dasharray="9 7" stroke-linejoin="round"/>', KP({ on: 3, wait: '@slice' }));
+    s += t.duo(96, 306, 532, 'The start screen', 'Room for 3 bills only', { on: 1, off: 2, now: ['1@three'], wait: '@start' }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@three' });
     s += t.duo(96, 306, 532, 'bills[0:3]', 'The start is in, the stop is out', { on: 2, now: ['2@start', '2@stop', '3@slice'], wait: '@start' }, '#8DA3C4', 0, { on: 2, wait: '@out' }) + t.duo(652, 306, 532, 'Bills 0, 1 and 2', 'Enough for the start screen', { on: 3, now: ['3@bills'], wait: '@bills' }, '#7FA487', t.G, { on: 3, wait: '@two' });
     s += t.term(96, 414, 1088, 186, 'Terminal: Python, with a test number', { on: 4, now: [], wait: 0 }) + t.cmd(108, 494, 1064, '&gt;&gt;&gt; card = "4000123412341234"', { on: 4, now: ['4@card'], wait: 0 }) + t.cmd(108, 532, 1064, '&gt;&gt;&gt; "*" * 12 + card[-4:]', { on: 4, now: ['4@minus', '5@stars'], wait: '@minus' }) + t.cmd(108, 570, 1064, "'************1234'", { on: 5, now: ['5@screen'], wait: '@stars' });
     return { s: s, dy: 6, go: d.go };
