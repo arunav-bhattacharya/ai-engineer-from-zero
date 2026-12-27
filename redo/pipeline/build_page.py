@@ -178,7 +178,7 @@ def concept_of(c):
     base = "" if c["lid"] == X["id"] else f"../{c['lid']}/"; meta = OUT / base / "video" / f"{c['slug']}.json"
     if not (meta.exists() and (OUT / base / "video" / f"{c['slug']}.mp4").exists()): return None
     m = json.load(open(meta))
-    return {"slug": c["slug"], "lid": c["lid"], "ltitle": X["title"] if c["lid"] == X["id"] else ltitle(c["lid"]), "claim": c["claim"], "base": base, "sec": m["secs"], "part": PART_OF.get(c["lid"], ["", ""]), **({"own": 1} if m.get("pace") else {}), **({"fit": round(PACE / m["pace"], 3)} if m.get("pace") and abs(m["pace"] - PACE) > 1 and not m.get("keep") else {}), **({"v": 1} if (OUT / base / "video" / f"{c['slug']}.voice.json").exists() else {})}
+    return {"slug": c["slug"], "lid": c["lid"], "ltitle": X["title"] if c["lid"] == X["id"] else ltitle(c["lid"]), "claim": c["claim"], "base": base, "sec": m["secs"], "part": PART_OF.get(c["lid"], ["", ""]), **({"own": 1} if m.get("pace") else {}), **({"mix": m["score"]} if m.get("score") else {}), **({"fit": round(PACE / m["pace"], 3)} if m.get("pace") and abs(m["pace"] - PACE) > 1 and not m.get("keep") else {}), **({"v": 1} if (OUT / base / "video" / f"{c['slug']}.voice.json").exists() else {})}
 MEDIA["concepts"] = [x for x in (concept_of(c) for c in sorted(_CV, key=lambda c: _ORD.get(c["lid"], 1e9))) if x]
 if FORM and FORM.ch: card("concept", "Lesson video", FORM.video_card(WATCH_BTN), "▶")
 group_open("theory", "Lesson", plural(n, "part"), "g-theory")
