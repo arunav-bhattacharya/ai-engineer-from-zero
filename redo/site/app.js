@@ -642,9 +642,10 @@
     if (first) v.addEventListener('play', function () { if (window.MediaMetadata && navigator.mediaSession) navigator.mediaSession.metadata = new MediaMetadata({ title: v.afzName, artist: 'AI Engineer from zero', artwork: v.poster ? [{ src: v.poster, sizes: '1280x720', type: 'image/jpeg' }] : [] }); });
   }
 
-  // The header's video button goes to the lesson videos; on that page it goes back to the top
-  $('plBtn').onclick = function () { if (VPAGE && !META.core) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/concepts/'; };
-  if (VPAGE && !META.core) $('plBtn').setAttribute('aria-current', 'page');
+  // The header's video button goes to the core videos (owner, 2026-12-26: core is the default; the tab there leads to all lesson
+  // videos). On that page it goes back to the top.
+  $('plBtn').onclick = function () { if (VPAGE && META.core) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/core/'; };
+  if (VPAGE && META.core) $('plBtn').setAttribute('aria-current', 'page');
   // The header's diagram playlist button goes to that page in the same way
   if ($('dpBtn')) $('dpBtn').onclick = function () { if (DPAGE) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/diagrams/'; };
   // On the playlist pages the book icon goes back to the last lesson the reader opened (the first lesson if none).
@@ -1058,7 +1059,7 @@
   // reload or a copied link shows the lesson itself. An old link with ?open=videos goes on to the lesson videos.
   try {
     var q = new URLSearchParams(location.search), op = q.get('open');
-    if (op === 'videos' && !$('plBtn').hidden) return location.replace('/concepts/'); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
+    if (op === 'videos' && !$('plBtn').hidden) return location.replace('/core/'); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
     if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   } catch (e) {}
   // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment
