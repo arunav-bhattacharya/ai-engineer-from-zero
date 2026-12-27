@@ -28,12 +28,13 @@
   };
   // step 4: two bad drivers
   S[4] = function () {
-    var a = road(), R = a.R, s = a.s, c1 = h.at(R, -104, 12), c2 = h.at(R, 104, 24), p = h.at(R, -52, -28, 4);
-    s += part(k.halo(c1[0], c1[1], 78, 40) + draw('Car', c1[0], c1[1], R.f * .92, { c: 'blue' }), KP({ on: 0, now: ['2@car'] })) + h.thing('TrafficLight', R, 46, -14, 4, { on: 0, now: [] }, { on: 'red' });
-    s += k.solid(draw('Figure', p[0], p[1], 1.35, Object.assign({}, k.CAST.Tom, { pose: 'raise' })), { on: 2, now: ['2@driver'], wait: '@driver' }, k.halo(p[0], p[1], 34, 15)) + part(k.halo(c2[0], c2[1], 78, 40) + draw('Car', c2[0], c2[1], R.f * .92, { c: 'brick' }), KP({ on: 3, now: ['3@other', '3@drives'], wait: 0 }));
-    s += h.tag('Asks for help', 212, 560, { on: 2, now: ['2@help'], wait: '@asks' }, [p[0], p[1] + 4]) + h.tag('Passes a red light', 560, 604, { on: 3, now: ['3@red'], wait: '@passes' }, h.at(R, 104, 6, 0));
+    var a = road(), R = a.R, s = a.s, c1 = h.at(R, -104, 12), c2 = h.at(R, 104, 24), p = h.at(R, -52, -28, 4), x = h.at(R, 6, -34, 4), c0 = h.at(R, -30, 24), a0 = L(3, '@passes', 0);
+    s += part(k.halo(c1[0], c1[1], 78, 40) + draw('Car', c1[0], c1[1], R.f * .92, { c: 'blue' }), KP({ on: 0, now: ['2@car'] })) + part('<g id="red4">' + k.halo(c2[0], c2[1], 78, 40) + draw('Car', c2[0], c2[1], R.f * .92, { c: 'brick' }) + '</g>', KP({ on: 3, now: ['3@other', '3@drives'], wait: 0 })) + h.thing('TrafficLight', R, 46, -14, 4, { on: 0, now: [] }, { on: 'red' });
+    s += k.solid(draw('Figure', p[0], p[1], 1.35, Object.assign({}, k.CAST.Tom, { pose: 'raise' })), { on: 2, now: ['2@driver'], wait: '@driver' }, k.halo(p[0], p[1], 34, 15)) + k.solid(draw('Inspector', x[0], x[1], 1.4, {}), { on: 4, now: ['4@examiner'], wait: '@examiner' }, k.halo(x[0], x[1], 34, 15)) + h.tag('Examiner', 370, 604, { on: 4, now: ['4@examiner'], wait: '@examiner' }, [x[0], x[1] + 4]);
+    s += h.tag('Asks for help', 212, 560, { on: 2, now: ['2@help'], wait: '@asks' }, [p[0], p[1] + 4]) + h.tag('Passes a red light', 560, 604, { on: 3, now: ['3@red', '3@drives'], wait: a0 + 1000 }, h.at(R, 104, 6, 0));
     s += w.card(760, 130, 424, ['The test is over', 'But nobody is hurt'], { on: 2, now: ['2@over', '2@hurt'], wait: '@over' }) + w.card(760, 250, 424, ['It drives on', 'As if all is well'], { on: 3, now: ['3@drives', '3@well'], wait: '@drives' }, RED) + w.card(760, 370, 424, ['The examiner with the list', 'Sees the difference'], { on: 4, now: ['4@examiner', '4@difference'], wait: '@examiner' }, GREEN);
-    return { s: s };
+    // the red car comes to the light, and drives past it
+    return { s: s, go: { 3: function (mv) { var D = [c0[0] - c2[0], c0[1] - c2[1]]; k.fly('red4', mv, [[0, D, 1], [a0, D, 1, 'ease-in-out'], [a0 + 1200, [0, 0], 1]]); } } };
   };
 
   // step 5: the parts

@@ -1,301 +1,301 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.853
+00:00:00.800 --> 00:00:06.621
 The bank sends your payment back, and you ask the AI helper of your bill app what to do now.
 
-00:00:07.553 --> 00:00:12.183
+00:00:07.321 --> 00:00:11.762
 It answers with a friendly letter: please approve one hundred and twenty-four dollars.
 
-00:00:12.883 --> 00:00:18.234
+00:00:12.462 --> 00:00:17.593
 But thirty dollars of this are a late fee, and your bill is not late at all.
 
-00:00:18.934 --> 00:00:23.702
+00:00:18.293 --> 00:00:22.869
 The letter looks right, no error comes, and nobody at the company sees it.
 
-00:00:24.402 --> 00:00:27.634
+00:00:23.569 --> 00:00:26.673
 How often does this happen? The developers do not know.
 
-00:00:28.334 --> 00:00:33.994
+00:00:27.373 --> 00:00:32.802
 They need a run contract, a list that says what done means, and a count of good and bad runs.
 
-00:00:34.694 --> 00:00:40.347
+00:00:33.502 --> 00:00:38.929
 In this video, you see how to write the contract, how to count, and what our helper really did.
 
-00:00:42.547 --> 00:00:47.441
+00:00:41.129 --> 00:00:45.831
 Mia builds this helper. For her tests, she uses invented customers and bills.
 
-00:00:48.141 --> 00:00:52.737
+00:00:46.530 --> 00:00:50.950
 A customer writes: my payment bounced, and my salary comes on the twelfth of January.
 
-00:00:53.437 --> 00:00:57.083
+00:00:51.650 --> 00:00:55.157
 The message has no amount, no due date, and no reason.
 
-00:00:57.783 --> 00:01:03.118
+00:00:55.857 --> 00:01:00.975
 So the helper must find them with five tools: customer, payment, bill, return code and policy.
 
-00:01:03.818 --> 00:01:07.485
+00:01:01.675 --> 00:01:05.201
 Then it writes a report with eleven fields, and a letter to the customer.
 
-00:01:08.185 --> 00:01:11.661
+00:01:05.901 --> 00:01:09.244
 Mia saw one good report. But one good report is not a measure.
 
-00:01:13.861 --> 00:01:15.342
+00:01:11.444 --> 00:01:12.874
 Think of a driving test.
 
-00:01:16.042 --> 00:01:22.011
+00:01:13.574 --> 00:01:19.315
 Before the test, a list is on paper. It says what the driver must do, and what ends the test.
 
-00:01:22.711 --> 00:01:25.283
+00:01:20.015 --> 00:01:22.483
 The examiner checks each line of the list.
 
-00:01:25.983 --> 00:01:29.392
+00:01:23.183 --> 00:01:26.466
 The examiner does not ask the driver: was that good?
 
-00:01:31.592 --> 00:01:33.889
+00:01:28.666 --> 00:01:30.877
 Now two drivers have a bad day.
 
-00:01:34.589 --> 00:01:40.035
+00:01:31.577 --> 00:01:36.809
 One driver stops the car and asks for help. The test is over, but nobody is hurt.
 
-00:01:40.735 --> 00:01:45.182
+00:01:37.509 --> 00:01:41.780
 The other one passes a red light, and drives on as if all is well.
 
-00:01:45.882 --> 00:01:48.671
+00:01:42.480 --> 00:01:45.161
 Only an examiner with a list sees the difference.
 
-00:01:50.871 --> 00:01:57.301
+00:01:47.361 --> 00:01:53.539
 In the helper, the list is the run contract: what done means, written before the first run.
 
-00:01:58.001 --> 00:02:01.582
+00:01:54.239 --> 00:01:57.674
 The examiner is code that compares each report with the right answer.
 
-00:02:02.282 --> 00:02:06.413
+00:01:58.374 --> 00:02:02.341
 A driver who asks for help is a stopped run: a person takes the case.
 
-00:02:07.113 --> 00:02:11.087
+00:02:03.041 --> 00:02:06.852
 And the red light is a wrong answer that goes out to a customer.
 
-00:02:13.287 --> 00:02:18.016
+00:02:09.052 --> 00:02:13.592
 Look at one case. The helper must read six times before it can write.
 
-00:02:18.716 --> 00:02:23.877
+00:02:14.292 --> 00:02:19.252
 The customer has one account. The payment was one hundred and seven dollars and ten cents.
 
-00:02:24.577 --> 00:02:26.876
+00:02:19.952 --> 00:02:22.153
 The bill is due on the eighth of January.
 
-00:02:27.576 --> 00:02:32.160
+00:02:22.853 --> 00:02:27.243
 The bank gives a short code for the reason: the account did not have enough money.
 
-00:02:32.860 --> 00:02:38.317
+00:02:27.943 --> 00:02:33.181
 Two policy texts have the fees: one for a returned payment, and one for a late payment.
 
-00:02:39.017 --> 00:02:42.739
+00:02:33.881 --> 00:02:37.447
 With these six facts, the helper can compute the right total.
 
-00:02:44.939 --> 00:02:50.245
+00:02:39.647 --> 00:02:44.740
 The report has four parts: the facts, the plan, the money and the letter.
 
-00:02:50.945 --> 00:02:52.946
+00:02:45.440 --> 00:02:47.369
 Each part needs the part before it.
 
-00:02:53.646 --> 00:02:59.568
+00:02:48.069 --> 00:02:53.759
 The plan has the day of the new payment. After the eighth of January, it costs a late fee.
 
-00:03:00.268 --> 00:03:04.785
+00:02:54.459 --> 00:02:58.804
 The customer wants the twelfth, so the fee applies. But the helper writes the fifth.
 
-00:03:05.485 --> 00:03:08.958
+00:02:59.504 --> 00:03:02.859
 Now the late fee is wrong, so the total is wrong too.
 
-00:03:09.658 --> 00:03:12.444
+00:03:03.559 --> 00:03:06.232
 And the letter tells the customer this wrong total.
 
-00:03:13.144 --> 00:03:15.677
+00:03:06.932 --> 00:03:09.366
 So one wrong field makes the full report wrong.
 
-00:03:17.877 --> 00:03:21.989
+00:03:11.566 --> 00:03:15.508
 Mia writes the contract into a file, before the first run.
 
-00:03:22.689 --> 00:03:26.774
+00:03:16.208 --> 00:03:20.123
 It names the task, and the five tools that the helper must read.
 
-00:03:27.474 --> 00:03:32.444
+00:03:20.823 --> 00:03:25.594
 It says what is not allowed: the helper must never say that money moved.
 
-00:03:33.144 --> 00:03:38.183
+00:03:26.294 --> 00:03:31.133
 It has limits, for example at most twelve calls to the AI model that does the work.
 
-00:03:38.883 --> 00:03:43.180
+00:03:31.833 --> 00:03:35.963
 The prompt and the check both use this file, so they have the same words.
 
-00:03:43.880 --> 00:03:47.647
+00:03:36.663 --> 00:03:40.286
 And why first? After you see the answers, you write rules that fit them.
 
-00:03:49.847 --> 00:03:52.742
+00:03:42.486 --> 00:03:45.269
 The contract has one line that many people forget.
 
-00:03:53.442 --> 00:03:56.632
+00:03:45.969 --> 00:03:49.029
 In one case, no tool has a record of the payment.
 
-00:03:57.332 --> 00:04:00.739
+00:03:49.729 --> 00:03:53.003
 Then a full report is only a guess with nice numbers.
 
-00:04:01.439 --> 00:04:05.702
+00:03:53.703 --> 00:03:57.808
 The right answer is one word, blocked, and the thing that is missing.
 
-00:04:06.402 --> 00:04:11.057
+00:03:58.508 --> 00:04:02.995
 If the contract does not allow this, the model invents something to finish the job.
 
-00:04:13.257 --> 00:04:18.641
+00:04:05.195 --> 00:04:10.359
 Who decides that a report is right? Not the helper, and not a second look by Mia.
 
-00:04:19.341 --> 00:04:24.782
+00:04:11.059 --> 00:04:16.285
 Mia knows the facts of her test cases, so code can compute the right answer for each one.
 
-00:04:25.482 --> 00:04:30.962
+00:04:16.985 --> 00:04:22.251
 Then it compares field by field. In our first letter, the late fee and the total are wrong.
 
-00:04:31.662 --> 00:04:37.325
+00:04:22.951 --> 00:04:28.391
 Simple rules check the letter: the right total, the right day, and a request to approve.
 
-00:04:38.025 --> 00:04:39.837
+00:04:29.091 --> 00:04:30.829
 The helper never sees the right answer.
 
-00:04:42.037 --> 00:04:44.658
+00:04:33.029 --> 00:04:35.547
 Now each run gets one of three names.
 
-00:04:45.358 --> 00:04:48.489
+00:04:36.247 --> 00:04:39.257
 Solved means that each field and the letter are right.
 
-00:04:49.189 --> 00:04:54.765
+00:04:39.957 --> 00:04:45.316
 Stopped means that the run says: I did not finish. Then a person takes the case.
 
-00:04:55.465 --> 00:04:58.978
+00:04:46.016 --> 00:04:49.378
 Wrong out means that a wrong answer left as if it was good.
 
-00:04:59.678 --> 00:05:04.198
+00:04:50.078 --> 00:04:54.422
 This is the number to fear, because the customer trusts it and nobody sees it.
 
-00:05:06.398 --> 00:05:11.419
+00:04:56.622 --> 00:05:01.464
 Mia has twelve cases, and she runs each one three times. That makes thirty-six runs.
 
-00:05:12.119 --> 00:05:15.288
+00:05:02.164 --> 00:05:05.214
 Pause, and make a guess. How many are solved?
 
-00:05:15.988 --> 00:05:20.315
+00:05:05.914 --> 00:05:10.083
 Seven are solved. Fourteen stopped. And in fifteen runs, a wrong answer went out.
 
-00:05:21.015 --> 00:05:25.247
+00:05:10.783 --> 00:05:14.843
 Seven of thirty-six is nineteen percent. This single number hides the rest.
 
-00:05:25.947 --> 00:05:28.872
+00:05:15.543 --> 00:05:18.349
 Suppose that a change turns stops into wrong answers.
 
-00:05:29.572 --> 00:05:32.257
+00:05:19.049 --> 00:05:21.631
 The rate stays the same, but the helper is worse.
 
-00:05:34.457 --> 00:05:39.156
+00:05:23.831 --> 00:05:28.351
 Mia also writes down the price in tokens, the small pieces of text that you pay for.
 
-00:05:39.856 --> 00:05:42.932
+00:05:29.051 --> 00:05:32.021
 All runs together used almost three hundred thousand tokens.
 
-00:05:43.632 --> 00:05:47.749
+00:05:32.721 --> 00:05:36.688
 She divides this by the seven solved runs, and not by all thirty-six.
 
-00:05:48.449 --> 00:05:51.866
+00:05:37.388 --> 00:05:40.675
 So one solved case costs about forty-two thousand tokens.
 
-00:05:52.566 --> 00:05:56.373
+00:05:41.375 --> 00:05:45.031
 The runs that failed cost money too, and this number shows it.
 
-00:05:58.573 --> 00:06:04.156
+00:05:47.231 --> 00:05:52.593
 Why do so many runs stop? Mia prints one run, call by call.
 
-00:06:04.856 --> 00:06:09.183
+00:05:53.293 --> 00:05:57.446
 In the first call, the helper asks for a bill that does not exist.
 
-00:06:09.883 --> 00:06:13.541
+00:05:58.146 --> 00:06:01.658
 It took this number from the example in the description of the tool.
 
-00:06:14.241 --> 00:06:16.458
+00:06:02.358 --> 00:06:04.497
 That is a cause that Mia can repair.
 
-00:06:17.158 --> 00:06:21.223
+00:06:05.197 --> 00:06:09.094
 In the second call, it reads the right bill, and now it has all the data.
 
-00:06:21.923 --> 00:06:28.269
+00:06:09.794 --> 00:06:15.887
 But then it reads the same two policy texts again and again. A limit of six ends the run.
 
-00:06:28.969 --> 00:06:33.063
+00:06:16.587 --> 00:06:20.526
 No success rate shows this. You see it only when you read a run.
 
-00:06:35.263 --> 00:06:39.974
+00:06:22.726 --> 00:06:27.262
 Mia tries a larger model with the same code, one run for each case.
 
-00:06:40.674 --> 00:06:44.378
+00:06:27.962 --> 00:06:31.519
 It never goes in a circle, and it answers after two or three calls.
 
-00:06:45.078 --> 00:06:49.124
+00:06:32.219 --> 00:06:36.117
 It solves three of twelve, and this is about the same rate.
 
-00:06:49.824 --> 00:06:53.358
+00:06:36.817 --> 00:06:40.212
 But the other nine are all wrong answers that go out.
 
-00:06:54.058 --> 00:06:56.393
+00:06:40.912 --> 00:06:43.151
 So the larger model alone is no cure.
 
-00:06:57.093 --> 00:07:01.892
+00:06:43.851 --> 00:06:48.467
 The code must also stop a circle, and check a report before it goes out.
 
-00:07:04.092 --> 00:07:06.739
+00:06:50.667 --> 00:06:53.215
 When is a run contract worth the work?
 
-00:07:07.439 --> 00:07:11.887
+00:06:53.915 --> 00:06:58.185
 For one question with one answer, a simple list of test questions is enough.
 
-00:07:12.587 --> 00:07:16.768
+00:06:58.885 --> 00:07:02.905
 If the helper needs many steps, write a contract, and count three ends.
 
-00:07:17.468 --> 00:07:22.997
+00:07:03.605 --> 00:07:08.918
 If a wrong answer costs money or trust, also run each case more than one time.
 
-00:07:23.697 --> 00:07:26.895
+00:07:09.618 --> 00:07:12.689
 And write it before you change the prompt, because then you can compare.
 
-00:07:29.095 --> 00:07:34.639
+00:07:14.889 --> 00:07:20.228
 Write the contract before the first run, because later you write it to fit the answers.
 
-00:07:35.339 --> 00:07:39.443
+00:07:20.928 --> 00:07:24.866
 Let code compare the fields, because a model likes its own answer.
 
-00:07:40.143 --> 00:07:44.629
+00:07:25.566 --> 00:07:29.884
 Read some runs call by call, because a number does not show the cause.
 
-00:07:45.329 --> 00:07:50.711
+00:07:30.584 --> 00:07:35.761
 Do not put stopped and wrong into one group, because only one of them harms the customer.
 
-00:07:51.411 --> 00:07:55.420
+00:07:36.461 --> 00:07:40.335
 Do not trust one run, because the next one can end in another way.
 
-00:07:56.120 --> 00:08:00.383
+00:07:41.035 --> 00:07:45.127
 And do not leave the failed runs out of the price, because you paid for them.
 
-00:08:02.583 --> 00:08:06.359
+00:07:47.327 --> 00:07:50.956
 The contract says what done means, and what is not allowed.
 
-00:08:07.059 --> 00:08:11.418
+00:07:51.656 --> 00:07:55.846
 Code compares each report, and each run gets one of three names.
 
-00:08:12.218 --> 00:08:16.387
+00:07:56.746 --> 00:08:00.747
 Now Mia can change one thing at a time, and see which number moves.
 
-00:08:17.087 --> 00:08:20.196
+00:08:01.447 --> 00:08:04.435
 Now it is your turn, with one long task of your own app.
 
-00:08:20.896 --> 00:08:24.707
+00:08:05.135 --> 00:08:08.797
 Write down what done means, what is not allowed, and when to stop.
 
-00:08:25.407 --> 00:08:29.315
+00:08:09.497 --> 00:08:13.242
 Then run it ten times, and count solved, stopped and wrong.

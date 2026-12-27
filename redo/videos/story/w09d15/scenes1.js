@@ -13,6 +13,7 @@
   // step 2: the real change
   S[2] = function () {
     var X = 96, s = t.paper(X, 106, 720, 398, 'acme / billpay: change 7', NAVY, { on: 1, now: ['1@github'], wait: '@change' });
+    s += part(k.icon('github', 782, 135), { on: 1, now: [], wait: '@change' }) + k.work.who('Olivia', 1014, 450, 1.2, { on: 0, now: ['1@olivia', '5@person'] });
     [['  def total(bills):', 1, 0, ''], ['      s = 0', 1, 0, ''], ['-     for b in bills:', 2, '@old', 'r'], ['-         s += b.cents', 2, '@old+200', 'r'], ['+     for i in range(1, len(bills)):', 2, '@new', 'g'], ['+         s += bills[i].cents', 2, '@new+200', 'g'], ['      return s', 1, 0, '']].forEach(function (q, i) {
       var y = 192 + i * 43, f = q[3] === 'r' ? '#FBE9E5' : q[3] === 'g' ? '#E6F4EA' : '#fff'; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 4) + '" width="696" height="44" rx="6"/><rect x="' + (X + 14) + '" y="' + y + '" width="692" height="39" fill="' + f + '"/>' + k.mono(X + 28, y + 27, q[0].replace(/ /g, '\u00a0')), KP({ on: q[1], now: i === 4 ? ['3@zero', '3@adds'] : [], wait: q[2] || '@change' })); });
     s += t.duo(844, 106, 340, 'Bill number 0', 'Never in the total', { on: 3, now: ['3@zero'], wait: '@python' }, RED, t.BAD, { on: 3, wait: '@never' }) + t.duo(844, 222, 340, 'No error', 'The code runs', { on: 4, now: ['4@runs', '4@error'], wait: '@runs' }, '#8DA3C4', 0, { on: 4, wait: '@runs' });
@@ -24,7 +25,7 @@
   S[3] = function () {
     var T = { rx: -11 }, F = { d: 56, r: 20, fs: 28 }, at = function (x, y) { return Object.assign({ x: x, y: y || 190, z: 0 }, T); }, s = '';
     var d = k.d3({ id: 'k3', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'a', t: 'GitHub', sub: 'A new change', w: 300, h: 116, c: 'slate', f: F, at: at(246), up: 130, path: [[1, 'drop', L(1, '@github', 0)], [2, 'hop', L(2, '@github', 0)]] },
+      { k: 'a', t: 'GitHub', sub: 'A new change', w: 300, h: 116, c: 'slate', f: F, at: at(246), up: 130, path: [[1, 'drop', 200], [2, 'hop', L(2, '@github', 0)]] },
       { k: 'b', t: 'The hook', sub: 'A web address', w: 300, h: 116, c: 'sky', f: F, at: at(640), up: 130, path: [[1, 'drop', L(1, '@web', 0)], [3, 'hop', L(3, '@hook', 0)], [5, 'hop', L(5, '@checks', 0)]] },
       { k: 'c', t: 'The review', sub: 'With a slow model', w: 300, h: 116, c: 'violet', f: F, at: at(1034), up: 130, path: [[4, 'drop', L(4, '@model', 0)], [5, 'hop', L(5, '@starts', 0)]] }] });
     s += d.s + t.ar('M406,176 H468', [480, 176], { on: 2, now: ['2@message'], wait: '@sends' }) + t.ar('M476,212 H414', [402, 212], { on: 5, now: ['5@replies'], wait: '@replies' }, GREEN, { a: 180 }) + t.ar('M800,190 H862', [874, 190], { on: 5, wait: '@starts' });
@@ -35,12 +36,20 @@
 
   // step 4: the front desk, one time
   S[4] = function () {
-    var s = lab({ room: ['1@laboratory'], leo: ['2@man', '3@he'] }, ['4@room', '4@test']), g = z.at(R, 70, -12), u = z.at(R, -14, -8);
-    s += z.person('Olivia', g[0], g[1], R.f, { on: 0, now: ['1@olivia', '2@she', '3@she'] }, { flip: 1 }, 0) + part(draw('SampleTube', u[0], u[1] - H, R.f * 1.2), KP({ on: 2, wait: '@sample' }));
+    var s = lab({ room: ['1@laboratory'], leo: ['2@man', '3@he'] }, ['4@room', '4@test']), g = z.at(R, 70, -12), u = z.at(R, -14, -8), V = 'cubic-bezier(.3,.1,.3,1)', tb = [1064, 236], hand = [g[0] - 24, g[1] - 62], T0 = [u[0], u[1] - H], from = [hand[0] - T0[0], hand[1] - T0[1]], room = [tb[0] - T0[0], tb[1] - T0[1]], out = [64, 32];
+    var ol = function (id, o, f) { return part('<g id="' + id + '">' + k.halo(g[0], g[1], 43, 21) + draw('Figure', g[0], g[1], R.f, Object.assign({}, k.CAST.Olivia, { flip: 1 }, f)) + '</g>', KP(o)); }, tube = function (id, o) { return part('<g id="' + id + '">' + draw('SampleTube', T0[0], T0[1], R.f * 1.2) + '</g>', KP(o)); };
+    // Olivia brings the sample, she goes with her receipt, and one day she comes again with the same sample
+    s += ol('ol1', { on: 0, off: 4, now: ['1@olivia', '2@she', '3@she'] }) + ol('ol2', { on: 5, wait: '@day' }, { pose: 'type' }) + tube('tb1', { on: 2, wait: '@brings' }) + tube('tb2', { on: 5, now: [], wait: '@day' });
+    s += part(label(520, 580, 'Olivia', [430, 446], { from: [510, 560] }), { on: 0, off: 4, now: ['1@olivia', '2@she'] }) + part(label(520, 580, 'Olivia', [430, 446], { from: [510, 560] }), { on: 5, now: [], wait: L(5, '@day', 0) + 900 }) + part(label(470, 150, 'Who are you?', [376, 246], { from: [446, 168] }), { on: 2, off: 3, now: ['2@asks'], wait: '@asks' });
     s += part(label(300, 612, 'The front desk'), { on: 0, now: ['1@desk'] }) + part(label(1010, 356, 'Another room'), { on: 4, now: ['4@room'], wait: '@room' });
     s += t.paper(640, 392, 262, 210, 'The book', NAVY, { on: 3, now: ['3@book', '5@book'], wait: '@book' }) + part('<rect class="hl" x="652" y="482" width="238" height="42" rx="8"/>' + text(670, 511, 'Sample 58', B), KP({ on: 3, now: ['3@number', '5@number'], wait: '@book' })) + t.txt(670, 566, 'In test', { on: 4, now: ['4@test'], wait: '@test' });
     s += t.duo(926, 392, 258, 'Receipt: 58', 'She can go', { on: 3, now: ['3@receipt'], wait: '@receipt' }, '#7FA487', 0, { on: 3, wait: '@go' }) + t.duo(926, 502, 258, '58 again', 'Not tested again', { on: 5, now: ['5@again'], wait: '@second' }, RED, 0, { on: 5, wait: '@nobody' });
-    return { s: s, dy: -4 };
+    var S1 = function (id, p, o) { k.fly(id, false, [[0, p, o === undefined ? 1 : o]]); }, D0 = [0, 0], away = [from[0] + out[0], from[1] + out[1]];
+    return { s: s, dy: -4, go: { 0: function () { S1('ol1', D0); }, 1: function () { S1('ol1', D0); },
+      2: function (mv) { S1('ol1', D0); var a = L(2, '@sample', 0) + 300; k.fly('tb1', mv, [[0, from, 1], [a, from, 1, V], [a + 700, D0, 1]]); },
+      3: function (mv) { S1('tb1', D0); var a = L(3, '@go', 0); k.fly('ol1', mv, [[0, D0, 1], [a, D0, 1, V], [a + 900, out, 0]]); },
+      4: function (mv) { S1('ol1', out, 0); var a = L(4, '@test', 0); k.fly('tb1', mv, [[0, D0, 1], [a, D0, 1, V], [a + 1000, room, 1]]); },
+      5: function (mv) { S1('tb1', room); var a = L(5, '@day', 0) + 100; k.fly('ol2', mv, [[0, out, 0], [a, out, 0, V], [a + 900, D0, 1]]); k.fly('tb2', mv, [[0, away, 0], [a, away, 0, V], [a + 900, from, 1]]); } } };
   };
 
   // step 5: the parts get their real names
@@ -87,6 +96,8 @@
       { k: 'b', t: 'Message, again', sub: 'Correct too', w: 230, h: 88, c: 'blue', f: F, at: at(211, 282), up: 130, path: [[1, 'drop', L(1, '@same', 0)], [2, 'hop', L(2, '@correct', 0)]] },
       { k: 'i', t: 'billpay - 7 - 4f6d6c22', w: 400, h: 88, c: 'sky', f: F, at: at(620, 224), up: 130, path: [[3, 'drop', L(3, '@id', 0)], [4, 'hop', L(4, '@same', 0)]] },
       { k: 'c', t: 'Temporal', sub: 'One review', w: 250, h: 88, c: 'mint', f: F, at: at(1059, 224), up: 130, path: [[3, 'drop', L(3, '@commit', 0)], [4, 'hop', L(4, '@knows', 0)]] }] });
+    // the colleague and the button on GitHub that sends the message again
+    s += k.work.who('Kate', 470, 262, 1.25, { on: 0, off: 3, now: ['1@colleague'] }, {}, 'Colleague') + part('<rect class="hl" x="573" y="173" width="224" height="66" rx="14"/><rect x="580" y="180" width="210" height="52" rx="9" fill="#2F66C4"/>' + text(685, 214, 'Send again', { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: 0, off: 3, now: ['1@button'] })) + part(text(685, 264, 'A button on GitHub', { a: 'middle', c: 'k' }), KP({ on: 0, off: 3 }));
     s += d.s + t.ar('M334,166 C370,166 370,212 396,214', [408, 215], { on: 3, wait: '@makes' }, NAVY, { a: 6 }) + t.ar('M334,282 C370,282 370,236 396,234', [408, 233], { on: 3, wait: '@makes' }, NAVY, { a: -6 }) + t.ar('M828,224 H912', [924, 224], { on: 3, wait: '@commit' });
     [['First message', 'Starts one review', '202', 0, 0, 0], ['The same commit again', 'Starts nothing', '200', 4, '@same', t.G], ['Temporal does not answer', 'Reply with an error', '503', 5, '@temporal', t.BAD]].forEach(function (q, i) { s += t.row(96, 396 + i * 56, 1088, q[0] + ': ' + q[1].toLowerCase(), q[2], { on: q[3] || 3, now: i ? [q[3] + (i === 1 ? '@nothing' : '@error')] : [], wait: q[4] || '@makes' }, q[5]); });
     s += part(label(640, 566, 'Never say yes for work that is lost'), { on: 6, now: ['6@yes'], wait: '@yes' });

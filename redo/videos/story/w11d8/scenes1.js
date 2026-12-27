@@ -12,6 +12,7 @@
   S[2] = function () {
     var s = '', X = 254, W = 930, x0 = 470, u = 150, bar = function (y, first, on, wt, c) { var w1 = Math.max(10, first * u); return part('<rect x="' + x0 + '" y="' + (y - 17) + '" width="' + w1 + '" height="34" rx="' + Math.min(9, w1 / 2) + '" fill="' + c + '"/>', KP({ on: 5, now: [], wait: wt })) + part([0, 1, 2, 3, 4, 5].map(function (i) { return '<rect x="' + (x0 + w1 + 8 + i * 22) + '" y="' + (y - 13) + '" width="14" height="26" rx="5" fill="#7FA8E8"/>'; }).join(''), KP({ on: 6, now: ['6@time'], wait: '@time' })); };
     s += w.who('Max', 150, 350, 2, { on: 0, now: ['1@max', '3@max'] });
+    s += w.card(X, 106, 456, ['The support chat', 'Max builds it'], { on: 1, off: 2, now: ['1@chat'], wait: '@chat' }, NAVY) + w.card(X + 474, 106, 456, ['An open model', 'On the server of his team'], { on: 1, off: 2, now: ['1@model', '1@server'], wait: '@model' }, GREEN);
     s += w.issue(X, 106, W, 126, 'The chat is slow at noon', 91, { on: 2, now: ['2@issue'], wait: '@issue' }, { repo: 'support / chat', by: 'reported by support' });
     s += w.paper(X, 256, W, 214, 'Time until the words come', '#8793AC', { on: 3, now: [], wait: '@measures' });
     s += part(text(X + 24, 366, 'In the morning', B) + text(X + 24, 430, 'At noon', B), KP({ on: 3, wait: '@measures' })) + bar(358, .2, 5, '@fifth', '#7FB89A') + bar(422, 2.96, 5, '@three', '#C9604A') + part(text(1160, 366, '0.2 s', { s: w.bold, a: 'end' }), KP({ on: 5, now: [], wait: '@fifth' })) + part(text(1160, 430, '3.0 s', { s: w.bold, a: 'end' }), KP({ on: 5, now: [], wait: '@three' }));
@@ -23,11 +24,25 @@
   // step 3: the bus at the airport
   S[3] = function () {
     var g = { x: 408, y: 412, f: 1.28 }, H = t.L, X = 780, W = 404, s = t.ground(g, { on: 0 }, { wall: 1 }) + t.sign(g, { on: 0 }) + t.vanB(g, { on: 0, now: ['1@bus', '2@drive'] });
-    [0, 1, 2].forEach(function (i) { s += t.guest(g, i, H[i], { on: 2, now: [], wait: '@guest' }); }); [3, 4, 5, 6].forEach(function (i) { s += t.guest(g, i, H[i], { on: 3, now: [], wait: '@people+' + (i - 3) * 160 }); });
-    s += t.guest(g, 7, H[0], { on: 4, now: [], wait: '@full' }) + t.vanF(g, { on: 0 }) + t.man(g, -40, -78, MAX, { on: 4, now: ['4@new', '5@guest'], wait: '@new' }, { pose: 'stand' });
+    // one guest, then eight. At the stop, three get off (seats 3, 5, 7), and two of the line take their seats; the last one of the line makes the bus full
+    var EZ = 'cubic-bezier(.4,0,.2,1)', LINE = [{ who: 'cu4' }, { who: 'cu9' }, { who: 'cu12' }], LU = [-20, -46, -72], LV = -80, OUT = [3, 5, 7], OU = [54, 78, 100], D = [30, -50], d = function (u, v) { var a = t.at(g, D[0], D[1]), b = t.at(g, u, v); return [a[0] - b[0], a[1] - b[1]]; };
+    H.slice(0, 8).forEach(function (h, i) {
+      var o = OUT.indexOf(i), j = o; s += t.guest(g, i, h, { on: 2, off: o < 0 ? 0 : '3@get+' + (o * 130 + 100), now: [], wait: i ? '@eight+' + (i * 60 - 60) : '@one' });
+      if (j >= 0) s += t.guest(g, i, LINE[j], j < 2 ? { on: 3, now: [], wait: '@take+' + (j * 260 + 250) } : { on: 4, now: [], wait: '@full+250' });
+    });
+    s += t.vanF(g, { on: 0 });
+    [2, 1, 0].forEach(function (j) { s += t.man(g, LU[j], LV, LINE[j], { on: 3, off: j < 2 ? '3@take+' + (j * 260 + 250) : '4@full+250', now: [], wait: '@each+' + j * 90 }, { pose: 'stand' }, 'ln' + j); });
+    OUT.forEach(function (i, j) { s += t.man(g, OU[j], LV, H[i], { on: 3, off: '3@seats+' + (400 + j * 80), now: [], wait: '@get+' + (j * 130 + 100) }, { pose: 'stand' }, 'ou' + j); });
+    s += t.man(g, LU[1], LV, MAX, { on: 4, now: ['4@new', '5@guest'], wait: '@new' }, { pose: 'stand' });
     s += part(label(300, 598, 'Eight seats'), { on: 1, off: 4, now: ['1@eight'], wait: '@eight' }) + part(label(300, 598, 'The bus is full'), { on: 4, now: ['4@full'], wait: '@full' });
     s += w.card(X, 122, W, ['The drive', 'The same time for one or eight'], { on: 2, now: ['2@drive', '2@same'], wait: '@drive' }, NAVY) + w.card(X, 242, W, ['At each stop', 'Some get off, others get in'], { on: 3, now: ['3@some', '3@people'], wait: '@stop' }, GREEN) + w.card(X, 362, W, ['At noon', 'A new guest waits in the line'], { on: 4, now: ['4@line'], wait: '@noon' }, BAD) + w.card(X, 482, W, ['A faster drive?', 'The guest needs a seat'], { on: 5, now: ['5@seat'], wait: '@faster' }, NAVY);
-    return { s: s };
+    return { s: s, go: {
+      3: function (mv) {
+        OUT.forEach(function (q, j) { var a = L(3, '@get', 0) + j * 130, p = d(OU[j], LV); k.fly('ou' + j, mv, [[0, p, 1], [a, p, 1, EZ], [a + 750, [0, 0], 1]]); });
+        [0, 1].forEach(function (j) { var a = L(3, '@people', 0) + j * 260, p = d(LU[j], LV); k.fly('ln' + j, mv, [[0, [0, 0], 1], [a, [0, 0], 1, EZ], [a + 850, p, 1]]); });
+      },
+      4: function (mv) { var a = L(4, '@bus', 0) - 250, p = d(LU[2], LV); k.fly('ln2', mv, [[0, [0, 0], 1], [a, [0, 0], 1, EZ], [a + 850, p, 1]]); }
+    } };
   };
 
   // step 4: the parts and their names
@@ -49,7 +64,7 @@
     var s = '', X = 85, T = function (i) { return at(985 + i * 92, 262); };
     s += part(label(250, 398, 'Memory'), { on: 1, now: ['1@memory', '3@memory'], wait: '@memory' }) + part(label(730, 398, 'Math units'), { on: 2, now: ['2@math', '3@room', '5@wait'], wait: '@math' }) + part(label(1070, 398, 'Tokens'), { on: 2, now: ['2@token'], wait: '@token' });
     s += w.card(X, 446, 352, ['Weights', 'Billions of model numbers'], { on: 1, now: ['1@numbers', '3@all'], wait: '@numbers' }, VIO) + w.card(459, 446, 352, ['One trip for 16 GB', '5 thousandths of a second'], { on: 4, now: ['4@trip', '4@five'], wait: '@trip' }, NAVY) + w.card(832, 446, 352, ['The math for one user', 'Ready faster, then it waits'], { on: 5, now: ['5@faster', '5@wait'], wait: '@math' }, BAD);
-    s += part(label(640, 592, 'One user: the chip works, but it is almost empty'), { on: 6, now: ['6@empty'], wait: '@works' }) + w.note(X, 634, 'From the data sheet of the NVIDIA H100', { on: 4, wait: '@five' });
+    s += part(label(900, 592, 'One user: the chip works, but it is almost empty'), { on: 6, now: ['6@empty'], wait: '@works' }) + w.note(X, 634, 'From the data sheet of the NVIDIA H100', { on: 4, wait: '@five' });
     s += v.scene(v.glass('g5', 260, 200, '', { d: 120, r: 28, e: 8, step: 5 }) + v.solid('w5', 'Weights', 176, 104, 'violet', { d: 60, fs: 32 }) + v.solid('m5', 'Math', 196, 128, 'blue', { d: 56, fs: 34 }) + [0, 1, 2].map(function (i) { return v.solid('t5' + i, ['Your', 'card', 'is'][i], 80, 62, 'mint', { d: 30, fs: 26 }); }).join(''), { on: 0 }, 'q5c', d.CAM);
     var set = function (n) { put('g5', n >= 1, MEM); put('w5', n >= 1, WM); put('m5', n >= 2, MATH); put('t50', n >= 2, T(0)); put('t51', n >= 3, T(1)); put('t52', n >= 6, T(2)); };
     var tok = function (i, a) { v.move('t5' + i, true, [[0, at(850, 262, { s: .001 })], [a, at(850, 262, { s: .001 }), v.OUT], [a + 260, at(870, 262, { z: 40 }), v.IO], [a + 760, T(i)]]); };
@@ -79,8 +94,8 @@
   S[7] = function () {
     var s = '', D = window.SLOTS8, x0 = 270, u = 890 / 1500, R0 = function (y, key, on, wt) { return part([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<rect x="' + x0 + '" y="' + (y + i * 17) + '" width="' + ((key === 'static' ? 1500 : 490) * u).toFixed(1) + '" height="13" rx="4" fill="#EAEEF6"/>'; }).join('') + D[key].map(function (q) { return '<rect x="' + (x0 + q[1] * u + .6).toFixed(1) + '" y="' + (y + q[0] * 17) + '" width="' + Math.max(3, q[2] * u - 1.2).toFixed(1) + '" height="13" rx="' + Math.min(4, q[2] * u / 3).toFixed(1) + '" fill="' + (q[2] > 100 ? '#8B7CD8' : '#6FA2E8') + '"/>'; }).join(''), { on: on, cls: 'draw keep', wait: wt }); };
     s += part(text(85, 150, 'Short answer', B) + '<rect x="240" y="136" width="26" height="16" rx="4" fill="#6FA2E8"/>', KP({ on: 1, wait: '@ten' })) + part(text(300, 150, 'Long answer', B) + '<rect x="446" y="136" width="100" height="16" rx="4" fill="#8B7CD8"/>', KP({ on: 1, wait: '@others' })) + part(text(580, 150, 'Empty place', B) + '<rect x="724" y="136" width="60" height="16" rx="4" fill="#E3E8F2"/>', KP({ on: 2, wait: '@waits' }));
-    s += part('<rect class="hl" x="73" y="184" width="180" height="140" rx="12"/>' + text(85, 236, 'Fixed group', B) + k.small(85, 270, '1,500 steps'), KP({ on: 2, now: ['2@fixed', '3@thousand'], wait: '@fixed' })) + R0(184, 'static', 3, '@forty');
-    s += part('<rect class="hl" x="73" y="352" width="180" height="140" rx="12"/>' + text(85, 404, 'Free places', B) + text(85, 432, 'fill at once', B) + k.small(85, 466, '490 steps'), KP({ on: 4, now: ['4@free', '5@four'], wait: '@better' })) + R0(352, 'cont', 5, '@forty');
+    s += part('<rect class="hl" x="73" y="184" width="180" height="140" rx="12"/>' + text(85, 236, 'Fixed group', B), KP({ on: 2, now: ['2@fixed', '3@thousand'], wait: '@fixed' })) + part(k.small(85, 270, '1,500 steps'), KP({ on: 3, wait: '@thousand' })) + R0(184, 'static', 2, '@longest');
+    s += part('<rect class="hl" x="73" y="352" width="180" height="140" rx="12"/>' + text(85, 404, 'Free places', B) + text(85, 432, 'fill at once', B), KP({ on: 4, now: ['4@free', '5@four'], wait: '@better' })) + part(k.small(85, 466, '490 steps'), KP({ on: 5, wait: '@four' })) + R0(352, 'cont', 5, '@forty');
     s += w.card(620, 372, 564, ['Continuous batching', 'After each step, the next question gets the place'], { on: 5, now: ['5@continuous'], wait: '@continuous' }, GREEN);
     s += w.card(85, 526, 1099, ['Server programs do this for you, for example vLLM', 'Do not write this part yourself'], { on: 6, now: ['6@programs', '6@write'], wait: '@programs' }, NAVY);
     return { s: s, dy: 0 };

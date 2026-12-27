@@ -19,26 +19,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A friendly letter with a wrong total |  | 42 s |
-| 2 | A long case in the work of Mia |  | 32 s |
+| 1 | A friendly letter with a wrong total |  | 41 s |
+| 2 | A long case in the work of Mia |  | 31 s |
 | 3 | The list comes before the test |  | 18 s |
-| 4 | Two bad drivers |  | 20 s |
-| 5 | Each part has its place |  | 23 s |
-| 6 | Six reads for one case |  | 32 s |
-| 7 | One wrong field spreads |  | 34 s |
-| 8 | The full job: write the contract |  | 33 s |
-| 9 | Blocked can be the right end |  | 24 s |
-| 10 | The full job: code checks the report |  | 29 s |
-| 11 | Three kinds of end |  | 25 s |
-| 12 | The full job: the first number |  | 28 s |
-| 13 | The price of a solved case |  | 24 s |
-| 14 | The full job: read one run |  | 37 s |
-| 15 | Does a larger model help? |  | 29 s |
+| 4 | Two bad drivers |  | 19 s |
+| 5 | Each part has its place |  | 22 s |
+| 6 | Six reads for one case |  | 31 s |
+| 7 | One wrong field spreads |  | 33 s |
+| 8 | The full job: write the contract |  | 32 s |
+| 9 | Blocked can be the right end |  | 23 s |
+| 10 | The full job: code checks the report |  | 28 s |
+| 11 | Three kinds of end |  | 24 s |
+| 12 | The full job: the first number |  | 27 s |
+| 13 | The price of a solved case |  | 23 s |
+| 14 | The full job: read one run |  | 36 s |
+| 15 | Does a larger model help? |  | 28 s |
 | 16 | When do you need this? |  | 25 s |
-| 17 | Dos and don'ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 17 | Dos and don'ts |  | 33 s |
+| 18 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:39.
+Total: about 8:22.
 
 ### 1. A friendly letter with a wrong total
 
