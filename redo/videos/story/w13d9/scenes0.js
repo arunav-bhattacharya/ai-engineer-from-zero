@@ -33,7 +33,7 @@
     return T.g('ln', T.svg(PX.map(function (x) { return '<path d="M' + (x + W / 2) + ' ' + (CY + 42) + 'V' + BY + '" stroke="' + T.CLAY + '" stroke-width="5"/>'; }).join('')))
       + side('a', 0, 'Alice', 'Alice, tester', function (q) { return T.bub('ta', q, q.y + 66, ['Let me think.'], 1) + T.note('pa', q.x, q.y + NY, q.w, ['Paid: $235'], 'bad') + T.g('na', T.svg(T.cross(q.x + 14, q.y + NY + 74, 13)) + T.row(q.x + 38, q.y + NY + 60, 28, 'I did not say yes', 22.5, { c: T.CLAY, b: 2 })); })
       + side('b', 1, 'Daniel', 'Bob, tester', function (q) { return T.bub('yb', q, q.y + 66, ['Yes.'], 1); })
-      + bar('b1', 'Who said yes?', '#DCE5F2') + bar('b2', 'For the helper, both are User 1', '#F6D5CB', T.CLAY)
+      + bar('b1', 'Who said yes?', '#DCE5F2') + bar('b2', 'For the helper, both are one user', '#F6D5CB', T.CLAY)
       + T.g('ye', T.svg(T.box(yx, TOP + 114 + NY + 6, 76, 37, 12, T.BLUE, 0)) + T.row(yx, TOP + 114 + NY + 6, 37, 'Yes', 22, { w: 76, al: 'center', c: '#fff', b: 1 }), yx + 38, TOP + 114 + NY + 24);
   };
   // beside the title: two people, two sign-ins, one rule
@@ -49,7 +49,7 @@
       + T.g('s0', T.row(x + 22, py + 216, 48, 'Waits for a yes', 26, { b: 1 })) + T.g('s1', T.svg(T.tick(x + 38, py + 240, 15)) + T.row(x + 66, py + 216, 48, 'Paid, with the yes of Alice', 26, { b: 1, c: '#1F5F40' }))
       + yes('yy', 1, 1) + yes('yx', 0);
   };
-  sc = k.scr({ id: 'k1', pair: 'alice-phone', clean: 1, tag: 'Alice, tester', sad: [3, '@gone'], three: [0], off: [6, '@access'], ray: [1, '@asks'], free: free, fin: fin });
+  sc = k.scr({ id: 'k1', pair: 'alice-phone', clean: 1, tag: 'Alice, tester', sad: [3, '@gone'], three: [0], off: [6, '@access'], cue: { want: ['$235 waits for you', [2, '@two']], got: ['Paid without your yes', [3, '@not']] }, ray: [1, '@asks'], free: free, fin: fin });
   var POP = { s: .82, o: 0 }, UP = { s: 1, o: 1 }, NO = { o: 0 }, ON = { o: 1 };
   // both phones start with the same line; then the helper asks Alice
   ['a', 'b'].forEach(function (n) { sc.play('g' + n, POP, [[1, '@asks', UP, 300], n === 'a' ? [2, '@wants', { y: -22, o: 0 }, 200, 100] : [4, '@another', NO, 20, 300]]); });

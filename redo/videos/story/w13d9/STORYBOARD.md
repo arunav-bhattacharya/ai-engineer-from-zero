@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong person says yes |  | 42 s |
+| 1 | The wrong person says yes |  | 40 s |
 | 2 | One passcode, one user |  | 26 s |
-| 3 | One code for the door |  | 14 s |
+| 3 | One code for the door |  | 13 s |
 | 4 | A badge, a list, a rule |  | 24 s |
-| 5 | Each part has its place |  | 28 s |
-| 6 | What is in a token? |  | 30 s |
-| 7 | Anybody can write a body |  | 27 s |
-| 8 | The full job: check the token |  | 34 s |
-| 9 | The full job: find the user |  | 37 s |
-| 10 | A rule for each action |  | 34 s |
+| 5 | Each part has its place |  | 27 s |
+| 6 | What is in a token? |  | 29 s |
+| 7 | Anybody can write a body |  | 26 s |
+| 8 | The full job: check the token |  | 33 s |
+| 9 | The full job: find the user |  | 36 s |
+| 10 | A rule for each action |  | 33 s |
 | 11 | A new sign-in for money |  | 26 s |
-| 12 | The full job: attack both versions |  | 28 s |
-| 13 | The full job: restart, and a second yes |  | 28 s |
-| 14 | What your computer cannot prove |  | 32 s |
-| 15 | How much do you need? |  | 27 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 12 | The full job: attack both versions |  | 27 s |
+| 13 | The full job: restart, and a second yes |  | 27 s |
+| 14 | What your computer cannot prove |  | 31 s |
+| 15 | How much do you need? |  | 26 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:23.
+Total: about 8:07.
 
 ### 1. The wrong person says yes
 

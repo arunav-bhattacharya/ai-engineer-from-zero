@@ -51,6 +51,10 @@
     for (i = 0; i < 6; i++) { var a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a); g += ln('M' + n(76 + 6 * c) + ',' + n(64 + 6 * s) + ' L' + n(76 + 14 * c) + ',' + n(64 + 14 * s), '#4E5B78', 2); }
     return P.room(x, y, U, V, H, P.T.sage, g, w, 0, { ground: 'tile' });
   };
+  // the street door of the hall, open: a dark opening, and its leaf at the side
+  K.HallDoor = function (x, y) { return '<g transform="' + onV(x, y, -112, 104) + '">' + r(-46, 24, 38, 80, '#6F87AD', { s: 1 }) + r(-43, 27, 32, 77, '#3B4663') + '<path d="M-43,104 L-43,97 L-11,97 L-11,104 Z" fill="#5C6A8C"/><path d="M-43,27 L-34,50 V127 L-43,104 Z" fill="#BFD3EA" stroke="#5B7195" stroke-width="1.2" stroke-linejoin="round"/></g>'; };
+  // a small badge on a band
+  K.Badge = function (x, y, o) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')">' + (o && o.band ? '<path d="M-5,-15 L0,0 L5,-15" fill="none" stroke="#2C6E8E" stroke-width="1.5" stroke-linejoin="round"/>' : '') + '<rect x="-6" y="-1" width="12" height="15" rx="1.8" fill="#fff" stroke="#24304A" stroke-width=".9"/><path d="M-5.500,3 V.8 a1.3,1.3 0 0 1 1.3,-1.3 H4.200 a1.300,1.300 0 0 1 1.300,1.300 V3 Z" fill="#3F9AA0"/><circle cx="0" cy="7" r="2.2" fill="#8793AC"/><path d="M-3.4,11.4 H3.400" stroke="#8793AC" stroke-width="1.3" stroke-linecap="round"/></g>'; };
   K.HallDesk = function (x, y) {
     return P.shadow(x, y, -11, 11, -30, 30) + box(x, y, -9, 9, -28, 28, 0, 31, { t: '#E9DDC9', l: '#C9B08F', r: '#B49A78' }, { R: 3 }) + box(x, y, -11, 11, -30, 30, 31, 34, { t: '#F3EBDD', l: '#D9C3A6', r: '#C9B08F' }, { R: 3 }) + box(x, y, -4, -2, 6, 24, 34, 48, { t: '#6B7690', l: '#4E5B78', r: '#5E7093' }, { R: 1 });
   };

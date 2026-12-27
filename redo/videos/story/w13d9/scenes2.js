@@ -22,13 +22,21 @@
     return { s: s, go: D.play(tr, 6) };
   };
 
-  // step 11: twenty minutes
+  // step 11: twenty minutes; below the line, the desk of Alice and the screen of her laptop
   S[11] = function () {
-    var s = '', X = 130, W = 1020, at = function (m) { return X + m * 44; };
-    s += part('<path d="M' + X + ',220 H' + (X + W) + '" stroke="#C3CAD8" stroke-width="8" stroke-linecap="round"/>', KP({ on: 0 })) + part('<path d="M' + X + ',220 H' + at(5) + '" stroke="#7FB894" stroke-width="8" stroke-linecap="round"/>', KP({ on: 4, wait: '@five' })) + [[0, 'Sign-in', 1, '@signed'], [5, '5 min', 4, '@five'], [20, '20 min: a click on “yes”', 2, '@clicks']].map(function (q, i) { return part('<circle cx="' + at(q[0]) + '" cy="220" r="13" fill="' + (i === 2 ? '#C9705B' : '#5E7FB8') + '" stroke="#fff" stroke-width="3"/>', KP({ on: q[2], wait: q[3] })) + tag(i === 0 ? at(0) + 26 : at(q[0]), 268, q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }); }).join('');
-    s += tag(at(2.6), 172, 'Money: yes', { on: 4, now: ['4@payment'], wait: '@payment' }) + tag(at(12.5), 172, 'Money: sign in again', { on: 4, now: ['4@minutes'], wait: '@minutes' });
-    s += w.card(96, 326, 344, ['The laptop is open', 'And Alice is not there'], { on: 1, now: ['1@laptop'], wait: '@laptop' }) + w.card(468, 326, 344, ['The token is good', 'The request is her own'], { on: 3, now: ['3@token', '3@request'], wait: '@token' }) + w.card(840, 326, 344, ['But the helper refuses', '“sign in again”'], { on: 3, now: ['3@refuses'], wait: '@refuses' }, RED);
-    s += w.card(96, 440, 530, ['The stranger sees the bills', 'But no money moves'], { on: 5, now: ['5@stranger', '5@bills'], wait: '@old' }) + w.card(654, 440, 530, ['Alice signs in again', 'Now she can pay'], { on: 5, now: ['5@new', '5@pay'], wait: '@after' }, GREEN);
+    var s = '', X = 130, W = 1020, Y = 178, at = function (m) { return X + m * 44; }, DX = 236, DY = 540, F = 2, SX = 430, SY = 306, SW = 330;
+    s += part('<path d="M' + X + ',' + Y + ' H' + (X + W) + '" stroke="#C3CAD8" stroke-width="8" stroke-linecap="round"/>', KP({ on: 0 })) + part('<path d="M' + X + ',' + Y + ' H' + at(5) + '" stroke="#7FB894" stroke-width="8" stroke-linecap="round"/>', KP({ on: 4, wait: '@five' })) + [[0, 'Sign-in', 1, '@signed'], [5, '5 min', 4, '@five'], [20, '20 min: a click on “yes”', 2, '@clicks']].map(function (q, i) { return part('<circle cx="' + at(q[0]) + '" cy="' + Y + '" r="13" fill="' + (i === 2 ? '#C9705B' : '#5E7FB8') + '" stroke="#fff" stroke-width="3"/>', KP({ on: q[2], wait: q[3] })) + tag(i === 0 ? at(0) + 26 : at(q[0]), Y + 44, q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }); }).join('');
+    s += tag(at(2.6), Y - 44, 'Money: yes', { on: 4, now: ['4@payment'], wait: '@payment' }) + tag(at(12.5), Y - 44, 'Money: sign in again', { on: 4, now: ['4@minutes'], wait: '@minutes' });
+    // the desk: Alice goes away, a stranger sits down, and after a new sign-in Alice is there again
+    var sit = function (who, o) { var p = PRO.Q(0, 0, -4, 15); return part(draw('Figure', DX + F * p[0], DY + F * (p[1] + 37), F, Object.assign({}, who, { sit: 1, pose: 'type', flip: 1 })), KP(o)); };
+    s += part('<path d="M' + (DX - 6) + ',470 L' + SX + ',' + (SY + 14) + ' V' + (SY + 236) + ' Z" fill="' + NAVY + '" fill-opacity=".07"/>', KP({ on: 1, now: [], wait: '@laptop' }));
+    s += sit(k.CAST.Alice, { on: 0, off: '1@left' }) + sit({ who: 'cu10', nr: 4 }, { on: 2, off: '5@after', wait: '@sits' }) + sit(k.CAST.Alice, { on: 5, wait: L(5, '@after', 0) + 250 }) + part(k.halo(DX, DY, 110, 58) + draw('Desk', DX, DY, F, {}), { on: 0, now: ['1@laptop'], cls: 'keep' });
+    s += tag(DX, 622, 'Alice', { on: 0, off: '1@left', now: ['1@alice'] }) + tag(DX, 622, 'Her laptop is open', { on: 1, off: '2@sits', now: ['1@laptop'], wait: '@left' }) + tag(DX, 622, 'Stranger', { on: 2, off: '5@after', now: ['2@stranger', '5@stranger'], wait: '@sits' }) + tag(DX, 622, 'Alice', { on: 5, now: ['5@alice'], wait: L(5, '@after', 0) + 250 });
+    // what the screen shows
+    s += w.win(SX, SY, SW, 250, 'The helper', 'chat', { on: 1, now: [], wait: '@laptop' }) + w.txt(SX + SW / 2, SY + 98, 'May I pay $235?', { on: 1, wait: '@laptop' }, { a: 'middle', s: w.bold });
+    s += part('<rect class="hl" x="' + (SX + 88) + '" y="' + (SY + 114) + '" width="' + (SW - 176) + '" height="60" rx="14"/><rect x="' + (SX + 95) + '" y="' + (SY + 121) + '" width="' + (SW - 190) + '" height="46" rx="10" fill="#2F66C4"/>' + text(SX + SW / 2, SY + 152, 'Yes', { a: 'middle', s: w.bold + ';fill:#fff' }), KP({ on: 1, now: ['2@clicks'], wait: '@laptop' }));
+    s += part('<rect x="' + (SX + 20) + '" y="' + (SY + 186) + '" width="' + (SW - 40) + '" height="46" rx="10" fill="#F6E1DB"/>' + k.xmark(SX + 52, SY + 209) + text(SX + 78, SY + 217, 'No: sign in again', BD), KP({ on: 3, off: '5@after', wait: '@refuses' })) + part('<rect x="' + (SX + 20) + '" y="' + (SY + 186) + '" width="' + (SW - 40) + '" height="46" rx="10" fill="#E3EFE3"/>' + k.tick(SX + 52, SY + 209) + text(SX + 78, SY + 217, 'Paid', GD), KP({ on: 5, wait: '@pay' }));
+    s += w.card(800, 306, 384, ['The token is good', 'The request is her own'], { on: 3, now: ['3@token', '3@request'], wait: '@token' }) + w.card(800, 418, 384, ['The stranger sees the bills', 'But no money moves'], { on: 5, now: ['5@stranger', '5@bills'], wait: '@old' }, RED) + w.card(800, 530, 384, ['Alice signs in again', 'Now she can pay'], { on: 5, now: ['5@new', '5@pay'], wait: '@after' }, GREEN);
     return { s: s };
   };
 
@@ -44,7 +52,7 @@
 
   // step 13: the demo
   S[13] = function () {
-    var s = '', X = 96, W = 1088, R = [['alice proposes: Pay $235.07 to City Power', 1, '@payment', ['1@waits'], 0], ['bob approves: refused (not your request)', 1, '@yes', [], 1], ['alice, signed in 20 minutes ago approves: refused (sign in again ...)', 1, '@live', [], 1], ['after a restart, alice approves: SCHEDULED, PAY-3DFF94', 3, '@yes', ['3@yes'], 0], ['alice approves again: refused (no pending request ...)', 4, '@second', ['4@second'], 1], ['payments for this bill: 1', 4, '@nothing', ['4@nothing'], 0]];
+    var s = '', X = 96, W = 1088, R = [['alice proposes: Pay $235.07 to City Power', 1, '@payment', ['1@waits'], 0], ['bob approves: refused (not your request)', 1, '@yes', [], 1], ['alice, signed in 20 minutes ago approves: refused (sign in again ...)', 1, '@live', [], 1], ['after a restart, alice approves: SCHEDULED, PAY-3DFF94', 3, '@yes', ['3@yes'], 0], ['alice approves again: refused (no pending request ...)', 4, '@second', ['4@second'], 0], ['payments for this bill: 1', 4, '@nothing', ['4@nothing'], 0]];
     s += w.term(X, 106, W, 300, '$ uv run python -m helper.protected', { on: 1, now: [], wait: 0 }) + R.map(function (q, i) { return w.cmd(X + 12, 180 + i * 41, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
     s += w.card(X, 434, 344, ['The state is in a file', 'Stop, start, still there'], { on: 2, now: ['2@file', '2@starts'], wait: '@file' }) + w.card(468, 434, 344, ['A second yes', 'It pays nothing'], { on: 4, now: ['4@second'], wait: '@second' }, GREEN) + w.card(840, 434, 344, ['The log', 'User and reason, no token'], { on: 5, now: ['5@log', '5@never'], wait: '@log' }) + w.note(X, 572, 'Real output, lines shortened', { on: 1, wait: '@payment' });
     return { s: s };

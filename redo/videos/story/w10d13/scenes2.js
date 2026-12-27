@@ -7,7 +7,7 @@
   // step 10: the second round
   S[10] = function () {
     var X = 96, W = 1088, s = t.paper(X, 106, W, 220, 'Round 2, on the choice set', NAVY, { on: 1, now: ['1@round'], wait: 0 }) + k.bar20(X, 184, W, 19, '#8CC7A4', 'v2: with examples', 1, '@examples', ['1@best']) + k.bar20(X, 232, W, 19, '#A9C0E6', 'v4: a friendlier tone', 2, '@tone', ['2@tone', '2@same']) + k.bar20(X, 280, W, 16, '#DDA08F', 'v5: one line less', 3, '@score', ['3@score']);
-    s += t.ide(X, 346, W, 112, 'v5: the line that Zoe takes out', { on: 3, now: ['3@line'], wait: '@takes' }) + t.src(X + 12, 430, W - 24, '-', 'When you are not sure, answer other.', { on: 3, now: ['3@other'], wait: '@when' }, 'del');
+    s += t.ide(X, 346, W, 112, 'v5: the line that Zoe takes out', { on: 3, now: ['3@line'], wait: '@takes' }) + t.src(X + 12, 430, W - 24, ' ', 'When you are not sure, answer other.', { on: 3, now: ['3@other'], wait: '@when' }, 'del');
     s += t.duo(X, 480, 532, 'Nothing wins: v2 stays', 'The holdout stays closed', { on: 4, now: ['4@stays', '4@holdout'], wait: '@nothing' }, '#7FA487', 0, { on: 4, wait: '@holdout' }) + t.duo(652, 480, 532, 'Zoe writes it down', 'Nobody tries the same ideas again', { on: 5, now: ['5@writes'], wait: '@writes' }, '#8DA3C4', 0, { on: 5, wait: '@next' });
     return { s: s, dy: 0 };
   };
@@ -25,7 +25,7 @@
   S[12] = function () {
     var F = { d: 34, r: 14, fs: 24 }, s = '', M = ['refund the late fee', 'refund of the penalty', 'refund my late charge', 'refund for the overdue fee', 'refund, added in error', 'I was overcharged'];
     var d = k.d3({ id: 'k12', g: 0, cam: [2500, '50% 32%'], items: M.map(function (q, i) { return { k: 'm' + i, t: q, w: 344, h: 58, c: 'white', c2: i < 5 ? 'clay' : 'mint', f: F, at: at(268 + (i % 3) * 372, 146 + Math.floor(i / 3) * 76), up: 30, path: [[1, 'drop', L(1, '@begin', 0) + i * 130, 640], i < 5 ? [2, 'hop', L(2, '@wrong', -300) + i * 20, 600, 0, 1] : [4, 'hop', L(4, '@one', 0), 700, 0, 1]] }; }) });
-    s += d.s + t.duo(96, 282, 532, 'The example: refund → dispute', 'But these are for the fee team', { on: 2, now: ['2@example', '2@refund'], wait: '@example' }, RED, 0, { on: 2, wait: '@wrong' }) + t.duo(652, 282, 532, 'Canary', 'A small check after the release', { on: 3, now: ['3@check', '5@canary'], wait: '@small' }, '#B59A6A', 0, { on: 3, wait: '@check' });
+    s += d.s + t.duo(96, 282, 532, 'The example: refund → dispute', 'But these are for the fee team', { on: 2, now: ['2@example', '2@refund'], wait: '@example' }, RED, 0, { on: 2, wait: '@wrong' }) + t.duo(652, 282, 532, 'Canary', 'A small check after the release', { on: 3, now: ['3@check', '5@canary'], wait: '@small' }, '#8DA3C4', 0, { on: 3, wait: '@check' });
     s += t.paper(96, 392, 1088, 176, 'Right answers, 6 fresh messages', NAVY, { on: 3, now: [], wait: '@six' });
     [['The new prompt', 1, '#DDA08F', '@one'], ['The old prompt', 4, '#A9C0E6', '@four']].forEach(function (q, i) { var y = 472 + i * 48; s += part('<rect class="hl" x="108" y="' + (y - 9) + '" width="1064" height="48" rx="9"/>' + text(124, y + 23, q[0], B) + '<rect x="426" y="' + y + '" width="588" height="30" rx="15" fill="#EEF2F9"/><rect x="426" y="' + y + '" width="' + 98 * q[1] + '" height="30" rx="15" fill="' + q[2] + '"/>' + text(1156, y + 23, q[1] + ' of 6', { a: 'end', s: 'font-weight:650' }), KP({ on: 4, now: ['4' + q[3]], wait: q[3] })); });
     s += t.note(1184, 600, 'The messages are shortened', { on: 1, wait: '@begin' }, 'end');
@@ -38,13 +38,13 @@
     var d = k.d3({ id: 'k13', g: 0, cam: [2500, '50% 34%'], items: [
       { k: 'a', t: 'New prompt', sub: 'Live', w: 260, h: 104, c: 'clay', f: F, at: at(226, 180), path: [[0], [2, 'out', L(2, '@switches', 0)]] },
       { k: 'b', t: 'Old prompt', sub: 'Live again', w: 260, h: 104, c: 'mint', f: F, at: at(226, 180), up: 30, path: [[2, 'drop', L(2, '@old', 0), 740]] },
-      { k: 'c', t: 'Repair', sub: '+ 6 messages', w: 220, h: 104, c: 'sand', f: F, at: at(560, 180), up: 30, path: [[3, 'drop', L(3, '@six', 0), 740]] },
+      { k: 'c', t: 'Repair', sub: '+ 6 messages', w: 220, h: 104, c: 'slate', f: F, at: at(560, 180), up: 30, path: [[3, 'drop', L(3, '@six', 0), 740]] },
       { k: 'd', t: 'Choose', sub: 'New messages', w: 220, h: 104, c: 'sky', f: F, at: at(816, 180), up: 30, path: [[4, 'drop', L(4, '@way', -300), 740], [6, 'hop', L(6, '@other', 0)]] },
       { k: 'e', t: 'Sealed test', sub: 'One time', w: 220, h: 104, c: 'blue', f: F, at: at(1072, 180), up: 30, path: [[4, 'drop', L(4, '@again', 0), 740]] }] });
     s += d.s + t.ar('M676,180 H686', [698, 180], { on: 4, wait: '@way' }) + t.ar('M932,180 H942', [954, 180], { on: 4, wait: '@again' });
-    s += t.duo(96, 282, 532, 'No new line in a hurry', 'First, switch back: one minute', { on: 1, now: ['1@hurry', '2@switches'], wait: '@not' }, RED, 0, { on: 2, wait: 0 }) + t.duo(652, 282, 532, 'The six messages', 'Now they belong to the repair set', { on: 3, now: ['3@six'], wait: '@six' }, '#B59A6A', 0, { on: 3, wait: '@set' });
-    s += t.ide(96, 392, 1088, 112, 'The repair in triage.txt', { on: 4, now: ['4@changes'], wait: 0 }) + t.src(108, 476, 1064, '-', 'Example: "I want a refund" → dispute', { on: 4, now: ['4@refund'], wait: '@example' }, 'del');
-    s += t.duo(96, 524, 344, 'These six: 6 of 6', 'But they shaped it', { on: 5, now: ['5@six', '5@shaped'], wait: '@six' }, RED, t.BAD, { on: 5, wait: '@shaped' }) + t.duo(468, 524, 344, 'Six others: 5 of 6', 'Before the repair: 4', { on: 6, now: ['6@other', '6@five'], wait: '@other' }, '#7FA487', 0, { on: 6, wait: '@before' }) + t.duo(840, 524, 344, 'Only one more', 'More messages first', { on: 7, now: ['7@one', '7@more'], wait: '@one' }, '#B59A6A', 0, { on: 7, wait: '@more' });
+    s += t.duo(96, 282, 532, 'No new line in a hurry', 'First, switch back: one minute', { on: 1, now: ['1@hurry', '2@switches'], wait: '@not' }, RED, 0, { on: 2, wait: 0 }) + t.duo(652, 282, 532, 'The six messages', 'Now they belong to the repair set', { on: 3, now: ['3@six'], wait: '@six' }, '#8DA3C4', 0, { on: 3, wait: '@set' });
+    s += t.ide(96, 392, 1088, 112, 'The repair in triage.txt', { on: 4, now: ['4@changes'], wait: 0 }) + t.src(108, 476, 1064, ' ', 'Example: "I want a refund" → dispute', { on: 4, now: ['4@refund'], wait: '@example' }, 'del');
+    s += t.duo(96, 524, 344, 'These six: 6 of 6', 'But they shaped it', { on: 5, now: ['5@six', '5@shaped'], wait: '@six' }, RED, t.BAD, { on: 5, wait: '@shaped' }) + t.duo(468, 524, 344, 'Six others: 5 of 6', 'Before the repair: 4', { on: 6, now: ['6@other', '6@five'], wait: '@other' }, '#7FA487', 0, { on: 6, wait: '@before' }) + t.duo(840, 524, 344, 'Only one more', 'More messages first', { on: 7, now: ['7@one', '7@more'], wait: '@one' }, '#8DA3C4', 0, { on: 7, wait: '@more' });
     return { s: s, dy: -2, go: d.go };
   };
 

@@ -21,17 +21,23 @@
     var Z = 2.9, A = [380, 316], C = [900, 316];
     // the old drawing of Peter goes out of the picture of the scale, and the new Peter stands behind the table in his place
     var bare = function (h) { var i = h.indexOf('<g class="ido-ent ido-person">'), n = 0, m, R = /<g(?: [^>]*[^>\/])?>|<\/g>/g; if (i < 0) return h; R.lastIndex = i; while ((m = R.exec(h))) { n += m[0] === '</g>' ? -1 : 1; if (!n) break; } return h.slice(0, i) + h.slice(m.index + 4); };
-    var pic = function (n, p, op) { return part(k.halo(p[0], p[1] + 34, 170, 74) + (/Old/.test(n) ? k.draw('Figure', p[0] + 21 * Z, p[1] + 7 * Z, .8 * Z, { who: 'Peter' }) : '') + bare(k.draw(n, p[0], p[1], Z, {})), KP(op)); }, s = '';
+    // one empty table for each scale; the cheese and the number come on it at their words (owner, 26 December: show what the voice says)
+    var html = {}, take = function (n) { var h = bare(k.draw(n, 0, 0, 1, {})), i = h.lastIndexOf('<defs>'), end = /(?:<\/g>)+$/.exec(h)[0], d = /<g transform="matrix\(1 \.5 0 1 -15\.8 7\.9\)">(<rect[^>]*>)(<text[^]*?<\/text>)<\/g>/.exec(h); return html[n] = { bare: h.slice(0, i).replace(d[2], '') + end, cheese: h.slice(i, h.length - end.length), num: '<g transform="matrix(1 .5 0 1 -15.8 7.9)">' + d[2] + '</g>' }; };
+    var put = function (p, q) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + Z + ') translate(0 -26)">' + q + '</g>'; }, s = '';
+    var table = function (n, p, op) { return part(k.halo(p[0], p[1] + 34, 170, 74) + (/Old/.test(n) ? k.draw('Figure', p[0] + 21 * Z, p[1] + 7 * Z, .8 * Z, { who: 'Peter' }) : '') + '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + Z + ')">' + take(n).bare + '</g>', KP(op)); };
+    var load = function (n, p, id, b, word, num, off) { var q = html[n] || take(n); return '<g id="' + id + '">' + part(put(p, q.cheese), KP({ on: b, off: off, wait: word })) + '</g>' + part(put(p, q.num), KP({ on: b, off: off, wait: num })); };
     s += w.txt(A[0], 486, 'The old scale', { on: 0, now: ['2@old'] }, { a: 'middle', s: w.bold }) + w.txt(C[0], 486, 'The new scale', { on: 1, now: ['1@new'], wait: '@new' }, { a: 'middle', s: w.bold });
-    s += pic('CheeseOldA', A, { on: 0, off: '3@small', now: ['1@peter', '2@old'] }) + pic('CheeseNewA', C, { on: 1, off: '3@small', now: ['2@new'], wait: '@new' }) + pic('CheeseOldB', A, { on: 3, now: ['3@twenty'], wait: '@small' }) + pic('CheeseNewB', C, { on: 3, now: ['3@nineteen', '4@piece'], wait: '@small' });
+    s += table('CheeseOldA', A, { on: 0, now: ['1@peter', '2@old', '3@twenty'] }) + table('CheeseNewA', C, { on: 1, now: ['1@new', '2@new', '3@nineteen', '4@piece'], wait: '@new' });
+    s += load('CheeseOldA', A, 'ca', 2, '@old', '@old+600', '3@small') + load('CheeseNewA', C, 'cb', 2, '@new', '@new+600', '3@small') + load('CheeseOldB', A, 'cc', 3, '@old', '@old+600') + load('CheeseNewB', C, 'cd', 3, '@new', '@new+500');
+    var fall = function (id, mv, b, q) { var a = Math.max(0, L(b, q) - 250); k.fly(id, mv, [[0, [0, -70], 1], [a, [0, -70], 1, 'ease-in'], [a + 600, [0, 0], 1]]); };
     s += w.block(150, 526, 460, 66, 'Large cheese: 500 and 500', OK[0], OK[1], { on: 2, now: ['2@five', '4@large'], wait: '@five' }) + w.block(670, 526, 460, 66, 'Small piece: 20 and 19', BAD[0], BAD[1], { on: 3, now: ['3@nineteen', '4@small'], wait: '@nineteen' });
-    return { s: s };
+    return { s: s, go: { 2: function (mv) { fall('ca', mv, 2, '@old'); fall('cb', mv, 2, '@new'); }, 3: function (mv) { fall('cc', mv, 3, '@old'); fall('cd', mv, 3, '@new'); } } };
   };
 
   S[4] = function () {
     var s = '', Q = [['The two scales', 'The old one and the new one', 'The two versions', 'Python and Kotlin', 1, '@scales', '@versions'], ['A cheese', 'Large or small', 'A task', 'Pay my water bill', 2, '@cheese', '@task'], ['The number on the scale', '500', 'What the helper did', 'One payment', 3, '@number', '@helper'], ['The color of the scale', 'Not important', 'The words of the answer', 'Not important', 4, '@color', '@words']];
     Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duo(726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]], wait: q[6] }, '#8DA3C4'); });
-    s += w.block(150, 556, 490, 66, 'A scale shows one number', SAND[0], SAND[1], { on: 5, now: ['5@one'], wait: '@scale' }) + w.block(656, 556, 490, 66, 'A helper leaves many traces', BAD[0], BAD[1], { on: 5, now: ['5@traces'], wait: '@helper' });
+    s += w.block(150, 556, 490, 66, 'A scale shows one number', SAND[0], SAND[1], { on: 5, now: ['5@one'], wait: '@scale' }) + w.block(656, 556, 490, 66, 'A helper leaves many traces', BLUE[0], BLUE[1], { on: 5, now: ['5@traces'], wait: '@helper' });
     return { s: s, dy: 0 };
   };
 
@@ -39,7 +45,7 @@
   S[6] = function () {
     var s = '', X = 96, W = 1088, C = [420, 760], R = [['The sources', 'none', 'none', 2, '@sources'], ['The decision', 'ask the person', 'ask the person', 2, '@decide'], ['The rows in the database', '1 payment, 4000 cents', '1 payment, 4000 cents', 3, '@rows'], ['The checks of the task', '10 of 10', '10 of 10', 3, '@checks']];
     s += w.paper(X, 112, W, 336, 'One task: pay $40 to Metro Water', '#8DA3C4', { on: 1, now: ['1@four'], wait: 0 }) + part(text(C[0], 214, 'Python', { c: 'k' }) + text(C[1], 214, 'Kotlin', { c: 'k' }), KP({ on: 1, wait: '@script' }));
-    s += R.map(function (r, i) { var y = 268 + i * 52; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 33) + '" width="' + (W - 20) + '" height="46" rx="10"/>' + text(X + 26, y, r[0], B) + text(C[0], y, r[1]) + text(C[1], y, r[2]) + text(X + W - 26, y, 'same', { a: 'end', s: w.G.s }), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })); }).join('');
+    s += R.map(function (r, i) { var y = 268 + i * 52; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 33) + '" width="' + (W - 20) + '" height="46" rx="10"/>' + text(C[0], y, r[1]) + text(C[1], y, r[2]) + text(X + W - 26, y, 'same', { a: 'end', s: w.G.s }), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })) + part(text(X + 26, y, r[0], B), KP({ on: 1, wait: L(1, '@four') + i * 160 })); }).join('');
     s += k.duo(X, 476, 532, 'Not compared: the words', '“I cannot do this” or “This is not allowed”', { on: 4, now: ['4@words', '4@refuse'], wait: '@words' }, '#84749B') + k.duo(652, 476, 532, 'If you compare words', 'It fails for no reason, and nobody looks', { on: 5, now: ['5@words', '5@nobody'], wait: '@words' }, CLAY, 0, { on: 5, wait: '@reason' });
     s += part(k.small(X, 606, 'Values of a real run'), KP({ on: 2, wait: '@sources' }));
     return { s: s, dy: 0 };
@@ -57,7 +63,7 @@
 
   S[8] = function () {
     var s = '', X = 96, W = 1088;
-    s += w.ide(X, 112, W, 130, 'PolicyStore.kt: how close must a text be?', { on: 1, now: ['1@helper'], wait: '@helper' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = 0.1', { on: 1, off: '2@five', now: ['1@close', '2@one'], wait: '@close' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = ' + no('0.5'), { on: 2, now: ['2@five'], wait: '@five' });
+    s += w.ide(X, 112, W, 130, 'PolicyStore.kt: how close must a text be?', { on: 1, now: ['1@helper'], wait: '@helper' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = 0.1', { on: 1, off: '2@five', now: ['1@close', '2@one'], wait: '@close' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = ' + no('0.5'), { on: 2, off: '4@takes', now: ['2@five'], wait: '@five' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = 0.1', { on: 4, now: ['4@out'], wait: '@takes' });
     s += w.term(X, 268, W, 210, 'Terminal', { on: 3, now: [], wait: 0 }) + w.cmd(X + 14, 350, W - 28, no('DIFF') + '  autopay-when   answer   checks 6/6 vs 4/6', { on: 3, now: ['3@five', '3@names'], wait: '@five' }) + w.cmd(X + 14, 392, W - 28, "decision differs: python 'answer', kotlin 'refuse'", { on: 4, now: ['4@python', '4@refuses'], wait: 0 }) + w.cmd(X + 14, 434, W - 28, no('18/23 tasks the same'), { on: 3, now: ['3@different'], wait: '@different' });
     s += w.block(X, 504, 532, 72, 'The check finds this fault', OK[0], OK[1], { on: 4, now: ['4@works'], wait: '@works' }) + w.block(652, 504, 532, 72, 'Take the fault out again', BLUE[0], BLUE[1], { on: 4, now: ['4@out'], wait: '@takes' });
     return { s: s, dy: 2 };

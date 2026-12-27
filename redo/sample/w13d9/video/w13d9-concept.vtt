@@ -1,271 +1,271 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:07.152
+00:00:00.800 --> 00:00:06.907
 You try out the new AI helper of a bill app. It asks for your yes before it pays.
 
-00:00:07.852 --> 00:00:11.983
+00:00:07.607 --> 00:00:11.571
 It wants to pay two hundred and thirty-five dollars, and you need time to think about it.
 
-00:00:12.683 --> 00:00:16.893
+00:00:12.271 --> 00:00:16.317
 A minute later, the money is gone. You did not say yes.
 
-00:00:17.593 --> 00:00:21.284
+00:00:17.017 --> 00:00:20.563
 Another user said it, and the helper took this yes for your payment.
 
-00:00:21.983 --> 00:00:27.687
+00:00:21.263 --> 00:00:26.741
 For the helper, both of you are the same person, because all testers share one passcode.
 
-00:00:28.387 --> 00:00:33.627
+00:00:27.441 --> 00:00:32.471
 The cure is access control: know who asks, and check what this person can do.
 
-00:00:34.327 --> 00:00:39.631
+00:00:33.171 --> 00:00:38.268
 You see how to check a sign-in, how to find the user, and which rule comes before each action.
 
-00:00:41.831 --> 00:00:45.910
+00:00:40.468 --> 00:00:44.382
 Zoe builds this helper, and it runs on a server.
 
-00:00:46.610 --> 00:00:51.395
+00:00:45.082 --> 00:00:49.679
 She gives the link to two testers, Alice and Bob, and both get the same passcode.
 
-00:00:52.095 --> 00:00:54.497
+00:00:50.379 --> 00:00:52.682
 The passcode has one job: it keeps strangers out.
 
-00:00:55.197 --> 00:00:59.042
+00:00:53.382 --> 00:00:57.070
 But after it, the code gives each request the same user number.
 
-00:00:59.742 --> 00:01:05.579
+00:00:57.770 --> 00:01:03.382
 The helper does check the owner of a payment. But it knows only one user, so the check says yes.
 
-00:01:07.779 --> 00:01:10.226
+00:01:05.582 --> 00:01:07.937
 Think of an office with one code for the door.
 
-00:01:10.926 --> 00:01:14.102
+00:01:08.637 --> 00:01:11.693
 Alice has the code, and Bob has it too.
 
-00:01:14.802 --> 00:01:18.843
+00:01:12.393 --> 00:01:16.277
 The door opens for both, and inside, nobody knows who is who.
 
-00:01:21.043 --> 00:01:25.172
+00:01:18.477 --> 00:01:22.440
 So the office gets a front desk, and each person gets a badge.
 
-00:01:25.872 --> 00:01:32.208
+00:01:23.140 --> 00:01:29.232
 The guard checks the badge first: is it real, is it for this house, and is it still good?
 
-00:01:32.908 --> 00:01:36.255
+00:01:29.932 --> 00:01:33.145
 Then the guard looks for its number in a list of the house.
 
-00:01:36.955 --> 00:01:42.834
+00:01:33.845 --> 00:01:39.485
 And each door has a rule. Bob can open the lab, but not the room with the money.
 
-00:01:45.034 --> 00:01:50.985
+00:01:41.685 --> 00:01:47.396
 In the helper, the badge is a token: a short text that says who signed in.
 
-00:01:51.685 --> 00:01:55.963
+00:01:48.096 --> 00:01:52.212
 The list of the house is a small table with the users of the app.
 
-00:01:56.663 --> 00:01:59.657
+00:01:52.912 --> 00:01:55.790
 The rule of a door is a rule for each action.
 
-00:02:00.357 --> 00:02:05.005
+00:01:56.490 --> 00:02:00.964
 The room with the money is the payment, and it asks for a new sign-in.
 
-00:02:05.705 --> 00:02:10.643
+00:02:01.664 --> 00:02:06.409
 But one thing is different: a token is only text, so a thief can copy it.
 
-00:02:12.843 --> 00:02:18.446
+00:02:08.609 --> 00:02:13.990
 Each tester now signs in at a sign-in service. This is a separate program with one job.
 
-00:02:19.146 --> 00:02:23.491
+00:02:14.690 --> 00:02:18.883
 The service sends back a token, and the browser adds it to each request.
 
-00:02:24.191 --> 00:02:29.438
+00:02:19.583 --> 00:02:24.629
 A token has three parts. The header names the method, and the body has the facts.
 
-00:02:30.138 --> 00:02:33.952
+00:02:25.329 --> 00:02:28.994
 Who made it? For which person? For which app? And until when?
 
-00:02:34.652 --> 00:02:40.040
+00:02:29.694 --> 00:02:34.885
 The last part is the signature. Only the service can make it, and it fits only this body.
 
-00:02:42.240 --> 00:02:47.884
+00:02:37.085 --> 00:02:42.503
 Zoe adds this sign-in. Her first try opens the body, and it reads the name.
 
-00:02:48.584 --> 00:02:52.844
+00:02:43.203 --> 00:02:47.294
 But the body is only text, and anybody can write text.
 
-00:02:53.544 --> 00:02:57.340
+00:02:47.994 --> 00:02:51.634
 Bob takes his own token, and he writes the number of Alice into the body.
 
-00:02:58.040 --> 00:03:00.366
+00:02:52.334 --> 00:02:54.567
 The first try believes it, and it pays.
 
-00:03:01.066 --> 00:03:06.299
+00:02:55.267 --> 00:03:00.290
 But the signature does not fit the new body. Code can see this with a key of the service.
 
-00:03:08.499 --> 00:03:13.979
+00:03:02.490 --> 00:03:07.755
 So Zoe writes one function. It checks each token before the code reads the name.
 
-00:03:14.679 --> 00:03:21.253
+00:03:08.455 --> 00:03:14.763
 First the method of the signature: the app chooses it, and never the token. Then the signature.
 
-00:03:21.953 --> 00:03:27.095
+00:03:15.463 --> 00:03:20.398
 Then the service that made the token. Then the app, because a token can be for another app.
 
-00:03:27.795 --> 00:03:32.316
+00:03:21.098 --> 00:03:25.439
 At last, the end time, with thirty seconds more for clocks that are not exact.
 
-00:03:33.016 --> 00:03:36.670
+00:03:26.139 --> 00:03:29.645
 One check fails, and the request stops. No payment changes.
 
-00:03:37.370 --> 00:03:41.221
+00:03:30.345 --> 00:03:34.047
 Then she sends seven bad tokens to the helper, and all seven are refused.
 
-00:03:43.421 --> 00:03:49.831
+00:03:36.247 --> 00:03:42.409
 A good token names a person at the sign-in service. The app has its own user numbers.
 
-00:03:50.531 --> 00:03:55.992
+00:03:43.109 --> 00:03:48.360
 So Zoe makes a small table. For a service and a person, it gives one user of the app.
 
-00:03:56.692 --> 00:04:01.963
+00:03:49.060 --> 00:03:54.129
 She does not use the email address, because the same address can later go to another person.
 
-00:04:02.663 --> 00:04:08.038
+00:03:54.829 --> 00:03:59.994
 Now Bob tries another way. With his own good token, he sends the user number of Alice.
 
-00:04:08.738 --> 00:04:11.543
+00:04:00.694 --> 00:04:03.395
 The first try reads this number, and it pays again.
 
-00:04:12.243 --> 00:04:17.559
+00:04:04.095 --> 00:04:09.212
 The new code never reads a user from the request. It asks only the token and the table.
 
-00:04:19.759 --> 00:04:25.124
+00:04:11.412 --> 00:04:16.560
 Bob is signed in now, and his token is good. Can he approve the payment of Alice?
 
-00:04:25.824 --> 00:04:30.688
+00:04:17.260 --> 00:04:21.932
 The sign-in says only who he is. It does not say what he can do.
 
-00:04:31.388 --> 00:04:37.118
+00:04:22.632 --> 00:04:28.136
 So the code has one rule for each action. To approve a payment, the request must be your own.
 
-00:04:37.818 --> 00:04:40.975
+00:04:28.836 --> 00:04:31.871
 Bob is stopped, and the answer is: not your request.
 
-00:04:41.675 --> 00:04:46.568
+00:04:32.571 --> 00:04:37.271
 He tries a request that does not exist, and he gets the same answer. So he learns nothing.
 
-00:04:47.268 --> 00:04:50.781
+00:04:37.971 --> 00:04:41.342
 And an action without a rule is refused, too.
 
-00:04:52.981 --> 00:04:58.139
+00:04:43.542 --> 00:04:48.487
 One more case. Alice signed in twenty minutes ago, and she left her laptop open.
 
-00:04:58.839 --> 00:05:01.608
+00:04:49.187 --> 00:04:51.846
 A stranger sits down and clicks yes for the payment.
 
-00:05:02.308 --> 00:05:07.063
+00:04:52.546 --> 00:04:57.108
 The token is good, and the request is her own. But the helper refuses.
 
-00:05:07.763 --> 00:05:10.522
+00:04:57.808 --> 00:05:00.458
 A payment needs a sign-in from the last five minutes.
 
-00:05:11.222 --> 00:05:16.721
+00:05:01.158 --> 00:05:06.431
 With the old sign-in, the stranger can only see the bills. After a new sign-in, Alice can pay.
 
-00:05:18.921 --> 00:05:23.994
+00:05:08.631 --> 00:05:13.512
 Is the new code really better? Zoe wrote ten attacks as test cases.
 
-00:05:24.694 --> 00:05:28.776
+00:05:14.212 --> 00:05:18.136
 She runs them on her first try. Three cases hold, and seven fail.
 
-00:05:29.476 --> 00:05:34.362
+00:05:18.836 --> 00:05:23.531
 Each line shows what went wrong, for example a payment without a yes of its owner.
 
-00:05:35.062 --> 00:05:39.209
+00:05:24.231 --> 00:05:28.219
 Then she runs the same ten cases on the new code. All ten hold.
 
-00:05:39.909 --> 00:05:44.213
+00:05:28.919 --> 00:05:33.060
 And she keeps these cases, because each change of the code can open a gap again.
 
-00:05:46.413 --> 00:05:50.822
+00:05:35.260 --> 00:05:39.499
 A payment that waits for a yes must live longer than the program.
 
-00:05:51.522 --> 00:05:56.131
+00:05:40.199 --> 00:05:44.620
 So Zoe keeps it in a file. She stops the helper, and starts it again.
 
-00:05:56.831 --> 00:06:01.097
+00:05:45.320 --> 00:05:49.430
 The payment of Alice still waits there. She says yes, and it goes out.
 
-00:06:01.797 --> 00:06:05.724
+00:05:50.130 --> 00:05:53.909
 Then the same yes comes a second time, and it pays nothing.
 
-00:06:06.424 --> 00:06:12.036
+00:05:54.609 --> 00:05:59.995
 The code writes each refusal into a log, with the user and the reason, but never with the token.
 
-00:06:14.236 --> 00:06:20.483
+00:06:02.195 --> 00:06:08.194
 All tests pass on the computer of Zoe. But some things exist only on the real host.
 
-00:06:21.183 --> 00:06:24.460
+00:06:08.894 --> 00:06:12.036
 The files of the program can disappear there when it stops.
 
-00:06:25.160 --> 00:06:29.009
+00:06:12.736 --> 00:06:16.439
 A real sign-in service changes its keys from time to time.
 
-00:06:29.709 --> 00:06:33.393
+00:06:17.139 --> 00:06:20.682
 And two copies of the helper can run at the same moment.
 
-00:06:34.093 --> 00:06:39.118
+00:06:21.382 --> 00:06:26.208
 Zoe writes each open point into a list, together with the test that will prove it.
 
-00:06:39.818 --> 00:06:43.676
+00:06:26.908 --> 00:06:30.604
 Such a list is a part of the work, and not a sign of bad work.
 
-00:06:45.876 --> 00:06:47.593
+00:06:32.804 --> 00:06:34.455
 How much of this does your app need?
 
-00:06:48.293 --> 00:06:53.020
+00:06:35.155 --> 00:06:39.700
 If you show a demo with false data to some friends, one passcode is enough.
 
-00:06:53.720 --> 00:06:59.047
+00:06:40.400 --> 00:06:45.515
 If each user has private data, you need a sign-in, a table of users, and rules.
 
-00:06:59.747 --> 00:07:04.482
+00:06:46.215 --> 00:06:50.767
 If an action moves money or deletes something, also ask for a new sign-in.
 
-00:07:05.182 --> 00:07:10.236
+00:06:51.467 --> 00:06:56.329
 And do not write a sign-in service yourself. Take a known one, and check its tokens.
 
-00:07:12.436 --> 00:07:16.177
+00:06:58.529 --> 00:07:02.125
 Check the token before you read it, because anybody can write one.
 
-00:07:16.877 --> 00:07:21.232
+00:07:02.825 --> 00:07:07.010
 Check the owner in each action, because a sign-in is not a permission.
 
-00:07:21.932 --> 00:07:27.717
+00:07:07.710 --> 00:07:13.272
 Give one answer for “not yours” and “does not exist”, because a difference helps an attacker.
 
-00:07:28.417 --> 00:07:33.266
+00:07:13.972 --> 00:07:18.617
 Do not take the user from the request, because the sender can write any number.
 
-00:07:33.966 --> 00:07:37.590
+00:07:19.317 --> 00:07:22.793
 Do not write a token into a log, because each reader can use it.
 
-00:07:38.290 --> 00:07:43.136
+00:07:23.493 --> 00:07:28.148
 And do not let a new action run without a rule, because nobody thought about it yet.
 
-00:07:45.336 --> 00:07:49.330
+00:07:30.348 --> 00:07:34.177
 Now each request goes through three gates before anything happens.
 
-00:07:50.030 --> 00:07:54.880
+00:07:34.877 --> 00:07:39.518
 Is the token real? Which user is it? And can this user do this action?
 
-00:07:55.580 --> 00:08:00.359
+00:07:40.218 --> 00:07:44.811
 The yes of Bob stops at the last gate, and the money of Alice stays.
 
-00:08:01.059 --> 00:08:03.791
+00:07:45.511 --> 00:07:48.133
 Now it is your turn, with one app of your own.
 
-00:08:04.491 --> 00:08:09.209
+00:07:48.833 --> 00:07:53.355
 Sign in as one user, and copy the address of a page with private data.
 
-00:08:09.909 --> 00:08:15.413
+00:07:54.055 --> 00:07:59.343
 Then sign in as a second user, and open it. If you see the data, a rule is missing.
