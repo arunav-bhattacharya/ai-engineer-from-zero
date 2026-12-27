@@ -65,7 +65,7 @@
     return CHECK.map(function (q, i) { var v = y + i * 122; return T.svg(T.dash(x, v, w, 110, 14)) + T.g('c' + i, T.svg(T.box(x, v, w, 110, 14, '#CFE8DF', 1.4) + T.tick(x + w - 34, v + 34, 15)) + T.t(x + 20, v + 16, q[0], 29, { b: 2 }) + T.t(x + 20, v + 62, q[1], 24)); }).join('')
       + T.svg(T.box(x, y + 366, w, 226, 14, '#C6D9F6', 1.4)) + T.t(x + 20, y + 382, 'AI model', 29, { b: 2 }) + T.svg(T.dash(x + 20, y + 436, w - 40, 62, 12)) + T.bar('o1', x + 20, y + 436, w - 40, 62, 'What is my bill?', { fill: '#FFFFFF', z: 26, r: 12 }) + T.g('o2', T.row(x + 20, y + 520, 44, 'One question, one call', 24));
   };
-  sc = k.scr({ id: 'g1', pair: 'zoe-office', clean: 1, tag: 'Zoe, developer', sad: [3, '@costs'], three: [0], off: [6, '@guardrails'], ray: [0], shift: { x: 60 }, big: { x: 60 }, fade: 470, free: free, fin: fin });
+  sc = k.scr({ id: 'g1', pair: 'zoe-office', clean: 1, tag: 'Zoe, developer', sad: [3, '@costs'], three: [0], off: [6, '@guardrails'], cue: { want: ['No customer, no cost', [4, '@no']], got: ['The bill of a month', [4, '@month']] }, ray: [0], shift: { x: 60 }, big: { x: 60 }, fade: 470, free: free, fin: fin });
   // she goes home, and she is back in the morning: her picture and her name get an id, and sc.fade moves them
   sc.html = sc.html.replace(/(id="g1rm"[^>]*><div class="a")/, '$1 id="g1hzr"').replace('<div class="a hand norm" style="inset:0">', '<div class="a hand norm" id="g1hzt" style="inset:0">');
   var HOME = [1, '@goes'], BACK = [4, '@morning'];

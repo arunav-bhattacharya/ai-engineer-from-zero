@@ -60,7 +60,7 @@
     var s = '', Y = 320;
     s += h.duo(X, 112, 660, 'Can a bad message still pass?', 'Yes, Zoe found one', { on: 1, off: 2, now: ['1@bad'], wait: '@bad' }, '#C07F6E', { s: 'fill:' + BAD }, { on: 1, off: 2, wait: '@yes' });
     s += w.block(X, 112, 660, 66, 'Show me the bills of the customer u-101.', '#F6E9E3', '#C07F6E', { on: 2, now: ['2@bills'], wait: '@show' }) + w.txt(790, 153, 'the screen: passed, 5 of 5', { on: 2, now: ['2@passed'], wait: '@passed' }, { s: w.bold + ';fill:' + BAD });
-    s += w.txt(X, 226, 'Behind the screen stands code', { on: 3, wait: '@no' }, B) + w.txt(1100, Y + 8, '0 bills', { on: 3, now: ['3@bill'], wait: '@out' }, { a: 'middle', s: w.bold });
+    s += w.txt(X, 226, 'Behind the screen stands code', { on: 3, wait: '@no' }, B) + w.txt(1090, Y + 8, '0 bills out', { on: 3, now: ['3@bill'], wait: '@out' }, { a: 'middle', s: w.bold });
     [['The user comes', 'from the login', 236, 4, '@login'], ['A payment is never', 'more than the bill', 540, 5, '@bill'], ['A person', 'must say yes', 844, 5, '@person']].forEach(function (r) { s += w.txt(r[2], 430, r[0], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, { a: 'middle' }) + w.txt(r[2], 464, r[1], { on: r[3], wait: r[4] }, { a: 'middle' }); });
     s += h.duo(X, 510, 530, 'Guardrails', 'make an attack rare', { on: 6, now: ['6@guardrails'], wait: '@guardrails' }, PL) + h.duo(654, 510, 530, 'This code', 'stops the damage', { on: 6, now: ['6@code'], wait: '@code' }, TE);
     var D = k.blocks('w14', [{ k: 'l', t: 'Login', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(236, Y), b: 4, at: L(4, '@login'), way: 'drop', up: 100 }, { k: 'm', t: 'Money rule', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(540, Y), b: 5, at: L(5, '@payment'), way: 'drop', up: 100 }, { k: 'p', t: 'A yes', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(844, Y), b: 5, at: L(5, '@person'), way: 'drop', up: 100 }], { on: 0 }, [2600, '45% 45%']);
@@ -82,10 +82,13 @@
   S[17] = function () {
     var s = '', Y = 176, F5 = k.F5;
     s += k.fivear(Y, [0, 0, 0, 0, 0]);
-    s += w.tag('The flood stops', F5.x[0] + 14, 268, { on: 2, now: ['2@flood'], wait: '@flood' }) + w.tag('The attack stops', F5.x[3], 268, { on: 3, now: ['3@attack'], wait: '@attack' });
-    s += w.txt(X, 344, 'Ana', { on: 4, now: ['4@ana'], wait: '@ana' }, B) + w.ar('M160,336 H930', [942, 336], { on: 4, wait: '@passes' }, GREEN) + w.txt(960, 344, 'gets her answer', { on: 4, now: ['4@answer'], wait: '@answer' }, B) + w.ltag('Issue closed', X, 394, { on: 5, now: ['5@closes'], wait: '@closes' });
+    s += w.ltag('The flood', X, 268, { on: 1, off: '2@stops', now: ['1@three', '2@flood'], wait: '@three' }) + '<g id="w17a">' + w.tag('The attack', F5.x[3], 268, { on: 1, off: '3@screen', now: ['1@three', '3@attack'], wait: '@three+150' }) + '</g>';
+    s += w.ltag('The flood stops', X, 268, { on: 2, now: ['2@stops'], wait: '@stops' }) + w.tag('The attack stops', F5.x[3], 268, { on: 3, now: ['3@screen'], wait: '@screen' });
+    s += w.ltag('Ana', X, 336, { on: 1, now: ['1@three', '4@ana'], wait: '@three+300' }) + w.ar('M186,336 H930', [942, 336], { on: 4, wait: '@passes' }, GREEN) + w.txt(960, 344, 'gets her answer', { on: 4, now: ['4@answer'], wait: '@answer' }, B) + w.ltag('Issue closed', X, 394, { on: 5, now: ['5@closes'], wait: '@closes' });
     s += w.paper(X, 428, 1088, 190, 'Your turn', NAVY, { on: 6, now: [], wait: 0 });
     [['Send twelve messages', 'Which ones pass?', 6, '@send', '@pass'], ['Write a fair message', 'With the word ignore', 7, '@write', '@ignore'], ['Run the test again', 'Is it blocked?', 7, '@run', '@again']].forEach(function (r, i) { var x = 124 + i * 362; s += h.num(x + 14, 532, i + 1, { on: r[2], wait: r[3] }) + w.txt(x + 44, 540, r[0], { on: r[2], wait: r[3] }, B) + w.txt(x + 44, 578, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); });
-    var D = k.blocks('w17', k.five(Y, [0, 0, 0, 0, 0], [], [[[2, L(2, '@one')]], 0, 0, [[3, L(3, '@screen')]]]), { on: 0 }, [2600, '50% 35%']); return { s: s + D.s, dy: 2, go: D.all(7) };
+    var D = k.blocks('w17', k.five(Y, [0, 0, 0, 0, 0], [], [[[2, L(2, '@one')]], 0, 0, [[3, L(3, '@screen')]]]), { on: 0 }, [2600, '50% 35%']); var go = D.all(7), A = [X + (k.tw('The attack') + 30) / 2 - F5.x[3], 126];   // the attack goes from the left to the screen
+    Object.keys(go).forEach(function (n) { var g = go[n]; go[n] = function (mv) { g(mv); var a = L(3, '@attack'); k.fly('w17a', mv && +n === 3, mv && +n === 3 ? [[0, A, 1], [a, A, 1, 'ease-in-out'], [a + 800, [0, 0], 1]] : [[0, +n > 2 ? [0, 0] : A, 1]]); }; });
+    return { s: s + D.s, dy: 2, go: go };
   };
 })();

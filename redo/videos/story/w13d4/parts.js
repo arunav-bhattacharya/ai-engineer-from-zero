@@ -62,7 +62,7 @@
   h.street = function (o) {
     var s = shadow(R.x / R.f, R.y / R.f + 12, -R.U, R.U, -R.V, R.V), x = 0, y = 0;
     s = shadow(x, y + P.base(R.U, R.V), -R.U, R.U, -R.V, R.V) + box(x, y, -R.U, R.U, -R.V, R.V, -P.base(R.U, R.V), 0, { t: '#F0ECE5', l: '#D8D2C7', r: '#C6BFB2' }) + box(x, y, -R.U, R.U, -R.V, -R.V + 22, 0, .6, { t: '#DDE1E9', l: '#B9C1D0', r: '#A9B2C4' });
-    return part(g('translate(' + R.x + ' ' + R.y + ') scale(' + R.f + ')', s), h.KP(Object.assign({}, o, { now: [] }))) + h.put(R, 'EatHouse', -66, 38, Object.assign({}, o, { now: [] }), { tone: 'teal' });
+    return part(g('translate(' + R.x + ' ' + R.y + ') scale(' + R.f + ')', s), h.KP(Object.assign({}, o, { now: [] }))) + h.put(R, 'EatHouse', -66, 38, o, { tone: 'teal' }, 0, 60);
   };
   h.eat = function (o) { return h.put(R, 'EatHouse', 60, 38, o, { tone: 'brick' }, 0, 60); };
   // a kitchen from near: a floor, a cook, a counter. e = with salt

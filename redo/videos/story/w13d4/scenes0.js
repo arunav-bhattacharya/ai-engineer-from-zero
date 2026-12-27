@@ -18,7 +18,7 @@
       return T.svg(T.box(x, y, w, h, 10, '#FFFFFF', 1.4, this.edge) + '<path d="M' + x + ' ' + (y + 42) + 'h' + w + '" stroke="' + this.edge + '" stroke-width="1.3"/><path d="M' + (x + 18) + ' ' + (y + 13) + 'h7q3 0 3 3v14q0-3-3-3h-7zM' + (x + 38) + ' ' + (y + 13) + 'h-7q-3 0-3 3v14q0-3 3-3h7z" fill="none" stroke="' + this.soft + '" stroke-width="1.8" stroke-linejoin="round"/>') + T.row(x + 50, y, 42, name, 21.5, { b: 1, c: this.ink });
     }
   };
-  var WHO = [['Zoe', 'A helper for bills'], ['Leo', 'A search for recipes'], ['Mia', 'A chat for a shop'], ['Max', 'A tool for photos']], ASK = ['What is it?', '92% of what?', 'Where does it fail?'], ANS = [['What is it?', 'Answers and pays bills', '@built'], ['How good is it?', '23 tasks, 3 runs each', '@good'], ['Where does it fail?', 'A message with two wishes', '@fails']];
+  var WHO = [['Zoe', 'A helper for bills'], ['Leo', 'A search for recipes'], ['Mia', 'A chat for a shop'], ['Max', 'A tool for photos']], ASK = ['What is it?', '92% of what?', 'Where does it fail?'], ANS = [['What is it?', 'Answers and payments', '@built'], ['How good is it?', '23 tasks, 3 runs each', '@good'], ['Where does it fail?', 'A message with two wishes', '@fails']];
   var X = 452, W = 776, PY = 108, RY = 312, NY = [372, 462, 552], NX = 934, NW = 252, BX = 640, BW = 564;
   var free = function (b, T) {
     var h = k.hub, s = '';
@@ -44,7 +44,7 @@
       + T.row(x, y + 78, 56, 'Bill helper', 40, { b: 2, c: h.ink }) + ['Kate', 'Sam', 'Olivia'].map(function (q, i) { return T.face('v' + i, x + w - 30 - (2 - i) * 58, y + 134, .6, q); }).join('')
       + ANS.map(function (q, i) { var v = y + 152 + i * 156; return T.row(x, v, 40, q[0], 26, { b: 1, c: h.ink }) + T.svg(T.dash(x, v + 46, w, 76, 13)) + T.g('a' + i, T.svg(T.box(x, v + 46, w, 76, 13, '#CFE8DF', 1.4) + T.tick(x + w - 32, v + 84, 15)) + T.row(x + 20, v + 46, 76, q[1], 26)); }).join('');
   };
-  sc = k.scr({ id: 'k1', pair: 'kate-office', clean: 1, tag: 'Kate, manager', sad: [3, '@what'], three: [0], off: [5, '@readme'], ray: [0], x: X, wide: W, panelWidth: 452, shift: { x: -96 }, big: { x: -96 }, fade: 570, free: free, fin: fin });
+  sc = k.scr({ id: 'k1', pair: 'kate-office', clean: 1, tag: 'Kate, manager', sad: [3, '@what'], three: [0], off: [5, '@readme'], cue: { want: ['What it can do', [2, '@minute']], got: ['92% of what?', [3, '@cannot']] }, ray: [0], x: X, wide: W, panelWidth: 452, shift: { x: -96 }, big: { x: -96 }, fade: 570, free: free, fin: fin });
   var OPEN = [1, '@opens'], CLOSE = [4, '@closes'], at = function (q, o, ms, lead) { return [q[0], q[1], o, ms, lead]; };
   // she opens the page, and she closes it
   sc.play('w0h', { o: 0 }, [[1, '@developer', { o: 1 }, 260], [2, '@one', { o: 0 }, 60]]); sc.play('li', {}, [at(OPEN, { o: 0 }, 260, 0), at(CLOSE, { o: 1 }, 300, -200)]); sc.play('pg', { s: .96, o: 0 }, [at(OPEN, { s: 1, o: 1 }, 420, -160), at(CLOSE, { s: .96, o: 0 }, 260, 0)]); sc.play('ti', { o: 0 }, [[2, '@one', { o: 1 }, 300], at(CLOSE, { o: 0 }, 200, 0)]);

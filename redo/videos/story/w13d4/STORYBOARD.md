@@ -19,23 +19,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Closed after one minute |  | 35 s |
-| 2 | The page that Zoe has |  | 26 s |
-| 3 | Five questions in one minute |  | 29 s |
-| 4 | The board at the door |  | 28 s |
-| 5 | The board is the README |  | 26 s |
-| 6 | The first screen |  | 24 s |
+| 1 | Closed after one minute |  | 34 s |
+| 2 | The page that Zoe has |  | 25 s |
+| 3 | Five questions in one minute |  | 28 s |
+| 4 | The board at the door |  | 27 s |
+| 5 | The board is the README |  | 25 s |
+| 6 | The first screen |  | 23 s |
 | 7 | A number alone |  | 22 s |
-| 8 | Four things beside each number |  | 27 s |
-| 9 | A script writes the numbers |  | 30 s |
-| 10 | Name the message that breaks it |  | 31 s |
-| 11 | It works on my computer |  | 26 s |
-| 12 | Start from zero |  | 30 s |
-| 13 | Which README do you need? |  | 29 s |
-| 14 | Dos and don'ts |  | 36 s |
-| 15 | One minute later |  | 31 s |
+| 8 | Four things beside each number |  | 26 s |
+| 9 | A script writes the numbers |  | 29 s |
+| 10 | Name the message that breaks it |  | 30 s |
+| 11 | It works on my computer |  | 25 s |
+| 12 | Start from zero |  | 29 s |
+| 13 | Which README do you need? |  | 28 s |
+| 14 | Dos and don'ts |  | 35 s |
+| 15 | One minute later |  | 30 s |
 
-Total: about 7:09.
+Total: about 6:55.
 
 ### 1. Closed after one minute
 

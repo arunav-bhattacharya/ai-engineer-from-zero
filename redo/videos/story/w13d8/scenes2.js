@@ -35,7 +35,7 @@
   S[9] = function () {
     var s = '', G = P(690, 296, -60, { ry: -12 }), M = P(526, 296, 20, { ry: -12 }), OUT = P(212, 230, 40, { ry: -12 }), PT = [v.on(G, { x: 130, y: -106, z: 40 }), v.on(G, { x: 130, y: 0, z: 40 }), v.on(G, { x: 130, y: 106, z: 40 })], D = ['Tools', 'Checks', 'Database'], C1 = P(1090, 226, 30), C2 = P(1090, 330, 30);
     s += v.scene(v.shade('s9s', 560, 44, .12) + v.glass('s9g', 640, 372, '', { d: 110, r: 32, e: 10 }) + v.solid('s9m', 'Real model', 220, 130, 'violet', { d: 70, fs: 29, r: 24 }) + v.solid('s9f', 'Script', 220, 130, 'clay', { d: 70, fs: 31, r: 24 }) + D.map(function (q, i) { return v.solid('s9t' + i, q, 230, 84, 'sky', { d: 44, fs: 27 }); }).join('') + v.solid('s9a', '1. ask', 170, 72, 'clay', { d: 30, fs: 25, r: 20 }) + v.solid('s9b', '2. approve', 170, 72, 'clay', { d: 30, fs: 25, r: 20 }), { on: 0 }, 's9cam', [2600, '50% 42%']);
-    s += t.tag('Fooled in some runs only', 232, 340, { on: 1, now: ['1@some'], wait: '@some' }) + t.tag('Always fooled', 526, 396, { on: 3, now: ['3@worst', '6@fooled'], wait: '@worst' }) + t.tag('All real', 850, 536, { on: 5, now: ['5@real'], wait: '@real' }) + t.tag('Fake bills', 1010, 536, { on: 5, now: ['5@fake'], wait: '@fake' });
+    s += t.tag('Fooled in some runs', 212, 340, { on: 1, now: ['1@some'], wait: '@some' }) + t.tag('Always fooled', 526, 396, { on: 3, now: ['3@worst', '6@fooled'], wait: '@worst' }) + t.tag('All real', 850, 536, { on: 5, now: ['5@real'], wait: '@real' }) + t.tag('Fake bills', 1010, 536, { on: 5, now: ['5@fake'], wait: '@fake' });
     s += u.duo(X, 556 - 8, 560, 'What does the code allow?', 'The answer does not depend on the model', { on: 6, now: ['6@code'], wait: '@code' }, GREEN);
     return { s: s, dy: 0, go: u.stage([['s9s', up(1, { x: 700, y: 500, z: -220 })], ['s9g', up(1, G)], ['s9m', function (n) { return n === 1 ? M : n >= 2 ? OUT : 0; }], ['s9f', up(2, M)], ['s9t0', up(1, PT[0])], ['s9t1', up(1, PT[1])], ['s9t2', up(1, PT[2])], ['s9a', up(4, C1)], ['s9b', up(4, C2)]], {
       1: function () { v.move('s9g', true, v.drop(G, 100, 700, 180)); v.move('s9m', true, v.drop(M, 500, 640, 150)); PT.forEach(function (p, i) { v.move('s9t' + i, true, v.drop(p, 700 + i * 140, 600, 120)); }); },
@@ -64,12 +64,13 @@
   // step 17: the whole picture
   S[17] = function () {
     var s = '', Q = [P(214, 214), P(498, 214), P(782, 214), P(1066, 214)], N = [['The list', 'sky', 2, '@list'], ['The script', 'clay', 3, '@script'], ['The controls', 'mint', 4, '@controls'], ['The rows', 'sand', 4, '@rows']], U = ['Danger, control, test', 'A fooled model', 'Code that says no', 'The proof'];
-    s += v.scene(N.map(function (q, i) { return v.solid('w7a' + i, q[0], 210, 116, q[1], { d: 76, fs: 28, r: 24 }); }).join(''), { on: 1 }, 'w7cam', [2600, '50% 34%']);
+    s += v.scene(N.map(function (q, i) { return v.solid('w7a' + i, q[0], 210, 116, q[1], { d: 76, fs: 28, r: 24 }) + v.solid('w7g' + i, q[0], 210, 116, 'slate', { d: 76, fs: 28, r: 24 }); }).join(''), { on: 0 }, 'w7cam', [2600, '50% 34%']);
     s += [0, 1, 2].map(function (i) { return t.right([334, 618, 902][i], [378, 662, 946][i], 214, { on: N[i + 1][2], wait: N[i + 1][3] }); }).join('') + N.map(function (q, i) { return t.tag(U[i], [214, 498, 782, 1066][i], 314, { on: q[2], now: [q[2] + q[3]], wait: q[3] }); }).join('');
     s += part(k.paper(X, 372, W, 228, '', NAVY) + text(X + 28, 414, 'Your turn: one tool that can change something', B) + '<path class="rule" d="M' + (X + 28) + ',432 H' + (X + W - 28) + '"/>', KP({ on: 5, wait: 0 }));
     s += [['Danger', 'What can go wrong?', '@danger'], ['Control', 'Which code says no?', '@control'], ['Place', 'Which function?', '@place'], ['Test', 'Which attack proves it?', '@test']].map(function (q, i) { return t.txt(X + 28 + (i % 2) * 540, 486 + (i / 2 | 0) * 62, q[0], { on: 6, wait: q[2] }, B) + t.txt(X + 150 + (i % 2) * 540, 486 + (i / 2 | 0) * 62, q[1], { on: 6, wait: q[2] }); }).join('');
-    var th = [], ac = { 2: function () { v.move('w7a0', true, v.drop(Q[0], T(2, '@list', -200), 640, 150)); }, 3: function () { v.move('w7a1', true, v.drop(Q[1], T(3, '@script', -200), 640, 150)); }, 4: function () { v.move('w7a2', true, v.drop(Q[2], T(4, '@controls', -200), 640, 150)); v.move('w7a3', true, v.drop(Q[3], T(4, '@rows', -200), 640, 150)); } };
-    N.forEach(function (q, i) { th.push(['w7a' + i, up(q[2], Q[i])]); });
+    // the four parts are grey from the start; each one gets its colour at its word
+    var sw = function (i) { u.swap('w7g' + i, 'w7a' + i, Q[i], T(N[i][2], N[i][3])); }, th = [], ac = { 2: function () { sw(0); }, 3: function () { sw(1); }, 4: function () { sw(2); sw(3); } };
+    N.forEach(function (q, i) { th.push(['w7a' + i, up(q[2], Q[i])], ['w7g' + i, function (n) { return n < q[2] && Q[i]; }]); });
     return { s: s, dy: 4, go: u.stage(th, ac, 6) };
   };
 })();

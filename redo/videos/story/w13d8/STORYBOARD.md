@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One small tool too many |  | 44 s |
-| 2 | The pull request |  | 39 s |
+| 1 | One small tool too many |  | 43 s |
+| 2 | The pull request |  | 38 s |
 | 3 | The fire plan |  | 22 s |
 | 4 | The drill |  | 19 s |
-| 5 | The same plan for an app |  | 26 s |
-| 6 | What does an attacker want? |  | 26 s |
-| 7 | A rule is not a control |  | 33 s |
-| 8 | One line in the list |  | 34 s |
-| 9 | A model that is always fooled |  | 35 s |
-| 10 | The full job: attack the pull request |  | 35 s |
+| 5 | The same plan for an app |  | 25 s |
+| 6 | What does an attacker want? |  | 25 s |
+| 7 | A rule is not a control |  | 32 s |
+| 8 | One line in the list |  | 33 s |
+| 9 | A model that is always fooled |  | 34 s |
+| 10 | The full job: attack the pull request |  | 34 s |
 | 11 | Take the tool out |  | 23 s |
-| 12 | A note inside a bill |  | 29 s |
-| 13 | Two controls say no |  | 28 s |
-| 14 | Look at the rows, not at the reply |  | 34 s |
-| 15 | When does the list change? |  | 25 s |
-| 16 | Dos and don’ts |  | 37 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 12 | A note inside a bill |  | 28 s |
+| 13 | Two controls say no |  | 27 s |
+| 14 | Look at the rows, not at the reply |  | 33 s |
+| 15 | When does the list change? |  | 24 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 8:37.
+Total: about 8:20.
 
 ### 1. One small tool too many
 

@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill of one night |  | 41 s |
-| 2 | Where do the checks go? |  | 36 s |
-| 3 | Two doors of a concert hall |  | 23 s |
-| 4 | The doors in your code |  | 27 s |
-| 5 | Five checks in a row |  | 35 s |
-| 6 | Ten messages in a minute |  | 39 s |
-| 7 | The card number goes away |  | 33 s |
-| 8 | The screen has one question |  | 33 s |
-| 9 | Only where tools can act |  | 38 s |
-| 10 | No answer means no |  | 32 s |
-| 11 | The rule that blocks Ana |  | 33 s |
-| 12 | Ask what the person wants |  | 36 s |
-| 13 | A guard that you download |  | 33 s |
-| 14 | What stops the damage |  | 32 s |
-| 15 | Which guardrails do you need? |  | 34 s |
-| 16 | Dos and don’ts |  | 38 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The bill of one night |  | 40 s |
+| 2 | Where do the checks go? |  | 35 s |
+| 3 | Two doors of a concert hall |  | 22 s |
+| 4 | The doors in your code |  | 26 s |
+| 5 | Five checks in a row |  | 34 s |
+| 6 | Ten messages in a minute |  | 38 s |
+| 7 | The card number goes away |  | 32 s |
+| 8 | The screen has one question |  | 32 s |
+| 9 | Only where tools can act |  | 37 s |
+| 10 | No answer means no |  | 31 s |
+| 11 | The rule that blocks Ana |  | 32 s |
+| 12 | Ask what the person wants |  | 34 s |
+| 13 | A guard that you download |  | 32 s |
+| 14 | What stops the damage |  | 31 s |
+| 15 | Which guardrails do you need? |  | 33 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:34.
+Total: about 9:16.
 
 ### 1. The bill of one night
 

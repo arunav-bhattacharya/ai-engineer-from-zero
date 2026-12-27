@@ -31,14 +31,20 @@
 
   // step 4: the street, one time
   S[4] = function () {
-    var s = h.street({ on: 0 }) + h.eat({ on: 0, now: ['1@restaurant', '2@kitchen'] }) + h.put(h.R, 'DoorBoard', 100, -8, { on: 0, now: ['2@board', '3@board', '4@board'] }) + h.who(h.R, 78, -44, KA, { on: 0, now: ['1@kate', '2@stands', '5@she'] }, { pose: 'stand', flip: 0 });
-    s += part(label(300, 612, 'Kate'), { on: 0, now: ['1@kate'] }) + part(label(480, 612, 'The board'), { on: 2, now: ['2@board'], wait: '@board' });
+    var s = h.street({ on: 0, now: ['1@restaurant', '2@kitchen'] }) + h.eat({ on: 0, now: [] }) + h.put(h.R, 'DoorBoard', -26, -8, { on: 0, now: ['2@board', '3@board'] }) + h.who(h.R, 78, -44, KA, { on: 0, now: ['1@kate', '2@stands', '5@she'] }, { pose: 'stand', flip: 0 }, 'k4kate') + h.put(h.R, 'DoorBoard', 100, -8, { on: 0, now: ['4@board'] });
+    s += part(label(300, 612, 'Kate'), { on: 0, off: '5@goes', now: ['1@kate'] }) + part(label(480, 612, 'The board'), { on: 2, now: ['2@board'], wait: '@board' });
     s += t.duo(752, 110, 432, 'Reads the board', 'She does not go into the kitchen', { on: 2, now: ['2@reads'], wait: '@reads' }, '#8DA3C4', 0, { on: 2, wait: '@kitchen' });
     s += t.duo(752, 226, 432, '“The best food in town”', 'She goes on', { on: 3, now: ['3@best'], wait: '@best' }, RED, t.BAD, { on: 3, wait: '@goes' });
     s += t.paper(752, 342, 432, 232, 'The next board', '#5E9698', { on: 4, now: [], wait: '@next' });
     [['Today: soup and fish', '', '@cook'], ['Price', '$14', '@costs'], ['No tables after nine', '', '@no']].forEach(function (q, i) { s += t.row(752, 440 + i * 50, 432, q[0], q[1], { on: 4, now: ['4' + q[2]], wait: q[2] }); });
     s += part(label(968, 612, 'She goes in: she knows what she gets'), { on: 5, now: ['5@knows'], wait: '@goes' });
-    return { s: s, dy: 0 };
+    // she stands at the first door, goes on to the next one, and then goes in there
+    var p0 = h.at(h.R, 78, -44), way = function (u, v) { var p = h.at(h.R, u, v); return [p[0] - p0[0], p[1] - p0[1]]; }, A = way(-48, -44), D = way(82, -16), E = 'ease-in-out', go = {};
+    [0, 1, 2].forEach(function (n) { go[n] = function () { k.fly('k4kate', false, [[0, A, 1]]); }; });
+    go[3] = function (mv) { var a = L(3, '@goes', 0); k.fly('k4kate', mv, mv ? [[0, A, 1], [a, A, 1, E], [a + 1100, [0, 0], 1]] : [[0, [0, 0], 1]]); };
+    go[4] = function () { k.fly('k4kate', false, [[0, [0, 0], 1]]); };
+    go[5] = function (mv) { var a = L(5, '@goes', 0); k.fly('k4kate', mv, mv ? [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in'], [a + 500, way(80, -28), 1, 'ease-out'], [a + 950, D, 0]] : [[0, D, 0]]); };
+    return { s: s, dy: 0, go: go };
   };
 
   // step 5: the parts get their real names
