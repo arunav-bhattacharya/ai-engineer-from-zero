@@ -22,8 +22,9 @@
     s += [28, 14, 0].map(function (d, i) { return '<rect x="' + X + '" y="' + (118 + i * 44) + '" width="230" height="34" rx="9" fill="' + ['#E4DCF0', '#DCE5F4', '#E3EFE3'][i] + '" stroke="#C3CAD8" stroke-width="1.4"/>' + text(X + 115, 142 + i * 44, 'Layer ' + (i + 1), { a: 'middle' }); }).map(function (q, i) { return part(q, KP({ on: i ? 1 : 0, now: ['1@layers'], wait: i ? L(1, '@layers') + i * 600 : 0 })); }).join('');
     s += w.duo(X, 274, 300, 'Attention', 'Each token looks back', { on: 2, now: ['2@attention'], wait: '@back' });
     s += w.txt(440, 134, '12 tokens', { on: 3, now: [], wait: '@twelve' }, B) + part(t.sqg(440, 158, 12, z), KP({ on: 3, wait: '@twelve' })) + w.txt(440, 494, 'One row is one token', { on: 3, now: ['3@first'], wait: '@first' }, { c: 'k' }) + w.tag('78 reads', 590, 540, { on: 4, now: ['4@seventy'], wait: '@seventy' });
+    s += w.txt(480, 178, 'The first reads 1', { on: 3, off: 5, now: [], wait: '@itself' }, { c: 'k' }) + w.txt(752, 454, 'The last reads 12', { on: 3, off: 5, now: [], wait: '@last' }, { c: 'k' });
     s += w.txt(X2, 134, '24 tokens', { on: 5, now: [], wait: '@twenty' }, B) + part(t.sqg(X2, 158, 24, z2), KP({ on: 5, wait: '@twenty' })) + w.tag('300 reads', 946, 582, { on: 5, now: ['5@three', '5@four'], wait: '@three' });
-    s += w.duo(X, 404, 324, 'Twice the text', 'Almost 4 times the work', { on: 5, now: ['5@twice'], wait: '@twice' }, RED, { on: 5, wait: '@four' });
+    s += w.duo(X, 404, 324, 'Twice the text', 'Almost 4 times the work', { on: 5, now: ['5@twice'], wait: '@twice' }, RED, { on: 5, wait: '@four#2' });
     return { s: s, dy: 0 };
   };
 
@@ -32,6 +33,7 @@
     var s = t.room({ on: 0 }) + t.bed({ on: 0, off: '3@clipboard', now: ['1@patient'] }, { who: PATIENT, cast: 1 }) + t.bed({ on: 3, now: [], wait: '@clipboard' }, { who: PATIENT, cast: 1, clip: 1 }) + t.nurse({ on: 0, now: ['2@nurse', '5@nurse'] }, {}, 66, 28), X = 660, i;
     s += w.txt(X, 134, 'The file: one page for each shift', { on: 1, now: ['1@file'], wait: '@file' }, B);
     for (i = 0; i < 12; i++) s += part('<rect class="hl" x="' + (X - 3 + i * 44) + '" y="149" width="43" height="62" rx="7"/>' + t.pg(X + i * 44, 152, 37, 56, i + 1, i === 1 ? '#C07F6E' : '', i === 1 ? '#FBF1ED' : ''), KP({ on: 1, now: i === 1 ? ['2@full', '5@page'] : ['2@full'], wait: L(1, '@shift') + i * 90 }));
+    s += w.ltag('More pages, much more work', X, 262, { on: 2, off: '3@clipboard', now: ['2@work'], wait: '@grows' });
     s += part('<rect class="hl" x="' + (X - 8) + '" y="250" width="540" height="166" rx="18"/>' + t.board(X, 262, 524, 146), KP({ on: 3, now: ['3@clipboard'], wait: '@clipboard' }));
     for (i = 0; i < 4; i++) s += part(t.pg(X + 26 + i * 122, 282, 104, 110, i + 9), KP({ on: 3, now: [], wait: L(3, '@last') + i * 130 }));
     s += w.ltag('Enough for most questions', X, 454, { on: 4, now: ['4@enough'], wait: '@enough' }) + w.duo(X, 490, 524, 'Page 2: third floor, no lift', 'It is not on the clipboard', { on: 5, now: ['5@third'], wait: '@third' }, RED, { on: 5, wait: '@see' });
@@ -42,6 +44,7 @@
   S[5] = function () {
     var q = at(R, 2, 6), X = 660, W = 524, dk = function (f, o) { return part(k.halo(q[0], q[1], 86, 42) + draw('WardDesk', q[0], q[1], R.f, Object.assign({ who: t.DOC }, f)), KP(o)); };
     var s = t.room({ on: 0 }, 'WardOffice') + dk({}, { on: 0, off: '1@page', now: ['1@doctor'] }) + dk({ open: 1 }, { on: 1, now: ['3@doctor'], wait: '@page' });
+    for (var i = 0; i < 12; i++) s += part('<rect class="hl" x="' + (X - 3 + i * 44) + '" y="231" width="43" height="62" rx="7"/>' + t.pg(X + i * 44, 234, 37, 56, i + 1, i === 1 ? '#7FA487' : '', i === 1 ? '#EDF5EE' : ''), KP({ on: 1, off: '2@share', now: i === 1 ? ['1@page'] : [], wait: L(1, '@full') + i * 90 }));
     [['Window layer', 'The nurses: only the last tokens', 2, '@window', '@last', '#8DA3C4'], ['Global layer', 'The ward doctor: all tokens', 3, '@global', '@all', '#84749B'], ['KV cache', 'The memory of a layer: its pages', 4, '@kv', '@memory', '#5E9698']].forEach(function (r, i) { s += w.duo(X, 236 + i * 118, W, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] === '@kv' ? '@memory' : r[3] }, r[5], { on: r[2], wait: r[4] }); });
     s += w.duo(X, 112, W, 'Page 2: third floor, no lift', 'The doctor reads the full file, and finds it', { on: 1, now: ['1@finds'], wait: '@full' }, GREEN, { on: 1, wait: '@finds' });
     return { s: s, dy: 4 };

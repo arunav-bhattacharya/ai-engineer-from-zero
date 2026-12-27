@@ -16,9 +16,11 @@
 
   // step 3: the dinner
   S[3] = function () {
-    var z = 1.36, Z = 760, W = 424, s = t.cook(392, 400, z, { zoe: ['1@dinner', '2@you', '4@you', '5@you'], table: ['5@table'] }), a = t.at(92, -10), b = t.at(98, -44), T = ['Soup', 'Salad', 'Pasta', 'Pie', 'Fish', 'Rice', 'Beans', 'Bread', 'Curry', 'Tart', 'Cake', 'Ice'], out = { on: 2, off: '4@next', now: [] };
-    s += t.fig(t.F1, a[0], a[1], z * 1.05, { on: 3, now: ['3@friends'], wait: '@friends' }, { flip: 1 }) + t.fig(t.F2, b[0], b[1], z * 1.05, { on: 3, now: ['3@friends'], wait: L(3, '@friends') + 180 }, { flip: 1 }) + [0, 1, 2].map(function (i) { return t.plate(i, z, { on: 4, wait: L(4, '@three') + i * 220 }); }).join('');
-    s += w.tag('You', 150, 590, { on: 0, now: ['2@you'] }) + w.tag('Friends', 640, 590, { on: 3, now: ['3@friends'], wait: '@friends' });
+    var z = 1.48, Z = 760, W = 424, s = t.cook(392, 400, z, { zoe: ['1@dinner', '2@you', '4@you', '5@you'], table: ['5@table'] }), a = t.at(103, 47), b = t.at(104, 16), T = ['Soup', 'Salad', 'Pasta', 'Pie', 'Fish', 'Rice', 'Beans', 'Bread', 'Curry', 'Tart', 'Cake', 'Ice'], out = { on: 2, off: '4@next', now: [] };
+    s += t.pans(z, { on: 3, off: '4@next', now: ['3@pans'], wait: '@pans' }) + t.pans(z, { on: 4, off: '5@dinner', now: [], wait: '@cook' }, [1, 5, 6]);      // twelve dishes: pans on each place; the next time only three
+    [[3, '4@next', '@friends'], [5, undefined, '@dinner']].forEach(function (q) { s += t.fig(t.F1, a[0], a[1], z * 1.05, { on: q[0], off: q[1], now: ['3@friends'], wait: q[2] }, { flip: 1 }) + t.fig(t.F2, b[0], b[1], z * 1.05, { on: q[0], off: q[1], now: ['3@friends'], wait: L(q[0], q[2]) + 180 }, { flip: 1 }) + w.tag('Friends', 640, 590, { on: q[0], off: q[1], now: ['3@friends'], wait: q[2] }); });
+    s += '' + [0, 1, 2].map(function (i) { return t.plate(i, z, { on: 5, wait: L(5, '@dinner') + i * 220 }); }).join('');
+    s += w.tag('You', 150, 590, { on: 0, now: ['2@you'] });
     s += w.paper(Z, 112, W, 356, 'The menu', OL, { on: 1, now: ['2@plan'], wait: '@dinner' }) + T.map(function (q, i) { return t.pill(Z + 24 + (i % 3) * 130, 214 + Math.floor(i / 3) * 62, q, '#EEF0F4', Object.assign({}, out, { wait: L(2, '@twelve') + i * 70 })); }).join('');
     s += ['Soup', 'Salad', 'Pasta'].map(function (q, i) { var y = 222 + i * 78; return part(draw('Dish', Z + 66, y, 1.9, { dish: ['soup', 'salad', 'pasta'][i] }) + text(Z + 130, y + 6, q, B), KP({ on: 4, wait: L(4, '@three') + i * 220 })) + w.ok(Z + 300, y - 2, { on: 5, wait: L(5, '@taste') + i * 260 }); }).join('');
     s += w.tag('Nothing is ready', Z + W / 2, 528, { on: 3, off: '4@next', now: ['3@nothing'], wait: '@nothing' }) + w.tag('Dinner is ready', Z + W / 2, 528, { on: 5, now: ['5@dinner'], wait: '@dinner' });
@@ -40,12 +42,16 @@
   // step 5: three jobs in a tray, the other ideas outside
   S[5] = function () {
     var s = '', G = { x: 640, y: 244, rx: -13, ry: -8 }, on = function (x) { return st.on(G, { x: x, y: 2, z: -14 }); }, D3 = [['Answer', -330, 'violet', 3], ['Look up', 0, 'sky', 4], ['Prepare', 330, 'mint', 5]];
+    // all her ideas, then the three that she keeps. The other ones wait in grey until they come to the list below
+    var idea = function (x, y, q, c, f, o) { return part('<rect class="hl" x="' + (x - 116) + '" y="' + (y - 34) + '" width="232" height="68" rx="16"/><rect x="' + (x - 110) + '" y="' + (y - 28) + '" width="220" height="56" rx="12" fill="' + c + '"/>' + text(x, y + 8, q, { a: 'middle', s: 'font-weight:650' + (f ? ';fill:' + f : '') }), KP(o)); };
+    s += w.txt(X, 130, 'All her ideas', { on: 1, off: '1@keeps', wait: '@writes' }, B) + w.txt(X, 130, 'She keeps three', { on: 1, off: '2@helper', now: ['1@three'], wait: '@three' }, B);
+    var W1 = L(1, '@writes'), IDEAS = [['Answer', 296, '@job', 3], ['Look up', 640, '@job', 4], ['Prepare', 984, '@job', 5]].map(function (r, i) { return idea(r[1], 246, r[0], '#DCE5F4', 0, { on: 1, off: r[3] + r[2], now: ['1@three'], wait: W1 + i * 320 }); }).join('') + [['Refunds', 296, '@refunds'], ['A voice', 640, '@voice'], ['More agents', 984, '@agents']].map(function (r, i) { return idea(r[1], 460, r[0], '#DCE5F4', 0, { on: 1, off: '1@keeps', now: [], wait: W1 + 160 + i * 320 }) + idea(r[1], 460, r[0], '#F1F3F7', '#8793AC', { on: 1, off: '6@refunds', now: [], wait: '@keeps' }); }).join('');
     s += w.txt(X, 130, 'The helper for bills', { on: 2, now: ['2@helper'], wait: '@helper' }, B);
     [['It names the page', 296, 3, '@names'], ['The bills of the user', 640, 4, '@bills'], ['The user must say yes', 984, 5, '@yes']].forEach(function (r) { s += w.txt(r[1], 364, r[0], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, { a: 'middle' }); });
     s += w.paper(X, 412, 1088, 176, 'Out of scope', RE, { on: 6, now: ['6@out'], wait: '@refunds' });
     [['Refunds', 'a second way to move money', '@refunds'], ['A voice', 'it does not help the answer', '@voice'], ['More agents', 'more steps can fail', '@agents']].forEach(function (r, i) { var x = X + 26 + i * 360; s += w.txt(x, 512, r[0], { on: 6, now: ['6' + r[2]], wait: r[2] }, B) + w.txt(x, 554, r[1], { on: 7, wait: L(7, '@why') + i * 260 }, { c: 'k' }); });
     var I = [{ k: 'g', glass: 1, w: 1040, h: 146, d: 70, p: G, b: 1, at: L(1, '@keeps'), way: 'drop' }]; D3.forEach(function (r, i) { I.push({ k: 'j' + i, t: (i + 1) + '. ' + r[0], w: 292, h: 96, c: r[2], fs: 32, d: 44, p: on(r[1]), b: r[3], at: L(r[3], '@job'), way: 'drop', up: 110 }); });
-    var D = k.blocks('t5', I, { on: 0 }, [2800, '50% 35%']); return { s: s + D.s, go: D.all(7) };
+    var D = k.blocks('t5', I, { on: 0 }, [2800, '50% 35%']); return { s: s + D.s + IDEAS, go: D.all(7) };
   };
 
   // step 8: one write action
@@ -74,8 +80,9 @@
   // step 6: the old parts
   S[6] = function () {
     var s = '', W = 1088, U = W - 24, y = function (i) { return 186 + i * 42; };
-    s += w.term(X, 108, W, 276, 'Terminal of Zoe', { on: 0, now: ['3@script'] }) + w.cmd(X + 12, y(0), U, '$ python w12/inventory.py', { on: 3, now: ['3@script'], wait: '@script' });
+    s += w.term(X, 108, W, 276, 'Terminal of Zoe', { on: 0, now: ['3@script'] }) + w.cmd(X + 12, y(0), U, '$ python inventory.py', { on: 3, now: ['3@script'], wait: '@script' });
     [['ok    rag/ask.py              the policy path: cite or refuse', 3, '@prints', '4@okay'], ['ok    evals/checks.py         the card-number check', 3, '@line', '4@okay'], ['ok    evals/judge.py          the faithfulness judge', 3, '@each', '4@okay'], ['MISS  rag/index/chunks.json   the built index of the docs', 5, '@missing', '5@missing']].forEach(function (r, i) { s += w.cmd(X + 12, y(i + 1), U, r[0], { on: r[1], now: [r[3]], wait: r[2] }, i === 3 ? 1 : 0); });
+    s += w.txt(X, 478, 'Three jobs: a lot of work', { on: 1, off: 2, now: [], wait: '@three' }, B) + w.txt(X, 520, 'What does she have already?', { on: 1, off: 2, now: ['1@what'], wait: '@what' });
     s += w.note(X, 414, 'Four lines of the real run', { on: 3, wait: '@prints' });
     [['Search', 'the help pages', '@search'], ['Tests', 'and checks', '@tests'], ['Bill tools', 'read the bills', '@bill']].forEach(function (r, i) { s += h.duo(X + i * 222, 444, 206, r[0], r[1], { on: 2, now: ['2' + r[2]], wait: r[2] }, BL); });
     s += w.ar('M764,491 H806', [818, 491], { on: 4, wait: '@import' }, GREEN) + h.duo(830, 444, 354, 'The new helper', 'imports them', { on: 4, now: ['4@import'], wait: '@import' }, OL);

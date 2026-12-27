@@ -1,7 +1,7 @@
 /* The helpers of this video: flat cards, people, and the kitchen of Zoe (k.a1.cook). Objects: objects-kitchen.js (Kitchen, KitchenTable), objects-cafe.js (Dish) */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, box = P.box, cyl = P.cyl, onU = P.onU, onV = P.onV, ln = P.stroke, r = P.r, n = P.n, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
-  var RED = '#C07F6E';
+  var RED = '#C07F6E', g2 = function (x, y, z, s) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ') scale(' + z + ')">' + s + '</g>'; };
   var t = {
     B: B, bold: bold, KP: KP, RED: RED, ln: ln,
     // people of the car story: they have no name
@@ -36,6 +36,13 @@
     t.at = function (u, v, h) { var q = Q(0, 0, u, v, h || 0); return [x + z * q[0], y + z * q[1]]; };
     var m = t.at(45, -40), p = t.at(-26, -40);
     return part(k.under(x, y, 110, 70, z) + draw('Kitchen', x, y, z), KP({ on: 0 })) + t.fig(k.CAST.Zoe, p[0], p[1], z * 1.05, { on: 0, now: f.zoe || [] }, {}) + part(draw('KitchenTable', m[0], m[1], z * .95), { on: 0, now: f.table || [] });
+  };
+  // all the pans: on the stove and on the worktop, each with steam. [u, v, colour, side of the handle]
+  t.pans = function (z, o, only) {      // only: the numbers of the pans, for a small dinner
+    return part([[25, 69, '#8DA3C4'], [9, 69, '#93AB90'], [-14, 63, '#C9A67C'], [-36, 63, '#8DA3C4'], [-54, 63, '#C48C7D'], [32, 60, 0], [11, 57, '#A394B8']].filter(function (p, i) { return !only || only.indexOf(i) >= 0; }).map(function (p) {
+      var q = t.at(p[0], p[1], 33.6), e = ' stroke="#24304A" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"';
+      return g2(q[0], q[1], z * 1.12, (p[2] ? '<path d="M8,-7 h8" stroke="#5A6884" stroke-width="2.4" stroke-linecap="round"/><path d="M-9,-11 v9 q9,6 18,0 v-9 Z" fill="' + p[2] + '"' + e + '/><ellipse cx="0" cy="-11" rx="9" ry="3.6" fill="#F1ECE3"' + e + '/>' : '') + '<path d="M-3.4,-16 q-2.4,-3.6 0,-6.800 q2.400,-3.200 0,-6.600 M3.4,-16 q-2.400,-3.600 0,-6.800 q2.400,-3.200 0,-6.600" fill="none" stroke="#8C9AB5" stroke-width="1.6" stroke-linecap="round"/>');
+    }).join(''), KP(o));
   };
   // a dish on the table, i = 0, 1, 2
   t.plate = function (i, z, o) { var q = t.at(45 + (i - 1) * 21, -40, 28.5); return part(draw('Dish', q[0], q[1], z * .82, { dish: ['soup', 'salad', 'pasta'][i], steam: 1 }), KP(o)); };

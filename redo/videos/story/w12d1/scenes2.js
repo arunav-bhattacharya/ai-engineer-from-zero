@@ -52,6 +52,7 @@
     var s = '', W = 1088, U = W - 24;
     s += w.term(X, 108, W, 262, 'Terminal of Zoe', { on: 0, now: ['1@script'] });
     [['# two more jobs', 'FAIL  Jobs: 5 numbered jobs (want 1 to 3)', 2, '@adds', '@fail'], ['# no guardrail', 'FAIL  Success metrics: add a \'- Guardrail:\' line', 3, '@takes', '@fails'], ['# a full card number', 'FAIL  a full card number appears in the file; keep only the last 4 digits', 4, '@writes', '@fails']].forEach(function (r, i) { var y = 184 + i * 62; s += w.cmd(X + 12, y, U, r[0], { on: r[2], wait: r[3] }) + w.cmd(X + 12, y + 30, U, r[1], { on: r[2], now: [r[2] + r[4]], wait: r[4] }, 1); });
+    s += w.txt(X, 430, 'Does the script find a bad scope?', { on: 1, off: 2, now: [], wait: '@find' }, B) + w.txt(X, 472, 'Zoe breaks SCOPE.md on purpose', { on: 1, off: 2, now: ['1@breaks'], wait: '@breaks' });
     s += w.txt(X, 430, 'Not in the project', { on: 5, wait: '@data' }, { s: w.bold + ';fill:' + BAD });
     [['Documents of an employer', '@documents'], ['Real customers', '@customers'], ['Real cards', '@cards']].forEach(function (r, i) { s += w.no(X + 14 + [0, 400, 700][i], 474, { on: 6, wait: r[1] }) + w.txt(X + 42 + [0, 400, 700][i], 482, r[0], { on: 6, now: ['6' + r[1]], wait: r[1] }); });
     s += w.card(X, 522, W, ['A script invents the users and the bills. They are the same in each run.'], { on: 7, now: ['7@script', '7@same'], wait: '@users' }, OL);
