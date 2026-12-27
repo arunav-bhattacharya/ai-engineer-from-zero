@@ -4,7 +4,7 @@
 FOLDER holds the source of one video: story.json (the storyboard and the words), scenes*.js (the pictures), and maybe
 parts*.js (drawings and layouts that only this video uses).
 
-  new        make FOLDER with a story.json and a scenes.js to fill in
+  new        make FOLDER with a story.json, scenes and signs to fill in: a small example that runs
   text       check the words and write STORYBOARD.md (length, long sentences, words that the voice reads badly)
   takes      give each step the old take that has its words, also when the step moved (voice does this first)
   voice      record the voice, one take for each step, and cut it into sentences
@@ -16,6 +16,12 @@ parts*.js (drawings and layouts that only this video uses).
   pdf        the storyboard as a PDF: the last state of each step and its words, before any voice   -> storyboard.pdf
   check      errors, objects that come late, overlaps, small text, the frame edge, labels on the edge of a room
   empty      cards that stand empty for more than 6 seconds (before the render)
+  slides [N,N]   every slide with its sentence, on the clock of the film; three pictures for each sentence of the everyday story   -> slides-1.jpg ...
+  signs      signs.txt -> parts-cues.js: red, green and blue signs on the things that the voice explains   -> signs-1.jpg (references/signs.md)
+  read [open]    the film as text: what comes, lights up and moves in each sentence; open = only the sentences to look at first
+  panel      the opening from its panel to its end, 16 pictures   -> panel.png
+  scan       tilted things, large yellow areas, signs on letters or around nothing, texts at an edge, blocks over a title, course numbers in the picture
+  record     closes the check of a film: seven lines and the fingerprint of the film. With "records" in cv.json there is no render without it (references/check.md)
   render [N,N]   the clean video (captions stay in the .vtt file); with step numbers, only those steps again
   review [N,N]   the same, with the captions in the picture, to send to a person
   frames     a sheet of frames of the finished video, one for each 4 seconds
@@ -33,9 +39,9 @@ from concurrent.futures import ThreadPoolExecutor
 E = pathlib.Path(__file__).resolve().parent
 LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a step, between sentences, after the last one. The same as in video/render.mjs
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
-BASE = {"pace": 201.4, "slowest": .798, "fastest": 1.064, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
+BASE = {"pace": 199.2, "slowest": .789, "fastest": 1.053, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "DM Mono", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "records": "", "course": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "DM Mono", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -398,7 +404,7 @@ def empty():
 
 def render(only=None, captions=False):
     """Each step is a part of its own, some at the same time. Then the parts, the voice and the score become one file."""
-    T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); X.mkdir(exist_ok=True); N = len(STEPS)
+    GATE(); T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); X.mkdir(exist_ok=True); N = len(STEPS)
     todo = [int(x) - 1 for x in only.split(",")] if only else range(N); out = W / f"{SLUG}{'-review' if captions else ''}.mp4"
     build(); page = (W / "deck.html").read_text()
     for a in ("set(e.detail.scene, e.detail.beat, true)", "set(0, 0, false); window.READY"): assert page.count(a) == 1, a
@@ -481,8 +487,8 @@ def publish():
 def new():
     F.mkdir(parents=True, exist_ok=True)
     if (F / "story.json").exists(): sys.exit(f"{F} has a story.json already")
-    for n in ("story.json", "scenes.js"): shutil.copy(E / "template" / n, F / n)
-    s = json.loads((F / "story.json").read_text()); s["slug"] = F.name + "-concept"; s["lesson"] = F.name; (F / "story.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n"); print(f"{F}: fill in story.json first, and let the person agree on it before any picture")
+    for n in ("story.json", "scenes0.js", "scenes.js", "signs.txt"): shutil.copy(E / "template" / n, F / n)
+    s = json.loads((F / "story.json").read_text()); s["slug"] = F.name + "-concept"; s["lesson"] = F.name; (F / "story.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n"); print(f"{F}: fill in story.json first, and let the person agree on it before any picture. The three steps are an example that runs"); C["records"] or print("cv.json has no key \"records\": without it nothing stops a film that nobody checked (references/setup.md)")
 
 
 def doctor():
@@ -510,13 +516,12 @@ if __name__ == "__main__":
     F = pathlib.Path(sys.argv[1]).expanduser().resolve(); A = sys.argv[2:]; C = config(F)
     if A[0] in ("new", "doctor", "setup"): sys.exit({"new": new, "doctor": doctor, "setup": setup}[A[0]]())
     S = json.loads((F / "story.json").read_text())
-    if int(os.environ.get("CV_STYLE") or S.get("style") or C["style"]) > 1:      # style 2 speaks at 0.95x of the speed before (owner, 25 December 2026). A site or a film that names its own pace keeps it
-        for k, v in {"pace": 191.3, "slowest": .758, "fastest": 1.011}.items(): C[k] = v if C[k] == BASE[k] else C[k]
     STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
     ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
+    sys.path.insert(0, str(E / "check")); import stages; more, GATE = stages.make(globals()); ALL.update(more)
     while A:
-        st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review") and A and re.match(r"^(all|[\d.,]+)$", A[0]) else []
+        st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review", "slides") and A and re.match(r"^(all|[\d.,]+)$", A[0]) or st == "read" and A[:1] == ["open"] else []
         if st not in ALL: sys.exit(f"no stage {st}\n{__doc__}")
         print(f"[{SLUG}] {st}", flush=True); fail += ALL[st](*arg) or 0
     sys.exit(1 if fail else 0)

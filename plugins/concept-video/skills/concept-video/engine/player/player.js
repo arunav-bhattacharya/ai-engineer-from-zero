@@ -7,7 +7,8 @@
    The background score (owner, 2026-12-25): give an item the address of the film with the voice alone, { voice: 'x.voice.mp4' } (audio/quiet.py makes
    it), and give the option scores: a list [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }, ...] or the address of a .json with it.
    { group: 'Warm piano', label: 'Composed' } puts a score into the row of its group, so a list of 20 scores stays short.
-   Then a note button switches the score off, makes it louder or quieter, and plays another one beside the film. The first of the list is the score that
+   Then a note button switches the score off, makes it louder or quieter, and plays another one beside the film. Give one item default: true, and it plays until the viewer chooses another
+   one (the choice of the owner: Soft marimba, AI 2). The first of the list is the score that
    is mixed into the film: with it, at the middle of the slider, the film itself plays, so a TV and each phone get it with no extra work.
    One <video> plays every item, so full screen stays when the next video starts.
    A button plays the video on a TV: AirPlay in Safari, Cast (Remote Playback) in Chrome and Edge. It shows only when the browser finds a TV
@@ -16,14 +17,14 @@
   var O = { site: document.title }, CK_IC = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.3 5.3 4.2 7.2 7.8 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  var VRATES = [0.85, 0.9, 1, 1.1, 1.2, 1.5], vopt = { caps: store.get('vp-caps', 'on'), score: store.get('vp-score', 'film'), level: +store.get('vp-level', 0.5) };
+  var VRATES = [0.85, 0.9, 1, 1.1, 1.2, 1.5], vopt = { caps: store.get('vp-caps', 'on'), score: store.get('vp-score', ''), level: +store.get('vp-level', 0.5) };
   function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('vp-caps', vopt.caps); SK.forEach(function (K) { K.sync(); }); }
   // The background score: which sound a video needs now, and the track beside it. An iPhone does not let a page set the volume of a sound, so there the level goes through Web Audio.
   var SC = { list: [], a: null, gain: null, v: null, asked: false };
   SC.load = function () {
     if (SC.asked) return; SC.asked = true;
     (typeof O.scores === 'string' ? fetch(O.scores, { cache: 'no-cache' }) : Promise.resolve({ ok: true, json: function () { return O.scores; } })).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
-      if (!l || !l.length) return; SC.list = l; if (vopt.score !== 'off' && !l.some(function (x) { return x.id === vopt.score; })) vopt.score = 'film';   // a track that is gone
+      if (!l || !l.length) return; SC.list = l; if (vopt.score !== 'off' && !l.some(function (x) { return x.id === vopt.score; })) vopt.score = (l.filter(function (x) { return x['default']; })[0] || { id: 'film' }).id;   // no choice yet, or a track that is gone: the default of the list
       SK.forEach(function (K) { SC.apply(K); K.scoreUI(); });      // now a kept choice counts
     }).catch(function () { SC.asked = false; });
   };

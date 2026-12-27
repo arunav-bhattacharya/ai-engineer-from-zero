@@ -27,6 +27,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "publish": "../web/video/{lesson}",
   "limit_mb": 48,
   "style": 2,
+  "records": "checks",
   "python": {"voice": "~/.cache/concept-video/venv/bin/python"},
   "say": {"SQL": "sequel"},
   "avoid": "\\bchapter \\d+\\b",
@@ -38,7 +39,9 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 }
 ```
 
-- `style`: 2 is the look of all new films: drawn people, drawn openings, titles in the hero colour, the counter without "Step", and the voice at 191.3 words a minute. Without this key a film stays as it was before 25 December 2026, so old films do not change when somebody builds them again. Never mix both in one film: after a change of `style`, run `time`, and film all steps again.
+- `style`: 2 is the look of all new films: drawn people, drawn openings, titles in the hero colour, the counter without "Step". Without this key a film keeps its old look. Never mix both in one film: after a change of `style`, run `time`, and film all steps again.
+- `records`: the folder with the record of each checked film. With it, no film is made before its check is closed (`references/check.md`). Always set it.
+- `course`: a pattern for the numbers of this course that must not be in a picture, for example `"\\bw\\d\\dd\\d+\\b"`. `scan` looks for it, and for the id of the lesson, "week 8" and "lesson 3".
 - `people`: a folder with drawn people of this site only (`references/people.md`).
 - Paths start at the folder of `cv.json`. `{lesson}` and `{slug}` come from `story.json`.
 - Put the work folder into `.gitignore`: it holds the takes and the parts, a few hundred MB for each video. Put `story.json`, `scenes.js` and `parts.js` into git.
@@ -49,23 +52,31 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 - `publish` writes `<slug>.mp4`, `.vtt`, `.jpg` and `.json` (title, claim, length). The clean video has no captions in the picture, because the player of the site shows the `.vtt`. `review` has them in the picture, because he watches it as a file on his phone.
 - A video file over 30 MiB does not reach his phone. Make a smaller copy with `-crf 24`.
 - Use the player in `engine/player/`: copy `player.js` and `player.css` to the site, and call `VideoPlayer.playlist(frame, items, options)`. The top of `player.js` tells how. If the site has a player already, give it the same behavior. Each video of the site must have the same player.
-- **The score** (he asked for it on 25 December 2026: off, louder or quieter, and later more scores). It is mixed into the film, 19 dB under the voice, so a TV and each phone play it with no extra work. `publish` also writes `<slug>.voice.bin` and `<slug>.voice.json`, about 5 MiB: the voice alone, and the plan that joins it with the pictures of the same film (`audio/quiet.py`). A small server part makes `<slug>.voice.mp4` from them (`voiced()` in `worker/index.js` of AI Engineer from zero); a site with no such part can make the file with `quiet.py join`. Give the player `voice` and `scores`, and its note button does the rest: at the normal setting it plays the film, else the voice alone with a track beside it. The tracks are music files of the same loudness (-25 LUFS) with a list in a .json, so a new score needs no new film and no new page (`redo/pipeline/addscore.py` there).
+- **The score.** The viewer can switch it off, make it louder or quieter, and choose from a list; the default is "Soft marimba AI 2". It is mixed into the film, 19 dB under the voice, so a TV and each phone play it with no extra work. `publish` also writes `<slug>.voice.bin` and `<slug>.voice.json`, about 5 MiB: the voice alone, and the plan that joins it with the pictures of the same film (`audio/quiet.py`). A small server part makes `<slug>.voice.mp4` from them (`voiced()` in `worker/index.js` of AI Engineer from zero); a site with no such part can make the file with `quiet.py join`. Give the player `voice` and `scores`, and its note button does the rest: at the normal setting it plays the film, else the voice alone with a track beside it. The tracks are music files of the same loudness (-25 LUFS) with a list in a .json, so a new score needs no new film and no new page (`redo/pipeline/addscore.py` there).
 - A score must move: a new chord each 6 to 8 seconds, only notes that fit it, a short phrase and then rest. Two chords for ten minutes sounded weird to him. For a new score or a new balance run `cv.py DIR mix publish`: one to two minutes, no new pictures.
 - An iPhone does not let a page set the volume of a sound. Thus the player sends the track through Web Audio there.
 - The controls lie in the picture, as on YouTube: a large play button on the poster, a thin line for the place, play, next, sound, time, captions, speed and full screen. No row of buttons goes under the video. A mouse move or a touch shows them. They go away after 2.5 to 3 seconds while the video plays, and they stay while it is paused. A click on the picture plays or pauses on a computer. On a phone, two quick touches on a side go 10 seconds back or forward.
 - In full screen, the name of the video shows with the controls, at the top left. It does not show at the start of a video.
-- The thumbnail of each film is the end of its opening: the name of the topic in large letters (`publish` makes it, `poster` makes only the thumbnail).
+- The thumbnail of each film is the end of its opening: the name of the topic in large letters, and the drawing with the cure (`publish` makes it, `poster` makes only the thumbnail).
 - One `<video>` element plays each video of a playlist: change its `src`, its poster and its `<track>`. The frame around it goes to full screen, not the `<video>`. Thus the full screen, the controls and the name stay when the next video starts.
 - Full screen follows the way the phone is held, upright or on its side. Do not turn the picture and do not lock the screen.
 - On an iPhone, always keep your own controls and the name. Safari and Chrome there give a page box no full screen, and the full screen of a `<video>` (`webkitEnterFullscreen`) has the controls of Apple. So the frame covers the window (`fvOpen` in `player.js`). In a browser tab a small bar of the browser stays. Let the invisible page behind the video scroll, because a swipe up makes that bar small, and make the page black, because the bar takes its color.
 - To lose the bar too, let the site open from the Home Screen: a `manifest.webmanifest` with `"display": "standalone"` and `"scope": "/"`, without `start_url` (the icon opens the page where it was made), an `apple-touch-icon` of 180 px, and both links in the head of each page. The controls keep clear of the camera with `env(safe-area-inset-*)`. The progress of the learner is kept apart from the browser, so tell the learner to export and import it.
 - Test the phone with an iPhone user agent and with no full screen for page boxes, then on a real iPhone. Ask where the tester opened it: in a tab or from the Home Screen.
 - Give each video a "Mark as watched" button under the player and a tick in the playlist. The site marks a video after 90%. The learner can also mark it, or take the mark back, and the count changes at once. When the learner takes a mark back, also forget the parts that played. If not, the video is marked again after one second.
-- The pace is already in the voice (191.3 words a minute with style 2, 201.4 before), so the player starts a concept video at 1x and shows it as 1x: never write 0.9 or 0.95 on the site. When the pace of the site changes, change `pace`, `slowest` and `fastest` by the same part and run `time render publish` again: the takes have the natural speed, so no new voice is necessary. Until a film is made again, the player can run it slower by that part and still show 1x, but never on a TV: with AirPlay or Cast ask only for a speed that the viewer chose, and set 1 before the TV takes the film. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
+- The pace is already in the voice (199.2 words a minute, plus or minus 2%), so the player starts a concept video at 1x and shows it as 1x: never write 0.9 or 0.95 on the site. When the pace of the site changes, change `pace`, `slowest` and `fastest` by the same part and run `time render publish` again: the takes have the natural speed, so no new voice is necessary. Until a film is made again, the player can run it slower by that part and still show 1x, but never on a TV: with AirPlay or Cast ask only for a speed that the viewer chose, and set 1 before the TV takes the film. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
 
-## Many videos
+## Many films
 
-- First a list of all analogies in one table (the real thing, the story, why it is true), and one OK from him.
-- Then one video at a time from start to end, or two or three writers at the same time, each with its own folder. New shared objects go into one file for each place, so that two writers never change the same file.
-- The heavy steps wait for each other by themselves (the locks in `cv.json`), so two sessions cannot overload the computer.
-- Publish in small groups, and after each group tell him what is live and what is left.
+The order that works. Each step saves the next one from being done two times:
+
+1. **One pilot film,** complete, with its record. He looks at it, changes one thing at a time, and says yes. No second film before that.
+2. **One list for all lessons,** before any drawing: the opening in one sentence (who, what goes wrong, why, what it costs), the right screen, the shape of the panel, the everyday story, the person and the place. No shape two times, no neighbours with the same person. Test each story against real life (`references/opening.md`): on the first site 77 of 160 openings had to change. He says yes to the list.
+3. **Storyboards** and a fresh reader for each.
+4. **Voice** in one queue.
+5. **Drawings,** by helpers in parallel, 8 to 10 films each. The pilot is their model. New shared objects go into one file for each place, so that two writers never change the same file.
+6. **The check** by other helpers, film by film (`references/check.md`), with `slides`, signs, scans and the record. When all panels are final, the second round: each opening against its own film.
+7. **Render** in a queue, and only when `engine/check/site.py` names no film without a record: first all the thinking, then all the computer work. A step that did not change is not made again (`render 3,7`). The heavy steps wait for each other by themselves (the locks in `cv.json`), so two sessions cannot overload the computer.
+8. **Release in groups,** core lessons first, then course order, and look at samples of the finished films. After each group tell him in some lines what is live and what is left, and keep one status page current.
+
+When one rule changes (a font, the speed), change it in the engine or in `cv.json`, look at one film, and then make all films again in one round. Collect the changes: each round costs all renders.

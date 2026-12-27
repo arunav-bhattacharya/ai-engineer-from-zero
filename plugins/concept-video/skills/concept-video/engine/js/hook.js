@@ -6,7 +6,7 @@
   var css = function (p) { return 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + (p.r || 0) + 'deg) scale(' + (p.s === undefined ? 1 : p.s) + ')'; };
   function move(id, moving, keys) {
     if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; }
-    var T = keys.map(function (q) { return q[0] * k.RATE; }), D = T[T.length - 1] || 1;
+    var t = 0, T = keys.map(function (q) { return t = Math.max(t, q[0] * k.RATE); }), D = t || 1;   // the times stay in order, also when a word comes early
     k.el(id).animate(keys.map(function (q, i) { return { transform: css(q[1]), opacity: q[1].o === undefined ? 1 : q[1].o, offset: T[i] / D, easing: q[2] || 'linear' }; }), { duration: moving ? D : 1, fill: 'forwards' });
   }
   var fs = function (z, w, c) { return 'font-size:' + z + 'px;font-weight:' + (w || 650) + (c ? ';fill:' + c : ''); };

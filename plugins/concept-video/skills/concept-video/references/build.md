@@ -56,7 +56,7 @@ S[3] = function () {
 
 **The helpers for the opening scene: `k.studio`** (`engine/js/studio.js`): the light, a person near the viewer, a glass object, solid cards, speech, a stamp, the name of the topic, the promise, and `move`, which moves, turns and fades a thing in depth. `references/opening.md` explains them. (`k.hook` in `hook.js` is the flat version before it; it stays only for the films that still use it.) A step that returns `bare: 1` has no title and no step counter.
 
-**A 3D diagram in a step with other things** (example: `S[6]` to `S[8]` of `example/opening/diagrams.js`). `v = k.studio`: a scene `v.scene(html, {on, wait}, id, [2600, '40% 30%'])` (a flat camera, its middle over the object), in it `v.glass(id, w, h, '', {d: 74, r: 22, e: 7})` (d depth, e thickness of the edge; its pose is straight, `{x, y, rx: -14, ry: 0}`, and the scene has the camera over its middle: `[2600, P.x + 'px 30%']`) and `v.solid(id, name or v.icon('doc', 30, '#4B3A78'), w, h, 'sand', {d: 46, fs: 24})`. The place of a block in the tray: `v.on(P, {x, y, z})`, P = the pose of the tray. Then `v.move(id, moving, v.drop(pose, ms))`, `v.slide(pose, ms)`, `v.fall(from, to, ms)`; for blue to clay two blocks and `v.tint`. `rest(n)` sets every block for the end of sentence n, and each entry of `go` calls it first, also the ones without a motion. Keep it light: 20 to 40 layers for the glass, a layer each 4 units for a solid block, no thing larger than it shows.
+**A 3D diagram in a step with other things** (example: `S[6]` to `S[8]` of `example/opening/diagrams.js`). `v = k.studio`: a scene `v.scene(html, {on, wait}, id, [2600, '40% 30%'])` (a flat camera, its middle over the object), in it `v.glass(id, w, h, '', {d: 74, r: 22, e: 7})` (d depth, e thickness of the edge; its pose is straight, `{x, y, rx: -14, ry: 0}`, and the scene has the camera over its middle: `[2600, P.x + 'px 30%']`) and `v.solid(id, name or v.icon('doc', 30, '#4B3A78'), w, h, 'sky', {d: 46, fs: 24})`. The place of a block in the tray: `v.on(P, {x, y, z})`, P = the pose of the tray. Then `v.move(id, moving, v.drop(pose, ms))`, `v.slide(pose, ms)`, `v.fall(from, to, ms)`; for blue to clay two blocks and `v.tint`. `rest(n)` sets every block for the end of sentence n, and each entry of `go` calls it first, also the ones without a motion. Keep it light: 20 to 40 layers for the glass, a layer each 4 units for a solid block, no thing larger than it shows.
 
 Traps of these diagrams, each one seen in a film:
 - A thing in the same plane as the front of a block flickers in single frames. Put it 1.5 units in front, all of it as one plane.
@@ -88,23 +88,9 @@ The last four rows are in `engine/js/real.js`. Use a real screen when the viewer
 
 `python3 $CV DIR objects` makes a sheet of all 3D objects with their names. Look at it before you draw something new.
 
-## Marks: what is wrong, what is right, what do we talk about
+## Signs
 
-After the pictures are drawn, write the file `parts-cues.js` in the folder of the film. It puts a sign on a thing that already stands in the picture; you draw nothing.
-
-```js
-KIT.cues = {
-  8: [[4, 'six', 'bad', '6 of 30', 1], [6, 'code', 'good', 'The code said no', 1]],
-  11: [[3, 'layer', 'look', 'Policy pages', 0]]
-};
-```
-
-Step 8, sentence 4, at the word "six": a red frame and a cross on the words "6 of 30". The last number: 1 = it stays as long as the thing, 0 = to the end of the sentence. `bad` is the problem, `good` is the cure or the right result (green, tick), `look` is a blue frame. A label that lights up in blue turns red or green with its sign. The words are a part of one line in the picture; the shortest line with these words gets the sign. `words##2` is the second such line, `=words` frames only these words of a longer line, `#id` is a block of the studio.
-
-- 12 to 20 marks in a film of 9 minutes, one in a sentence, two at most. The sign sits on the exact thing (the wrong number, the failed line), not on a person or a title.
-- None where the picture already shows a cross, a tick or a red block, and none in step 1: the opening has `cue: { want: [text, [sentence, '@word']], got: [text, [sentence, '@word']] }` in `k.scr`.
-- If there is nothing to put a sign on, the picture misses something: draw it.
-- Look at each mark at the end of its sentence, and 0.5 seconds after its word in the film.
+After the pictures are drawn, write `signs.txt` in the folder of the film: red on each problem, green on each cure, blue on each thing that is explained, each at its word. The list and its rules: `references/signs.md`.
 
 ## A new object
 
@@ -127,12 +113,32 @@ The drawings here are a copy of the shared store (plugin iso-objects). First loo
 
 1. `look 3` after each step that you draw. It also works before the voice is there: the word times are then an estimate, so draw while the voice records. Do the last `look all` with the real times.
    Open the result each time. Open `look.png` and ask: is the thing that the voice names the navy one? Is a label on top of something? Does the step open empty? Would he call it childish or crowded?
-2. `check empty`. `empty` must name no card, or one card under 8 seconds. `check` must say `no error`, `0 too late` and `no overlap, nothing small, nothing at the edge`. If it says `look at …`, a label lies half on the thick base of a room and half on the page, which looks like a mistake: move it below the base, or fully onto the floor. It may stay only with a pointer line and when no other place is free.
-3. `review`, then `frames`: look at the frames of the real video, because stills do not show a wrong moment.
-4. `listen`: no missing sentence, pauses of 0.7 seconds or more. It lists each word that it hears in another way. A number or a name that is only written in another way is fine; a real other word means a cut in the wrong place.
+2. `signs`, then `slides`: every slide with its sentence. Ask for each one: does the picture show what this sentence says, at this word? `references/check.md` has the seven points.
+3. `check empty scan`. `empty` must name no card, or one card under 8 seconds. `check` must say `no error`, `0 too late` and `no overlap, nothing small, nothing at the edge`. If it says `look at …`, a label lies half on the thick base of a room and half on the page, which looks like a mistake: move it below the base, or fully onto the floor. It may stay only with a pointer line and when no other place is free. `scan` must say `nothing found` in each line.
+4. The fresh checker, then `record`. No render before it.
+5. `render`, then `frames`: look at the frames of the real video, because stills do not show a wrong moment.
+6. `listen`: no missing sentence, pauses of 0.7 seconds or more. It lists each word that it hears in another way. A number or a name that is only written in another way is fine; a real other word means a cut in the wrong place.
+
+### The tools of the check (`engine/check/`)
+
+| Stage | What it does |
+|---|---|
+| `slides [N,N]` | Every slide with its sentence, on the clock of the film, five in a row; three pictures for each sentence of the everyday story |
+| `signs` | Checks `signs.txt`, writes `parts-cues.js`, one picture for each sign |
+| `read [open]` | The film as text: what comes, lights up and moves in each sentence; `open` = sentences with nothing to see, a long still time, or a problem with nothing red |
+| `panel` | The opening from its panel to its end in 16 pictures, and texts of the panel that lie on each other |
+| `scan` | `tilt` (things that lean, large yellow areas), `clash` (signs on letters, frames around nothing), `stray` (signs at a wrong place), `letters` (dark words on red and green labels), `panel`, `cross` (the title on the moving panel, a red line beside the title), `fonts` (words in another font, commands that are not in the code font), `tight` (texts at a line or an edge), `fall` (blocks over a title), `words` (course numbers, numbers with two meanings) |
+| `record` | Closes the check. With `records` in `cv.json` there is no render without it |
+| `python3 engine/check/site.py STORIES` | What a program can measure of the owner's wishes in all films of a site, one line for each point |
+| `python3 engine/blink.py FILM.mp4` | Things that vanish for some frames in the finished film |
+
+One film uses some browsers. Two films at a time, and start what takes longer than two minutes in the background.
 
 ## Traps
 
+- **A red block on the cure.** What is taken out on purpose is green or grey, not red.
+- **A rejected or fallen block that leans.** It comes to rest straight. This fault stood in every fourth film.
+- **A frame that comes before its label.** The sign waits for a word at which the label is already there.
 - **Bars without a scale.** A bar of 55% must fill 55% of its track, not all of it. Give `bars` the full scale as `max`. If one bar is too long for the frame, cut it: draw a break in the bar and write "This bar is cut" on it.
 - **A label that goes away while its object stays.** Use two parts, one with `off`, one with `on` at the same sentence and word.
 - **The right half stays empty.** If a step has a place at the left only, put what the person thinks, compares or gets at the right.
@@ -149,5 +155,5 @@ The drawings here are a copy of the shared store (plugin iso-objects). First loo
 - **An old picture.** More than 12 stills go into `look-1.png`, `look-2.png` and so on, and the old `look.png` stays there. Open the files that the command names.
 - **Plain text turns white.** Text after a `.card` in a part that is `now` gets the white of the highlight. Put it into a part of its own with `cls: 'keep'`.
 - **One frame is missing in `look.png`.** The scene of that step has an error. Run `look` for this step alone and read the message.
-- **An object blinks in the film.** It is missing for 1 to 18 frames, on some computers only, and no still shows it. The cause: Chrome gives the picture before it painted a new layer. `render.mjs` has three cures (it waits for the layers, each object keeps its layer, it takes each moving frame two times), so do not make them shorter to save time. After a render run `python3 engine/blink.py FILM.mp4`; it must report nothing.
-- **The film is larger than the host allows.** Cut it into pieces for the upload, do not compress it more (`limit_mb` in `references/setup.md`). He asked for text and diagrams that are "clear and crisp in the final render": 1080p gets soft in full screen on a Retina display, so the film is made in 1440p (`VE_SCALE`, 2) and compressed one time, lightly (crf 19, in `engine/video/media.mjs`). The colour label of the file is part of the quality: the matrix of HD video with the label sRGB gives the colours of the page in Chrome and in Safari; each other label shifts them in one of the two.
+- **An object blinks in the film.** It is missing for 1 to 18 frames, on some computers only, and no still shows it. The cause: Chrome gives the picture before it painted a new layer. `render.mjs` has three cures (it waits for the layers, each object keeps its layer, it takes each moving frame two times), so do not make them shorter to save time. After a render run `blink.py`.
+- **The film is larger than the host allows.** Cut it into pieces for the upload, do not compress it more (`limit_mb` in `references/setup.md`). He asked for text and diagrams that are "clear and crisp in the final render": 1080p gets soft in full screen on a Retina display, so the film is made in 1440p (`VE_SCALE`, 2) and compressed one time, lightly (crf 19). The colour label of the file is part of the quality: the matrix of HD video with the label sRGB gives the colours of the page in Chrome and in Safari; each other label shifts them in one of the two.

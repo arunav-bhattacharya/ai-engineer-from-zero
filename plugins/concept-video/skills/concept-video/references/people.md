@@ -52,7 +52,7 @@ python3 $SKILL/engine/people/people.py DIR worried leo-train "he is now quietly 
 - Describe age, skin, hair, clothes and shoes. Plain clothes in muted colours.
 - Look at each picture in full size: five fingers, both ears, the same face in all four poses, no letters in the picture.
 - Write a new person into `about.json` (`sex`, `age` y, m or o, `skin`), so the engine can choose the person for a part.
-- The place has the colours of the slides: white, pale blue, slate, navy, light cool oak. No orange, pink, violet, yellow.
+- The place has the colours of the slides: white, pale blue, slate, navy, light cool oak. No orange, pink or violet, yellow only in a small thing.
 
 ## Rights
 

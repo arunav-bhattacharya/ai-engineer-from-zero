@@ -38,7 +38,7 @@
       + T.g('o0', T.t(x + 24, y + 46, '100%', 100, { b: 2, lh: 1.15, c: T.CLAY }) + T.t(x + 24, y + 178, 'An old number', 27, { c: T.CLAY })) + T.g('n0', T.t(x + 24, y + 46, '87%', 100, { b: 2, lh: 1.15 }) + T.t(x + 24, y + 178, '20 of 23 tasks pass', 27))
       + T.svg(T.dash(x + 20, y + 244, w - 40, 64, 12)) + T.bar('pl', x + 20, y + 244, w - 40, 64, '3 faults, a plan for each', { fill: '#FFFFFF', z: 26, r: 12, b: 1 });
   };
-  sc = k.scr({ id: 'z1', pair: 'zoe-meeting', clean: 1, tag: 'Zoe, developer', sad: [3, '@wrong'], three: [0], off: [6, '@checkpoint'], ray: [0], x: 452, wide: 776, panelWidth: 452, shift: { x: -120 }, big: { x: -120 }, fade: 580, free: free, fin: fin });
+  sc = k.scr({ id: 'z1', pair: 'zoe-meeting', clean: 1, tag: 'Zoe, developer', sad: [3, '@wrong'], three: [0], off: [6, '@checkpoint'], cue: { want: ['100% are right', [2, '@hundred']], got: ['A wrong answer', [3, '@wrong']] }, ray: [0], x: 452, wide: 776, panelWidth: 452, shift: { x: -120 }, big: { x: -120 }, fade: 580, free: free, fin: fin });
   // the report and the ticks, then the question
   sc.fade('r0', 1, [[2, '@hundred', 0, 160]]); sc.fade('r1', 0, [[2, '@hundred', 1, 260], [5, '@not', 0, 300]]); sc.fade('r2', 0, [[5, '@not', 1, 300]]); sc.play('r3', { o: 0 }, [[2, '@hundred', { o: 1 }, 260, -120]]);
   [0, 1, 2].forEach(function (i) { sc.play('v' + i, {}, [[2, '@tests', { o: 0 }, 120, 140 - i * 220]]); sc.play('u' + i, { s: 1, o: 0 }, [[2, '@tests', { o: 1 }, 240, 140 - i * 220]]); });
@@ -51,6 +51,6 @@
   // the board beside the title
   sc.play('d4', { in: 1 }, [[6, '@full', {}, 340]]); sc.play('po9', {}, [[6, '@report', { o: 0 }, 200, 100]]); sc.play('po14', { o: 0 }, [[6, '@report', { o: 1 }, 300, -100]]); sc.fade('g0', 0, [[6, '@report', 1, 300]]); sc.play('o0', {}, [[6, '@report', { o: 0 }, 160, 60]]); sc.play('n0', { o: 0 }, [[6, '@report', { o: 1 }, 280, -100]]); sc.play('pl', { in: 1 }, [[6, '@plan', {}, 340]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Checkpoint'], ['One full run,', 'one honest report'], { on: 6, wait: '@checkpoint+300' }, '@full', 104) + t.promise(92, 400, [['Make one full run', '@run'], ['Write an honest report', '@report'], ['Plan a fix for each fault', '@plan']], 6) };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Checkpoint'], ['One full run,', 'one honest report'], { on: 6, wait: '@checkpoint+700' }, '@full', 104) + t.promise(92, 400, [['Make one full run', '@run'], ['Write an honest report', '@report'], ['Plan a fix for each fault', '@plan']], 6) };
   };
 })();

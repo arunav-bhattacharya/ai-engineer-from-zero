@@ -85,13 +85,13 @@
   // animation (D): a key before the end lets the browser take the object back to where it was drawn.
   function fly(id, moving, keys) {
     if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; }
-    keys = keys.map(function (k) { return [k[0] * RATE].concat(k.slice(1)); }); var D = keys[keys.length - 1][0] || 1;
+    var T = 0; keys = keys.map(function (k) { T = Math.max(T, k[0] * RATE); return [T].concat(k.slice(1)); }); var D = T || 1;   // a word that comes early puts no point before the one in front of it
     el(id).animate(keys.map(function (k) { return { transform: 'translate(' + k[1][0] + 'px,' + k[1][1] + 'px)', opacity: k[2], offset: k[0] / D, easing: k[3] || 'linear' }; }), { duration: moving ? D : 1, fill: 'forwards' });
   }
   // keys: [time in ms, [x, y], scale, opacity, easing]; one key alone means: stay there
   function morph(id, moving, keys) {
     if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; }
-    keys = keys.map(function (k) { return [k[0] * RATE].concat(k.slice(1)); }); var D = keys[keys.length - 1][0] || 1;
+    var T = 0; keys = keys.map(function (k) { T = Math.max(T, k[0] * RATE); return [T].concat(k.slice(1)); }); var D = T || 1;   // a word that comes early puts no point before the one in front of it
     el(id).animate(keys.map(function (k) { return { transform: 'translate(' + k[1][0] + 'px,' + k[1][1] + 'px) scale(' + k[2] + ')', opacity: k[3], offset: k[0] / D, easing: k[4] || 'linear' }; }), { duration: moving ? D : 1, fill: 'forwards' });
   }
   window.KIT = { SIGN: SIGN, icon: icon, xmark: xmark, bub: bub, dots: dots, head: head, net: net, pulse: pulse, REAL: REAL, morph: morph, el: el, RATE: RATE, P: P, draw: draw, tw: tw, tw2: tw2, part: part, solid: solid, halo: halo, under: under, text: text, label: label, bubble: bubble, arrow: arrow, top: top, when: function (b, w, d) { return when(b, w, d === undefined ? 0 : d) / RATE; /* part() puts RATE on it again */ }, paper: paper, hi: hi, row: row, slip: slip, ticket: ticket, cross: cross, tick: tick, ask: ask, yes: yes, fly: fly, NINA: NINA, INK: INK, NAVY: NAVY, GREEN: GREEN, BAD: BAD, S: {} };
@@ -112,6 +112,7 @@
     function commands(host) {
       [].forEach.call(host.querySelectorAll('text,.t,.tt'), function (e) {
         if (e.closest('defs,.mono') || e.classList.contains('title') || e.parentElement.closest('.t,.tt') || !e.closest('.term') && !/^(\$ \S|uv run \S|python3? (-m |\S+\.py)|curl -|mlx_lm\.|pytest -|git (rm|add|commit|push|mv) )/.test(e.textContent.trim())) return; var f = getComputedStyle(e); if (/JetBrains/.test(f.fontFamily)) return;
+        var runs = [], walk = document.createTreeWalker(e, 4); while (walk.nextNode()) if (walk.currentNode.data.trim()) runs.push(walk.currentNode.parentElement); if (runs.length && runs.every(function (q) { return q !== e && /JetBrains/.test(getComputedStyle(q).fontFamily); })) return;      // all its words stand in children that have the code font already: a second time would make them smaller
         var z = parseFloat(f.fontSize), wide = function () { return e.getBoundingClientRect().width; }, w0 = wide(), low = Math.min(z, e.tagName === 'text' ? 20 : 19.2), u = Math.max(low, z * .87); e.style.setProperty('font-family', "'JetBrains Mono',monospace", 'important'); e.style.fontWeight = 500; e.style.fontSizeAdjust = 'none'; e.style.fontVariantLigatures = 'none';
         var put = function (size, gap) { e.style.fontSize = size.toFixed(2) + 'px'; e.style.letterSpacing = gap + 'em'; }; put(u, 0);      // not wider than before: first the letters stand nearer, then they get smaller
         for (var g = 1; g <= 5 && w0 && wide() > w0 * 1.02; g++) put(u, -g / 100); for (g = 1; g <= 12 && w0 && wide() > w0 * 1.07 && u * (1 - g / 50) > low; g++) put(u * (1 - g / 50), -.05);

@@ -8,7 +8,7 @@ The film never goes there and back between the software and the analogy. The blo
 
 | Block | Steps | What it does |
 |---|---|---|
-| 0. The opening | 1 | A scene that hooks: the problem happens, then its clear statement, the name of the topic, the promise (`opening.md`) |
+| 0. The opening | 1 | A true scene that hooks: the problem happens, then its clear statement, the name of the topic, the promise (`opening.md`) |
 | 1. The problem at work | 1 or 2 | One named developer meets this problem in the job of a normal day, with the real tools on the screen. Nothing that the opening said comes again |
 | 2. The analogy, one time | 2 to 4, from step 3 to 6 | The same problem in real life and how people solve it. Each real part gets its place. Then it is over. It gives a sense of the topic, no more: 10 to 15% of the words, 20% at most |
 | 3. The thing itself | 3 to 5 | Each part in one plain sentence: what it is, where it runs, what its job is. Then one trip from start to end. Say where a developer meets it: the tool, the file, the moment of the day |
@@ -18,10 +18,25 @@ The film never goes there and back between the software and the analogy. The blo
 | 7. The whole picture, your turn | 1 | The full drawing one time, and one thing that the viewer does today in the own project |
 
 - 12 to 18 steps, 900 to 1,700 words, 5 to 9 minutes. The approved film has 17 steps and 1,800 words, because MCP has many parts.
+- **One case in the whole film.** Names, amounts, dates, file names and numbers of issues agree in the opening, in step 2, in the full job and in the last step, in the words and in the pictures.
+- **The order of real work:** the pull request is merged, then the issue is closed. The developer or the support person writes on GitHub, not the customer.
 - After block 2, one or two sentences may look back ("Think of the clinic: the client is like the nurse"). No 3D scene of the analogy comes back.
 - A lesson with no hidden mechanism (a setup, a review, a checklist) needs no analogy.
 - A topic that another lesson teaches gets one sentence with the title of that lesson.
 - Write the blocks into `story.json`, so that a check can read them: `"view": {"open": [1], "analogy": [3, 3], "back": [5], "job": [8, 12], "where": [2, 14], "when": [15], "dos": [16], "hard": {"local and remote server": [6, 7]}}`, or `"why_no_dos": "the reason"`.
+
+## The daily work of this subject
+
+The openings, the jobs and the screens come from the work of the person who learns this subject. Name it before the first story:
+
+| Subject | The job of a normal day | Its screens |
+|---|---|---|
+| AI engineering | a bot gives a wrong answer, a prompt changes, an agent runs | the chat of the customer, Claude Code, a trace, an eval run |
+| Systems and data | a replica is behind, a queue grows, a payment is there two times, a query is slow | a page of the app, a dashboard, a SQL console, a log, a query plan |
+| The JVM | a counter is wrong under load, a thread hangs, the heap grows, a build breaks | an IDE, a test run, a thread dump, a profiler, GitHub |
+| DevOps | a deploy fails, a pod starts again and again, a certificate ends, an alarm in the night | a pipeline, a terminal with the cluster, a dashboard, a pager, a pull request |
+
+A colleague or a customer feels the fault first. That is the person of the opening.
 
 ## Where, how, when
 
@@ -67,11 +82,12 @@ First write the mechanism of the real thing in one sentence: not its topic, but 
 
 Write each real part in a list. Next to it, write the person or the object that does the same job in real life. Then ask these questions about each step of the story:
 
-1. **Does this happen?** Not "can you imagine it", but "did you see it, or did it happen to you". A doctor sends blood to a lab with an order form: yes. An office worker crosses the street with a slip to three counters: nobody does that.
-2. **Why does this person do it?** If the only reason is "because the software does it", the step is invented.
-3. **Is each part there once?** One object for one real part. If two real parts need the same object, or one part has no object, look for another analogy.
-4. **What is wrong with it?** Each analogy stops somewhere. Write down where, and let the video say it or stay away from it. A difference can be useful: a doctor refuses a strange line in a test list, and a model can obey it. That explained the risk better than any warning.
-5. **Is it dull?** Good. A clinic, a kitchen, a library desk, a parcel, a building permit. An analogy that needs its own explanation is a second thing to learn.
+1. **Can each action be drawn?** The film must show what the voice tells: who takes what, from where to where. If you cannot draw it with one person, one thing and one movement, tell it in a simpler way.
+2. **Does this happen?** Not "can you imagine it", but "did you see it, or did it happen to you". A doctor sends blood to a lab with an order form: yes. An office worker crosses the street with a slip to three counters: nobody does that.
+3. **Why does this person do it?** If the only reason is "because the software does it", the step is invented.
+4. **Is each part there once?** One object for one real part. If two real parts need the same object, or one part has no object, look for another analogy.
+5. **What is wrong with it?** Each analogy stops somewhere. Write down where, and let the video say it or stay away from it. A difference can be useful: a doctor refuses a strange line in a test list, and a model can obey it. That explained the risk better than any warning.
+6. **Is it dull?** Good. A clinic, a kitchen, a library desk, a parcel, a building permit. An analogy that needs its own explanation is a second thing to learn.
 
 ### When it does not fit at first
 
@@ -109,9 +125,10 @@ Use ASD-STE100 (the skill asd-ste100). The voice reads each sentence one time, s
 - Write numbers in words. The picture can show the digits.
 - Do not open a sentence with "Here is" or "There is": the cloned voice makes "here's" of it. Do not end a sentence on spelled letters (A P I): the voice swallows them.
 - No week, day or lesson number, also not in a file name on the screen: show `harness.py`, not `w08/harness.py`.
-- Do not talk about the video ("in this video", "as you saw") and do not praise the analogy.
+- Do not talk about the video (only the promise says "In this video, you see ..."; no "as you saw") and do not praise the analogy.
 - Do not name a brand to praise it. A product name says only which tool it is.
 - A number, an output, a command or a menu comes from the lesson, a real run or the official documentation. Invented values get the small note "Example numbers".
+- No contractions: "is not", "do not".
 - Each sentence must have something to show. If you cannot say what moves or lights up at that sentence, take the sentence out.
 
 ## story.json
@@ -129,6 +146,7 @@ Use ASD-STE100 (the skill asd-ste100). The voice reads each sentence one time, s
 | `steps[].shows`, `picture` | Flat, 3D or both, and what comes in at which word. He reads this, so write what he will see |
 | `steps[].lines` | The sentences, in the form of the caption |
 | `say`, `fine` | How the voice reads a word (`{"SQL": "sequel"}`), and words that the text check must accept |
+| `open` in step 1 | `{"problem": "...", "topic": "...", "promise": "..."}` |
 | `steps[].more` | An extra pause in seconds after a sentence: `{"4": 0.4}` |
 
 Run `text`. It writes `STORYBOARD.md`, the file that he reads.
