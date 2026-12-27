@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Green, and still wrong |  | 40 s |
-| 2 | Can we ship it? |  | 34 s |
-| 3 | The list and the first drive |  | 34 s |
-| 4 | The car in your release |  | 30 s |
-| 5 | The same cases, before and after |  | 33 s |
-| 6 | Keep some cases back |  | 35 s |
-| 7 | Now read the letters |  | 27 s |
-| 8 | Right fields, wrong sentence |  | 37 s |
-| 9 | Report two numbers |  | 27 s |
-| 10 | A pass for one exact report |  | 31 s |
-| 11 | The bill changes after the check |  | 29 s |
-| 12 | The last yes comes from the customer |  | 24 s |
-| 13 | The runs that are not green |  | 32 s |
-| 14 | Write down the limits |  | 30 s |
-| 15 | How much of this do you need? |  | 25 s |
-| 16 | Dos and don’ts |  | 37 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | Green, and still wrong |  | 39 s |
+| 2 | Can we ship it? |  | 33 s |
+| 3 | The list and the first drive |  | 33 s |
+| 4 | The car in your release |  | 29 s |
+| 5 | The same cases, before and after |  | 32 s |
+| 6 | Keep some cases back |  | 34 s |
+| 7 | Now read the letters |  | 26 s |
+| 8 | Right fields, wrong sentence |  | 35 s |
+| 9 | Report two numbers |  | 26 s |
+| 10 | A pass for one exact report |  | 30 s |
+| 11 | The bill changes after the check |  | 28 s |
+| 12 | The last yes comes from the customer |  | 23 s |
+| 13 | The runs that are not green |  | 31 s |
+| 14 | Write down the limits |  | 29 s |
+| 15 | How much of this do you need? |  | 24 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 9:02.
+Total: about 8:45.
 
 ### 1. Green, and still wrong
 

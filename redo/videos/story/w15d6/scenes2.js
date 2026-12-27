@@ -10,6 +10,7 @@
     ['347766e273d1', 'a short code', 'a short code', 'a short code'].forEach(function (c, i) { var b = i ? 4 : 3, wt = ['@hash', '@payment', '@bill', '@accounts'][i]; s += w.ar('M336,' + Y[i] + ' H536', [548, Y[i]], { on: b, wait: wt }) + w.txt(586, Y[i] + 8, N[i], { on: b, now: [b + wt], wait: L(b, wt) + 250 }, B) + w.txt(760, Y[i] + 8, 'hash: ' + c, { on: b, now: i ? [] : ['3@code'], wait: L(b, wt) + 250 }); });
     s += w.txt(586, 548, 'Rules', { on: 5, now: ['5@version'], wait: '@version' }, B) + w.txt(760, 548, 'longcase-rules-v1', { on: 5, now: ['5@rules'], wait: '@version' });
     s += w.ltag('Did one thing change? Then a new check', 560, 610, { on: 5, now: ['5@new'], wait: '@new' });
+    s += w.ltag('One hour later: still good?', 380, 210, { on: 1, off: 2, now: ['1@later'], wait: '@still' });
     var D = k.blocks('p10', I, { on: 0 }, [2600, '25% 45%']); return { s: s + D.s, go: D.all(5) };
   };
 
@@ -31,14 +32,14 @@
     [[q('"action"') + ': ' + q('"new_payment"') + ',', 1, '@proposal', '1@payment'], [q('"total_usd"') + ': 162.1,', 1, '@proposal', ''], [q('"pay_date"') + ': ' + q('"2027-01-12"') + ',', 1, '@proposal', ''], [q('"status"') + ': ' + q('"WAITING_FOR_CUSTOMER"'), 2, '@status', '2@waiting']].forEach(function (r, i) { s += w.src(X + 12, 196 + i * 40, 736, i + 1, r[0], { on: r[1], now: r[3] ? [r[3]] : [], wait: r[2] }); });
     s += w.phone(PX, 108, PW, { on: 0 }, { name: 'Bill app' }) + w.chat(PX, 108, PW, [{ t: 'We propose a new payment: $162.10, on January 12.', o: { on: 1, now: ['1@customer', '4@reads'], wait: '@customer' } }, { me: 1, t: 'Yes, pay it', o: { on: 4, now: ['4@yes'], wait: '@yes' } }]);
     s += w.card(X, 380, 760, ['No function here can move money'], { on: 3, now: ['3@function', '3@money'], wait: '@function' }, TE);
-    s += h.duo(X, 474, 366, 'What a pass sees', 'Nothing changed', { on: 5, now: ['5@pass'], wait: '@pass' }, OL) + h.duo(490, 474, 366, 'What it does not see', 'The meaning', { on: 5, now: ['5@meaning'], wait: '@meaning' }, RE) + w.ltag('So a person says the last yes', X, 598, { on: 5, now: ['5@sentence'], wait: '@sentence' });
+    s += h.duo(X, 474, 366, 'What a pass sees', 'Nothing changed', { on: 5, now: ['5@pass'], wait: '@pass' }, OL) + h.duo(490, 474, 366, 'What it does not see', 'The meaning', { on: 5, now: ['5@meaning'], wait: '@meaning' }, RE) + w.ltag('So a person says the last yes', X, 610, { on: 5, now: ['5@sentence'], wait: '@sentence' });
     return { s: s };
   };
 
   // step 13: the four runs that stopped
   S[13] = function () {
     var s = '', W = 640;
-    s += w.who(MIA, 1050, 268, 1.8, { on: 0, now: ['1@person', '5@mia'] }, {}, 'Mia') + w.txt(X, 134, 'Case C-07 and case C-08, two runs each', { on: 1, wait: '@four' }, B);
+    s += w.who('Mia', 1050, 268, 1.8, { on: 0, now: ['1@person', '5@mia'] }) + w.txt(X, 134, 'Case C-07 and case C-08, two runs each', { on: 1, wait: '@four' }, B);
     s += w.ide(X, 262, W, 262, 'note for a person', { on: 2, now: ['2@note'], wait: '@note' });
     [[q('"case"') + ': ' + q('"C-07"') + ',', 2, '@note', ''], [q('"status"') + ': ' + q('"FOR_A_PERSON"') + ',', 2, '@note', '2@start'], [q('"why"') + ': ' + q('"stuck: no drop for 2 rounds"') + ',', 2, '@reason', '2@reason'], [q('"open_defects"') + ': 2,', 2, '@reason', ''], [q('"draft_not_accepted"') + ': { ... }', 3, '@draft', '3@accepted']].forEach(function (r, i) { s += w.src(X + 12, 346 + i * 40, W - 24, i + 1, r[0], { on: r[1], now: r[3] ? [r[3]] : [], wait: r[2] }); });
     s += w.ltag('Nobody sends it', 780, 494, { on: 3, now: ['3@nobody'], wait: '@nobody' }) + h.duo(X, 550, 530, 'The same cause', 'No other account for the payment', { on: 4, now: ['4@cause'], wait: '@cause' }, RE) + h.duo(654, 550, 530, 'From the start to a person', 'Until the helper can do it', { on: 5, now: ['5@sends', '5@helper'], wait: '@sends' }, TE);
@@ -51,7 +52,7 @@
     var s = '', W = 700, R = [['The cases', 'invented, English, one kind', 2, '@invented', '@kind'], ['The author', 'one, for cases and rules', 3, '@author', '@both'], ['The time of a person', 'nobody measured it', 4, '@measured', '@time']];
     s += w.pr(X, 108, W, 400, 'New version of the helper', 64, { on: 0, now: [] }) + w.txt(X + 24, 212, '36 of 40 by the rules, 33 after the reading', { on: 0 }, B) + w.txt(X + 24, 276, 'What we did not measure', { on: 1, now: ['1@measure'], wait: '@what' }, B);
     R.forEach(function (r, i) { var y = 340 + i * 60; s += part('<circle cx="' + (X + 32) + '" cy="' + (y - 7) + '" r="5" fill="' + RE + '"/>', KP({ on: r[2], wait: r[3] })) + w.txt(X + 50, y, r[0], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, B) + w.txt(X + W - 24, y, r[1], { on: r[2], now: [r[2] + r[4]], wait: r[3] }, { a: 'end', c: 'k' }); });
-    s += w.who(MIA, 1000, 330, 2, { on: 0, now: ['5@team'] }, {}, 'Mia');
+    s += w.who('Mia', 1000, 330, 2, { on: 0, now: ['5@team'] });
     s += h.duo(X, 540, 530, 'First', 'A small test with real messages', { on: 5, now: ['5@first', '5@test'], wait: '@first' }, TE) + h.duo(654, 540, 530, 'Not yet', 'All customers at once', { on: 5, now: ['5@customers'], wait: '@not' }, RE);
     return { s: s };
   };

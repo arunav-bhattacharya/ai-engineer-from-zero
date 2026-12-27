@@ -7,10 +7,10 @@
   S[2] = function () {
     var s = w.pr(X, 108, 640, 192, 'New version of the helper', 64, { on: 1, now: ['1@ship'], wait: '@helper' });
     s += w.comment(X + 16, 200, 608, 'team', [['Is it better? Can we trust it?', '', { on: 2, now: ['2@better', '2@trust'], wait: '@asks' }]], { on: 2, wait: '@team' });
-    s += w.who(MIA, 1010, 268, 1.8, { on: 0, now: ['1@mia', '6@mia'] }, {}, 'Mia');
-    s += w.card(X, 356, 330, ['The payment came back'], { on: 3, now: ['3@payment'], wait: '@payment' }, RE) + w.txt(X + 6, 446, 'City Power, account closed', { on: 3, now: ['3@closed'], wait: '@power' }, { c: 'k' });
+    s += w.who('Mia', 1010, 268, 1.8, { on: 0, now: ['1@mia', '6@mia'] });
+    s += w.card(X, 356, 330, ['The payment came back'], { on: 3, now: ['3@payment'], wait: '@payment' }, RE) + w.txt(X + 6, 458, 'City Power, account closed', { on: 3, now: ['3@closed'], wait: '@power' }, { c: 'k' });
     s += w.ar('M438,386 H474', [486, 386], { on: 4, wait: '@plan' }) + w.card(498, 356, 264, ['Reason and plan'], { on: 4, now: ['4@reason', '4@plan'], wait: '@reason' }, PL) + w.ar('M774,386 H810', [822, 386], { on: 4, wait: '@letter' }) + w.card(834, 356, 350, ['A letter to the customer'], { on: 4, now: ['4@letter'], wait: '@letter' }, BL);
-    s += w.ar('M1009,428 V470', [1009, 482], { on: 5, wait: '@rules' }, NAVY, { a: 90 }) + w.card(834, 494, 350, ['Rules in code'], { on: 5, now: ['5@rules'], wait: '@rules' }, TE) + w.ltag('The number: 36 of 40', 834, 584, { on: 5, now: ['5@number'], wait: '@number' });
+    s += w.ar('M1009,428 V470', [1009, 482], { on: 5, wait: '@rules' }, NAVY, { a: 90 }) + w.card(834, 494, 350, ['Rules in code'], { on: 5, now: ['5@rules'], wait: '@rules' }, TE) + w.ltag('The number: 36 of 40', 834, 594, { on: 5, now: ['5@number'], wait: '@number' });
     s += w.ltag('A fair number', X, 520, { on: 6, now: ['6@fair'], wait: '@fair' }) + w.ltag('A person who looks behind it', 290, 520, { on: 6, now: ['6@person'], wait: '@person' });
     return { s: s };
   };
@@ -18,13 +18,20 @@
   // step 3: the used car
   S[3] = function () {
     var R = { x: 400, y: 380, f: 1.32 }, a = function (u, v) { return t.at(R, u, v, 0); }, c = a(-14, 6), i = a(-34, -56), s = '', Z = 780, W = 404;
-    s += t.pic('Workshop', R.x, R.y, R.f, { on: 0 }) + t.pic('Car', c[0], c[1], 2, { on: 0, now: ['1@car', '2@drive', '5@drive'] }, {}, [90, 44]);
-    s += part(k.halo(i[0], i[1], 40, 19) + draw('Inspector', i[0], i[1], 1.6, {}), KP({ on: 1, wait: '@inspector', now: ['1@inspector', '6@inspector'] })) + t.tag('Inspector', 160, 572, { on: 1, wait: '@inspector', now: ['1@inspector', '6@inspector'] });
-    s += part([0, 1, 2].map(function (n) { return '<path d="M' + (c[0] + 26 + n * 24) + ',' + (c[1] - 92) + ' q-9,-12 0,-24 t0,-24" fill="none" stroke="#6E9BC4" stroke-width="4" stroke-linecap="round"/>'; }).join(''), KP({ on: 2, wait: '@cold' })) + t.tag('Cold air', c[0] + 50, c[1] - 176, { on: 2, now: ['2@cold'], wait: '@cold' });
+    var IN = { on: 0, off: '2@drive', now: ['1@car'] }, BACK = { on: 6, wait: 0 };
+    // the workshop: at the start, and again when the inspector signs
+    [[IN, { on: 1, off: '2@drive', wait: '@inspector', now: ['1@inspector'] }], [BACK, { on: 6, wait: 0, now: ['6@inspector'] }]].forEach(function (o) {
+      s += t.pic('Workshop', R.x, R.y, R.f, Object.assign({}, o[0], { now: [] })) + t.pic('Car', c[0], c[1], 2, o[0], {}, [90, 44]) + part(k.halo(i[0], i[1], 40, 19) + draw('Inspector', i[0], i[1], 1.6, {}), KP(o[1])) + t.tag('Inspector', 160, 572, o[1]);
+    });
+    // the road: the first drive, with the cold air from the heater
+    var G = { x: 398, y: 420, f: 1.42 }, c0 = t.at(G, -112, 22), c1 = t.at(G, 44, 22), dr = [c0[0] - c1[0], c0[1] - c1[1]], on = [56 * G.f, 28 * G.f], RO = { on: 2, off: 6, wait: '@drive' }, vx = 366, vy = 122, E = 'ease-in-out';
+    s += part(k.under(G.x, G.y, 178, 54, G.f) + draw('StopStreet', G.x, G.y, G.f), KP(RO)) + part('<g id="car3">' + k.halo(c1[0], c1[1], 100, 48) + draw('Car', c1[0], c1[1], 1.75, {}) + '</g>', KP(Object.assign({}, RO, { now: ['2@drive', '5@drive'] })));
+    s += part('<path class="card" d="M' + (vx + 10) + ',' + vy + ' h210 a10,10 0 0 1 10,10 v152 a10,10 0 0 1 -10,10 h-92 l-16,34 l-12,-34 h-90 a10,10 0 0 1 -10,-10 v-152 a10,10 0 0 1 10,-10 Z"/>' + text(vx + 115, vy + 34, 'The heater', { a: 'middle', s: 'font-weight:650' }) + '<rect x="' + (vx + 45) + '" y="' + (vy + 48) + '" width="140" height="34" rx="9" fill="#46536E"/><path d="M' + (vx + 57) + ',' + (vy + 59) + ' h116 M' + (vx + 57) + ',' + (vy + 71) + ' h116" stroke="#8792A8" stroke-width="4" stroke-linecap="round"/>', KP({ on: 2, off: 5, wait: '@heater' }));
+    s += part([0, 1, 2, 3].map(function (n) { return '<path d="M' + (vx + 67 + n * 32) + ',' + (vy + 91) + ' q-7,7 0,15 t0,15" fill="none" stroke="#5B93C9" stroke-width="4.4" stroke-linecap="round"/>'; }).join(''), KP({ on: 2, off: 5, wait: '@cold' })) + t.txt(vx + 115, vy + 154, 'Only cold air', { on: 2, off: 5, wait: '@cold' }, { a: 'middle', s: 'font-weight:650;fill:#2F6FAE' });
     s += t.paper(Z, 116, W, 356, 'The list: 40 points', PL, { on: 1, now: ['1@list', '3@list', '5@list'], wait: '@list' }) + ['Brakes', 'Lights', 'Tires'].map(function (n, j) { return t.txt(Z + 26, 216 + j * 48, n, { on: 1, wait: '@list' }) + t.ok(Z + W - 44, 208 + j * 48, { on: 1, wait: L(1, '@points') + j * 200 }); }).join('') + t.txt(Z + 26, 446, '36 ticks', { on: 1, wait: '@tick' }, B);
     s += t.txt(Z + 26, 372, 'Heater?', { on: 3, wait: '@heater' }, t.BAD) + t.txt(Z + W - 26, 372, 'no line', { on: 3, wait: '@no' }, Object.assign({ a: 'end' }, t.BAD));
     s += w.ltag('It sees only what is on it', Z, 506, { on: 4, now: ['4@only'], wait: '@only' }) + w.txt(Z + 150, 446, 'signed, with the date', { on: 6, now: ['6@signs'], wait: '@signs' }, { c: 'k' }) + w.ltag('A note with the open points', Z, 562, { on: 6, now: ['6@note'], wait: '@note' }) + t.note(1184, 630, 'Example points', { on: 1, wait: '@list' }, 'end');
-    return { s: s };
+    return { s: s, go: { 2: function (mv) { var a = L(2, '@drive'); k.fly('car3', mv, [[0, dr, 1], [a, dr, 1, E], [a + 2200, [0, 0], 1]]); }, 5: function (mv) { var a = L(5, '@drive'); k.fly('car3', mv, [[0, [0, 0], 1], [a, [0, 0], 1, E], [a + 1000, on, 1]]); } } };
   };
 
   S[4] = function () {
@@ -64,7 +71,8 @@
   // step 7: 32 letters, and three are wrong
   S[7] = function () {
     var s = '', I = [], BADS = [6, 19, 28], i, A = function (n) { return P(500 + (n % 8) * 92, 196 + Math.floor(n / 8) * 84); };
-    s += w.who(MIA, 200, 300, 2.1, { on: 0, now: ['1@mia', '3@guess'] }, {}, 'Mia');
+    s += w.who('Mia', 200, 300, 2.1, { on: 0, now: ['1@mia', '3@guess'] });
+    s += w.paper(456, 116, 560, 388, 'The letter to the customer', '#8DA3C4', { on: 0, off: 2, now: ['1@reads'] }) + part(text(486, 214, 'Dear customer,') + [452, 480, 410, 0, 468, 300].map(function (q, j) { return q ? '<path d="M488,' + (252 + j * 36) + ' h' + q + '" stroke="#C3CAD8" stroke-width="8" stroke-linecap="round"/>' : ''; }).join(''), KP({ on: 0, off: 2 })) + part([452, 480, 410].map(function (q, j) { return '<path d="M488,' + (252 + j * 36) + ' h' + q + '" stroke="#3767B8" stroke-width="8" stroke-linecap="round"/>'; }).join(''), KP({ on: 1, off: 2, wait: '@reads' }));
     for (i = 0; i < 32; i++) { var z = BADS.indexOf(i); I.push(Object.assign({ k: 'l' + i + 'x', t: '', w: 70, h: 52, c: 'mint', d: 28, r: 10, p: A(i), b: 2, at: L(2, '@thirty') + i * 45, way: 'drop', up: 60 }, z >= 0 ? { off: [4, L(4, '@three') + z * 300, A(i).x, A(i).y] } : {})); if (z >= 0) I.push({ k: 'w' + i + 'x', t: '', w: 70, h: 52, c: 'clay', d: 28, r: 10, p: A(i), b: 4, at: L(4, '@three') + z * 300 + 120, way: 'drop', up: 40, hop: [[5, L(5, '@heater') + z * 140]] }); }
     s += w.txt(456, 128, 'Each block is one letter', { on: 2, wait: '@letter' }, { c: 'k' }) + w.ltag('4 green runs: no letter, the payment is unknown', 456, 524, { on: 2, now: ['2@unknown'], wait: '@four' });
     s += w.txt(X, 440, 'Your guess?', { on: 3, off: 4, wait: '@guess' }, { s: 'font-size:34px;font-weight:650' }) + w.txt(X, 440, '3 are wrong', { on: 4, now: ['4@wrong'], wait: '@three' }, { s: 'font-size:34px;font-weight:650;fill:' + BAD }) + w.txt(X, 484, 'All rules passed', { on: 4, now: ['4@passed'], wait: '@passed' }, { c: 'k' });
