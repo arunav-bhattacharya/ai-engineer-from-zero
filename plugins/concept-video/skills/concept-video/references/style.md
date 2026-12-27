@@ -84,7 +84,7 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 | Room for the drawing | x from 80 to 1200, y down to 646. The strip below stays free for the captions of the player |
 | Background | White, `#FFFFFF` (`page` in `cv.json`). He asked for white: "It looks more professional that way" |
 | Text | Google Sans Flex 24 (`font` in `cv.json`; free, OFL 1.1; the panel of the opening: `hand`, Hanken Grotesk), ink `#1F2A44`. Titles 36. Nothing under 20. The setting `weight` in `cv.json` says how heavy the letters are; the owner chose `mix` (December 2026): titles semibold, labels and text medium, all drawn finer |
-| Code and terminal | DM Mono 20, in medium weight ("use DM Mono font"; better to read on a phone). Terminal: black, green text, the Homebrew profile. Code: IntelliJ Islands Dark |
+| Code and terminal | Maple Mono Normal 20, in medium weight, signs joined ("Use Maple Mono Normal, signs joined", 27 December 2026; before that DM Mono). Its plain letters (a, @, $, &) come from the feature `calt`: `ligatures: none` or a letter spacing brings the playful ones back, so the engine forces `calt` on each code text. Terminal: black, green text, the Homebrew profile. Code: IntelliJ Islands Dark |
 | Highlight | Blue `#76A7F0` to `#4680DB` with white text on the label, a soft blue halo under the object |
 | Reply, yes | Green `#5C8A67` |
 | Danger, missing | Brick `#A06353`, text `#8E4636` on `#F4E2DD` |

@@ -113,3 +113,10 @@ A record that says "right, 0, 0, all ticked" for every film is a sign that nobod
 ## The brief for a checker
 
 > You are the last person who looks at these films before they are made: LIST. Read `references/check.md` and `references/signs.md` of the skill concept-video first. For each film: `slides`, read every sheet, the seven points, repair, the record. Be strict, look at every picture, believe no earlier report. Change only `signs.txt`, `scenes*.js` and `parts*.js` of your films, never the words of `story.json`, the engine or the shared files. No render, no voice, no git. Two films at a time at most; what takes longer than two minutes goes into the background. Report one line for each film, then the sentences that need new words, in full, then faults of the tools.
+
+## Traps of the last rounds
+
+- **A font change is a change of all films.** Look at each code text, not at some slides: on 27 December 2026 the plain "a" of Maple Mono Normal was missing only in lines whose letters stand nearer, and he saw it on the first page.
+- **The frame check can take a movement for a flash** (a list that moves up by one line). Look at the frames one by one. When nothing is wrong, write the place into the list of known places. Do not film it again: it fails each time.
+- **A check that waits for the network has no end of its own.** Give each check a time limit and one more try, or one page holds all the others.
+- **Films go live in the order of the course.** Many are made at the same time, so the release takes a film only when all films before it are ready.

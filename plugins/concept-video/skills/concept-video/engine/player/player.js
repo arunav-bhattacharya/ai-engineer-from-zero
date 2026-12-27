@@ -7,6 +7,7 @@
    The background score (owner, 2026-12-25): give an item the address of the film with the voice alone, { voice: 'x.voice.mp4' } (audio/quiet.py makes
    it), and give the option scores: a list [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }, ...] or the address of a .json with it.
    { group: 'Warm piano', label: 'Composed' } puts a score into the row of its group, so a list of 20 scores stays short.
+   Give each item mix: the id of the score that is mixed into the film ("score" in SLUG.json, for example 'marimba-ai2'; without it 'film'). A TV plays only the film, so mix the default score into it.
    Then a note button switches the score off, makes it louder or quieter, and plays another one beside the film. Give one item default: true, and it plays until the viewer chooses another
    one (the choice of the owner: Soft marimba, AI 2). The first of the list is the score that
    is mixed into the film: with it, at the middle of the slider, the film itself plays, so a TV and each phone get it with no extra work.
@@ -29,10 +30,12 @@
     }).catch(function () { SC.asked = false; });
   };
   SC.track = function () { return SC.list.filter(function (x) { return x.id === vopt.score; })[0] || SC.list[0]; };
-  // which sound a video needs now: the film as it is, or the voice alone with a track (or with none)
-  SC.quiet = function (K, it) { return !!SC.list.length && !!(it && it.voice) && (vopt.score === 'off' || !(K && K.cast) && (vopt.score !== 'film' || Math.abs(vopt.level - 0.5) > 0.02)); };
+  // the score that is in the sound of the film itself, and its entry in the list
+  SC.mix = function (it) { var id = it && it.mix || 'film'; return SC.list.filter(function (x) { return x.id === id; })[0] || SC.list[0]; };
+  // which sound a video needs now: the film as it is, or the voice alone with a track (or with none). K.cast: it plays on a TV; K.soon: the viewer chooses a TV now
+  SC.quiet = function (K, it) { return !!SC.list.length && !!(it && it.voice) && (vopt.score === 'off' || !(K && (K.cast || K.soon)) && (vopt.score !== SC.mix(it).id || Math.abs(vopt.level - 0.5) > 0.02)); };
   SC.make = function () {
-    if (SC.a) return SC.a; var a = SC.a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0.3;
+    if (SC.a) return SC.a; var a = SC.a = new Audio(); a.setAttribute('x-webkit-airplay', 'deny'); try { a.disableRemotePlayback = true; } catch (e) {} a.loop = true; a.preload = 'auto'; a.volume = 0.3;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (Math.abs(a.volume - 0.3) > 0.05 && AC) { try { SC.ctx = new AC(); SC.gain = SC.ctx.createGain(); SC.ctx.createMediaElementSource(a).connect(SC.gain); SC.gain.connect(SC.ctx.destination); if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { SC.ctx = SC.gain = null; } }
     a.addEventListener('loadedmetadata', function () { SC.place(); });
@@ -67,6 +70,7 @@
     if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   };
   function setScore(id, level, keep) {
+    if (id === 'off' && vopt.score !== 'off') vopt.last = vopt.score;   // on a TV, "on" brings this choice back for the time after the TV
     if (id) vopt.score = id; if (level != null) vopt.level = Math.abs(level - 0.5) < 0.03 ? 0.5 : level;
     store.set('vp-score', vopt.score); store.set('vp-level', vopt.level); SK.forEach(function (K) { SC.apply(K, keep); K.scoreUI(); });
   }
@@ -145,11 +149,12 @@
       var it = v._cv, off = vopt.score === 'off', now = off ? 'off' : SC.track().id, b = q('.yp__note'); q('.yp__score').hidden = !(it && it.voice && SC.list.length);
       b.innerHTML = off ? IC.noteoff : IC.note; b.setAttribute('aria-pressed', String(!off)); name(b, off ? 'Background score: off' : 'Background score');
       // a track with a group (Warm piano) and a label (Composed, AI 1) stands in the row of its group; the others stand alone
-      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.list[0].id, name: SC.list[0].name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
+      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.mix(it).id, name: SC.mix(it).name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
       var h = l.map(function (x) {
         if (!x.group) return one(x); if (seenG[x.group]) return ''; seenG[x.group] = 1;
         return '<span class="yp__scg"><b>' + esc(x.group) + '</b><span>' + l.filter(function (y) { return y.group === x.group; }).map(one).join('') + '</span></span>';
       }).join('');
+      if (K.cast) h += '<span class="yp__sctv">A TV plays the film with this score. The other scores play on this device.</span>';
       if (K._sch !== h) { K._sch = h; q('.yp__scl').innerHTML = h; }   // not drawn again without a change: the list keeps its place and the focus
       q('.yp__lev').hidden = off || K.cast; lev.value = vopt.level; lev.style.setProperty('--p', vopt.level * 100 + '%'); lev.setAttribute('aria-valuetext', Math.round(vopt.level * 100) + ' percent' + (vopt.level === 0.5 ? ', as in the film' : ''));
     };
@@ -165,11 +170,13 @@
       R.watchAvailability(found).then(function (id) { watchId = id; if (!looks) { watchId = null; R.cancelWatchAvailability(id).catch(function () {}); } }, function (e) { found(e.name === 'NotSupportedError'); });
     };
     var casts = function (on) {
-      if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
+      K.soon = false; if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
       var t = castN + (on ? ': change the TV or stop' : ': play on a TV'); castB.setAttribute('aria-label', t); castB.title = t;
       say(on ? 'Plays on your TV' : ''); capMode(); if (own) drawCap(); SC.apply(K); K.scoreUI(); K.show();
     };
     K.toTV = function () {
+      // first the film with its score inside, then the TV: a change of the film during the connection can stop it (owner, 27 December 2026)
+      if (!K.cast) { K.soon = true; SC.apply(K); setTimeout(function () { if (!K.cast && K.soon) { K.soon = false; SC.apply(K); } }, 30000); }
       if (air) return v.webkitShowPlaybackTargetPicker();
       v.remote.prompt().catch(function (e) { if (e.name !== 'NotAllowedError' && e.name !== 'OperationError') say(e.name === 'NotFoundError' ? 'No TV found in your network' : 'This browser cannot play it on a TV', 4000); });   // NotAllowed: the reader closed the list
     };
@@ -242,7 +249,7 @@
     L.addEventListener('click', function (e) {
       var b = e.target.closest('[data-y]'), r = e.target.closest('[data-r]'), k = b && b.dataset.y; skLast = K;
       var sc = e.target.closest('[data-sc]'); if (e.target.closest('.yp__menu--score') && !sc) return K.show();
-      if (sc) { setScore(sc.dataset.sc); return K.show(); }
+      if (sc) { setScore(K.cast && sc.dataset.sc !== 'off' ? vopt.last || sc.dataset.sc : sc.dataset.sc); return K.show(); }
       if (e.detail && b) b.blur();   // a press with a pointer leaves no focus, so Space plays and pauses again
       if (r) { menu.hidden = true; o.rate.set(+r.dataset.r); return K.show(); }
       if (k !== 'score' && !smenu.hidden) { smenu.hidden = true; if (!b) return K.show(); }

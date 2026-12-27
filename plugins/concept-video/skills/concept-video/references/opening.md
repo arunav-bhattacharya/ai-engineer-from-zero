@@ -87,7 +87,7 @@ This is the form for a hidden cause, and most openings have it. Look at `assets/
 - **Straight.** Exact lines, upright edges, one left edge in a group, equal widths and gaps. A thing may turn only while it falls, and it comes to rest straight.
 - **The reply is never larger than the question.**
 - **Colours:** white and pale blue = a part or not decided, one strong blue for what leads, green = right, clay = wrong or lost. The important thing is blue until it is lost.
-- **Fonts:** Hanken Grotesk only in the panel. Everything else is Google Sans Flex, code and commands DM Mono, also in a panel. "Don't change the font from the Hero Title onwards."
+- **Fonts:** Hanken Grotesk only in the panel. Everything else is Google Sans Flex, code and commands Maple Mono Normal, also in a panel. "Don't change the font from the Hero Title onwards."
 - **Each opening has another person, another place and another object** than the one before and after it.
 - **At once:** person and screen stand there from the first word, and something new comes at least each four seconds, at its word.
 - **A panel in the first sentence** needs a word that comes at least 1.2 seconds after the voice begins (`three: [1, '@model']`, not the second word). With an earlier word the light from the phone

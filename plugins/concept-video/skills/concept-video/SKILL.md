@@ -25,7 +25,7 @@ Look at the pictures in `assets/frames/` first: `0-the-opening.jpg`, `panels.jpg
 - **The picture shows what the voice says,** at that word: who, what, where, how many.
 - **Signs say what is wrong and what is right:** red with a cross, green with a tick, blue for the thing that is explained (`references/signs.md`).
 - **Professional and calm.** White page with a breath of blue, wide margins, near-black text, muted deep colours, a soft shadow for each card, straight lines. A terminal is black, code stands in a dark editor. An arrow that turns is one smooth curve. Yellow only sparingly.
-- **Three fonts:** Google Sans Flex for all text, Hanken Grotesk only in the panel of the opening, DM Mono in medium weight for code and terminals.
+- **Three fonts:** Google Sans Flex for all text, Hanken Grotesk only in the panel of the opening, Maple Mono Normal with joined signs (`->` and `!=` are one sign) for code and terminals. The font file is in the engine.
 - **People are drawings from a fixed set** of about 50: large in the opening, a round portrait next to cards and code, standing in the analogy (`references/people.md`).
 - **Titles** have the colour of the hero title, 36 units. The corner says "4 of 16", without the word Step.
 - **It grows.** The first sentence shows one or two objects, each new one comes at its word, and the last picture of a step tells the whole step without the voice.
@@ -88,7 +88,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - End with when to use it, dos and don'ts with a reason, and one thing to do today.
 - If another lesson has a topic, name that lesson and leave the topic out.
 - Speak at about 200 words a minute ("~200 (+/- 2%) words per min is good. Keep it that way"), with pauses of 0.7 seconds and short sentences. The player shows this speed as 1x.
-- Put the quiet score under the voice. The viewer can switch it off, change its loudness and choose another one; the default is "Soft marimba AI 2".
+- Put the quiet score under the voice. The viewer can switch it off, change its loudness and choose another one; the default is "Soft marimba AI 2". This one is mixed into the film itself, because a TV plays only the film.
 - Make one film for each lesson, with chapters, sharp in 1440p. Its thumbnail is the end of its opening, with the name of the topic.
 
 **Do not**
