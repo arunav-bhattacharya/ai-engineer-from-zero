@@ -25,6 +25,8 @@ html[data-theme] {
   /* the old components size themselves by --text-scale (1.1 was their normal size): it follows the Origin text size */
   --text-scale: calc(1.1 * var(--fs));
 }
+/* the size of code blocks: its own slider in the Style menu, not the text size (owner, 2026-12-26). 1 is 14 px; before, code followed the text at 12.6 px */
+:root { --cfs: 1; }
 
 /* ================= top bar ================= */
 .top.o-top { height: 56px; padding: 0 var(--s-5); gap: var(--s-2); background: var(--paper); box-shadow: none; justify-content: flex-start; }
@@ -99,10 +101,15 @@ mark { background: linear-gradient(transparent 12%, var(--accent-wash) 12%, var(
 
 /* code: the IntelliJ Islands look. A frame holds a bar and one island with the code. */
 .code { margin: var(--s-5) 0; padding: 0 6px 6px; border-radius: var(--r-3); background: var(--c-frame); color: var(--c-fg); }
-.code__bar { min-height: 40px; align-items: center; padding: 0 2px 0 10px; font: 500 calc(12.5px * var(--fs))/1.3 var(--font-mono); color: var(--c-dim); }
+.code__bar { min-height: 40px; align-items: center; padding: 0 2px 0 10px; font: 500 calc(12.5px * var(--cfs))/1.3 var(--font-mono); color: var(--c-dim); }
 .code__bar span { color: var(--c-dim); }
 .code__tab { color: var(--c-fg); font-weight: 600; }
-.code pre { padding: var(--s-3) var(--s-4); border-radius: 10px; background: var(--c-bg); font: 400 calc(14px * var(--fs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
+.code .code__bar :is(b, strong, .code__tab) { color: var(--c-fg); }   /* the title takes the colour of the block, not of the text around it */
+.code pre { padding: var(--s-3) var(--s-4); border-radius: 10px; background: var(--c-bg); font: 400 calc(14px * var(--cfs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
+/* a block with no bar (fenced code in the text): the same island in the same frame, so it also shows on paper of its own colour */
+pre.cx { padding: var(--s-2) var(--s-3); border: 6px solid var(--c-frame); border-radius: var(--r-3); background: var(--c-bg); font: 400 calc(14px * var(--cfs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
+/* its words take the colours of the block. The rule for code inside a sentence gave them the ink of the page: dark on dark with another code theme */
+pre.cx code { color: inherit; font: inherit; font-variant-ligatures: none; }
 
 /* the end of the lesson and the pager: no rule, space only */
 .main > .endcard { border-top: 0; padding-top: 0; }
@@ -225,7 +232,10 @@ html[data-code="dark"] :is(.code, pre.cx, .cxw) {
   --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60;
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
 }
-html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
+html[data-code="light"] :is(.code, pre.cx) { color-scheme: light; }
+html[data-code="dark"] :is(.code, pre.cx) { color-scheme: dark; }   /* the scroll bar follows the block too */
+/* the slashed zero, for a code font whose plain zero looks like the letter O (origin-style.js sets data-zero) */
+html[data-zero] :is(code, pre, kbd, .code__bar) { font-feature-settings: "zero" 1 !important; }
 
 /* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
    panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
@@ -257,7 +267,7 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 .code__bar { position: relative; padding-right: 40px; }
 .code__bar .cpy { position: absolute; top: 5px; right: 3px; }
 .has-cpy { position: relative; }
-.has-cpy > .cpy { position: absolute; top: 6px; right: 6px; background: var(--c-bg); }
+.has-cpy > .cpy { position: absolute; top: 10px; right: 10px; background: var(--c-bg); }
 .has-cpy > .cpy:hover { background: var(--c-frame); }
 .has-cpy > pre, .has-cpy > pre.cx { padding-right: 44px; }
 .cxw { margin: var(--s4) 0; }

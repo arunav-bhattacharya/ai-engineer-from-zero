@@ -2,13 +2,13 @@
    adds the page's own sections to the Style card, before Reset (no page of this site uses it now).
    The Origin page controls: the Style menu, the "On this page" button, the copy buttons and the top bar.
    The Style menu sets attributes on <html>: data-theme, data-accent, data-tone (paper colour), data-paper (texture),
-   data-code, data-toc. It sets four numbers as variables: --fs and --tw (text size and weight), --dfs and --dtw (the same for the labels
-   in figures). A size of 1 is 100%. It sets the font
+   data-code, data-toc. It sets five numbers as variables: --fs and --tw (text size and weight), --dfs and --dtw (the same for the labels
+   in figures), --cfs (the size of code blocks). A size of 1 is 100%. It sets the font
    variables: --font-text with --font-display (one choice for titles and text), --font-diagram and --font-mono.
    The choices are kept in this browser.
    The top bar moves away when the reader scrolls down. It comes back on a scroll up, or when the pointer touches the top edge.
    Use:  OriginStyle.init({ button: element, tocButton: element })  then  OriginStyle.ready.then(draw)  and  OriginStyle.on(draw).
-   A page can also set a choice in its address, for example ?theme=dark&paper=grain&accent=teal&size=110&weight=450&dsize=110&dweight=450&codetheme=dark. */
+   A page can also set a choice in its address, for example ?theme=dark&paper=grain&accent=teal&size=110&weight=450&dsize=110&dweight=450&csize=115&codetheme=dark. */
 (function (root) {
   'use strict';
   var html = document.documentElement;
@@ -62,6 +62,13 @@
   // Open Runde (owner): Inter with round ends, free under OFL 1.1, not on Google Fonts
   var RUNDE = JSD + 'gh/lauridskern/open-runde@v1.0.1/src/web/OpenRunde-';
   FONTS.push(['Open Runde', 'Rounded', '', null, [[400, RUNDE + 'Regular.woff2'], [500, RUNDE + 'Medium.woff2'], [600, RUNDE + 'Semibold.woff2'], [700, RUNDE + 'Bold.woff2']]]);
+  // Three code faces the owner chose from samples (2026-12-26). Fragment Mono is on Google Fonts, with one weight; the other two come from jsDelivr. All OFL 1.1
+  var MAPLE = JSD + 'npm/@fontsource/maple-mono@6.0.0/files/maple-mono-latin-', PAPER = JSD + 'gh/paper-design/paper-mono@v1.000/fonts/webfonts/PaperMono-';
+  FONTS.push(['Fragment Mono', 'Mono', ''],
+    ['Maple Mono', 'Mono', '', null, [[400, MAPLE + '400-normal.woff2'], [500, MAPLE + '500-normal.woff2'], [600, MAPLE + '600-normal.woff2'], [700, MAPLE + '700-normal.woff2']]],
+    ['Paper Mono', 'Mono', '', null, [[400, PAPER + 'Regular.woff2'], [500, PAPER + 'Medium.woff2'], [600, PAPER + 'SemiBold.woff2'], [700, PAPER + 'Bold.woff2']]]);
+  // The zero of Paper Mono looks like the letter O, and its slashed zero is off by default: data-zero on <html> turns it on in code (origin-site.css)
+  var SLASHED = { 'Paper Mono': 1 };
   // A face with files of its own gets its @font-face rules once, when it is first needed
   function addFaces(f) {
     var s = document.createElement('style');
@@ -88,8 +95,8 @@
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
   var TEXT_BASE = 0.9;   // 16.2 px: the same number as --fs in origin-site.css
-  var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10], DSIZE = [85, 115, 5];
-  var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT };
+  var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10], DSIZE = [85, 115, 5], CSIZE = [80, 140, 5];   // code blocks have their own size (owner, 2026-12-26): 100% is 14 px, whatever the text size is
+  var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT, csize: CSIZE };
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
   // which font groups each job offers, best first
   // "Text" is one choice for titles and running text: titles always use the text font (owner). The default is Playpen Sans at 350 (owner).
@@ -97,12 +104,12 @@
   var JOBS = [
     ['text', 'Text', ALL, 'size', 'weight'],
     ['diagram', 'Diagrams', ALL, 'dsize', 'dweight'],
-    ['code', 'Code', ['Mono']]
+    ['code', 'Code', ['Mono'], 'csize']
   ];
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, codetheme: 'page', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, csize: 100, codetheme: 'page', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'JetBrains Mono' };
   var DEF = {};
 
   /* ---------- state ---------- */
@@ -166,6 +173,8 @@
     if (st.weight === BASE.weight) html.style.removeProperty('--tw'); else html.style.setProperty('--tw', st.weight);
     if (st.dsize === BASE.dsize) html.style.removeProperty('--dfs'); else html.style.setProperty('--dfs', st.dsize / 100);
     if (st.dweight === BASE.dweight) html.style.removeProperty('--dtw'); else html.style.setProperty('--dtw', st.dweight);
+    if (st.csize === BASE.csize) html.style.removeProperty('--cfs'); else html.style.setProperty('--cfs', st.csize / 100);
+    html.toggleAttribute('data-zero', !!SLASHED[st.code]);
     if (st.codetheme === BASE.codetheme) html.removeAttribute('data-code'); else html.setAttribute('data-code', st.codetheme);
     if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
@@ -323,11 +332,12 @@
     kids.push(h('div', { class: 'o-style__seg' }, parts.tab.map(function (p) { return p[1]; })));
     JOBS.forEach(function (j) {
       var g = [picker(j[0], j[1], j[2]).wrap];
-      if (j[3]) g.push(range(j[3], 'Size', j[1]), range(j[4], 'Weight', j[1]));
+      if (j[3]) g.push(range(j[3], 'Size', j[1]));
+      if (j[4]) g.push(range(j[4], 'Weight', j[1]));
       if (j[0] === 'text') g.push(h('p', { class: 'o-style__note', text: 'Titles follow the text: the same font and the same change of weight.' }));
       if (j[0] === 'diagram') g.push(h('p', { class: 'o-style__note', text: 'For every label inside a figure.' }));
       if (j[0] === 'code') g.push(h('div', { class: 'o-style__row o-style__row--seg' }, [h('span', { text: 'Theme' }), seg('codetheme', CODE_THEMES)]),
-        h('p', { class: 'o-style__note', text: 'Code is as large as the text.' }));
+        h('p', { class: 'o-style__note', text: 'For code blocks. Code inside a sentence is as large as the text.' }));
       parts.groups[j[0]] = h('div', { class: 'o-style__group' }, g);
       kids.push(parts.groups[j[0]]);
     });
