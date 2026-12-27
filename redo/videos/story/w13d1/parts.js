@@ -74,3 +74,21 @@
   t.floor = function (x, y, f, U, V, q, c) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + f + ')">' + P.shadow(0, 0, -U, U, -V, V) + P.box(0, 0, -U, U, -V, V, -8, 0, c || { t: '#EEEAE1', l: '#D8D1C3', r: '#C4BBAA' }) + '</g>', KP(q)); };
   k.t = t;
 })();
+/* New objects for the bathroom of step 3: Shower (a tray in the corner, tiles, a glass wall, a pipe with a head), ShowerWater (the water that runs), ShowerGap (the red edge with no seal). (x, y) is the place of the BathRoom */
+(function () {
+  var P = PRO, K = P.K, Q = P.Q, n = P.n, box = P.box, U0 = 26, U1 = 82, V0 = -6, V1 = 37;
+  var pt = function (x, y, u, v, z) { return Q(x, y, u, v, z || 0).map(n).join(','); }, ln = function (d, c, w, a) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (a || '') + '/>'; };
+  K.Shower = function (x, y) {
+    var g = '', i, a = Q(x, y, 62, V1 - 1, 0), h = Q(x, y, 62, V1 - 16, 72);
+    for (i = U0 + 11; i < U1; i += 11) g += 'M' + (i) + ',14 V94 '; for (i = 25; i < 94; i += 11) g += 'M' + U0 + ',' + i + ' H' + U1 + ' ';
+    var s = '<g transform="' + P.onU(x, y, 38, 94) + '"><rect x="' + U0 + '" y="14" width="' + (U1 - U0) + '" height="80" fill="#C6DDE2"/><path d="' + g + '" stroke="#fff" stroke-width="1.1" fill="none"/></g>';
+    s += P.shadow(x, y, U0, U1, V0, V1) + box(x, y, U0, U1, V0, V1, 0, 7, { t: '#FFFFFF', l: '#EDF0F3', r: '#D5DAE2' }) + '<path d="M' + pt(x, y, U0 + 4, V0 + 4, 7.2) + ' L' + pt(x, y, U1 - 4, V0 + 4, 7.2) + ' L' + pt(x, y, U1 - 4, V1 - 4, 7.2) + ' L' + pt(x, y, U0 + 4, V1 - 4, 7.2) + ' Z" fill="#DCE8EE" stroke="#A9B8CC" stroke-width=".8" stroke-linejoin="round"/>';
+    s += ln('M' + n(a[0]) + ',' + n(a[1] - 26) + ' V' + n(a[1] - 78) + ' L' + n(h[0]) + ',' + n(h[1] - 5) + ' V' + n(h[1]), '#5B6785', 3.4) + ln('M' + n(a[0] - 4) + ',' + n(a[1] - 34) + ' h8', '#5B6785', 3.4) + '<path d="M' + n(h[0] - 9) + ',' + n(h[1] + 3.6) + ' q9,-9 18,0 q-9,4.600 -18,0 Z" fill="#8792A8" stroke="#46536E" stroke-width="1" stroke-linejoin="round"/>';
+    return s + '<path d="M' + pt(x, y, U0 + 1, V0 + 1, 7) + ' L' + pt(x, y, U0 + 1, V1, 7) + ' L' + pt(x, y, U0 + 1, V1, 74) + ' L' + pt(x, y, U0 + 1, V0 + 1, 74) + ' Z" fill="#B9D4EA" fill-opacity=".34" stroke="#6E86AB" stroke-width="1.4" stroke-linejoin="round"/>';
+  };
+  K.ShowerWater = function (x, y) { var h = Q(x, y, 62, V1 - 16, 72), b = Q(x, y, 62, V1 - 16, 7), s = '', i; for (i = 0; i < 5; i++) s += 'M' + n(h[0] - 7 + i * 3.5) + ',' + n(h[1] + 7) + ' L' + n(b[0] - 11 + i * 5.5) + ',' + n(b[1] - 2 + (i % 2) * 3) + ' '; return ln(s, '#4F8FD0', 1.7, ' stroke-dasharray="9 5"') + '<ellipse cx="' + n(b[0]) + '" cy="' + n(b[1]) + '" rx="18" ry="8" fill="#7FB0E0" fill-opacity=".7"/>'; };
+  K.ShowerGap = function (x, y) { return ln('M' + pt(x, y, U0, V1 - 6, 1) + ' L' + pt(x, y, U0, V0, 1) + ' L' + pt(x, y, U1 - 2, V0, 1), '#B8472F', 3.4); };
+  // the water on the floor, drawn around (0, 0) = the corner of the tray, so that it grows from there
+  K.FloorWater = function () { return '<path d="M6,-3 C-14,-15 -30,-10 -38,-6 C-52,-7 -66,0 -62,8 C-60,16 -40,15 -30,20 C-14,27 12,24 22,17 C34,12 24,4 6,-3 Z" fill="#8DB9E6" fill-opacity=".85" stroke="#5F96CF" stroke-opacity=".6" stroke-width="1"/><path d="M-46,4 q10,-5 20,-2 M-14,14 q10,4 20,0" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>'; };
+  P.SHOWER = { corner: [U0, V0] };
+})();

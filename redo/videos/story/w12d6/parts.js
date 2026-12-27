@@ -4,7 +4,7 @@
   var KP = function (o) { return Object.assign({}, o, { cls: 'keep' + (o && o.cls ? ' ' + o.cls : '') }); };
   var hl = function (x, y, w, h, r) { return '<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="' + (r || 13) + '"/>'; };
   var h = {
-    B: B, bold: bold, KP: KP, hl: hl, RED: RED, C: { teal: '#5E9698', olive: '#8E9F66', brick: RED, navy: NAVY, plum: '#84749B', sand: '#C9B08F', grey: '#8793AC' },
+    B: B, bold: bold, KP: KP, hl: hl, RED: RED, C: { teal: '#5E9698', olive: '#8E9F66', brick: RED, navy: NAVY, plum: '#84749B', sand: '#5E9698', grey: '#8793AC' },
     // the time of a part: o('2@word', '1@a 3@b', off). A start of 0 is there from the beginning; '.' = highlight at its own start
     o: function (st, now, off) { var m = String(st).split('@'), n = now ? now.split(' ').map(function (q) { return q === '.' ? String(st).replace(/[+-]\d+$/, '') : q; }) : [], r = { on: +m[0], now: n }; if (m[1]) r.wait = '@' + m[1]; if (off) r.off = off; return r; },
     tag: function (s, x, y, p, f) { return part(label(x, y, s, null, f), p); },
@@ -55,9 +55,11 @@
     [-50, 47].forEach(function (u) { s += poly(x, y, [[u, -24], [u + 3, -24], [u + 3, 24], [u, 24]], '#fff'); });
     return s + P.K.Car(q[0], q[1], {});
   };
-  var X = 352, Y = 372, F = 1.42, A = h.A = h.at(X, Y, F); h.F = F;
+  var X = 370, Y = 392, F = 1.62, A = h.A = h.at(X, Y, F); h.F = F;
   h.TEACH = { top: '#84749B', topD: '#6B5D82', hair: '#A9A39C', cut: 'short', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' };
   h.street = function () { return h.place('ParkStreet', X, Y, F, h.o(0)); };
   h.man = function (who, u, v, p, f) { var q = A(u, v, v > 26 ? 4 : 0); return h.fig(who, q[0], q[1], F, p, f); };
-  h.car = function (u, v, p) { var q = A(u, v); return h.obj('Car', q[0], q[1], F, p, {}, 70, 34); };
+  // the car with its driver, in the bay (it moves with the id of its group)
+  h.car = function (u, v, p) { var q = A(u, v); return h.obj('Car', q[0], q[1], F, p, {}, 80, 39); };
+  h.flat = function (a, f, st) { return '<path d="M' + a.map(function (q) { var p = A(q[0], q[1], q[2]); return n(p[0]) + ',' + n(p[1]); }).join(' L') + ' Z" fill="' + f + '" stroke="' + (st || 'none') + '" stroke-width="2.4" stroke-linejoin="round"/>'; };
 })();
