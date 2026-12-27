@@ -236,6 +236,8 @@ html[data-code="light"] :is(.code, pre.cx) { color-scheme: light; }
 html[data-code="dark"] :is(.code, pre.cx) { color-scheme: dark; }   /* the scroll bar follows the block too */
 /* the slashed zero, for a code font whose plain zero looks like the letter O (origin-style.js sets data-zero) */
 html[data-zero] :is(code, pre, kbd, .code__bar) { font-feature-settings: "zero" 1 !important; }
+/* a code font with joined signs (origin-style.js sets data-joined); each other font keeps the signs apart, as they are typed */
+html[data-joined] :is(code, pre, kbd, .code__bar) { font-variant-ligatures: normal !important; font-feature-settings: "calt" 1, "liga" 1 !important; }
 
 /* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
    panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */

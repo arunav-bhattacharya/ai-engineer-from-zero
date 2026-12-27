@@ -465,8 +465,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin: 10px 0 16px; font-weight: calc(var(--w-head, 600) + 100); letter-spacing: -.5px; }
 .hero h1 mark { background: var(--green); color: var(--ink); padding: 0 6px; border-radius: 4px; }
 .lead { font-size: calc(16px * var(--tz)); color: var(--ink-2); max-width: 34em; margin: 0 0 22px; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; max-width: 420px; margin-bottom: 14px; }
 .cta .ido-btn { height: 42px; font-size: 14px; text-decoration: none; justify-content: center; }
+.cta .ido-btn--video { gap: 8px; border: 0; background: var(--sheet); } .cta .ido-btn--video:hover { background: var(--hair); }
 .cta .ido-btn.is-resume { height: auto; min-height: 42px; max-width: 100%; padding-top: 8px; padding-bottom: 8px; line-height: 1.35; text-align: left; justify-content: flex-start; }
 .fine { font-size: calc(12.5px * var(--tz)); color: var(--muted); margin: 0; }
 .fine a { color: var(--ink-2); }
@@ -702,6 +703,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
       <p class="lead">You already build backends. This course teaches the AI part, one lesson a day. You learn how models work, how to call them from code, how to give them your data, how to test them and how to ship them.</p>
       <div class="cta">
         <a class="ido-btn ido-btn--pop" id="resume" href="/lessons/w00s/">Start with section 1</a>
+        <a class="ido-btn ido-btn--video" href="/core/"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z" fill="currentColor"/></svg>Watch the videos</a>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
         <a class="ido-btn ido-btn--ghost" href="/route/">Short course</a>
       </div>
