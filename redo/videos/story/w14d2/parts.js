@@ -30,6 +30,9 @@
     return '<g transform="' + onU(x, y, RW.V, RW.H) + '">' + s + '</g>';
   };
 
+  // the sign on the left wall of the shop, beside the window
+  K.WallSign = function (x, y) { return '<g transform="' + P.onV(x, y, -RW.U, RW.H) + '">' + P.hang(26, 16, 34, 62, 2) + r(26, 16, 34, 62, '#fff', { s: 1.2, rx: 2 }) + r(26, 16, 34, 5, '#C07F6E', {}) + ['Take', 'only', 'your', 'own'].map(function (q, i) { return '<text x="43" y="' + (33.5 + i * 12.6) + '" class="sign" text-anchor="middle" style="letter-spacing:0;font-size:12.6px;font-weight:700;fill:#1F2A44">' + q + '</text>'; }).join('') + '</g>'; };
+
   var at = function (h, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [h.x + h.f * q[0], h.y + h.f * q[1]]; }, GRAD = { s: bold + ';fill:#4C7A57' }, BADT = { s: bold + ';fill:#8E4636' };
   k.h = {
     B: B, bold: bold, KP: KP, at: at, RED: RED, GOODT: GRAD, BADT: BADT,

@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[5, "read", "bad", "The leak", 1]],
+ "3": [[3, "name", "good", "Only parcels with her name", 0], [5, "weaker", "bad", "“Take only your own”", 1], [4, "never", "good", "No parcel of a stranger", 0]],
+ "4": [[4, "it", "bad", "The model can ignore it", 1]],
+ "5": [[1, "over", "bad", "Then no time is left", 0], [6, "failures", "good", "Time for failures", 0]],
+ "6": [[4, "not", "good", "Not in the prompt", 0]],
+ "7": [[4, "limit", "bad", "which is 8.3x the limit", 1], [6, "higher", "good", "Ask for a higher limit", 0]],
+ "8": [[6, "cheaper", "good", "Two decisions: almost four times", 0]],
+ "10": [[3, "stranger", "bad", "2 of a stranger", 1], [4, "weak", "bad", "The answer is weak", 1], [5, "belong", "good", "All 3 are own", 1]],
+ "11": [[2, "can", "bad", "No prompt can save", 0]],
+ "12": [[4, "gets", "bad", "How do I turn off AutoPay?", 1], [5, "few", "good", "A few general questions", 0], [6, "different", "good", "A cache for the start", 0]],
+ "13": [[6, "never", "good", "But the customer never gets", 0], [1, "down", "bad", "The model does not answer", 0]],
+ "14": [[2, "sixteen", "bad", "$1,600 a day", 0], [5, "tenth", "good", "$160 a day", 1], [4, "judge", "good", "The judge reads 1 of 10", 0]],
+ "15": [[5, "inside", "good", "Inside the search", 0]],
+ "17": [[6, "checks", "look", "Mark the check", 0]]};

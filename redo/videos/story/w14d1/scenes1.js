@@ -28,7 +28,7 @@
   // step 4: the guard
   S[4] = function () {
     var s = h.hall() + h.put('PhotoSign', -114, -34, 0, 1.05, { on: 0, now: [] }, {}, 0, 16) + h.put('PhotoSign', -30, -34, 0, 1.05, { on: 0, now: [] }, { no: 1 }, 0, 16) + h.put('Figure', 108, 16, 0, .95, { on: 0, now: ['1@guard', '2@seconds'] }, Object.assign({}, { pose: 'arms' }, h.GRD)) + h.put('Figure', 66, -8, 0, .95, { on: 0, now: ['1@you', '1@ask'] }, Object.assign({ pose: 'phone' }, ZOE));
-    var g = h.at(108, 16, 72);
+    var g = h.at(108, 16, 88);
     s += part(label(700, 196, 'The guard', g, {}), { on: 1, now: ['1@guard'], wait: '@guard' }) + w.card(PX, 262, PW, ['“May I take photos here?”', 'Ten seconds, and it is clear'], { on: 1, now: ['1@ask', '2@ten'], wait: '@ask' }, GREEN) + w.card(PX, 374, PW, ['A guess', 'It is expensive if it is wrong'], { on: 3, now: ['3@guess', '3@wrong'], wait: '@guess' }, RED);
     return { s: s };
   };
@@ -39,7 +39,7 @@
   // step 6: the map is a file
   S[6] = function () {
     var s = '', X = 96, W = 1088, q = function (n, c) { return Q('"' + n + '"') + ': ' + (c === undefined ? '' : c); }, R = [['{' + q('name', Q('"Take-home"')) + ', ' + q('minutes', '240') + ',', 1, '@map', ['2@line']], [' ' + q('ai_policy', Q('"allowed, per the brief"')) + ', ' + q('language', Q('"Python"')) + ', ' + q('format', Q('"repo"')) + '},', 3, '@values', ['4@allowed', '4@email']], ['', 0], ['{' + q('name', Q('"Live coding"')) + ', ' + q('minutes', '60') + ',', 2, '@line', ['2@line', '2@minutes']], [' ' + q('ai_policy', Q('"unknown"')) + ', ' + q('language', Q('"unknown"')) + ', ' + q('format', Q('"unknown"')) + '},', 5, '@guess', ['5@unknown']]];
-    s += w.ide(X, 106, W, 286, 'w14/loop.json', { on: 1, now: ['1@file'], wait: 0 }, 'shortened') + R.map(function (r, i) { return r[0] ? w.src(X + 12, 184 + i * 42, W - 24, i + 1, r[0], { on: r[1], now: r[3], wait: r[2] }) : ''; }).join('');
+    s += w.ide(X, 106, W, 286, 'loop.json', { on: 1, now: ['1@file'], wait: 0 }, 'shortened') + R.map(function (r, i) { return r[0] ? w.src(X + 12, 184 + i * 42, W - 24, i + 1, r[0], { on: r[1], now: r[3], wait: r[2] }) : ''; }).join('');
     s += [['The rule for AI', 'ai_policy', '@rule'], ['The language', 'language', '@language'], ['The setup of the call', 'format', '@setup']].map(function (r, i) { return w.card(X + i * 372, 420, 344, [r[0], r[1]], { on: 3, now: ['3' + r[2]], wait: r[2] }); }).join('') + tagL(X, 552, 'From the email: allowed', { on: 4, now: ['4@email', '4@allowed'], wait: '@email' }) + tagR(1184, 552, 'No guess: unknown', { on: 5, now: ['5@unknown'], wait: '@unknown' });
     return { s: s };
   };
@@ -55,9 +55,9 @@
 
   // step 8: the real output
   S[8] = function () {
-    var s = '', X = 96, W = 1088, R = [['Northwind AI (a made-up company): 6 rounds, 480 minutes in all', 2, '@prints', ['2@six', '2@eight'], 0], ['ok  1. Recruiter screen     30 min   AI: n/a', 3, '@four', ['3@fine'], 0], ['ok  2. Take-home           240 min   AI: allowed, per the brief', 3, '@fine', ['3@fine'], 0], ['ASK 3. Live coding          60 min   AI: unknown', 4, '@live', ['4@live'], 1], ['ASK 4. System design        60 min   AI: unknown', 4, '@design', ['4@design'], 1], ['ok  5. Project deep dive    45 min   AI: n/a', 3, '@no', ['3@fine'], 0], ['ok  6. Values               45 min   AI: n/a', 3, '@open', ['3@fine'], 0]];
-    s += w.term(X, 106, W, 340, '$ uv run python w14/loop_check.py w14/loop.json', { on: 1, now: ['1@script'], wait: '@script' }) + R.map(function (q, i) { return w.cmd(X + 12, 180 + i * 41, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += w.card(X, 474, 344, ['It looks for “unknown”', 'In each round'], { on: 1, now: ['1@unknown'], wait: '@looks' }) + w.card(468, 474, 344, ['4 questions', 'For the recruiter'], { on: 5, now: ['5@questions'], wait: '@questions' }) + w.card(840, 474, 344, ['Now Zoe knows', 'What she does not know'], { on: 6, now: ['6@knows', '6@map'], wait: '@knows' }, GREEN) + w.note(X, 612, 'Real output, lines shortened', { on: 2, wait: '@prints' });
+    var s = '', X = 96, W = 1088, R = [['Northwind AI (a made-up company): 6 rounds, 480 minutes in all', 2, '@prints', ['2@six', '2@eight'], 0], ['ok  1. Recruiter screen     30 min   AI: n/a', 3, '@four', ['3@fine'], 0], ['ok  2. Take-home           240 min   AI: allowed, per the brief', 3, '@fine', ['3@fine'], 0], ['ASK 3. Live coding          60 min   AI: unknown', 4, '@live', ['4@live'], 1], ['ASK 4. System design        60 min   AI: unknown', 4, '@design', ['4@design'], 1], ['ok  5. Project deep dive    45 min   AI: n/a', 3, '@no', ['3@fine'], 0], ['ok  6. Values               45 min   AI: n/a', 3, '@open', ['3@fine'], 0], ['- Live coding: Is any AI assistant allowed in this round? …', 5, '@prints', ['5@questions'], 0], ['- Live coding: Which languages can I use? … (and 2 more)', 5, '@questions', ['5@questions'], 0]];
+    s += w.term(X, 106, W, 384, '$ uv run python loop_check.py loop.json', { on: 1, now: ['1@script'], wait: '@script' }) + R.map(function (q, i) { return w.cmd(X + 12, 176 + i * 35 + (i > 6 ? 8 : 0), W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
+    s += w.card(X, 510, 344, ['It looks for “unknown”', 'In each round'], { on: 1, now: ['1@unknown'], wait: '@looks' }) + w.card(468, 510, 344, ['4 questions', 'For the recruiter'], { on: 5, now: ['5@questions'], wait: '@questions' }) + w.card(840, 510, 344, ['Now Zoe knows', 'What she does not know'], { on: 6, now: ['6@knows', '6@map'], wait: '@knows' }, GREEN) + w.note(X, 634, 'Real output, lines shortened', { on: 2, wait: '@prints' });
     return { s: s };
   };
 
@@ -66,7 +66,7 @@
     var s = '', X = 96, W = 1088, R = [['Anthropic', 'No AI in live interviews, unless it says yes', 2, '@anthropic', '@no', 'no'], ['OpenAI', 'The rule is different for each interview', 3, '@openai', '@different', 0], ['Meta', 'One coding round with AI, one without it', 4, '@meta', '@one', 0], ['Canva', 'AI tools expected, for several jobs', 5, '@canva', '@expects', 'ok']];
     s += part('<rect class="sheet" x="' + X + '" y="106" width="' + W + '" height="316" rx="14"/>' + text(X + 28, 146, 'Company', { c: 'k' }) + text(X + 280, 146, 'AI in the interview', { c: 'k' }) + '<path d="M' + (X + 20) + ',162 H' + (X + W - 20) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: '@other' }));
     s += R.map(function (q, i) { var y = 206 + i * 60; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 33) + '" width="' + (W - 20) + '" height="50" rx="10"/>' + text(X + 28, y, q[0], B), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })) + w.txt(X + 280, y, q[1], { on: q[2], wait: q[4] }) + (q[5] ? (q[5] === 'ok' ? w.ok : w.no)(X + W - 50, y - 8, { on: q[2], wait: q[4] }) : part(k.icon('chat', X + W - 50, y - 8), KP({ on: q[2], wait: q[4] }))); }).join('');
-    s += w.card(X, 452, 530, ['62% do not allow AI', 'Survey of 400 engineering leaders, 2026'], { on: 7, now: ['7@sixty'], wait: '@sixty' }) + w.card(654, 452, 530, ['Another company', 'It tells you nothing about yours'], { on: 5, now: [], wait: '@several' }, RED) + w.note(X, 584, 'Pages of the companies, and Hello Interview for Meta. Survey: Karat, a company that sells interviews', { on: 2, wait: '@anthropic' });
+    s += w.card(X, 452, 530, ['One survey', 'It asked 400 engineering leaders'], { on: 6, off: '7@sixty', now: ['6@survey'], wait: '@survey' }) + w.card(X, 452, 530, ['62% do not allow AI', 'Survey of 400 engineering leaders, 2026'], { on: 7, now: ['7@sixty'], wait: '@sixty' }) + w.card(654, 452, 530, ['Another company', 'It tells you nothing about yours'], { on: 5, now: [], wait: '@several' }, RED) + w.note(X, 584, 'Pages of the companies, and Hello Interview for Meta. Survey: Karat, a company that sells interviews', { on: 2, wait: '@anthropic' });
     return { s: s };
   };
 })();

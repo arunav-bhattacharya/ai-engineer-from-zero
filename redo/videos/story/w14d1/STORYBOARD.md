@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The assistant that is not allowed |  | 41 s |
-| 2 | One email from a recruiter |  | 28 s |
-| 3 | Each room has its own sign |  | 21 s |
+| 1 | The assistant that is not allowed |  | 39 s |
+| 2 | One email from a recruiter |  | 27 s |
+| 3 | Each room has its own sign |  | 20 s |
 | 4 | Ask before you enter |  | 13 s |
-| 5 | Each part has its place |  | 20 s |
-| 6 | The full job: the map is a file |  | 28 s |
-| 7 | Six rounds in order |  | 27 s |
-| 8 | The full job: find the open rules |  | 28 s |
-| 9 | The rules are really different |  | 33 s |
-| 10 | Puzzles or real tasks? |  | 33 s |
-| 11 | What each round looks for |  | 25 s |
-| 12 | Each vote stands alone |  | 24 s |
-| 13 | The full job: write the email |  | 33 s |
-| 14 | The full job: write each answer down |  | 27 s |
-| 15 | What if the answer is not clear? |  | 22 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 27 s |
+| 5 | Each part has its place |  | 19 s |
+| 6 | The full job: the map is a file |  | 27 s |
+| 7 | Six rounds in order |  | 26 s |
+| 8 | The full job: find the open rules |  | 27 s |
+| 9 | The rules are really different |  | 32 s |
+| 10 | Puzzles or real tasks? |  | 32 s |
+| 11 | What each round looks for |  | 24 s |
+| 12 | Each vote stands alone |  | 23 s |
+| 13 | The full job: write the email |  | 32 s |
+| 14 | The full job: write each answer down |  | 26 s |
+| 15 | What if the answer is not clear? |  | 21 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 26 s |
 
-Total: about 7:41.
+Total: about 7:26.
 
 ### 1. The assistant that is not allowed
 
