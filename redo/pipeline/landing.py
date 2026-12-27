@@ -11,12 +11,14 @@ Progress (track.js): the first button goes back to the last lesson the learner o
 check and each section a bar in the map. Under the hero, a "Your progress" panel shows the share of lessons done, the
 videos watched and the audio lessons listened to (of those on the live pages), and a strip with one segment per section
 that marks where the learner is. It shows once this browser has progress (the site has no accounts).
+The video playlists have a section of their own: one row with the core videos (/core/) and one with a playlist for each section, which
+opens /concepts/ at the first video of that section. Their small pictures are made here from the posters (web/home/thumbs/).
 Each count is a link: the lessons go to the course map, the videos go to /concepts/, and the audio opens its playlist on the
 last lesson the learner opened (app.js reads ?open=audio).
 Old links such as /#w03d2 go on to /redo/w03d2/. Run it after live_index.py (golive.sh does).
 usage: python3 redo/pipeline/landing.py
 """
-import os, hashlib, html, json, pathlib
+import os, hashlib, html, json, pathlib, shutil, subprocess
 import roadmap   # the roadmap drawing, the same one as on the route pages (sitepages.py)
 import routes    # the short course and the other routes, for the links to their roadmaps
 import lessontime   # the time of a lesson: one model for every page
@@ -179,7 +181,7 @@ HERO_JS = r"""
 
 def hero_file(name):
     """The address of a layer of the first picture (made with herocut.py), with its version, because browsers keep it for a week."""
-    return f"/hero/{name}.webp?v={hashlib.sha1((REPO / 'web/hero' / f'{name}.webp').read_bytes()).hexdigest()[:8]}"
+    return f"/hero/{name}.webp?v={hashlib.sha1((WEB / 'hero' / f'{name}.webp').read_bytes()).hexdigest()[:8]}"
 
 
 # The drawing over the picture, in the units of the picture (1344 x 1376). Each dot has its own way along a line.
@@ -202,6 +204,86 @@ def hero_ways():
 
 HERO_SVG = ('<svg viewBox="0 0 1344 1376" aria-hidden="true">' + "".join(f'<circle class="dot {n}" r="11"/>' for n in HERO_WAYS)
             + '<g class="glow">' + "".join(f'<circle cx="{x}" cy="{y}" r="22"/><circle class="in" cx="{x}" cy="{y}" r="9"/>' for x, y in HERO_NODES) + "</g></svg>")
+
+# The video playlists (owner, 2026-12-26: "Add video playlists in the landing page"). A poster is 1920 wide and about 170 KB; a card shows
+# it 240 wide, so it gets a small copy. Its name has the hash of the poster, so a new film brings a new address and no old picture stays.
+FILM_OF = {c["lid"]: c for c in FILMS}
+THUMBS = pathlib.Path(os.environ.get("AFZ_OUT", WEB)) / "home/thumbs"
+
+
+def thumb(lid):
+    slug = FILM_OF[lid]["slug"]; src = WEB / "lessons" / lid / f"video/{slug}.jpg"
+    if not shutil.which("cwebp"): return f"/lessons/{lid}/video/{slug}.jpg"
+    name = f"{lid}-{hashlib.sha1(src.read_bytes()).hexdigest()[:10]}.webp"; out = THUMBS / name
+    if not out.exists():
+        THUMBS.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["cwebp", "-quiet", "-q", "76", "-resize", "560", "0", str(src), "-o", str(out)], check=True)
+    KEPT.add(name)
+    return f"/home/thumbs/{name}"
+
+
+KEPT = set()   # the pictures of this build; the others are old and go away at the end
+mmss = lambda s: f"{int(s) // 60}:{int(s) % 60:02d}"
+
+
+def span(secs):
+    m = round(secs / 60)
+    return f"{m} min" if m < 60 else f"{m // 60} h" + (f" {m % 60} min" if m % 60 else "")
+
+
+def film_card(lid):
+    title = C["lessons"].get(lid, {}).get("title", lid)
+    return (f'<li><a class="vc" href="/core/#{lid}" data-v="{e(FILM_OF[lid]["slug"])}"><span class="vc__pic"><img src="{thumb(lid)}" width="560" height="315" loading="lazy" decoding="async" alt="">'
+            f'<span class="vc__len">{mmss(FILM_SECS[lid])}</span></span><b>{e(title)}</b></a></li>')
+
+
+def list_card(w, no):
+    lids = [l for l in w["lessons"] if l in FILM_OF]
+    if not lids: return ""
+    n = f"{len(lids)} video{'' if len(lids) == 1 else 's'}"
+    return (f'<li><a class="vc vc--pl" href="/concepts/#{lids[0]}" data-vs="{e(" ".join(FILM_OF[l]["slug"] for l in lids))}"><span class="vc__pic"><img src="{thumb(lids[0])}" width="560" height="315" loading="lazy" decoding="async" alt="">'
+            f'<span class="vc__len">{PL_IC}{n}</span></span><b>{e(w["title"])}</b><small>Section {no} · {span(sum(FILM_SECS[l] for l in lids))}</small></a></li>')
+
+
+PL_IC = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.5h10M1 6h5.5M1 9.5h5.5M8.6 5.4v4.8l3-2.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ROW_BTNS = ''.join(f'<button class="o-btn o-btn--icon vl__go" type="button" data-row="{d}" aria-label="{t}" title="{t}" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="{p}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+                   for d, t, p in ((-1, "Back", "M11 4 6 9l5 5"), (1, "More", "M7 4l5 5-5 5")))
+
+
+def video_rows():
+    def row(key, title, facts, url, play, cards):
+        return (f'<div class="vl" id="vl-{key}"><div class="vl__head"><h3>{title}</h3><span class="vl__n">{facts}</span><span class="vl__seen" hidden></span>'
+                f'<span class="vl__btns">{ROW_BTNS}<a class="ido-btn" href="{url}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z" fill="currentColor"/></svg>{play}</a></span></div><ol class="vl__row" tabindex="-1">{cards}</ol></div>')
+    return (row("core", "Core videos", f"{len(CORE_LIDS)} videos · about {core_hours}", "/core/", "Play the core videos", "".join(film_card(l) for l in CORE_LIDS))
+            + row("all", "All lesson videos", f"{n_videos} videos · about {video_hours} hours", "/concepts/", "Play all videos",
+                  "".join(list_card(w, i + 1) for i, w in enumerate(CORE)) + "".join(list_card(w, w.get("letter", "A")) for w in APPX)))
+
+
+# The rows: the two arrows move a row by most of its width (they show where a mouse is and the row is wider than the page), and a video
+# that this browser watched to its end gets a check, from the same record as the panel above.
+VIDEOS_JS = r"""
+(function () {
+  var T = window.afzTrack, box = document.getElementById('videos'); if (!box) return;
+  [].forEach.call(box.querySelectorAll('.vl'), function (v) {
+    var row = v.querySelector('.vl__row'), go = v.querySelectorAll('.vl__go');
+    function sync() {
+      var more = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+      go[0].hidden = go[1].hidden = more < 8; go[0].disabled = x < 4; go[1].disabled = x > more - 4;
+    }
+    [].forEach.call(go, function (b) { b.addEventListener('click', function () { row.scrollBy({ left: +b.dataset.row * row.clientWidth * .85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); });
+    row.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync); sync();
+  });
+  function paint() {
+    var all = 0, done = 0;
+    [].forEach.call(box.querySelectorAll('.vc'), function (a) {
+      var ids = (a.dataset.v || a.dataset.vs).split(' '), n = T.count('videos', ids); a.classList.toggle('is-seen', n === ids.length);
+      if (a.dataset.v) { all++; done += n; }
+    });
+    var s = box.querySelector('#vl-core .vl__seen'); s.hidden = !done; s.textContent = done + ' of ' + all + ' watched';
+  }
+  if (T) { paint(); T.on(paint); }
+})();
+"""
 
 HOW = [("Look", "The lesson diagram tells the story, step by step"), ("Watch", "One video with chapters"),
        ("Read", "Short parts, each with a Try it box"), ("Listen", "The whole lesson as audio"), ("Practice", "A task, three checks and a recap")]
@@ -464,6 +546,37 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .stat b { display: block; font-size: 26px; line-height: 1.2; }
 .stat span { font-size: calc(12.5px * var(--tz)); color: var(--muted); }
 section { scroll-margin-top: 70px; }
+/* the video playlists: two rows of cards that scroll sideways */
+#videos { margin-bottom: 52px; }
+.vl { margin-top: 26px; }
+.vl__head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 6px; }
+.vl__head h3 { margin: 0; font-size: 19px; font-weight: calc(var(--w-head, 600) + 60); }
+.vl__n, .vl__seen { font-size: calc(13.5px * var(--tz)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.vl__seen::before { content: "\2713\00a0"; color: var(--ink); }
+.vl__btns { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.vl__btns .ido-btn { gap: 8px; height: 38px; margin-left: 6px; padding: 0 15px 0 12px; border: 0; border-radius: 10px; background: var(--sheet); font-size: 13.5px; text-decoration: none; }
+.vl__btns .ido-btn:hover { background: var(--hair); }
+.vl__go[hidden] { display: none; } .vl__go:disabled { opacity: .3; cursor: default; }
+.vl__row { list-style: none; margin: 0 -22px; padding: 10px 22px 12px; display: grid; grid-auto-flow: column; grid-auto-columns: 240px; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 22px; scrollbar-width: none; }
+.vl__row::-webkit-scrollbar { display: none; }
+.vl__row li { min-width: 0; scroll-snap-align: start; }
+.vc { display: block; text-decoration: none; color: var(--ink); border-radius: 12px; }
+.vc:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.vc__pic { position: relative; display: block; margin-bottom: 10px; }
+.vc__pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--sheet); outline: 1px solid var(--hair); outline-offset: -1px; }
+.vc__len { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; background: rgb(10 14 26 / .8); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.vc b { display: block; font-size: calc(14.5px * var(--tz)); line-height: 1.35; font-weight: calc(var(--w-head, 600)); text-wrap: pretty; }
+.vc small { display: block; margin-top: 3px; font-size: calc(12.5px * var(--tz)); color: var(--muted); }
+.vc:hover b { text-decoration: underline; text-decoration-thickness: 1.2px; text-underline-offset: 3px; }
+/* a playlist: the edges of two more pictures stand behind the first one */
+.vc--pl .vc__pic::before, .vc--pl .vc__pic::after { content: ""; position: absolute; height: 12px; border-radius: 9px 9px 0 0; }
+.vc--pl .vc__pic::before { top: -4px; left: 4%; right: 4%; background: color-mix(in srgb, var(--ink) 34%, var(--paper)); }
+.vc--pl .vc__pic::after { top: -8px; left: 9%; right: 9%; height: 4px; background: color-mix(in srgb, var(--ink) 18%, var(--paper)); }
+.vc--pl .vc__pic img { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--paper); } .vc--pl .vc__len { z-index: 2; }
+/* watched to the end: a check in the corner */
+.vc.is-seen .vc__pic img { opacity: .78; }
+.vc.is-seen b::before { content: "\2713\00a0"; }
+@media (max-width: 640px) { .vl__row { margin: 0 -22px; grid-auto-columns: 224px; gap: 14px; } .vl__btns { margin-left: 0; flex-basis: 100%; } .vl__btns .ido-btn { margin-left: 0; } .vl .vl__go { display: none; } }
 h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(var(--w-head, 600) + 100); }
 .sub { color: var(--ink-2); margin: 0 0 18px; font-size: calc(14.5px * var(--tz)); max-width: 46em; }
 .tiles { padding: 12px 10px; margin-bottom: 52px; }
@@ -565,6 +678,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <a class="o-brand" href="/">{ORIGIN_MARK}<span>AI Engineer, <i>from zero</i></span></a>
   <span class="o-top__sp"></span>
   <nav class="nav" aria-label="Main">
+    <a class="hide-s" href="#videos">Videos</a>
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
     <a class="hide-s" href="/route/">Short course</a>
@@ -630,6 +744,13 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     <div class="ido-card stat"><b>{hours[0]} to {hours[1]}</b><span>hours in all: text, labs, tasks and videos</span></div>
   </div>
 
+  <section id="videos" aria-labelledby="videos-h">
+    <h2 id="videos-h">Video playlists</h2>
+    <p class="sub">Each lesson has one video with chapters. Watch the core videos first, or open the playlist of one section.</p>
+    {video_rows()}
+  </section>
+<script>{VIDEOS_JS}</script>
+
   <section id="how" aria-labelledby="how-h">
     <h2 id="how-h">How a lesson works</h2>
     <p class="sub">Most lessons have these five things. The same voice speaks in the diagram, the video and the Listen track.</p>
@@ -687,5 +808,7 @@ out = pathlib.Path(os.environ.get("AFZ_OUT", WEB)) / "home/index.html"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.parent.mkdir(exist_ok=True)
 out.write_text(page)
+for f in THUMBS.glob("*.webp") if THUMBS.exists() else ():   # the picture of a film that is not there any more
+    if f.name not in KEPT: f.unlink()
 print(f"landing: {out.relative_to(REPO) if out.is_relative_to(REPO) else out} ({n_lessons} lessons in {n_sections} sections and {len(appx_lids)} in the appendix, "
       f"{len(LESSONS)} in the map; {hours[0]} to {hours[1]} hours; {n_videos} videos, {len(AUDIO_LIDS)} Listen tracks)")
