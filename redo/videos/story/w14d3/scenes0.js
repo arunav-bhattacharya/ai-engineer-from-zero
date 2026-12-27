@@ -1,5 +1,5 @@
 /* Step 1, the opening: Zoe in the office, and beside her the full window of the video call: the interviewer, the spoken words and the shared whiteboard. No panel "Behind the scene": both people see all of it. Zoe draws AI agent, Machine, Customer, and the first payment goes through.
-   The interviewer takes the machine away, only its place stays. A new machine comes, knows nothing and pays again. At the title the board gets a history, and the customer pays one time. */
+   The interviewer takes the machine away, only its place stays. A new machine comes, knows nothing and pays again. At the title the payment has the same key as before (step 9: the history alone does not save the customer), and the customer pays one time. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc, MX = 326, MW = 204, CX = 584, CW = 200, RY = 300, RH = 104, QY = 486;
   var arrow = function (x1, y1, x2, y2) { var v = x1 === x2; return '<path d="M' + x1 + ' ' + y1 + (v ? 'V' + (y2 - 12) : 'H' + (x2 - 12)) + '" stroke="#2E5FB4" stroke-width="5" fill="none"/><path d="' + (v ? 'M' + (x2 - 11) + ' ' + (y2 - 17) + 'h22l-11 16z' : 'M' + (x2 - 17) + ' ' + (y2 - 11) + 'v22l16-11z') + '" fill="#2E5FB4"/>'; };
@@ -17,14 +17,14 @@
         + T.bar('n', MX, RY, MW, RH, 'New machine', { fill: T.BLUE, c: '#fff', b: 1, z: 27, mid: 1 }) + T.bar('m', MX, RY, MW, RH, 'Machine', { fill: T.BLUE, c: '#fff', b: 1, z: 28, mid: 1 }) + '</div>'
       + T.g('pt', T.svg('<path d="M' + (MX + 26) + ' ' + (RY + 74) + 'l0 32l8 -7l5.500 12.500l7 -3l-5.500 -12l10.500 -1.200Z" fill="#fff" stroke="' + T.INK + '" stroke-width="2.2" stroke-linejoin="round"/>' + T.box(MX + 52, RY + 86, 122, 36, 12, T.INK, 1.6, '#fff')) + T.row(MX + 52, RY + 86, 36, 'Interviewer', 21, { c: '#fff', b: 1, w: 122, al: 'center' }));
   };
-  // beside the title: the same drawing from top to bottom, and the history between the machine and the customer
+  // beside the title: the same drawing from top to bottom, and the key between the machine and the customer
   var fin = function (B, T) {
     var x = B.x + 26, w = B.w - 52, y = B.y + 26, cx = x + w / 2;
     return T.svg(arrow(cx, y + 84, cx, y + 112) + arrow(cx, y + 204, cx, y + 232) + arrow(cx, y + 312, cx, y + 340)) + T.bar('fa', x, y, w, 84, 'AI agent', { fill: '#C6D9F6', b: 1, z: 27, mid: 1 }) + T.bar('fm', x, y + 112, w, 92, 'New machine', { fill: T.BLUE, c: '#fff', b: 1, z: 30, mid: 1 })
-      + T.g('fd', T.svg(T.dash(x, y + 232, w, 80, 11))) + T.bar('fh', x, y + 232, w, 80, 'History: paid', { fill: '#CFE8DF', b: 1, z: 28, mid: 1 })
+      + T.g('fd', T.svg(T.dash(x, y + 232, w, 80, 11))) + T.bar('fh', x, y + 232, w, 80, 'Same key: paid', { fill: '#CFE8DF', b: 1, z: 28, mid: 1 })
       + T.svg(T.box(x, y + 340, w, 240, 13, '#F3F6FB', 1.3)) + T.row(x, y + 350, 46, 'Customer', 26, { b: 1, w: w, al: 'center' }) + paid(T, 'f1', x + 18, y + 402, w - 36, 74) + paid(T, 'f2', x + 18, y + 488, w - 36, 74, 1);
   };
-  sc = k.scr({ id: 'p1', pair: 'zoe-office', clean: 1, tag: 'Zoe, developer', sad: [4, '@again'], three: [0], off: [6, '@platform'], ray: [0, ''], shift: { x: 70 }, big: { x: 70 }, free: free, fin: fin });
+  sc = k.scr({ id: 'p1', pair: 'zoe-office', clean: 1, tag: 'Zoe, developer', sad: [4, '@again'], three: [0], off: [6, '@platform'], cue: { want: ['One payment', [3, '@payment']], got: ['Two payments', [5, '@two']] }, ray: [0, ''], shift: { x: 70 }, big: { x: 70 }, free: free, fin: fin });
   // the call: who speaks, and the words
   sc.play('talk0', {}, [[2, '@your', { o: 0 }, 200], [3, '@this', { o: 1 }, 200], [4, '@new', { o: 0 }, 200]]); sc.play('talk1', { o: 0 }, [[2, '@your', { o: 1 }, 200], [2, '@wait', { o: 0 }, 200]]);
   sc.play('w1', {}, [[2, '@your', { o: 0 }, 160]]); sc.play('w2', { in: 1 }, [[2, '@your', {}, 300, -140], [3, '@away', { o: 0 }, 160, -300]]); sc.play('w3', { in: 1 }, [[3, '@this']]);
@@ -36,7 +36,7 @@
   sc.play('q0', {}, [[3, '@this', { o: 0 }, 200]]); sc.play('q1', { in: 1 }, [[3, '@stopped']]); sc.play('q2', { in: 1 }, [[5, '@no']]);
   sc.play('n', { y: -84, o: 0 }, [[4, '@new', { y: 0, o: 1 }, 480]]); sc.play('kn', { in: 1 }, [[4, '@know']]);
   sc.play('p2', { x: MX + MW / 2 - CX - CW / 2, y: -53, s: .5, o: 0 }, [[4, '@pays', { x: 0, y: 0, s: 1, o: 1 }, 700, 200]]); sc.fade('p2r', 0, [[4, '@again', 1, 260]]);
-  // beside the title: the history comes, and the second payment goes
+  // beside the title: the key comes, and the second payment goes
   sc.play('fh', { in: 1 }, [[6, '@keeps', {}, 360]]); sc.play('fd', {}, [[6, '@keeps', { o: 0 }, 160, -300]]); sc.play('f2', {}, [[6, '@work', { x: 60, o: 0 }, 420]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Agent', 'platform'], ['It keeps the work,', 'the secrets and the limits'], { on: 6, wait: '@platform+300' }, '@keeps', 104) + t.promise(92, 462, [['Survive a crash', '@survives'], ['Guard the secrets', '@guards'], ['Stop a run in time', '@stops']], 7) };

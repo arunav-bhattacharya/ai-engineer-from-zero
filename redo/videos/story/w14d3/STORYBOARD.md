@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One box goes out |  | 40 s |
-| 2 | What makes it hard |  | 35 s |
-| 3 | The form with a number |  | 28 s |
-| 4 | A new form pays again |  | 24 s |
-| 5 | The design on one page |  | 31 s |
-| 6 | Not each request needs an agent |  | 31 s |
-| 7 | The crash, for real |  | 30 s |
-| 8 | The run reads its history |  | 28 s |
-| 9 | Same step, same key |  | 33 s |
-| 10 | Keys behind one door |  | 29 s |
-| 11 | Two of three powers |  | 27 s |
-| 12 | A run that does not stop |  | 32 s |
-| 13 | Who builds it like this? |  | 30 s |
-| 14 | How much platform do you need? |  | 34 s |
-| 15 | Dos and don'ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 34 s |
+| 1 | One box goes out |  | 39 s |
+| 2 | What makes it hard |  | 34 s |
+| 3 | The form with a number |  | 27 s |
+| 4 | A new form pays again |  | 23 s |
+| 5 | The design on one page |  | 30 s |
+| 6 | Not each request needs an agent |  | 30 s |
+| 7 | The crash, for real |  | 29 s |
+| 8 | The run reads its history |  | 27 s |
+| 9 | Same step, same key |  | 32 s |
+| 10 | Keys behind one door |  | 28 s |
+| 11 | Two of three powers |  | 26 s |
+| 12 | A run that does not stop |  | 31 s |
+| 13 | Who builds it like this? |  | 29 s |
+| 14 | How much platform do you need? |  | 33 s |
+| 15 | Dos and don'ts |  | 33 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:21.
+Total: about 8:05.
 
 ### 1. One box goes out
 
