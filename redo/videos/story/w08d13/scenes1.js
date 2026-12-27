@@ -1,6 +1,7 @@
 /* Steps 2 to 8: the assistant and the tests, the wet spot, the names, the table of rounds, the two signs, the cause, the list. */
 (function () {
   var k = KIT, S = k.S, t = k.b13, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, text = k.text, draw = k.draw, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, X = 96, K = C2.k, f = C2.f, q = C2.s;
+  var red = function (s) { return '<tspan fill="#FF6B5E">' + s + '</tspan>'; };
   var L = function (b, y, d) { return Math.max(0, k.when(b, y, 0) + (d || 0)); }, PL = '#84749B', TE = '#5E9698', BL = '#8DA3C4', OL = '#8E9F66', RE = '#C07F6E', P = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -13, ry: -8 }; };
   var T5 = k.T5 = ['on_time', 'grace', 'normal', 'maximum', 'minimum'];
 
@@ -10,8 +11,8 @@
     s += w.who('Olivia', 937, 250, 1.55, { on: 0, now: ['1@olivia', '4@she'] });
     s += w.ide(X, 108, W, 152, 'fees.py', { on: 2, now: ['2@function'], wait: '@assistant' }, 'Python') + w.src(X + 12, 194, W - 24, 1, K('def') + ' ' + f('late_fee') + '(amount, days_late):', { on: 2, wait: '@function' }) + w.src(X + 12, 234, W - 24, 2, '    ' + K('return') + ' amount * 0.1', { on: 2, wait: '@function' });
     s += w.term(X, 284, W, 264, 'pytest', { on: 1, now: ['2@tests'], wait: '@loops' });
-    T5.forEach(function (n, i) { s += w.cmd(X + 12, 360 + i * 40, W - 24, (i < 4 ? 'FAILED  ' : 'PASSED  ') + 'test_' + n, { on: 2, off: i === 0 || i === 4 ? '6@four' : undefined, now: i === 1 ? ['3@days'] : [], wait: L(2, '@four') + i * 80 }, i < 4 ? 1 : 0); });
-    s += w.cmd(X + 12, 360, W - 24, 'PASSED  test_on_time   then FAILED again', { on: 6, now: ['6@red'], wait: '@four' }, 1) + w.cmd(X + 12, 520, W - 24, 'FAILED  test_minimum   then PASSED again', { on: 6, now: ['6@green'], wait: '@four' });
+    T5.forEach(function (n, i) { s += w.cmd(X + 12, 360 + i * 40, W - 24, (i < 4 ? red('FAILED  test_' + n) : 'PASSED  test_' + n), { on: 2, off: i === 0 || i === 4 ? '6@four' : undefined, now: i === 1 ? ['3@days'] : [], wait: L(2, '@four') + i * 80 }, i < 4 ? 1 : 0); });
+    s += w.cmd(X + 12, 360, W - 24, 'PASSED  test_on_time   ' + red('then FAILED again'), { on: 6, now: ['6@red'], wait: '@four' }, 1) + w.cmd(X + 12, 520, W - 24, red('FAILED  test_minimum') + '   then PASSED again', { on: 6, now: ['6@green'], wait: '@four' });
     s += w.ltag('Two days late: no fee', 690, 352, { on: 3, now: ['3@days'], wait: '@days' });
     // her assistant is Claude Code: the same dark terminal as in step 8
     s += w.claude(690, 386, 494, 206, { on: 2, now: [], wait: '@assistant' }, { cwd: '~/bill-app', plain: 1 }) + w.ask(702, 526, 470, { on: 2, off: '4@four', wait: '@assistant' }) + w.you(702, 526, 470, '4 of 5 tests failed, fix it', { on: 4, now: ['4@fix'], wait: '@four' }) + w.did(702, 566, 470, 'Update', 'fees.py', { on: 5, now: ['5@guess'], wait: '@guess' });
@@ -22,13 +23,18 @@
   // step 3: the wet spot
   S[3] = function () {
     var WX = 96, WY = 128, Z = 700, W = 480, s = '', wall = function (st, o) { return part(draw('BigWall', WX, WY, 1.2, { s: st }), KP(o)); };
-    s += wall('paint', { on: 0, off: '4@back' }) + wall('back', { on: 4, wait: '@back' }) + part('<ellipse cx="' + (WX + 212 * 1.2) + '" cy="' + (WY + 136 * 1.2) + '" rx="88" ry="84" fill="none" stroke="' + NAVY + '" stroke-width="2.6"/>', KP({ on: 4, wait: '@spot' }));
+    // the wet spot is there from the start; the builder paints one stripe, then the full spot; in 4 it comes through the new paint
+    var HX = 219, HY = 440, UX = .672, UY = -.741, CX = 350, CY = 291, R = 202, ro = function (d) { return [UX * d, UY * d]; };
+    s += wall('wet', { on: 0, off: '4@back' }) + part('<path class="wire" pathLength="1" d="M' + (CX - UX * 52) + ',' + (CY - UY * 52) + ' L' + (CX + UX * 52) + ',' + (CY + UY * 52) + '" stroke="#FDFCFA" stroke-width="62" style="stroke-linecap:butt"/>', { on: 2, off: 4, cls: 'draw keep', wait: '@repairs+200' }) + wall('paint', { on: 3, off: '4@back', wait: '@two' }) + wall('back', { on: 4, wait: '@back' }) + part('<ellipse cx="' + (WX + 212 * 1.2) + '" cy="' + (WY + 136 * 1.2) + '" rx="88" ry="84" fill="none" stroke="' + NAVY + '" stroke-width="2.6"/>', KP({ on: 4, wait: '@spot' }));
     s += k.solid(draw('Inspector', 560, 520, 2.5, { flip: 1 }), { on: 2, now: ['2@inspector', '5@inspector'], wait: '@inspector' }, k.halo(560, 520, 60, 26)) + k.solid(draw('Builder', 172, 526, 2.5, { tool: 'box' }), { on: 2, now: ['2@builder'], wait: '@builder' }, k.halo(172, 526, 60, 26));
+    // his paint roller on a pole, in the free hand
+    s += '<g id="rl3">' + part('<g transform="translate(' + HX + ' ' + HY + ') rotate(42.2)"><path d="M0,58 V-166" stroke="#46536E" stroke-width="8.4" stroke-linecap="round"/><path d="M0,58 V-166" stroke="#D9B98C" stroke-width="6" stroke-linecap="round"/><path d="M0,-164 V-176 H39 V-202 H33" fill="none" stroke="#5A6884" stroke-width="4" stroke-linejoin="round"/><rect x="-33" y="-' + (R + 12) + '" width="66" height="24" rx="8" fill="#fff" stroke="#46536E" stroke-width="1.8"/><path d="M-26,-' + (R - 5) + ' H26" stroke="#D5DCE8" stroke-width="4" stroke-linecap="round"/></g>', KP({ on: 2, off: 4, now: ['2@repairs'], wait: '@repairs' })) + '</g>' + part('<rect x="' + (HX - 9) + '" y="' + (HY - 8) + '" width="19" height="15" rx="6.500" transform="rotate(-48 ' + HX + ' ' + HY + ')" fill="#D8A27E" stroke="#6E4A36" stroke-width="1.3"/>', KP({ on: 2, off: 4, now: ['2@repairs'], wait: '@repairs' }));
     s += w.tag('Builder', 172, 590, { on: 2, now: ['2@builder'], wait: '@builder' }) + w.tag('Inspector', 560, 590, { on: 2, now: ['2@inspector'], wait: '@inspector' }) + w.tag('Stop!', 420, 560, { on: 5, now: ['5@stop'], wait: '@stop' });
     s += t.list(Z, 120, W, [{ ok: [3, '@three'] }, { ok: [3, '@two'], back: [4, '@back'], now: ['4@spot'] }, {}, { ok: [3, L(3, '@three') + 200] }, {}], { on: 1, now: ['1@list'], wait: '@five' });
     s += t.counts(Z, 476, W, [['5', 'First list', { on: 3, wait: '@five' }], ['3', 'Round 1', { on: 3, wait: '@three' }], ['2', 'Round 2', { on: 3, now: ['3@two'], wait: '@two' }], ['3', 'Round 3', { on: 4, now: ['4@three'], wait: '@three' }, 'up']], { on: 3, wait: '@five' });
     s += w.ltag('Find the cause', Z, 624, { on: 5, now: ['5@cause'], wait: '@cause' });
-    return { s: s };
+    var E = 'cubic-bezier(.45,0,.4,1)', lo = ro(-52), hi = ro(52), a2 = L(2, '@repairs', 0) + 200, a3 = L(3, '@then', 0);
+    return { s: s, go: { 1: function (mv) { k.fly('rl3', mv, [[0, lo, 1]]); }, 2: function (mv) { k.fly('rl3', mv, [[0, lo, 1], [a2, lo, 1, E], [a2 + 800, hi, 1, E], [a2 + 1600, lo, 1]]); }, 3: function (mv) { k.fly('rl3', mv, [[0, lo, 1], [a3, lo, 1, E], [a3 + 600, hi, 1, E], [a3 + 1200, lo, 1, E], [a3 + 1800, hi, 1, E], [a3 + 2400, lo, 1]]); } } };
   };
 
   // step 4: the names
@@ -74,7 +80,7 @@
   S[7] = function () {
     var s = '', W = 1088;
     s += w.who('Olivia', 200, 268, 1.8, { on: 0, now: ['1@olivia', '2@she'] }) + w.ltag('The loop stops', 330, 142, { on: 1, now: ['1@stops'], wait: '@stops' }) + w.txt(330, 216, 'What does the assistant know?', { on: 2, now: ['2@knows'], wait: '@looks' }, B);
-    s += w.term(X, 336, W, 144, 'One red test', { on: 3, now: ['3@reads'], wait: '@reads' }) + w.cmd(X + 12, 410, W - 24, 'FAILED test_grace: late_fee(100, 2) gave 0.67, expected 0', { on: 3, now: ['3@test'], wait: '@test' }, 1) + w.cmd(X + 12, 450, W - 24, '# rule: no fee up to 2 days late', { on: 3, now: ['3@days', '4@rule'], wait: '@days' });
+    s += w.term(X, 336, W, 144, 'One red test', { on: 3, now: ['3@reads'], wait: '@reads' }) + w.cmd(X + 12, 410, W - 24, red('FAILED test_grace: late_fee(100, 2) gave 0.67, expected 0'), { on: 3, now: ['3@test'], wait: '@test' }, 1) + w.cmd(X + 12, 450, W - 24, '# rule: no fee up to 2 days late', { on: 3, now: ['3@days', '4@rule'], wait: '@days' });
     s += h.duo(X, 516, 530, 'In the test', 'the rule', { on: 4, now: ['4@test'], wait: '@rule' }, TE) + h.duo(654, 516, 530, 'In the message', '“fix it”', { on: 4, now: ['4@never', '5@message'], wait: '@assistant' }, RE);
     s += w.txt(790, 142, 'The model: not the problem', { on: 5, now: ['5@model'], wait: '@model' }) + w.txt(790, 190, 'The message: the problem', { on: 5, now: ['5@message'], wait: '@message' }, { s: w.bold + ';fill:' + BAD });
     return { s: s };

@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One old fact in the answer |  | 38 s |
-| 2 | Six steps for one answer |  | 32 s |
-| 3 | The steps are a graph |  | 23 s |
-| 4 | One thin pipe |  | 33 s |
-| 5 | Follow the arrows |  | 30 s |
-| 6 | A key for each result |  | 31 s |
-| 7 | Your build does this each day |  | 22 s |
-| 8 | Three calls, not six |  | 37 s |
-| 9 | What your framework runs again |  | 30 s |
-| 10 | The place of the fault |  | 21 s |
-| 11 | A pass for one exact memo |  | 34 s |
-| 12 | Two changes, one memo |  | 30 s |
-| 13 | The test and the pull request |  | 22 s |
-| 14 | When is it worth the work? |  | 26 s |
-| 15 | Dos and don’ts |  | 34 s |
-| 16 | The whole path, and your turn |  | 36 s |
+| 1 | One old fact in the answer |  | 36 s |
+| 2 | Six steps for one answer |  | 31 s |
+| 3 | The steps are a graph |  | 22 s |
+| 4 | One thin pipe |  | 32 s |
+| 5 | Follow the arrows |  | 29 s |
+| 6 | A key for each result |  | 30 s |
+| 7 | Your build does this each day |  | 21 s |
+| 8 | Three calls, not six |  | 35 s |
+| 9 | What your framework runs again |  | 29 s |
+| 10 | The place of the fault |  | 20 s |
+| 11 | A pass for one exact memo |  | 33 s |
+| 12 | Two changes, one memo |  | 29 s |
+| 13 | The test and the pull request |  | 21 s |
+| 14 | When is it worth the work? |  | 25 s |
+| 15 | Dos and don’ts |  | 33 s |
+| 16 | The whole path, and your turn |  | 35 s |
 
-Total: about 7:57.
+Total: about 7:42.
 
 ### 1. One old fact in the answer
 

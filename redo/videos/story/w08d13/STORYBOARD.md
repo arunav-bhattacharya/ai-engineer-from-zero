@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Right, and wrong again |  | 41 s |
-| 2 | The same thing at your desk |  | 34 s |
-| 3 | A wet spot on the wall |  | 27 s |
-| 4 | The flat in your code |  | 28 s |
-| 5 | Give each defect a name |  | 34 s |
-| 6 | Two signs to stop |  | 38 s |
-| 7 | Stop, and find the cause |  | 24 s |
-| 8 | A list in place of fix it |  | 34 s |
-| 9 | The same loop in an app |  | 37 s |
-| 10 | One record for each defect |  | 34 s |
-| 11 | One defect is not for the model |  | 31 s |
-| 12 | Three ways to end |  | 29 s |
-| 13 | How do you repair in a loop? |  | 35 s |
-| 14 | Dos and don’ts |  | 36 s |
-| 15 | The whole picture, and your turn |  | 34 s |
+| 1 | Right, and wrong again |  | 40 s |
+| 2 | The same thing at your desk |  | 33 s |
+| 3 | A wet spot on the wall |  | 26 s |
+| 4 | The flat in your code |  | 27 s |
+| 5 | Give each defect a name |  | 33 s |
+| 6 | Two signs to stop |  | 37 s |
+| 7 | Stop, and find the cause |  | 23 s |
+| 8 | A list in place of fix it |  | 33 s |
+| 9 | The same loop in an app |  | 35 s |
+| 10 | One record for each defect |  | 33 s |
+| 11 | One defect is not for the model |  | 30 s |
+| 12 | Three ways to end |  | 28 s |
+| 13 | How do you repair in a loop? |  | 34 s |
+| 14 | Dos and don’ts |  | 35 s |
+| 15 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:16.
+Total: about 8:00.
 
 ### 1. Right, and wrong again
 

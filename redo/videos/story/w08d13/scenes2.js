@@ -5,13 +5,13 @@
 
   // step 9: the payment request, round for round
   S[9] = function () {
-    var s = '', X0 = 520, DX = 130, Y0 = 208, DY = 58, I = [], F = [['Amount', 'in cents'], ['Pay date', 'not too late'], ['Memo', 'with the bill id'], ['Account', 'an id'], ['Approval', 'from a person']], RUN = [[1, 1, 1, 1, 1], [0, 1, 1, 0, 1], [0, 0, 1, 0, 1], [0, 1, 1, 0, 1]];
+    var s = '', X0 = 520, DX = 130, Y0 = 196, DY = 50, I = [], F = [['Fields', 'none is missing'], ['Amount', 'in cents'], ['Pay date', 'not too late'], ['Memo', 'with the bill id'], ['Account', 'an id'], ['Approval', 'from a person']], RUN = [[0, 1, 1, 1, 1, 1], [0, 0, 1, 1, 0, 1], [0, 0, 0, 1, 0, 1], [0, 0, 1, 1, 0, 1]];
     s += w.who('Sam', 700, 392, 1.8, { on: 1, off: 4, now: ['1@sam'], wait: '@sam' }, {}, 'Sam');
     s += w.txt(X, 138, 'The payment request of Sam', { on: 1, now: ['1@app'], wait: '@app' }, B) + ['start', '1', '2', '3'].map(function (n, r) { return w.txt(X0 + r * DX, 138, n, { on: 4, now: [], wait: '@run' }, { a: 'middle', s: w.bold }); }).join('');
-    F.forEach(function (n, i) { s += w.txt(X, Y0 + 8 + i * DY, n[0], { on: 2, now: i === 1 ? ['5@date'] : [], wait: L(2, '@reads') + i * 100 }, B) + w.txt(X + 130, Y0 + 8 + i * DY, n[1], { on: 3, now: i === 0 ? ['3@cents'] : i === 1 ? ['3@date'] : [], wait: L(3, '@rules') + i * 120 }, { c: 'k' }); });
-    RUN.forEach(function (c, r) { c.forEach(function (bad, i) { I.push({ k: 'f' + r + i + 'x', t: '', w: 100, h: 40, c: bad ? 'clay' : 'mint', d: 26, r: 10, p: P(X0 + r * DX, Y0 + i * DY), b: 4, at: L(4, ['@five', '@three', '@two', '@three#2'][r]) + i * 40, way: 'drop', up: 50, hop: i === 1 && r > 1 ? [[5, L(5, r === 2 ? '@gone' : '@back')]] : [] }); }); });
+    F.forEach(function (n, i) { s += w.txt(X, Y0 + 8 + i * DY, n[0], { on: 2, now: i === 2 ? ['5@date'] : [], wait: L(2, '@reads') + i * 100 }, B) + w.txt(X + 130, Y0 + 8 + i * DY, n[1], { on: 3, now: i === 1 ? ['3@cents'] : i === 2 ? ['3@date'] : [], wait: L(3, '@rules') + i * 120 }, { c: 'k' }); });
+    RUN.forEach(function (c, r) { c.forEach(function (bad, i) { I.push({ k: 'f' + r + i + 'x', t: '', w: 100, h: 36, c: bad ? 'clay' : 'mint', d: 26, r: 10, p: P(X0 + r * DX, Y0 + i * DY), b: 4, at: L(4, ['@five', '@three', '@two', '@three#2'][r]) + i * 40, way: 'drop', up: 50, hop: i === 2 && r > 1 ? [[5, L(5, r === 2 ? '@gone' : '@back')]] : [] }); }); });
     s += part('<path d="M' + X + ',496 H980" stroke="#D5DEEC" stroke-width="1.6"/>', KP({ on: 4, wait: '@run' })) + w.txt(X, 536, 'Defects', { on: 4, wait: '@run' }, B) + ['5', '3', '2', '3'].map(function (n, r) { return w.txt(X0 + r * DX, 536, n, { on: 4, now: ['4' + ['@five', '@three', '@two', '@three#2'][r]], wait: ['@five', '@three', '@two', '@three#2'][r] }, { a: 'middle', s: w.bold + (r === 3 ? ';fill:' + BAD : '') }); }).join('');
-    s += w.tag('Stop', 1100, 266, { on: 5, now: ['5@stops'], wait: '@stops' }) + w.block(1010, 330, 174, 66, 'The bank', '#EEF2FA', '#8DA3C4', { on: 2, now: ['2@bank'], wait: '@bank' }) + w.no(1184, 332, { on: 6, wait: '@not' });
+    s += w.tag('Stop', 1100, 280, { on: 5, now: ['5@stops'], wait: '@stops' }) + w.block(1010, 330, 174, 66, 'The bank', '#EEF2FA', '#8DA3C4', { on: 2, now: ['2@bank'], wait: '@bank' });
     s += w.ltag('The last draft does not go to the bank', X, 602, { on: 6, now: ['6@draft'], wait: '@draft' }) + w.note(660, 608, 'A real run of the lab, with only “fix it”', { on: 4, wait: '@run' });
     var D = k.blocks('p9', I, { on: 0 }, [2800, '50% 45%']); return { s: s + D.s, go: D.all(6) };
   };

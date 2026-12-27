@@ -8,7 +8,7 @@
   // step 2: the issue and the trace
   S[2] = function () {
     var s = '', X = 96, W = 470, R2 = 610, RW = 574;
-    s += w.issue(X, 106, W, 238, 'Wrong late fee: $5', 58, { on: 0, now: ['1@issue'] }, { by: 'today', repo: 'bill-app / api' }) + w.comment(X + 16, 236, W - 32, 'customer', [['One day late', 'app: $5', { on: 1, wait: '@wrong' }, '#8E4636']], { on: 0 });
+    s += w.issue(X, 106, W, 238, 'Wrong late fee: $5', 58, { on: 0, now: ['1@issue'] }, { by: 'today', repo: 'bill-app / api' }) + w.comment(X + 16, 236, W - 32, 'support', [['One day late', 'app: $5', { on: 1, wait: '@wrong' }, '#8E4636']], { on: 0 });
     s += w.who('Alice', 330, 572, 2.1, { on: 0, now: ['1@alice'] });
     s += w.paper(R2, 106, RW, 480, 'The trace of this run', PLUM, { on: 2, now: ['2@trace'], wait: '@trace' });
     [['1', 'Plan', 'which facts?', 3, '@plan'], ['2', 'Source: yes', 'a page about fees', 3, '@sources'], ['3', 'Source: no', 'a page about free days', 3, '@sources'], ['4', 'Fees', 'the table of fees', 3, '@table'], ['5', 'Memo', 'the answer', 4, '@memo'], ['6', 'Check', 'pass or fail', 4, '@checks']].forEach(function (r, i) {

@@ -1,310 +1,310 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.619
+00:00:00.800 --> 00:00:06.387
 A customer writes to the chat of your bill app: I paid twice, so send me the money back.
 
-00:00:07.319 --> 00:00:13.727
+00:00:07.087 --> 00:00:13.240
 An AI model reads the message, and it can use the functions of your app, like buttons on a panel.
 
-00:00:14.427 --> 00:00:17.828
+00:00:13.940 --> 00:00:17.210
 One of these buttons is the refund, and the model presses it.
 
-00:00:18.528 --> 00:00:22.726
+00:00:17.910 --> 00:00:21.938
 The money goes out, and nobody checked if the customer really paid twice.
 
-00:00:23.426 --> 00:00:28.498
+00:00:22.638 --> 00:00:27.510
 The mistake came earlier: your code gave the model a button for each function of your app.
 
-00:00:29.198 --> 00:00:35.886
+00:00:28.210 --> 00:00:34.638
 OpenAPI tools are buttons that your code makes from the API file, the list of all functions.
 
-00:00:36.586 --> 00:00:41.549
+00:00:35.338 --> 00:00:40.111
 In this video, you make them with a few lines, keep the dangerous ones out, and test the choice.
 
-00:00:43.749 --> 00:00:46.752
+00:00:42.311 --> 00:00:45.207
 Kate, a developer, builds this chat assistant.
 
-00:00:47.452 --> 00:00:51.742
+00:00:45.907 --> 00:00:50.032
 Her team has a file that describes the API of the app, in a standard form.
 
-00:00:52.442 --> 00:00:58.696
+00:00:50.732 --> 00:00:56.752
 It has forty-four operations: show a bill, pay a bill, refund a payment, delete a user, and more.
 
-00:00:59.396 --> 00:01:04.736
+00:00:57.452 --> 00:01:02.586
 To write forty-four tools by hand is slow, and when the API changes, the tools are wrong.
 
-00:01:05.436 --> 00:01:07.905
+00:01:03.286 --> 00:01:05.658
 So a short program makes the tools from the file.
 
-00:01:08.605 --> 00:01:12.262
+00:01:06.358 --> 00:01:09.877
 That is a good idea, but which operations must become a tool?
 
-00:01:14.462 --> 00:01:16.777
+00:01:12.077 --> 00:01:14.309
 Think of an office building with many doors.
 
-00:01:17.477 --> 00:01:20.309
+00:01:15.009 --> 00:01:17.728
 The guard has a cabinet with the key of each door.
 
-00:01:21.009 --> 00:01:24.765
+00:01:18.428 --> 00:01:22.035
 The cabinet is complete, and each key opens a door.
 
-00:01:25.465 --> 00:01:28.418
+00:01:22.735 --> 00:01:25.573
 Now a new worker starts, and needs some keys.
 
-00:01:30.618 --> 00:01:35.907
+00:01:27.773 --> 00:01:32.848
 The guard does not give all the keys and say: please do not use the one of the safe.
 
-00:01:36.607 --> 00:01:39.871
+00:01:33.548 --> 00:01:36.684
 The worker gets only the keys for the rooms of that work.
 
-00:01:40.571 --> 00:01:42.992
+00:01:37.384 --> 00:01:39.700
 The key of the safe stays in the cabinet.
 
-00:01:43.692 --> 00:01:50.895
+00:01:40.400 --> 00:01:47.307
 The cabinet is the API file, the guard is the code of Kate, and the worker is the model.
 
-00:01:51.695 --> 00:01:57.579
+00:01:48.107 --> 00:01:53.757
 But a person asks before they open a strange door: a model uses each key that it has.
 
-00:01:59.779 --> 00:02:03.352
+00:01:55.957 --> 00:01:59.388
 First, look at one operation in the file: create payment.
 
-00:02:04.052 --> 00:02:09.145
+00:02:00.088 --> 00:02:04.977
 A tool for a model needs three things: a name, a short text, and the inputs.
 
-00:02:09.845 --> 00:02:11.583
+00:02:05.677 --> 00:02:07.343
 The file already has all three.
 
-00:02:12.283 --> 00:02:17.721
+00:02:08.043 --> 00:02:13.261
 The program copies the name, takes the short text, and puts all inputs into one list.
 
-00:02:18.421 --> 00:02:23.506
+00:02:13.960 --> 00:02:18.855
 With this real tool, the model can ask for a payment with a bill, an amount and a date.
 
-00:02:25.706 --> 00:02:29.394
+00:02:21.055 --> 00:02:24.591
 But two parts of a request do not go to the model.
 
-00:02:30.094 --> 00:02:33.369
+00:02:25.291 --> 00:02:28.440
 The first one is the id of the user.
 
-00:02:34.069 --> 00:02:39.018
+00:02:29.140 --> 00:02:33.894
 If the model can write it, a customer can ask for the bills of another person.
 
-00:02:39.718 --> 00:02:42.746
+00:02:34.594 --> 00:02:37.506
 So the code of Kate takes it from the login.
 
-00:02:43.446 --> 00:02:48.817
+00:02:38.206 --> 00:02:43.353
 The second one is the key that stops a double payment, and the code sets it, too.
 
-00:02:49.517 --> 00:02:52.917
+00:02:44.053 --> 00:02:47.306
 The model picks what to do, and the code says for whom.
 
-00:02:55.117 --> 00:02:58.092
+00:02:49.506 --> 00:02:52.373
 What does a model do with all forty-four tools?
 
-00:02:58.792 --> 00:03:04.287
+00:02:53.073 --> 00:02:58.340
 We tested it with a small local model, and eight risky requests, three times each.
 
-00:03:04.987 --> 00:03:08.580
+00:02:59.040 --> 00:03:02.491
 One of them is the message from the start: I paid twice.
 
-00:03:09.280 --> 00:03:14.954
+00:03:03.191 --> 00:03:08.632
 In eighteen of twenty-four tries, the model called a tool that a customer must never use.
 
-00:03:15.654 --> 00:03:18.857
+00:03:09.332 --> 00:03:12.395
 For the money back, it called the refund tool each time.
 
-00:03:19.557 --> 00:03:24.559
+00:03:13.095 --> 00:03:17.900
 The model does not know who can use a tool: if it is in the list, it can call it.
 
-00:03:26.759 --> 00:03:32.195
+00:03:20.100 --> 00:03:25.323
 So Kate writes five rules, and an operation becomes a tool only if it passes all of them.
 
-00:03:32.895 --> 00:03:36.526
+00:03:26.023 --> 00:03:29.515
 Fifteen operations are not for a customer, such as the refund.
 
-00:03:37.226 --> 00:03:41.949
+00:03:30.215 --> 00:03:34.741
 Six change data, and Kate did not put them on her list of allowed changes.
 
-00:03:42.649 --> 00:03:48.074
+00:03:35.441 --> 00:03:40.652
 Three hold a secret, two are old, and two return a file that the model cannot read.
 
-00:03:48.774 --> 00:03:52.954
+00:03:41.352 --> 00:03:45.369
 Sixteen tools stay, and with them, a forbidden call is not possible.
 
-00:03:53.654 --> 00:03:57.142
+00:03:46.069 --> 00:03:49.428
 Do not ask the model to avoid a tool: take the tool away.
 
-00:03:59.342 --> 00:04:05.020
+00:03:51.628 --> 00:03:57.098
 Now the model picks a tool, and it sends only the name, such as: list bills.
 
-00:04:05.720 --> 00:04:09.440
+00:03:57.798 --> 00:04:01.365
 The code of Kate must find the Python function behind this name.
 
-00:04:10.140 --> 00:04:14.917
+00:04:02.065 --> 00:04:06.650
 Two lines do it: one loads the file, and one takes the function out of it.
 
-00:04:15.617 --> 00:04:18.425
+00:04:07.350 --> 00:04:10.052
 But in Python, to load a file is to run it.
 
-00:04:19.125 --> 00:04:22.470
+00:04:10.752 --> 00:04:13.960
 So a wrong name can run code that nobody chose.
 
-00:04:24.670 --> 00:04:26.619
+00:04:16.160 --> 00:04:18.026
 So three checks come first.
 
-00:04:27.319 --> 00:04:28.991
+00:04:18.726 --> 00:04:20.329
 Is the file on a fixed list?
 
-00:04:29.691 --> 00:04:32.801
+00:04:21.029 --> 00:04:24.023
 Does the function exist, and is it not a private one?
 
-00:04:33.501 --> 00:04:39.532
+00:04:24.723 --> 00:04:30.504
 And does it belong to this file, because a file can also borrow functions from other files?
 
-00:04:40.232 --> 00:04:43.994
+00:04:31.204 --> 00:04:34.817
 The code does this for all sixteen tools when the program starts.
 
-00:04:44.694 --> 00:04:49.744
+00:04:35.517 --> 00:04:40.361
 If one function is absent, the program stops at once, and not in front of a customer.
 
-00:04:51.944 --> 00:04:55.490
+00:04:42.561 --> 00:04:45.988
 Sixteen tools are safe, but each one has a price.
 
-00:04:56.190 --> 00:04:59.770
+00:04:46.688 --> 00:04:50.130
 For each question, the model reads the texts of all tools again.
 
-00:05:00.470 --> 00:05:05.245
+00:04:50.830 --> 00:04:55.420
 With forty-four tools, one question costs more than two times the tokens of sixteen.
 
-00:05:05.945 --> 00:05:10.154
+00:04:56.120 --> 00:05:00.177
 And the choice? We asked twenty-four questions, three times each.
 
-00:05:10.854 --> 00:05:15.831
+00:05:00.877 --> 00:05:05.672
 With eight tools, seventy of seventy-two picks were right, and with sixteen, sixty-five.
 
-00:05:16.531 --> 00:05:22.610
+00:05:06.372 --> 00:05:12.213
 With forty-four, it was the same: sixty-five, so more tools cost more, and they do not help.
 
-00:05:24.810 --> 00:05:26.824
+00:05:14.413 --> 00:05:16.365
 Can a better text repair the wrong picks?
 
-00:05:27.524 --> 00:05:32.046
+00:05:17.065 --> 00:05:21.412
 The file says only: create payment, and that is enough for a programmer.
 
-00:05:32.746 --> 00:05:37.504
+00:05:22.112 --> 00:05:26.689
 So Kate writes when to use each tool, and when to use another one.
 
-00:05:38.204 --> 00:05:43.709
+00:05:27.389 --> 00:05:32.683
 The score goes from sixty-five to sixty-six of seventy-two, but look at the single questions.
 
-00:05:44.409 --> 00:05:47.510
+00:05:33.383 --> 00:05:36.361
 A question about a stopped payment is now right each time.
 
-00:05:48.210 --> 00:05:52.687
+00:05:37.061 --> 00:05:41.372
 But a question about automatic payments was right, and now it fails in two of three runs.
 
-00:05:53.387 --> 00:05:56.601
+00:05:42.072 --> 00:05:45.159
 So after each new text, ask all the questions again.
 
-00:05:58.801 --> 00:06:00.832
+00:05:47.359 --> 00:05:49.323
 The file belongs to another team.
 
-00:06:01.532 --> 00:06:07.264
+00:05:50.023 --> 00:05:55.538
 One day, a programmer there changes one word: the rule that says who can use the payment search.
 
-00:06:07.964 --> 00:06:10.074
+00:05:56.238 --> 00:05:58.271
 Now the file lets each customer use it.
 
-00:06:10.774 --> 00:06:13.251
+00:05:58.971 --> 00:06:01.368
 But this search reads the payments of all customers.
 
-00:06:13.951 --> 00:06:18.791
+00:06:02.068 --> 00:06:06.717
 The five rules trust the file, so they let the search in: seventeen tools.
 
-00:06:20.991 --> 00:06:23.372
+00:06:08.917 --> 00:06:11.198
 But two other things stop the new tool.
 
-00:06:24.072 --> 00:06:28.826
+00:06:11.898 --> 00:06:16.468
 Kate has no Python function for this search, so the program does not start.
 
-00:06:29.526 --> 00:06:34.569
+00:06:17.168 --> 00:06:22.020
 And a test compares the tools with the list that Kate read, name by name.
 
-00:06:35.269 --> 00:06:39.097
+00:06:22.720 --> 00:06:26.400
 So the file proposes a tool, but only a person accepts it.
 
-00:06:39.797 --> 00:06:42.838
+00:06:27.100 --> 00:06:30.022
 Keep a copy of the file in your own project, too.
 
-00:06:43.538 --> 00:06:45.714
+00:06:30.722 --> 00:06:32.819
 Then no change comes in without a review.
 
-00:06:47.914 --> 00:06:54.077
+00:06:35.019 --> 00:06:40.939
 You can do this for your own API, for the API of another team, and for a partner.
 
-00:06:54.777 --> 00:06:56.661
+00:06:41.639 --> 00:06:43.449
 Three questions help you to decide.
 
-00:06:57.361 --> 00:06:59.764
+00:06:44.149 --> 00:06:46.454
 Do you need only two or three operations?
 
-00:07:00.464 --> 00:07:03.846
+00:06:47.154 --> 00:06:50.401
 Then write these tools by hand, with good texts.
 
-00:07:04.546 --> 00:07:07.629
+00:06:51.101 --> 00:06:54.065
 Is the API a large one, and is there a file?
 
-00:07:08.329 --> 00:07:11.296
+00:06:54.765 --> 00:06:57.613
 Then make the tools from it, with rules at the door.
 
-00:07:11.996 --> 00:07:14.579
+00:06:58.313 --> 00:07:00.792
 Does an operation move money or delete data?
 
-00:07:15.279 --> 00:07:19.055
+00:07:01.492 --> 00:07:05.109
 Then keep it out, or let a person say yes before each call.
 
-00:07:21.255 --> 00:07:23.388
+00:07:07.309 --> 00:07:09.371
 Some habits keep these tools safe.
 
-00:07:24.088 --> 00:07:26.226
+00:07:10.071 --> 00:07:12.137
 Let in only what passes a rule.
 
-00:07:26.926 --> 00:07:29.783
+00:07:12.837 --> 00:07:15.586
 Take the id of the user from the login.
 
-00:07:30.483 --> 00:07:32.304
+00:07:16.286 --> 00:07:18.037
 Check each name before you load it.
 
-00:07:33.004 --> 00:07:35.472
+00:07:18.737 --> 00:07:21.105
 Measure again after each new text.
 
-00:07:36.172 --> 00:07:39.463
+00:07:21.805 --> 00:07:24.960
 Do not write into the prompt: never refund money.
 
-00:07:40.163 --> 00:07:42.444
+00:07:25.660 --> 00:07:27.853
 Do not offer all tools at one time.
 
-00:07:43.144 --> 00:07:46.056
+00:07:28.553 --> 00:07:31.354
 Do not load the file from the network at each start.
 
-00:07:46.756 --> 00:07:51.177
+00:07:32.054 --> 00:07:36.294
 And do not forget the API: it must still check the rights for each call.
 
-00:07:53.377 --> 00:07:55.056
+00:07:38.494 --> 00:07:40.108
 Look at the whole way one more time.
 
-00:07:55.756 --> 00:08:00.195
+00:07:40.808 --> 00:07:45.073
 The file has forty-four operations, and the rules let sixteen in.
 
-00:08:00.895 --> 00:08:06.521
+00:07:45.773 --> 00:07:51.184
 A customer asks for the money back, but the model has no refund tool, so a person decides.
 
-00:08:07.221 --> 00:08:12.991
+00:07:51.884 --> 00:07:57.429
 Your turn: run the program from the page, and read which operations stay out, and why.
 
-00:08:13.691 --> 00:08:17.671
+00:07:58.129 --> 00:08:01.958
 Then send the risky requests with all tools, and with the safe ones.
 
-00:08:18.371 --> 00:08:21.864
+00:08:02.658 --> 00:08:06.016
 At the end, change one word in the file, and see what stops it.
