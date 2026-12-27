@@ -1,13 +1,13 @@
 /* Steps 9 to 15: the broken file, near copies, the test, the cloud, when a queue helps, the rules, the whole path */
 (function () {
   var k = KIT, S = k.S, t = k.h, w = k.z, v = k.studio, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, KP = t.KP, B = t.B, C = k.tokd, at = k.flatAt, GONE = k.GONE, steps = k.stepsOf;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#C9B08F', MID = { a: 'middle', s: B.s };
+  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#5E9698', MID = { a: 'middle', s: B.s };
 
   // step 9: three tries, then the dead letter queue. Real run of bad_file.py
   S[9] = function () {
     var s = '', q = k.blocks('b9', [['f9', 'cafe.md', 'clay', 200, 200, 190, 88, 1, '@broken'], ['t1', 'Try 1', 'sand', 430, 200, 130, 80, 3, '@limit'], ['t2', 'Try 2', 'sand', 610, 200, 130, 80, 3, '@two', 0, 'after 2 s'], ['t3', 'Try 3', 'sand', 790, 200, 130, 80, 3, '@four', 0, 'after 4 s'], ['dq', 'Dead letters', 'slate', 1050, 200, 220, 96, 4, '@separate', 0, 'job and error']], '48% 32%');
     s += q.s + w.ar('M306,200 H346', [358, 200], { on: 3, wait: '@limit' }) + w.ar('M504,200 H526', [538, 200], { on: 3, wait: '@two' }) + w.ar('M684,200 H706', [718, 200], { on: 3, wait: '@four' }) + w.ar('M864,200 H916', [928, 200], { on: 4, wait: '@goes' });
-    s += w.term(96, 288, 660, 280, 'python w06/bad_file.py', { on: 1, now: [], wait: 0 }) + [['cafe.md:   try 1 failed, retry', 1, '@read', 1], ['cutoff.md: 1 embedded', 3, '@waits', 0], ['cafe.md:   try 2 failed, retry', 3, '@two', 1], ['cafe.md:   try 3 failed, dead', 4, '@third', 1], ['dead: UnicodeDecodeError', 4, '@error', 1]].map(function (r, i) { return w.cmd(108, 366 + i * 44, 636, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, r[3]); }).join('');
+    s += w.term(96, 288, 660, 280, 'python bad_file.py', { on: 1, now: [], wait: 0 }) + [['cafe.md:   try 1 failed, retry', 1, '@read', 1], ['cutoff.md: 1 embedded', 3, '@waits', 0], ['cafe.md:   try 2 failed, retry', 3, '@two', 1], ['cafe.md:   try 3 failed, dead', 4, '@third', 1], ['dead: UnicodeDecodeError', 4, '@error', 1]].map(function (r, i) { return w.cmd(108, 366 + i * 44, 636, r[3] ? '<tspan fill="#FF6B5E">' + r[0] + '</tspan>' : r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, r[3]); }).join('');
     s += w.duo(780, 288, 404, 'Some errors go away', 'This one stays', { on: 2, now: ['2@errors'], wait: '@errors' }, SAND, { on: 2, wait: '@stays' }) + w.duo(780, 404, 404, 'A limit of three tries', 'Wait longer each time', { on: 3, now: ['3@limit'], wait: '@limit' }, BLUE, { on: 3, wait: '@waits' }) + w.duo(780, 520, 404, 'The dead letter queue', 'A person looks at it', { on: 5, now: ['5@dead'], wait: '@dead' }, RED, { on: 5, wait: '@person' });
     return { s: s, dy: 0, go: steps(5, q.go) };
   };
@@ -25,7 +25,7 @@
   S[11] = function () {
     var s = '', X = 96, W = 700, R2 = 816, RW = 368, D = function (n, y, st, on, q, now) { return w.src(X + 12, y, W - 24, n, st, { on: on, now: now || [], wait: q }); };
     s += w.who('Olivia', 640, 420, 2.6, { on: 0, off: '1@writes', now: ['1@olivia'] }) + w.ide(X, 106, W, 236, 'test_pg_queue.py', { on: 1, now: ['1@test'], wait: '@writes' }) + D(1, 184, C.f('two_runs') + '(conn, plain_insert)   # stops, runs again', 2, '@test', ['2@stops']) + D(2, 224, C.k('assert') + ' ' + C.f('chunks') + '(conn) == ' + C.n('6'), 3, '@old', ['3@six']) + D(3, 264, C.f('two_runs') + '(conn, upsert)', 2, L(2, '@second'), ['2@second']) + D(4, 304, C.k('assert') + ' ' + C.f('chunks') + '(conn) == ' + C.n('3'), 3, '@fixed', ['3@three']);
-    s += w.term(X, 366, W, 154, 'python w06/crash_twice.py', { on: 3, now: [], wait: 0 }) + w.cmd(X + 12, 444, W - 24, 'plain_insert  job tries: 2, chunks: 6', { on: 3, now: ['3@six'], wait: '@six' }, 1) + w.cmd(X + 12, 488, W - 24, 'upsert        job tries: 2, chunks: 3', { on: 3, now: ['3@three'], wait: '@three' });
+    s += w.term(X, 366, W, 154, 'python crash_twice.py', { on: 3, now: [], wait: 0 }) + w.cmd(X + 12, 444, W - 24, 'plain_insert  job tries: 2, chunks: 6', { on: 3, now: ['3@six'], wait: '@six' }, 1) + w.cmd(X + 12, 488, W - 24, 'upsert        job tries: 2, chunks: 3', { on: 3, now: ['3@three'], wait: '@three' });
     s += w.duo(R2, 112, RW, 'Stop it on purpose', 'Before the delete', { on: 2, now: ['2@stops'], wait: '@stops' }, RED, { on: 2, wait: '@deleted' });
     s += w.pr(R2, 230, RW, 104, 'Add a queue', 65, { on: 4, now: ['4@pull'], wait: '@teammate' }) + w.approved(R2 + 22, 310, 'A teammate approved it', { on: 4, now: [], wait: '@says' }) + w.issue(R2, 354, RW, 128, 'Half of a page is lost', 64, { on: 4, now: ['4@closed'], wait: '@issue' }, { repo: 'help-site / api', state: 'closed' });
     s += w.duo(X, 540, 1088, 'On the live site: the age of the oldest job', 'It grows? The workers are too slow', { on: 5, now: ['5@age'], wait: '@age' }, TEAL, { on: 5, wait: '@grows' });
@@ -37,7 +37,7 @@
     var s = '', X = 96, KX = function (i) { return 180 + i * 130; }, q = k.blocks('b12', [1, 2, 3, 4, 5].map(function (n, i) { return ['kk' + i, String(n), n === 3 ? 'clay' : 'sky', KX(i), 470, 100, 72, 4, '@list', 0, '', i * 120]; }).concat([['ot', 'Other list', 'slate', 1020, 470, 210, 84, 5, '@another', 0, 'the bad record']]), '46% 74%');
     s += w.paper(X, 106, 1088, 262, 'At Amazon', NAVY, { on: 1, now: ['2@amazon'], wait: '@company' }) + [['Files table', 'S3, a bucket', 2, '@file', '@bucket'], ['Jobs table', 'SQS, a queue', 2, '@job', '@queue'], ['Worker', 'Lambda, a function', 2, '@worker', '@function'], ['Lease, dead letters', 'Settings of SQS', 3, '@lease', '@settings']].map(function (r, i) { var y = 206 + i * 42; return part('<rect class="hl" x="108" y="' + (y - 29) + '" width="1064" height="40" rx="9"/>' + text(124, y, r[0], B), KP({ on: r[2] === 2 ? 1 : r[2], now: [r[2] + (r[2] === 2 ? r[4] : r[3])], wait: r[2] === 2 ? L(1, '@job') + i * 260 : r[3] })) + w.txt(600, y, r[1], { on: r[2], now: [], wait: r[4] }); }).join('');
     s += w.txt(X, 412, 'Kafka: one long list', { on: 4, now: ['4@kafka'], wait: '@kafka' }, B) + q.s + w.tag('one position', KX(2), 548, { on: 4, now: ['4@position'], wait: '@position' }) + w.ar('M770,470 H888', [900, 470], { on: 5, wait: '@writes' });
-    s += w.ltag('Write it away, then go on', 900, 548, { on: 5, now: ['5@goes'], wait: '@goes' });
+    s += w.ltag('Write it away, then go on', 868, 548, { on: 5, now: ['5@goes'], wait: '@goes' });
     return { s: s, dy: 0, go: steps(5, q.go) };
   };
 

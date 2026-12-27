@@ -1,7 +1,7 @@
 /* Steps 2 to 8: the request that does all, the transaction, the mail room (the comparison), two workers and one job, the lease, the job that runs two times, the fixed names */
 (function () {
   var k = KIT, S = k.S, t = k.h, w = k.z, v = k.studio, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, KP = t.KP, B = t.B, C = k.tokd, at = k.flatAt, GONE = k.GONE, steps = k.stepsOf;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#C9B08F', MID = { a: 'middle', s: B.s };
+  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#5E9698', MID = { a: 'middle', s: B.s };
 
   // step 2: the issue, and one request with four things in it
   S[2] = function () {
@@ -27,13 +27,20 @@
   // step 4: the mail room
   S[4] = function () {
     var R = { n: 'MailRoom', x: 446, y: 440, f: 1.7, U: 118, V: 76 }, X = 850, W = 334, s = t.room(R, { on: 0, now: ['1@mail'] });
-    s += t.tick(R, 1, t.C.blue, { on: 1, now: ['1@ticket'], wait: '@ticket' }) + t.tick(R, 2, t.C.blue, { on: 1, wait: '@rail' }) + t.tick(R, 3, t.C.red, { on: 3, now: ['3@ticket'], wait: '@back' });
+    s += t.tick(R, 2, t.C.blue, { on: 0, now: [] });
     s += t.put(R, 'ParcelBox', 82, 66, { on: 4, now: ['4@shelf'], wait: '@goes' }, {}, 36, 18);
-    s += t.put(R, 'ServiceDesk', -62, 4, { on: 0, now: ['1@desk'] }, { who: t.DESK }, 0, 38) + t.who(R, 40, 12, t.CL1, { on: 2, off: '3@home', now: ['2@clerk'], wait: '@clerk' }, { pose: 'work' }) + t.who(R, 40, 12, t.CL2, { on: 3, now: ['3@next', '5@clerk'], wait: '@next' }, { pose: 'work' }) + t.put(R, 'PackTable', 40, -18, { on: 0, now: [] }, {}, 0, 36) + t.put(R, 'ParcelBox', 40, -18, { on: 2, off: '4@goes', now: ['2@parcel'], wait: '@takes' }, {}, 28, 18);
-    s += t.put(R, 'ParcelBox', -62, 4, { on: 1, off: 2, now: ['1@parcel'], wait: '@parcel' }, {}, 37, 18);
+    s += t.put(R, 'ServiceDesk', -62, 4, { on: 0, now: ['1@desk'] }, { who: t.DESK }, 0, 38) + t.who(R, 40, 12, t.CL1, { on: 2, off: '3@ticket', now: ['2@clerk', '3@clerk'], wait: '@clerk' }, { pose: 'work' }) + t.who(R, 40, 12, t.CL2, { on: 3, now: ['3@next', '5@clerk'], wait: '@next' }, { pose: 'work' }) + t.put(R, 'PackTable', 40, -18, { on: 0, now: [] }, {}, 0, 36) + t.put(R, 'ParcelBox', 40, -18, { on: 2, off: '4@goes', now: ['2@parcel'], wait: '@takes' }, {}, 28, 18);
+    s += t.put(R, 'ParcelBox', -62, 4, { on: 1, off: 2, now: ['1@parcel'], wait: '@parcel' }, {}, 37, 18) + t.who(R, -84, -46, { who: 'cu16' }, { on: 0, off: '2@go+500', now: ['2@visitor'] }, {}, 'vi4');
+    // one ticket and its way: on the rail, in the hand of the clerk, back on the rail, in the hand of the next clerk (owner, 26 December: show what the voice says)
+    s += '<g id="ti4">' + t.tick(R, 1, t.C.blue, { on: 1, off: '4@goes', now: ['1@ticket', '2@ticket', '3@ticket', '5@ticket'], wait: '@ticket' }) + '</g>';
+    var hk = t.at(R, -45.5, 76, 54.5), cl = t.at(R, 40, 12), hd = [cl[0] + 32 - hk[0], cl[1] - 84 - hk[1]], E = 'ease-in-out', go = steps(5, function (n, mv) {
+      var a = L(2, '@takes'), b = L(3, '@ticket'), c = L(3, '@takes'), g = L(2, '@go');
+      if (n < 2) k.fly('ti4', false, [[0, [0, 0], 1]]); if (n === 2) { k.fly('ti4', mv, [[0, [0, 0], 1], [a, [0, 0], 1, E], [a + 800, hd, 1]]); k.fly('vi4', mv, [[0, [0, 0], 1], [g, [0, 0], 1, E], [g + 900, [-46, 23], 1]]); }
+      if (n === 3) k.fly('ti4', mv, [[0, hd, 1], [b, hd, 1, E], [b + 800, [0, 0], 1], [c, [0, 0], 1, E], [c + 700, hd, 1]]); if (n > 3) k.fly('ti4', false, [[0, hd, 1]]);
+    });
     s += w.duo(X, 106, W, 'Front desk', 'Takes it, hangs a ticket', { on: 1, now: ['1@front'], wait: '@front' }, BLUE, { on: 1, wait: '@ticket' }) + w.duo(X, 222, W, 'A clerk is sick', 'The ticket goes back', { on: 3, now: ['3@sick'], wait: '@sick' }, SAND, { on: 3, wait: '@back' }) + w.duo(X, 338, W, 'No address', 'A shelf for the manager', { on: 4, now: ['4@address'], wait: '@address' }, RED, { on: 4, wait: '@shelf' });
-    s += w.duo(X, 454, W, 'Ticket: the job', 'Clerk: the worker', { on: 5, now: ['5@ticket'], wait: '@ticket' }, TEAL, { on: 5, wait: '@clerk' });
-    return { s: s };
+    s += w.tag('Parcel: the file', X + W / 2, 476, { on: 5, now: ['5@parcel'], wait: '@parcel' }) + w.duo(X, 516, W, 'Ticket: the job', 'Clerk: the worker', { on: 5, now: ['5@ticket'], wait: '@ticket' }, TEAL, { on: 5, wait: '@clerk' });
+    return { s: s, go: go };
   };
 
   // step 5: two workers, one job. Real runs of two_workers.py
@@ -41,7 +48,7 @@
     var s = '', J = [200, 400, 600], q = k.blocks('b5', J.map(function (y, i) { return ['jb' + i, 'Job ' + (i + 1), 'sand', 200 + i * 190, 190, 150, 78, 1, '@files', 0, '', i * 160]; }).concat([['wa', 'Worker 1', 'violet', 260, 350, 190, 78, 1, '@worker'], ['wb', 'Worker 2', 'blue', 520, 350, 190, 78, 1, '@one', 0, '', 200]]), '30% 40%', v.glass('l5', 178, 118, '', { d: 92, r: 22, e: 7 })), g = at(200, 190);
     s += q.s + t.ar('M240,302 L214,254', [208, 243], { on: 2, wait: '@both' }, null, { a: -118 }) + t.ar('M470,302 L262,246', [250, 242], { on: 2, off: 4, wait: L(2, '@both') + 260 }, RED, { a: -164 }) + t.ar('M500,302 L418,250', [408, 243], { on: 5, wait: '@skips' }, null, { a: -147 });
     s += w.tag('both start it', 620, 262, { on: 2, off: 4, now: ['2@start'], wait: '@start' }) + w.tag('a lock', 200, 112, { on: 4, now: ['4@locks'], wait: '@locks' });
-    s += w.term(96, 432, 700, 152, 'python w06/two_workers.py', { on: 3, now: ['3@test'], wait: 0 }) + w.cmd(108, 510, 676, 'read, then mark  200 jobs, 169 ran again', { on: 3, now: ['3@hundred'], wait: '@sixty' }, 1) + w.cmd(108, 554, 676, 'SKIP LOCKED      200 jobs,   0 ran again', { on: 5, now: ['5@exactly'], wait: '@test' });
+    s += w.term(96, 432, 700, 152, 'python two_workers.py', { on: 3, now: ['3@test'], wait: 0 }) + w.cmd(108, 510, 676, 'read, then mark  200 jobs, 169 ran again', { on: 3, now: ['3@hundred'], wait: '@sixty' }, 1) + w.cmd(108, 554, 676, 'SKIP LOCKED      200 jobs,   0 ran again', { on: 5, now: ['5@exactly'], wait: '@test' });
     s += w.duo(820, 112, 364, 'The same moment', 'Both read the same job', { on: 2, now: ['2@moment'], wait: '@moment' }, RED, { on: 2, wait: '@both' }) + w.duo(820, 230, 364, 'Find and lock: one step', 'One line in the query', { on: 4, now: ['4@step'], wait: '@finds' }, GREEN, { on: 4, wait: '@step' });
     s += w.ide(820, 348, 364, 112, 'claim()', { on: 4, now: ['4@line'], wait: '@line' }) + w.src(832, 428, 340, 1, C.k('FOR UPDATE SKIP LOCKED'), { on: 4, now: ['4@line', '5@skips'], wait: L(4, '@line') + 200 }) + w.duo(820, 484, 364, 'Skip a locked job', 'Take the next one', { on: 5, now: ['5@skips'], wait: '@skips' }, BLUE);
     return { s: s, dy: 0, go: steps(5, function (n, m) { q.go(n, m); v.move('l5', false, [[0, n >= 4 ? g : GONE]]); if (n === 4) v.move('l5', m, v.drop(g, L(4, '@locks', 0), 600, 24)); }) };
@@ -64,15 +71,15 @@
   function rows(id, bad) { return [0, 1, 2].map(function (i) { return [id + i, CH[i], bad ? 'clay' : 'mint', 520 + i * 150, bad ? 330 : 210, 136, 78]; }); }
   S[7] = function () {
     var s = '', q = k.blocks('b7', [['wk7', 'Worker 1', 'violet', 220, 210, 200, 84, 1, '@worker', 2], ['wx7', 'Worker 1', 'clay', 220, 210, 200, 84, 2, '@saved', 0, 'stopped'], ['wn7', 'Worker 2', 'blue', 220, 330, 200, 84, 3, '@second'], ['jb7', 'Job', 'sand', 220, 330, 200, 84, 1, '@job', 3]].concat(rows('p7', 0).map(function (r, i) { return r.concat([2, '@three', 0, '', i * 160, 26]); }), rows('d7', 1).map(function (r, i) { return r.concat([3, '@adds', 0, '', i * 180, 26]); })), '40% 38%');
-    s += q.s + w.txt(446, 134, 'The search', { on: 2, now: ['2@pieces', '4@search'], wait: '@three' }, B) + w.ar('M330,210 H424', [436, 210], { on: 2, wait: '@saved' }) + w.ar('M330,330 H424', [436, 330], { on: 3, wait: '@second' }) + w.tag('no delete yet', 220, 134, { on: 2, now: ['2@delete'], wait: '@not' });
-    s += w.duo(930, 142, 254, '6 pieces', 'And not 3', { on: 4, now: ['4@six'], wait: '@six' }, RED) + w.duo(930, 262, 254, 'No error', 'The insert is fine', { on: 5, now: ['5@error'], wait: '@shows' }, SAND);
-    s += w.term(96, 420, 1088, 196, 'python w06/crash_twice.py', { on: 4, now: [], wait: 0 }) + w.cmd(108, 498, 1064, 'plain_insert   job tries: 2, chunks: 6', { on: 4, now: ['4@six'], wait: '@six' }, 1) + w.cmd(108, 540, 1064, '   0.903  the fee           place 1', { on: 4, now: ['4@one'], wait: '@one' }) + w.cmd(108, 582, 1064, '   0.903  the fee again     place 2', { on: 4, now: ['4@two', '5@falls'], wait: '@two' }, 1);
+    s += q.s + w.txt(446, 134, 'The search', { on: 2, now: ['2@pieces', '4@search'], wait: '@three' }, B) + w.ar('M330,210 H424', [436, 210], { on: 2, wait: '@saved' }) + w.ar('M330,330 H424', [436, 330], { on: 3, wait: '@second' }) + w.txt(610, 134, 'Test page: fees.md, 3 pieces', { on: 2, wait: '@three' }, { c: 'k' }) + w.tag('no delete yet', 220, 134, { on: 2, now: ['2@delete'], wait: '@not' });
+    s += w.duo(930, 142, 254, '6 pieces', 'And not 3', { on: 4, now: ['4@six'], wait: '@six' }, RED) + w.duo(930, 262, 254, 'No error', 'The insert is fine', { on: 5, now: ['5@error'], wait: '@shows' }, SAND) + w.tag('Useful piece: out', 1057, 388, { on: 5, now: ['5@falls'], wait: '@useful' });
+    s += w.term(96, 420, 1088, 196, 'python crash_twice.py', { on: 4, now: [], wait: 0 }) + w.cmd(108, 498, 1064, '<tspan fill="#FF6B5E">' + 'plain_insert   job tries: 2, chunks: 6' + '</tspan>', { on: 4, now: ['4@six'], wait: '@six' }, 1) + w.cmd(108, 540, 1064, '   0.903  the fee           place 1', { on: 4, now: ['4@one'], wait: '@one' }) + w.cmd(108, 582, 1064, '   ' + '<tspan fill="#FF6B5E">' + '0.903  the fee again     place 2' + '</tspan>', { on: 4, now: ['4@two', '5@falls'], wait: '@two' }, 1);
     return { s: s, dy: 0, go: steps(5, q.go) };
   };
 
   // step 8: fixed names; the second run replaces the rows
   S[8] = function () {
-    var s = '', X = [250, 520, 790], NM = ['late-fees.md#0', 'late-fees.md#1', 'late-fees.md#2'], p = function (i) { return at(X[i], 190); }, q = k.blocks('b8', X.map(function (x, i) { return ['e8' + i, CH[i], 'mint', x, 190, 230, 96, 1, '@second', 0, NM[i], i * 140]; }), '40% 32%', X.map(function (x, i) { return v.solid('r8' + i, CH[i], 230, 96, 'blue', { d: 54, fs: 28, r: 16, sub: NM[i] }); }).join(''));
+    var s = '', X = [250, 520, 790], NM = ['fees.md#0', 'fees.md#1', 'fees.md#2'], p = function (i) { return at(X[i], 190); }, q = k.blocks('b8', X.map(function (x, i) { return ['e8' + i, CH[i], 'mint', x, 190, 230, 96, 1, '@second', 0, NM[i], i * 140]; }), '40% 32%', X.map(function (x, i) { return v.solid('r8' + i, CH[i], 230, 96, 'blue', { d: 54, fs: 28, r: 16, sub: NM[i] }); }).join(''));
     s += q.s + w.duo(940, 142, 244, 'A fixed name', 'File and place', { on: 2, now: ['2@name'], wait: '@name' }, GREEN, { on: 2, wait: '@place' }) + w.tag('run 2: the same names', 520, 278, { on: 3, now: ['3@same'], wait: '@same' });
     s += w.ide(96, 316, 640, 112, 'pg_worker.py', { on: 3, now: ['3@database'], wait: '@name' }) + w.src(108, 396, 616, 1, C.k('ON CONFLICT') + ' (id) ' + C.k('DO UPDATE SET') + ' ...', { on: 3, now: ['3@replaces'], wait: L(3, '@name') + 200 }) + w.duo(760, 316, 424, 'The name is there?', 'Replace the row', { on: 3, now: ['3@replaces'], wait: '@name' }, BLUE, { on: 3, wait: '@replaces' });
     s += w.duo(96, 454, 524, '3 pieces stay 3', 'After one run, and after ten', { on: 4, now: ['4@three'], wait: '@three' }, GREEN, { on: 4, wait: '@after' }) + w.duo(644, 454, 540, 'Each job has a version', 'An old one writes nothing', { on: 5, now: ['5@version'], wait: '@version' }, PLUM, { on: 5, wait: '@nothing' });

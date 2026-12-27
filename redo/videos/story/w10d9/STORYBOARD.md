@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | No gate, and no way back |  | 45 s |
-| 2 | All tests are green |  | 30 s |
-| 3 | The cook tastes first |  | 21 s |
-| 4 | One table first |  | 25 s |
-| 5 | Three gates on the way |  | 27 s |
+| 1 | No gate, and no way back |  | 43 s |
+| 2 | All tests are green |  | 29 s |
+| 3 | The cook tastes first |  | 20 s |
+| 4 | One table first |  | 24 s |
+| 5 | Three gates on the way |  | 26 s |
 | 6 | The cheap gate first |  | 26 s |
-| 7 | A trap in the filter |  | 25 s |
-| 8 | Compare with main |  | 33 s |
-| 9 | The gate decides |  | 29 s |
+| 7 | A trap in the filter |  | 24 s |
+| 8 | Compare with main |  | 32 s |
+| 9 | The gate decides |  | 28 s |
 | 10 | Some questions must always pass |  | 26 s |
-| 11 | Money and keys |  | 28 s |
-| 12 | Test it with no customers |  | 28 s |
-| 13 | The way back |  | 25 s |
-| 14 | A new model in four steps |  | 28 s |
-| 15 | How much pipeline do you need? |  | 34 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 11 | Money and keys |  | 27 s |
+| 12 | Test it with no customers |  | 27 s |
+| 13 | The way back |  | 24 s |
+| 14 | A new model in four steps |  | 27 s |
+| 15 | How much pipeline do you need? |  | 33 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:16.
+Total: about 8:00.
 
 ### 1. No gate, and no way back
 

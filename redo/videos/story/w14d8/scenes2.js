@@ -49,7 +49,9 @@
   };
 
   S[15] = function () {
-    return { s: u.when([
+    // the three questions stand pale from the start, each one gets full when the voice reads it
+    var pale = [['A command prints it?', 'With real data'], ['A command prints it?', 'But a program made the data'], ['Is it about people?', 'And not about code']].map(function (q, i) { var y = 108 + i * 130; return k.part('<g opacity=".42"><rect class="sheet" x="146" y="' + y + '" width="474" height="94" rx="10"/>' + k.text(170, y + 39, q[0], { s: 'font-weight:650' }) + k.text(170, y + 73, q[1], { c: 'k' }) + '</g>', KP({ on: 1, off: i + 2, wait: 200 + i * 250 })); }).join('');
+    return { s: pale + u.when([
       ['A command prints it?', 'With real data', 'Yes', 'Keep the line', 'And link it to the run', 2, '@command', 2, '@keep', '@link', GREEN],
       ['A command prints it?', 'But a program made the data', 'Yes', 'Keep it, and say “synthetic”', 'In the same line', 3, '@program', 3, '@keep', '@synthetic', NAVY],
       ['Is it about people?', 'And not about code', 'Yes', 'Name your part', 'And a person who was there', 4, '@people', 4, '@name', '@person', NAVY]
@@ -69,9 +71,9 @@
 
   S[17] = function () {
     var s = '', TY = 412, V = [124, 560, 900], D = [['Command', 'violet', 2, '@command', 184], ['List', 'sky', 2, '@list', 412], ['Check', 'sand', 3, '@check', 640], ['Résumé', 'mint', 3, '@line', 868], ['Reader', 'mint', 3, '@reader', 1096]], AT = function (r) { return P(r[4], 180); }, NX = P(412, 346);
-    s += v.scene(D.map(function (r, i) { return v.solid('d17' + i, r[0], 166, 92, r[1], { d: 68, fs: 29, r: 24 }); }).join('') + v.solid('n17', 'Next skill', 170, 62, v.KIND.hot, { d: 56, fs: 26, r: 18 }), { on: 0 }, 'c17', CAM) + [0, 1, 2, 3].map(function (i) { return w.ar('M' + (D[i][4] + 98) + ',180 H' + (D[i + 1][4] - 114), [D[i + 1][4] - 100, 180], { on: D[i + 1][2], wait: D[i + 1][3] }); }).join('') + w.ar('M412,238 V280', [412, 292], { on: 4, wait: '@skill' }) + part(label(983, 262, 'The same number for both'), { on: 3, now: ['3@same'], wait: '@same' });
+    s += v.scene(D.map(function (r, i) { return v.solid('d17' + i, r[0], 166, 92, r[1], { d: 68, fs: 29, r: 24 }) + v.solid('e17' + i, r[0], 166, 92, 'slate', { d: 68, fs: 29, r: 24 }); }).join('') + v.solid('n17', 'Next skill', 170, 62, v.KIND.hot, { d: 56, fs: 26, r: 18 }), { on: 0 }, 'c17', CAM) + [0, 1, 2, 3].map(function (i) { return w.ar('M' + (D[i][4] + 98) + ',180 H' + (D[i + 1][4] - 114), [D[i + 1][4] - 100, 180], { on: D[i + 1][2], wait: D[i + 1][3] }); }).join('') + w.ar('M412,238 V280', [412, 292], { on: 4, wait: '@skill' }) + part(label(983, 262, 'The same number for both'), { on: 3, now: ['3@same'], wait: '@same' });
     s += part(k.paper(96, TY - 12, 1088, 218, 'Your turn: one line with a number', NAVY), KP({ on: 5, now: [], wait: 0 }));
     [['Line', 'Search: 8 of 8 questions', 'Yours', 5, 6, '@line'], ['Command', '… keyword_vs_hybrid.py', '?', 5, 7, '@command'], ['Prints it today?', 'Yes', '?', 5, 7, '@today']].forEach(function (r, i) { s += w.txt(V[i], TY + 92, r[0], { on: r[3], wait: L(5, '@turn') + i * 160 }, { c: 'k' }) + w.txt(V[i], TY + 136, r[1], { on: r[3], wait: L(5, '@turn') + 300 + i * 160 }) + w.txt(V[i], TY + 180, r[2], { on: r[4], wait: r[5] }, i ? { c: 'badt', s: w.bold } : B); });
-    return { s: s, dy: 4, go: each(8, function (n, mv) { D.forEach(function (r, i) { put('d17' + i, n >= r[2] ? AT(r) : off(AT(r))); if (n === r[2]) v.move('d17' + i, mv, v.drop(AT(r), Math.max(80, L(n, r[3]) - 200), 620, 100)); }); put('n17', n >= 4 ? NX : off(NX)); if (n === 4) v.move('n17', mv, v.drop(NX, L(4, '@skill') - 100, 600, 90)); }) };
+    return { s: s, dy: 4, go: each(8, function (n, mv) { D.forEach(function (r, i) { var P0 = AT(r), a = Math.max(80, L(n, r[2] === n ? r[3] : 0) - 200) + 420; put('e17' + i, n < r[2] ? P0 : off(P0)); if (n === r[2] && mv) v.move('e17' + i, mv, [[0, P0], [a, P0], [a + 200, off(P0)]]); put('d17' + i, n >= r[2] ? AT(r) : off(AT(r))); if (n === r[2]) v.move('d17' + i, mv, v.drop(AT(r), Math.max(80, L(n, r[3]) - 200), 620, 100)); }); put('n17', n >= 4 ? NX : off(NX)); if (n === 4) v.move('n17', mv, v.drop(NX, L(4, '@skill') - 100, 600, 90)); }) };
   };
 })();

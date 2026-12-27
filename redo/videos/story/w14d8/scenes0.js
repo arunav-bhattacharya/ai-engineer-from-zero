@@ -27,10 +27,10 @@
       var y = y0 + i * P, lay = function (id, c) { return T.g(id + i, T.svg(T.box(x, y, w, RH, 14, c, 1.4))); };
       return lay('w', '#F3F6FB') + (i === 1 ? lay('k', '#F6D5CB') : '') + lay('g', '#CFE8DF') + T.g('q' + i, T.row(x + 20, y + 10, 40, q, 26, { b: 1 })) + (NEW[i] ? T.g('m' + i, T.row(x + 20, y + 10, 40, NEW[i], 26, { b: 1 })) : '')
         + slot(T, 'b', i, x + 14, y + 56, w - 28, 52) + (i === 1 ? none(T, 'b', x + 14, y + 56, w - 28, 52) : '')
-        + T.g('o' + i, T.svg(T.box(x + 14, y + 56, w - 28, 52, 11, '#141A24', 0) + T.tick(x + w - 42, y + 82, 13)) + T.row(x + 30, y + 56, 52, T.mono('$ ' + RUN[i]), 21.5, { c: '#E9E9E7' }));
+        + T.g('o' + i, T.svg(T.box(x + 14, y + 56, w - 28, 52, 11, '#141A24', 0) + T.tick(x + w - 42, y + 82, 13)) + T.row(x + 30, y + 56, 52, T.mono('$ ' + RUN[i]), 25, { c: '#E9E9E7' }));
     }).join('');
   };
-  sc = k.scr({ id: 'f1', pair: 'jack-office', clean: 1, tag: 'Engineer', sad: [3, '@not'], three: [0], off: [6, '@cure'], ray: [0], x: 492, wide: 736, panelWidth: 452, shift: { x: -90 }, big: { x: -90, y: 0, s: 1 }, fade: 540, end: { x: -10, y: 16, s: .95 }, free: free, fin: fin });
+  sc = k.scr({ id: 'f1', pair: 'jack-office', clean: 1, tag: 'Engineer', sad: [3, '@not'], three: [0], off: [6, '@cure'], cue: { want: ['Proof of 40% better', [1, '@forty']], got: ['No 40% in the output', [3, '@not']] }, ray: [0], x: 492, wide: 736, panelWidth: 452, shift: { x: -90 }, big: { x: -90, y: 0, s: 1 }, fade: 540, end: { x: -10, y: 16, s: .95 }, free: free, fin: fin });
   // the résumé: the line about the search, then the next person
   sc.fade('bb', 0, [[1, '@search', 1, 260], [3, '@not', 0, 260]]); sc.fade('bc', 0, [[3, '@not', 1, 260]]);
   sc.play('z', {}, [[4, '@next', { x: -30, o: 0 }, 300, 100]]); sc.play('nx', { x: 30, o: 0 }, [[4, '@next', { x: 0, o: 1 }, 420, -200]]);

@@ -15,19 +15,23 @@
     return { s: s };
   };
   S[3] = function () {
-    var x = 730, w = 454, s = part(k.under(R.x, R.y, 118, 76, R.f) + draw('Kitchen', R.x, R.y, R.f), KP({ on: 0 })), p = h.at(R, -72, -26), t = h.at(R, -14, -32), b = function (u, v) { return h.at(R, u, v, 29); };
-    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.15, { who: 'work', nr: 1, cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', pose: 'type' }), { on: 0, now: ['2@cook', '3@cook'] }, k.halo(p[0], p[1], 34, 15)) + part(draw('KitchenTable', t[0], t[1], R.f), KP({ on: 0 }));
-    s += part(k.halo(b(4, -32)[0], b(4, -32)[1], 22, 10) + draw('CreamSoup', b(4, -32)[0], b(4, -32)[1], R.f), KP({ on: 2, now: ['2@soup', '3@new'], wait: '@soup' })) + part(k.halo(b(-34, -32)[0], b(-34, -32)[1], 22, 10) + draw('CreamSoup', b(-34, -32)[0], b(-34, -32)[1], R.f), KP({ on: 3, now: ['3@old'], wait: L(3, '@spoon#2') }));
-    s += h.tag('Cook', 170, 612, { on: 0, now: ['2@cook', '3@cook'] }, h.at(R, -72, -29, 0)) + h.tag('New soup', 500, 612, { on: 2, now: ['2@soup', '3@new', '4@new'], wait: '@soup' }, b(6, -36));
+    // the cook (cu17: hands forward, and a hand at the mouth) takes a spoon of each soup and tastes it (owner, 26 December: show what the voice says)
+    var R = { x: 394, y: 402, f: 1.45 }, x = 730, w = 454, s = part(k.under(R.x, R.y, 118, 76, R.f) + draw('Kitchen', R.x, R.y, R.f), KP({ on: 0 })), p = h.at(R, -72, -26), t = h.at(R, -14, -32), b = function (u, v) { return h.at(R, u, v, 29); };
+    var cook = function (pose, o) { return k.solid(draw('Figure', p[0], p[1], R.f * 1.15, { who: 'cu17', nr: pose }), o, k.halo(p[0], p[1], 38, 17)); };
+    s += cook(4, { on: 0, off: '3@of', now: ['2@cook', '3@cook'] }) + cook(3, { on: 3, off: '3@then', now: ['3@of'], wait: '@of' }) + cook(4, { on: 3, off: '3@old', now: ['3@then'], wait: '@then' }) + cook(3, { on: 3, now: ['3@old'], wait: '@old' }) + part(draw('KitchenTable', t[0], t[1], R.f), KP({ on: 0 }));
+    s += part(k.halo(b(4, -32)[0], b(4, -32)[1], 22, 10) + draw('CreamSoup', b(4, -32)[0], b(4, -32)[1], R.f), KP({ on: 2, now: ['2@soup', '3@new'], wait: '@soup' })) + part(k.halo(b(-34, -32)[0], b(-34, -32)[1], 22, 10) + draw('CreamSoup', b(-34, -32)[0], b(-34, -32)[1], R.f), KP({ on: 3, now: ['3@old'], wait: '@then' }));
+    var mo = [p[0] + 9, p[1] - 130], dip = function (q) { return [q[0] - mo[0] + 2, q[1] - 12 - mo[1]]; }, n0 = dip(b(4, -32)), o0 = dip(b(-34, -32)), E = 'ease-in-out', t1 = L(3, '@spoon'), t2 = Math.max(L(3, '@then'), t1 + 700), t3 = Math.max(L(3, '@spoon#2') + 150, t2 + 500);
+    s += part('<g transform="translate(' + mo[0] + ' ' + mo[1] + ')"><g id="sp3"><g transform="scale(1.15)"><path d="M4,5 L17,22" stroke="#3B4966" stroke-width="3.8" stroke-linecap="round"/><path d="M4,5 L17,22" stroke="#DCE2EC" stroke-width="2" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="8" ry="4.6" transform="rotate(52)" fill="#DCE2EC" stroke="#3B4966" stroke-width="1"/><ellipse cx="0" cy="0" rx="5.6" ry="2.7" transform="rotate(52)" fill="#D9B45F"/></g></g></g>', KP({ on: 3, wait: '@tastes' }));
+    s += h.tag('Cook', 170, 616, { on: 0, now: ['2@cook', '3@cook'] }, h.at(R, -72, -29, 0)) + h.tag('New soup', 540, 616, { on: 2, now: ['2@soup', '3@new', '4@new'], wait: '@soup' }, b(6, -36));
     s += h.paper(x, 112, w, 130, 'New recipe, on paper', '#5E9698', { on: 2, now: ['2@paper'], wait: '@recipe' }) + h.txt(x + 26, 208, 'Looks right', { on: 2, wait: '@looks' }) + h.ok(x + w - 44, 200, { on: 2, wait: '@right' });
     [['3@new', '@new'], ['3@old', '@old']].forEach(function (q, i) { var X = x + i * 236; s += h.slot(X, 268, 218, 150) + part(h.hl(X, 268, 218, 150) + '<rect class="sheet" x="' + X + '" y="268" width="218" height="150" rx="12"/>' + draw('CreamSoup', X + 109, 346, 3) + text(X + 109, 404, i ? 'Old soup' : 'New soup', { a: 'middle', s: h.bold }), KP({ on: 3, now: [q[0]].concat(i ? ['3@old'] : ['4@new']), wait: q[1] })); });
     s += h.ltag('Worse: it stays here', x, 580, { on: 4, now: ['4@stays'], wait: '@stays' });
-    return { s: s };
+    return { s: s, go: { 3: function (mv) { k.fly('sp3', mv, [[0, n0, 1], [t1, n0, 1, E], [t1 + 700, [0, 0], 1], [t2, [0, 0], 1, E], [t2 + 500, o0, 1], [t3, o0, 1, E], [t3 + 700, [0, 0], 1]]); } } };
   };
   S[4] = function () {
     var x = 730, w = 454, s = part(k.under(R.x, R.y, 116, 76, R.f) + draw('Cafe', R.x, R.y, R.f, { th: 'olive' }), KP({ on: 0 })), T = [[-48, -8], [36, 2], [-8, -48]], p = h.at(R, 88, 18);
     T.forEach(function (q, i) { var c = h.at(R, q[0], q[1]), a = [c[0] - 40 * R.f, c[1] + 4]; s += part((i === 2 ? k.halo(c[0] - 14, c[1] + 6, 66, 32) : '') + draw('Seated', a[0], a[1], R.f * .92, { who: Object.assign({}, U[i], { pose: 'type' }) }) + draw('CafeTable', c[0], c[1] + 6, R.f, { r: 17 }), KP({ on: 0, now: i === 2 ? ['1@table'] : [] })) + part(draw('CreamSoup', c[0], c[1] + 6 - 28 * R.f, R.f), KP(i === 2 ? { on: 1, now: ['1@soup'], wait: '@soup' } : { on: 0 })); });
-    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.05, { who: 'work', nr: 1, cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', flip: 1 }), { on: 0, now: ['1@cook'] }, k.halo(p[0], p[1], 32, 14)) + h.tag('Cook', 596, 600, { on: 0, now: ['1@cook'] }, h.at(R, 88, 18, -2));
+    s += k.solid(draw('Figure', p[0], p[1], R.f * 1.05, { who: 'cu17', flip: 1 }), { on: 0, now: ['1@cook'] }, k.halo(p[0], p[1], 32, 14)) + h.tag('Cook', 596, 600, { on: 0, now: ['1@cook'] }, h.at(R, 88, 18, -2));
     s += h.tag('One table: new soup', 300, 612, { on: 1, now: ['1@table'], wait: '@table' }, h.at(R, -8, -56));
     s += h.paper(x, 112, w, 176, 'Old recipe card', '#8E9F66', { on: 2, now: ['2@card'], wait: '@old' }) + part('<circle cx="' + (x + w / 2) + '" cy="118" r="9" fill="' + RED + '"/>', KP({ on: 2, wait: '@stays' })) + h.txt(x + 26, 210, 'Always on the wall', { on: 2, wait: '@wall' }) + h.txt(x + 26, 254, 'Ready at once', { on: 2, wait: '@once' });
     s += h.card(x, 326, w, ['Guests do not like it?', 'The old soup comes back'], { on: 2, now: ['2@old'], wait: '@guests' }, RED);
@@ -60,6 +64,7 @@
       s += part(i ? '<rect x="' + (x + 268) + '" y="196" width="220" height="92" rx="12" fill="none" stroke="' + RED + '" stroke-width="2.2" stroke-dasharray="7 7"/>' : '<rect x="' + (x + 8) + '" y="166" width="488" height="148" rx="12" fill="none" stroke="' + RED + '" stroke-width="2.2" stroke-dasharray="7 7"/>', KP({ on: a, wait: '@skips' }));
       s += h.tag(q[0], x + 252, 358, { on: a, now: [a + q[2]], wait: '@skips' }) + h.ar('M' + (x + 252) + ',386 V404', [x + 252, 416], { on: a, wait: '@check' }, null, { a: 90 }); });
     s += h.card(X[0] + 62, 428, 380, ['Required check', 'Pending: no answer'], { on: 3, now: ['3@check'], wait: '@check' }, RED) + h.card(X[1] + 62, 428, 380, ['Required check', 'Counts as a success'], { on: 4, now: ['4@check'], wait: '@check' }, GREEN);
+    s += h.tag('GitHub: this check must pass before a merge', 632, 400, { on: 2, off: 3, now: ['2@check'], wait: '@say' });
     s += h.tag('Merge blocked', X[0] + 220, 580, { on: 3, now: ['3@merge'], wait: '@merge' }) + h.no(X[0] + 350, 580, { on: 3, wait: '@blocked' }) + h.tag('Merge open', X[1] + 220, 580, { on: 4, now: ['4@success'], wait: '@success' }) + h.ok(X[1] + 334, 580, { on: 4, wait: '@success' });
     return { s: s };
   };
@@ -76,7 +81,7 @@
   // step 9: the real output of the gate, and the red check in the pull request
   S[9] = function () {
     var s = '', X = 96, W = 1088, T = [["Smoke eval: 6/10 pass, main had 8", 1, '@compares'], ["Now failing: ['bounced-retry', 'pin-call']", 1, L(1, '@question') + 300], ["BLOCKED: 2 fewer cases pass than on main (allowed: 1)", 4, '@two']];
-    s += w4.term(X, 108, W, 236, 'evals/gate.py main.jsonl now.jsonl', { on: 0, now: ['1@gate'] }) + T.map(function (q, i) { return w4.cmd(X + 12, 196 + i * 50, W - 24, q[0], { on: q[1], now: i === 1 ? ['5@names'] : i === 2 ? ['4@two'] : ['1@compares'], wait: q[2] }); }).join('');
+    s += w4.term(X, 108, W, 236, 'evals/gate.py main.jsonl now.jsonl', { on: 0, now: ['1@gate'] }) + T.map(function (q, i) { return w4.cmd(X + 12, 196 + i * 50, W - 24, q[0], { on: q[1], now: i === 1 ? ['5@names'] : i === 2 ? ['4@two'] : ['1@compares'], wait: q[2] }, i === 2 ? 1 : 0); }).join('');
     s += [['One lost', 'It can be chance', 2, '@one', GREEN, 'ok'], ['Two or more lost', 'The gate says no', 3, '@two', RED, 'no']].map(function (q, i) { return k.duo(X + i * 288, 382, 268, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, q[4], 0, { on: q[2], wait: q[3] }); }).join('');
     s += w4.pr(704, 372, 480, 226, 'Fewer answers off topic', 52, { on: 4, now: ['4@check'], wait: '@check' }) + w4.no(740, 470, { on: 4, wait: '@red' }) + w4.txt(766, 486, 'Smoke eval', { on: 4, wait: '@red' }, B) + w4.txt(1158, 486, 'Failed', { on: 4, off: '5@puts', wait: '@red' }, { a: 'end' }) + w4.block(728, 522, 432, 54, 'Merging is blocked', '#F4E2DD', RED, { on: 4, now: ['4@merge'], wait: '@closes' });
     s += w4.who('Sam', 150, 594, 1.05, { on: 5, now: ['5@sam'], wait: '@sam' }, {}, 0) + w4.src(210, 560, 440, ' ', 'MIN_SCORE = ' + C.n('0.5'), { on: 5, now: ['5@number'], wait: '@old' }, 'add');

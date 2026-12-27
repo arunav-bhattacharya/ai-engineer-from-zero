@@ -39,7 +39,7 @@
   t.dash = function (x, y, w, h, s, o) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="none" stroke="' + t.RED + '" stroke-width="1.8" stroke-dasharray="7 6"/>' + (s ? text(x + w / 2, y + h / 2 + 8, s, { a: 'middle', s: 'font-weight:650;fill:#8E4636' }) : ''), KP(o)); };
   // a box with an icon and one line; y is its middle
   t.box = function (x, y, w, ic, a, o, f) { f = f || {}; var h = f.h || 64; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - h / 2 - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="14"/><rect class="sheet" x="' + x + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="12"/>' + (ic ? k.icon(ic, x + 32, y, 1.1) + text(x + 60, y + 8, a, t.B) : text(x + w / 2, y + 8, a, { a: 'middle', s: t.bold })), KP(o)); };
-  t.N = { x: 336, y: 402, f: 1.14 };
+  t.N = { x: 368, y: 402, f: 1.34 };
   t.MIA = KIT.CAST.Mia = { top: '#6F87B0', topD: '#58709A', hair: '#5A3A28', cut: 'bob', wears: 'hoodie', skin: '#E2BFA4', skinD: '#C79E82', pants: '#465069', pantsD: '#394259' };
   t.GUEST = { top: '#8E9F66', topD: '#72824E', hair: '#241D1B', cut: 'short', wears: 'shirt', skin: '#8A5F47', skinD: '#744D38' };
   t.COOK = { top: '#8792A8', topD: '#6E7B94', hair: '#3A2F2B', cut: 'short', cap: 1 };
