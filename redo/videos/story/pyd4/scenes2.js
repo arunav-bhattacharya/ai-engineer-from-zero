@@ -31,7 +31,7 @@
     s += w.txt(446, 262, 'os.getenv("TIMEOUT", "5")', { on: 3, now: ['3@default'], wait: '@timeout' }, B) + w.txt(446, 298, 'optional, with a default', { on: 3, now: ['3@optional'], wait: '@optional' }, { c: 'k' }) + w.txt(446, 398, 'os.environ["REGION"]', { on: 4, now: ['4@region'], wait: '@region' }, B) + w.txt(446, 434, 'required, no default', { on: 4, now: ['4@required'], wait: '@required' }, { c: 'k' });
     s += w.ar('M346,272 H412', [424, 272], { on: 3, wait: '@timeout' }) + w.ar('M346,408 H412', [424, 408], { on: 4, wait: '@region' }) + w.ar('M800,272 H896', [908, 272], { on: 3, wait: '@five' }) + w.ar('M800,408 H896', [908, 408], { on: 4, wait: '@stops' });
     s += h.duo(X, 486, 530, 'A clear stop at the start', 'KeyError: &#39;REGION&#39;', { on: 5, now: ['5@better'], wait: '@better' }, TE) + h.duo(654, 486, 530, 'A wrong guess', 'It fails later, far from the cause', { on: 5, now: ['5@guess', '5@later'], wait: '@guess' }, RE) + w.ltag('A secret key: never in a project file', X, 616, { on: 6, now: ['6@key', '6@never'], wait: '@key' });
-    var D = k.blocks('s11', [it('a', 'no TIMEOUT', 'sand', 222, 0, 3, L(3, '@timeout')), it('b', '5 seconds', 'mint', 1040, 0, 3, L(3, '@five')), it('d', 'no REGION', 'sand', 222, 1, 4, L(4, '@region')), it('e', 'Stop', 'clay', 1040, 1, 4, L(4, '@stops'))], { on: 0 }, [2600, '50% 45%']);
+    var D = k.blocks('s11', [it('a', 'no TIMEOUT', 'sky', 222, 0, 3, L(3, '@timeout')), it('b', '5 seconds', 'mint', 1040, 0, 3, L(3, '@five')), it('d', 'no REGION', 'sky', 222, 1, 4, L(4, '@region')), it('e', 'Stop', 'clay', 1040, 1, 4, L(4, '@stops'))], { on: 0 }, [2600, '50% 45%']);
     return { s: s + D.s, dy: -4, go: D.all(6) };
   };
 
@@ -60,7 +60,7 @@
 
   // step 15: from one Mac to the other
   S[15] = function () {
-    var s = '', Y = 190, XS = [200, 474, 748, 1052], N = ['uv add', 'git', 'uv sync', 'uv run'], C = ['violet', 'sand', 'mint', 'blue'], bt = [2, 3, 3, 4], wd = ['@adds', '@git', '@builds', '@run'];
+    var s = '', Y = 190, XS = [200, 474, 748, 1052], N = ['uv add', 'git', 'uv sync', 'uv run'], C = ['violet', 'sky', 'mint', 'blue'], bt = [2, 3, 3, 4], wd = ['@adds', '@git', '@builds', '@run'];
     [['M318,', ' H350', 362, 3, '@git'], ['M592,', ' H624', 636, 3, '@nina'], ['M866,', ' H916', 928, 4, '@start']].forEach(function (a) { s += w.ar(a[0] + Y + a[1], [a[2], Y], { on: a[3], wait: a[4] }); });
     s += [['two files', 2, '@files'], ['the files go in', 3, '@files'], ['the same folder', 3, '@folder'], ['script and tests', 4, '@tests']].map(function (r, i) { return w.txt(XS[i], 288, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, { a: 'middle' }); }).join('');
     s += w.paper(X, 372, 1088, 200, 'Your turn', NAVY, { on: 5, now: [], wait: 0 });

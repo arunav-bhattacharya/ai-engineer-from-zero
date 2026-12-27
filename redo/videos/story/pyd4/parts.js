@@ -43,11 +43,13 @@
   // a cake that did not rise, on a plate
   P.K.FlatCake = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><ellipse cx="0" cy="0" rx="19" ry="8.6" fill="#fff" stroke="#46536E" stroke-opacity=".5" stroke-width=".9"/><path d="M-14,-4.4 v2.6 q14,8.6 28,0 v-2.6 Z" fill="#C79F78" stroke="#46536E" stroke-opacity=".5" stroke-width=".9"/><path d="M-14,-4.4 q3,-5 9,-4.6 q5,2 9,0 q8,.4 10,4.6 q-6,4.8 -14,4.6 q-9,0 -14,-4.6 Z" fill="#DBB991" stroke="#46536E" stroke-opacity=".5" stroke-width=".9"/></g>'; };
   // a kitchen cupboard with three shelves of jars and packs
-  P.K.Cupboard = function (x, y) {
+  P.K.Cupboard = function (x, y, o) {
     var r = P.r, i, j, g = r(-19, 4, 38, 60, '#C9BDA9', { s: 1 }), C = ['#C98A5E', '#93AB90', '#8DA3C4', '#E3C9A9', '#84749B', '#7FA3A8'];
-    for (i = 0; i < 3; i++) { for (j = 0; j < 4; j++) { var h = 10 + ((i * 3 + j * 5) % 4) * 1.4; g += '<rect x="' + (-17 + j * 8.8) + '" y="' + (22.6 + i * 20 - h) + '" width="7" height="' + h + '" rx="1.6" fill="' + C[(i * 2 + j) % 6] + '" stroke="#46536E" stroke-opacity=".5" stroke-width=".6"/><rect x="' + (-16 + j * 8.8) + '" y="' + (22.6 + i * 20 - h * .62) + '" width="5" height="' + h * .3 + '" rx=".6" fill="#fff"/>'; } g += r(-19, 22.6 + i * 20, 38, 2, '#F1E9DC'); }
+    for (i = 0; i < 3; i++) { for (j = 0; j < (o && o.empty ? 0 : 4); j++) { var h = 10 + ((i * 3 + j * 5) % 4) * 1.4; g += '<rect x="' + (-17 + j * 8.8) + '" y="' + (22.6 + i * 20 - h) + '" width="7" height="' + h + '" rx="1.6" fill="' + C[(i * 2 + j) % 6] + '" stroke="#46536E" stroke-opacity=".5" stroke-width=".6"/><rect x="' + (-16 + j * 8.8) + '" y="' + (22.6 + i * 20 - h * .62) + '" width="5" height="' + h * .3 + '" rx=".6" fill="#fff"/>'; } g += r(-19, 22.6 + i * 20, 38, 2, '#F1E9DC'); }
     return P.shadow(x, y, -22, 22, -9, 9) + P.box(x, y, -22, 22, -9, 9, 0, 68, { t: '#F1E7D8', l: '#E6DCCB', r: '#CDBFA8' }) + '<g transform="' + P.onU(x, y, -9.2, 68) + '">' + g + '</g>';
   };
+  // one bought pack: a small box with a label. c: its colour, b: the colour of the label
+  P.K.Pack = function (x, y, o) { return P.box(x, y, -5, 5, -4, 4, 0, 17, { t: '#fff', l: o.c, r: o.c }, { R: 1 }) + '<g transform="' + P.onU(x, y, -4.1, 17) + '">' + P.r(-5, 5, 10, 7, o.b, { s: 0 }) + '</g>'; };
   // the terminal of one Mac
   t.mac = function (x, y, w, h, title, op) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="18"/>' + k.win(x, y, w, h, title, 'code') + '<path d="M' + (x + w / 2 - 34) + ',' + (y + h + 4) + ' h68 l10,22 h-88 Z" fill="#C3CBD9"/>', KP(op)); };
   // a card with only a title comes in with its first line. m: { step: [the titles] }

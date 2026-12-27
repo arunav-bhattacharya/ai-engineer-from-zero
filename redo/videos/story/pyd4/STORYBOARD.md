@@ -20,23 +20,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | It runs on my Mac |  | 36 s |
-| 2 | Read the last line |  | 31 s |
+| 1 | It runs on my Mac |  | 35 s |
+| 2 | Read the last line |  | 30 s |
 | 3 | The flat cake |  | 23 s |
-| 4 | The kitchen in your project |  | 27 s |
-| 5 | One command changes three places |  | 31 s |
-| 6 | What goes into git? |  | 29 s |
+| 4 | The kitchen in your project |  | 26 s |
+| 5 | One command changes three places |  | 30 s |
+| 6 | What goes into git? |  | 28 s |
 | 7 | Always start with uv run |  | 26 s |
-| 8 | How an import finds a file |  | 33 s |
-| 9 | An import runs the file |  | 33 s |
-| 10 | The main guard |  | 29 s |
-| 11 | Settings stay outside the code |  | 35 s |
-| 12 | The same tests on two Macs |  | 33 s |
+| 8 | How an import finds a file |  | 32 s |
+| 9 | An import runs the file |  | 32 s |
+| 10 | The main guard |  | 28 s |
+| 11 | Settings stay outside the code |  | 34 s |
+| 12 | The same tests on two Macs |  | 32 s |
 | 13 | What do you start with? |  | 26 s |
-| 14 | Dos and don’ts |  | 32 s |
-| 15 | The whole picture, and your turn |  | 33 s |
+| 14 | Dos and don’ts |  | 31 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:38.
+Total: about 7:24.
 
 ### 1. It runs on my Mac
 

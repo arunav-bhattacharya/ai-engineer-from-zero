@@ -13,6 +13,7 @@
   S[2] = function () {
     var s = '', X = 96, W = 800;
     s += w.pr(X, 106, W, 340, 'Compute the late fee', 41, { on: 2, now: ['2@review'], wait: 0 }) + w.ide(X + 16, 174, W - 32, 252, 'late_fee.py', { on: 2, now: ['2@files'], wait: '@python' }) + FILE.map(function (q, i) { return w.src(X + 28, 244 + i * 38, W - 56, i + 1, q[0], { on: 2, now: [], wait: L(2, '@compute', 0) + i * 120 }); }).join('');
+    s += part('<rect x="266" y="183" width="150" height="33" rx="8" fill="#26323C"/>' + text(341, 206, 'use_fees.py', { a: 'middle', s: 'fill:#A9B4C2;font-size:21px' }), KP({ on: 2, wait: '@python' }));
     s += w.who('Victor', 1050, 310, 2.1, { on: 0, now: ['1@victor', '5@he'] });
     s += w.card(X, 474, 344, ['No braces, no types', 'No main function'], { on: 3, now: ['3@braces', '3@main'], wait: '@braces' }) + w.card(468, 474, 344, ['It looks loose', 'But the rules are strict'], { on: 4, now: ['4@loose', '4@strict'], wait: '@loose' }) + w.card(840, 474, 344, ['He can program', 'Only few rules are new'], { on: 5, now: ['5@program', '5@few'], wait: '@program' }, GREEN);
     return { s: s };
@@ -21,14 +22,25 @@
   // step 3: the controls have changed their places
   S[3] = function () {
     var s = h.street(356, 322, 1.14, { car: { now: ['1@car'] }, who: { now: ['4@you'] } }), X = 716;
-    s += h.tag('Rental car', 370, 166, { on: 0, now: ['1@car'] }) + h.sheet(X, 112, 468, 300, { on: 0, now: [] }) + h.dash(X + 234, 246, 1.02, { odd: 1, wheel: { now: ['2@wheel'] }, left: { now: ['3@wipers'] }, right: { now: ['3@light'] } }) + h.txt(X + 74, 308, 'wipers', { on: 3, wait: '@wipers' }, M) + h.txt(X + 394, 308, 'light', { on: 3, wait: '@light' }, M);
+    s += h.tag('Rental car', 370, 166, { on: 0, now: ['1@car'] }) + h.sheet(X, 106, 468, 376, { on: 0, now: [] }) + h.screen(X + 234, 124, 400, 112, { on: 0 }) + h.dash(X + 234, 324, .94, { odd: 1, id: 'lvL', wheel: { now: ['2@wheel'] }, left: { now: ['3@light'] }, right: { now: [] } }) + h.txt(X + 84, 383, 'wipers', { on: 3, wait: '@wipers' }, M) + h.txt(X + 384, 383, 'light', { on: 3, wait: '@start+500' }, M);
+    // the pedals under the dashboard and a road sign behind the windscreen: like at home
+    s += part('<rect class="hl" x="1048" y="410" width="104" height="66" rx="10"/>' + [1062, 1112].map(function (x, i) { return '<path d="M' + (x + 13) + ',402 V424" stroke="#3B4966" stroke-width="5" stroke-linecap="round"/><rect x="' + x + '" y="422" width="26" height="' + (i ? 46 : 34) + '" rx="6" fill="#6E86AB" stroke="#33466B" stroke-width="2"/><path d="M' + (x + 6) + ',432 h14 M' + (x + 6) + ',441 h14" stroke="#DCE5F4" stroke-width="2.4" stroke-linecap="round"/>'; }).join(''), { on: 0, now: ['2@pedals'] });
+    s += part('<rect class="hl" x="1054" y="136" width="48" height="96" rx="10"/><path d="M1078,172 V226" stroke="#5B6880" stroke-width="4" stroke-linecap="round"/><path d="M1057,160 a21,21 0 1 0 42,0 a21,21 0 1 0 -42,0 Z" fill="#fff" stroke="#C0563F" stroke-width="5"/><text x="1078" y="167" text-anchor="middle" style="font-size:20px;font-weight:700;letter-spacing:-.04em;fill:#22304F">50</text>', { on: 0, now: ['2@road'] });
     s += w.card(96, 504, 344, ['Like at home', 'Pedals, wheel, road signs'], { on: 2, now: ['2@pedals', '2@home'], wait: '@pedals' }, GREEN) + w.card(468, 504, 344, ['In other places', 'The light, and the wipers'], { on: 3, now: ['3@controls'], wait: '@controls' }) + w.card(840, 504, 344, ['You can drive', 'You learn only these few'], { on: 4, now: ['4@drive', '4@few'], wait: '@drive' });
-    return { s: s };
+    // he pulls the lever where the light is at home, and the wipers swing
+    var a = L(3, '@light', 0), e = L(3, '@wipers', 0) + 150, go = {}, n; for (n = 0; n < 5; n++) go[n] = function (mv) { h.swing(mv); };
+    go[3] = function (mv) { h.swing(mv, e); k.fly('lvL', mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 300, [4, 16], 1], [a + 900, [4, 16], 1, 'ease-in-out'], [a + 1200, [0, 0], 1]]); };
+    return { s: s, go: go };
   };
   // step 4: no lamp
   S[4] = function () {
     var s = h.street(356, 322, 1.14, { car: { now: ['1@car', '3@use'] }, who: { now: [] } }), X = 716;
-    s += h.tag('Rental car', 370, 166, { on: 0, now: ['1@car'] }) + h.sheet(X, 112, 468, 300, { on: 0, now: [] }) + h.dash(X + 234, 240, 1.02, { odd: 1, warn: { now: ['2@lamp', '3@lamp'] } });
+    s += h.tag('Rental car', 370, 166, { on: 0, now: ['1@car'] }) + h.sheet(X, 106, 468, 376, { on: 0, now: [] });
+    // the car at home (the light at the left, and a lamp that comes on), and this car (no lamp at that place)
+    var dash = function (odd, o) { return h.dash(X + 234, 298, 1.02, { odd: odd, body: o, gauge: o, left: o, right: o, wheel: o }); };
+    s += dash(1, { on: 0, off: '2@home' }) + dash(0, { on: 2, off: '3@this', wait: '@home' }) + dash(1, { on: 3, wait: '@this' });
+    s += h.tag('This car', X + 234, 146, { on: 1, off: '2@home', now: [], wait: '@this' }) + h.tag('At home', X + 234, 146, { on: 2, off: '3@this', now: ['2@home'], wait: '@home' }) + h.tag('This car', X + 234, 146, { on: 3, now: ['3@this'], wait: '@this' });
+    s += h.lamp(X + 234 - 126, 244, 1, { on: 2, off: '3@this', wait: '@lamp' }) + h.lamp(X + 234 - 126, 244, 0, { on: 3, wait: '@no' });
     s += w.card(96, 504, 530, ['At home', 'A lamp comes on before the trip'], { on: 2, now: ['2@home', '2@lamp'], wait: '@home' }) + w.card(654, 504, 530, ['Here: no lamp', 'You find a fault on the road'], { on: 3, now: ['3@no', '3@fault'], wait: '@no' }, RED);
     return { s: s };
   };
@@ -67,6 +79,7 @@
   S[9] = function () {
     var s = '', tr = {}, T = { rx: -12, ry: -7 }, px = [180, 420, 660, 900], N = ['balance', 'days_late', 'rate', 'cap'], G = function (i) { return A({ x: px[i], y: 236, z: 0 }, T); }, I = function (i) { return v.on(G(i), { x: 0, y: 18, z: -6 }); };
     s += v.scene(v.shade('d9s', 960, 46, .13) + [['a', '400', 'sky'], ['b', '3', 'sky'], ['c', '0.015', 'white'], ['e', '25', 'white'], ['x', '25', 'clay']].map(function (q) { return v.solid('d9' + q[0], q[1], 150, 62, q[2], { d: 56, fs: 30, r: 16 }); }).join('') + N.map(function (q, i) { return v.glass('d9g' + i, 206, 170, D.txt(0, -56, 25, q, '#17233F', 700), { d: 90, r: 26, e: 7 }); }).join(''), { on: 0 }, 'd9', [2600, '42% 36%']);
+    s += tag(900, 362, 'cap: the highest fee', { on: 1, off: 3, now: ['1@highest'], wait: '@highest' });
     s += w.ide(96, 392, 700, 96, 'the call', { on: 3, now: ['3@caller'], wait: 0 }) + w.src(108, 466, 676, 1, F('late_fee') + '(400.0, 3, 25.0)', { on: 3, now: ['3@number', '4@third'], wait: '@sends' });
     s += w.card(96, 512, 344, ['The caller means the cap', 'The third place is the rate'], { on: 4, now: ['4@third', '4@rate'], wait: '@third' }, RED) + w.card(452, 512, 344, ['Default: may be left out', 'Rate 0.015, cap 25'], { on: 2, now: ['2@default'], wait: '@default' }) + w.card(840, 392, 344, ['Right: $6', '400 × 0.015'], { on: 5, now: ['5@right'], wait: '@right' }, GREEN) + w.card(840, 512, 344, ['The customer gets $25', 'And nothing complains'], { on: 5, now: ['5@customer', '5@complains'], wait: '@customer' }, RED);
     tr.d9s = { 0: AT({ x: 560, y: 356, z: -110 }) }; N.forEach(function (q, i) { tr['d9g' + i] = { 0: H0, 1: function () { return v.drop(G(i), L(1, ['@balance', '@days', '@rate', '@cap'][i], 0) - 200, 640, 70); } }; });
