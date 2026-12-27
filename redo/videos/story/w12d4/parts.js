@@ -52,16 +52,22 @@
   [['paper', 6], ['sheet', 4], ['win', 6], ['tile', 7], ['cont', 5]].forEach(function (q) { var f = z[q[0]]; z[q[0]] = function (x, y, w, h) { return z.gh(x, y, w, h, arguments[q[1]]) + f.apply(z, arguments); }; });
   k.z = z;
 })();
-/* New objects: CloakRoom {gone} (the cloakroom of a theatre: coats with number tags on a rail; gone: the index of a coat that is not there), CoatFold {c} (a coat over an arm or on a counter), GuestList {} (an open book with a list that lies on a counter), CoatTicket (flat, from the front, by z.ticket in scenes2.js). */
+/* New objects: CloakRoom {gone} (the cloakroom of a theatre: coats with number tags on a rail; gone: the index of a coat that is not there), CloakRoom {bare} (no rail), CoatRail3 {gone} and CoatRack3 (the old rail and the new rack with two rails, for the same wall), Coat3 {i} (one coat of the rail), CoatFold {c} (a coat over an arm or on a counter), GuestList {} (an open book with a list that lies on a counter), CoatTicket (flat, from the front, by z.ticket in scenes2.js). */
 (function () {
   var P = PRO, K = P.K, Q = P.Q, T = P.T, r = P.r, n = P.n, ln = P.stroke, C = ['#8DA3C4', '#C07F6E', '#93AB90', '#8A8F5C', '#A394B8', '#5E9698', '#D2B48C', '#7A8AA6'];
   var coat = function (x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0,-4 q2.4,-.2 2.2,-2.2 q-.4,-1.6 -2.2,-1.4" fill="none" stroke="#5B6785" stroke-width="1"/><path d="M-1.8,-3 L1.8,-3 L6.4,-.4 Q7.6,.6 7.8,3 L8.4,19 L5.6,19.4 L5.2,8 L6,31 Q0,33.6 -6,31 L-5.2,8 L-5.6,19.4 L-8.4,19 L-7.8,3 Q-7.6,.6 -6.4,-.4 Z" fill="' + c + '" stroke="#2C4273" stroke-opacity=".45" stroke-width=".7" stroke-linejoin="round"/><path d="M0,-2 V31 M-1.8,-3 L0,3 L1.8,-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/><rect x="2" y="4" width="4.6" height="6" rx="1" fill="#fff" stroke="#8792A8" stroke-width=".5"/></g>'; };
   K.CloakRoom = function (x, y, o) {
     o = o || {}; var g = r(-66, 12, 146, 4, '#C0AD95', { s: 1, rx: 1.6 }) + ln('M-66,24 H80', '#8792A8', 2), i, w;
-    for (i = 0; i < 8; i++) if (i !== o.gone) g += coat(-56 + i * 18, 31, C[i]);
+    if (o.bare) g = '';
+    else for (i = 0; i < 8; i++) if (i !== o.gone) g += coat(-56 + i * 18, 31, C[i]);
     w = P.view(-36, 14, 62, 40, 2);
     return P.room(x, y, 104, 66, 94, T.sage, g, w, [-70, 66, -48, 26], { ground: 'wood' });
   };
+  // on the back wall of the CloakRoom: (x, y) is the place of the room
+  var wall = function (x, y, s) { return '<g transform="' + P.onU(x, y, 66, 94) + '">' + s + '</g>'; }, HLW = '<rect class="hl" x="-74" y="2" width="162" height="92" rx="5"/>';
+  K.CoatRail3 = function (x, y, o) { for (var i = 0, g = r(-66, 12, 146, 4, '#C0AD95', { s: 1, rx: 1.6 }) + ln('M-66,24 H80', '#8792A8', 2); i < 8; i++) if (i !== o.gone) g += coat(-56 + i * 18, 31, C[i]); return wall(x, y, g); };
+  K.CoatRack3 = function (x, y) { var g = HLW + r(-68, 5, 150, 86, '#EEF2F9', { s: 1, rx: 2 }) + ln('M-68,5 V92 M82,5 V92', '#3F5E96', 3.4) + ln('M-68,10 H82 M-68,53 H82', '#3F5E96', 2.6); [0, 1, 2, 3, 4, 6, 7].forEach(function (c, j) { g += coat(-48 + (j % 4) * 36, j < 4 ? 17 : 60, C[c]); }); return wall(x, y, g); };
+  K.Coat3 = function (x, y, o) { return '<g transform="matrix(1 .5 0 1 ' + n(x) + ' ' + n(y) + ')">' + coat(0, 0, C[o.i]) + '</g>'; };
   K.CoatFold = function (x, y, o) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')"><path d="M-9,-1 q-1,-6 5,-7 l9,-1 q5,0 5,5 l.6,5 q0,3 -4,3.4 l-11,1.4 q-4.6,.2 -4.6,-6.8 Z" fill="' + ((o && o.c) || C[3]) + '" stroke="#2C4273" stroke-opacity=".45" stroke-width=".8"/><path d="M-6,-1.4 q6,-2 14,-2.6 M-1,-7.6 l2.6,4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".9"/></g>'; };
   K.GuestList = function (x, y) { var p = function (u, v, h) { var q = Q(0, 0, u, v, h || 0); return n(q[0]) + ',' + n(q[1]); }, s = '<path d="M' + p(-11, -7) + ' L' + p(11, -7) + ' L' + p(11, 7) + ' L' + p(-11, 7) + ' Z" fill="#2C4273" stroke="#24365F" stroke-width=".8" stroke-linejoin="round"/><path d="M' + p(-10, -6, 1.4) + ' L' + p(0, -6, .6) + ' L' + p(0, 6, .6) + ' L' + p(-10, 6, 1.4) + ' Z M' + p(0, -6, .6) + ' L' + p(10, -6, 1.4) + ' L' + p(10, 6, 1.4) + ' L' + p(0, 6, .6) + ' Z" fill="#fff" stroke="#AEB8CB" stroke-width=".6" stroke-linejoin="round"/>', i; for (i = 0; i < 4; i++) s += '<path d="M' + p(-8, 4 - i * 2.7, 1.4) + ' L' + p(-2, 4 - i * 2.7, 1) + ' M' + p(2, 4 - i * 2.7, 1) + ' L' + p(8, 4 - i * 2.7, 1.4) + '" stroke="#A9B5CD" stroke-width=".9"/>'; return '<g transform="translate(' + n(x) + ' ' + n(y) + ')">' + s + '</g>'; };
 })();

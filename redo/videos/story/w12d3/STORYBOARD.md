@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Five good parts, and nothing runs |  | 41 s |
-| 2 | Which part comes first? |  | 30 s |
-| 3 | The first evening in a new flat |  | 20 s |
+| 1 | Five good parts, and nothing runs |  | 40 s |
+| 2 | Which part comes first? |  | 29 s |
+| 3 | The first evening in a new flat |  | 19 s |
 | 4 | One thing at a time |  | 20 s |
-| 5 | Each part has its place |  | 29 s |
-| 6 | The full job: four small files |  | 36 s |
-| 7 | One message goes through |  | 23 s |
-| 8 | The full job: the first run |  | 33 s |
-| 9 | Replace one stub |  | 27 s |
-| 10 | A test fails for no reason |  | 25 s |
-| 11 | The full job: the same data each time |  | 29 s |
-| 12 | The router is not sure |  | 31 s |
-| 13 | The full job: ten test messages |  | 31 s |
-| 14 | The form is right, the amount is not |  | 37 s |
-| 15 | When a skeleton helps |  | 28 s |
-| 16 | Dos and don'ts |  | 34 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 5 | Each part has its place |  | 28 s |
+| 6 | The full job: four small files |  | 35 s |
+| 7 | One message goes through |  | 22 s |
+| 8 | The full job: the first run |  | 32 s |
+| 9 | Replace one stub |  | 26 s |
+| 10 | A test fails for no reason |  | 24 s |
+| 11 | The full job: the same data each time |  | 28 s |
+| 12 | The router is not sure |  | 30 s |
+| 13 | The full job: ten test messages |  | 30 s |
+| 14 | The form is right, the amount is not |  | 36 s |
+| 15 | When a skeleton helps |  | 27 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 8:21.
+Total: about 8:05.
 
 ### 1. Five good parts, and nothing runs
 

@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same sentence each time |  | 43 s |
-| 2 | One helper, three ways |  | 37 s |
-| 3 | The counter of a cloakroom |  | 24 s |
+| 1 | The same sentence each time |  | 42 s |
+| 2 | One helper, three ways |  | 36 s |
+| 3 | The counter of a cloakroom |  | 23 s |
 | 4 | One function is the counter |  | 22 s |
-| 5 | The full job: the function |  | 36 s |
-| 6 | Only the pages of this customer |  | 32 s |
-| 7 | The full job: one line |  | 30 s |
-| 8 | Who makes the source? |  | 38 s |
-| 9 | The full job: 21 questions |  | 31 s |
-| 10 | The first fault: the search |  | 35 s |
-| 11 | The second fault: the model |  | 33 s |
-| 12 | The full job: repair behind the counter |  | 36 s |
-| 13 | Three repairs, one after the other |  | 39 s |
-| 14 | What can stand behind the counter? |  | 30 s |
-| 15 | Which way for which question? |  | 26 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 5 | The full job: the function |  | 35 s |
+| 6 | Only the pages of this customer |  | 31 s |
+| 7 | The full job: one line |  | 29 s |
+| 8 | Who makes the source? |  | 36 s |
+| 9 | The full job: 21 questions |  | 30 s |
+| 10 | The first fault: the search |  | 34 s |
+| 11 | The second fault: the model |  | 32 s |
+| 12 | The full job: repair behind the counter |  | 35 s |
+| 13 | Three repairs, one after the other |  | 38 s |
+| 14 | What can stand behind the counter? |  | 29 s |
+| 15 | Which way for which question? |  | 25 s |
+| 16 | Dos and don’ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 9:11.
+Total: about 8:53.
 
 ### 1. The same sentence each time
 

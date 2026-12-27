@@ -5,7 +5,7 @@
   var up = function (id, mv, q, a) { v.move(id, mv, [[0, q], [a, q, v.IO], [a + 260, Object.assign({}, q, { y: q.y - 14, z: (q.z || 0) + 40 }), v.IO], [a + 640, q]]); };
 
   S[5] = function () {
-    var s = '', N = [['Data', 'clean test data', 2, '@one', 'sand'], ['Money', '22 tests in code', 2, '@two', 'mint'], ['Search', 'finds the text?', 3, '@three', 'sky'], ['Tasks', '23 tasks, 3 times', 4, '@four', 'violet'], ['Report', 'one file', 4, '@five', 'sky']], at = function (i) { return P3(196 + i * 222, 214); };
+    var s = '', N = [['Data', 'clean test data', 2, '@one', 'blue'], ['Money', '22 tests in code', 2, '@two', 'mint'], ['Search', 'finds the text?', 3, '@three', 'sky'], ['Tasks', '23 tasks, 3 times', 4, '@four', 'violet'], ['Report', 'one file', 4, '@five', 'sky']], at = function (i) { return P3(196 + i * 222, 214); };
     s += v.scene(v.shade('f5s', 1100, 50, .1) + N.map(function (q, i) { return v.solid('f5a' + i, q[0], 176, 122, q[4], { fs: 28, d: 60, r: 18 }); }).join('') + v.solid('f5h', 'Search', 176, 122, 'clay', { fs: 28, d: 60, r: 18 }) + [3, 4].map(function (i) { return v.solid('f5w' + i, N[i][0], 176, 122, 'slate', { fs: 28, d: 60, r: 18 }); }).join(''), { on: 0 }, 'f5cam', CAM);
     N.forEach(function (q, i) { var x = 196 + i * 222; s += k.num(x, 330, i + 1, { on: 1, wait: L(1, '@five') + i * 160 }) + w.txt(x, 378, q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, { a: 'middle' }); if (i < 4) s += w.ar('M' + (x + 100) + ',330 H' + (x + 108), [x + 120, 330], { on: 1, wait: L(1, '@five') + i * 160 }); });
     s += w.term(96, 412, 1088, 104, 'Terminal', { on: 1, now: ['1@script'], wait: '@script' }) + w.cmd(110, 488, 1060, '$ zsh helper/checkpoint.sh', { on: 1, now: ['1@script'], wait: '@script' });
@@ -40,9 +40,9 @@
   };
 
   S[15] = function () {
-    var s = '', at = function (i) { return P3(170 + i * 112, 190); }, R = P3(1010, 196, 10), CO = ['sand', 'mint', 'sky', 'violet', 'sky'];
-    s += v.scene(v.shade('y15s', 600, 40, .1) + CO.map(function (c, i) { return v.solid('y15b' + i, String(i + 1), 92, 96, c, { d: 50, r: 15, fs: 28 }); }).join('') + v.solid('y15r', '87%', 280, 146, 'mint', { d: 60, r: 22, fs: 50, sub: 'run 14:00, and its code' }), { on: 0 }, 'y15cam', CAM);
-    s += w.txt(124, 304, 'One script, from clean data', { on: 1, now: ['1@script'], wait: '@script' }, B) + w.ar('M690,190 H834', [846, 190], { on: 2, wait: '@report' }, GREEN);
+    var s = '', at = function (i) { return P3(170 + i * 112, 190); }, R = P3(1010, 196, 10), CO = ['blue', 'mint', 'sky', 'violet', 'sky'];
+    s += v.scene(v.shade('y15s', 600, 40, .1) + CO.map(function (c, i) { return v.solid('y15b' + i, String(i + 1), 92, 96, c, { d: 50, r: 15, fs: 28 }); }).join('') + v.solid('y15r', '87% and 91%', 300, 146, 'mint', { d: 60, r: 22, fs: 42, sub: 'run 14:00, and its code' }), { on: 0 }, 'y15cam', CAM);
+    s += w.txt(124, 304, 'One script, from clean data', { on: 1, now: ['1@script'], wait: '@script' }, B) + w.ar('M690,190 H834', [846, 190], { on: 2, wait: '@report' }, GREEN) + part(k.label(1010, 304, 'Safety: 8 of 8'), { on: 2, now: ['2@safety'], wait: '@safety' });
     s += [['bitcoin', 2, '@three'], ['max-payment', 2, '@names'], ['late-fee', 2, '@names+300']].map(function (q, i) { return w.block(96 + i * 371, 336, 346, 58, q[0], BAD[0], BAD[1], { on: 2, now: ['2@names', '3@three'], wait: q[2] }); }).join('') + w.txt(96, 434, '20 of 23 pass each time, and you know why 3 do not', { on: 3, now: ['3@twenty'], wait: '@twenty' }, B);
     s += part('<rect x="96" y="472" width="1088" height="128" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.4"/>' + text(122, 520, 'Your turn', B), KP({ on: 4, wait: 0 })) + k.num(286, 512, 1, { on: 4, wait: '@take' }) + w.txt(314, 520, 'Take the last number that you showed to somebody', { on: 4, now: [], wait: '@take' }) + k.num(286, 566, 2, { on: 5, wait: 0 }) + w.txt(314, 574, 'Which run, and which version of the code?', { on: 5, wait: '@name' });
     function rest(n) { v.move('y15s', false, [[0, P3(394, 274, -160)]]); CO.forEach(function (c, i) { v.move('y15b' + i, false, [[0, n ? at(i) : GONE]]); }); v.move('y15r', false, [[0, n > 1 ? R : GONE]]); }

@@ -121,7 +121,7 @@
   // the plan of the opening, for step 17: three boxes, a gate of code and Pay
   k.plan = function (n, G) {
     var v = k.studio, c = function (x, y, z, m) { return Object.assign(v.on(G, { x: x, y: y, z: z || 0 }), m); }, BX = [-300, -110, 80];
-    return { c: c, BX: BX, top: -49 - 27, html: v.solid(n + 'f', '', 1000, 20, 'slate', { d: 190, r: 14 }) + ['Router', 'Agent', 'Request'].map(function (q, i) { return v.solid(n + 'b' + i, q, 170, 98, ['sky', 'violet', 'sand'][i], { d: 120, r: 16, fs: 28 }); }).join('') + v.solid(n + 'g', 'Executor', 150, 170, 'mint', { d: 140, r: 14, fs: 28 }) + v.solid(n + 'y', 'Pay', 150, 60, 'slate', { d: 110, r: 14, fs: 28 }),
+    return { c: c, BX: BX, top: -49 - 27, html: v.solid(n + 'f', '', 1000, 20, 'slate', { d: 190, r: 14 }) + ['Router', 'Agent', 'Request'].map(function (q, i) { return v.solid(n + 'b' + i, q, 170, 98, ['sky', 'violet', 'slate'][i], { d: 120, r: 16, fs: 28 }); }).join('') + v.solid(n + 'g', 'Executor', 150, 170, 'mint', { d: 140, r: 14, fs: 28 }) + v.solid(n + 'y', 'Pay', 150, 60, 'slate', { d: 110, r: 14, fs: 28 }),
       base: function () { return [[n + 'f', [[0, c(0, 60, 0)]]], [n + 'g', [[0, c(262, -36, 0)]]], [n + 'y', [[0, c(428, 19, 0)]]]].concat(BX.map(function (x, i) { return [n + 'b' + i, [[0, c(x, 0, 0)]]]; })); } };
   };
   })();

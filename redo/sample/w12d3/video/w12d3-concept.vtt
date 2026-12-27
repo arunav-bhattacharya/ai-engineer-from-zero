@@ -1,280 +1,280 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.350
+00:00:00.800 --> 00:00:05.186
 You build an AI helper for a bill app, and your plan has five parts.
 
-00:00:06.050 --> 00:00:10.276
+00:00:05.886 --> 00:00:09.947
 You finish the first part, then the second one, and each part works alone.
 
-00:00:10.976 --> 00:00:14.293
+00:00:10.647 --> 00:00:13.831
 After six weeks, you connect them, and you send the first message.
 
-00:00:14.993 --> 00:00:20.297
+00:00:14.531 --> 00:00:19.619
 It stops between the first two parts, because the second one expects another form.
 
-00:00:20.997 --> 00:00:26.535
+00:00:20.319 --> 00:00:25.638
 Behind it, more faults of this kind wait. And tomorrow you must show the helper.
 
-00:00:27.235 --> 00:00:32.944
+00:00:26.338 --> 00:00:31.826
 The better way is a walking skeleton: a thin version of all parts that runs from the first day.
 
-00:00:33.644 --> 00:00:39.078
+00:00:32.526 --> 00:00:37.752
 In this video, you see how to build it, how to keep data the same, and what code must do.
 
-00:00:41.278 --> 00:00:46.831
+00:00:39.952 --> 00:00:45.303
 Zoe is a developer, and she has such a plan: data, router, answers, payments and log.
 
-00:00:47.531 --> 00:00:52.506
+00:00:46.003 --> 00:00:50.803
 A customer can write: when does AutoPay run? Another one writes: what do I owe?
 
-00:00:53.206 --> 00:00:58.317
+00:00:51.503 --> 00:00:56.432
 The router is one small call to an AI model. It decides which part gets the message.
 
-00:00:59.017 --> 00:01:03.164
+00:00:57.132 --> 00:01:01.124
 If Zoe begins with the payments, no message can reach them for weeks.
 
-00:01:03.864 --> 00:01:08.167
+00:01:01.824 --> 00:01:05.967
 So she does not finish one part first. She builds a thin piece of each part.
 
-00:01:10.367 --> 00:01:12.874
+00:01:08.167 --> 00:01:10.570
 Think of the first evening in a new flat.
 
-00:01:13.574 --> 00:01:18.202
+00:01:11.270 --> 00:01:15.713
 The rooms are empty, but you want to eat, to read and to sleep.
 
-00:01:18.902 --> 00:01:24.376
+00:01:16.413 --> 00:01:21.659
 So a box is the table, a lamp stands on the floor, and a mattress is the bed.
 
-00:01:25.076 --> 00:01:27.787
+00:01:22.359 --> 00:01:24.963
 Nothing is nice, but the whole evening works.
 
-00:01:29.987 --> 00:01:35.701
+00:01:27.163 --> 00:01:32.648
 In the next weeks, you replace one thing at a time: first the bed, then the table.
 
-00:01:36.401 --> 00:01:38.720
+00:01:33.348 --> 00:01:35.576
 Each evening, the flat still works.
 
-00:01:39.420 --> 00:01:43.828
+00:01:36.276 --> 00:01:40.512
 And if the new table is too large for the door, you know it on the same day.
 
-00:01:44.528 --> 00:01:47.703
+00:01:41.212 --> 00:01:44.269
 You also know the cause, because nothing else changed.
 
-00:01:49.903 --> 00:01:56.272
+00:01:46.469 --> 00:01:52.584
 In the helper, the whole evening is one full run: a message goes in, and an answer comes out.
 
-00:01:56.972 --> 00:02:01.791
+00:01:53.284 --> 00:01:57.909
 The box is a stub: a small function that gives one fixed answer.
 
-00:02:02.491 --> 00:02:06.976
+00:01:58.609 --> 00:02:02.911
 The real table is the real code, and it comes later to the same place.
 
-00:02:07.676 --> 00:02:11.161
+00:02:03.611 --> 00:02:06.953
 The flat that works each evening is the walking skeleton.
 
-00:02:11.861 --> 00:02:15.845
+00:02:07.653 --> 00:02:11.476
 And if a new part does not fit, a full run shows it on the same day.
 
-00:02:18.045 --> 00:02:21.962
+00:02:13.676 --> 00:02:17.457
 On the first day, Zoe makes one folder with four small files.
 
-00:02:22.662 --> 00:02:27.007
+00:02:18.157 --> 00:02:22.343
 One file builds a small database with false users, bills and payments.
 
-00:02:27.707 --> 00:02:30.875
+00:02:23.043 --> 00:02:26.095
 One file is the router. One file writes the log.
 
-00:02:31.575 --> 00:02:34.791
+00:02:26.795 --> 00:02:29.904
 And the main file connects them, with three paths.
 
-00:02:35.491 --> 00:02:41.045
+00:02:30.604 --> 00:02:35.946
 Policy is for the rules of the app. Account is for the bills of a user. Other is the rest.
 
-00:02:41.745 --> 00:02:47.083
+00:02:36.646 --> 00:02:41.779
 The path for policy is only a stub: it always says, I cannot answer questions about rules yet.
 
-00:02:47.783 --> 00:02:51.011
+00:02:42.479 --> 00:02:45.579
 All of this has less than two hundred lines of code.
 
-00:02:53.211 --> 00:02:55.860
+00:02:47.779 --> 00:02:50.321
 Now a message can go through the whole helper.
 
-00:02:56.560 --> 00:02:59.129
+00:02:51.021 --> 00:02:53.489
 The router reads it, and gives it one label.
 
-00:02:59.829 --> 00:03:03.532
+00:02:54.189 --> 00:02:57.750
 The label picks a path, and the stub on this path answers.
 
-00:03:04.232 --> 00:03:07.217
+00:02:58.450 --> 00:03:01.324
 Then the code writes one line into the log.
 
-00:03:07.917 --> 00:03:13.166
+00:03:02.024 --> 00:03:07.065
 The answer is still small and fixed, but each place where two parts meet is tested.
 
-00:03:15.366 --> 00:03:18.960
+00:03:09.265 --> 00:03:12.717
 Zoe runs it in the terminal: when does AutoPay run?
 
-00:03:19.660 --> 00:03:23.367
+00:03:13.417 --> 00:03:16.977
 The label is policy, and the stub gives its fixed answer.
 
-00:03:24.067 --> 00:03:28.960
+00:03:17.677 --> 00:03:22.380
 Then she writes a harder message: a card number, and the question, what do I owe?
 
-00:03:29.660 --> 00:03:34.636
+00:03:23.080 --> 00:03:27.853
 The label is account, and the code reads three unpaid bills from the database.
 
-00:03:35.336 --> 00:03:40.985
+00:03:28.553 --> 00:03:33.983
 The log has a line for each message. Before the code writes it, a filter takes card numbers out.
 
-00:03:41.685 --> 00:03:45.732
+00:03:34.683 --> 00:03:38.577
 So the log has only the word card in this place, and it keeps no secret.
 
-00:03:47.932 --> 00:03:51.323
+00:03:40.777 --> 00:03:44.039
 From now on, Zoe replaces one stub at a time.
 
-00:03:52.023 --> 00:03:57.814
+00:03:44.739 --> 00:03:50.296
 The stub for the rules goes out, and real code comes in: it searches the help pages.
 
-00:03:58.514 --> 00:04:02.722
+00:03:50.996 --> 00:03:55.043
 Both work in the same way: a message goes in, a text comes out.
 
-00:04:03.422 --> 00:04:05.869
+00:03:55.743 --> 00:03:58.083
 So the main file changes in one line.
 
-00:04:06.569 --> 00:04:08.862
+00:03:58.783 --> 00:04:00.987
 Then she runs the same messages again.
 
-00:04:09.562 --> 00:04:11.725
+00:04:01.687 --> 00:04:03.761
 If something breaks now, it is the new part.
 
-00:04:13.925 --> 00:04:17.203
+00:04:05.961 --> 00:04:09.115
 One thing can still destroy this: false data that changes.
 
-00:04:17.903 --> 00:04:22.202
+00:04:09.815 --> 00:04:13.952
 The users and bills are random, made by a library with the name Faker.
 
-00:04:22.902 --> 00:04:27.596
+00:04:14.652 --> 00:04:19.174
 One test says: the power bill of the first user is two hundred and thirty-five dollars.
 
-00:04:28.296 --> 00:04:32.671
+00:04:19.874 --> 00:04:24.073
 Zoe builds the database again, and now this bill has another amount.
 
-00:04:33.371 --> 00:04:36.113
+00:04:24.773 --> 00:04:27.412
 The test fails, but no line of the code changed.
 
-00:04:38.313 --> 00:04:39.919
+00:04:29.612 --> 00:04:31.159
 So she fixes two things.
 
-00:04:40.619 --> 00:04:45.197
+00:04:31.859 --> 00:04:36.248
 The first one is the seed, the start number for the random choice.
 
-00:04:45.897 --> 00:04:49.837
+00:04:36.948 --> 00:04:40.730
 With the same seed, Faker makes the same users and the same bills.
 
-00:04:50.537 --> 00:04:55.775
+00:04:41.430 --> 00:04:46.456
 The second one is the version of Faker. A new version can give other names for the same seed.
 
-00:04:56.475 --> 00:04:59.050
+00:04:47.156 --> 00:04:49.626
 So the project file holds the exact version.
 
-00:04:59.750 --> 00:05:04.631
+00:04:50.326 --> 00:04:55.011
 Now each run gives the same rows, on her Mac and on each other computer.
 
-00:05:06.831 --> 00:05:09.400
+00:04:57.211 --> 00:04:59.688
 The router needs care too, because it is a model.
 
-00:05:10.100 --> 00:05:14.044
+00:05:00.388 --> 00:05:04.189
 Zoe asks for one word: policy, account or other.
 
-00:05:14.744 --> 00:05:19.019
+00:05:04.889 --> 00:05:08.995
 But a model can answer: this is about policy, or maybe account.
 
-00:05:19.719 --> 00:05:24.757
+00:05:09.695 --> 00:05:14.537
 Which path is right? The code cannot know, and a wrong path can start a wrong action.
 
-00:05:25.457 --> 00:05:30.882
+00:05:15.237 --> 00:05:20.459
 So the rule is simple: exactly one label, or the message goes to the third path, other.
 
-00:05:31.582 --> 00:05:35.355
+00:05:21.159 --> 00:05:24.751
 This path starts no action. It only tells the customer how to reach a person.
 
-00:05:37.555 --> 00:05:43.898
+00:05:26.951 --> 00:05:33.047
 The rule is one line of code. It looks for the three labels in the reply, and it counts them.
 
-00:05:44.598 --> 00:05:48.384
+00:05:33.747 --> 00:05:37.377
 Then Zoe sends ten messages to the router, and she looks at each label.
 
-00:05:49.084 --> 00:05:55.148
+00:05:38.077 --> 00:05:43.908
 Eight labels are right. One wrong label is for this message: I moved, my address is new.
 
-00:05:55.848 --> 00:06:01.635
+00:05:44.608 --> 00:05:50.163
 Zoe keeps all ten, with the right label for each one. This is the first test of the router.
 
-00:06:02.335 --> 00:06:05.679
+00:05:50.863 --> 00:05:54.076
 And she runs it again after each change of the prompt.
 
-00:06:07.879 --> 00:06:12.546
+00:05:56.276 --> 00:06:00.750
 One more check belongs to the skeleton, because later this helper prepares payments.
 
-00:06:13.246 --> 00:06:18.456
+00:06:01.450 --> 00:06:06.458
 For a payment, the model fills in a form: the bill, the amount and the date.
 
-00:06:19.156 --> 00:06:24.914
+00:06:07.158 --> 00:06:12.690
 A strict schema describes this form, and the API enforces it. So the amount must be a number.
 
-00:06:25.614 --> 00:06:29.985
+00:06:13.390 --> 00:06:17.594
 But a model can make a mistake: twenty thousand dollars, and a date in the past.
 
-00:06:30.685 --> 00:06:35.396
+00:06:18.294 --> 00:06:22.817
 The schema accepts both, because a number is a number, and a date is a date.
 
-00:06:36.096 --> 00:06:42.044
+00:06:23.517 --> 00:06:29.229
 Only code knows the rules: ten thousand dollars at most, and no old date. So code must check them.
 
-00:06:44.244 --> 00:06:47.209
+00:06:31.429 --> 00:06:34.282
 When do you begin with a walking skeleton?
 
-00:06:47.909 --> 00:06:52.490
+00:06:34.982 --> 00:06:39.376
 Your app has some parts that must work together: begin with the skeleton.
 
-00:06:53.190 --> 00:06:58.701
+00:06:40.076 --> 00:06:45.380
 You do not know if the idea can work: first try the hard part alone, in a small test.
 
-00:06:59.401 --> 00:07:03.308
+00:06:46.080 --> 00:06:49.844
 The app is one script with one model call: write it directly.
 
-00:07:04.008 --> 00:07:09.530
+00:06:50.544 --> 00:06:55.848
 And you add one feature to an app that runs: you have a skeleton already. Put a stub there first.
 
-00:07:11.730 --> 00:07:17.696
+00:06:58.048 --> 00:07:03.772
 Run the full helper each day, because a broken joint is cheap on the same day.
 
-00:07:18.396 --> 00:07:22.124
+00:07:04.472 --> 00:07:08.057
 Replace one stub at a time, because then you know what broke.
 
-00:07:22.824 --> 00:07:26.687
+00:07:08.757 --> 00:07:12.471
 Write the log from the first day, because you need it for the first fault.
 
-00:07:27.387 --> 00:07:32.003
+00:07:13.171 --> 00:07:17.609
 Do not let the code guess a label, because a wrong path can start an action.
 
-00:07:32.703 --> 00:07:38.454
+00:07:18.309 --> 00:07:23.823
 Do not leave the seed or the version open, because tests then fail for no reason.
 
-00:07:39.154 --> 00:07:43.354
+00:07:24.523 --> 00:07:28.553
 And do not trust a schema with your limits, because it knows only the form.
 
-00:07:45.554 --> 00:07:49.369
+00:07:30.753 --> 00:07:34.419
 This is a walking skeleton: thin, but complete.
 
-00:07:50.069 --> 00:07:54.385
+00:07:35.119 --> 00:07:39.270
 The message goes through each part, and each part can grow at its place.
 
-00:07:55.085 --> 00:08:00.310
+00:07:39.970 --> 00:07:44.989
 The data stays the same, an unclear label does nothing, and code holds the limits.
 
-00:08:01.010 --> 00:08:05.595
+00:07:45.689 --> 00:07:50.095
 Now it is your turn: think of an app that you want to build, and name its parts.
 
-00:08:06.295 --> 00:08:11.176
+00:07:50.795 --> 00:07:55.488
 Write one function for each part, with a fixed answer. Then send a message through all of them.

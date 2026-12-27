@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Which box says no? |  | 40 s |
-| 2 | The rule in the prompt |  | 27 s |
-| 3 | The desks of a bank |  | 20 s |
+| 1 | Which box says no? |  | 38 s |
+| 2 | The rule in the prompt |  | 26 s |
+| 3 | The desks of a bank |  | 19 s |
 | 4 | The office with the safe |  | 26 s |
-| 5 | The same parts in the app |  | 33 s |
-| 6 | Three messages, three paths |  | 32 s |
-| 7 | Keep the agent small |  | 23 s |
-| 8 | Does the prompt stop it? |  | 35 s |
-| 9 | Four rules in code |  | 29 s |
-| 10 | The code that says no |  | 27 s |
-| 11 | One layer at a time |  | 36 s |
-| 12 | Why this model? |  | 35 s |
-| 13 | Never delete an old one |  | 22 s |
-| 14 | The price before the code |  | 36 s |
-| 15 | How much design do you need? |  | 34 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 5 | The same parts in the app |  | 32 s |
+| 6 | Three messages, three paths |  | 31 s |
+| 7 | Keep the agent small |  | 22 s |
+| 8 | Does the prompt stop it? |  | 34 s |
+| 9 | Four rules in code |  | 28 s |
+| 10 | The code that says no |  | 26 s |
+| 11 | One layer at a time |  | 34 s |
+| 12 | Why this model? |  | 34 s |
+| 13 | Never delete an old one |  | 21 s |
+| 14 | The price before the code |  | 35 s |
+| 15 | How much design do you need? |  | 33 s |
+| 16 | Dos and don'ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:41.
+Total: about 8:24.
 
 ### 1. Which box says no?
 
