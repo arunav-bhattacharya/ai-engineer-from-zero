@@ -971,6 +971,7 @@ html[data-page="diagrams"] .main > .dpl, html[data-page="diagrams"] .main > .vp-
 .yp__lev input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: #fff; }
 .yp__lev input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
 .yp__lev input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; } .yp__lev input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.yp__sctv { padding: 6px 8px 4px; font-size: 12.5px; line-height: 1.4; opacity: .72; max-width: 240px; }
 .yp__scl { display: grid; gap: 1px; } .yp.yp .yp__menu--score .yp__scl button { width: 100%; min-height: 34px; } .yp .yp__note[aria-pressed="false"] { opacity: .7; }
 /* the tracks in groups: the name of the style, and its versions in one row below it */
 .yp__menu--score:has(.yp__scg) { width: 300px; } .yp__scg { display: grid; gap: 4px; padding: 7px 2px 3px; } .yp.yp .yp__scg b { padding: 0 6px; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; opacity: .8; } .yp__scg > span { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -5758,7 +5759,7 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
   // Score: the background music of every video, set in the menu of the note button. The first choice is Soft marimba, AI 2 (owner, 2026-12-26); before that it was
   // 'film', and each choice of captions saved it too, so a saved 'film' counts only with sv: 2. score: 'film' (the music that is mixed into the film), 'off', or
   // the id of a track of /scores/scores.json ('on' is from the player before December 2026); level: 0 to 1, and 0.5 is as loud as in the film
-  var SCORE1 = 'marimba-ai2', voptS = store.get('afz-vopts', null) || {}, vopt = { sv: 2, caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score && voptS.score !== 'on' && (voptS.score !== 'film' || voptS.sv === 2) ? voptS.score : SCORE1, level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5 };
+  var SCORE1 = 'marimba-ai2', voptS = store.get('afz-vopts', null) || {}, vopt = { sv: 2, caps: voptS.caps === 'off' ? 'off' : 'on', score: voptS.score && voptS.score !== 'on' && (voptS.score !== 'film' || voptS.sv === 2) ? voptS.score : SCORE1, level: voptS.level >= 0 && voptS.level <= 1 ? +voptS.level : 0.5, last: voptS.last || '' };
   function setCaps(on) { vopt.caps = on ? 'on' : 'off'; store.set('afz-vopts', vopt); SK.forEach(function (K) { K.sync(); }); }
 
   /* ---------------- The background score (owner, 2026-12-25: switch it off, make it louder or quieter, choose another one) ----------------
@@ -5766,7 +5767,9 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
      choice, also the first one, the player takes the same film with the voice alone (SLUG.voice.mp4, the worker weaves it from the film and a small file) and, if there
      is a score, plays the track beside it. The tracks are in /scores/ and their list is read when the page needs it, so a new track shows in every
      player with no new page and no new film (redo/pipeline/addscore.py). A track runs in a loop at its own speed, also when the voice is faster.
-     On a TV only the film arrives: there it is the film's own score or none. An iPhone does not let a page set the volume of a sound, so there the
+     On a TV only the film arrives: there it is the score that is mixed into the film (it.mix; since 2026-12-27 the first choice, Soft marimba AI 2), or none.
+     So the track beside a film never goes to a TV by itself, and the film with its own score is there before the TV takes it (owner, 2026-12-27: on his
+     Samsung TV came only the score, or only the voice, or nothing). An iPhone does not let a page set the volume of a sound, so there the
      level goes through Web Audio, and the audio session "playback" keeps it on when the silent switch of the phone is on (as the film itself). */
   var SC = { list: [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }, { id: SCORE1, name: 'Soft marimba, AI 2', src: '/scores/marimba-ai2.mp3', from: 0.5, loop: 122.72746 }], a: null, gain: null, v: null, asked: false };
   SC.load = function () {   // an entry of the list: id, name, src; from and loop for a file made for a loop; group and label for the row in the menu
@@ -5777,10 +5780,12 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
     }).catch(function () { SC.asked = false; });
   };
   SC.track = function () { return SC.list.filter(function (x) { return x.id === vopt.score; })[0] || SC.list[0]; };
-  // which sound a video needs now: the film as it is, or the voice alone with a track (or with none)
-  SC.quiet = function (K, it) { return !!(it && it.v) && (vopt.score === 'off' || !(K && K.cast) && (vopt.score !== 'film' || Math.abs(vopt.level - 0.5) > 0.02)); };
+  // the score that is in the sound of the film itself, and its entry in the list
+  SC.mix = function (it) { var id = it && it.mix || 'film'; return SC.list.filter(function (x) { return x.id === id; })[0] || SC.list[0]; };
+  // which sound a video needs now: the film as it is, or the voice alone with a track (or with none). K.cast: it plays on a TV; K.soon: the reader chooses a TV now
+  SC.quiet = function (K, it) { return !!(it && it.v) && (vopt.score === 'off' || !(K && (K.cast || K.soon)) && (vopt.score !== SC.mix(it).id || Math.abs(vopt.level - 0.5) > 0.02)); };
   SC.make = function () {
-    if (SC.a) return SC.a; var a = SC.a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0.3;
+    if (SC.a) return SC.a; var a = SC.a = new Audio(); a.setAttribute('x-webkit-airplay', 'deny'); try { a.disableRemotePlayback = true; } catch (e) {} a.loop = true; a.preload = 'auto'; a.volume = 0.3;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (Math.abs(a.volume - 0.3) > 0.05 && AC) { try { SC.ctx = new AC(); SC.gain = SC.ctx.createGain(); SC.ctx.createMediaElementSource(a).connect(SC.gain); SC.gain.connect(SC.ctx.destination); if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { SC.ctx = SC.gain = null; } }
     a.addEventListener('loadedmetadata', function () { SC.place(); });
@@ -5817,6 +5822,7 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
   // the audio lessons play the sound of the film: with the score off, the voice alone
   function listenSrc(src, lid) { return vopt.score === 'off' && /\.mp4$/.test(src) && (MEDIA.concepts || []).some(function (c) { return c.lid === lid && c.v; }) ? src.replace(/\.mp4$/, '.voice.mp4') : src; }
   function setScore(id, level, keep) {
+    if (id === 'off' && vopt.score !== 'off') vopt.last = vopt.score;   // on a TV, "on" brings this choice back for the time after the TV
     if (id) vopt.score = id; if (level != null) vopt.level = Math.abs(level - 0.5) < 0.03 ? 0.5 : level;
     store.set('afz-vopts', vopt); SK.forEach(function (K) { SC.apply(K, keep); K.scoreUI(); }); if (id && window.AFZ && AFZ.onScore) AFZ.onScore();
   }
@@ -5978,11 +5984,12 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
       var it = v._cv, off = vopt.score === 'off', now = off ? 'off' : SC.track().id, b = q('.yp__note'); q('.yp__score').hidden = !(it && it.v);
       b.innerHTML = off ? SIC.noteoff : SIC.note; b.setAttribute('aria-pressed', String(!off)); name(b, off ? 'Background score: off' : 'Background score');
       // a track with a group (Warm piano) and a label (Composed, AI 1) stands in the row of its group; the others stand alone
-      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.list[0].id, name: SC.list[0].name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
+      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.mix(it).id, name: SC.mix(it).name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
       var h = l.map(function (x) {
         if (!x.group) return one(x); if (seenG[x.group]) return ''; seenG[x.group] = 1;
         return '<span class="yp__scg"><b>' + esc(x.group) + '</b><span>' + l.filter(function (y) { return y.group === x.group; }).map(one).join('') + '</span></span>';
       }).join('');
+      if (K.cast) h += '<span class="yp__sctv">A TV plays the film with this score. The other scores play on this device.</span>';
       if (K._sch !== h) { K._sch = h; q('.yp__scl').innerHTML = h; }   // not drawn again without a change: the list keeps its place and the focus
       q('.yp__lev').hidden = off || K.cast; lev.value = vopt.level; lev.style.setProperty('--p', vopt.level * 100 + '%'); lev.setAttribute('aria-valuetext', Math.round(vopt.level * 100) + ' percent' + (vopt.level === 0.5 ? ', as in the film' : ''));
     };
@@ -6000,12 +6007,13 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
     // the true speed is there before the TV takes the film: from the press on the button, and back if no TV was chosen
     var backT = 0, tvRate = function (on) { clearTimeout(backT); if (!!v.afzTV !== on) { v.afzTV = on; setRate(v, v.afzRate || 1); } };
     var casts = function (on) {
-      tvRate(on); if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
+      K.soon = false; tvRate(on); if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
       var t = castN + (on ? ': change the TV or stop' : ': play on a TV'); castB.setAttribute('aria-label', t); castB.title = t;
       say(on ? 'Plays on your TV' : ''); capMode(); drawCap(); SC.apply(K); K.scoreUI(); K.show();
     };
     K.toTV = function () {
-      tvRate(true); backT = setTimeout(function () { if (!K.cast) tvRate(false); }, 30000);
+      tvRate(true); backT = setTimeout(function () { if (!K.cast) { K.soon = false; tvRate(false); SC.apply(K); } }, 30000);
+      if (!K.cast) { K.soon = true; SC.apply(K); }   // first the film with its score inside, then the TV: a change of the film during the connection can stop it
       if (air) return v.webkitShowPlaybackTargetPicker();
       v.remote.prompt().catch(function (e) { if (e.name !== 'NotAllowedError' && e.name !== 'OperationError') say(e.name === 'NotFoundError' ? 'No TV found in your network' : 'This browser cannot play it on a TV', 4000); });   // NotAllowed: the reader closed the list
     };
@@ -6079,7 +6087,7 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
     L.addEventListener('click', function (e) {
       var b = e.target.closest('[data-y]'), r = e.target.closest('[data-r]'), k = b && b.dataset.y; skLast = K;
       var sc = e.target.closest('[data-sc]'); if (e.target.closest('.yp__menu--score') && !sc) return K.show();
-      if (sc) { setScore(sc.dataset.sc); return K.show(); }
+      if (sc) { setScore(K.cast && sc.dataset.sc !== 'off' ? vopt.last || sc.dataset.sc : sc.dataset.sc); return K.show(); }
       if (e.detail && b) b.blur();   // a press with a pointer leaves no focus, so Space plays and pauses again
       if (r) { menu.hidden = true; o.rate.set(+r.dataset.r); return K.show(); }
       if (k !== 'score' && !smenu.hidden) { smenu.hidden = true; if (!b) return K.show(); }
@@ -6212,7 +6220,7 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
       v._cv = it;
       Skin(frame, Object.assign({ rate: { set: function (r) { if (v._cv.own) { ownRate = r; store.set('afz-vrate-own', r); } else { vrate = r; store.set('afz-vrate', r); } setRate(v, r); frame._skin.sync(); } } }, nav));
     } else if (v._cv !== it) seen(v, true);   // count what played of the old source before it goes
-    v._cv = it; v._quiet = q; v.afzKey = 'videos:' + it.slug; SC.pick(frame._skin); if (it.v && vopt.score !== 'film' && vopt.score !== 'off') SC.load();
+    v._cv = it; v._quiet = q; v.afzKey = 'videos:' + it.slug; SC.pick(frame._skin); if (it.v && vopt.score !== 'off' && (vopt.score !== 'film' || it.mix)) SC.load();
     if (v.getAttribute('src') !== src) {
       tr = v.querySelector('track');
       if (!tr) { tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; v.appendChild(tr); frame._skin.track(tr); }
