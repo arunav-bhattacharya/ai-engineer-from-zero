@@ -20,7 +20,7 @@
   // step 11: run it first, and read the output
   S[11] = function () {
     var s = list([{ now: ['1@one'], q: [1, '@one'], a: [4, '@none'] }, {}, {}, {}]), l = function (y, a, op) { return w.cmd(PX + 12, y, PW - 24, a, op); };
-    s += w.term(PX, 106, PW, 288, 'Terminal', { on: 2, now: [], wait: '@runs' }) + l(184, '$ uv run python w14/agent_fix.py --bug', { on: 2, now: ['2@runs'], wait: '@runs' }) + l(232, 'step 1: billpay_get_payment_status', { on: 3, now: ['3@tool'], wait: '@tool' }) + l(270, "  {'payment_id': 'PAY-0042'}", { on: 3, now: ['3@number'], wait: '@number' }) + l(308, '  -> None', { on: 4, now: ['4@none'], wait: '@none' }) + l(356, 'No, your payment did not go through.', { on: 4, now: ['4@false'], wait: '@next' });
+    s += w.term(PX, 106, PW, 288, 'Terminal', { on: 2, now: [], wait: '@runs' }) + l(184, '$ uv run python agent_fix.py --bug', { on: 2, now: ['2@runs'], wait: '@runs' }) + l(232, 'step 1: billpay_get_payment_status', { on: 3, now: ['3@tool'], wait: '@tool' }) + l(270, "  {'payment_id': 'PAY-0042'}", { on: 3, now: ['3@number'], wait: '@number' }) + l(308, '  -> None', { on: 4, now: ['4@none'], wait: '@none' }) + l(356, 'No, your payment did not go through.', { on: 4, now: ['4@false'], wait: '@next' });
     s += w.card(PX, 412, PW, ['The model is not the cause', 'It got no fact'], { on: 5, now: ['5@cause', '5@fact'], wait: '@model' }, BAD) + w.card(PX, 526, PW, ['After six minutes: the cause', 'And no new line of code'], { on: 6, now: ['6@cause', '6@code'], wait: '@six' }, GREEN);
     s += w.note(LX, 582, 'A real run, output made shorter', { on: 3, wait: '@tool' });
     return { s: s, dy: 0 };
@@ -32,8 +32,8 @@
     s += w.ide(PX, 106, PW, 186, 'test_status.py', { on: 1, now: [], wait: '@writes' }, 'the test') + l(184, 5, 'text, is_error = get_status(' + C.s('"PAY-0042"') + ')', { on: 1, now: ['1@number'], wait: '@wrong' }) + l(222, 6, 'assert is_error', { on: 2, now: ['2@error'], wait: '@error' }) + l(260, 7, 'assert ' + C.s('"list_payments"') + ' in text', { on: 2, now: ['2@tool'], wait: '@name' });
     s += w.ide(PX, 308, PW, 186, 'status_tool.py', { on: 5, now: [], wait: 0 }, 'the repair') + l(386, 6, 'if payment_id not in PAYMENTS:', { on: 5, now: ['5@two'], wait: '@takes' }, 'add') + l(430, 7, '  return ' + C.s('"No payment ... Call ..."') + ', True', { on: 5, wait: '@takes' }, 'add');
     s += w.card(PX, 308, PW, ['The assistant offers a new class', 'Forty lines'], { on: 4, off: 5, now: ['4@forty'], wait: '@offers' }, VIO);
-    s += w.term(PX, 510, 302, 112, 'First', { on: 3, now: [], wait: '@runs' }) + w.cmd(PX + 12, 588, 278, '1 failed', { on: 3, now: ['3@red'], wait: '@red' }) + w.term(PX + 316, 510, 302, 112, 'Then', { on: 6, now: [], wait: '@runs' }) + w.cmd(PX + 328, 588, 278, '1 passed', { on: 6, now: ['6@green'], wait: '@green' });
-    s += part(label(0, 590, 'Forty lines? She takes two', null, { left: LX }), { on: 5, now: ['4@forty', '5@explain'], wait: '@takes' }) + w.note(LX, 634, 'A real run, code made shorter', { on: 3, wait: '@runs' });
+    s += w.term(PX, 510, 302, 112, 'First', { on: 3, now: [], wait: '@runs' }) + w.cmd(PX + 12, 588, 278, '<tspan style="fill:#FF8A7A;font-weight:700">1 failed</tspan>', { on: 3, now: ['3@red'], wait: '@red' }, 1) + w.term(PX + 316, 510, 302, 112, 'Then', { on: 6, now: [], wait: '@runs' }) + w.cmd(PX + 328, 588, 278, '1 passed', { on: 6, now: ['6@green'], wait: '@green' });
+    s += part(label(0, 580, 'Forty lines? She takes two', null, { left: LX }), { on: 5, now: ['4@forty', '5@explain'], wait: '@takes' }) + w.note(LX, 640, 'A real run, code made shorter', { on: 3, wait: '@runs' });
     return { s: s, dy: 0 };
   };
 
@@ -41,8 +41,12 @@
   S[13] = function () {
     var s = list([DONE, DONE, DONE, { now: ['1@four'], q: [1, '@explain'], a: [6, '@reason'] }]), QA = function (y, q, a, on, wq, wa, on2) {      // spoken words: the name, and the sentence in quotes, no bubbles
       var row = function (v, h, who, me, T) { return '<rect x="' + PX + '" y="' + v + '" width="' + PW + '" height="' + h + '" rx="14" fill="#FFFFFF" stroke="#C6D1E4" stroke-width="1.4"/><path d="M' + (PX + 10) + ',' + (v + 13) + ' V' + (v + h - 13) + '" stroke="' + (me ? '#2E5FB4' : '#8EA3C6') + '" stroke-width="4" stroke-linecap="round"/>' + text(PX + 26, v + 32, who, { c: 'k' }) + T.map(function (z, n) { return text(PX + 170, v + 32 + n * 30, z, me ? {} : B); }).join(''); };
-      return part(row(y, 48, 'Interviewer', 0, ['“' + q + '”']), KP({ on: on, wait: wq })) + part('<rect class="hl" x="' + (PX - 6) + '" y="' + (y + 50) + '" width="' + (PW + 12) + '" height="90" rx="20"/>' + row(y + 56, 78, 'Zoe', 1, ['“' + a[0], a[1] + '”']), KP({ on: on2, now: [on2 + wa], wait: wa })); };
-    s += QA(104, 'Why three?', ['Two can be a fair second try.', 'I saw no good run with three.'], 1, '@why', '@says', 2)+ QA(250, 'Why a repair and guards?', ['The repair is for this fault.', 'The guards are for the next one.'], 3, '@why', '@repair#2', 3)+ QA(396, 'What is still open?', ['It is true, but not always complete.', 'Twenty runs, and count.'], 4, '@what', '@true', 4);
+      return part(row(y, 48, 'Interviewer', 0, ['“' + q + '”']), KP({ on: on, wait: wq })) + part('<rect class="hl" x="' + (PX - 6) + '" y="' + (y + 50) + '" width="' + (PW + 12) + '" height="90" rx="20"/>' + row(y + 56, 78, 'Zoe', 1, a[1] ? ['“' + a[0], a[1] + '”'] : ['“' + a[0] + '”']), KP({ on: on2, now: [on2 + wa], wait: wa })); };
+    s += QA(104, 'Why three?', ['Two can be a fair second try.', 'I saw no good run with three.'], 1, '@why', '@says', 2)+ QA(250, 'Why a repair and guards?', ['The repair is for this fault.', 'The guards are for the next one.'], 3, '@why', '@repair#2', 3)+ QA(396, 'What is still open?', ['It is true, but not always complete.', ''], 4, '@what', '@true', 4) + part(text(PX + 170, 514, '“Twenty runs, and count.”'), KP({ on: 5, wait: '@twenty' }));
+    // the number that the interviewer points to: the guard of step 10, until the next question
+    var G = { on: 1, off: '3@why', wait: '@points' };
+    s += w.ide(PX, 270, PW, 112, 'agent_fix.py', Object.assign({ now: [] }, G), 'the second guard') + w.src(PX + 12, 348, PW - 24, 9, 'if calls &gt;= ' + C.n('3') + ':', G);
+    s += part('<rect x="' + (PX + 211) + '" y="329" width="34" height="38" rx="9" fill="none" stroke="#7FB2FF" stroke-width="3"/>', KP({ on: 1, off: '3@why', wait: '@number' })) + w.ar('M' + (PX + 228) + ',442 V392', [PX + 228, 380], { on: 1, off: '3@why', wait: '@points' }, NAVY, { a: -90 }) + part(label(PX + 228, 464, 'The interviewer points here'), { on: 1, off: '3@why', now: ['1@points'], wait: '@points' });
     s += w.card(PX, 550, PW, ['55 minutes', 'Each line has a reason'], { on: 6, now: ['6@fifty', '6@reason'], wait: '@round' }, GREEN) + w.note(LX, 582, 'An example round', { on: 1, wait: '@interviewer' });
     return { s: s, dy: 0 };
   };
@@ -51,7 +55,7 @@
   S[14] = function () {
     var s = '', N = [['Retry', '8 min', 'sky', '@retry'], ['Search', '10 min', 'sand', '@search'], ['Agent loop', '12 min', 'violet', '@agent'], ['Eval', '8 min', 'mint', '@answers']], P = function (i, m) { return Object.assign({ x: 190 + i * 300, y: 196, rx: -10, ry: -12 }, m); };
     s += N.map(function (q, i) { return part(label(190 + i * 300, 292, q[1]), { on: 3, now: ['3@minutes'], wait: L(3, '@eight', 0) + i * 160 }); }).join('');
-    s += w.term(85, 336, 700, 152, 'Terminal', { on: 4, now: [], wait: '@script' }) + w.cmd(97, 412, 676, '$ uv run python w14/coding_drill.py retry', { on: 4, now: ['4@clock'], wait: '@shows' }) + w.cmd(97, 456, 676, 'Time box: 8 minutes', { on: 4, now: ['4@tests'], wait: '@clock' });
+    s += w.term(85, 336, 700, 152, 'Terminal', { on: 4, now: [], wait: '@script' }) + w.cmd(97, 412, 676, '$ uv run python coding_drill.py retry', { on: 4, now: ['4@clock'], wait: '@shows' }) + w.cmd(97, 456, 676, 'Time box: 8 minutes', { on: 4, now: ['4@tests'], wait: '@clock' });
     s += w.card(804, 336, 380, ['At the end', 'It runs the tests, writes a log'], { on: 4, now: ['4@log'], wait: '@end' }, NAVY);
     s += w.card(85, 508, 540, ['First your own try, then the solution', 'Explain each line that is different'], { on: 5, now: ['5@own', '5@different'], wait: '@own' }, GREEN) + w.card(644, 508, 540, ['The same drill on another day', 'You see if you get faster'], { on: 6, now: ['6@again'], wait: '@same' }, GREEN);
     s += v.scene(N.map(function (q, i) { return v.solid('n14' + i, q[0], 220, 110, q[2], { d: 54, fs: 32 }); }).join(''), { on: 0 }, 'q14c', d.CAM);

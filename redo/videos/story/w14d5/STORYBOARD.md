@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | All tests are green, and you get a no |  | 35 s |
-| 2 | The agent says something false |  | 31 s |
-| 3 | At the post office |  | 26 s |
-| 4 | Each part gets its place |  | 29 s |
-| 5 | Read first, then one test |  | 35 s |
-| 6 | Talk while you work |  | 34 s |
-| 7 | Read what the assistant writes |  | 38 s |
-| 8 | What does the tool give back? |  | 33 s |
-| 9 | Say what is wrong, and what to do next |  | 34 s |
-| 10 | Guards for the next fault |  | 36 s |
-| 11 | The full job: find the fault |  | 33 s |
-| 12 | The full job: red, then green |  | 32 s |
-| 13 | The full job: explain each line |  | 35 s |
-| 14 | Train with a clock |  | 36 s |
-| 15 | Which round do you have? |  | 32 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | All tests are green, and you get a no |  | 34 s |
+| 2 | The agent says something false |  | 30 s |
+| 3 | At the post office |  | 25 s |
+| 4 | Each part gets its place |  | 28 s |
+| 5 | Read first, then one test |  | 34 s |
+| 6 | Talk while you work |  | 33 s |
+| 7 | Read what the assistant writes |  | 37 s |
+| 8 | What does the tool give back? |  | 32 s |
+| 9 | Say what is wrong, and what to do next |  | 33 s |
+| 10 | Guards for the next fault |  | 35 s |
+| 11 | The full job: find the fault |  | 32 s |
+| 12 | The full job: red, then green |  | 31 s |
+| 13 | The full job: explain each line |  | 34 s |
+| 14 | Train with a clock |  | 35 s |
+| 15 | Which round do you have? |  | 31 s |
+| 16 | Dos and don’ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 9:24.
+Total: about 9:06.
 
 ### 1. All tests are green, and you get a no
 

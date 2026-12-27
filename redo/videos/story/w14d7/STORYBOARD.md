@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The mail that does not say why |  | 36 s |
-| 2 | Each part alone, on its own day |  | 29 s |
-| 3 | Three dishes, one dinner |  | 24 s |
-| 4 | Dish, dinner, timer and notebook |  | 29 s |
-| 5 | Four rounds, ninety minutes |  | 27 s |
-| 6 | The script keeps the clock |  | 30 s |
-| 7 | A score needs a proof |  | 35 s |
+| 1 | The mail that does not say why |  | 35 s |
+| 2 | Each part alone, on its own day |  | 28 s |
+| 3 | Three dishes, one dinner |  | 23 s |
+| 4 | Dish, dinner, timer and notebook |  | 28 s |
+| 5 | Four rounds, ninety minutes |  | 26 s |
+| 6 | The script keeps the clock |  | 29 s |
+| 7 | A score needs a proof |  | 34 s |
 | 8 | First the score, then the solution |  | 23 s |
-| 9 | An AI asks the hard questions |  | 33 s |
-| 10 | Can you trust its scores? |  | 39 s |
-| 11 | One mock says little |  | 37 s |
-| 12 | The log finds the pattern |  | 29 s |
-| 13 | Your AI app needs a mock too |  | 30 s |
+| 9 | An AI asks the hard questions |  | 32 s |
+| 10 | Can you trust its scores? |  | 38 s |
+| 11 | One mock says little |  | 36 s |
+| 12 | The log finds the pattern |  | 28 s |
+| 13 | Your AI app needs a mock too |  | 29 s |
 | 14 | A drill, a mock, or a rest? |  | 26 s |
-| 15 | Dos and don’ts |  | 45 s |
-| 16 | The whole picture, and your turn |  | 26 s |
+| 15 | Dos and don’ts |  | 44 s |
+| 16 | The whole picture, and your turn |  | 25 s |
 
-Total: about 8:20.
+Total: about 8:04.
 
 ### 1. The mail that does not say why
 

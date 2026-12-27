@@ -18,10 +18,15 @@
 
   // step 3: the dinner
   S[3] = function () {
-    var g = { x: 330, y: 330, f: 1.24 }, s = V.room('HomeKitchen', g, 104, 66, o(0)) + V.who('Zoe', g, -20, -26, o(0, 0, ['1@zoe', '4@she'])) + w.tag('Zoe', 330, 590, o(0, 0, ['1@zoe']));
+    var g = { x: 372, y: 404, f: 1.52 }, C = 53, on = function (name, u, z, op) { var p = V.at(g, u, C, 33.4); return part('<g filter="url(#blank)">' + k.draw(name, p[0], p[1], g.f * z, {}) + '</g>' + k.draw(name, p[0], p[1], g.f * z, {}), KP(op)); };
+    // the food on the counter of the kitchen: the full dinner of the rehearsal
+    var s = V.room('HomeKitchen', g, 104, 66, o(0)) + on('SoupHot', -87, .38, { on: 2, wait: '@cooks', off: '3@cold' }) + on('SoupOff', -87, .38, { on: 3, wait: '@cold' }) + on('CakeZ', -63, .34, { on: 2, wait: '@cooks+300' }) + on('FishWhole', 6, .44, { on: 2, wait: '@cooks+150', off: '3@cuts' }) + on('FishCut', 6, .44, { on: 3, wait: '@cuts' });
+    s += V.who('Zoe', g, -20, -26, o(0, 0, ['1@zoe'], '2@cooks')) + V.who('Zoe', g, 8, 22, o(2, '@cooks', ['3@cuts']), { pose: 'work' }) + w.tag('Zoe', 372, 608, o(0, 0, ['1@zoe', '4@she']));
     s += w.paper(700, 112, 484, 200, 'Each on its own day', '#93AB90', { on: 1, now: [], wait: '@kitchen' }) + [['SoupHot', '@soup', 790, 1], ['FishWhole', '@fish', 942, 1], ['CakeZ', '@cake', 1094, 1.1]].map(function (q) { return W4.th(q[2], 250, q[3], q[0], o(1, q[1], ['1' + q[1]])); }).join('');
-    s += w.paper(700, 336, 484, 268, 'Saturday: all three', '#CDB88E', { on: 2, now: ['2@saturday'], wait: 0 }) + W4.th(790, 474, 1, 'SoupHot', { on: 2, off: '3@cold', now: [], wait: '@three' }) + W4.th(790, 474, 1, 'SoupOff', { on: 3, now: ['3@soup'], wait: '@cold' }) + W4.th(942, 474, 1, 'FishWhole', { on: 2, off: '3@cuts', now: [], wait: '@three' }) + W4.th(942, 474, 1, 'FishCut', { on: 3, now: ['3@fish'], wait: '@cuts' }) + W4.th(1094, 474, 1.1, 'CakeZ', { on: 2, now: [], wait: '@three' });
-    s += w.txt(790, 540, 'cold', { on: 3, now: ['3@cold'], wait: '@cold' }, { a: 'middle', s: w.BAD.s }) + w.txt(724, 584, 'Notebook: cook the soup last', { on: 4, now: ['4@line', '4@last'], wait: '@line' }, B);
+    s += w.paper(700, 336, 484, 220, ' ', '#CDB88E', { on: 2, now: ['2@saturday'], wait: 0 }) + w.txt(726, 379, 'Saturday, the guests: all three', { on: 2, off: '2@once' }, B) + w.txt(726, 379, 'Once before: the full dinner', { on: 2, wait: '@once+280' }, B) + W4.th(790, 474, 1, 'SoupHot', { on: 2, off: '3@cold', now: [], wait: '@three' }) + W4.th(790, 474, 1, 'SoupOff', { on: 3, now: ['3@soup'], wait: '@cold' }) + W4.th(942, 474, 1, 'FishWhole', { on: 2, off: '3@cuts', now: [], wait: '@three' }) + W4.th(942, 474, 1, 'FishCut', { on: 3, now: ['3@fish'], wait: '@cuts' }) + W4.th(1094, 474, 1.1, 'CakeZ', { on: 2, now: [], wait: '@three' });
+    s += w.txt(790, 540, 'cold', { on: 3, now: ['3@cold'], wait: '@cold' }, { a: 'middle', s: w.BAD.s }) + '';
+    // her notebook, with the one line in it
+    s += part('<rect class="hl" x="694" y="566" width="496" height="82" rx="14"/><rect x="700" y="572" width="484" height="70" rx="10" fill="#5F7CA8"/><rect x="716" y="576" width="462" height="62" rx="6" fill="#FFFDF8"/><path d="M760,620 H1160" stroke="#C9D3E4" stroke-width="1.6"/><path d="M748,580 V634" stroke="#E3A79A" stroke-width="1.6"/>' + [588, 607, 626].map(function (y) { return '<circle cx="732" cy="' + y + '" r="4" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.4"/>'; }).join(''), KP({ on: 4, now: ['4@last'], wait: '@writes' })) + w.txt(766, 613, 'Cook the soup last', { on: 4, now: [], wait: '@line' }, B);
     return { s: s };
   };
 
@@ -34,7 +39,7 @@
 
   S[6] = function () {
     var s = '', X = 96, W = 720, ln = function (i, q, op) { return w.cmd(X + 14, 196 + i * 40, W - 28, q, op); };
-    s += w.term(X, 112, W, 270, 'Terminal', { on: 1, now: ['1@script'], wait: '@small' }) + ln(0, '$ uv run python w14/mock.py --plan', { on: 2, now: ['2@plan'], wait: '@asks' }) + ln(1, 'screen: 5 min, Why AI 2, Why us 1.5, ...', { on: 2, now: ['2@rounds'], wait: '@shows' }) + ln(2, 'design: 45 min, Clarify 6, Frame 4, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 160 }) + ln(3, 'coding: 30 min, Read 3, Test first 5, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 320 }) + ln(4, 'story: 10 min, Story 2, Probe 2, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 480 });
+    s += w.term(X, 112, W, 270, 'Terminal', { on: 1, now: ['1@script'], wait: '@small' }) + ln(0, '$ uv run python mock.py --plan', { on: 2, now: ['2@plan'], wait: '@asks' }) + ln(1, 'screen: 5 min, Why AI 2, Why us 1.5, ...', { on: 2, now: ['2@rounds'], wait: '@shows' }) + ln(2, 'design: 45 min, Clarify 6, Frame 4, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 160 }) + ln(3, 'coding: 30 min, Read 3, Test first 5, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 320 }) + ln(4, 'story: 10 min, Story 2, Probe 2, ...', { on: 2, now: ['2@rounds'], wait: L(2, '@shows') + 480 });
     s += w.who('Zoe', 1000, 300, 1.7, { on: 0, now: ['1@zoe'] });
     s += k.duo(X, 414, 346, 'A new task', 'One that she did not have', { on: 3, now: ['3@picks', '3@task'], wait: '@picks' }, '#8DA3C4', 0, { on: 3, wait: '@task' }) + k.duo(467, 414, 346, 'A voice', 'It says each new part', { on: 4, now: ['4@speaks'], wait: '@speaks' }, '#84749B', 0, { on: 4, wait: '@part' }) + k.duo(838, 414, 346, 'A stop', 'It asks for her scores', { on: 5, now: ['5@stops', '5@scores'], wait: '@end' }, '#7FA487', 0, { on: 5, wait: '@stops' });
     s += part(k.small(X, 548, 'Real output of the script, cut at the right side'), KP({ on: 2, wait: '@shows' }));
@@ -44,6 +49,7 @@
   S[7] = function () {
     var s = '', X = 96, W = 1088, ln = function (i, q, op) { return w.cmd(X + 14, 194 + i * 38, W - 28, q, op); }, P = ['breakdown        3  two paths: one live, one for documents', 'reliability      2  no plan for an AI service that is down', 'evals            1  not said', 'security         3  filter on the customer before the search', 'cost and latency 1  no number'];
     s += w.term(X, 112, W, 300, 'The design round: 1 to 4 points for each subject', { on: 1, now: [], wait: 0 }) + ln(0, 'Score the design round BEFORE you read any model answer.', { on: 1, now: ['1@not'], wait: '@clock' }) + P.map(function (q, i) { return ln(i + 1, q, { on: 2, now: i === 1 ? ['2@failures', '5@failures'] : i === 2 ? ['2@tests'] : i === 3 ? ['2@security'] : i === 4 ? ['2@cost'] : [], wait: [0, '@failures', '@tests', '@security', '@cost'][i] }); }).join('');
+    s += k.duo(X, 440, 532, 'Zoe: my design was good', 'A feeling, not a score', { on: 1, off: 2, now: ['1@thinks'], wait: '@thinks' }, CLAY, 0, { on: 1, off: 2, wait: '@not' });
     s += k.duo(X, 440, 346, 'A number', '1: not said, 4: complete', { on: 2, now: ['2@points', '3@one'], wait: '@points' }, '#8DA3C4') + k.duo(467, 440, 346, 'One line of proof', 'What did I say, or not?', { on: 4, now: ['4@line', '4@proof'], wait: '@line' }, '#7FA487') + k.duo(838, 440, 346, 'Like a bug report', 'One exact line helps', { on: 6, now: ['6@bug', '6@exact'], wait: '@bug' }, '#84749B', 0, { on: 6, wait: '@exact' });
     s += part(k.small(X, 574, 'Example scores'), KP({ on: 2, wait: '@points' }));
     return { s: s, dy: 2 };
@@ -59,7 +65,7 @@
 
   S[9] = function () {
     var s = '', X = 96, W = 1088, ln = function (i, q, op) { return w.cmd(X + 14, 196 + i * 42, W - 28, q, op); };
-    s += w.term(X, 112, W, 300, 'The AI interviewer', { on: 1, now: ['1@interviewer'], wait: '@hard' }) + ln(0, '$ uv run python w14/interviewer.py design', { on: 1, now: ['1@plays'], wait: '@plays' }) + ln(1, 'Interviewer: Design a support assistant for a card bill-pay product ...', { on: 2, now: ['2@task'], wait: '@task' }) + ln(2, '> Start with a vector DB. For scale, Kubernetes. We monitor latency.', { on: 2, now: ['2@answer'], wait: '@types' }) + ln(3, 'Interviewer: ' + yes('What is the estimated cost per conversation ...'), { on: 3, now: ['3@question', '4@cost'], wait: '@asks' }) + ln(4, '             ' + yes('when scaling to 1M daily conversations?'), { on: 4, now: ['4@million'], wait: 0 });
+    s += w.term(X, 112, W, 300, 'The AI interviewer', { on: 1, now: ['1@interviewer'], wait: '@hard' }) + ln(0, '$ uv run python interviewer.py design', { on: 1, now: ['1@plays'], wait: '@plays' }) + ln(1, 'Interviewer: Design a support assistant for a card bill-pay product ...', { on: 2, now: ['2@task'], wait: '@task' }) + ln(2, '> Start with a vector DB. For scale, Kubernetes. We monitor latency.', { on: 2, now: ['2@answer'], wait: '@types' }) + ln(3, 'Interviewer: ' + yes('What is the estimated cost per conversation ...'), { on: 3, now: ['3@question', '4@cost'], wait: '@asks' }) + ln(4, '             ' + yes('when scaling to 1M daily conversations?'), { on: 4, now: ['4@million'], wait: 0 });
     s += k.duo(X, 440, 346, 'It asks what is missing', 'One question at a time', { on: 3, now: ['3@missing'], wait: '@short' }, '#8DA3C4') + k.duo(467, 440, 346, 'At home: yes', 'Local, and it costs nothing', { on: 5, now: ['5@laptop', '5@practice'], wait: '@laptop' }, '#7FA487') + k.duo(838, 440, 346, 'In the interview: ask', 'If the company allows it', { on: 6, now: ['6@real', '6@company'], wait: '@real' }, CLAY);
     s += part(k.small(X, 574, 'A real question of a small local model, and a short form of the answer'), KP({ on: 4, wait: 0 }));
     return { s: s, dy: 2 };
@@ -75,6 +81,7 @@
     s += w.paper(X, 380, 1088, 158, 'The weak answer: points for its test plan', '#CDB88E', { on: 4, now: ['4@nothing'], wait: '@subject' });
     s += w.txt(122, 496, '“We monitor latency.” No word about tests', { on: 4, off: 5, now: [], wait: '@says' });
     s += [2, 3, 3, 1, 1, 1, 1, 1, 0, 1].map(function (q, i) { var c = q === 3 ? BAD : q === 0 ? SAND : BLUE; return w.block(122 + i * 104, 456, 92, 60, String(q), c[0], c[1], { on: 5, now: q === 3 ? ['5@three'] : q === 0 ? ['6@zero'] : q === 1 ? ['5@one'] : [], wait: 100 + i * 90 }); }).join('');
+    s += w.block(1050, 272, 118, 46, 'Some: 5', SAND[0], SAND[1], { on: 6, now: ['6@five'], wait: '@five' });
     s += w.block(X, 560, 532, 60, 'The big picture: useful', OK[0], OK[1], { on: 7, now: ['7@picture'], wait: '@trust' }) + w.block(652, 560, 532, 60, 'One single score: check it', BAD[0], BAD[1], { on: 7, now: ['7@single'], wait: '@check' });
     return { s: s, dy: 0 };
   };
@@ -85,14 +92,16 @@
     s += w.paper(X, 236, 1088, 306, 'Does the lowest score name the real weak point?', '#8DA3C4', { on: 4, now: [], wait: '@simulation' });
     // the invented person: seven subjects, one of them is really weak
     s += w.txt(X + 26, 330, 'Seven subjects, and their real points', { on: 4, off: '5@lowest', now: [], wait: '@gave' }, B) + [3, 3, 3, 2, 3, 3, 3].map(function (q, i) { return w.block(X + 26 + i * 104, 356, 92, 60, String(q), q === 2 ? BAD[0] : BLUE[0], q === 2 ? BAD[1] : BLUE[1], { on: 4, off: '5@lowest', now: q === 2 ? ['4@weak'] : [], wait: L(4, '@gave') + 100 + i * 80 }); }).join('') + w.txt(X + 780, 394, '+ the luck of each day', { on: 4, off: '5@lowest', now: ['4@days'], wait: '@days' }, B);
-    s += [['After 1 mock', 30, 5, '@thirty', CLAY], ['After 3 mocks', 65, 6, '@sixty', '#CDB88E'], ['After 5 mocks', 81, 6, '@eighty', '#7FA487']].map(function (q, i) { return bar(X + 26, 314 + i * 62, W, q[0], q[1] + '%', q[1] / 100, q[4], { on: q[2], now: i === 0 ? ['5@thirty'] : i === 2 ? ['6@eighty'] : ['6@sixty'], wait: q[3] }, 230); }).join('');
+    s += [['After 1 mock', 30, 5, '@thirty', CLAY], ['After 3 mocks', 65, 6, '@sixty', '#8DA3C4'], ['After 5 mocks', 81, 6, '@eighty', '#7FA487']].map(function (q, i) { return bar(X + 26, 314 + i * 62, W, q[0], q[1] + '%', q[1] / 100, q[4], { on: q[2], now: i === 0 ? ['5@thirty'] : i === 2 ? ['6@eighty'] : ['6@sixty'], wait: q[3] }, 230); }).join('');
     s += part(k.small(X + 26, 526, 'A simulation: we chose how much luck is in it. The code is on the page'), KP({ on: 4, wait: '@simulation' })) + w.block(X, 562, 1088, 60, 'The proof helps after the first mock: no word about tests', OK[0], OK[1], { on: 7, now: ['7@proof', '7@tests'], wait: '@proof' });
     return { s: s, dy: 0 };
   };
 
   S[12] = function () {
-    var s = '', X = 96, W = 640, ln = function (i, q, op) { return w.cmd(X + 14, 196 + i * 42, W - 28, q, op); };
-    s += w.term(X, 112, W, 344, 'Terminal', { on: 1, now: ['1@log'], wait: '@writes' }) + ln(0, '$ uv run python w14/mock.py --report', { on: 1, now: ['1@log'], wait: '@log' }) + [[no('1.7') + '  design: evals  (3 mock(s))', ['2@lowest', '3@tests']], ['2.7  design: reliability  (3 mock(s))', []], ['2.7  design: security  (3 mock(s))', []], ['...', []]].map(function (q, i) { return ln(i + 1, q[0], { on: 2, now: q[1], wait: L(2, '@averages') + i * 160 }); }).join('') + ln(5, 'Weakest: design: evals.', { on: 3, now: ['3@same'], wait: '@proofs' });
+    var s = '', X = 96, W = 640, C = k.tokd, ln = function (i, q, op) { return w.cmd(X + 14, 196 + i * 42, W - 28, q, op); };
+    // sentence 1: the log file, one line for each mock
+    s += w.ide(X, 112, W, 214, 'mock_log.jsonl', { on: 1, off: '2@script', now: ['1@log'], wait: '@writes' }, 'the log of Zoe') + [1, 2, 3].map(function (q, i) { return w.src(X + 12, 196 + i * 44, W - 24, q, '{' + C.s('"scores"') + ': {...}, ' + C.s('"evidence"') + ': {...}}' + C.c('  mock ' + q), { on: 1, off: '2@script', now: [], wait: L(1, '@writes') + 350 + i * 420 }); }).join('');
+    s += w.term(X, 112, W, 344, 'Terminal', { on: 2, now: [], wait: '@script' }) + ln(0, '$ uv run python mock.py --report', { on: 2, now: ['2@script'], wait: '@script' }) + [[no('1.7') + '  design: evals  (3 mock(s))', ['2@lowest', '3@tests']], ['2.7  design: reliability  (3 mock(s))', []], ['2.7  design: security  (3 mock(s))', []], ['...', []]].map(function (q, i) { return ln(i + 1, q[0], { on: 2, now: q[1], wait: L(2, '@averages') + i * 160 }); }).join('') + ln(5, 'Weakest: design: evals.', { on: 3, now: ['3@same'], wait: '@proofs' });
     s += w.paper(764, 112, 420, 344, 'This week', '#CDB88E', { on: 4, now: ['4@plan'], wait: '@plan' }) + [['Say how I test', '@subject'], ['Failures: a plan B', '@two'], ['Security: the filter', '@two+300']].map(function (q, i) { return k.num(804, 218 + i * 60, i + 1, { on: 4, wait: q[1] }) + w.txt(834, 226 + i * 60, q[0], { on: 4, now: i ? [] : ['4@subject'], wait: q[1] }, B); }).join('') + w.txt(790, 406, 'With drills', { on: 5, now: ['5@drills'], wait: '@drills' });
     s += w.block(X, 484, 640, 72, 'Example scores of three mocks', '#F3F5F9', '#C5CEDD', { on: 2, now: [], wait: '@averages' }) + w.block(764, 484, 420, 72, 'Next mock: a new task', OK[0], OK[1], { on: 5, now: ['5@books', '5@new'], wait: '@books' });
     return { s: s, dy: 2 };
@@ -102,9 +111,9 @@
   S[13] = function () {
     var s = '', X = 96, W = 1088, sq = function (x, y, f) { var q = '', i; for (i = 0; i < 200; i++) q += '<rect x="' + (x + (i % 25) * 19.6) + '" y="' + (y + Math.floor(i / 25) * 19.6) + '" width="16" height="16" rx="4" fill="' + f(i) + '"/>'; return q; };
     s += k.duo(X, 112, 532, 'You', 'A mock before the interview', { on: 1, off: 2, now: [], wait: '@idea' }, '#8DA3C4') + k.duo(652, 112, 532, 'Your AI app', 'A rehearsal before real customers', { on: 1, off: 2, now: ['1@rehearsal'], wait: '@app' }, '#7FA487');
-    s += w.term(X, 112, W, 96, 'Terminal', { on: 2, now: [], wait: '@example' }) + w.cmd(X + 14, 186, W - 28, '$ uv run python w14/sim_users.py', { on: 2, now: ['2@programs'], wait: '@programs' });
-    s += w.paper(X, 232, 532, 266, 'Before the repair', CLAY, { on: 2, now: [], wait: '@hundred' }) + part(sq(X + 24, 316, function () { return '#C9D5EA'; }), KP({ on: 2, off: '3@promises', wait: '@hundred' })) + part(sq(X + 24, 316, function (i) { return i < 121 ? '#C9705C' : i < 163 ? '#CDB88E' : '#C9D5EA'; }), KP({ on: 3, wait: '@promises' }));
-    s += w.paper(652, 232, 532, 266, 'After the repair', '#7FA487', { on: 4, now: [], wait: '@repair' }) + part(sq(676, 316, function (i) { return i < 163 ? '#CDB88E' : '#C9D5EA'; }), KP({ on: 4, wait: '@repair' }));
+    s += w.term(X, 112, W, 96, 'Terminal', { on: 2, now: [], wait: '@example' }) + w.cmd(X + 14, 186, W - 28, '$ uv run python sim_users.py', { on: 2, now: ['2@programs'], wait: '@programs' });
+    s += w.paper(X, 232, 532, 266, 'Before the repair', CLAY, { on: 2, now: [], wait: '@hundred' }) + part(sq(X + 24, 316, function () { return '#C9D5EA'; }), KP({ on: 2, off: '3@promises', wait: '@hundred' })) + part(sq(X + 24, 316, function (i) { return i < 121 ? '#C9705C' : i < 163 ? '#7D9BD0' : '#C9D5EA'; }), KP({ on: 3, wait: '@promises' }));
+    s += w.paper(652, 232, 532, 266, 'After the repair', '#7FA487', { on: 4, now: [], wait: '@repair' }) + part(sq(676, 316, function (i) { return i < 163 ? '#7D9BD0' : '#C9D5EA'; }), KP({ on: 4, wait: '@repair' }));
     s += w.block(X, 522, 532, 72, '121 get a false promise', BAD[0], BAD[1], { on: 3, now: ['3@twenty'], wait: '@twenty' }) + w.block(652, 522, 532, 72, '0 false promises, 163 to a person', OK[0], OK[1], { on: 5, now: ['5@zero'], wait: '@zero' });
     return { s: s, dy: 2 };
   };

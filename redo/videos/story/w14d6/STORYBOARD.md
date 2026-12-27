@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The number with no proof |  | 33 s |
-| 2 | The first try |  | 33 s |
-| 3 | Two flats, and one folder |  | 30 s |
-| 4 | Your repository is the folder |  | 24 s |
-| 5 | Start with the people |  | 28 s |
-| 6 | The full job: four proofs |  | 32 s |
-| 7 | The full job: a card with real numbers |  | 31 s |
-| 8 | A number needs its size |  | 32 s |
-| 9 | A failure in four parts |  | 37 s |
-| 10 | Who made this decision? |  | 34 s |
-| 11 | Say it out loud |  | 35 s |
-| 12 | A story from your job |  | 32 s |
-| 13 | What is not yours to tell |  | 35 s |
-| 14 | Which proof for which sentence? |  | 29 s |
-| 15 | Dos and don’ts |  | 29 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The number with no proof |  | 32 s |
+| 2 | The first try |  | 32 s |
+| 3 | Two flats, and one folder |  | 29 s |
+| 4 | Your repository is the folder |  | 23 s |
+| 5 | Start with the people |  | 27 s |
+| 6 | The full job: four proofs |  | 31 s |
+| 7 | The full job: a card with real numbers |  | 30 s |
+| 8 | A number needs its size |  | 31 s |
+| 9 | A failure in four parts |  | 35 s |
+| 10 | Who made this decision? |  | 33 s |
+| 11 | Say it out loud |  | 34 s |
+| 12 | A story from your job |  | 31 s |
+| 13 | What is not yours to tell |  | 34 s |
+| 14 | Which proof for which sentence? |  | 28 s |
+| 15 | Dos and don’ts |  | 28 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:23.
+Total: about 8:07.
 
 ### 1. The number with no proof
 

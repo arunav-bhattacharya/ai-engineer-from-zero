@@ -23,12 +23,17 @@
   // step 3: the post office and the depot
   S[3] = function () {
     var s = '';
-    s += t.room('CityOffice', PO, o(0)) + t.who(PO, 4, 32, WOM, o(0, 0, ['2@clerk', '4@clerk']), {}) + t.thing('CityCounter', PO, 0, 8, o(0, 0, ['1@counter']), {}, 0, 54) + t.who(PO, 6, -40, ZOE, o(0, 0, ['1@zoe']), { flip: 1 });
-    s += t.room('Warehouse', DP, o(0)) + t.who(DP, 4, 4, MAN, o(0, 0, ['3@somebody']), {});
+    s += t.room('CityOffice', PO, o(0)) + t.who(PO, 4, 32, WOM, o(0, 0, ['2@clerk'], '2@phones'), {}) + t.who(PO, 4, 32, WOM, o(2, '@phones', ['4@clerk']), { pose: 'phone' }) + t.thing('CityCounter', PO, 0, 8, o(0, 0, ['1@counter']), {}, 0, 54) + t.who(PO, 6, -40, ZOE, o(0, 0, ['1@zoe']), { flip: 1 });
+    s += t.room('Warehouse', DP, o(0)) + t.who(DP, 4, 4, MAN, o(0, 0, [], '2@phones'), {}) + '<g id="man3">' + t.who(DP, -24, 26, MAN, o(2, '@phones', ['3@somebody']), { pose: 'phone', flip: 1 }) + '</g>';
+    // the empty place in the shelf
+    var hp = t.at(DP, -11, 57, 33); s += part('<rect x="' + (hp[0] - 9) + '" y="' + (hp[1] - 15) + '" width="18" height="18" rx="4" fill="#FBE4DC" stroke="#C0573F" stroke-width="2.4"/>', KP(o(3, '@nothing')));
     s += t.msg(80, 100, ['Did my parcel leave?'], o(1, '@did', ['1@parcel']), { fill: '#DCE5F4' }) + t.msg(496, 116, ['Number 42?'], o(2, '@reads', ['2@number']), { fill: '#EEF1F7' }) + t.msg(960, 100, ['Nothing.'], o(3, '@nothing', ['3@nothing']), { fill: '#F4E2DD' });
     s += t.ar('M530,460 C574,508 618,508 664,470', [673, 462], o(2, '@phones'), NAVY, { a: -45 }) + part(label(600, 540, 'Phone'), { on: 2, now: ['2@phones'], wait: '@phones' }) + part(label(1030, 566, 'The depot'), { on: 2, now: ['3@shelf'], wait: '@depot' });
     s += t.msg(80, 566, ['No, it did not leave.'], o(4, '@no', ['4@no', '5@false']), { fill: '#F4E2DD' }) + part(label(640, 612, 'No parcel has this number'), { on: 5, now: ['5@parcel'], wait: '@parcel' });
-    return { s: s };
+    var zp = t.at(PO, 6, -40), cp = t.at(PO, 4, 32); s += part(label(190, 506, 'Zoe', [zp[0] - 4, zp[1]]), { on: 1, now: ['1@zoe'], wait: '@zoe' }) + part(label(440, 540, 'Clerk', [cp[0] + 8, cp[1] + 6]), { on: 2, now: ['2@clerk', '4@clerk'], wait: '@clerk' });
+    // he goes to the shelf and looks
+    var A = t.at(DP, 4, 4), Z = t.at(DP, -24, 26), dm = [A[0] - Z[0], A[1] - Z[1]], stay = function (mv) { k.fly('man3', mv, [[0, dm, 1]]); };
+    return { s: s, go: { 1: stay, 2: stay, 3: function (mv) { var u = L(3, '@looks', 0); k.fly('man3', mv, [[0, dm, 1], [u, dm, 1, 'cubic-bezier(.45,0,.3,1)'], [u + 800, [0, 0], 1]]); } } };
   };
 
   // step 4: the parts and their names
@@ -70,7 +75,7 @@
     var s = '', P = function (i) { return at(140 + i * 111, 176); }, BADS = [2, 5, 8];
     s += part(k.small(85, 244, 'One import, asked ten times: qwen3.5:9b on our computer'), KP({ on: 3, now: [], wait: '@ten' })) + part(label(1062, 238, '3 of 10: the old name'), { on: 3, now: ['3@three', '3@old'], wait: '@three' });
     s += w.ide(85, 268, 1099, 112, 'server.py', { on: 4, now: [], wait: 0 }, 'the old name') + w.src(97, 346, 1075, 1, 'from mcp.server.fastmcp import FastMCP', { on: 4, now: ['4@line'], wait: 0 }, 'del');
-    s += w.term(85, 396, 1099, 104, 'Terminal, version 2 of the library', { on: 4, now: [], wait: '@stops' }) + w.cmd(97, 472, 1075, "ModuleNotFoundError: No module named 'mcp.server.fastmcp'", { on: 4, now: ['4@error'], wait: '@stops' });
+    s += w.term(85, 396, 1099, 104, 'Terminal, version 2 of the library', { on: 4, now: [], wait: '@stops' }) + w.cmd(97, 472, 1075, "ModuleNotFoundError: No module named 'mcp.server.fastmcp'", { on: 4, now: ['4@error'], wait: '@stops' }, 1);
     s += w.card(85, 518, 536, ['First the import lines, then the version', 'The code is yours'], { on: 5, now: ['5@import', '5@version'], wait: '@import' }, NAVY) + w.card(648, 518, 536, ['One sentence for each line', 'No reason? The line goes out'], { on: 6, now: ['6@sentence', '6@out'], wait: '@sentence' }, GREEN);
     s += v.scene([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return v.solid('n7' + i, BADS.indexOf(i) >= 0 ? 'old' : '', 84, 74, BADS.indexOf(i) >= 0 ? 'clay' : 'sky', { d: 38, fs: 28 }); }).join(''), { on: 0 }, 'q7c', d.CAM);
     // sentence 1: some lines come from the assistant. Sentence 2: the library gets a new name, the model keeps the old one

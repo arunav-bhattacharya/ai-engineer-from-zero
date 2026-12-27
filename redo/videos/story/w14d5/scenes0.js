@@ -20,7 +20,7 @@
     return T.row(x, B.y + 22, 52, 'Each line has a reason', 32, { b: 1 }) + T.svg(T.box(x, y, w, H, 16, '#141A24', 0))
       + CODE.map(function (q, i) { var v = y + 10 + i * R; return (i === 2 ? T.g('fh', T.svg(T.box(x + 8, v + 1, w - 16, R - 2, 10, '#24402F', 0))) : '') + T.row(x + 20, v + 12, 36, T.mono(i + 1), 23, { c: '#6B7486' }) + T.row(x + 58, v + 12, 36, T.mono(col(T, q[0])), 25, { c: '#E3E6ED' }) + T.g('f' + i, T.row(x + 58 + (i === 3 ? 28.5 : 0), v + 52, 32, T.mono('# ' + q[1]), 21.6, { c: T.dark.ok })); }).join('');
   };
-  sc = k.scr({ id: 'c1', pair: 'zoe-night', clean: 1, tag: 'Zoe, developer', sad: [4, '@not'], three: [0], off: [6, '@coding'], ray: [0, ''], shift: { x: -96 }, big: { x: -96 }, x: WX, wide: WW, panelWidth: 452, fade: 560, free: free, fin: fin });
+  sc = k.scr({ id: 'c1', pair: 'zoe-night', clean: 1, tag: 'Zoe, developer', sad: [4, '@not'], three: [0], off: [6, '@coding'], cue: { want: ['You get a yes', [2, '@green']], got: ['You get a no', [5, '@no']] }, ray: [0, ''], shift: { x: -96 }, big: { x: -96 }, x: WX, wide: WW, panelWidth: 452, fade: 560, free: free, fin: fin });
   // the clock, who speaks, and the words
   [[1, '@assistant'], [1, '@grows'], [2, '@forty']].forEach(function (q, i, A) { sc.play('c' + i, i ? { o: 0 } : {}, (i ? [[A[i - 1][0], A[i - 1][1], { o: 1 }, 10]] : []).concat([[q[0], q[1], { o: 0 }, 10]])); }); sc.play('c3', { o: 0 }, [[2, '@forty', { o: 1 }, 10]]);
   sc.play('talk0', {}, [[1, '@clock', { o: 0 }, 200], [3, '@interviewer', { o: 1 }, 200], [4, '@you', { o: 0 }, 200], [5, '@you', { o: 1 }, 200]]); sc.play('talk1', { o: 0 }, [[2, '@all', { o: 1 }, 200], [3, '@interviewer', { o: 0 }, 200], [4, '@you', { o: 1 }, 200], [5, '@you', { o: 0 }, 200]]);

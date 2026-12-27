@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The minute is full |  | 42 s |
-| 2 | The same at work |  | 26 s |
-| 3 | The knot |  | 28 s |
-| 4 | The same for an answer |  | 30 s |
-| 5 | The quiz in the terminal |  | 27 s |
+| 1 | The minute is full |  | 40 s |
+| 2 | The same at work |  | 25 s |
+| 3 | The knot |  | 27 s |
+| 4 | The same for an answer |  | 29 s |
+| 5 | The quiz in the terminal |  | 26 s |
 | 6 | Four moves |  | 28 s |
-| 7 | The answer of Zoe |  | 33 s |
-| 8 | Four sentences in the pull request |  | 26 s |
-| 9 | Inside the model |  | 45 s |
-| 10 | The memory of the model |  | 34 s |
-| 11 | An old fact |  | 30 s |
-| 12 | The answer of today |  | 29 s |
-| 13 | Right, but weak |  | 31 s |
-| 14 | From your own work |  | 28 s |
-| 15 | When do you need the drill? |  | 27 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 7 | The answer of Zoe |  | 32 s |
+| 8 | Four sentences in the pull request |  | 25 s |
+| 9 | Inside the model |  | 44 s |
+| 10 | The memory of the model |  | 33 s |
+| 11 | An old fact |  | 29 s |
+| 12 | The answer of today |  | 28 s |
+| 13 | Right, but weak |  | 30 s |
+| 14 | From your own work |  | 27 s |
+| 15 | When do you need the drill? |  | 26 s |
+| 16 | Dos and don’ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 25 s |
 
-Total: about 8:37.
+Total: about 8:21.
 
 ### 1. The minute is full
 
