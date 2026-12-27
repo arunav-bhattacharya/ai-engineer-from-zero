@@ -20,23 +20,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payments do not stop |  | 39 s |
-| 2 | The alert |  | 30 s |
-| 3 | Why no rule stopped it |  | 31 s |
-| 4 | New caps for the juice |  | 25 s |
-| 5 | He stops the sale first |  | 28 s |
-| 6 | The switch in the app |  | 36 s |
-| 7 | One second or thirty |  | 35 s |
-| 8 | Back to the last good version |  | 29 s |
-| 9 | Cancel the wrong payment |  | 28 s |
-| 10 | What you cannot take back |  | 27 s |
-| 11 | Two lists |  | 33 s |
-| 12 | Test, then open |  | 32 s |
-| 13 | Which step do you need? |  | 35 s |
-| 14 | Dos and don'ts |  | 36 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | The payments do not stop |  | 38 s |
+| 2 | The alert |  | 29 s |
+| 3 | Why no rule stopped it |  | 30 s |
+| 4 | New caps for the juice |  | 24 s |
+| 5 | He stops the sale first |  | 27 s |
+| 6 | The switch in the app |  | 35 s |
+| 7 | One second or thirty |  | 34 s |
+| 8 | Back to the last good version |  | 28 s |
+| 9 | Cancel the wrong payment |  | 27 s |
+| 10 | What you cannot take back |  | 26 s |
+| 11 | Two lists |  | 32 s |
+| 12 | Test, then open |  | 31 s |
+| 13 | Which step do you need? |  | 34 s |
+| 14 | Dos and don'ts |  | 35 s |
+| 15 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:54.
+Total: about 7:39.
 
 ### 1. The payments do not stop
 
