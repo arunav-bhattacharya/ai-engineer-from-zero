@@ -1,7 +1,7 @@
 /* Steps 2 to 5, 7, 9, 10, 12 to 16: the two files, the nights (one time), the tasks, the record, the run, the sentences for the team, the answers, the paid agent, the questions, dos and don'ts. */
 (function () {
-  var k = KIT, S = k.S, t = k.w3, u = k.o9, w = k.work, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = t.RED, L = t.L, o = t.o, draw = k.draw, TEAL = '#5E9698', PLUM = '#84749B', C = k.tokd, X = 96, W = 1088, VIC = k.CAST.Victor, BAD = 'font-weight:650;fill:#8E4636', OKK = 'font-weight:650;fill:#4C7A57';
-  var N = { x: 368, y: 366, f: 1.56, U: 104, V: 66 }, A = { x: 940, y: 300, f: .98, U: 104, V: 66 };
+  var k = KIT, S = k.S, t = k.w3, u = k.o9, w = k.work, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = t.RED, L = t.L, o = t.o, draw = k.draw, label = k.label, TEAL = '#5E9698', PLUM = '#84749B', C = k.tokd, X = 96, W = 1088, VIC = k.CAST.Victor, BAD = 'font-weight:650;fill:#8E4636', OKK = 'font-weight:650;fill:#4C7A57';
+  var N = { x: 368, y: 378, f: 1.56, U: 104, V: 66 }, A = { x: 940, y: 300, f: .98, U: 104, V: 66 };
   var GRID = function (x, y, w, h, ti, tops, sides, on0, nows) {
     var s = t.sheet(x, y, 150 + w * 2, 70 + h * 2, o(0)) + t.line('M' + (x + 140) + ',' + (y + 12) + ' v' + (h * 2 + 46), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 14) + ',' + (y + 62) + ' h' + (w * 2 + 122), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 14) + ',' + (y + 62 + h) + ' h' + (w * 2 + 122), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 142 + w) + ',' + (y + 12) + ' v' + (h * 2 + 46), '#D5DAE4', 1.4, o(0));
     s += tops.map(function (q, i) { return t.txt(x + 142 + w * (i + .5), y + 42, q, on0[0], { a: 'middle', s: t.bold }); }).join('') + sides.map(function (q, i) { return q.split('|').map(function (l, j, a) { return t.txt(x + 24, y + 62 + h * (i + .5) + 8 + (j - (a.length - 1) / 2) * 30, l, on0[1], B); }).join(''); }).join('');
@@ -17,11 +17,14 @@
     return { s: s, dy: 0 };
   };
   S[3] = function () {
-    var s = '', Y = 700;
-    s += t.room('Bedroom', N, o(0)) + t.thing('KidBed', N, 4, 28, o(0, 0, ['1@victor', '3@slept']), { who: Object.assign({ long: 0 }, VIC) }, 0, 60);
-    s += t.tag('Victor sleeps badly', 230, 612, o(1, '@slept', ['1@badly'], '3@slept')) + t.tag('One good night', 230, 612, o(3, '@slept', ['3@well', '4@night']));
-    s += t.room('HomeKitchen', A, o(0)) + t.cup(Y + 90, 480, 1.7, o(2, '@coffee', ['2@coffee', '4@coffee'])) + t.fone(Y + 330, 476, 1.8, o(2, '@phone', ['2@phone', '3@phone']));
-    s += t.tag('No coffee', Y + 90, 552, o(2, '@coffee', ['2@coffee', '4@coffee'])) + t.tag('Phone in the kitchen', Y + 330, 552, o(2, '@phone', ['2@phone', '3@phone'])) + t.tag('Which one helped?', Y + 210, 612, o(4, '@perhaps', ['4@perhaps']));
+    var s = '', K2 = { x: 936, y: 360, f: 1.4, U: 104, V: 66 }, c = t.at(K2, -82, 50, 33.4), f = t.at(K2, -2, 50, 33.4), z = t.at(N, -34, 24, 62);
+    c[1] -= 16; f[1] -= 26;
+    s += t.room('Bedroom', N, o(0)) + t.thing('BigBed', N, 4, 24, o(0, 0, ['1@victor'], '3@slept'), { who: Object.assign({}, VIC, { pose: 'sad' }) }, 0, 62);
+    s += t.lampOff(N, o(3, '@slept')) + t.thing('BigBed', N, 4, 24, o(3, '@slept', ['3@slept', '4@night']), { sleep: 1 }, 0, 62);
+    s += part([[0, 0, 26], [22, -24, 32], [48, -52, 40]].map(function (q) { return '<text x="' + (z[0] + q[0]) + '" y="' + (z[1] + q[1]) + '" style="font-weight:700;font-size:' + q[2] + 'px;fill:#4D659A">z</text>'; }).join(''), KP(o(3, L(3, '@slept') + 400)));
+    s += t.tag('Victor sleeps badly', 368, 612, o(1, '@slept', ['1@badly'], '3@slept')) + t.tag('One good night', 368, 612, o(3, '@slept', ['3@well', '4@night']));
+    s += t.room('HomeKitchen', K2, o(0)) + t.cup(c[0], c[1], 1.5, o(2, '@coffee', ['2@coffee', '4@coffee'])) + t.cut(c[0] + 26, c[1] + 12, o(2, L(2, '@coffee') + 300)) + t.fone(f[0], f[1], 1.5, o(2, '@phone', ['2@phone', '3@phone']));
+    s += part(label(790, 556, 'No coffee', [c[0] - 14, c[1] + 24]), o(2, '@coffee', ['2@coffee', '4@coffee'])) + part(label(1040, 556, 'Phone in the kitchen', [f[0], f[1] + 28]), o(2, '@phone', ['2@phone', '3@phone'])) + t.tag('Which one helped?', 936, 612, o(4, '@perhaps', ['4@perhaps']));
     return { s: s, dy: 2 };
   };
   S[4] = function () {
@@ -68,7 +71,7 @@
   };
 
   S[13] = function () {
-    var K = C.k, F = C.f, Q = C.s, N = C.n, s = u.file(X, 104, W, 'late_fee(), with no file', [[K('return') + ' ' + F('int') + '(amount_cents * ' + N('0.02') + ')', { on: 2, now: ['2@cuts', '2@looks'], wait: '@agent' }]], { on: 1, wait: '@opens' }) + t.tag('168: wrong', 1080, 181, { on: 2, now: ['2@fee'], wait: '@fee' });
+    var K = C.k, F = C.f, Q = C.s, N = C.n, s = u.file(X, 104, W, 'late_fee(), with no file', [[K('return') + ' ' + F('int') + '(amount_cents * ' + N('0.02') + ')', { on: 1, now: ['2@cuts', '2@looks'], wait: '@opens' }]], { on: 0, wait: 0 }) + t.tag('168: wrong', 1080, 181, { on: 2, now: ['2@fee'], wait: '@fee' });
     s += u.file(X, 236, W, 'late_fee(), with the skill', [['raw_fee = Decimal(amount_cents) * Decimal(' + Q('"0.02"') + ')', { on: 3, wait: '@skill' }], [K('return') + ' ' + F('int') + '(raw_fee.quantize(Decimal(' + Q('"1"') + '), rounding=ROUND_HALF_UP))', { on: 3, now: ['3@rounds'], wait: '@rounds' }]], { on: 3, wait: 0 }) + t.tag('169: right', 1080, 313, { on: 3, now: ['3@up'], wait: '@up' });
     s += u.file(X, 402, W, 'late_fee(), with the skill, in another trial', [[K('if not') + ' (' + N('1') + ' <= amount_cents <= ' + N('1_000_000') + '):', { on: 4, now: ['4@refuses'], wait: '@refuses' }], ['    ' + K('raise') + ' ValueError(...)', { on: 4, now: ['4@zero'], wait: '@zero' }]], { on: 4, wait: 0 }) + t.tag('0: refused', 1080, 479, { on: 4, now: ['4@wrong'], wait: '@wrong' });
     s += t.box(X, 594, W, 'doc', 'SKILL.md: say where the limits of an amount count, and where not', { on: 5, now: ['5@line', '5@clearer'], wait: '@line' });

@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The checker says yes |  | 42 s |
-| 2 | Twenty-seven wrong letters |  | 35 s |
-| 3 | Rules in code |  | 33 s |
-| 4 | The smoke alarm |  | 25 s |
+| 1 | The checker says yes |  | 41 s |
+| 2 | Twenty-seven wrong letters |  | 34 s |
+| 3 | Rules in code |  | 32 s |
+| 4 | The smoke alarm |  | 24 s |
 | 5 | The same for the checker |  | 24 s |
-| 6 | Forty reports with labels |  | 26 s |
-| 7 | Read each miss |  | 28 s |
+| 6 | Forty reports with labels |  | 25 s |
+| 7 | Read each miss |  | 27 s |
 | 8 | One small question |  | 25 s |
-| 9 | Count again |  | 35 s |
-| 10 | Let it repair |  | 30 s |
-| 11 | Thirty-six runs, before and after |  | 29 s |
-| 12 | Know when it is stuck |  | 32 s |
-| 13 | When do you need this? |  | 28 s |
-| 14 | Dos and don’ts |  | 29 s |
-| 15 | The whole picture, and your turn |  | 29 s |
+| 9 | Count again |  | 34 s |
+| 10 | Let it repair |  | 29 s |
+| 11 | Thirty-six runs, before and after |  | 28 s |
+| 12 | Know when it is stuck |  | 31 s |
+| 13 | When do you need this? |  | 27 s |
+| 14 | Dos and don’ts |  | 28 s |
+| 15 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:31.
+Total: about 7:16.
 
 ### 1. The checker says yes
 

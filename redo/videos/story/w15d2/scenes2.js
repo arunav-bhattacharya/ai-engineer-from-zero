@@ -12,7 +12,7 @@
     rows.forEach(function (r, i) { var y = LY + 7 + i * RH; s += i ? part('<path d="M' + (LX + 22) + ',' + y + ' H' + (LX + LW - 22) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 })) : '';
       s += part('<rect class="hl" x="' + (LX + 9) + '" y="' + (y + 7) + '" width="' + (LW - 18) + '" height="' + (RH - 14) + '" rx="9"/><circle cx="' + (LX + 34) + '" cy="' + (y + 38) + '" r="17" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(LX + 34, y + 46.4, i + 1, { a: 'middle', s: w.bold }), KP({ on: 0, now: r.now || [] }));
       if (r.q) s += part(text(LX + 62, y + 46, QS[i][0], B) + k.icon(QS[i][2], LX + LW - 28, y + 37), KP({ on: r.q[0], wait: r.q[1] }));
-      if (r.a) s += part(text(LX + 62, y + 80, QS[i][1], { c: 'k' }) + k.tick(LX + LW - 29, y + 72), KP({ on: r.a[0], wait: r.a[1] })); });
+      if (r.a) s += part(text(LX + 62, y + 80, QS[i][1], { c: 'k' }) + (i === 3 ? k.xmark : k.tick)(LX + LW - 29, y + 72), KP({ on: r.a[0], wait: r.a[1] })); });
     return s;
   }
   var DONE = { q: z, a: z };
@@ -20,7 +20,7 @@
   // step 10: one real run, call by call
   S[10] = function () {
     var s = list([{ now: ['1@one'], q: [1, '@circle'], a: [6, '@gone'] }, {}, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); };
-    s += w.term(PX, 106, PW, 420, 'Terminal, one real run', { on: 2, now: [], wait: '@runs' }) + l(180, '$ uv run python -m w15.d2_harness C-02', { on: 2, now: ['2@case'], wait: '@runs' });
+    s += w.term(PX, 106, PW, 420, 'Terminal, one real run', { on: 2, now: [], wait: '@runs' }) + l(180, '$ uv run python -m harness C-02', { on: 2, now: ['2@case'], wait: '@runs' });
     s += l(224, 'call 1: 1119 tokens', { on: 3, now: ['3@first'], wait: '@first' }) + l(260, '  get_customer, get_payment, get_policy ...', { on: 3, now: ['3@six'], wait: '@six' }) + l(296, '  get_bill BILL-100  FAILED', { on: 3, wait: '@six' }) + l(334, 'call 2: 1618 tokens', { on: 3, now: ['3@second'], wait: '@second' }) + l(370, '  get_bill BILL-702', { on: 3, now: ['3@missing'], wait: '@missing' });
     s += l(408, 'call 3: 1734 tokens', { on: 4, now: ['4@third'], wait: '@third' }) + l(446, 'call 4: 1394 tokens', { on: 5, now: ['5@fourth'], wait: '@fourth' }) + l(490, 'stop: answer. 4 calls, 2 repeats stopped', { on: 6, now: ['6@four', '6@ends'], wait: '@four' });
     s += w.card(PX, 544, PW, ['Two rules again: not run', 'Then no tools, so the model writes'], { on: 4, now: ['4@neither', '5@writes'], wait: '@neither' }, NAVY) + w.note(LX, 582, 'Output made shorter', { on: 3, wait: '@first' });
@@ -30,20 +30,20 @@
   // step 11: the crash, and the second start
   S[11] = function () {
     var s = list([DONE, { now: ['1@two'], q: [1, '@what'], a: [4, '@third'] }, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); }, X = function (i) { return PX + 84 + i * 150; }, P = function (i) { return { x: X(i), y: 486, rx: -10, ry: -12 }; };
-    s += w.term(PX, 106, PW, 146, 'Terminal, first start', { on: 1, now: [], wait: '@makes' }) + l(180, '$ ... w15.d2_harness C-02 --crash-at 3', { on: 1, now: ['2@test'], wait: '@run' }) + l(222, 'crash before the answer of call 3', { on: 2, now: ['2@ends'], wait: '@ends' });
-    s += w.term(PX, 268, PW, 146, 'Terminal, second start', { on: 3, now: [], wait: 0 }) + l(342, '$ ... w15.d2_harness C-02 --resume', { on: 3, now: ['3@resume'], wait: '@resume' }) + l(384, 'stop: answer. 4 calls, 5,865 tokens', { on: 4, now: [], wait: '@third' });
+    s += w.term(PX, 106, PW, 146, 'Terminal, first start', { on: 1, now: [], wait: '@makes' }) + l(180, '$ ... harness C-02 --crash-at 3', { on: 1, now: ['2@test'], wait: '@run' }) + l(222, 'crash before the answer of call 3', { on: 2, now: ['2@ends'], wait: '@ends' });
+    s += w.term(PX, 268, PW, 146, 'Terminal, second start', { on: 3, now: [], wait: 0 }) + l(342, '$ ... harness C-02 --resume', { on: 3, now: ['3@resume'], wait: '@resume' }) + l(384, 'stop: answer. 4 calls, 5,865 tokens', { on: 4, now: [], wait: '@third' });
     s += part(label(X(.5), 566, 'From the file'), { on: 4, now: ['4@file'], wait: '@file' }) + part(label(X(2.5), 566, 'New'), { on: 4, now: ['4@third'], wait: '@third' });
     s += w.note(PX, 616, 'Kept: 2,737 of 5,865 tokens', { on: 5, now: [], wait: '@tokens' }) + part(label(0, 590, 'A crash test is a normal test', null, { left: LX }), { on: 6, now: ['6@test'], wait: '@test' });
     s += v.scene([0, 1, 2, 3].map(function (i) { return v.solid('k11' + i, 'Call ' + (i + 1), 126, 66, i < 2 ? 'mint' : 'blue', { d: 36, fs: 27 }); }).join('') + v.solid('kx', 'Call 3', 126, 66, 'clay', { d: 36, fs: 27 }), { on: 0 }, 'q11c', d.CAM);
-    return { s: s, dy: 0, go: d.go(6, function (n) { [0, 1, 2, 3].forEach(function (i) { put('k11' + i, n >= (i < 2 ? 2 : 4), P(i)); }); put('kx', n === 2 || n === 3, Object.assign(P(2), { rz: 8 })); }, {
-      2: function () { [0, 1].forEach(function (i) { v.move('k11' + i, true, v.drop(P(i), i * 260, 420, 120)); }); v.move('kx', true, v.drop(Object.assign(P(2), { rz: 8 }), L(2, '@third', 0), 440, 130)); },
-      4: function () { [0, 1].forEach(function (i) { hop('k11' + i, P(i), L(4, '@first', 0) + i * 180, 14); }); var a = L(4, '@third', 0); v.move('kx', true, [[0, Object.assign(P(2), { rz: 8 })], [a - 200, Object.assign(P(2), { rz: 8 }), 'ease-in'], [a, Object.assign(P(2), { rz: 8, s: .001 })]]); [2, 3].forEach(function (i) { v.move('k11' + i, true, v.drop(P(i), a + (i - 2) * 420, 420, 120)); }); }
+    return { s: s, dy: 0, go: d.go(6, function (n) { [0, 1, 2, 3].forEach(function (i) { put('k11' + i, n >= (i < 2 ? 2 : 4), P(i)); }); put('kx', n === 2 || n === 3, P(2)); }, {
+      2: function () { [0, 1].forEach(function (i) { v.move('k11' + i, true, v.drop(P(i), i * 260, 420, 120)); }); v.move('kx', true, v.drop(P(2), L(2, '@third', 0), 440, 130)); },
+      4: function () { [0, 1].forEach(function (i) { hop('k11' + i, P(i), L(4, '@first', 0) + i * 180, 14); }); var a = L(4, '@third', 0); v.move('kx', true, [[0, P(2)], [a - 200, P(2), 'ease-in'], [a, Object.assign(P(2), { s: .001, o: 0 })]]); [2, 3].forEach(function (i) { v.move('k11' + i, true, v.drop(P(i), a + (i - 2) * 420, 420, 120)); }); }
     }) };
   };
 
   // step 12: before and after, as cells
   S[12] = function () {
-    var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@do'], a: [2, '@yes'] }, { now: ['3@four'], q: [3, '@are'], a: [4, '@wrong'] }]), col = function (a, b) { return Array.from({ length: 36 }, function (q, i) { return i < a ? 'mint' : i < a + b ? 'clay' : 'sand'; }); }, A = k.cells36('a12', PX + 40, 188, col(7, 15), 35), Z = k.cells36('z12', PX + 40, 406, col(9, 27), 35), num12 = function (y, L0) { return L0.map(function (q, i) { return part('<rect x="' + (PX + 22 + i * 196) + '" y="' + (y - 17) + '" width="20" height="20" rx="6" fill="' + ['#8CCBA5', '#C9604A', '#DCC898'][i] + '"/>' + text(PX + 52 + i * 196, y, q[0], B), KP({ on: q[1], now: q[3] ? [q[1] + q[2]] : [], wait: q[2] })); }).join(''); };
+    var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@do'], a: [2, '@yes'] }, { now: ['3@four'], q: [3, '@are'], a: [4, '@wrong'] }]), col = function (a, b) { return Array.from({ length: 36 }, function (q, i) { return i < a ? 'mint' : i < a + b ? 'clay' : 'sand'; }); }, A = k.cells36('a12', PX + 40, 188, col(7, 15), 35), Z = k.cells36('z12', PX + 40, 406, col(9, 27), 35), num12 = function (y, L0) { return L0.map(function (q, i) { return part('<rect x="' + (PX + 22 + i * 196) + '" y="' + (y - 17) + '" width="20" height="20" rx="6" fill="' + ['#8CCBA5', '#C9604A', '#8CC5CC'][i] + '"/>' + text(PX + 52 + i * 196, y, q[0], B), KP({ on: q[1], now: q[3] ? [q[1] + q[2]] : [], wait: q[2] })); }).join(''); };
     s += w.paper(PX, 106, PW, 210, 'Before', '#8793AC', { on: 1, now: [], wait: 0 }) + num12(301, [['7 right', 1, '@twelve'], ['15 wrong', 1, '@twelve'], ['14 stopped', 1, '@twelve']]);
     s += w.paper(PX, 324, PW, 212, 'With the harness', NAVY, { on: 2, now: [], wait: 0 }) + num12(520, [['9 right', 3, '@nine', 1], ['27 wrong', 4, '@twenty', 1], ['0 stopped', 2, '@zero', 1]]);
     s += w.card(PX, 548, PW, ['Not for customers yet', 'Both numbers go into the pull request'], { on: 6, now: ['6@customers', '6@numbers'], wait: '@customers' }, BAD) + w.note(LX, 582, 'Real runs: 12 cases, 3 times each', { on: 1, wait: '@cases' });
@@ -57,7 +57,8 @@
   // step 13: two runs to the end
   S[13] = function () {
     var s = '', A = function (x, m) { return Object.assign({ x: x, y: 206, rx: -10, ry: -12 }, m); }, Z = function (x, m) { return Object.assign({ x: x, y: 400, rx: -10, ry: -12 }, m); }, ar = function (x, x2, y, on, wt, c) { return part(arrow('M' + x + ',' + y + ' H' + x2, [x2 + 16, y], c), { on: on, cls: 'draw keep', wait: wt }); };
-    s += part(text(85, 136, 'Run 1: it stops', B), KP({ on: 1, now: ['1@two', '2@stops'], wait: '@follow' })) + ar(270, 396, 206, 2, '@person', GREEN) + ar(606, 672, 206, 2, '@customer', GREEN) + part(text(85, 330, 'Run 2: it ends', B), KP({ on: 1, now: ['1@two', '3@second'], wait: '@two' })) + ar(270, 672, 400, 3, '@goes', BAD);
+    s += part(text(85, 136, 'Run 1: it stops', B), KP({ on: 0, now: ['1@two', '2@stops'] })) + ar(270, 396, 206, 2, '@person', GREEN) + ar(606, 672, 206, 2, '@customer', GREEN) + part(text(85, 330, 'Run 2: it ends', B), KP({ on: 0, now: ['1@two', '3@second'] })) + ar(270, 672, 400, 3, '@goes', BAD);
+    s += part(label(480, 356, 'It never reads the report'), { on: 5, now: ['5@never'], wait: '@never' });
     s += w.card(884, 150, 300, ['A little later', 'But a person looked'], { on: 2, now: ['2@waits'], wait: '@waits' }, GREEN) + w.card(884, 346, 300, ['Wrong', 'And nobody saw it'], { on: 3, now: ['3@wrong'], wait: '@wrong' }, BAD);
     s += w.card(85, 506, 540, ['For the harness, run 2 is good', 'It has an end and a report'], { on: 4, now: ['4@good', '5@reads'], wait: '@harness' }, NAVY) + w.card(644, 506, 540, ['Missing: a check', 'It compares the report with the data'], { on: 6, now: ['6@check', '6@data'], wait: '@check' }, GREEN);
     s += v.scene(v.solid('a13', 'Limit', 150, 84, 'sand', { d: 44, fs: 31 }) + v.solid('b13', 'Person', 160, 84, 'sky', { d: 44, fs: 31 }) + v.solid('c13', 'Letter', 0 + 130, 84, 'mint', { d: 30, fs: 29 }) + v.solid('e13', 'Report', 150, 84, 'clay', { d: 44, fs: 31 }) + v.solid('f13', 'Letter', 130, 84, 'clay', { d: 30, fs: 29 }), { on: 0 }, 'q13c', d.CAM);
@@ -97,7 +98,7 @@
     var P = { x: 636, y: 222, rx: -9, ry: -22, s: .74 }, F = d.board('m16', P, [['mint', d.big('36 of 36', 'runs end', '#17402B')]], [['clay', d.big('27 of 36', 'wrong answers', '#fff')]]), s = '';
     s += w.card(85, 122, 342, ['Around the loop', 'Limits, failed, repeats, state'], { on: 2, now: ['2@limits', '2@state'], wait: '@harness' }, NAVY) + w.card(85, 236, 342, ['After a crash', 'Only the open call is lost'], { on: 3, now: ['3@crash'], wait: '@crash' }, GREEN);
     s += w.card(872, 122, 312, ['Read both sides', 'Runs that end, right runs'], { on: 4, now: ['4@sides', '4@right'], wait: '@sides' }, BAD);
-    s += w.who('Mia', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
+    s += w.who('Mia', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + part(label(150, 624, 'Mia'), { on: 0 }) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
     [['1', 'Start the harness', 'with one case', 5, '@start'], ['2', 'End the program', 'in the third call', 5, '@end'], ['3', 'Resume it', 'find the two calls', 6, '@resume']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
     s += v.scene(F.wrap(), { on: 0 }, 'q16c', d.CAM);
     return { s: s, dy: 2, go: d.go(6, function (n) { F.rest({ turn: n >= 4 ? 180 : 0 }); }, {

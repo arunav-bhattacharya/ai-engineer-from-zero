@@ -43,6 +43,18 @@
   // a coffee cup and a phone, for the two switches of Victor; no: 1 = crossed out
   t.cup = function (x, y, f, op) { return part('<ellipse class="halo" cx="' + x + '" cy="' + (y + 4 * f) + '" rx="' + 32 * f + '" ry="' + 18 * f + '"/><g transform="translate(' + x + ' ' + y + ') scale(' + f + ')"><ellipse cx="1" cy="11" rx="20" ry="8" fill="#fff" stroke="#8793AC" stroke-width="1"/><path d="M10,-6 q12,-1 10,7 q-2,6 -12,6" fill="none" stroke="#C3CAD8" stroke-width="3.4"/><path d="M-12,-10 V4 Q-11,11 0,11 Q11,11 12,4 V-10 Z" fill="#F1EEE8" stroke="#8793AC" stroke-width="1" stroke-linejoin="round"/><ellipse cx="0" cy="-10" rx="12" ry="5" fill="#fff" stroke="#8793AC" stroke-width="1"/><ellipse cx="0" cy="-9.4" rx="9.4" ry="3.6" fill="#8A6F55"/></g>', KP(op)); };
   t.fone = function (x, y, f, op) { return part('<ellipse class="halo" cx="' + x + '" cy="' + y + '" rx="' + 28 * f + '" ry="' + 26 * f + '"/><g transform="translate(' + x + ' ' + y + ') scale(' + f + ')"><rect x="-10" y="-18" width="20" height="36" rx="4" fill="#3A4866" stroke="#2A3650" stroke-width="1"/><rect x="-8" y="-14.6" width="16" height="28" rx="1.6" fill="#DCE5F4"/><path d="M-4,-8 h8 M-4,-3 h8 M-4,2 h5" stroke="#8DA3C4" stroke-width="1.8" stroke-linecap="round"/></g>', KP(op)); };
+  // the bed of an adult, its head at the left. o.who: he sits up in it, awake, with the blanket over his legs; o.sleep: he lies under the blanket, and only his hair is on the pillow
+  P.K.BigBed = function (x, y, o) {
+    var b = P.box, OAK = P.OAK, c = P.T.plum, W = { t: '#FFFFFF', l: '#F1EEE8', r: '#DDD8CF' }, BL = { t: c.t, l: c.m, r: c.d }, s = P.shadow(x, y, -50, 50, -21, 21), h = Q(x, y, -29, 1, 21), id = P.newId(), top = o.sleep ? 27 : 25;
+    s += b(x, y, -52, -48, -21, 21, 0, 46, OAK) + b(x, y, -48, 48, -20, 20, 5, 14, OAK) + b(x, y, -48, 48, -20, 20, 14, 21, W) + (o.sleep ? b(x, y, -46, -24, -13, 14, 21, 26, W, { R: 4 }) : b(x, y, -47, -39, -13, 14, 21, 38, W));
+    if (o.who) s += '<defs><clipPath id="' + id + '"><rect x="' + (h[0] - 60) + '" y="' + (h[1] - 90) + '" width="120" height="94"/></clipPath></defs><g clip-path="url(#' + id + ')">' + P.K.Figure(h[0], h[1] + 43, o.who) + '</g>';
+    if (o.sleep) { var q = Q(x, y, -32, 0, 27); s += '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(1.05)"><path d="M-10,2 C-12,-3 -10,-8 -6,-9 C-4,-13 2,-13.500 5,-10.500 C10,-10 12.500,-5 11,-1 C13,3 10,7.500 6,7.500 C2,10 -4,9 -6,6.500 C-9,6.500 -10.600,4.500 -10,2 Z" fill="#2B2523" stroke="#1B1716" stroke-width=".8" stroke-linejoin="round"/><path d="M-6,-4 q2,-3.600 5,-2.400 M1,-7 q4,-1.400 5.600,1.600 M-5,2.600 q2.400,2.600 5,1 M3,1.600 q3.400,1 5,-1.600" fill="none" stroke="#5A4C46" stroke-width="1" stroke-linecap="round"/></g>'; }
+    var e = o.who ? -27 : -21; s += b(x, y, e, 49, -21.5, 21.5, 11, top, BL, { R: 3 }) + P.face([Q(x, y, e, -21, top + .2), Q(x, y, e + 9, -21, top + .2), Q(x, y, e + 9, 21, top + .2), Q(x, y, e, 21, top + .2)], '#FFFFFF', { o: .45 });
+    if (o.sleep) s += b(x, y, -10, 40, -8, 9, top, top + 5, BL, { R: 8 });
+    return s + b(x, y, 49, 52, -21, 21, 0, 30, OAK);
+  };
+  // the lamp of the bedroom is off: its light and its shade, grey, over the lamp that the room has. R: the room
+  t.lampOff = function (R, o) { var p = at(R, -78, -32, 24); return part('<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + R.f + ')"><ellipse cx="0" cy="-14" rx="26" ry="20" fill="#7F88A6" fill-opacity=".42" filter="url(#soft)"/><path d="M-5,-24 h10 l4.400,14 q-9.400,3.600 -18.800,0 Z" fill="#A9AFC0" stroke="#24304A" stroke-opacity=".5" stroke-width=".9"/></g>', KP(o)); };
   // a card with only a title comes in with its first line. m: { step: [the titles] }
   t.lazy = function (m) {
     var S = k.S;

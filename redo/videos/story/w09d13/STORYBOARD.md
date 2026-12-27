@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong file gets the praise |  | 37 s |
-| 2 | Two files for an agent |  | 36 s |
+| 1 | The wrong file gets the praise |  | 36 s |
+| 2 | Two files for an agent |  | 35 s |
 | 3 | One good night |  | 21 s |
-| 4 | Four kinds of nights |  | 16 s |
-| 5 | From the nights to the agent |  | 18 s |
+| 4 | Four kinds of nights |  | 15 s |
+| 5 | From the nights to the agent |  | 17 s |
 | 6 | Two switches, four settings |  | 25 s |
-| 7 | Tasks with a hidden test |  | 37 s |
-| 8 | One trial is luck |  | 22 s |
-| 9 | Write down what you tested |  | 29 s |
+| 7 | Tasks with a hidden test |  | 36 s |
+| 8 | One trial is luck |  | 21 s |
+| 9 | Write down what you tested |  | 28 s |
 | 10 | The full job: seventy-two trials |  | 21 s |
-| 11 | A range for each number |  | 24 s |
-| 12 | Compare two large groups |  | 30 s |
-| 13 | Read the wrong answers |  | 30 s |
-| 14 | What Victor writes to the team |  | 25 s |
-| 15 | When a paid agent runs |  | 27 s |
-| 16 | When do you need this test? |  | 22 s |
-| 17 | Dos and don’ts |  | 33 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 11 | A range for each number |  | 23 s |
+| 12 | Compare two large groups |  | 29 s |
+| 13 | Read the wrong answers |  | 29 s |
+| 14 | What Victor writes to the team |  | 24 s |
+| 15 | When a paid agent runs |  | 26 s |
+| 16 | When do you need this test? |  | 21 s |
+| 17 | Dos and don’ts |  | 32 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:03.
+Total: about 7:48.
 
 ### 1. The wrong file gets the praise
 
