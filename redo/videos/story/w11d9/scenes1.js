@@ -5,19 +5,19 @@
   var head = function (x, y, s, q, a) { return part(text(x, y, s, { a: a || 'middle', s: B.s }), KP(q)); };
 
   S[2] = function () {
-    var s = '', D = [['Quality', 'The label is right', 'mint', 4, '@quality'], ['Coverage', 'Many ways to write', v.KIND.hot, 5, '@coverage'], ['Quantity', 'Enough examples', 'sky', 6, '@quantity']], DP = function (i) { return P(474 + i * 290, 506); };
+    var s = '', D = [['Quality', 'The label is right', 'mint', 4, '@quality'], ['Coverage', 'Many ways to write', 'violet', 5, '@coverage'], ['Quantity', 'Enough examples', 'sky', 6, '@quantity']], DP = function (i) { return P(474 + i * 290, 506); };
     s += w.ide(96, 106, 1088, 254, 'train.jsonl', { on: 0, now: ['2@file'] }) + [['power', 190], ['water', 232], ['phone', 274]].map(function (q, i) { return w.src(110, q[1], 1060, i + 1, '{' + C.p('"text"') + ': ' + C.s('"There\'s a penalty on my ' + q[0] + ' bill. Why?"') + ', ' + C.p('"label"') + ': ' + C.s('"late_fee"') + '}', { on: i ? 3 : 1, now: i ? [] : ['1@message', '2@one'], wait: i ? L(3, '@sentences') + i * 260 : '@message' }); }).join('') + w.src(110, 322, 1060, 0, C.c('   … 5 more, with another company'), { on: 3, now: ['3@company'], wait: '@changed' });
-    s += w.who('Olivia', 186, 570, 2.1, { on: 0, now: ['1@olivia'] }) + v.scene(D.map(function (r, i) { return v.solid('d2' + i, r[0], 254, 122, r[2], { d: 76, fs: 32, r: 26, sub: r[1] }); }).join(''), { on: 0 }, 'c2', CAM) + w.ok(474, 602, { on: 7, wait: '@quality' }) + w.no(764, 602, { on: 7, wait: '@misses' });
+    s += w.who('Olivia', 186, 570, 2.1, { on: 0, now: ['1@olivia'] }) + v.scene(D.map(function (r, i) { return v.solid('d2' + i, r[0], 254, 122, r[2], { d: 76, fs: 32, r: 26, sub: r[1] }); }).join(''), { on: 0 }, 'c2', CAM);
     return { s: s, dy: 2, go: each(8, function (n, mv) { D.forEach(function (r, i) { put('d2' + i, n >= r[3] ? DP(i) : off(DP(i))); if (n === r[3]) v.move('d2' + i, mv, v.drop(DP(i), Math.max(0, L(n, r[4]) - 100), 640, 100)); }); if (n === 7) { up(mv, 'd20', DP(0), L(7, '@quality'), 60); up(mv, 'd21', DP(1), L(7, '@coverage'), 80); } }) };
   };
 
   // Jack in Rome, one time
   S[3] = function () {
     var s = '', R = { x: 300, y: 396, f: 1.2, U: 92, V: 60 }, F = { x: 846, y: 384, f: 1.38, U: 116, V: 76 };
-    s += t.room('Study', R, o(0)) + t.thing('StudyDesk', R, 6, 4, o(0, 0, ['1@jack', '2@book', '3@he']), { who: JACK, kind: 'read' }, 0, 50) + t.tag('Jack at home', 300, 568, o(0, 0, ['1@jack']));
-    s += t.msg(96, 112, ['Where is the', 'station in Milan?'], o(3, '@said', ['3@name']), { fill: '#DCE5F4' }) + t.tag('24 sentences, 8 times each', 300, 616, o(2, '@sentences', ['2@sentences', '3@eight']));
-    s += t.room('Cafe', F, o(0)) + t.thing('CafeTable', F, 10, -18, o(0, 0, []), { r: 17 }) + t.who(F, -28, -22, JACK, o(4, '@sat', ['4@he']), { pose: 'stand' }) + t.thing('Waiter', F, 44, 4, o(4, '@waiter', ['4@waiter']), { pose: 'stand', flip: 1 }, 0, 40);
-    s += t.tag('A café in Rome', 846, 612, o(0, 0, ['4@sat'])) + t.msg(960, 100, ['Quick, quick,', 'what can I get you?'], o(4, '@fast', ['4@fast']), { fill: '#F4E2DD' }) + t.tag('Not in the book', 1080, 580, o(4, '@none', ['4@none', '5@many']));
+    s += t.room('Study', R, o(0)) + t.thing('StudyDesk', R, 6, 4, o(0, 0, ['1@jack', '2@book', '3@he'], '4@sat'), { who: JACK, kind: 'read' }, 0, 50) + t.thing('StudyDesk', R, 6, 4, o(4, '@sat'), { who: JACK, kind: 'read' }, 0, 50).replace(/<image[^>]*>/g, '') + t.tag('Jack at home', 300, 568, o(0, 0, ['1@jack']));
+    s += t.msg(96, 112, ['Where is the', 'station in Milan?'], o(3, '@said', [], '3@name'), { fill: '#DCE5F4' }) + t.msg(96, 112, ['Where is the', 'station in Turin?'], o(3, '@name', ['3@name'], '3@town'), { fill: '#DCE5F4' }) + t.msg(96, 112, ['Where is the', 'station in Naples?'], o(3, '@town', ['3@town']), { fill: '#DCE5F4' }) + t.tag('24 sentences from a book', 300, 616, o(2, '@sentences', ['2@sentences'], '3@eight')) + t.tag('24 sentences, 8 times each', 300, 616, o(3, '@eight', ['3@eight']));
+    s += t.room('Cafe', F, o(0)) + t.seat(F, -4, 6, JACK, o(4, '@sat', ['4@he'])) + t.cloth(F, 12, 20, o(0, 0, [])) + t.thing('Waiter', F, 62, 10, o(4, '@waiter', ['4@waiter']), { pose: 'stand', flip: 1 }, 0, 40);
+    s += t.tag('A café in Rome', 846, 612, o(0, 0, ['4@sat'])) + t.msg(960, 100, ['Quick, quick,', 'what can I get you?'], o(4, '@fast', ['4@fast']), { fill: '#F4E2DD' }) + t.tag('Not in the book', 1080, 580, o(4, '@none', ['4@none'], '5@needed')) + t.tag('Hear many people', 1080, 580, o(5, '@needed', ['5@many']));
     return { s: s, dy: 4 };
   };
 
@@ -43,7 +43,7 @@
     s += w.ide(96, 106, 1088, 226, 'scrub.py', { on: 0, now: ['1@code'] }) + ln(0, 'CARD   ', '(?&lt;!\\d)(?:\\d[ -]?){11,18}\\d(?!\\d)', '@card') + ln(1, 'ACCOUNT', '\\bAC-\\d{6,10}\\b', '@account') + ln(2, 'PHONE  ', '… \\d{3}[ .-]\\d{4}(?!\\d)', '@phone') + ln(3, 'EMAIL  ', '[\\w.+-]+@[\\w-]+\\.[\\w.]+', '@email');
     s += v.scene(D.map(function (r, i) { return v.solid('d6' + i, r[0], 234, 72, r[1], { d: 52, fs: 28, r: 18 }); }).join(''), { on: 0 }, 'c6', CAM);
     s += part('<rect class="hl" x="90" y="448" width="1100" height="70" rx="18"/><rect class="sheet" x="96" y="454" width="1088" height="58" rx="16"/>' + text(122, 491, 'Before', { c: 'k' }) + text(236, 491, 'This is Mei Lin, card 4111 1111 1111 1111, mei7@example.com'), KP({ on: 1, now: ['1@personal'], wait: '@personal' }));
-    s += part('<rect class="hl" x="90" y="526" width="1100" height="70" rx="18"/><rect class="sheet" x="96" y="532" width="1088" height="58" rx="16"/>' + text(122, 569, 'After', { c: 'k' }) + text(236, 569, 'This is [NAME], card [CARD], [EMAIL]', { s: 'font-weight:650' }), KP({ on: 3, now: ['4@sentence', '5@same'], wait: '@place' })) + w.note(1184, 632, 'A public test card number', { on: 1, wait: '@personal' }, 'end');
+    s += part('<rect class="hl" x="90" y="526" width="1100" height="70" rx="18"/><rect class="sheet" x="96" y="532" width="1088" height="58" rx="16"/>' + text(122, 569, 'After', { c: 'k' }) + text(236, 569, 'This is [NAME], card [CARD], [EMAIL]', { s: 'font-weight:650' }), KP({ on: 3, now: ['4@sentence', '5@same'], wait: '@place' })) + w.note(1184, 632, 'A public test card number', { on: 1, wait: '@personal' }, 'end') + part(label(0, 624, 'The same words in the live app', null, { left: 96 }), { on: 5, now: ['5@live'], wait: '@same' });
     return { s: s, dy: 0, go: each(6, function (n, mv) { D.forEach(function (r, i) { put('d6' + i, n >= 3 ? DP(i) : off(DP(i))); if (n === 3) v.move('d6' + i, mv, v.drop(DP(i), L(3, '@fixed') + i * 220, 620, 90)); if (n === 5) up(mv, 'd6' + i, DP(i), L(5, '@words') + i * 130, 50); }); }) };
   };
 
@@ -63,8 +63,9 @@
   S[8] = function () {
     var s = '', X = 430, Z = .5, F = [[1200, 'sky', 1, '@rows', 'An export of the chat'], [931, 'sky', 3, '@exact', '− 269 exact copies'], [884, 'sky', 4, '@text', '− 47 no text, no label, or missed'], [579, 'sky', 5, '@near', '− 305 near copies'], [533, 'sky', 6, '@person', '− 46 to a person'], [526, 'mint', 7, '@left', '− 7 too close to a test']], Y = function (i) { return 146 + i * 84; }, FP = function (i) { return P(X, Y(i)); };
     s += v.scene(F.map(function (r, i) { return v.solid('f8' + i, r[0].toLocaleString('en-US'), r[0] * Z, 60, i < 5 ? 'sky' : 'mint', { d: 62, fs: 28, r: 16 }); }).join(''), { on: 0 }, 'c8', CAM);
-    F.forEach(function (r, i) { s += part('<rect class="hl" x="778" y="' + (Y(i) - 28) + '" width="412" height="56" rx="12"/><rect class="sheet" x="784" y="' + (Y(i) - 22) + '" width="400" height="44" rx="12"/>' + text(804, Y(i) + 8, r[4], i === 0 || i === 5 ? {} : B), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); });
-    s += part(label(430, 624, 'Rows that are left'), { on: 7, now: ['7@left'], wait: '@left' });
+    F.forEach(function (r, i) { s += part('<rect class="hl" x="778" y="' + (Y(i) - 28) + '" width="412" height="56" rx="12"/><rect class="sheet" x="784" y="' + (Y(i) - 22) + '" width="400" height="44" rx="12"/>' + text(804, Y(i) + 8, r[4], i === 0 || i === 5 ? {} : B), KP({ on: r[2], off: i ? 99 : '2@hides', now: [r[2] + r[3]], wait: r[3] })); });
+    s += part('<rect class="hl" x="778" y="' + (Y(0) - 28) + '" width="412" height="56" rx="12"/><rect class="sheet" x="784" y="' + (Y(0) - 22) + '" width="400" height="44" rx="12"/>' + text(804, Y(0) + 8, 'Personal data is hidden', B), KP({ on: 2, now: ['2@hides'], wait: '@hides' }));
+    s += part(label(430, 624, 'Rows that are left'), { on: 7, off: '7@four', now: ['7@left'], wait: '@left' }) + part(label(430, 624, '419 for the training, 107 for tests'), { on: 7, now: ['7@four'], wait: '@four' });
     s += w.note(784, 640, 'Real output of the lab script', { on: 3, wait: '@removes' });
     return { s: s, dy: -4, go: each(8, function (n, mv) { F.forEach(function (r, i) { put('f8' + i, n >= r[2] ? FP(i) : off(FP(i))); if (n === r[2]) { var g = Object.assign({}, FP(Math.max(0, i - 1)), {}); v.move('f8' + i, mv, i ? [[0, off(g)], [Math.max(0, L(n, r[3]) - 100), off(g)], [L(n, r[3]) + 40, g, v.IO], [L(n, r[3]) + 760, FP(i)]] : v.drop(FP(0), 200, 700, 100)); } }); if (n === 2) up(mv, 'f80', FP(0), L(2, '@hides'), 80); }) };
   };

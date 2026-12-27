@@ -1,42 +1,38 @@
-/* Step 1, the opening in three parts: a customer on the street, her phone zoomed out of her hand with the chat, and behind the scene the examples of the small model. The examples are 192 rows with the same few sentences.
-   Equal sentences come together, and each one that is left shows its eight copies. */
+/* Step 1, the opening in three parts: a customer on the street, her phone zoomed out of her hand with the chat, and behind the scene the examples of the small model. The examples lie in a sieve. Equal sentences come together, and only one of each falls through into the bowl: 24 are left, and the model saw each one eight times. The copies stay in the sieve.
+   At the title the bowl gets real messages with new words, in green, each one time. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, I = k.ink;
-  var RAW = ['water', 'gas', 'water', 'phone', 'gas', 'water', 'phone', 'gas'], TO = [0, 3, 1, 6, 4, 2, 7, 5], ALL = ['water', 'gas', 'phone', 'power', 'rent', 'internet'], TINT = { water: '#C6D9F6', gas: '#DCE5F2', phone: '#CFE8DF' };
-  var TOP = 152, H1 = 53, H2 = 424 / 6;
-  var say = function (w) { return 'Turn off autopay for ' + w; };
+  var k = KIT, S = k.S, t = k.studio, H = 34, sc, TINT = ['#C6D9F6', '#E1EAF8', '#A9C4EE'];
+  // three real sentences of the training file (labs/ft_data): the copies of one sentence differ only in the company
+  var SAY = [['Turn off autopay for {b}', 'autopay'], ['Pay my {b} bill on Friday', 'payment'], ['Where is my {b} payment?', 'status']], say = function (q) { return SAY[q[0]][0].replace('{b}', '<span style="font-weight:var(--h2)">' + q[3] + '</span>'); };
+  // the rows in the sieve: the sentence, its place when equal ones lie together, its place in the bowl (0 to 2; the others are copies and stay)
+  var RAW = [[0, 0, 0, 'water'], [1, 2, 1, 'gas'], [0, 1, null, 'phone'], [2, 4, 2, 'phone'], [1, 3, null, 'water'], [2, 5, null, 'gas']], Y0 = 128, BY = 444, REAL = [['Who added this fee?', 'late fee'], ['No more autopay, please', 'autopay'], ['Did my money arrive?', 'status']];
+  // the panel has the shape of its topic: a sieve over a bowl
   var panel = function (B, T) {
-    var x = B.x + 16, w = B.w - 32, y = B.y + TOP, big = function (n, c, s) { return T.t(B.x + 26, B.y + 41, '<span style="font-size:calc(var(--hk)*46px);font-weight:var(--h2);color:' + c + '">' + n + '</span>&nbsp; ' + s, 24); };
-    var head = function (r) { return T.t(B.x + 26, B.y + 119, 'Message', 20.5, { c: T.MUT }) + T.t(B.x + B.w - 166, B.y + 119, r, 20.5, { c: T.MUT, w: 140, al: 'right' }); };
-    return T.g('n1', big('192', '#17233F', 'examples') + head('Label') + T.t(B.x + 26, B.y + B.h - 44, 'and 184 more', 20.5, { c: T.MUT }))
-      + T.g('ok', T.svg(T.tick(B.x + B.w - 142, B.y + 74, 13)) + T.row(B.x + B.w - 122, B.y + 60, 28, 'all correct', 20), B.x + B.w - 90, B.y + 74)
-      + T.g('n2', big('24', T.CLAY, 'different sentences') + head('Seen') + T.t(B.x + 26, B.y + B.h - 44, 'and 18 more, 8 times each', 20.5, { c: T.MUT }))
-      + RAW.map(function (q, i) { return T.g('r' + i, T.svg(T.box(x, y + i * H1, w, H1 - 8, 11, '#F3F6FB', 1.2)) + '<div class="a" id="' + T.id('c' + i) + '" style="inset:0">' + T.svg(T.box(x, y + i * H1, w, H1 - 8, 11, TINT[q], 1.2)) + '</div>' + T.row(x + 18, y + i * H1, H1 - 8, say(q), 22) + T.row(x + w - 108, y + i * H1, H1 - 8, 'autopay', 20.5, { c: T.BLUE, b: 1, w: 90, al: 'right' })); }).join('')
-      + ALL.map(function (q, i) { var v = y + i * H2, b = H2 - 8, z = ''; for (var j = 0; j < 8; j++) z += '<div class="a" id="' + T.id('m' + i + j) + '" style="inset:0">' + T.svg(T.box(x + 19 + j * 33, v + b - 20, 27, 10, 3.5, T.BLUE, 0, 0, .25)) + '</div>'; return T.g('s' + i, T.svg(T.box(x, v, w, b, 11, TINT[['water', 'gas', 'phone'][i % 3]], 1.2)) + T.t(x + 18, v + 5, say(q), 22) + z + '<div class="a" id="' + T.id('e' + i) + '" style="inset:0">' + T.row(x + w - 120, v + b - 30, 28, '8 times', 21.5, { c: T.CLAY, b: 2, w: 102, al: 'right' }) + '</div>'); }).join('');
+    var d = T.d, x = B.x + 14, w = B.w - 28, y = B.y + 90, m = B.y + Y0 + 6 * H + 6, by = B.y + BY - 14, rx = x + 17, rw = w - 34, bot = B.y + 612;
+    var top = function (id, n, s, c) { return T.top(id, n, s, c); };
+    return top('n1', '192', 'examples') + T.g('ok', T.svg(T.tick(B.x + B.w - 118, B.y + 54, 13)) + T.row(B.x + B.w - 98, B.y + 40, 28, 'all correct', 21)) + top('n2', '24', 'different sentences', T.CLAY) + top('n3', '', 'The repair is in the data') + top('n4', '', 'Real messages, no copies', '#23614A')
+      + T.svg(T.box(B.x - 6, y + 34, 30, 76, 10, d.c.mid, 1.5) + T.box(B.x + B.w - 24, y + 34, 30, 76, 10, d.c.mid, 1.5) + T.box(x, y, w, m + 32 - y, 8, d.c.mid, 1.8) + T.box(x + 12, y - 1, w - 24, m - y + 1, 0, d.c.pale, 1.3) + d.line('M' + (x + 12.8) + ' ' + (y - 1) + 'h' + (w - 25.6), d.c.pale, 3) + d.line('M' + (x + 12) + ' ' + y + 'h' + (w - 24), '#8EA3C6', 1.2, '6 6')
+        + d.shape('M' + B.x + ' ' + by + 'H' + (B.x + B.w) + 'V' + (bot - 96) + 'a96 96 0 0 1-96 96H' + (B.x + 96) + 'a96 96 0 0 1-96-96Z', '#fff', 1.8) + T.box(B.x - 6, by - 8, B.w + 12, 16, 8, d.c.mid, 1.6) + T.box(B.x + 116, bot, B.w - 232, 18, 3, d.c.mid, 1.5))
+      + T.g('c1', T.row(x + 12, y + 1, 32, 'and 186 more', 21, { c: T.MUT, w: w - 24, al: 'center' })) + T.g('c2', T.row(x + 12, y + 1, 32, '168 copies stay here', 21, { c: T.MUT, w: w - 24, al: 'center' })) + T.g('c3', T.row(B.x, B.y + BY + 3 * 42 + 2, 32, 'and 21 more', 21, { c: T.MUT, w: B.w, al: 'center' })) + T.g('c4', T.row(B.x, B.y + BY + 3 * 42 + 2, 32, 'each one time', 21, { c: '#23614A', b: 1, w: B.w, al: 'center' }))
+      + REAL.map(function (q, i) { var v = B.y + BY + i * 42; return T.g('g' + i, T.svg(T.box(rx, v, rw, H - 5, 3, d.c.green, 1.2)) + T.row(rx + 10, v, H - 5, q[0], 21) + T.row(rx + rw - 118, v, H - 5, q[1], 20.5, { c: '#23614A', b: 1, w: 110, al: 'right' })); }).join('')
+      + RAW.map(function (q, i) { var v = B.y + Y0 + i * H; return T.g('r' + i, T.svg(T.box(rx, v, rw, H - 5, 3, '#fff', 1.2)) + T.g('t' + i, T.svg(T.box(rx, v, rw, H - 5, 3, TINT[q[0]], 1.2))) + T.row(rx + 10, v, H - 5, say(q), 21) + T.g('l' + i, T.row(rx + rw - 98, v, H - 5, SAY[q[0]][1], 20.5, { c: T.BLUE, b: 1, w: 90, al: 'right' })) + (q[2] === null ? '' : T.g('e' + i, T.row(rx + rw - 98, v, H - 5, '8 times', 21, { c: T.CLAY, b: 2, w: 90, al: 'right' })))); }).join('')
+      // the mesh lies in front of the rows that fall through it
+      + T.svg(T.box(x + 12, m, w - 24, 24, 0, '#fff', 1.4) + d.many(49, function (q) { return d.line('M' + (x + 12 + (q + 1) * 8) + ' ' + m + 'v24', 0, 1.2); }) + d.line('M' + (x + 12) + ' ' + (m + 8) + 'h' + (w - 24) + 'M' + (x + 12) + ' ' + (m + 16) + 'h' + (w - 24), 0, 1.2) + T.box(B.x - 6, by - 8, B.w + 12, 16, 8, d.c.mid, 1.6));
   };
-  var sc = KIT.scr({ id: 'd1', pair: 'customer-street', clean: 1, big: { x: 0 }, app: 'Bill app', tag: 'Customer', sad: [2, '@wrong'], three: [3, '@model'], off: [6, '@dataset'], panel: panel,
+  sc = k.scr({ id: 'd1', pair: 'customer-street', clean: 1, open: 1, big: { x: 0 }, app: 'Bill app', tag: 'Customer', sad: [2, '@wrong'], three: [3, '@model'], off: [6, '@dataset'], cue: { want: ['About a fee', [1, '@fee']], got: ['About autopay', [2, '@autopay']] }, panel: panel,
     chat: [{ me: ['Who added', 'this fee to my', 'water bill?'], on: [1, '@who'] }, { from: 'Small AI model', it: ['This is about', 'autopay.'], think: [2, '@reads'], on: [2, '@this'] }, { bad: 'Wrong', on: [2, '@wrong'] }] });
+  sc.play('n1', {}, [[5, '@twenty', { o: 0 }, 180, 150]]); sc.play('n2', { o: 0 }, [[5, '@twenty', { o: 1 }, 260, -60], [6, '@data', { o: 0 }, 180, 100]]); sc.play('n3', { o: 0 }, [[6, '@data', { o: 1 }, 260, -80], [7, '@real', { o: 0 }, 180, 100]]); sc.play('n4', { o: 0 }, [[7, '@real', { o: 1 }, 260, -80]]); sc.play('ok', { o: 0 }, [[3, '@correct', { o: 1 }, 320], [5, '@twenty', { o: 0 }, 180, 150]]);
+  sc.play('c1', { o: 0 }, [[3, '@hundred', { o: 1 }, 300, -700], [5, '@twenty', { o: 0 }, 180, 150]]); sc.play('c2', { o: 0 }, [[5, '@left', { o: 1 }, 300]]); sc.play('c3', { o: 0 }, [[5, '@left', { o: 1 }, 300], [7, '@real', { o: 0 }, 180, 200]]); sc.play('c4', { o: 0 }, [[7, '@good', { o: 1 }, 300, -400]]);
+  // the cure: the repeated sentences go, the copies stay in the sieve, and real messages fall into the bowl, each one time
+  REAL.forEach(function (q, i) { sc.play('g' + i, { y: Y0 - BY - i * 8, o: 0 }, [[7, '@messages', { o: 1 }, 160, 200 - i * 260], [7, '@messages', { y: 0 }, 640, -i * 260]]); });
+  // the rows come in, equal ones move together, and one of each falls through the mesh into the bowl
+  RAW.forEach(function (q, i) {
+    var up = (q[1] - i) * H, in1 = q[2] !== null, fall = in1 ? [[5, '@twenty', { y: BY + q[2] * 42 - Y0 - i * H }, 700, 150 - q[2] * 260], [7, '@real', { o: 0 }, 180, 200]] : [[5, '@left', { y: ({ 2: 3, 4: 4, 5: 5 }[i] - i) * H }, 420, 0]];
+    sc.play('r' + i, { y: -22, o: 0 }, [[3, '@hundred', { y: 0, o: 1 }, 300, 200 - (5 - i) * 110], [4, '@together', { y: up }, 900, 250]].concat(fall)); sc.play('t' + i, { o: 0 }, [[4, '@equal', { o: 1 }, 320, -i * 40]].concat(in1 ? [] : [[5, '@left', { o: 0 }, 300]]));
+    sc.play('l' + i, {}, in1 ? [[5, '@eight', { o: 0 }, 160, 100]] : []); if (in1) sc.play('e' + i, { o: 0 }, [[5, '@eight', { o: 1 }, 260, -60 - q[2] * 120]]);
+  });
   S[1] = function () {
     var s = t.light() + sc.html + t.name(84, 86, ['Dataset', 'engineering'], ['Good examples', 'for the training of a model'], { on: 6, wait: '@dataset' }, '@engineering', 100) + t.promise(92, 462, [['Real messages', '@messages'], ['Clean examples', '@good'], ['Measure if more help', '@measure']], 7);
-    var NO = { o: 0 }, ON = {}, sum = function (j) { return j >= 5; };
-    // the rows of both layers, for sentence j
-    var rows = function (j, mv) {
-      sc.each(function (n) {
-        var a3 = mv && j === 3, a4 = mv && j === 4, a5 = mv && j === 5, h3 = a3 ? L(3, '@hundred', 200) : 0, e4 = a4 ? L(4, '@equal', 0) : 0, g4 = a4 ? L(4, '@together', 250) : 0, b5 = a5 ? L(5, '@twenty', 150) : 0, x5 = a5 ? L(5, '@eight', 100) : 0;
-        t.move(n + 'n1', a5, a5 ? [[0, ON], [b5, ON], [b5 + 200, NO]] : [[0, j >= 3 && !sum(j) ? ON : NO]]); t.move(n + 'n2', a5, a5 ? [[0, NO], [b5 + 160, NO], [b5 + 420, ON]] : [[0, sum(j) ? ON : NO]]);
-        var ok = a3 ? L(3, '@correct', 0) : 0; t.move(n + 'ok', a3 || a5, a3 ? [[0, { s: .6, o: 0 }], [ok, { s: .6, o: 0 }, t.OUT], [ok + 320, ON]] : a5 ? [[0, ON], [b5, ON], [b5 + 200, NO]] : [[0, j >= 3 && !sum(j) ? ON : NO]]);
-        RAW.forEach(function (q, i) {
-          var up = { y: (TO[i] - i) * H1 }, g = ALL.indexOf(q), fin = { y: g * H2 - i * H1, o: 0 }, w = h3 + i * 110;
-          t.move(n + 'r' + i, a3 || a4 || a5, a3 ? [[0, { y: 16, o: 0 }], [w, { y: 16, o: 0 }, t.OUT], [w + 300, ON]] : a4 ? [[0, ON], [g4, ON, t.IO], [g4 + 900, up]] : a5 ? [[0, up], [b5, up, t.IO], [b5 + 620, { y: fin.y }], [b5 + 760, fin]] : [[0, j < 3 || sum(j) ? NO : j === 3 ? ON : up]]);
-          I.fade(n + 'c' + i, a4 ? 1 : 0, e4 + i * 40, 320, 0, j >= 4 ? 1 : 0);
-        });
-        ALL.forEach(function (q, i) {
-          var old = i < 3, w = b5 + (old ? 560 : 700 + i * 90); t.move(n + 's' + i, a5, a5 ? [[0, old ? NO : { y: 18, o: 0 }], [w, old ? NO : { y: 18, o: 0 }, t.OUT], [w + 280, ON]] : [[0, sum(j) ? ON : NO]]);
-          for (var m = 0; m < 8; m++) I.fade(n + 'm' + i + m, a5 ? 1 : 0, x5 + m * 95 + i * 30, 160, .12, sum(j) ? 1 : .12); I.fade(n + 'e' + i, a5 ? 1 : 0, x5 + 860 + i * 30, 260, 0, sum(j) ? 1 : 0);
-        });
-      });
-    };
-    var go = {}; for (var j = 0; j < 8; j++) (function (j) { go[j] = function (mv) { sc.go(j, mv); rows(j, mv); }; })(j);
-    return { s: s, bare: 1, go: go };
+    return { s: s, bare: 1, go: sc.all(7) };
   };
 })();
