@@ -1,4 +1,4 @@
-/* Steps 2 to 9: the issue and the bill, the trip with the ferry (the comparison), why steps help, the order, models that think, the price, effort */
+/* Steps 2 to 4 and 7 to 10 (5 and 6: scenes3.js): the issue and the bill, the trip with the ferry (the comparison), why steps help, the order, models that think, the price, effort */
 (function () {
   var k = KIT, S = k.S, t = k.fe, w = k.z, v = k.studio, part = k.part, text = k.text, label = k.label, arrow = k.arrow, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = w.KP, C = k.tokd, RED = w.RED, BAD = '#A06353', badf = t.badf;
   var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); };
@@ -48,23 +48,8 @@
     return { s: s, go: { 1: function () { k.fly('p4', false, [[0, at(0), 1]]); }, 2: go(2, 1, '@half'), 3: go(3, 2, '@eight'), 4: go(4, 3, '@five'), 5: function () { k.fly('p4', false, [[0, at(3), 1]]); } } };
   };
 
-  // step 5: each line of text stands on the line before it. With no steps, the answer has nothing to stand on
-  S[5] = function () {
-    var s = '', X = 96, W = 420, P = { x: 846, rx: -9, ry: -15 }, at = function (dx, y, more) { return Object.assign({ x: P.x + dx, y: y, z: 0, rx: P.rx, ry: P.ry }, more); }, gone = { x: 866, y: 0, o: 0 };
-    s += w.duo(X, 118, W, 'Its sheet of paper', 'All the text that it writes', { on: 1, now: ['1@paper'], wait: '@text' }) + w.duo(X, 236, W, 'One token at a time', 'A word, or a part of a word', { on: 2, now: ['2@token'], wait: '@token' }) + w.duo(X, 354, W, 'The same small work', 'For each token', { on: 3, now: ['3@same'], wait: '@same' });
-    s += w.duo(X, 472, W, 'With no steps', 'The first token needs the result', { on: 4, now: ['4@first'], wait: '@no' }, RED);
-    s += v.scene(v.shade('q5f', 620, 70, .16) + v.solid('q50', 'The question and the bill', 520, 78, 'slate', { d: 90, fs: 27, r: 18 }) + v.solid('q51', '1,240 − 30 − 450 = 760', 430, 78, 'sky', { d: 90, fs: 27, r: 18 }) + v.solid('q52', '760 + 30 = 790', 340, 78, 'sky', { d: 90, fs: 27, r: 18 }) + v.solid('q53', '$790', 220, 86, 'blue', { d: 90, fs: 36, r: 20 }) + v.solid('q5x', '$975', 220, 86, 'clay', { d: 90, fs: 36, r: 20 }) + v.solid('q5y', 'Answer?', 220, 86, 'white', { d: 90, fs: 30, r: 20 }), { on: 0 }, 'q5s', [2600, '67% 45%']);
-    var Y = [520, 432, 344, 250], F = at(226, 612, { z: 60, s: .7 });
-    function rest(n) { v.move('q5f', false, [[0, { x: 880, y: 576, z: -80 }]]); v.move('q50', false, [[0, at(0, Y[0])]]); v.move('q51', false, [[0, n > 4 ? at(0, Y[1]) : gone]]); v.move('q52', false, [[0, n > 5 ? at(0, Y[2]) : gone]]); v.move('q53', false, [[0, n > 5 ? at(0, Y[3]) : gone]]); v.move('q5x', false, [[0, n > 3 ? F : gone]]); v.move('q5y', false, [[0, gone]]); }
-    var go = {}; [0, 1, 2, 3].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[4] = function (m) { rest(4); if (!m) return; var a = L(4, '@answer', -300), h = L(4, '@full', 0), H = at(0, Y[3]), way = [[0, Object.assign({}, H, { y: H.y - 90, o: 0 })], [a, Object.assign({}, H, { y: H.y - 90, o: 0 }), v.OUT], [a + 420, H], [h, H, v.IO], [h + 260, at(20, Y[3] + 6), v.IN], [h + 860, F, v.OUT], [h + 970, Object.assign({}, F, { y: F.y - 11 }), v.IN], [h + 1080, F]]; v.move('q5y', true, way); v.tint('q5y', 'q5x', way, h + 200, 260); };
-    go[5] = function (m) { rest(5); v.move('q51', m, v.drop(at(0, Y[1]), L(5, '@takes', 0))); };
-    go[6] = function (m) { rest(6); if (!m) return; v.move('q52', true, v.drop(at(0, Y[2]), L(6, '@adds', 0))); v.move('q53', true, v.drop(at(0, Y[3]), L(6, '@fee', 300))); };
-    return { s: s, dy: 0, go: go };
-  };
-
-  // step 6: the new end of the prompt, and the two orders
-  S[6] = function () {
+  // step 7: the new end of the prompt, and the two orders
+  S[7] = function () {
     var s = '', q = function (x, title, rows, n, good, o, now) { var W = 532; return w.paper(x, 334, W, 266, title, good ? '#7FA487' : RED, { on: o.on, now: now, wait: o.wait }) + rows.map(function (r, i) { var y = 426 + i * 36; return part(r ? '<rect x="' + (x + 26) + '" y="' + (y - 15) + '" width="196" height="30" rx="8" fill="' + (good ? '#D6E6D6' : '#F1D9D0') + '"/>' + text(x + 124, y + 8, 'ANSWER', { a: 'middle', s: 'font-weight:650' }) : t.grey(x + 26, y, [230, 196, 214][i % 3], '#C9D6EC'), KP({ on: o.on, wait: L(o.on, o.wait) + 200 + i * 220 })); }).join(''); };
     s += w.ide(88, 106, 1096, 206, 'prompt.py', { on: 0, now: ['1@prompt'] }) + w.src(100, 180, 1072, 2, 'prompt += ' + C.s('"Reply with only one line: ANSWER: &lt;number&gt;"'), { on: 0, off: '1@changes' }) + w.src(100, 180, 1072, 2, 'prompt += ' + C.s('"Reply with only one line: ANSWER: &lt;number&gt;"'), { on: 1, wait: '@changes' }, 'del') + w.src(100, 218, 1072, 2, 'prompt += ' + C.s('"Work through it step by step. "'), { on: 1, now: ['1@step'], wait: '@work' }, 'add') + w.src(100, 256, 1072, 3, 'prompt += ' + C.s('"End with one final line: ANSWER: &lt;number&gt;"'), { on: 2, now: ['2@last'], wait: '@answer' }, 'add');
     s += q(88, 'Steps, then the answer', [0, 0, 0, 1], 20, 1, { on: 3, wait: 0 }, []) + cells(382, 424, 20, 5, function (i) { return [3, 7, 12, 18].indexOf(i) < 0; }, 29, { on: 3, wait: '@sixteen' }, 40) + w.txt(114, 584, '16 of 20 right', { on: 3, now: [], wait: '@sixteen' }, RIGHT);
@@ -72,11 +57,11 @@
     return { s: s, dy: 2 };
   };
 
-  // step 7: one reply of a model that thinks: a tray of glass with a long block and a very small one
-  S[7] = function () {
+  // step 8: one reply of a model that thinks: a tray of glass with a long block and a very small one
+  S[8] = function () {
     var s = '', TP = { x: 640, y: 402, rx: -14, ry: -5 }, TW = 1040, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, T2 = { x: 226, y: 574, rx: -14, ry: -5 }, a2 = v.on(T2, { x: 0, y: 1, z: -14 }), gone = { x: 640, y: 0, o: 0 };
     s += w.duo(96, 112, 420, 'Reasoning model', 'It writes steps with no request', { on: 0, now: ['1@reasoning'] }) + w.duo(536, 112, 300, 'Thinking', 'Its own steps', { on: 2, now: ['2@thinking'], wait: '@steps' }, '#84749B') + w.duo(856, 112, 328, 'From its training', 'No setting in the prompt', { on: 2, now: ['2@training'], wait: '@learned' });
-    s += w.ltag('Is the balance more than $800?', 96, 250, { on: 3, now: ['3@balance'], wait: '@same' }) + w.txt(1184, 300, 'One reply: 574 tokens', { on: 5, now: ['5@tokens'], wait: '@five' }, { a: 'end', s: 'font-weight:650' }) + w.txt(96, 300, 'Thinking on', { on: 1, wait: '@steps' }, B);
+    s += w.ltag('Is the balance more than $800?', 96, 250, { on: 3, now: ['3@balance'], wait: '@same' }) + w.txt(1184, 300, 'One reply: 574 tokens', { on: 5, now: ['5@tokens'], wait: '@five' }, { a: 'end', s: 'font-weight:650' }) + w.txt(96, 300, 'Thinking on', { on: 2, wait: '@thinking' }, B);
     s += v.scene(v.shade('q7f', 1040, 50, .15) + v.glass('q7w', TW, 120, '', { d: 76, r: 26, e: 7 }) + [0, 1, 2].map(function (i) { return v.solid('q7c' + i, 'Step ' + (i + 1), 210, 82, 'violet', { d: 48, fs: 28, r: 14 }); }).join('') + v.solid('q7t', 'Thinking', 890, 82, 'violet', { d: 48, fs: 30, r: 14 }) + v.solid('q7a', 'No', 92, 82, 'mint', { d: 48, fs: 30, r: 14 }), { on: 1, wait: '@steps' }, 'q7s', [2600, '50% 55%']);
     s += w.txt(96, 502, 'Thinking off', { on: 6, wait: '@off' }, B) + v.scene(v.glass('q7v', 230, 92, '', { d: 66, r: 24, e: 7 }) + v.solid('q7y', 'Yes', 130, 58, 'clay', { d: 38, fs: 28, r: 12 }), { on: 6, wait: '@off' }, 'q7u', [2600, '18% 78%']);
     s += w.txt(376, 564, '1 token, and wrong:', { on: 6, wait: '@wrong' }, WRONG) + w.txt(376, 598, 'the balance is $790', { on: 6, wait: '@wrong' });
@@ -87,8 +72,8 @@
     return { s: s, dy: 0, go: go };
   };
 
-  // step 8: time, money, and one limit. The thinking fills the tray, and the answer falls over its edge
-  S[8] = function () {
+  // step 9: time, money, and one limit. The thinking fills the tray, and the answer falls over its edge
+  S[9] = function () {
     var s = '', W = 700, TP = { x: 96 + W / 2 + 14, y: 414, rx: -14, ry: -7 }, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, gone = { x: 440, y: 0, o: 0 }, BL = 4, bw = (W - 20) / BL, F = { x: 960, y: 470, z: 30, rx: -14, ry: -7 }, OUT = v.on(TP, { x: W / 2 + 76, y: 1, z: -16 });
     s += w.paper(96, 106, 640, 176, 'Time for one answer', '#5E9698', { on: 0, now: ['1@time'] }) + w.txt(120, 206, 'Direct', { on: 0 }) + part('<rect x="232" y="182" width="7" height="30" rx="3" fill="#8DA3C4"/>', KP({ on: 1, wait: '@direct' })) + w.txt(252, 206, '0.4 s', { on: 1, wait: '@half' }, B) + w.txt(120, 256, 'Steps', { on: 0 }) + part('<rect x="232" y="232" width="396" height="30" rx="6" fill="' + NAVY + '"/>', KP({ on: 1, wait: '@steps' })) + w.txt(644, 256, '22 s', { on: 1, wait: '@twenty' }, B);
     s += w.duo(756, 106, 428, 'Paid model', 'You pay for each thinking token', { on: 2, now: ['2@money'], wait: '@money' }, RED);
@@ -104,8 +89,8 @@
     return { s: s, dy: 0, go: go };
   };
 
-  // step 9: effort: one line of code, three levels as towers, and the tokens of the runs
-  S[9] = function () {
+  // step 10: effort: one line of code, three levels as towers, and the tokens of the runs
+  S[10] = function () {
     var s = '', X = 96, W = 560, HT = [76, 140, 214], NM = ['low', 'medium', 'high'], CL = ['sky', 'sky', 'blue'], base = 560, cx = function (i) { return 196 + i * 178; }, gone = { x: 376, y: 0, o: 0 }, at = function (i) { return { x: cx(i), y: base - HT[i] / 2, z: 0, rx: -8, ry: -11 }; };
     s += w.ide(X, 106, W, 132, 'app.py', { on: 0, now: ['1@setting'] }) + w.src(X + 12, 184, W - 24, 4, 'output_config={' + C.s('"effort"') + ': ' + C.s('"low"') + '},', { on: 0, now: ['2@line'] }) + w.ltag('Effort: how much it thinks', X, 276, { on: 1, now: ['1@effort'], wait: '@much' });
     s += v.scene(v.shade('q9f', 620, 60, .16) + NM.map(function (q, i) { return v.solid('q9' + i, q, 142, HT[i], CL[i], { d: 74, fs: 27, r: 18 }); }).join(''), { on: 0 }, 'q9s', [2600, '30% 62%']);

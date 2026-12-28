@@ -2,7 +2,7 @@
  "slug": "w04d3-concept",
  "lesson": "w04d3",
  "title": "Reasoning and effort",
-  "style": 2,
+ "style": 2,
  "claim": "A model that writes steps before its answer is right more often. But you pay for each step, and the steps are not proof.",
  "idea": "Jack is the developer of a bill app. The model must give the balance as one number, and it is right one time in a hundred. With written steps, the same model is right sixteen times in twenty. The comparison comes one time: a trip with a ferry, where Jack counts back with a pencil. After it, only his work: the prompt, the limit, the effort in his code and in his coding assistant, the test for the level, and the code that calculates the amount.",
  "map": [
@@ -20,11 +20,12 @@
   ]
  ],
  "limits": [
-  "The paper of Jack shows what he did. The steps of a model can leave out the thing that moved its answer. Step 13 says it.",
+  "The paper of Jack shows what he did. The steps of a model can leave out the thing that moved its answer. Step 18 says it.",
   "The counts come from the runs of the lesson on a small local model (qwen3.5:4b). For low and high effort there are only two runs each.",
-  "The counts of step 11 and the talk with Claude Code in step 10 are examples."
+  "The counts of step 12 and the talk with Claude Code in step 11 are examples.",
+  "The votes in steps 14 to 16 are a calculation, not a run: 8 of 10 or 4 of 10 right, tries that do not influence each other, and one common mistake. If the wrong answers are all different, a vote can also help a weaker model. labs/w04/vote_steps.py prints each number."
  ],
- "poster": "5.6",
+ "poster": "6.6",
  "fine": [
   "reasoning",
   "thinking",
@@ -39,38 +40,46 @@
    4
   ],
   "job": [
-   14
+   19
   ],
   "when": [
-   15
+   20
   ],
   "dos": [
-   16
+   21
   ],
   "where": [
    2,
-   9,
-   10
+   10,
+   11
   ],
   "hard": {
    "why a model needs room to work": [
     1,
-    5
-   ],
-   "why the answer must come last": [
+    5,
     6
    ],
+   "why the answer must come last": [
+    7
+   ],
    "thinking uses the same limit as the answer": [
-    7,
-    8
+    8,
+    9
    ],
    "how much thinking is enough": [
-    9,
-    11
+    10,
+    12
+   ],
+   "when a vote helps, and when it hurts": [
+    13,
+    14,
+    15,
+    16,
+    17
    ],
    "why the steps are not proof": [
-    13,
-    14
+    18,
+    19
    ]
   },
   "open": [
@@ -125,22 +134,56 @@
    "lines": [
     "So Jack takes a pencil, and he starts at the end.",
     "For the ferry at ten, they must be at the harbor at half past nine.",
-    "The train takes fifty minutes, so they need the one at ten past eight.",
+    "The train takes fifty minutes and leaves one time each hour, so they need the one at ten past eight.",
     "The walk to the station takes fifteen minutes, so they meet at five to eight.",
     "Jack knew the same facts before, but now each line is the start of the next one."
    ]
   },
   {
-   "title": "Why steps help a model",
-   "picture": "The model at work: each block is one line of text, and each one stands on the line before it. At the top the right amount.",
+   "title": "Three sums for one digit",
+   "picture": "The sheet of the model is empty. The first place of the answer waits for the digit 7. Behind it three sums hang together: 1,240 - 30, then - 450, then + 30. They do not fit into the one small step before the digit, and a wrong number comes, 975, with a red sign.",
    "lines": [
     "The text that a model writes is its sheet of paper.",
     "It writes one token at a time. A token is a short word, or a part of a long word.",
     "For each token, it can do only the same small amount of work.",
     "With no steps, the first tokens of the answer must already hold the full result.",
-    "With steps, it first takes away the two payments: seven hundred sixty.",
-    "It reads this line again, and then it adds the late fee: seven hundred ninety."
-   ]
+    "Look at the bill. The right amount is seven hundred ninety, so its first digit is a seven.",
+    "To write only this seven, the model needs the end of the calculation.",
+    "It must take away the first payment, take away the second one, and add the late fee.",
+    "Those are three sums, and it must do all of them before the first digit.",
+    "That is too much for one token, so it writes a number that only looks right."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 0.5,
+    "7": 0.6,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "One small sum for each line",
+   "picture": "The sheet fills line by line, and each result moves down to the start of the next line: 1,240 - 30 = 1,210. Then 1,210 - 450 = 760. Then 760 + 30 = 790, with a green sign. Each block stands on the block before it.",
+   "lines": [
+    "With steps, the model does one sum for each line.",
+    "The first payment: one thousand two hundred forty minus thirty is one thousand two hundred ten.",
+    "Now this result is on the sheet, and the model can read it.",
+    "The second payment: take four hundred fifty away from one thousand two hundred ten. What is left?",
+    "The model writes: seven hundred sixty.",
+    "It reads this line again, and then it adds the late fee: seven hundred ninety.",
+    "So each line needs only one small sum, because the result before it is already there.",
+    "This is why a number on the sheet helps: the model does not calculate it again."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "3": 0.6,
+    "4": 1.8,
+    "5": 0.6,
+    "6": 1.0,
+    "7": 0.7
+   }
   },
   {
    "title": "Steps first, answer last",
@@ -215,14 +258,100 @@
   },
   {
    "title": "Five tries, one vote",
-   "picture": "Five answers as blocks. Without steps they are all different. With steps, three of five agree.",
+   "picture": "Five answers as blocks. Without steps they are 965, 1,275, 1,215, 890 and 890, and the vote takes 890, red sign. With steps they are 790, 790, 760, 790 and 760, and the vote takes 790, green sign.",
    "lines": [
     "If one try is not safe enough, Jack can ask five times, and take the most common answer.",
     "With no steps, the vote was wrong, because the right amount almost never came.",
     "With steps, three of five answers were right, and the vote found them.",
+    "The two wrong ones forgot the late fee, so both said seven hundred sixty.",
+    "So why does a vote help with steps, and not without them?"
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 1.0
+   }
+  },
+  {
+   "title": "Three tries, all of them right",
+   "picture": "A row of 1,000 votes as one long bar. After try 1, 800 stay green. After try 2, 640 stay green. After try 3, 512. Under each cut: 8 of 10.",
+   "lines": [
+    "Count it with a smaller example: three tries for each vote, and one thousand votes.",
+    "Each try is right in eight of ten cases, as with the steps in our test.",
+    "And all wrong tries give the same wrong number.",
+    "The first try is right in eight hundred of the one thousand votes.",
+    "In eight of ten of these, the second try is right too. That is six hundred forty.",
+    "And in eight of ten of these, the third try is right too. That is five hundred twelve.",
+    "So in five hundred twelve votes, all three tries are right."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.7,
+    "5": 0.9,
+    "6": 0.9
+   }
+  },
+  {
+   "title": "One wrong try does not hurt",
+   "picture": "The bar with 640 from before: 512 are green, and the last 128 have a wrong third try. Three small rows with 128 each: the wrong try is the third, the second, the first. Then 512 + 384 = 896, next to one try alone: 800.",
+   "lines": [
+    "But a vote needs only two right tries of three.",
+    "In six hundred forty votes, the first two tries are right.",
+    "Take away the five hundred twelve. In one hundred twenty-eight votes, only the third try is wrong.",
+    "The wrong try can also be the first or the second one, and each case has the same count.",
+    "So three times one hundred twenty-eight is three hundred eighty-four.",
+    "Now add the five hundred twelve. The vote is right in eight hundred ninety-six cases.",
+    "One try alone is right in only eight hundred. So here, the vote helps."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.9,
+    "4": 0.6,
+    "5": 0.8,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "A weak model gets worse",
+   "picture": "The same bar with 4 of 10: 400, 160, 64. Then 160 - 64 = 96, three times 96 = 288, and 64 + 288 = 352. Next to it one try alone: 400, and the vote has the red sign.",
+   "lines": [
+    "Now take a weaker model: each try is right in only four of ten cases. Does a vote help here?",
+    "The first try is right in four hundred votes. The first two are right in one hundred sixty.",
+    "All three are right in only sixty-four.",
+    "So in ninety-six votes, only the third try is wrong.",
+    "Three times ninety-six is two hundred eighty-eight.",
+    "Add the sixty-four. The vote is right in three hundred fifty-two cases.",
+    "But one try alone is right in four hundred. So the vote makes this model worse.",
+    "The reason is simple: a vote finds the most common answer, and here the mistake is more common."
+   ],
+   "more": {
+    "1": 1.7,
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.8,
+    "6": 0.8,
+    "7": 1.0
+   }
+  },
+  {
+   "title": "Before you use a vote",
+   "picture": "A short list that fills row by row: count how often one try is right, send a case with no agreement to a person, and look at the price: five tries, five times the tokens.",
+   "lines": [
+    "So first, Jack counts how often one try is right.",
+    "If the same mistake comes more often than the right answer, a vote cannot help.",
     "If the answers do not agree, a person must look at the case.",
     "But five tries cost five times the tokens, so use a vote only where a mistake is expensive."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4
+   }
   },
   {
    "title": "Steps are not proof",
@@ -286,5 +415,6 @@
     "Count the right answers, and measure the time."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

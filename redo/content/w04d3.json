@@ -1,7 +1,7 @@
 {
  "id": "w04d3",
  "title": "Reasoning and chain of thought",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can choose how much a model thinks, decide when a vote pays, and say why written steps are not proof.",
  "guess": {
   "q": "A small model must give the balance of a bill as one number, with no steps. You ask 5 times and take the most common answer. What occurs?",
@@ -12,7 +12,7 @@
    "The model refuses to answer, because it needs the steps"
   ],
   "answer": 2,
-  "why": "On the test Mac, 1 of 100 direct answers was right. A vote needs a right answer that comes often. With written steps, 16 of 20 answers were right."
+  "why": "On the test Mac, 1 of 100 direct answers was right. A vote needs a right answer that comes more often than each mistake. With written steps, 16 of 20 answers were right."
  },
  "terms": [
   {
@@ -82,7 +82,7 @@
   {
    "h": "Steps first, answer last",
    "q": "Why do written steps help, and where must they stand?",
-   "body": "Put the steps before the answer. Each new token takes one pass through the network, and one pass does a fixed amount of math. Steps give the model more passes before it must write the result.\n\nLook at one line of a reply. The line `1240 - 30 - 450 = 760` is in the reply, so the next pass can read 760 and needs only one small sum: `760 + 30`. Without that line, the same pass must do three sums and check the date.\n\nThe order changes the count. On the test Mac, with the same bill:\n\n- Steps first, then the answer: 16 of 20 right.\n- Answer first, then the steps: 3 of 10 right. These calls took 57 seconds on average.\n\nWrite the steps into the prompt when the model has no thinking of its own, or when its thinking is off. Use four rules:\n\n1. Ask for the answer on a last line or in a tag, such as `ANSWER: <number>`.\n2. Read only that line in your code. A user does not see the steps.\n3. For a JSON reply, put the field `reasoning` before the field `answer`.\n4. Write a general request. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) say that \"think thoroughly\" often gives better reasoning than a plan that you write by hand.\n\nDo not ask a current Claude model to write its thinking in `<thinking>` tags. The same page says that some models can decline that.\n\nSteps help with sums and rules. They add no new facts, so they do not help with a fact that the model does not know.",
+   "body": "Put the steps before the answer. Each new token takes one pass through the network, and one pass does a fixed amount of math. The bill shows why this matters.\n\n**Three sums for one digit.** The right answer is 790, so its first digit is 7. With no steps, the model must write this 7 at once. But it can only know the 7 at the end of the calculation:\n\n```text\nbill             1,240\nfirst payment   −   30\nsecond payment  −  450\nlate fee        +   30\nresult             790\n```\n\nThese are three sums, and the model must also check the rule for the fee. All this is too much for one token. So the model writes a number that only looks right, such as 975.\n\n**One small sum for each line.** With steps, each line starts with the result of the line above it:\n\n```text\n1,240 −  30 = 1,210\n1,210 − 450 =   760\n  760 +  30 =   790\n```\n\nAfter the second line, the 760 is in the text. The model reads it there, and does not calculate it again. So the last line needs only one small sum. The text that the model writes is its working memory, as paper is for a person.\n\nThe order changes the count. On the test Mac, with the same bill:\n\n- Steps first, then the answer: 16 of 20 right.\n- Answer first, then the steps: 3 of 10 right. These calls took 57 seconds on average.\n\nWrite the steps into the prompt when the model has no thinking of its own, or when its thinking is off. Use four rules:\n\n1. Ask for the answer on a last line or in a tag, such as `ANSWER: <number>`.\n2. Read only that line in your code. A user does not see the steps.\n3. For a JSON reply, put the field `reasoning` before the field `answer`.\n4. Write a general request. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) say that \"think thoroughly\" often gives better reasoning than a plan that you write by hand.\n\nDo not ask a current Claude model to write its thinking in `<thinking>` tags. The same page says that some models can decline that.\n\nSteps help with sums and rules. They add no new facts, so they do not help with a fact that the model does not know.",
    "refs": [
     {
      "title": "Prompting best practices, Claude docs",
@@ -109,9 +109,9 @@
    "next": "What if a model writes the steps on its own?",
    "steps": [
     3,
-    6
+    7
    ],
-   "still": "6.97"
+   "still": "7.97"
   },
   {
    "h": "Models that think first",
@@ -157,10 +157,10 @@
    },
    "next": "How much must the model think for your question?",
    "steps": [
-    7,
-    8
+    8,
+    9
    ],
-   "still": "8.97"
+   "still": "9.97"
   },
   {
    "h": "Effort is the dial",
@@ -195,15 +195,15 @@
    },
    "next": "What if you ask several times and take a vote?",
    "steps": [
-    9,
-    11
+    10,
+    12
    ],
-   "still": "11.97"
+   "still": "12.97"
   },
   {
    "h": "Several tries, one vote",
    "q": "What if you ask several times and take a vote?",
-   "body": "A vote finds the right answer only if that answer comes most often. We asked the bill question five times without steps, and five times with steps:\n\n- Direct answers: 965, 1,275, 1,215, 890 and 890. The vote took 890, and it is wrong.\n- Answers with steps: 790, 790, 760, 790 and 760. Two runs forgot the fee, and the vote corrected them.\n\nOne vote is one set of five answers. We ran the script five times, so we have five votes for each prompt. With steps, each vote gave 790. With direct answers, one vote did, by luck: each of its five answers came one time.\n\nThe agreement is the useful signal. If fewer than 4 of 5 runs agree, send the case to a person.\n\nThe work that a model does at answer time is test-time compute. Effort uses it for one longer try. These three methods use it for many tries:\n\n- Self-consistency: ask N times, and take the most common answer. [Wang and colleagues](https://arxiv.org/abs/2203.11171) gained 17.9 points on GSM8K, a set of school math problems.\n- Best-of-N: make N answers, and let a scorer pick one. Code is the best scorer, such as a check of the total.\n- Tree of thoughts: write some next steps, score each half-finished solution (a state), and continue with the best few. [Yao and colleagues](https://arxiv.org/abs/2305.10601) went from 4% to 74% on the Game of 24, where four numbers must make 24 and most first steps are wrong. The bill has only one way to the result, so it needs no tree.\n\nN tries cost N times the tokens. `tot_cost.py` counts it with example sizes:\n\n| Method | Calls | Output tokens |\n|---|---|---|\n| One try | 1 | 300 |\n| Vote of 5 | 5 | 1,500 |\n| Tree, best 5 states | 176 | 8,250 |\n\nUse more tries when these three things are true:\n\n1. The answer is short, such as a number or a label.\n2. A cheap check exists, or the answers are easy to compare.\n3. A wrong answer costs more than N calls.\n\nMore is not always better. [Brown and colleagues](https://arxiv.org/abs/2407.21787) found that votes and reward models gain nothing more after some hundred samples. [A study of 2025](https://arxiv.org/abs/2507.14417) found tasks where longer thinking made the answers worse.",
+   "body": "A vote finds the right answer only if that answer comes most often. We asked the bill question five times without steps, and five times with steps:\n\n- Direct answers: 965, 1,275, 1,215, 890 and 890. The vote took 890, and it is wrong.\n- Answers with steps: 790, 790, 760, 790 and 760. Two runs forgot the fee, and the vote corrected them.\n\nWe ran the script six times, so we have six votes for each prompt. With steps, each vote gave 790. With direct answers, one vote did, by luck: each of its five answers came one time.\n\n**Why did the vote help only with steps?** Count a smaller example: 1,000 votes, with three tries for each vote. Each try is right in 8 of 10 cases, as with the steps in our test. All wrong tries give the same wrong number. In how many votes are the first try, the first two tries and all three tries right?\n\n```text\nfirst      1,000 × 0.8 = 800\nfirst two    800 × 0.8 = 640\nall three    640 × 0.8 = 512\n```\n\nA vote needs only two right tries of three. In 640 − 512 = 128 votes, only the third try is wrong. The wrong try can also be the first or the second one, with the same count. So 3 × 128 = 384 votes have exactly two right tries. The vote is right in 512 + 384 = 896 cases, and one try alone in only 800.\n\n**A weak model gets worse.** Now each try is right in only 4 of 10 cases. The calculation is the same:\n\n| Of 1,000 votes | 8 of 10 | 4 of 10 |\n|---|---:|---:|\n| First two right | 640 | 160 |\n| All three right | 512 | 64 |\n| Only the third wrong | 128 | 96 |\n| Exactly two right | 384 | 288 |\n| The vote is right | 896 | 352 |\n| One try is right | 800 | 400 |\n\nA vote finds the most common answer, and here the mistake is more common. So first count how often one try is right.\n\nReal tries are less regular. If the wrong answers are all different, a right answer can win with fewer than half of the tries. But our direct answers were right in only 1 of 100 tries, and no vote can repair that.\n\nThe agreement is a useful signal too. If fewer than 4 of 5 runs agree, send the case to a person.\n\nThe work that a model does at answer time is test-time compute. Effort uses it for one longer try. These three methods use it for many tries:\n\n- Self-consistency: ask N times, and take the most common answer. [Wang and colleagues](https://arxiv.org/abs/2203.11171) gained 17.9 points on GSM8K, a set of school math problems.\n- Best-of-N: make N answers, and let a scorer pick one. Code is the best scorer, such as a check of the total.\n- Tree of thoughts: write some next steps, score each half-finished solution (a state), and continue with the best few. [Yao and colleagues](https://arxiv.org/abs/2305.10601) went from 4% to 74% on the Game of 24, where four numbers must make 24 and most first steps are wrong. The bill has only one way to the result, so it needs no tree.\n\nN tries cost N times the tokens. `tot_cost.py` counts it with example sizes:\n\n| Method | Calls | Output tokens |\n|---|---|---|\n| One try | 1 | 300 |\n| Vote of 5 | 5 | 1,500 |\n| Tree, best 5 states | 176 | 8,250 |\n\nUse more tries when these three things are true:\n\n1. The answer is short, such as a number or a label.\n2. A cheap check exists, or the answers are easy to compare.\n3. A wrong answer costs more than N calls.\n\nMore is not always better. [Brown and colleagues](https://arxiv.org/abs/2407.21787) found that votes and reward models gain nothing more after some hundred samples.",
    "refs": [
     {
      "title": "Self-consistency improves chain of thought reasoning (Wang et al.)",
@@ -222,22 +222,23 @@
     }
    ],
    "try": {
-    "title": "Vote and pick",
-    "minutes": 4,
+    "title": "Count the votes, then ask the model",
+    "minutes": 7,
     "steps": [
-     "Make `w04/test_time_compute.py` from the Code section, and run it.",
-     "Compare the agreement of the two votes.",
-     "Make `w04/tot_cost.py` from the Code section.",
-     "Run `uv run python w04/tot_cost.py`, and read the cost of a tree."
+     "Make `w04/vote_steps.py` from the Code section, and run `uv run python w04/vote_steps.py`. It calls no model. Compare its output with the table.",
+     "Now each try is right in 6 of 10 cases. On paper, calculate the five numbers of the table for this model. Does the vote help?",
+     "In `vote_steps.py`, change `(8, 4)` to `(8, 6, 4)`. Run it again, and compare with your paper.",
+     "Make `w04/test_time_compute.py` from the Code section, and run `uv run python w04/test_time_compute.py`. Compare the agreement of the two votes.",
+     "Make `w04/tot_cost.py` from the Code section. Run `uv run python w04/tot_cost.py`, and read the cost of a tree."
     ],
-    "expect": "Two votes, then five SMS drafts and the one that the code selected. On the test Mac, the direct vote never had more than 2 of 5. The vote with steps had 3 to 5 of 5, and it gave 790 in five of five runs of the script. The script takes 1 to 3 minutes."
+    "expect": "For 6 of 10: 360 and 216, so 144 votes have only the third try wrong. Then 3 × 144 = 432, and 216 + 432 = 648. The vote is right a little more often than one try, which has 600. The model script shows two votes, then five SMS drafts and the one that the code selected. On the test Mac, the direct vote had 1 to 3 of 5. The vote with steps had 3 to 5 of 5, and it gave 790 in six of six runs. The script takes 1 to 3 minutes."
    },
    "next": "The steps look like proof. Are they?",
    "steps": [
-    12,
-    12
+    13,
+    17
    ],
-   "still": "12.97"
+   "still": "17.97"
   },
   {
    "h": "Steps are not proof",
@@ -273,19 +274,19 @@
    },
    "next": "Which jobs need thinking, and which do not?",
    "steps": [
-    13,
-    14
+    18,
+    19
    ],
-   "still": "14.97"
+   "still": "19.97"
   },
   {
    "h": "When to let it think",
    "q": "Which jobs need thinking, and which do not?",
    "steps": [
-    15,
-    15
+    20,
+    20
    ],
-   "still": "15.97",
+   "still": "20.97",
    "body": "Choose by the job. Go down the table, and stop at the first row that fits:\n\n| The job | The setting | Why |\n|---|---|---|\n| Code can do it, such as a sum | No model | A function gives the same result each time |\n| The model does not know a fact | Put the text into the prompt | More thinking cannot find a new fact |\n| A label, or a search for one field | `low`, or thinking off | One step is enough |\n| A rule with some conditions, or a plan | `low`, then test `medium` | Each condition is one more step |\n| A bug in many files, or an agent with tools | `high` | The Claude docs give this level for complex reasoning |\n\nThree signs tell you to change the level later:\n\n- `stop_reason` is `max_tokens`: give more room, or go one level down.\n- The wrong answers forget a condition: go one level up, and count again.\n- The wrong answers have a wrong fact: do not touch the level. Repair the text in the prompt.",
    "refs": [
     {
@@ -315,10 +316,10 @@
    "h": "Dos and don’ts",
    "q": "Which habits keep the answers right and the bill small?",
    "steps": [
-    16,
-    17
+    21,
+    22
    ],
-   "still": "16.97",
+   "still": "22.97",
    "body": "Put these checks into the code around your model call:\n\n| Do | How |\n|---|---|\n| Read only the last line | Search for `ANSWER:` from the end, as `final_number()` in the lab does |\n| Leave room | Set `max_tokens` to some thousand more than your longest answer |\n| Log the price of each answer | Save `usage.output_tokens` next to the effort level |\n| Test the level again | Run the same 20 questions when the model name changes |\n\n| Do not | What to do |\n|---|---|\n| Write \"think step by step\" for a reasoning model | Give the goal and the limits, as [the OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says |\n| Send the steps to the customer | Send the amount, and one sentence that your code writes |\n| Keep the steps as an audit log | Keep the input, the rule, the amount and the version of the prompt |\n| Raise the level for a whole app | Set it for each job in your configuration |",
    "refs": [
     {
@@ -377,6 +378,12 @@
   },
   {
    "lang": "python",
+   "title": "w04/vote_steps.py",
+   "src": "# w04/vote_steps.py\n# Two small calculations: the sums behind one balance, and when a vote of three helps. No model call needed.\n#   uv run python w04/vote_steps.py\nBILL = [(\"bill\", 1240), (\"first payment\", -30), (\"second payment\", -450), (\"late fee\", 30)]\n\n\ndef balance_steps(rows):\n    \"\"\"One small sum for each line. Each line starts from the result above it.\"\"\"\n    result, lines = 0, []\n    for _, amount in rows:\n        result += amount\n        lines.append(result)\n    return lines\n\n\ndef vote_of_three(right):\n    \"\"\"Of 1,000 votes: all three tries right, exactly two right. Each try is right in `right` of 10 cases,\n    the tries do not influence each other, and all wrong tries give the same wrong number.\"\"\"\n    two_right = 1000 * right * right // 100      # the first two tries are right\n    all_right = two_right * right // 10\n    one_wrong = two_right - all_right            # the third try is wrong\n    return all_right, 3 * one_wrong              # the wrong try can be the first, the second or the third\n\n\nif __name__ == \"__main__\":\n    for (name, amount), result in zip(BILL, balance_steps(BILL)):\n        print(f\"{name:15} {amount:+6,} -> {result:5,}\")\n    for right in (8, 4):\n        three, two = vote_of_three(right)\n        print(f\"right {right} of 10: all right {three}, two right {two}, \"\n              f\"vote {three + two} of 1,000, one try {right * 100}\")\n",
+   "run": "uv run python w04/vote_steps.py"
+  },
+  {
+   "lang": "python",
    "title": "w04/test_time_compute.py",
    "src": "# w04/test_time_compute.py\n# Spend more compute at answer time: ask N times, then pick one answer.\n# Part 1: a majority vote, first over answers with no steps, then over answers with steps.\n# Part 2: best-of-N. Keep the shortest draft that passes checks written in code.\nfrom collections import Counter\n\nfrom llm import chat\nfrom w04.cot_compare import EXPECTED, PROMPTS, final_number\n\nN = 5\nTEMPERATURE = 0.8   # the runs must differ; a model that rejects temperature does not get it\nSMS = \"Write one SMS saying $84.20 is due on Nov 14. Under 160 characters. No links. Reply with the SMS only.\"\n\n\ndef ask(prompt, n):\n    \"\"\"N separate calls. Each call returns one answer.\"\"\"\n    return [chat([{\"role\": \"user\", \"content\": prompt}], temperature=TEMPERATURE) or \"\" for _ in range(n)]\n\n\ndef vote(answers):\n    \"\"\"Return the most common answer and its count. None is a reply with no answer line.\"\"\"\n    counts = Counter(a for a in answers if a is not None)\n    return counts.most_common(1)[0] if counts else (None, 0)\n\n\ndef failed_checks(text):\n    checks = {\"length\": len(text) <= 160, \"amount\": \"$84.20\" in text,\n              \"date\": \"Nov 14\" in text, \"no link\": \"http\" not in text.lower()}\n    return [name for name, ok in checks.items() if not ok]\n\n\ndef main():\n    for name in (\"direct\", \"step by step\"):\n        answers = [final_number(reply) for reply in ask(PROMPTS[name], N)]\n        winner, count = vote(answers)\n        print(f\"{name}: {answers}\")\n        print(f\"  vote: {winner} ({count} of {N} agree), correct: {winner == EXPECTED}\")\n        if count < 0.8 * N:\n            print(\"  weak agreement: send this case to a person\")\n\n    best = None\n    for i, draft in enumerate(ask(SMS, N), start=1):\n        draft = draft.strip()\n        failed = failed_checks(draft)\n        print(f\"draft {i} ({len(draft)} chars): {'pass' if not failed else 'fail: ' + ', '.join(failed)}\")\n        if not failed and (best is None or len(draft) < len(best)):\n            best = draft\n    print(\"chosen:\", best or \"none passed, so ask a person\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
    "run": "uv run python w04/test_time_compute.py"
@@ -418,11 +425,11 @@
   "answer": "A reasoning model already thinks before it answers, so the line adds mostly time. A Wharton study found a gain of about 3% at most, for 20% to 80% more time. For a classifier with many calls, I set low effort and count the right labels on a test set. I raise the effort only if the count goes up, because I pay for each thinking token."
  },
  "recap": [
-  "Each written step is input for the next one. Ask for the steps first and the answer last.",
+  "Each written step is input for the next one, so each line needs only one small sum. Ask for the steps first and the answer last.",
   "A reasoning model thinks with no request. You pay for that thinking, also when you do not see it.",
   "`max_tokens` is one limit for thinking and answer. Check `stop_reason` before you read the text.",
   "Start at low effort, and raise it only where a test shows more right answers.",
-  "A vote helps only when some runs are right. N tries cost N times the tokens.",
+  "A vote helps only when the right answer comes more often than the usual mistake. N tries cost N times the tokens.",
   "Written steps are not proof. Calculate the amount in code, and log the input and the decision."
  ],
  "check": [
@@ -458,6 +465,17 @@
    ],
    "answer": 0,
    "why": "Written steps can leave out the real cause of an answer. Only a check of the result tells you if it is right."
+  },
+  {
+   "q": "A model is right in only 4 of 10 tries, and it always makes the same mistake. You ask three times and take a vote. What occurs?",
+   "options": [
+    "The vote is right more often, because it removes the errors",
+    "The vote is right in 4 of 10 cases too, as each try",
+    "The vote is right less often than one try alone",
+    "The vote is always wrong, because the mistake comes first"
+   ],
+   "answer": 2,
+   "why": "The mistake comes in 6 of 10 tries, so it wins most votes. Of 1,000 votes, 64 + 288 = 352 are right. One try alone is right in 400."
   }
  ],
  "deeper": {
