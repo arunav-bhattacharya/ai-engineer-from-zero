@@ -196,6 +196,8 @@ The drawings here are a copy of the shared store (plugin iso-objects). First loo
 
 One film uses some browsers. Two films at a time, and start what takes longer than two minutes in the background.
 
+**A change of some steps only.** `render 2,8` films these steps again and takes the other parts from the folder `part/`. If this folder is gone (another computer made the film, or it was tidied up), `keep 3,4,15` takes the steps that did NOT change out of the finished film first, with nothing compressed again: each step begins with its own key frame. `keep` stops when the film was not made from this timeline. Then compare some frames of the steps that did not change with the old film: they must be the same.
+
 ## Traps
 
 - **A red block on the cure.** What is taken out on purpose is green or grey, not red.

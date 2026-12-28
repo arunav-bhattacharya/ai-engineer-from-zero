@@ -20,9 +20,10 @@
   // the terminal: the command, what the script sends, and the answer. A row is 32 high
   var body = function (b, T) {
     var x = b.x, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, a, c) { return T.g('t' + id, a.map(function (q, i) { return T.cmd('t' + id + i, x, y + v + i * 32, q, { c: c, z: 22 }); }).join('')); };
-    return ln('c', 0, ['$ uv run python', sp + 'ask_fees.py', sp + 'fees.txt']) + ln('q', 116, ['question:', sp + 'What does a late', sp + 'payment cost?'], '#fff') + ln('n', 232, ['sends: 30 pages'], '#fff')
+    return ln('c', 0, ['$ uv run python \\', '  ask_fees.py \\', '  fees.txt']) + ln('q', 116, ['question:', sp + 'What does a late', sp + 'payment cost?'], '#fff') + ln('n', 232, ['sends: 30 pages'], '#fff')
       + ln('w', 284, ['answer:'], D.dim) + ln('r', 316, [sp + 'The provided text', sp + 'does not contain any', sp + 'information …'], D.bad) + T.card2('tbad', x, y + 434, b.w, 'Exit code 0, no error', 'The answer is wrong', 'bad');
   };
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'a1', open: 1, pair: 'jack-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Jack, developer', sad: [5, '@wrong'], three: [0], off: [6, '@call'], cue: { want: ['The price on page 1', [2, '@page']], got: ['It finds no price', [5, '@price']] }, ray: [1, '@asks'], big: { x: 0 }, fade: 470, panel: panel, body: body });
   [['q', 1, '@asks'], ['n', 2, '@thirty'], ['w', 5, '@model'], ['r', 5, '@text'], ['bad', 5, '@wrong']].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2]]]); });
   sc.play('h0', {}, [[2, '@thirty', { o: 0 }, 200], [6, '@call', { o: 1 }, 300], [7, '@stop', { o: 0 }, 200, 200]]); sc.play('h1', { o: 0 }, [[2, '@thirty', { o: 1 }, 300, -200], [3, '@cuts', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@cuts', { o: 1 }, 300, -200], [6, '@call', { o: 0 }, 200, 100]]); sc.play('h3', { o: 0 }, [[7, '@stop', { o: 1 }, 300, -200]]);

@@ -23,6 +23,7 @@ parts*.js (drawings and layouts that only this video uses).
   scan       tilted things, large yellow areas, signs on letters or around nothing, texts at an edge, blocks over a title, course numbers in the picture
   record     closes the check of a film: seven lines and the fingerprint of the film. With "records" in cv.json there is no render without it (references/check.md)
   render [N,N]   the clean video (captions stay in the .vtt file); with step numbers, only those steps again
+  keep [N,N]     the steps that did not change, taken out of the finished film with no new compression, so that render N,N films only the others
   review [N,N]   the same, with the captions in the picture, to send to a person
   frames     a sheet of frames of the finished video, one for each 4 seconds
   listen     the finished sound against the words: missing words, pauses, levels
@@ -471,6 +472,23 @@ def render(only=None, captions=False):
     print(f"{len(todo)} steps drawn in {time.time() - t0:.0f} s"); mix(captions)
 
 
+def keep(only=None):
+    """The parts of the steps that did not change, taken out of the finished film: then "render 2,8" films only the other ones. Nothing is compressed again: render() gives each step its own first key frame, so the film
+    can be cut there. The sound of a step is laid again from its takes. For a film whose folder part/ is gone (another computer made it, or it was tidied up). keep = all steps, keep 3,4 = these"""
+    src = next((p for p in (W / f"{SLUG}.mp4", target() / f"{SLUG}.mp4", W / "pub" / f"{SLUG}.mp4") if p.exists()), None) or sys.exit("no finished film here: render all steps")
+    T = json.loads((W / "clip/timeline.json").read_text())["scenes"]; X = W / "part"; X.mkdir(exist_ok=True); todo = [int(x) - 1 for x in only.split(",")] if only else range(len(T))
+    keys = [float(l.split(",")[0]) for l in sh("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "packet=pts_time,flags", "-of", "csv=p=0", src).splitlines() if ",K" in l]
+    cut = [min(keys, key=lambda k: abs(k - s["start"])) for s in T]; far = [(i + 1, round(k - s["start"], 2)) for i, (k, s) in enumerate(zip(cut, T)) if abs(k - s["start"]) > .1 + i / 30]
+    if far or len(set(cut)) != len(T): sys.exit(f"{src} was not made from this timeline (step, seconds): {far}. Render all steps")
+    with tempfile.TemporaryDirectory(dir=W) as d:
+        sh("ffmpeg", "-v", "error", "-i", src, "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{k - .001:.4f}" for k in cut[1:]), "-reset_timestamps", "1", f"{d}/v%d.mp4")
+        if len(list(pathlib.Path(d).glob("v*.mp4"))) != len(T): sys.exit("the cut gave another number of steps: render all steps")
+        for i in todo:
+            shutil.move(f"{d}/v{i}.mp4", X / f"v{i}.mp4"); v = seconds(X / f"v{i}.mp4", "v"); L = T[i]["lines"]; q = [f"[{n}:a]aresample=48000,aformat=channel_layouts=mono,adelay={round((l['start'] - T[i]['start']) * 1000)}[l{n}]" for n, l in enumerate(L)]
+            sh("ffmpeg", "-v", "error", "-y", *[x for l in L for x in ("-i", W / "clip/lines" / l["wav"])], "-filter_complex", ";".join(q) + ";" + "".join(f"[l{n}]" for n in range(len(L))) + f"amix=inputs={len(L)}:normalize=0:duration=longest,apad,atrim=0:{v:.4f}[a]", "-map", "[a]", "-ar", "48000", "-ac", "1", X / f"a{i}.wav")
+    print(f"{len(list(todo))} steps taken from {src.name}, with nothing compressed again")
+
+
 def mix(captions=False):
     """The parts, the voice and the score become one file. Alone it takes a minute: for a new score, with no new pictures (cv.py DIR mix publish)."""
     T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); N = len(STEPS); out = W / f"{SLUG}{'-review' if captions else ''}.mp4"; t0 = time.time()
@@ -575,10 +593,10 @@ if __name__ == "__main__":
     S = json.loads((F / "story.json").read_text())
     STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
-    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
+    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "keep": keep, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
     sys.path.insert(0, str(E / "check")); import stages; more, GATE = stages.make(globals()); ALL.update(more)
     while A:
-        st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review", "slides") and A and re.match(r"^(all|[\d.,]+)$", A[0]) or st == "read" and A[:1] == ["open"] else []
+        st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review", "keep", "slides") and A and re.match(r"^(all|[\d.,]+)$", A[0]) or st == "read" and A[:1] == ["open"] else []
         if st not in ALL: sys.exit(f"no stage {st}\n{__doc__}")
         print(f"[{SLUG}] {st}", flush=True); fail += ALL[st](*arg) or 0
     sys.exit(1 if fail else 0)

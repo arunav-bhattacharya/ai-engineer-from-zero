@@ -68,6 +68,7 @@ python3 $CV DIR slides          # every slide with its sentence, on the clock of
 python3 $CV DIR read open       # sentences with nothing to see, or a problem with nothing red
 python3 $CV DIR check empty scan   # late objects, overlaps, small text, empty cards, tilted things, large yellow areas
 python3 $CV DIR record          # closes the check: the seven lines of the checker and the fingerprint of the film
+python3 $CV DIR keep 3,4 render 2,8      # a change of the look: steps 3 and 4 come out of the finished film, steps 2 and 8 are filmed again
 python3 $CV DIR render frames listen   # the film, frames of it, and the sound against the words
 python3 $CV DIR publish         # the film for the site, with .vtt, poster and .json
 ```
