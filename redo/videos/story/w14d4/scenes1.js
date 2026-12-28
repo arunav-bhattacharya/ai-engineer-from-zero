@@ -6,15 +6,6 @@
   var MOVE = [['What', '#8DA3C4'], ['Why', '#7FA487'], ['Number', '#C9B07F'], ['Limit', '#C79C8C']];
   function four(x, y, ww, rows, H) { return rows.map(function (r, i) { return d.duo(x, y + i * (H || 96), ww, MOVE[i][0] + ': ' + r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, MOVE[i][1], { c: 'k' }, { on: r[5] || r[2], wait: r[4] }); }).join(''); }
 
-  // step 2: the pull request with the question and the long answer
-  S[2] = function () {
-    var X = 324, W = 860, s = w.who('Zoe', 190, 280, 1.6, { on: 0, now: ['1@zoe', '3@zoe', '5@zoe'] });
-    s += w.pr(X, 110, W, 126, 'Answer policy questions in the chat', 143, { on: 2, now: ['2@pull'], wait: '@pull' }) + w.txt(X + 24, 206, 'The bot reads the help pages. No cache.', { on: 2, wait: '@pull' }) + d.duo(X, 256, W, 'Teammate', 'Why no semantic cache here?', { on: 2, now: ['2@teammate', '4@same'], wait: '@teammate' }, '#84749B', { c: 'k' }, { on: 2, wait: '@why' });
-    s += w.paper(X, 366, 560, 160, 'Zoe: 12 lines', '#C48C7D', { on: 3, now: ['3@twelve'], wait: '@twelve' }) + h.raw([0, 1, 2, 3].map(function (i) { return '<rect x="' + (X + 26) + '" y="' + (436 + i * 21) + '" width="' + [500, 470, 506, 330][i] + '" height="10" rx="5" fill="#E3D3CE"/>'; }).join(''), { on: 3, wait: '@lines' }) + w.tag('The same question again', 1040, 446, { on: 4, now: ['4@again'], wait: '@asks' });
-    s += d.duo(96, 544, 532, 'She knows the words', 'She cannot yet explain them short', { on: 5, now: ['5@knows', '5@explain'], wait: '@knows' }, '#8DA3C4', { c: 'k' }, { on: 5, wait: '@explain' }) + w.tag('Interview soon', 190, 476, { on: 1, now: ['1@interview'], wait: '@interview' });
-    return { s: s };
-  };
-
   // step 3: the climbing wall
   S[3] = function () {
     var X4 = 760, W4 = 424, R = h.R, F = R.f, wp = h.at(R, 24, 40, 34), rp = h.at(R, 40, 44, 50);
@@ -24,7 +15,7 @@
     var hp = h.at(R, 23, -20, 42), ro = 'M' + (hp[0] - 20) + ',' + (hp[1] + 44) + ' C' + (hp[0] - 26) + ',' + (hp[1] + 10) + ' ' + (hp[0] - 16) + ',' + (hp[1] - 14) + ' ' + (hp[0] + 2) + ',' + (hp[1] - 12) + ' C' + (hp[0] + 16) + ',' + (hp[1] - 10) + ' ' + (hp[0] + 2) + ',' + (hp[1] + 22) + ' ' + (hp[0] + 10) + ',' + (hp[1] + 52), loose = '<path d="' + ro + '" fill="none" stroke="#8E4636" stroke-width="7.500" stroke-linecap="round"/><path d="' + ro + '" fill="none" stroke="#C48C7D" stroke-width="5.200" stroke-linecap="round"/><path d="' + ro + '" fill="none" stroke="#F1DAD2" stroke-width="1.200" stroke-dasharray="3 5" stroke-linecap="round"/>';
     var s = h.put('ClimbHall', R, 0, 0, 0, { on: 0 }) + h.raw(wall, { on: 0, off: 2 }) + h.inr(h.FRIEND, R, -6, -4, { on: 2, off: '4@so', now: ['2@friend'] }, { pose: 'type' }) + h.put('RopeHand', R, 14, -2, 26, { on: 2, off: '3@then', wait: '@knot' }) + h.inr('Zoe', R, 40, -16, { on: 2, now: ['3@she', '4@she', '5@she'] }, { flip: 1, pose: 'type' }) + h.raw(loose, { on: 3, off: '4@tied', wait: '@rope' }) + h.put('RopeHand', R, 20, -20, 28, { on: 4, wait: '@tied' });
     s += h.tag('Friend', 170, 612, { on: 2, off: '4@so', now: ['2@friend'] }) + h.tag('Zoe', 480, 612, { on: 0, now: ['1@zoe', '3@she', '4@she'] });
-    s += d.duo(X4, 106, W4, 'Watched 10 times', 'It looked easy', { on: 2, now: ['2@ten'], wait: '@ten' }, '#8DA3C4', { c: 'k' }, { on: 2, wait: '@easy' }) + d.duo(X4, 212, W4, 'The rope in her hands', 'No knot', { on: 3, now: ['3@hands'], wait: '@hands' }, '#C79C8C', { c: 'badt' }, { on: 3, wait: '@not' });
+    s += d.duo(X4, 106, W4, 'Watched 10 times', 'It looked easy', { on: 2, now: ['2@ten'], wait: '@ten' }, '#8DA3C4', { c: 'k' }, { on: 2, wait: '@easy' }) + d.duo(X4, 212, W4, 'The rope in her hands', 'No knot', { on: 3, now: ['3@hands'], wait: '@hands' }, '#C79C8C', { c: 'badt' }, { on: 3, wait: '@hands#2' });
     s += h.poster(X4, 318, W4, 196, 'The poster on the wall', { on: 4, now: ['4@poster'], wait: '@poster' }, 0, { on: 9 }, '') + d.duo(X4, 526, W4, 'Tied it alone', '10 seconds', { on: 5, now: ['5@ten'], wait: '@evenings' }, '#7FA487', { c: 'k' }, { on: 5, wait: '@ten' });
     return { s: s, go: { 1: function (mv) { var t = L(1, '@climbs', 0); k.fly('cl4', mv, [[0, [0, 34], 1], [t, [0, 34], 1, 'cubic-bezier(.45,0,.35,1)'], [t + 1000, [0, 0], 1]]); } } };
   };
@@ -34,15 +25,6 @@
     return { s: d.table(96, 104, 1088, [132, 560], ['At the wall', 'In the drill'], [
       [['The friend shows the knot', 1, '@knot'], ['You read the card again', 1, '@read']], [['The rope in your own hands', 2, '@rope'], ['You answer from memory', 2, '@memory']], [['The poster', 3, '@poster'], ['The back of the card: last', 3, '@last']],
       [['The knot is always the same', 4, '@same'], ['A question has other words', 4, '@question']], [['', 5, 0], ['Learn the core, not a text', 5, '@core']]], { H: 86, HD: 58 }) };
-  };
-
-  // step 5: the quiz
-  S[5] = function () {
-    var X = 324, W = 860, s = w.who('Zoe', 190, 280, 1.6, { on: 0, now: ['1@zoe', '2@she', '3@she'] }), c = function (y, t, o, bad) { return w.cmd(X + 12, y, W - 24, t, o, bad); };
-    s += w.term(X, 110, W, 390, 'Terminal', { on: 0 }) + c(184, '$ uv run python quiz.py --n 5', { on: 1, now: ['1@quiz'], wait: '@quiz' }) + c(230, '[1/5] Query expansion evidence', { on: 1, now: ['1@card'], wait: '@card' }) + c(268, '  Answer out loud, then press Return.', { on: 2, now: ['2@answers'], wait: '@answers' }) + c(306, '  Back: Helps weak retrievers, can hurt strong ones', { on: 2, now: ['2@back'], wait: '@back' });
-    s += c(344, '  Did you get every point? [y/n] n', { on: 3, now: ['3@yes'], wait: '@say' }, 1) + c(402, '$ uv run python quiz.py --misses', { on: 4, now: ['4@list'], wait: '@list' }) + c(440, '1 miss(es)  Query expansion evidence', { on: 4, now: ['4@missed'], wait: '@missed' }, 1);
-    s += w.tag('Limit: one minute', 190, 470, { on: 2, now: ['2@minute'], wait: '@minute' }) + w.tag('Be honest', 190, 520, { on: 3, now: ['3@honest'], wait: '@honest' }) + w.tag('Next time: the missed cards come first', 754, 550, { on: 5, now: ['5@first'], wait: '@next' }) + w.note(1184, 604, 'Real output, shortened', { on: 1, wait: '@card' }, 'end');
-    return { s: s };
   };
 
   // step 6: four blocks in the glass of one minute

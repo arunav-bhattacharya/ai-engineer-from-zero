@@ -21,7 +21,8 @@
  ],
  "limits": [
   "A knot is always the same. A question comes in other words, so Zoe learns the core and builds the answer again. Step 4 says it.",
-  "In the quiz, Zoe marks herself, so she must be honest."
+  "In the quiz, Zoe marks herself, so she must be honest.",
+  "The text of three tokens and the reply of three are the small example of the lesson about the KV cache (labs/w11/cache_and_tiles.py). Llama 3.1 8B: 2 lists x 32 blocks x 8 heads x 128 numbers x 2 bytes = 128 KiB for one token, and 131,072 tokens need 16 GiB."
  ],
  "poster": "6.5",
  "say": {},
@@ -50,10 +51,14 @@
    "lines": [
     "Zoe is a developer. Her next interview is in two weeks, but she needs clear answers today too.",
     "In a pull request, a teammate asks her: why no semantic cache here?",
+    "Such a cache keeps old answers, and it gives them again for similar questions.",
     "Zoe writes twelve lines about cache tools.",
     "The teammate reads them, and asks the same question again.",
     "So the problem is not the interview. Zoe knows the words, but she cannot yet explain them short."
-   ]
+   ],
+   "more": {
+    "3": 0.5
+   }
   },
   {
    "title": "The knot",
@@ -79,14 +84,18 @@
   },
   {
    "title": "The quiz in the terminal",
-   "picture": "The terminal with the quiz: a card, the answer out loud, the back, the mark, and the card that comes back.",
+   "picture": "The terminal with the quiz: a card, the answer out loud, the back, the mark, and the card that comes back. The command has the option for five cards.",
    "lines": [
     "Zoe starts the quiz of this course in her terminal. It shows one card.",
+    "The number five in her command means: five cards today, one after the other.",
     "She answers out loud first, and only then she looks at the back. One minute is the limit.",
     "Did she say every point? She marks it with yes or no, and she must be honest.",
     "The quiz measures her time, and it keeps a list of the missed cards.",
     "Next time, these cards come first."
-   ]
+   ],
+   "more": {
+    "2": 0.4
+   }
   },
   {
    "title": "Four moves",
@@ -139,14 +148,63 @@
   },
   {
    "title": "The memory of the model",
-   "picture": "A glass box for the memory of the graphics card. Solid blocks for the cache fill it with each token and each user.",
+   "picture": "A line of tokens. Each earlier token has two small lists: key and value. The new token has a query. It goes over all keys, and it takes a share of each value. The two lists of the earlier tokens stay in a store.",
    "lines": [
     "The second one is: what is the KV cache? K is for key, and V is for value.",
+    "The lesson “Attention” explains both: the key says what a token is.",
+    "The value is what this token gives to the others.",
+    "A new token compares its query with each earlier key. Then it takes a share of each value.",
     "What: for each earlier token, the model keeps a key and a value. Attention needs both.",
-    "Why: so it does not compute them again for each new token. This makes the reply faster.",
+    "A token looks only back. So its key and its value do not change when new tokens come.",
+    "Why: so it does not compute them again for each new token. This makes the reply faster."
+   ],
+   "more": {
+    "1": 0.5,
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Count the work that it saves",
+   "picture": "A text of three tokens, and a reply that grows by one token at a time. Upper row, no cache: 3, 4 and 5 blocks of work, the sum is 12. Lower row, with the cache: 3 blocks one time, then 1 and 1, the sum is 5.",
+   "lines": [
+    "To see why, count the work for a small case: a text of three tokens, and a reply of three.",
+    "First with no cache. For the first new token, the model calculates the lists of three tokens.",
+    "Now the text is one longer, so the next token needs four, and the last one needs five.",
+    "Three plus four plus five is twelve.",
+    "With the cache, the model does the three tokens of the text only one time.",
+    "After that, each token adds only its own lists. How much work is it now?",
+    "Three, and one, and one: that is five, and not twelve.",
+    "The longer the reply, the larger the difference.",
+    "One more token costs six with no cache, and only one with it."
+   ],
+   "more": {
+    "4": 0.6,
+    "6": 1.5,
+    "7": 1.0
+   }
+  },
+  {
+   "title": "Count the memory",
+   "picture": "One token with its two lists in each of 32 blocks: 128 kilobytes. Then a block of about a thousand tokens: 128 megabytes. 128 such blocks fill a glass box: 16 gigabytes. A second user brings a second box.",
+   "lines": [
     "The number: in the same Llama model, a text as long as a thick book needs about sixteen gigabytes.",
+    "Where does this number come from? Start with one token.",
+    "Each of the thirty-two blocks keeps its own key and value for this token.",
+    "In this model, each block needs four kilobytes. Thirty-two times four is one hundred twenty-eight kilobytes for one token.",
+    "So about one thousand tokens need one hundred twenty-eight megabytes.",
+    "The longest text for this model is one hundred twenty-eight times as long.",
+    "One hundred twenty-eight times one hundred twenty-eight is about sixteen thousand.",
+    "Sixteen thousand megabytes are sixteen gigabytes. Two users with such a text need thirty-two.",
     "The limit: it grows with the text and with each user, and the memory of the machine is soon full."
-   ]
+   ],
+   "more": {
+    "1": 0.6,
+    "4": 0.6,
+    "5": 0.5,
+    "7": 0.5,
+    "8": 0.9
+   }
   },
   {
    "title": "An old fact",
@@ -249,18 +307,18 @@
    5,
    7,
    8,
-   11
+   13
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "where": [
    2,
    8,
-   14
+   16
   ],
   "hard": {
    "four moves": [
@@ -271,12 +329,14 @@
     9
    ],
    "KV cache": [
-    10
+    10,
+    12
    ],
    "old facts": [
-    11,
-    12
+    13,
+    14
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }
