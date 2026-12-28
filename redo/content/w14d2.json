@@ -1,7 +1,7 @@
 {
  "id": "w14d2",
  "title": "System design: RAG chatbot at scale",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can run a 50-minute design round for a support chatbot, from the first questions and the math to the close.",
  "guess": {
   "q": "A support chatbot serves many customers. Where must the check \"may this user see this document?\" happen?",
@@ -44,7 +44,7 @@
   {
    "h": "A stranger in the answer",
    "q": "The bot works in each test. So how do the data of a stranger get into an answer?",
-   "body": "Look at what the search compares. It compares the meaning of the question with the meaning of each text. It does not compare owners. \"When does my AutoPay run?\" fits the settings of each customer, so the best three texts can come from three people.\n\nA design round is the place to find this before a customer does. You get a task of one line, such as \"Design a support chatbot for a card bill-pay product, at 1M conversations a day\", and 50 minutes. At work, the same task comes as a ticket.\n\n[IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) (January 2026) lists reported prompts:\n\n- OpenAI: \"Design ChatGPT\" and \"Design an LLM-powered enterprise search system\" (LLM: large language model).\n- Anthropic: \"Design the Claude chat service\".\n\nThe same page names these red flags:\n\n- You treat the model as a source of truth. Models state false things with full confidence (hallucination).\n- You have no eval plan. Evals are repeatable tests that score the answers.\n- You reach for fine-tuning first. More training on your own examples is slow and costly.\n- You ignore prompt injection: text in a message or a document that tries to override your instructions.",
+   "body": "Look at what the search compares. It compares the meaning of the question with the meaning of each text. It does not compare owners. \"When does my AutoPay run?\" fits the settings of each customer, so the best three texts can come from three people.\n\nA design round is the place to find this before a customer does. You get 50 minutes and a task of one line, such as \"Design a support chatbot for card bills, at 1M conversations a day\". At work, the same task comes as a ticket.\n\n[IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) (January 2026) lists reported prompts:\n\n- OpenAI: \"Design ChatGPT\" and \"Design an LLM-powered enterprise search system\" (LLM: large language model).\n- Anthropic: \"Design the Claude chat service\".\n\nThe same page names these red flags:\n\n- You treat the model as a source of truth. Models state false things with full confidence (hallucination).\n- You have no eval plan. Evals are repeatable tests that score the answers.\n- You reach for fine-tuning first. More training on your own examples is slow and costly.\n- You ignore prompt injection: text in a message or a document that tries to override your instructions.",
    "refs": [
     {
      "title": "Generative AI system design interview (IGotAnOffer, 2026)",
@@ -57,11 +57,11 @@
     1,
     4
    ],
-   "still": "1.98"
+   "still": "4.97"
   },
   {
    "h": "A time plan, and questions",
-   "body": "[The framework of PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) (July 2026) splits the 50 minutes:\n\n| Minutes | Do this |\n|---|---|\n| 0 to 7 | Clarify the requirements |\n| 7 to 12 | Frame the AI task, and decide what stays plain code |\n| 12 to 22 | Draw the request path and the offline paths |\n| 22 to 37 | Go deep on the one part that decides success |\n| 37 to 45 | Stress-test the design with provider outages and traffic spikes |\n| 45 to 50 | Close in three short lines |\n\nThe offline paths are two. Ingestion loads the docs into the search index ahead of time. Evals run on each change.\n\nThe first seven minutes hold your questions and your numbers. Ask these five:\n\n- Does the bot only answer, or can it change things, such as moving a payment?\n- Which channels and which languages?\n- What latency target? For example, p95 first token under 1.5 seconds: 95 of every 100 replies start to appear within 1.5 seconds.\n- What budget per conversation?\n- Which kinds of data are present? Card numbers fall under the PCI security rules (Payment Card Industry), as in w10d4.",
+   "body": "[The framework of PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) (July 2026) splits the 50 minutes:\n\n| Minutes | Do this |\n|---|---|\n| 0 to 7 | Clarify the requirements |\n| 7 to 12 | Frame the AI task, and decide what stays plain code |\n| 12 to 22 | Draw the request path and the offline paths |\n| 22 to 37 | Go deep on the one part that decides success |\n| 37 to 45 | Stress-test the design with provider outages and traffic spikes |\n| 45 to 50 | Close in three short lines |\n\nThe offline paths are two. Ingestion loads the docs into the search index ahead of time. Evals run on each change.\n\nThe first seven minutes hold your questions and your numbers. Ask these six:\n\n- Does the bot only answer, or can it change things, such as moving a payment?\n- Which channels and which languages?\n- What latency target? For example, p95 first token under 1.5 seconds: 95 of every 100 replies start to appear within 1.5 seconds.\n- What budget per conversation?\n- How much text is there? A small amount needs no search: all of it goes into one prompt.\n- Which kinds of data are present? Card numbers fall under the PCI security rules (Payment Card Industry), as in w10d4.",
    "refs": [
     {
      "title": "Generative AI system design interviews (PracHub, 2026)",
@@ -73,6 +73,7 @@
     "title": "Sketch it cold, in 10 minutes",
     "minutes": 11,
     "steps": [
+     "Save `w14/timebox.py` from The code.",
      "Before you read on, run `uv run python w14/timebox.py sketch-rag`. It creates `w14/designs/sketch-rag.md` with one heading per phase.",
      "Open the notes with `code w14/designs/sketch-rag.md` and write under each heading. The voice of your Mac (the built-in `say` command) names each new phase.",
      "Keep going when a phase ends, even mid-sentence. Press Ctrl+C to end a phase early.",
@@ -86,11 +87,11 @@
     5,
     6
    ],
-   "still": "6.98"
+   "still": "6.97"
   },
   {
    "h": "Say the numbers out loud",
-   "body": "Each number leads to a decision. The worked example below does all of it with `w14/capacity.py`:\n\n- Traffic gives calls per second.\n- Tokens per call give dollars. One call reads 6,000 tokens and writes 300. At $2 and $10 per million, this is $0.012 + $0.003 = $0.015, and 4M calls cost $60,000.\n- Calls per minute give the rate limit, the cap of the provider on tokens per minute. On average, 46.3 calls a second need 46.3 x 60 x 6,000 = 16.67M tokens a minute. The Start tier permits 2M, so you need 8.3 times more, and at the peak three times that.\n- Chunk counts give vector storage.\n\nNo source gives real traffic or latency targets for a bank-style chatbot. So say: \"I assume four turns per conversation. Tell me if that is off.\" **Say every number as an assumption, then do the math out loud.**\n\nOne number can change the whole design. For a knowledge base under about 200,000 tokens (about 500 pages), [Anthropic suggests](https://www.anthropic.com/engineering/contextual-retrieval) that you skip retrieval. You put the whole text in the prompt and cache it. Say \"we may not need RAG at all\" early, because a part that you skip is a part that cannot fail.\n\nIf the interviewer scales the corpus up, do the storage sums of w05d8 again:\n\n- One billion vectors of 768 numbers in float32 take about 3.07 TB.\n- An HNSW index at M = 32 adds 256 bytes of links per vector. The total is then about 3.3 TB of RAM.\n- Binary codes, or product quantization (PQ) with one byte for each piece of 8 numbers, cut each vector to 96 bytes. That is about 96 GB in all, and now the links cost more than the codes.\n- A plan for about 350 GB of RAM keeps the codes and the links in RAM, and the full vectors on SSD. It rescores a short list with the full vectors.\n- DiskANN moves the graph to the SSD too, and keeps only the PQ codes in RAM (w05d9).",
+   "body": "Each number leads to a decision. Calculate the calls, the tokens and the price by hand, in this order. `w14/capacity.py` does the same.\n\n**How many calls?** Take 1M chats a day, and four turns in each chat. One turn is one call to the model:\n\n```text\na day      1M × 4      = 4M\na second   4M ÷ 86,400 = 46.3\nat a peak  46.3 × 3    = 139\n```\n\nA day has 86,400 seconds. The 3 is an assumption: at the busiest time, three times as many customers write.\n\n**How much text?** One call reads three pieces of text:\n\n| Part of one call | Tokens |\n|---|---|\n| The start: rules and tools, always the same | 2,000 |\n| The texts from the search | 3,000 |\n| The chat so far | 1,000 |\n| Sum | 6,000 |\n\nA provider limits the tokens in one minute. This is the rate limit. So bring your number to one minute: 46.3 × 60 = 2,778 calls, and 2,778 × 6,000 = 16.67M tokens. The Start tier of our example provider permits 2M. You need 8.3 times more on average, and at the peak three times that. So ask for a higher limit before the first customer comes.\n\n**What does one call cost?** Our example prices are $2 for a million tokens in, and $10 for a million tokens out. So one token in costs 2 millionths of a dollar, and one token out costs 10 millionths (w10d5). The numbers below are millionths of a dollar:\n\n```text\nin         6,000 × 2  = 12,000\nout          300 × 10 =  3,000\none call                15,000\n```\n\nThis is $0.015, or 1.5 cents. Four million calls cost $60,000 a day. The text that goes in makes 12,000 of the 15,000, so look there first.\n\n**First saving: the cache.** The start is the same in each call, so the provider can keep it. A token from the cache costs 0.1 millionths, and not 2:\n\n```text\nstart      2,000 × 0.1 =    200\nthe rest   4,000 × 2   =  8,000\nout          300 × 10  =  3,000\none call                 11,200\n```\n\nNow one call costs 1.12 cents. The sketch leaves out the smaller price to write the cache.\n\n**Second saving: the router.** On a small model, a token costs 20 times less: 0.1 in, and 0.5 out. With no cache, one call costs 6,000 × 0.1 + 300 × 0.5 = 750 millionths. Send seven of ten calls there:\n\n```text\n7 small    7 × 750    =  5,250\n3 large    3 × 11,200 = 33,600\n10 calls                38,850\none call                 3,885\n```\n\n| Design | One call | One day |\n|---|---|---|\n| Simple | 1.5 cents | $60,000 |\n| With the cache | 1.12 cents | $44,800 |\n| With cache and router | 0.39 cents | $15,540 |\n\n**Why does the router save more?** The cache makes only a third of the text in one call cheap. The router makes seven full calls cheap. And after both, the three large calls still make 33,600 of the 38,850. So the next question is: which calls really need the large model? The small model must also answer well enough, so test it with your own questions (w10d5).\n\n**How much storage?** Take 10M chunks, 1,024 numbers for each chunk, and 4 bytes for each number. This is 41 GB as the `vector` type of pgvector. With 2 bytes for each number (`halfvec`), it is 20.6 GB. The search index comes on top.\n\nNo source gives real traffic or latency targets for a bank-style chatbot. So say: \"I assume four turns per conversation. Tell me if that is off.\" **Say every number as an assumption, then do the math out loud.**\n\nOne number can change the whole design. For a knowledge base under about 200,000 tokens (about 500 pages), [Anthropic suggests](https://www.anthropic.com/engineering/contextual-retrieval) that you skip retrieval. You put the whole text in the prompt and cache it. Say \"we may not need RAG at all\" early, because a part that you skip is a part that cannot fail.\n\nIf the interviewer scales the corpus up, do the storage sums of w05d8 again:\n\n- One billion vectors of 768 numbers in float32 take about 3.07 TB.\n- An HNSW index at M = 32 adds 256 bytes of links per vector. The total is then about 3.3 TB of RAM.\n- Binary codes, or product quantization (PQ) with one byte for each piece of 8 numbers, cut each vector to 96 bytes. That is about 96 GB in all, and now the links cost more than the codes.\n- A plan for about 350 GB of RAM keeps the codes and the links in RAM, and the full vectors on SSD. It rescores a short list with the full vectors.\n- DiskANN moves the graph to the SSD too, and keeps only the PQ codes in RAM (w05d9).",
    "refs": [
     {
      "title": "Introducing Contextual Retrieval (Anthropic, 2024)",
@@ -109,22 +110,24 @@
     }
    ],
    "try": {
-    "title": "Run the numbers",
-    "minutes": 4,
+    "title": "The rules in the prompt get longer",
+    "minutes": 7,
     "steps": [
-     "Run `uv run python w14/capacity.py`. Read the lines for traffic, cost and storage.",
-     "Now size a small internal bot: `uv run python w14/capacity.py --conversations 20000 --turns 6 --chunks 200000 --kb-tokens 150000`.",
+     "On paper: the start of the prompt grows from 2,000 to 8,000 tokens. Now one call reads 12,000 tokens, two times as many. What does one call cost with no cache, and what does one day cost?",
+     "Calculate the call again, with the 8,000 tokens from the cache.",
+     "Save `w14/capacity.py` from The code, and run `uv run python w14/capacity.py`. Compare the lines with the tables above.",
+     "Change `PREFIX_TOKENS = 2_000` to `8_000`, and run it again. Compare it with your paper, and put the `2_000` back.",
      "Copy the lines that you will say out loud into the Numbers part of your sketch."
     ],
-    "expect": "The first run prints `46.3/s average, 138.9/s at peak`, `$60,000/day` with no cache, `$15,540/day` with the router and the cache, and `8.3x the limit`. The second run prints `1.4/s average` and `$466/day` mixed. It ends with `under about 200K: try one cached prompt before RAG.`"
+    "expect": "With no cache, one call costs 12,000 × 2 + 3,000 = 27,000 millionths, or 2.7 cents, and one day costs `$108,000`. With the cache, it is 800 + 8,000 + 3,000 = 11,800, and one day costs `$47,200`. So 6,000 more tokens cost $48,000 a day with no cache, and only $2,400 with it. The first run prints `46.3/s average, 138.9/s at peak` and `8.3x the limit`."
    },
    "q": "You have the answers. Which numbers come next?",
    "next": "The numbers fit. Where on the path of a message does the permission check go?",
    "steps": [
     7,
-    8
+    11
    ],
-   "still": "8.98"
+   "still": "11.97"
   },
   {
    "h": "The filter goes inside",
@@ -170,14 +173,14 @@
    "q": "Where on the path of a message does the permission check go?",
    "next": "The path is on the page. Which part do you explain in depth?",
    "steps": [
-    9,
-    10
+    12,
+    13
    ],
-   "still": "10.98"
+   "still": "13.97"
   },
   {
    "h": "Go deep on one part",
-   "body": "Pick the part that decides success. For a support bot, that is usually retrieval quality:\n\n- Chunk by headings. [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) calls the fixed chunk of 512 tokens the \"lazy default\".\n- Use hybrid search with rank fusion, then rerank the top 50 down to 5 (w06d2). Hybrid search runs keyword search and vector search together. Rank fusion merges their two ranked lists into one: a text at place 2 in both lists beats a text at place 1 in only one list.\n- Measure recall@k before you touch the prompt. Recall@k is the share of questions whose right chunk lands in the top k results. If the right chunk never arrives, no prompt can save the answer.\n\n[The Fin team of Intercom](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin) (September 2025, a vendor blog) gives a number to cite. Their custom reranker raised NDCG@10 by 16.7% and cut the cost of reranking by about 80%. NDCG (normalized discounted cumulative gain) is a ranking score. It rewards the best results near the top, here in the first 10.\n\nThe rest of the design grows in layers. [The platform guide of Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) (2024, background) adds parts in this order:\n\n1. Context, such as retrieval or SQL queries.\n2. Guardrails: fast checks on input and output that can block a bad message or a bad reply.\n3. A router and a gateway. The gateway is one front door for all model calls.\n4. Caches.\n5. Write actions, behind human approval.\n\nObservability goes in from the start. An orchestration framework comes last, if at all. An example is LangChain.\n\nTwo kinds of cache need different care:\n\n| Cache | What it reuses | Risk |\n|---|---|---|\n| Semantic cache | An old answer, for a new question that seems to mean the same | A bad match returns a wrong answer. Huyen calls it the \"least reliable\" kind |\n| Prompt cache | The processed start of the prompt | None of this kind: the model still writes a fresh answer |",
+   "body": "Pick the part that decides success. For a support bot, that is usually retrieval quality:\n\n- Chunk by headings. [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) calls the fixed chunk of 512 tokens the \"lazy default\".\n- Use hybrid search with rank fusion, then rerank the top 50 down to 5 (w06d2). Hybrid search runs keyword search and vector search together. Rank fusion merges their two ranked lists into one. A text at place 2 in both lists beats a text at place 1 in only one list.\n- Measure recall@k before you touch the prompt. Recall@k is the share of questions whose right chunk lands in the top k results. If the right chunk never arrives, no prompt can save the answer.\n\n[The Fin team of Intercom](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin) (September 2025, a vendor blog) gives a number to cite. Their custom reranker raised NDCG@10 by 16.7% and cut the cost of reranking by about 80%. NDCG (normalized discounted cumulative gain) is a ranking score. It rewards the best results near the top, here in the first 10.\n\nThe rest of the design grows in layers. [The platform guide of Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) (2024, background) adds parts in this order:\n\n1. Context, such as retrieval or SQL queries.\n2. Guardrails: fast checks on input and output that can block a bad message or a bad reply.\n3. A router and a gateway. The gateway is one front door for all model calls.\n4. Caches.\n5. Write actions, behind human approval.\n\nObservability goes in from the start. An orchestration framework comes last, if at all. An example is LangChain.\n\nTwo kinds of cache need different care:\n\n| Cache | What it reuses | Risk |\n|---|---|---|\n| Semantic cache | An old answer, for a new question that seems to mean the same | A bad match returns a wrong answer. Huyen calls it the \"least reliable\" kind |\n| Prompt cache | The processed start of the prompt | None of this kind: the model still writes a fresh answer |",
    "refs": [
     {
      "title": "Building a generative AI platform (Chip Huyen, 2024)",
@@ -214,14 +217,14 @@
    "q": "Which part do you explain in depth?",
    "next": "The search is strong now. What happens when the model provider goes down?",
    "steps": [
-    11,
-    12
+    14,
+    15
    ],
-   "still": "12.98"
+   "still": "15.97"
   },
   {
    "h": "When parts fail",
-   "body": "These fallbacks come from backend work, so you know them already:\n\n- Timeouts, and a few retries with a random wait (jitter), so that clients do not all retry at once.\n- A circuit breaker per model provider. It stops calls to a failing provider for a while.\n- Failover to a second model or a second provider.\n- A degraded mode: search results only, or cached answers. The permission filter stays on here too.\n- A human handoff that always works.\n\nThe human path is a requirement. In May 2025, after complaints about generic answers to complex questions, [a large payments company](https://www.customerexperiencedive.com/news/klarna-says-ai-agent-work-853-employees/) turned back to human reps. Its CEO said that customers must always have a way to reach a human. In November 2025, the company still claimed that its AI assistant did the work of 853 agents (reported by CX Dive).\n\nAnswers can fail too, and a check on each answer adds latency. So make the check cheap. [The support bot of DoorDash](https://careersatdoordash.com/?p=12568) (September 2024, background) checked in two tiers:\n\n1. A cheap similarity check compared every answer with the retrieved text.\n2. An LLM judge, a second model call that grades the answer, ran only when the first check flagged an answer.\n\nHallucinations fell 90%, and severe compliance issues fell 99%. Failing answers went to human agents.\n\nThen name your eval plan:\n\n| When | What you measure |\n|---|---|\n| Offline, on a fixed test set before a release | Recall@k on labeled questions |\n| Offline | A faithfulness judge, checked against human labels. Does the answer say only what the sources say? |\n| Online, on live traffic | The handoff rate (chats handed to a person) and the refusal rate |\n| Online | The cost per successful answer |",
+   "body": "These fallbacks come from backend work, so you know them already:\n\n- Timeouts, and a few retries with a random wait (jitter), so that clients do not all retry at once.\n- A circuit breaker per model provider. It stops calls to a failing provider for a while.\n- Failover to a second model or a second provider.\n- A degraded mode: search results only, or cached answers. The permission filter stays on here too.\n- A human handoff that always works.\n\nThe human path is a requirement. In May 2025, after complaints about generic answers to complex questions, [a large payments company](https://www.customerexperiencedive.com/news/klarna-says-ai-agent-work-853-employees/) turned back to human reps. Its CEO said that customers must always have a way to reach a human. In November 2025, the company still claimed that its AI assistant did the work of 853 agents (reported by CX Dive).\n\nAnswers can fail too, and a check on each answer adds latency. So make the check cheap. [The support bot of DoorDash](https://careersatdoordash.com/?p=12568) (September 2024, background) checked in two tiers:\n\n1. A cheap similarity check compared every answer with the retrieved text.\n2. An LLM judge, a second model call that grades the answer, ran only when the first check flagged an answer.\n\n**Why are two checks faster than one judge?** Calculate it for ten answers. Our example numbers are 20 ms for the cheap check and 600 ms for the judge. One answer of ten looks strange and goes on:\n\n```text\njudge each   10 × 600 = 6,000 ms\n\ncheap check  10 × 20  =   200 ms\njudge         1 × 600 =   600 ms\ntwo checks                800 ms\n```\n\nDivide by ten: 80 ms for one answer on average, and not 600. The strange answer waits 620 ms, but the other nine wait only 20 ms. The price falls too, because the judge reads one answer of ten: $160 a day, and not $1,600.\n\nNow let three of ten go on. The sum is 200 + 3 × 600 = 2,000 ms, so one answer needs 200 ms. The share of answers that go on makes the time and the price, so measure this share first.\n\nAt DoorDash, hallucinations fell 90%, and severe compliance issues fell 99%. Failing answers went to human agents.\n\nThen name your eval plan:\n\n| When | What you measure |\n|---|---|\n| Offline, on a fixed test set before a release | Recall@k on labeled questions |\n| Offline | A faithfulness judge, checked against human labels. Does the answer say only what the sources say? |\n| Online, on live traffic | The handoff rate (chats handed to a person) and the refusal rate |\n| Online | The cost per successful answer |",
    "refs": [
     {
      "title": "Path to high-quality LLM-based Dasher support automation (DoorDash Engineering, 2024)",
@@ -236,14 +239,14 @@
    ],
    "try": {
     "title": "Price a guardrail in two tiers",
-    "minutes": 4,
+    "minutes": 5,
     "steps": [
-     "Save the script below as `w14/guard_cost.py` and run it.",
-     "Set `FLAG_RATE` to 0.30 and run it again.",
+     "On paper: five of ten answers go to the judge. How many milliseconds does one answer need on average?",
+     "Save the script below as `w14/guard_cost.py` and run it. Then set `FLAG_RATE` to 0.50, and run it again.",
      "Run `uv run python w14/capacity.py --solved 0.4`. Compare the cost per solved conversation with the default.",
      "Write your close of three lines at the bottom of your sketch."
     ],
-    "expect": "A judge on every answer adds `600 ms` and `$1,600 a day`. The check in two tiers adds `80 ms` and `$160 a day`, or `200 ms` and `$480` at a flag rate of 30%. The cost per solved conversation goes from `$0.0259` (60% solved) to `$0.0389` (40% solved). You pay for the failed answers too.",
+    "expect": "On paper: 200 + 5 × 600 = 3,200 ms, so 320 ms for one answer. The first run prints 600 ms and $1,600 a day for a judge on every answer. Two checks need 80 ms and $160. With 0.50, the second line shows 320 ms and $800 a day. The cost per solved conversation goes from `$0.0259` (60% solved) to `$0.0389` (40% solved). You pay for the failed answers too.",
     "code": {
      "lang": "python",
      "title": "w14/guard_cost.py",
@@ -254,10 +257,10 @@
    "q": "What happens when the model provider goes down?",
    "next": "The design holds. How do you show that it can work in real life?",
    "steps": [
-    13,
-    14
+    16,
+    18
    ],
-   "still": "14.98"
+   "still": "18.97"
   },
   {
    "h": "Cite a real design",
@@ -288,6 +291,7 @@
     "title": "Compare your sketch with the cases",
     "minutes": 5,
     "steps": [
+     "Save `w14/case_compare.py` and `w14/design_checklist.json` from The code.",
      "Run `uv run python w14/case_compare.py w14/designs/sketch-rag.md`.",
      "Pick one MISS, and one case that you did not echo. Add a line for each to your sketch.",
      "Run it again. The script only matches words, so judge each line yourself."
@@ -304,47 +308,47 @@
    "refs": [],
    "next": "A chatbot answers. An agent acts, and it can charge a customer twice. In w14d3, you design a platform that runs agents.",
    "steps": [
-    15,
-    17
+    19,
+    21
    ],
-   "still": "17.98"
+   "still": "21.97"
   }
  ],
  "analogy": "The search of a support bot works like a shop where people collect parcels:\n\n- The shelves in the back are the index. They hold the parcels of many people.\n- The clerk is the search with its filter. He reads your card first, and then he takes only your parcels.\n- The counter is the text that the model reads. What is not on the counter cannot go home with you.\n- A sign on the wall, \"please take only your own\", is a rule in the prompt. It helps, but it stops nobody.\n\nThe analogy breaks at one point. A clerk can read a name wrong. A filter in code compares the id exactly, each time.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
-  "title": "Back-of-envelope math for 1M conversations a day",
+  "title": "A small bot: all the text in one prompt, or a search?",
   "steps": [
    {
-    "say": "Say the traffic assumptions out loud, then turn them into calls per second. 1M conversations a day with 4 turns each make 4M model calls. A day has 86,400 seconds, so that is about 46 calls a second. Assume a peak of 3 times the average, so plan for about 140.",
-    "code": "CONVERSATIONS_PER_DAY = 1_000_000\nTURNS_PER_CONVERSATION = 4\nPEAK_FACTOR = 3\n# -> 4,000,000 model calls a day = 46/s average, 139/s at peak\n",
-    "lang": "python"
+    "say": "Now size an internal bot, and make one decision with the numbers. It has 20,000 chats a day, six turns in each chat, and a knowledge base of 150,000 tokens. First the calls: 20,000 × 6 = 120,000 a day. Divide by 86,400 seconds: this is about 1.4 each second. So traffic is no problem here.",
+    "lang": "text",
+    "code": "a day     120,000 calls\na second  1.4 calls\n"
    },
    {
-    "say": "Estimate the tokens per call part by part. The fixed prefix (system prompt and tool definitions) takes about 2,000. Retrieved chunks take 3,000, and history takes 1,000. That is 6,000 in, plus about 300 out. Each part on its own line shows which part caching can remove. The prefix is the same on every call, so you can cache it. The chunks and the history change every time.",
-    "code": "PREFIX_TOKENS = 2_000     # system prompt + tool definitions\nCHUNK_TOKENS = 3_000      # retrieved chunks\nHISTORY_TOKENS = 1_000    # earlier turns\nOUTPUT_TOKENS = 300\n",
-    "lang": "python"
+    "say": "Take the design with a search and a cached start. You know its price from the part about the numbers: 11,200 millionths of a dollar for one call. Multiply it by 120,000 calls.",
+    "lang": "text",
+    "code": "one call   $0.0112\none day    $1,344\n"
    },
    {
-    "say": "Price one call at example prices. Sonnet 5.5, a mid-size model, costs $2 per million input tokens and $10 per million output tokens. So one call costs 6,000 × $2/M plus 300 × $10/M, which is $0.015, or about $60,000 a day. Say the daily number, because it makes every trade-off real.",
-    "code": "Sonnet, no cache    $0.0150/call   $60,000/day   $1,800,000/30 days\n",
-    "lang": "text"
+    "say": "Now leave the search out, and put all 150,000 tokens into the start of each prompt. The text is the same in each call, so it comes from the cache. The chat so far and the answer cost the same as before.",
+    "lang": "text",
+    "code": "rules    2,000 × 0.1 =    200\ntext   150,000 × 0.1 = 15,000\nchat     1,000 × 2   =  2,000\nout        300 × 10  =  3,000\none call               20,200\n\none day    $2,424\n"
    },
    {
-    "say": "Pull two levers. Cache reads of the prefix cost $0.10 per million, and they bring a call to $0.0112. Then send 70% of turns to Haiku 5.5, the small and cheap tier, at $0.10 in and $0.50 out per million. The blend comes to about $0.0039 a call. That is about $15,500 a day, roughly four times cheaper than the start.",
-    "code": "Sonnet, cached prefix          $0.0112/call   $44,800/day\n70% Haiku, 30% cached Sonnet   $0.0039/call   $15,540/day\n",
-    "lang": "text"
+    "say": "Look what the cache does here. Without it, the text alone costs 150,000 × 2 = 300,000 millionths, so one call costs about 31 cents. One day then costs more than $37,000. So this design works only with a cache.",
+    "lang": "text",
+    "code": "rules    2,000 × 2  =   4,000\ntext   150,000 × 2  = 300,000\nchat     1,000 × 2  =   2,000\nout        300 × 10 =   3,000\none call              309,000\n"
    },
    {
-    "say": "Check the rate limit. Input is 24B tokens a day, about 16.7M a minute. The Start tier, the lowest standard tier, allows 2M a minute, so you are about 8 times over. A new account can start even lower, in the Evaluation tier. Cache reads do not count toward that limit, which brings the load down to 11.1M. The Start tier also caps spend at $500 a month. So one account at the Start tier cannot carry this load. Say so.",
-    "code": "Input tokens per minute: 16.67M, which is 8.3x the limit (11.11M counted with the prefix cached)\n-> ask for a higher tier, spread across regions or providers,\n   and put per-tenant budgets in a gateway\n",
-    "lang": "text"
+    "say": "Decide, and say what you give up. One prompt costs $1,080 a day more than the search. For this money, you have no index, no worker and no wrong chunk. But a long text can make an answer worse (w02d3). So start with one prompt, measure the answers, and add the search when the text or the bill grows.",
+    "lang": "text",
+    "code": "one prompt   $2,424 a day\nsearch       $1,344 a day\ndifference   $1,080 a day\n"
    },
    {
-    "say": "Size the vectors. 10M chunks of 1,024 dimensions (numbers per embedding) take about 41 GB as float32, at 4 bytes per number. That is the `vector` type of pgvector, the Postgres extension for embeddings. As `halfvec`, at 2 bytes per number, they take about 20 GB. Both numbers come before the HNSW index, the graph that makes nearest-neighbor search fast. The index needs more space on top. These numbers tell you if one Postgres node is enough, or how large the vector pool of Oracle must be. The vector pool is the memory that Oracle Database sets aside for vectors.",
-    "code": "Vectors stored as vector (float32): 41.0 GB raw, before the HNSW index\nVectors stored as halfvec (float16): 20.6 GB raw, before the HNSW index\n",
-    "lang": "text"
+    "say": "Check the first rows with the program. It also prints a third design, with the router. This is the output, cut short. Its last line gives the same advice, because the text is under 200,000 tokens.",
+    "lang": "text",
+    "code": "uv run python w14/capacity.py \\\n  --conversations 20000 \\\n  --turns 6 --chunks 200000 \\\n  --kb-tokens 150000\n\nno cache        $1,800/day\ncached prefix   $1,344/day\n70% Haiku         $466/day\n"
    }
   ]
  },
@@ -406,7 +410,7 @@
   "Say every number as an assumption, then do the math out loud.",
   "Under about 200K tokens of knowledge, a cached prompt can replace retrieval.",
   "Permission filters run inside retrieval, before the model sees any text.",
-  "A cached prefix and a small model for most turns cut the cost about four times.",
+  "Price one call by hand first. A cache makes a part of each call cheap, and a router makes full calls cheap. Together, they save about three quarters here.",
   "Name fallbacks, a human handoff and an eval plan before anyone asks."
  ],
  "check": [
@@ -442,6 +446,17 @@
    ],
    "answer": 3,
    "why": "A semantic cache is the least reliable kind, because a bad match returns a wrong answer. Prompt caching is exact, and the model still writes a fresh answer."
+  },
+  {
+   "q": "A cheap check takes 20 ms, and a judge takes 600 ms. Two of ten answers go to the judge. How long is the check of one answer, on average?",
+   "options": [
+    "620 ms, because an answer needs both checks",
+    "310 ms, the average of the two check times",
+    "140 ms, because 200 + 1,200 = 1,400 for ten",
+    "20 ms, because most answers skip the judge"
+   ],
+   "answer": 2,
+   "why": "Ten cheap checks take 200 ms, and two judges take 1,200 ms. Together, this is 1,400 ms for ten answers, so 140 ms for one."
   }
  ],
  "deeper": {

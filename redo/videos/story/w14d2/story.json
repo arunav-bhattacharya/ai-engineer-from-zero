@@ -26,7 +26,8 @@
  "limits": [
   "The parcel shop is in step 3, and step 4 gives each part its place. All other steps show software.",
   "A clerk can read a name wrong. A filter in code compares it exactly.",
-  "Traffic, prices and texts are example numbers (w14/capacity.py, filter_demo.py, cache_trap.py, guard_cost.py)."
+  "Traffic, prices and texts are example numbers (w14/capacity.py, filter_demo.py, cache_trap.py, guard_cost.py).",
+  "The spoken prices are rounded: a call costs 1.5, 1.12, 0.075 and on average 0.3885 cents (w14/capacity.py). The case with three of ten answers for the judge is a calculation with the numbers of w14/guard_cost.py."
  ],
  "sources": {
   "46 calls a second, 60,000, 44,800, 15,540 dollars": "w14/capacity.py",
@@ -37,7 +38,7 @@
   "about 500 pages in one prompt": "Contextual Retrieval, Anthropic",
   "two checks": "DoorDash Engineering, 2024"
  },
- "poster": "10.5",
+ "poster": "13.5",
  "say": {},
  "fine": [
   "during",
@@ -124,27 +125,97 @@
   },
   {
    "title": "Say the numbers out loud",
-   "picture": "The calculation as four solid blocks: one million chats, four turns, calls each second, the peak. Under them, the real output of the script.",
+   "picture": "The calculation as four solid blocks: one million chats, four turns, calls each second, the peak.",
    "lines": [
     "Now the numbers, and Zoe says each one as an assumption.",
     "One million chats a day, with four turns in each chat: this is four million calls to the model.",
     "A day has eighty-six thousand seconds, so this is about forty-six calls each second.",
-    "Already this is eight times more text than the first limit of our example provider permits.",
-    "And at the busiest time, she plans for three times as many, about a hundred forty.",
-    "So she must ask for a higher limit before the first customer comes."
-   ]
+    "And at the busiest time, she plans for three times as many, about a hundred forty."
+   ],
+   "more": {
+    "3": 0.8
+   }
   },
   {
-   "title": "What it costs",
-   "picture": "Three solid columns: sixty thousand dollars a day, about forty-five thousand, about fifteen and a half thousand.",
+   "title": "How much text is that?",
+   "picture": "One call as a solid block of 6,000 tokens in three parts: 2,000 fixed start, 3,000 found texts, 1,000 earlier chat. Then the way to a minute: 46 calls a second, about 2,800 calls a minute, almost 17 million tokens. Next to it, the small limit of 2 million.",
+   "lines": [
+    "Now the text. A model counts text in tokens, and Zoe says how many go into one call.",
+    "The start of the prompt has two thousand: the rules for the bot, always the same.",
+    "The texts from the search have three thousand, and the chat so far has one thousand.",
+    "Together, one call reads six thousand tokens.",
+    "Forty-six calls each second are about two thousand eight hundred calls each minute.",
+    "Multiply this by six thousand tokens: almost seventeen million tokens each minute.",
+    "The provider sets a limit, and a new customer starts with two million.",
+    "Already this is eight times more text than the first limit of our example provider permits.",
+    "So she must ask for a higher limit before the first customer comes."
+   ],
+   "more": {
+    "4": 0.8,
+    "6": 0.9,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "The price of one call",
+   "picture": "One call as two bars: 6,000 tokens in, 1.2 cents, and 300 tokens out, 0.3 cents. Together 1.5 cents. Then 4 million calls: a large column, 60,000 dollars a day.",
    "lines": [
     "Next, the price: with our example prices, the simple design costs sixty thousand dollars a day.",
+    "Where does this number come from? Take one call.",
+    "In our example, one million tokens in cost two dollars, and one million tokens out cost ten.",
+    "So one token in costs two millionths of a dollar. Six thousand of them cost one point two cents.",
+    "The model writes three hundred tokens. At ten millionths each, that is zero point three cents.",
+    "Together, one call costs one point five cents.",
+    "So one million calls cost fifteen thousand dollars. And four million calls?",
+    "They cost sixty thousand dollars, and this is the price of one day.",
+    "The text that goes in is four fifths of the price. So Zoe looks there first."
+   ],
+   "more": {
+    "1": 0.5,
+    "4": 0.7,
+    "6": 0.8,
+    "7": 1.5,
+    "8": 0.9
+   }
+  },
+  {
+   "title": "First saving: the cache",
+   "picture": "The bar of one call. The first 2,000 tokens shrink to almost nothing: they come from the cache. 1.5 cents becomes 1.12 cents. The column falls from 60,000 to 44,800 dollars.",
+   "lines": [
     "The start of each prompt is always the same, so the provider can keep it in a cache.",
-    "This brings the price to about forty-five thousand.",
+    "From the cache, a token costs twenty times less. So these two thousand tokens cost almost nothing.",
+    "The other four thousand cost zero point eight cents, and the answer still zero point three.",
+    "With the small rest for the cache, one call costs one point one two cents, and not one point five.",
+    "This brings the price to about forty-five thousand."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.8,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "Second saving: the router",
+   "picture": "Ten small message blocks. Seven go to a small model, three to the large one. Under them their prices: seven times 0.075 cents, three times 1.12 cents. The average is 0.39 cents. Three columns: 60,000, 44,800, 15,540 dollars.",
+   "lines": [
     "Then a router, a small step before the model, sends seven of ten questions to a cheaper model.",
+    "On the cheap model, each token costs twenty times less.",
+    "With no cache, one call cost one point five cents. Divide by twenty: less than a tenth of a cent.",
+    "Take ten questions. Seven small ones cost about half a cent together.",
+    "The three large ones cost one point one two cents each. That is about three point four.",
+    "So ten questions cost about three point nine cents, and one costs zero point three nine.",
+    "Before the router, one cost one point one two.",
     "Now it is about fifteen and a half thousand dollars a day.",
+    "The router saves more, because seven full calls get cheap.",
+    "The cache makes only a part of each call cheap.",
     "So two decisions make it almost four times cheaper."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.6,
+    "6": 0.8,
+    "8": 0.7
+   }
   },
   {
    "title": "The path of one message",
@@ -210,15 +281,38 @@
   },
   {
    "title": "A cheap check first",
-   "picture": "Two rows: a judge for each answer, or a cheap check first and the judge only for one of ten. Time and money as solid columns.",
+   "picture": "Two rows: a judge for each answer, or a cheap check first and the judge only for one of ten.",
    "lines": [
     "An answer can also be wrong, so a judge, one more model, can read each answer.",
     "In our example, this adds six hundred milliseconds, and sixteen hundred dollars each day.",
     "So a cheap check looks at each answer first: does it use the words of the sources?",
-    "Only one answer of ten looks strange, and only this one goes to the judge.",
+    "Only one answer of ten looks strange, and only this one goes to the judge."
+   ],
+   "more": {
+    "2": 0.6
+   }
+  },
+  {
+   "title": "Why two checks are faster",
+   "picture": "Ten answers in a row. Under each one a thin block of 20 milliseconds, and under one of them a large block of 600. The sum: 200 + 600 = 800. Divided by ten: 80. Beside it, the judge for each answer: 600.",
+   "lines": [
+    "Now each answer has a check, and one of ten has two. How can this be faster?",
+    "Calculate it for ten answers. The cheap check takes twenty milliseconds for each one.",
+    "Ten times twenty is two hundred. The judge takes six hundred, but only one time.",
+    "Together, that is eight hundred milliseconds for ten answers.",
+    "Divide by ten: eighty milliseconds for one answer.",
     "Now both checks take eighty milliseconds on average, and the judge costs a tenth of the money.",
+    "And if three of ten go to the judge? Three times six hundred is one thousand eight hundred.",
+    "With the two hundred of the cheap check, that is two thousand. So one answer takes two hundred.",
+    "So count how many answers go on to the judge, because this share decides the price.",
     "A delivery company, DoorDash, built its support bot in this way."
-   ]
+   ],
+   "more": {
+    "1": 0.6,
+    "5": 0.9,
+    "6": 0.6,
+    "8": 0.8
+   }
   },
   {
    "title": "Which design do you need?",
@@ -271,32 +365,37 @@
   ],
   "job": [
    5,
-   14
+   17
   ],
   "where": [
    2,
-   15
+   19
   ],
   "when": [
-   15
+   19
   ],
   "dos": [
-   16
+   20
   ],
   "hard": {
    "the filter goes inside the search": [
     3,
     4,
-    10
+    13
    ],
    "numbers of a design": [
     7,
     8
    ],
+   "the price of one call": [
+    9,
+    11
+   ],
    "parts that fail": [
-    13,
-    14
+    16,
+    18
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }

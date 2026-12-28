@@ -11,7 +11,7 @@
 
   // step 2: the task and three boxes
   S[2] = function () {
-    var s = '', X = 262, xs = function (i) { return X + 154 + i * 307; }, BL = [['Search', 'sky', 3, '@search'], ['Model', t.ICE, 3, '@model'], ['Answer', 'mint', 3, '@answer']], q = function (i) { return { x: xs(i), y: 284, z: 0, rx: -14, ry: -4 }; };
+    var s = '', X = 262, xs = function (i) { return X + 154 + i * 307; }, BL = [[k.signed('find', 'Search', 36), 'sky', 3, '@search'], [k.signed('llm', 'Model', 36), t.ICE, 3, '@model'], [k.signed('answer', 'Answer', 36), 'mint', 3, '@answer']], q = function (i) { return { x: xs(i), y: 284, z: 0, rx: -14, ry: -4 }; };
     s += w.who('Zoe', 158, 440, 1.6, { on: 0, now: ['1@zoe'] }) + t.duo(X, 104, 922, 'Design a support chatbot', '1 million chats a day, 50 minutes', { on: 1, now: ['1@design'], wait: '@design' }, NAVY, 0, { on: 1, wait: '@fifty' });
     s += v.scene(v.shade('g2g', 900, 60, .1) + BL.map(function (b, i) { return v.solid('g2b' + i, b[0], 226, 100, b[1], { d: 62, fs: 32, r: 19 }); }).join(''), { on: 0 }, 'g2', [2600, '60% 38%']) + [0, 1].map(function (i) { return w.ar('M' + (xs(i) + 128) + ',286 H' + (xs(i + 1) - 140), [xs(i + 1) - 126, 286], { on: 3, wait: ['@model', '@answer'][i] }); }).join('') + part(label(722, 376, 'RAG: search first, then answer'), { on: 3, now: ['3@rag', '4@boxes'], wait: '@rag' });
     s += t.duo(X, 420, 922, 'An interview, or a new bot in your team', 'The same task', { on: 2, off: 5, now: ['2@interview', '2@team'], wait: '@interview' }, EDGE, 0, { on: 2, off: 5, wait: '@same' });
@@ -41,7 +41,7 @@
     [['The shelves', 'The index', 'All the texts, in small pieces', 1, '@shelves', '@index', '@pieces'], ['The clerk', 'The search with its filter', 'It checks the name first', 2, '@clerk', '@search', '@checks'], ['The counter', 'The text that the model reads', 'Only this can go into an answer', 3, '@counter', '@text', '@only'], ['The sign', 'A rule in the prompt', 'The model can ignore it', 4, '@sign', '@rule', '@ignore']].forEach(function (r, i) {
       var py = y(i); if (i) s += part('<path d="M' + (X + 24) + ',' + (py - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
       s += part('<rect class="hl" x="' + (C1 - 14) + '" y="' + (py - 30) + '" width="390" height="60" rx="8"/>' + text(C1, py + 8, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + w.ar('M540,' + py + ' H604', [616, py], { on: r[3], wait: r[5] });
-      s += part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (py - 42) + '" width="520" height="84" rx="8"/>' + text(C2, py - 6, r[1], B), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(C2, py + 27, r[2], { on: r[3], wait: L(r[3], r[6]) + 500 }, { c: 'k' });
+      s += part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (py - 42) + '" width="520" height="84" rx="8"/>' + text(C2, py - 6, r[1], B), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(C2, py + 27, r[2], { on: r[3], wait: L(r[3], r[6]) + (r[3] === 4 ? 0 : 500) }, { c: 'k' });
     });
     return { s: s };
   };
@@ -60,30 +60,13 @@
   S[6] = function () {
     var s = '', X = 96, R = [['Can it move money?', 'Or does it only answer?', 'A person says yes', 2, '@bot', '@move', '@person', BAD], ['How fast must it answer?', 'The first word', 'How many steps you can have', 3, '@fast', '@first', '@steps', EDGE], ['Which private data comes in?', 'For example, card numbers', 'Not in the prompt or the log', 4, '@private', '@card', '@not', BAD], ['How much text is there?', 'A small amount?', 'One prompt, and no search', 5, '@much', '@small', '@no', GREEN]];
     s += R.map(function (r, i) { var y = 112 + i * 122; return t.num(X + 16, y + 47, i + 1, { on: 0 }) + t.duo(X + 48, y, 510, r[0], r[1], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, EDGE, 0, { on: r[3], wait: r[5] }) + w.ar('M' + (X + 574) + ',' + (y + 47) + ' H' + (X + 634), [X + 650, y + 47], { on: r[3], wait: r[6] }) + part('<rect class="hl" x="' + (X + 658) + '" y="' + (y - 6) + '" width="436" height="106" rx="16"/><rect class="sheet" x="' + (X + 664) + '" y="' + y + '" width="424" height="94" rx="13"/>' + text(X + 688, y + 55, r[2], B), KP({ on: r[3], now: [r[3] + r[6]].concat(i > 2 ? ['6@prompt'] : []), wait: r[6] })); }).join('');
-    s += w.txt(X + 72, 167, 'Each answer changes the design', { on: 1, off: 2, wait: '@each' }, B);
+    s += w.txt(X + 72, 167, 'Each answer changes the design', { on: 1, off: 2, wait: '@each' }, B) + ['How fast?', 'Which private data?', 'How much text?'].map(function (q, i) { return w.txt(X + 72, 167 + (i + 1) * 122, q, { on: 1, off: 3 + i, now: [], wait: 300 + i * 200 }, { c: 'k' }); }).join('');
     return { s: s };
   };
 
-  // step 7: the numbers as one line of blocks, and the real output
-  S[7] = function () {
-    var s = '', X = 96, W = 1088, T = track('g7', [['1 million', 'sky', 2, '@million'], ['4 turns', 'sky', 2, '@four'], ['46 / second', 'blue', 3, '@forty'], ['139 at peak', 'clay', 5, '@busiest']], 184, 98, 214);
-    s += T.s + ['Chats a day', 'In each chat', 'On average', 'Three times more'].map(function (q, i) { return w.txt(T.xs(i), 290, q, { on: [2, 2, 3, 5][i], wait: ['@million', '@turns', '@seconds', '@three'][i] }, { a: 'middle', c: 'k' }); }).join('');
-    s += w.term(X, 320, W, 188, 'uv run python capacity.py', { on: 2, now: [], wait: '@million' }) + [['Traffic: 4,000,000 model calls a day = 46.3/s average, 138.9/s at peak', 2, '@calls', ['2@calls', '3@forty', '5@hundred'], 0], ['Input tokens per minute: 16.67M', 4, '@text', ['4@text'], 0], ['which is 8.3x the limit', 4, '@limit', ['4@eight', '6@limit'], 1]].map(function (q, i) { return w.cmd(X + 12, 398 + i * 42, W - 24, nb(q[0]), { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += t.duo(X, 530, 530, 'Each number is an assumption', 'Say it, so that others can correct it', { on: 1, now: ['1@assumption'], wait: '@says' }, EDGE, 0, { on: 1, wait: '@assumption' }) + t.duo(X + 558, 530, 530, 'Ask for a higher limit', 'Before the first customer comes', { on: 6, now: ['6@ask'], wait: '@ask' }, GREEN, 0, { on: 6, wait: '@before' });
-    return { s: s, dy: -4, go: t.act(6, T.go) };
-  };
-
-  // step 8: three columns for the price of one day
-  S[8] = function () {
-    var s = '', X = 96, BL = [['$60,000', 60, 'clay', 1, '@sixty', 'The simple design', 'No cache, one model'], ['$44,800', 44.8, 'sand', 3, '@forty', 'The start in a cache', 'It is always the same'], ['$15,540', 15.54, 'mint', 5, '@fifteen', 'A small model for 7 of 10', 'A router decides']], BY = 366, xs = function (i) { return X + 176 + i * 368; }, FL = { x: 640, y: BY + 12, z: -10, rx: -13, ry: -3 };
-    s += v.scene(v.solid('g8f', '', 1100, 16, 'slate', { d: 110, r: 8 }) + BL.map(function (b, i) { return v.solid('g8b' + i, b[0], 250, b[1] * 4.1, b[2], { d: 78, fs: 36, r: 19 }); }).join(''), { on: 0 }, 'g8', [2600, '50% 45%']);
-    s += [[1, '@simple', '@example'], [2, '@start', '@always'], [4, '@seven', '@router']].map(function (r, i) { return t.duo(X + i * 369, 412, 350, BL[i][5], BL[i][6], { on: r[0], now: [r[0] + r[1]], wait: r[1] }, [BAD, EDGE, GREEN][i], 0, { on: r[0], wait: r[2] }); }).join('') + t.duo(X, 514, 1088, 'Two decisions: almost four times cheaper', 'A cache for the start, and a router', { on: 6, now: ['6@two'], wait: '@two' }, NAVY, 0, { on: 6, wait: '@four' }) + w.note(X, 646, 'capacity.py, example prices for one day', { on: 1, wait: '@example' });
-    return { s: s, dy: -8, go: t.act(6, [{ id: 'g8f', at: function () { return FL; } }].concat(BL.map(function (b, i) { var q = { x: xs(i), y: BY - b[1] * 2.05, z: 0, rx: -13, ry: -3 }, m = {}; m[b[3]] = function () { return v.drop(q, L(b[3], b[4], 0), 700, 160); }; return { id: 'g8b' + i, at: function (n) { return n >= b[3] && q; }, m: m }; }))) };
-  };
-
-  // step 9: the path of one message
-  S[9] = function () {
-    var s = '', X = 96, NM = [['Sign-in', 'sky', 2, '@who'], ['Router', 'sky', 3, '@router'], ['Search', 'blue', 4, '@search'], ['Rank', 'sky', 4, '@ranks'], ['Model', t.ICE, 5, '@model'], ['Check', 'mint', 6, '@check']], xs = function (i) { return X + 88 + i * 182.4; }, at = function (i) { return { x: xs(i), y: 262, z: 0, rx: -16, ry: -4 }; }, mg = function (i) { return { x: xs(i), y: 172, z: 30, rx: -14, ry: -4 }; }, FL = { x: 640, y: 324, z: 0, rx: -16, ry: -4 }, STOP = [0, 1, 2, 4, 5], m = {};
+  // step 12: the path of one message
+  S[12] = function () {
+    var s = '', X = 96, NM = [[k.over('key', 'Sign-in', 30), 'sky', 2, '@who'], [k.over('router', 'Router', 30), 'sky', 3, '@router'], [k.over('find', 'Search', 30), 'blue', 4, '@search'], [k.over('reranker', 'Rank', 30), 'sky', 4, '@ranks'], [k.over('llm', 'Model', 30), t.ICE, 5, '@model'], [k.over('test', 'Check', 30), 'mint', 6, '@check']], xs = function (i) { return X + 88 + i * 182.4; }, at = function (i) { return { x: xs(i), y: 262, z: 0, rx: -16, ry: -4 }; }, mg = function (i) { return { x: xs(i), y: 172, z: 30, rx: -14, ry: -4 }; }, FL = { x: 640, y: 324, z: 0, rx: -16, ry: -4 }, STOP = [0, 1, 2, 4, 5], m = {};
     STOP.forEach(function (c, j) { m[j + 2] = function () { var a = Math.max(40, L(j + 2, NM[c][3], -200)), q = mg(c), p = j ? mg(STOP[j - 1]) : mix(mg(0), { x: 30 }); return j ? [[0, p], [a, p, v.IO], [a + 400, mix(q, { x: (p.x + q.x) / 2, y: q.y - 24 }), v.IO], [a + 840, q]] : v.slide(q, a, 800, -240); }; });
     s += v.scene(v.shade('g9g', 1140, 70, .12) + v.solid('g9f', '', 1110, 18, 'slate', { d: 110, r: 9 }) + NM.map(function (b, i) { return v.solid('g9s' + i, b[0], 150, 92, b[1], { d: 66, fs: 28, r: 16 }); }).join('') + v.solid('g9m', 'Message', 134, 54, 'sand', { d: 30, fs: 24, r: 13 }), { on: 0 }, 'g9', [2600, '50% 30%']);
     s += [['Who is it?', 'The login', 2, '@finds', '@customer'], ['Which model?', 'Small or large', 3, '@chooses', '@small'], ['Search, rank', 'The best texts', 4, '@comes', '@results'], ['The answer', 'With sources', 5, '@writes', '@sources'], ['A last check', 'Then send it', 6, '@last', '@before']].map(function (r, i) { return t.duo(X + i * 219, 392, 212, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, i === 2 ? NAVY : EDGE, 0, { on: r[2], wait: r[4] }); }).join('');
