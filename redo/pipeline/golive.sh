@@ -57,7 +57,7 @@ python3 redo/pipeline/landing.py      # the landing page at /: its course map ma
 python3 redo/pipeline/search_index.py # the site search: web/lessons/search.json
 python3 redo/pipeline/videospage.py   # the pages of the lesson videos: all at /concepts/, the core videos at /core/ (web/concepts, web/core)
 python3 redo/pipeline/diagramspage.py # the diagram playlist page at /diagrams/ and its stage files (web/diagrams)
-python3 redo/pipeline/sitepages.py    # the short route, the glossary, the project review and the 404 page (web/route, web/glossary, web/review, web/404.html)
+"$PY" redo/pipeline/sitepages.py    # the short route, the glossary, the project review and the 404 page (web/route, web/glossary, web/review, web/404.html)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
 git add web/.assetsignore web/scores redo/content redo/videos redo/site redo/sample web/concepts web/core web/diagrams web/home web/route web/glossary web/review web/404.html

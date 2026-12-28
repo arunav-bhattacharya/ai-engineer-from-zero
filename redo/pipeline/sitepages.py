@@ -11,6 +11,7 @@ Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
 import ast, html, json, os, pathlib, re
 import roadmap   # the roadmap drawing, the same one as on the home page (landing.py)
 import lessontime   # the time of a lesson: one model for every page
+import codebox      # the terminals and the code blocks, as on the lesson pages
 import routes       # the short course and the other routes: their words, blocks and lessons
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -105,8 +106,7 @@ CSS = """
 .gl-in { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
 @media (max-width: 560px) { .sp p, .sp li, .gl dt, .gl dd { font-size: calc(17px * var(--tz, 1)); } .sp .lead { font-size: calc(18px * var(--tz, 1)); } }
 /* the result of a project review: a mark, then the words; the marks have words, so colour is not the only sign */
-.rv-cmd { margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--sheet, rgba(23,35,63,.05)); overflow-x: auto; font-size: 14px; line-height: 1.5; }
-.sp .rv-cmd code { background: none; padding: 0; }
+.sp .code { margin: 10px 0 0; } .sp .code__run { margin-top: 10px; overflow-x: auto; } .sp :is(.code, .code__run) pre { margin: 0; overflow-x: auto; }
 .rv-steps li + li { margin-top: 14px; }
 .rv-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 18px 0 0; }
 .rv-go .ido-btn svg { flex: none; }
@@ -252,7 +252,7 @@ def block(r, i, b):
 
 def pyq(q):
     return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
-            f'<pre><code>{esc(q["code"])}</code></pre></li>')
+            f'{codebox.isle("python", q["code"])}</li>')
 
 def road_items(r):
     """A route for the roadmap (roadmap.py): its blocks in order. Each link opens a lesson in its route mode."""
@@ -407,14 +407,15 @@ def rub_sec(k, s):
     return f'<div class="rv-sec"><h3>{esc(s["name"])}</h3><span id="rvS{k}">{s["points"]} points</span></div><ul class="rv-list">{items}</ul>'
 FILES_IC = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
             '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>')
+def cmd(c): return codebox.runs(c)
 review = f"""<span class="ido-eyebrow">Capstone</span>
 <h1>The result of your project review</h1>
 <p class="lead">Open the two files of your review. This page shows the steps that passed, your points and one next action.</p>
 <p>The page reads the files in this browser. It sends nothing and keeps nothing.</p>
 <ol class="rv-steps">
 <li>Copy <code>helper/review/examples/strong.json</code> to <code>submission.json</code>. Set each item to what your project has. In <code>evidence</code>, put the paths of your own result files. Then commit the file.</li>
-<li>Run the review on a clean copy of your project.<pre class="rv-cmd"><code>REVIEW_CLEAN=1 bash helper/review/review.sh review-out submission.json</code></pre></li>
-<li>Save the points as a file.<pre class="rv-cmd"><code>uv run python helper/review/rubric.py submission.json --json &gt; review-out/score.json</code></pre></li>
+<li>Run the review on a clean copy of your project.{cmd("REVIEW_CLEAN=1 bash helper/review/review.sh review-out submission.json")}</li>
+<li>Save the points as a file.{cmd("uv run python helper/review/rubric.py submission.json --json > review-out/score.json")}</li>
 <li>Open <code>REVIEW_REPORT.md</code> and <code>score.json</code> from the folder <code>review-out</code>.</li>
 </ol>
 <div class="rv-go"><button class="ido-btn ido-btn--pop" type="button" id="rvOpen">{FILES_IC}Open the two files</button><input type="file" id="rvFile" multiple accept=".md,.json,text/markdown,application/json" aria-label="The report and the score" hidden><span id="rvSay" role="status"></span></div>
@@ -441,7 +442,6 @@ def lms_row(name, label):
     v = LMS[name]
     return (f'<tr><td>{label}</td><td>{esc(LMS["engine"][name])}</td><td>{v["ttft_ms"]} ms <small>({v["ttft_ms_range"][0]} to {v["ttft_ms_range"][1]})</small></td>'
             f'<td>{v["tok_s"]} <small>({v["tok_s_range"][0]} to {v["tok_s_range"][1]})</small></td></tr>')
-def cmd(c): return f'<pre class="rv-cmd"><code>{esc(c)}</code></pre>'
 lmstudio = f"""<span class="ido-eyebrow">Optional</span>
 <h1>Run the labs on LM Studio</h1>
 <p class="lead">Ollama is the local runtime of the course. LM Studio is a second local runtime. You do not need it. Use it if you have it already, or if you want to compare two runtimes.</p>
