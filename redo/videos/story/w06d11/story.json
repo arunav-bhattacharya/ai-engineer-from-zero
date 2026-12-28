@@ -28,11 +28,12 @@
   ]
  ],
  "limits": [
-  "A clerk remembers that a parcel is already delivered. A worker does not, so the write must be safe to repeat: steps 7 and 8.",
+  "A clerk remembers that a parcel is already delivered. A worker does not, so the write must be safe to repeat: steps 9 to 11.",
   "The facts about Amazon and Kafka come from their documentation. We did not run these services.",
-  "The broken upload of the editor is an example. The counts are real runs of the lab."
+  "The broken upload of the editor is an example. The counts are real runs of the lab.",
+  "The time lines of the steps 5, 8 and 11 and the five records of step 16 are examples. The counts 200 and 169 are a real run of labs/w06/two_workers.py."
  ],
- "poster": "8.9",
+ "poster": "10.4",
  "fine": [
   "meaning",
   "morning",
@@ -49,34 +50,43 @@
    4
   ],
   "job": [
-   11
+   14
   ],
   "when": [
-   13
+   17
   ],
   "dos": [
-   14
+   18
   ],
   "where": [
    2,
-   12
+   15
   ],
   "hard": {
    "why two workers take the same job": [
-    5
-   ],
-   "what a lease is": [
+    5,
     6
    ],
-   "why a job runs two times": [
+   "what a lease is": [
     7,
     8
    ],
+   "why a job runs two times": [
+    8,
+    9,
+    10
+   ],
+   "an old job must not win": [
+    11
+   ],
    "where a broken file goes": [
-    9
+    12
    ],
    "near copies": [
-    10
+    13
+   ],
+   "one position in Kafka": [
+    16
    ]
   },
   "open": [
@@ -136,14 +146,36 @@
   },
   {
    "title": "Two workers, one job",
-   "picture": "Two blocks, the workers, reach for the same job. Then a glass lock stands over the job, and the second worker takes the next one.",
+   "picture": "A time line with two workers, one above the other, and job 1 in the middle. First worker: read, free. Second worker: read, still free. Then both put their mark, and both start. The gap between read and mark is bright (red sign).",
    "lines": [
     "With many files, you start more than one worker. And here comes the first trap.",
     "Two workers look into the table at the same moment. Both read the same job, and both start it.",
-    "In our test with two hundred jobs, one hundred sixty-nine of them ran more than one time.",
+    "How can this happen? Each worker does two things: it reads a free job, and then it marks this job.",
+    "The first worker reads the job, and it is free. Its mark is not there yet.",
+    "In this short gap, the second worker reads the same job. What does it see?",
+    "It also sees a free job. Then both put their mark on it, and both do the work.",
+    "In our test with two hundred jobs, one hundred sixty-nine of them ran more than one time."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 1.6,
+    "6": 0.9
+   }
+  },
+  {
+   "title": "Find and lock in one step",
+   "picture": "The same time line, but read and mark are now one block with a lock: no gap. The second worker comes to job 1, sees the lock, and takes job 2 (green sign). Under it the counts of the test: 169 jobs, then 0.",
+   "lines": [
+    "A second mark does not help, because the gap stays. So take the gap away.",
     "The repair is one line in the database query. It finds a job and locks it in one step.",
+    "Now the first worker finds job one, and at the same moment, it is locked.",
     "The next worker skips a locked job. In the same test, each job ran exactly one time."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.4,
+    "4": 0.8
+   }
   },
   {
    "title": "A job is only lent",
@@ -152,9 +184,31 @@
     "What happens to a job when its worker stops in the middle?",
     "The worker gets the job only for a limited time, here thirty seconds. This is called a lease.",
     "In this time, no other worker sees the job.",
-    "After the work, it deletes the job. If it stops too early, the time ends, and the job comes back.",
-    "So no job gets lost. But the lease must be longer than the work for your slowest file."
-   ]
+    "After the work, it deletes the job. If it stops too early, the time ends, and the job comes back."
+   ],
+   "more": {
+    "2": 0.8
+   }
+  },
+  {
+   "title": "When the lent time is too short",
+   "picture": "A time line in seconds. 0: first worker takes the job. 30: the lease ends, the job is free, the second worker takes it, and the first one still works. 40: the first one saves its pieces. 70: the second one saves the same pieces.",
+   "lines": [
+    "So no job gets lost. But the lease must be longer than the work for your slowest file.",
+    "Why? Say that a large file needs forty seconds of work, and the lease is only thirty.",
+    "At second zero, the first worker takes the job. What happens at second thirty?",
+    "The time ends, and the job is free again.",
+    "So a second worker takes it, but the first one still works.",
+    "At second forty, the first worker saves its pieces.",
+    "At second seventy, the second worker saves the same pieces again.",
+    "Nobody crashed, and the job still ran two times."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 1.6,
+    "5": 0.8,
+    "8": 0.8
+   }
   },
   {
    "title": "The same job runs two times",
@@ -174,9 +228,31 @@
     "You cannot stop a second run. So make it harmless.",
     "Each piece gets a fixed name, made from its file and its place in the file.",
     "The second run makes the same names. For a name that is there, the database replaces the row.",
-    "Then three pieces stay three, after one run and after ten.",
+    "Then three pieces stay three, after one run and after ten."
+   ],
+   "more": {
+    "4": 0.8
+   }
+  },
+  {
+   "title": "An old job must not win",
+   "picture": "The file with its version number: 1, then 2. Two jobs, version 1 and version 2. Version 2 saves the new text. Version 1 comes later and lands on the same place: the old text is back (red sign). Then the check: the file is at 2, the job says 1, so nothing is written (green sign).",
+   "lines": [
+    "One more trap: the editor changes the page two times.",
+    "The first change makes job one, and the second change makes job two.",
+    "Two workers take them, and job two is ready first. So the new text is in the search.",
+    "Then job one ends, with the old text. What happens to the new one?",
+    "The names are the same, so the old text replaces the new text. A fixed name does not stop this.",
+    "So the database counts the versions of a file. After two changes, the file is at version two.",
+    "Job one says: version one. The worker compares the two numbers, and it stops.",
     "Two edits make two jobs for one page. So each job has a version, and the old one writes nothing."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.9,
+    "7": 0.6
+   }
   },
   {
    "title": "Where a broken file goes",
@@ -213,14 +289,34 @@
   },
   {
    "title": "The same parts in the cloud",
-   "picture": "Three rows: the queue, the worker, the shelf, each with its name at Amazon. Then a Kafka line with one bad record.",
+   "picture": "Three rows: the queue, the worker, the shelf, each with its name at Amazon.",
    "lines": [
     "Your company has no job table? The same parts have other names in the cloud.",
     "At Amazon, a file lands in a bucket, a queue holds the job, and a small function is the worker.",
-    "The lease and the dead letter queue are settings there.",
+    "A bucket is a store for files, and this function runs only when a job comes.",
+    "The lease and the dead letter queue are settings there."
+   ],
+   "more": {
+    "3": 0.4
+   }
+  },
+  {
+   "title": "One broken record in Kafka",
+   "picture": "A line of five records with one marker, the position. Record 3 is broken. The marker waits at 3, and records 4 and 5 wait behind it. Then a copy of record 3 goes to another list, and the marker goes on to 4.",
+   "lines": [
+    "Kafka is another tool for such work, and it has one difference. Each entry in it is a record.",
     "Kafka is a long list, and a reader keeps one position in it. So it cannot leave one record open.",
+    "Take five records, and number three is broken. The reader is at position three.",
+    "If it waits there, the good records four and five wait too.",
+    "If it goes on to four, nobody comes back to number three. So number three is lost.",
     "So your code writes a bad record to another list first, and then goes on."
-   ]
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.5,
+    "5": 0.8
+   }
   },
   {
    "title": "When do you need a queue?",
@@ -259,5 +355,6 @@
     "Then run the same work two times, and count the rows."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

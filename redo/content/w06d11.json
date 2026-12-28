@@ -1,7 +1,7 @@
 {
  "id": "w06d11",
  "title": "Ingest documents with a queue",
- "minutes": 50,
+ "minutes": 55,
  "goal": "By the end, you can build an upload that answers at once, and prove that a lost worker or a bad file does no damage.",
  "guess": {
   "q": "A worker saves the three chunks of a file. It stops before it deletes the job, so another worker runs the job again. Both use a plain INSERT. What does the next search show?",
@@ -47,7 +47,7 @@
  "sections": [
   {
    "h": "The upload does not wait",
-   "body": "A user must wait only for the part that can fail in front of them: the save. All the rest has time. So ingest has four steps, and the answer goes out after the first two. The pieces of the film have the name chunks here:\n\n1. Upload: save the file, and write an event that names it.\n2. Queue: keep the event until a worker takes it.\n3. Worker: read the file, cut it into chunks, and embed them.\n4. Save: write the chunks and the vectors into pgvector.\n\nTwo things are different from a normal background job. The slow step is a call to a model, and one file becomes many rows. So a failure in the middle is more probable.\n\nThis is the fast part, `upload()` in `rag/pg_queue.py`:\n\n```python\nwith conn.transaction():\n    version = conn.execute(\"INSERT INTO files ... RETURNING version\", (name, body)).fetchone()[0]\n    conn.execute(\"INSERT INTO jobs (name, version) VALUES (%s, %s)\", (name, version))\nreturn version\n```\n\nGive the user a way to see the end. While the table `jobs` has a row with the name of the page, show \"in work\". Then show \"ready\".\n\nThe job holds only a name and a version, and the worker reads the file itself. [An event of S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) is the same: it names the bucket, the key and the version.\n\nIn our run, seven help files gave seven jobs, and one worker made 27 chunks from them.",
+   "body": "A user must wait only for the part that can fail in front of them: the save. All the rest has time. So ingest has four steps, and the answer goes out after the first two. The pieces of the video have the name chunks here:\n\n1. Upload: save the file, and write an event that names it.\n2. Queue: keep the event until a worker takes it.\n3. Worker: read the file, cut it into chunks, and embed them.\n4. Save: write the chunks and the vectors into pgvector.\n\nTwo things are different from a normal background job. The slow step is a call to a model, and one file becomes many rows. So a failure in the middle is more probable.\n\nThis is the fast part, `upload()` in `rag/pg_queue.py`:\n\n```python\nwith conn.transaction():\n    version = conn.execute(\"INSERT INTO files ... RETURNING version\", (name, body)).fetchone()[0]\n    conn.execute(\"INSERT INTO jobs (name, version) VALUES (%s, %s)\", (name, version))\nreturn version\n```\n\nGive the user a way to see the end. While the table `jobs` has a row with the name of the page, show \"in work\". If the table `dead_jobs` has it, show \"failed\". If no table has it, show \"ready\".\n\nThe job holds only a name and a version, and the worker reads the file itself. S3 is the file store of Amazon. [Its event](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) has the same form: it names the bucket (the store), the key (the file) and the version.\n\nIn our run, seven help files gave seven jobs, and one worker made 27 chunks from them.",
    "refs": [
     {
      "title": "Event message structure (Amazon S3 docs)",
@@ -75,7 +75,7 @@
   },
   {
    "h": "One job, one worker",
-   "body": "Each extra run pays for the same embeddings again. In our second test, 187 of the 200 jobs ran more than one time. `claim()` stops this with one statement:\n\n```sql :3\nUPDATE jobs SET tries = tries + 1, visible_at = now() + make_interval(secs => 30)\nWHERE id = (SELECT id FROM jobs WHERE visible_at <= now()\n            ORDER BY visible_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\nRETURNING id, name, version, tries\n```\n\n- `FOR UPDATE` locks the row.\n- `SKIP LOCKED` tells the next worker to go past a locked row, and not to wait.\n\n[The Postgres docs](https://www.postgresql.org/docs/18/sql-select.html) give a warning: a query that skips locked rows does not see a consistent view of the data. That is correct for a queue, and wrong for a report.\n\nThe lease is the column `visible_at`. A job is ready when this time is in the past, so nobody must watch the workers. In SQS, the lease has the name visibility timeout. [Its default](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) is also 30 seconds.\n\nMeasure your slowest file before you choose the time. For very long files, let the worker move the time again while it works, each 10 seconds: `UPDATE jobs SET visible_at = now() + interval '30 seconds' WHERE id = 7`. This is a heartbeat.",
+   "body": "**The simplest try: read, then mark.** A worker reads the first free job. Then it marks the job, so that no other worker takes it. Follow two workers in time:\n\n| Time | Worker 1 | Worker 2 |\n|---|---|---|\n| 1 | reads job 1: free | |\n| 2 | | reads job 1: free |\n| 3 | marks job 1 | |\n| 4 | | marks job 1 |\n| 5 | runs job 1 | runs job 1 |\n\nAt time 2, the mark of worker 1 is not there yet. This gap between the read and the mark is the problem. A second mark does not help, because the gap stays. In our two tests, 169 and 187 of the 200 jobs ran more than one time. Each extra run pays for the same embeddings again.\n\n**The one change: find and lock in one step.** Then there is no gap. Worker 1 finds job 1, and in the same moment it is locked. Worker 2 goes past it and takes job 2. `claim()` does this with one statement:\n\n```sql :3\nUPDATE jobs SET tries = tries + 1, visible_at = now() + make_interval(secs => 30)\nWHERE id = (SELECT id FROM jobs WHERE visible_at <= now()\n            ORDER BY visible_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\nRETURNING id, name, version, tries\n```\n\n- `FOR UPDATE` locks the row.\n- `SKIP LOCKED` tells the next worker to go past a locked row, and not to wait.\n\n[The Postgres docs](https://www.postgresql.org/docs/18/sql-select.html) give a warning: a query that skips locked rows does not see a consistent view of the data. That is correct for a queue, and wrong for a report.\n\n**A lease: the job is only lent.** A worker can stop in the middle, and its job must come back. So a worker gets a job for a limited time, here 30 seconds. After the work, it deletes the job. If it stops too early, the time ends, and the next worker takes the job.\n\nThe lease is the column `visible_at`. A job is ready when this time is in the past, so nobody must watch the workers. SQS is the queue service of Amazon, and there the lease has the name visibility timeout. [Its default](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) is also 30 seconds.\n\n**The lease must be longer than the work.** Say that a large file needs 40 seconds, and the lease is 30:\n\n| Second | What happens |\n|---|---|\n| 0 | Worker 1 takes the job |\n| 30 | The lease ends. Worker 2 takes the job, and worker 1 still works |\n| 40 | Worker 1 saves its chunks |\n| 70 | Worker 2 saves the same chunks again |\n\nNo worker stopped, and the job still ran two times. So measure your slowest file before you choose the time. For very long files, let the worker move the time again while it works, each 10 seconds: `UPDATE jobs SET visible_at = now() + interval '30 seconds' WHERE id = 7`. This is a heartbeat.",
    "refs": [
     {
      "title": "SELECT, the locking clause (PostgreSQL docs)",
@@ -89,14 +89,15 @@
     }
    ],
    "try": {
-    "title": "Let four workers race",
-    "minutes": 4,
+    "title": "Draw the time line, then let four workers race",
+    "minutes": 7,
     "steps": [
-     "Make `w06/two_workers.py` with the code of the box, and run it.",
-     "Run it again, and compare the number of runs.",
-     "Set `WORKERS = 1`, and run it one more time."
+     "On paper, draw the time line for a lease of 30 seconds and a file that needs 70 seconds. Three workers are free. Who takes the job, and when?",
+     "Make `w06/two_workers.py` with the code of the box, and run it with `uv run python w06/two_workers.py`.",
+     "Write down what the two lines show with only one worker, before you try it.",
+     "In the line `JOBS, WORKERS = 200, 4`, change the 4 to 1. Run it again, and then put the 4 back."
     ],
-    "expect": "The line `read, then mark` shows many more runs than jobs: 635 and 736 in our two runs. The line `SKIP LOCKED` shows 200 runs and 0 jobs that ran more than one time. With one worker, both lines show 200.",
+    "expect": "On paper, worker 1 takes the job at second 0, worker 2 at 30, and worker 3 at 60. At second 70, worker 1 saves and deletes the job, but the other two still work. So the same chunks are saved three times. In the program, `read, then mark` shows many more runs than jobs: 635 and 736 in our two runs. `SKIP LOCKED` shows 200 runs and 0 jobs that ran more than one time. With one worker, both lines show 200, because nobody can read in the gap.",
     "code": {
      "title": "w06/two_workers.py",
      "lang": "python",
@@ -108,13 +109,13 @@
    "next": "A job comes back, but the first worker did save its chunks. What now?",
    "steps": [
     5,
-    6
+    8
    ],
-   "still": "6.97"
+   "still": "8.97"
   },
   {
    "h": "The same job comes twice",
-   "body": "The promise of a queue with a lease is at-least-once delivery: a job does not get lost, but it can come two times. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [S3 events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html) promise the same, and no more.\n\nThree rules make the write safe:\n\n- The ID comes from the file: `late-fees.md#1`. The same input gives the same ID.\n- `ON CONFLICT (id) DO UPDATE` replaces the row. This is an upsert.\n- A chunk that is no longer in the file goes away. If not, the old text stays in the search.\n\nEvents can also come in the wrong order. So each job has the version of its file. If the file already has a higher version, the worker writes nothing. [S3 events have a `sequencer`](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) for this comparison.\n\nIn Postgres, the chunks and the end of the job are in one transaction, so both happen or neither does. With SQS, the delete of the message is a separate call. There, the upsert is your only protection.",
+   "body": "The promise of a queue with a lease is at-least-once delivery: a job does not get lost, but it can come two times. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [S3 events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html) promise the same, and no more.\n\n**What the second run does.** A worker saves the three chunks of a file, and stops before it deletes the job. After the lease, another worker does all of it again. A plain `INSERT` adds three more rows, so the table has six. The search then shows one chunk two times, and Postgres gives no error.\n\nYou cannot stop a second run, so make it harmless. Three rules do this:\n\n- The ID comes from the file: `late-fees.md#1`. The same input gives the same ID.\n- `ON CONFLICT (id) DO UPDATE` replaces the row. This is an upsert.\n- The worker deletes each chunk that is no longer in the file. If not, the old text stays in the search.\n\nSo three chunks stay three, after one run and after ten.\n\n**Why each job also needs a version.** An editor changes a page two times, and two workers take the two jobs. With fixed IDs only, this can happen:\n\n| Time | What happens | Text in the search |\n|---|---|---|\n| 1 | Edit 1 makes job 1, edit 2 makes job 2 | the text before the edits |\n| 2 | Job 2 ends first | the text of edit 2 |\n| 3 | Job 1 ends | the text of edit 1: too old |\n\nBoth jobs write to the same IDs, so the last one wins, and it has the old text. The repair is one comparison. The upload counts the versions of a file, and each job holds its own number. The file is at version 2, and job 1 says 1. The two numbers differ, so the worker writes nothing. [S3 events have a `sequencer`](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) for this comparison.\n\nIn Postgres, the chunks and the end of the job are in one transaction, so both happen or neither does. With SQS, the delete of the message is a separate call. There, the upsert is your only protection.",
    "refs": [
     {
      "title": "At-least-once delivery (Amazon SQS docs)",
@@ -146,10 +147,10 @@
    "q": "A job comes back, but the first worker did save its chunks. What now?",
    "next": "A second try repairs a lost worker. Does it also repair a broken file?",
    "steps": [
-    7,
-    8
+    9,
+    11
    ],
-   "still": "8.97"
+   "still": "11.97"
   },
   {
    "h": "Retry, then move it away",
@@ -185,14 +186,14 @@
    "q": "A second try repairs a lost worker. Does it also repair a broken file?",
    "next": "Every file is in the index. Why do some searches still get worse?",
    "steps": [
-    9,
-    9
+    12,
+    12
    ],
-   "still": "9.97"
+   "still": "12.97"
   },
   {
    "h": "Near copies in the search",
-   "body": "A hash does not find these copies, because one changed word gives a new hash. MinHash finds them with no model call. It turns a text into 64 numbers, and similar texts share many of these numbers. The lab uses the code of w11d9, and calls two chunks near copies from 0.7. We took this limit because the real copies have 0.94. Measure some pairs of your own before you choose. An index on groups of these numbers means that the worker compares only a few chunks, and not all.\n\nMinHash counts words, and one word can change the rule. So `facts()` is the second check. It collects the numbers and the words such as \"not\" and \"only\":\n\n| Two texts | MinHash, facts | The worker |\n|---|---|---|\n| The same page for brand A and B | 0.94, the same | saves a link |\n| A fee of $30 and a fee of $25 | 0.80, different | keeps both |\n| \"You can cancel\", \"you cannot cancel\" | 0.78, different | keeps both |\n\nThis check is small, and it does not see each change of meaning. For legal text, let a person look at the pairs.\n\nTwo details matter in production:\n\n- A copy can have other readers. Keep its own row and its own access list, as in w06d10.\n- When the first chunk changes, its copies need a vector of their own. `write()` gives their files a new job.\n\nThe tests of this lesson break each part on purpose: a worker that stops, a broken file, an old version and a copy. `tests/test_pg_queue.py` uses offline vectors, so it needs only Postgres and no model.",
+   "body": "Four brands upload nearly the same page. Then three copies can fill the first three places of a search, and the useful pages fall out.\n\nA hash is one short number made from the full text. It does not find these copies, because one changed word gives a new hash. MinHash finds them with no model call. It turns a text into 64 numbers, and similar texts share many of these numbers. For brand A and brand B, 60 of the 64 numbers are the same: 60 / 64 = 0.94. The lab uses the code of w11d9, and calls two chunks near copies from 0.7. We took this limit because the real copies have 0.94. Measure some pairs of your own before you choose. An index on groups of these numbers means that the worker compares only a few chunks, and not all.\n\nMinHash counts words, and one word can change the rule. So `facts()` is the second check. It collects the numbers and the words such as \"not\" and \"only\":\n\n| Two texts | MinHash, facts | The worker |\n|---|---|---|\n| The same page for brand A and B | 0.94, the same | saves a link |\n| A fee of $30 and a fee of $25 | 0.80, different | keeps both |\n| \"You can cancel\", \"you cannot cancel\" | 0.78, different | keeps both |\n\nThis check is small, and it does not see each change of meaning. For legal text, let a person look at the pairs.\n\nTwo details matter in production:\n\n- A copy can have other readers. Keep its own row and its own access list, as in w06d10.\n- When the first chunk changes, its copies need a vector of their own. `write()` gives their files a new job.\n\nThe tests of this lesson break each part on purpose: a worker that stops, a broken file, an old version and a copy. `tests/test_pg_queue.py` uses offline vectors, so it needs only Postgres and no model.",
    "refs": [
     {
      "title": "MinHash LSH (datasketch docs)",
@@ -219,14 +220,14 @@
    "q": "Every file is in the index. Why do some searches still get worse?",
    "next": "Your company uses S3 or Kafka. What stays the same there?",
    "steps": [
-    10,
-    11
+    13,
+    14
    ],
-   "still": "11.97"
+   "still": "14.97"
   },
   {
    "h": "The same parts in the cloud",
-   "body": "| Part of the lab | AWS | Kafka |\n|---|---|---|\n| `files` and the job in one transaction | S3 and its event | a record in a topic, a named list |\n| `jobs` | SQS | a partition, one part of the topic |\n| `visible_at`, 30 seconds | visibility timeout | another consumer gets the partition |\n| `pg_worker.py` | Lambda | a consumer |\n| `tries` | a receive limit | a counter in your code |\n| `dead_jobs` | a dead-letter queue | one more topic |\n| `version` | `sequencer` | the order in one partition |\n\nA Kafka consumer has [one number for each partition](https://kafka.apache.org/42/design/design/): its offset. It cannot confirm record 4 and leave record 3 open. Your code writes the bad record to another topic. If you use [Kafka Connect](https://kafka.apache.org/42/kafka-connect/user-guide/), it does this for you with a setting, `errors.deadletterqueue.topic.name`.\n\nLambda has its own trap. If one message of a batch fails, [all messages of the batch come back](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html). You then pay for the good ones again. Turn on `ReportBatchItemFailures`, and return only the failed ones. Also [set the maximum concurrency](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html), so that a large upload does not flood the model.\n\nWe read the AWS and Kafka facts in their docs. We did not run these services.",
+   "body": "| Part of the lab | AWS | Kafka |\n|---|---|---|\n| `files` and the job in one transaction | S3 and its event | a record in a topic, a named list |\n| `jobs` | SQS | a partition, one part of the topic |\n| `visible_at`, 30 seconds | visibility timeout | another consumer gets the partition |\n| `pg_worker.py` | Lambda | a consumer |\n| `tries` | a receive limit | a counter in your code |\n| `dead_jobs` | a dead-letter queue | one more topic |\n| `version` | `sequencer` | the order in one partition |\n\n**One broken record in Kafka.** An entry in Kafka is a record. A consumer does not lock single records. It has [one number for each partition](https://kafka.apache.org/42/design/design/), its offset: the position up to which all is done. Take five records, and record 3 is broken:\n\n| The consumer | Result |\n|---|---|\n| waits at 3 | the good records 4 and 5 wait too |\n| goes on to 4 | nobody comes back to record 3 |\n| writes 3 to another topic, then goes on | 4 and 5 go in, and record 3 is not lost |\n\nOne number cannot say \"4 is done, and 3 is open\". So your code must do the third row. If you use [Kafka Connect](https://kafka.apache.org/42/kafka-connect/user-guide/), it does this for you with a setting, `errors.deadletterqueue.topic.name`.\n\nLambda has its own trap. If one message of a batch fails, [all messages of the batch come back](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html). You then pay for the good ones again. Turn on `ReportBatchItemFailures`, and return only the failed ones. Also [set the maximum concurrency](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html), so that a large upload does not flood the model.\n\nWe read the AWS and Kafka facts in their docs. We did not run these services.",
    "refs": [
     {
      "title": "Errors for an SQS event source (AWS Lambda docs)",
@@ -262,19 +263,19 @@
    "q": "Your company uses S3 or Kafka. What stays the same there?",
    "next": "Do you need a queue at all?",
    "steps": [
-    12,
-    12
+    15,
+    16
    ],
-   "still": "12.97"
+   "still": "16.97"
   },
   {
    "h": "When a queue helps",
    "q": "Do you need a queue at all?",
    "steps": [
-    13,
-    13
+    17,
+    17
    ],
-   "still": "13.97",
+   "still": "17.97",
    "body": "Measure two times first: the save alone, and the full ingest of one file. Then decide:\n\n| What you see | Do this |\n|---|---|\n| The full ingest takes less than one second | Keep it in the request, in one transaction |\n| Some seconds, a few files each day | A background task in the web server. It is a queue in memory, so a restart loses its work |\n| Some seconds, and no file may get lost | The job table of this lesson |\n| Thousands of files each hour | SQS or Kafka, and more than one worker |\n| A nightly folder with files | A script with a table of finished files. It can start again |\n\nA queue has a price. The search is not up to date at once, so an editor can ask: \"Where is my page?\" You also run one more program, and somebody must start it again after a crash.\n\nSo write one sentence for the user first: \"Your page is in the search in about one minute.\" If this sentence is not acceptable, a queue does not solve your problem. Then make the ingest faster.",
    "refs": [],
    "try": {
@@ -293,10 +294,10 @@
    "h": "Dos and don’ts",
    "q": "What goes wrong, even with a queue?",
    "steps": [
-    14,
-    15
+    18,
+    19
    ],
-   "still": "15.97",
+   "still": "19.97",
    "body": "Look for these points in your design:\n\n| Do | How |\n|---|---|\n| Put only the name and the version into the job | The worker reads the file itself, so the job stays small |\n| Keep the call to the model outside the transaction | `prepare()` is slow and writes nothing. `write()` is fast |\n| Stop a worker cleanly at a release | Finish the job, and take no new one |\n| Give a large new index its own queue | A new upload must not wait behind all old files |\n\n| Do not | What to do |\n|---|---|\n| Delete the old chunks before the new ones are ready | Replace them in one transaction, so that the search always has a page |\n| Try again at once, all workers together | Wait longer each time, and add a small random time |\n| Write the text of the file into the log | Write its name, its version and the error |\n| Put the dead jobs back before you know the cause | Read the error, repair it, and then call `redrive()` |",
    "refs": [],
    "next": "The help pages are in the index now, one time each. But some questions need two pages that no search brings together. In w06d12, you link the facts and follow them."
@@ -375,12 +376,12 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 or 4 sentences, why the same ingest job can run two times, and why that does no harm here.",
-  "answer": "A worker owns a job only for the time of its lease. If it stops before it deletes the job, the job comes back, and another worker runs it again. Each chunk has an ID from its file and an upsert, so the second run writes the same rows. The chunks and the delete of the job are in one transaction, so a half-written file cannot exist."
+  "answer": "A worker owns a job only for the time of its lease. If it stops before it deletes the job, the job comes back, and another worker runs it again. The same happens when the work takes longer than the lease. Each chunk has an ID from its file and an upsert, so the second run writes the same rows. The chunks and the delete of the job are in one transaction, so a half-written file cannot exist."
  },
  "recap": [
   "Save the file and its job in one transaction, and let a worker do the slow part.",
-  "SKIP LOCKED gives each job to one worker. The lease brings back the job of a worker that stopped.",
-  "A job can run two times. Fixed IDs and an upsert make the second run harmless.",
+  "Find and lock a job in one step, with SKIP LOCKED. The lease brings back the job of a worker that stopped, and it must be longer than the work.",
+  "A job can run two times. Fixed IDs and an upsert make the second run harmless, and a version stops an old job.",
   "After three tries, a bad file goes to the dead-letter queue, and the rest goes on.",
   "MinHash finds near copies with no model call. Check numbers and \"not\" before you merge.",
   "A queue takes out one bad job. With Kafka, your code must move the bad record away."
@@ -396,6 +397,17 @@
    ],
    "answer": 2,
    "why": "After the delete, nothing knows about the file. Delete the message last, and make the work safe to repeat."
+  },
+  {
+   "q": "The lease is 30 seconds, and the work for one file takes 40. No worker stops. What happens at second 30?",
+   "options": [
+    "The database stops the first worker, so that only one run is left",
+    "The job goes to the dead-letter queue, because its time is over",
+    "The lease gets longer, because the first worker still works on the file",
+    "The job is free again, so a second worker can take it and run it"
+   ],
+   "answer": 3,
+   "why": "The queue sees only the time, and not the worker. Both workers save the same chunks, at second 40 and at second 70. A longer lease or a heartbeat prevents this, and fixed IDs make it harmless."
   },
   {
    "q": "An event for version 3 of a page arrives. A minute later, the event for version 2 arrives. What must the worker do with the second event?",

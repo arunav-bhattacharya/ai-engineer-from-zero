@@ -63,179 +63,254 @@ Does a parcel have no address? After some tries, it goes on a shelf for the mana
 00:01:57.157 --> 00:02:02.355
 The parcel is your file, the ticket is the job, and the clerk is the worker.
 
-00:02:04.555 --> 00:02:09.242
+00:02:04.555 --> 00:02:09.472
 With many files, you start more than one worker. And here comes the first trap.
 
-00:02:09.942 --> 00:02:16.017
+00:02:10.172 --> 00:02:15.893
 Two workers look into the table at the same moment. Both read the same job, and both start it.
 
-00:02:16.717 --> 00:02:21.453
+00:02:16.593 --> 00:02:23.025
+How can this happen? Each worker does two things: it reads a free job, and then it marks this job.
+
+00:02:24.225 --> 00:02:28.691
+The first worker reads the job, and it is free. Its mark is not there yet.
+
+00:02:29.391 --> 00:02:34.019
+In this short gap, the second worker reads the same job. What does it see?
+
+00:02:36.319 --> 00:02:41.154
+It also sees a free job. Then both put their mark on it, and both do the work.
+
+00:02:42.754 --> 00:02:47.777
 In our test with two hundred jobs, one hundred sixty-nine of them ran more than one time.
 
-00:02:22.153 --> 00:02:27.677
+00:02:49.977 --> 00:02:54.824
+A second mark does not help, because the gap stays. So take the gap away.
+
+00:02:56.024 --> 00:03:00.835
 The repair is one line in the database query. It finds a job and locks it in one step.
 
-00:02:28.377 --> 00:02:33.509
+00:03:01.535 --> 00:03:05.968
+Now the first worker finds job one, and at the same moment, it is locked.
+
+00:03:07.068 --> 00:03:12.791
 The next worker skips a locked job. In the same test, each job ran exactly one time.
 
-00:02:35.709 --> 00:02:38.673
+00:03:15.791 --> 00:03:18.683
 What happens to a job when its worker stops in the middle?
 
-00:02:39.373 --> 00:02:45.727
+00:03:19.383 --> 00:03:25.049
 The worker gets the job only for a limited time, here thirty seconds. This is called a lease.
 
-00:02:46.427 --> 00:02:49.287
+00:03:26.549 --> 00:03:29.602
 In this time, no other worker sees the job.
 
-00:02:49.987 --> 00:02:55.799
+00:03:30.302 --> 00:03:36.397
 After the work, it deletes the job. If it stops too early, the time ends, and the job comes back.
 
-00:02:56.699 --> 00:03:01.854
+00:03:38.597 --> 00:03:44.112
 So no job gets lost. But the lease must be longer than the work for your slowest file.
 
-00:03:04.054 --> 00:03:09.122
+00:03:44.812 --> 00:03:49.679
+Why? Say that a large file needs forty seconds of work, and the lease is only thirty.
+
+00:03:50.879 --> 00:03:55.372
+At second zero, the first worker takes the job. What happens at second thirty?
+
+00:03:57.672 --> 00:04:00.050
+The time ends, and the job is free again.
+
+00:04:00.750 --> 00:04:04.088
+So a second worker takes it, but the first one still works.
+
+00:04:05.588 --> 00:04:08.719
+At second forty, the first worker saves its pieces.
+
+00:04:09.419 --> 00:04:12.677
+At second seventy, the second worker saves the same pieces again.
+
+00:04:13.377 --> 00:04:16.120
+Nobody crashed, and the job still ran two times.
+
+00:04:19.120 --> 00:04:24.188
 A job that comes back has a price. Olivia stops a worker at the worst moment.
 
-00:03:09.822 --> 00:03:14.173
+00:04:24.888 --> 00:04:29.239
 It saved the three pieces of the page. But it did not delete the job yet.
 
-00:03:14.873 --> 00:03:20.192
+00:04:29.939 --> 00:04:35.258
 After the lease, a second worker does all of it again, and it adds three more rows.
 
-00:03:20.892 --> 00:03:26.295
+00:04:35.958 --> 00:04:41.361
 Now the search has six pieces. The same one stands at place one and at place two.
 
-00:03:26.995 --> 00:03:31.192
+00:04:42.061 --> 00:04:46.258
 A useful piece falls out of the first three. And the database shows no error.
 
-00:03:33.392 --> 00:03:35.973
+00:04:48.458 --> 00:04:51.802
 You cannot stop a second run. So make it harmless.
 
-00:03:36.673 --> 00:03:40.461
+00:04:52.502 --> 00:04:56.547
 Each piece gets a fixed name, made from its file and its place in the file.
 
-00:03:41.161 --> 00:03:47.190
+00:04:57.247 --> 00:05:02.916
 The second run makes the same names. For a name that is there, the database replaces the row.
 
-00:03:47.890 --> 00:03:52.021
+00:05:03.616 --> 00:05:07.431
 Then three pieces stay three, after one run and after ten.
 
-00:03:52.721 --> 00:03:58.707
+00:05:10.431 --> 00:05:13.794
+One more trap: the editor changes the page two times.
+
+00:05:14.494 --> 00:05:18.860
+The first change makes job one, and the second change makes job two.
+
+00:05:19.560 --> 00:05:24.841
+Two workers take them, and job two is ready first. So the new text is in the search.
+
+00:05:26.041 --> 00:05:30.276
+Then job one ends, with the old text. What happens to the new one?
+
+00:05:32.576 --> 00:05:37.556
+The names are the same, so the old text replaces the new text. A fixed name does not stop this.
+
+00:05:39.156 --> 00:05:44.598
+So the database counts the versions of a file. After two changes, the file is at version two.
+
+00:05:45.298 --> 00:05:49.920
+Job one says: version one. The worker compares the two numbers, and it stops.
+
+00:05:51.220 --> 00:05:57.116
 Two edits make two jobs for one page. So each job has a version, and the old one writes nothing.
 
-00:04:00.907 --> 00:04:04.992
+00:05:59.316 --> 00:06:03.401
 The next file is broken. The worker cannot read one character in it.
 
-00:04:05.692 --> 00:04:11.496
+00:06:04.101 --> 00:06:09.905
 Some errors go away, for example when the model restarts. Then a second try helps. This one stays.
 
-00:04:12.196 --> 00:04:17.176
+00:06:10.605 --> 00:06:15.585
 So Olivia sets a limit. The worker waits two seconds, then four, and tries again.
 
-00:04:17.876 --> 00:04:22.342
+00:06:16.285 --> 00:06:20.751
 After the third try, the job goes to a separate table, with the text of the error.
 
-00:04:23.042 --> 00:04:28.378
+00:06:21.451 --> 00:06:26.787
 This is a dead letter queue. The other files go on, and a person looks at the broken one.
 
-00:04:30.578 --> 00:04:35.466
+00:06:28.987 --> 00:06:33.874
 All files are in now. But some searches get worse, and again, no error comes.
 
-00:04:36.166 --> 00:04:40.633
+00:06:34.574 --> 00:06:39.041
 Four brands upload nearly the same page. Now three copies fill the first three places.
 
-00:04:41.333 --> 00:04:45.767
+00:06:39.741 --> 00:06:44.176
 So the worker compares each new piece with the old ones. A near copy gets only a link.
 
-00:04:46.467 --> 00:04:51.909
+00:06:44.876 --> 00:06:50.318
 But look at these two texts: you can cancel, you cannot cancel. Only one word is different.
 
-00:04:52.609 --> 00:04:58.078
+00:06:51.018 --> 00:06:56.487
 So the worker also compares numbers, and words such as not. If they differ, both texts stay.
 
-00:05:00.278 --> 00:05:04.513
+00:06:58.687 --> 00:07:02.922
 How does Olivia know that all of this works? She writes a test that breaks it.
 
-00:05:05.213 --> 00:05:11.424
+00:07:03.622 --> 00:07:09.833
 The test saves the pieces, and stops before the job is deleted. Then a second worker runs.
 
-00:05:12.124 --> 00:05:16.940
+00:07:10.533 --> 00:07:15.349
 With the old code, the result is six pieces. With the fixed names, it is three.
 
-00:05:17.640 --> 00:05:21.819
+00:07:16.049 --> 00:07:20.228
 A teammate reads the pull request and says yes, and the issue is closed.
 
-00:05:22.519 --> 00:05:28.014
+00:07:20.928 --> 00:07:26.423
 On the live site, she watches the age of the oldest job. If it grows, the workers are too slow.
 
-00:05:30.214 --> 00:05:34.486
+00:07:28.623 --> 00:07:33.181
 Your company has no job table? The same parts have other names in the cloud.
 
-00:05:35.186 --> 00:05:41.746
+00:07:33.881 --> 00:07:40.135
 At Amazon, a file lands in a bucket, a queue holds the job, and a small function is the worker.
 
-00:05:42.446 --> 00:05:45.160
+00:07:40.835 --> 00:07:45.413
+A bucket is a store for files, and this function runs only when a job comes.
+
+00:07:46.513 --> 00:07:49.425
 The lease and the dead letter queue are settings there.
 
-00:05:45.860 --> 00:05:52.134
+00:07:51.625 --> 00:07:58.426
+Kafka is another tool for such work, and it has one difference. Each entry in it is a record.
+
+00:07:59.126 --> 00:08:05.147
 Kafka is a long list, and a reader keeps one position in it. So it cannot leave one record open.
 
-00:05:52.834 --> 00:05:57.034
+00:08:06.347 --> 00:08:10.739
+Take five records, and number three is broken. The reader is at position three.
+
+00:08:11.839 --> 00:08:14.839
+If it waits there, the good records four and five wait too.
+
+00:08:16.039 --> 00:08:20.952
+If it goes on to four, nobody comes back to number three. So number three is lost.
+
+00:08:22.452 --> 00:08:26.469
 So your code writes a bad record to another list first, and then goes on.
 
-00:05:59.234 --> 00:06:04.010
+00:08:28.669 --> 00:08:33.445
 Does the work take longer than a user waits, about one second? Then use a queue.
 
-00:06:04.710 --> 00:06:09.089
+00:08:34.145 --> 00:08:38.524
 Do your files and your data live in Postgres? One more table is enough to start.
 
-00:06:09.789 --> 00:06:15.763
+00:08:39.224 --> 00:08:45.198
 Do other teams need the same events, or are the files many? Then take a cloud queue or Kafka.
 
-00:06:16.463 --> 00:06:20.067
+00:08:45.898 --> 00:08:49.502
 Ten files, one time, by hand? A small script is enough.
 
-00:06:22.267 --> 00:06:24.389
+00:08:51.702 --> 00:08:53.824
 Do save the file and the job together.
 
-00:06:25.089 --> 00:06:27.609
+00:08:54.524 --> 00:08:57.044
 Do give each piece a fixed name.
 
-00:06:28.309 --> 00:06:31.782
+00:08:57.744 --> 00:09:01.217
 Do set a limit of tries, and keep the error.
 
-00:06:32.482 --> 00:06:34.760
+00:09:01.917 --> 00:09:04.195
 Do look at the age of the oldest job.
 
-00:06:35.460 --> 00:06:38.303
+00:09:04.895 --> 00:09:07.738
 Do not delete the job before the work is done.
 
-00:06:39.003 --> 00:06:42.077
+00:09:08.438 --> 00:09:11.512
 Do not trust that a job comes only one time.
 
-00:06:42.777 --> 00:06:46.590
+00:09:12.212 --> 00:09:16.025
 Do not start more and more workers. They all call the same model.
 
-00:06:47.290 --> 00:06:50.838
+00:09:16.725 --> 00:09:20.273
 And do not merge two texts only because they look the same.
 
-00:06:53.038 --> 00:06:55.020
+00:09:22.473 --> 00:09:24.455
 Look at the whole path one more time.
 
-00:06:55.720 --> 00:06:59.547
+00:09:25.155 --> 00:09:28.982
 The upload saves the file and a job, and answers at once.
 
-00:07:00.247 --> 00:07:04.912
+00:09:29.682 --> 00:09:34.347
 A worker gets the job for a limited time, and writes the pieces with fixed names.
 
-00:07:05.612 --> 00:07:10.312
+00:09:35.047 --> 00:09:39.746
 A lost worker gives the job back, and a broken file goes to the side.
 
-00:07:11.012 --> 00:07:14.377
+00:09:40.446 --> 00:09:43.812
 Now find one slow request in your own project.
 
-00:07:15.077 --> 00:07:17.532
+00:09:44.512 --> 00:09:46.966
 Write down what happens when it stops in the middle.
 
-00:07:18.232 --> 00:07:21.512
+00:09:47.666 --> 00:09:50.947
 Then run the same work two times, and count the rows.
