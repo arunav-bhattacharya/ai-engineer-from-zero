@@ -1,4 +1,4 @@
-/* Steps 9 to 16: the key, the gateway, two of three, the limits, real systems, when, dos and don'ts, the whole picture */
+/* Steps 9 to 11 and 14 to 17: the key, the gateway, two of three, real systems, when, dos and don'ts, the whole picture */
 (function () {
   var k = KIT, S = k.S, t = k.w, w4 = k.work, v = k.studio, o = t.o, L = t.L, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, bold = 'font-weight:650', ZOE = k.CAST.Zoe, tok = k.tok, TEAL = '#5E9698', PLUM = '#84749B';
   // step 9: two ways to make the key, with the real tables
@@ -35,15 +35,7 @@
     s += part(label(0, 348, 'Text from strangers, private data, a change outside', null, { left: 96 }), { on: 4, off: 5, now: ['4@agent'], wait: '@outside' }) + w4.note(96, 632, 'Agents Rule of Two, Meta, 2025', { on: 3, wait: '@rule' });
     return { s: s, dy: -6, go: k.d3(5, th) };
   };
-  // step 12: forty steps, each one larger; the limit is a wall after step 13
-  S[12] = function () {
-    var s = '', G = { x: 640, y: 330, rx: -9, ry: -10 }, i, html = v.solid('s2f', '', 1040, 16, 'slate', { d: 80, r: 8 }) + v.solid('s2w', '', 30, 250, 'violet', { d: 110, fs: 22, r: 10 }), c = function (x, y, z) { return v.on(G, { x: x, y: y, z: z || 0 }); }, th = [['s2f', [[0, c(0, 128)]]], ['s2w', [[5, c(-500 + 13 * 25 + 4, -6), 'drop', L(5, '@fifty'), 700]]]];
-    for (i = 0; i < 40; i++) { var H = 22 + i * 5, on = i < 6 ? 2 : 3, a = i < 6 ? L(2, '@each') + i * 750 : L(3, '@forty') + (i - 6) * 40, x = -500 + i * 25; html += v.solid('s2b' + i, '', 20, H, 'sky', { d: 40, r: 6 }); th.push(['s2b' + i, [[on, c(x, 118 - H / 2), 'drop', a, 460]].concat(i > 12 ? [[5, 0, 'cut', (i < 15 ? Math.max(0, L(5, '@fifty') - 100) : L(5, '@stops') + (i - 13) * 24)]] : [])]); }
-    s += v.scene(html, { on: 0 }, 's2z', k.cam3) + part(label(0, 126, 'What if it never stops?', null, { left: 96 }), { on: 1, now: ['1@never'], wait: '@never' }) + part(label(0, 126, '40 steps: about $4.22', null, { left: 440 }), { on: 3, now: ['3@four'], wait: '@four' }) + part(label(0, 126, '$0.50: stop after step 13', null, { left: 780 }), { on: 5, now: ['5@thirteen'], wait: '@thirteen' });
-    s += k.duo(96, 500, 344, 'First check, then call', 'In code, before each call', { on: 4, now: ['4@checks'], wait: '@checks' }, GREEN, 0, { on: 4, wait: '@before' }) + k.duo(468, 500, 344, 'More limits', 'Steps and time', { on: 6, now: ['6@limits'], wait: '@limits' }, NAVY, 0, { on: 6, wait: '@steps' }) + k.duo(840, 500, 344, 'A switch', 'It stops each run at once', { on: 6, now: ['6@switch'], wait: '@switch' }, PLUM, 0, { on: 6, wait: '@stops' }) + w4.note(96, 624, 'Our calculation with example prices', { on: 3, wait: '@calculation' });
-    return { s: s, go: k.d3(6, th) };
-  };
-  S[13] = function () {
+  S[14] = function () {
     var s = '', X = 96, w = 344, c = function (i, n, col, now) { return t.paper(X + i * 372, 112, w, 400, n, col, o(0, 0, now)); }, x = function (i) { return X + i * 372 + 26; };
     s += c(0, 'Spotify', TEAL, ['2@spotify']) + t.txt(x(0), 214, 'Changes code', o(1, L(1, '@names'), ['2@changes']), B) + t.txt(x(0), 246, 'in the background', o(2, '@background')) + t.chip(x(0) - 4, 286, w - 44, 'few permissions', 'sum', o(2, '@few'), { h: 48 }) + t.chip(x(0) - 4, 352, w - 44, '1. code checks', 'a', o(3, '@checks'), { h: 48 }) + t.chip(x(0) - 4, 418, w - 44, '2. a person reviews', 'q', o(3, '@person'), { h: 48 });
     s += c(1, 'Shopify', GREEN, ['4@shopify']) + t.txt(x(1), 214, 'More than 50 tools', o(1, L(1, '@names') + 500, ['4@fifty']), B) + t.txt(x(1), 246, 'one very long prompt', o(4, '@prompt')) + t.no(x(1) + 250, 238, o(4, '@tangle')) + t.txt(x(1), 314, 'The repair:', o(5, '@now'), B) + t.chip(x(1) - 4, 340, w - 44, 'tool result', 'q', o(5, '@tool'), { h: 48 }) + t.chip(x(1) - 4, 398, w - 44, '+ its rules', 'a', o(5, '@rules', ['5@rules']), { h: 48 });
@@ -51,7 +43,7 @@
     s += t.tag('Know one or two details of each', 640, 570, o(1, '@detail', ['1@detail']));
     return { s: s, dy: 4 };
   };
-  S[14] = function () {
+  S[15] = function () {
     var s = '', X = 146, W = 500, RX = 762, RW = 422, Y = [126, 296, 466];
     s += [['chat', 'An agent for customers', '@customers', 260], ['cal', 'A night job', '@night', 640], ['serve', 'Agents of other teams', '@teams', 1020]].map(function (q, i) { return part(k.dev(q[0], q[3], 300, 1.4) + label(q[3], 400, q[1]), { on: 1, off: 2, now: ['1' + q[2]], wait: q[2] }); }).join('') + part(text(640, 190, 'Where you need a platform', { a: 'middle', s: 'font-size:28px;font-weight:650' }), KP({ on: 0, off: 2 }));
     [['Is a run a long one?', 'Longer than one request', 'Keep its history', 'Outside the worker', 3, 4, '@run', '@longer', '@keep', '@outside', GREEN],
@@ -65,7 +57,7 @@
     });
     return { s: s, dy: 10 };
   };
-  S[15] = function () {
+  S[16] = function () {
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
     [['Do', '#E3EFE3', [
       ['Ask of each box', 'What happens when it stops?', 2, '@ask', 2, '@stops'], ['Kill the worker in a test', 'And count the payments', 3, '@kill', 3, '@count'],
@@ -83,8 +75,8 @@
     });
     return { s: s, dy: 4 };
   };
-  // step 16: the design one more time: the worker goes out, a new one comes, one payment stays
-  S[16] = function () {
+  // step 17: the design one more time: the worker goes out, a new one comes, one payment stays
+  S[17] = function () {
     var s = '', G = { x: 640, y: 282, rx: -11, ry: -9 }, m = k.map14('z6', G, {}), html = m.html + v.solid('z6new', k.sig('New worker', 30, 1), 150, 88, 'sky', { d: 76, r: 14, fs: 24 }) + v.solid('z6p', '$84.50', 130, 46, 'mint', { d: 50, fs: 26, r: 12 }), th = m.th.filter(function (q) { return q[0] !== 'z6work'; });
     th.push(['z6work', [[0, m.c(76, 0)], [2, m.c(76, -118, 40), 'go', L(2, '@takes'), 700], [3, 0, 'cut', 60]]], ['z6new', [[2, m.c(76, 0), 'drop', L(2, '@new')]]], ['z6p', [[3, m.c(442, -70, 0), 'drop', L(3, '@one')]]]);
     s += v.scene(html, { on: 0 }, 'z6z', k.cam3) + part(label(0, 126, 'Same key: one payment', null, { right: 1184 }), { on: 3, now: ['3@key'], wait: '@same' }) + part(label(0, 126, 'Secrets at the gateway, limits in code', null, { left: 96 }), { on: 4, now: ['4@gateway', '4@limits'], wait: '@gateway' });

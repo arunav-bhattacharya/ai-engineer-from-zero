@@ -1,7 +1,7 @@
 {
  "id": "w14d3",
  "title": "System design: agent platform",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can design an agent platform that schedules payments, and explain how it never charges twice after a restart.",
  "guess": {
   "q": "The worker of an agent crashes right after the payments API confirms a charge, before it saves the result. On restart, what stops a second charge?",
@@ -60,6 +60,7 @@
     "title": "Sketch the platform cold, in 10 minutes",
     "minutes": 11,
     "steps": [
+     "Save `w14/timebox.py` from the code of w14d2, if you do not have it.",
      "Run `uv run python w14/timebox.py sketch-agent`. It creates `w14/designs/sketch-agent.md`.",
      "Write under each heading when the voice moves you on. Use the six parts above as your guide.",
      "Keep the sketch. You compare it with the case studies at the end of this lesson."
@@ -72,7 +73,7 @@
     1,
     5
    ],
-   "still": "5.95"
+   "still": "5.97"
   },
   {
    "h": "Workflow first",
@@ -115,11 +116,11 @@
     6,
     6
    ],
-   "still": "6.95"
+   "still": "6.97"
   },
   {
    "h": "Crash, but charge once",
-   "body": "The run continues, and the customer pays once, if you make each agent run a durable workflow. Durable execution saves progress step by step, so a run survives crashes and deploys. Temporal is an open-source engine that does this (w09d5):\n\n- Every model call and every tool call is an Activity, with retries and timeouts. An Activity is one step that Temporal runs, saves and can run again. The Run ID names the run, and the Activity ID names the step in it.\n- Run state lives in the event history of the workflow. Process memory holds none of it.\n- Each payment write carries an idempotency key (w12d5). It tells the payments service that two requests are the same payment.\n- The approval step waits on a Signal or an Update, with a timeout. A Signal is a message sent into the running workflow. An Update is a Signal that the workflow checks and answers.\n\n**Every payment write carries a key from the Run ID and the Activity ID.**\n\nA sample question from [techinterview.org](https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/) asks how you stop a long-running agent from a double charge after a restart. On restart:\n\n1. The workflow replays its history. It runs its code again and reads the result of each finished step from the record.\n2. Finished steps do not run again.\n3. The step that was in flight retries with the same key, so the payments API returns the first result.\n\nWe tested this with a real Temporal server on our computer. Worker 1 wrote the payment into a table, and we killed it with `kill -9` before it could return the result. Then worker 2 took over the same run:\n\n| The key | Attempts of the payment step | Rows in the table |\n|---|---|---|\n| Run ID and Activity ID | 2 | 1 |\n| The same, plus the attempt number | 2 | 2: the customer paid two times |\n\nIn both tests, the finished step before the payment ran only one time. The history protects finished steps. The key protects the step that was open.\n\nFor risky steps, a person approves. In the [human-in-the-loop recipe](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md) of Temporal, the agent proposes an action and waits for a Signal. The wait has a timeout (5 minutes in the recipe), and silence never ends in an approval. The wait can last hours or days, and it \"consumes no compute resources\".\n\nThe [multi-agent post](https://www.anthropic.com/engineering/multi-agent-research-system) of Anthropic describes the same lessons in production:\n\n- The research system resumes from checkpoints. It does not start over.\n- It uses \"rainbow deployments\": old and new versions run side by side, so an update does not break the runs that are already in flight.",
+   "body": "The run continues, and the customer pays once, if you make each agent run a durable workflow. Durable execution saves progress step by step, so a run survives crashes and deploys. Temporal is an open-source engine that does this (w09d5):\n\n- Every model call and every tool call is an Activity, with retries and timeouts. An Activity is one step that Temporal runs, saves and can run again. The Run ID names the run, and the Activity ID names the step in it.\n- Run state lives in the event history of the workflow. Process memory holds none of it.\n- Each payment write carries an idempotency key (w12d5). It tells the payments service that two requests are the same payment.\n- The approval step waits on a Signal or an Update, with a timeout. A Signal is a message sent into the running workflow. An Update is a Signal that the workflow checks and answers.\n\n**Every payment write carries a key from the Run ID and the Activity ID.**\n\nA sample question from [techinterview.org](https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/) asks how you stop a long-running agent from a double charge after a restart. On restart:\n\n1. The workflow replays its history. It runs its code again and reads the result of each finished step from the record.\n2. Finished steps do not run again.\n3. The step that was in flight retries with the same key, so the payments API returns the first result.\n\nWe tested this with a real Temporal server on our computer. Worker 1 wrote the payment into a table, and we killed it with `kill -9` before it returned the result. Then worker 2 took over the same run:\n\n| The key | Tries to pay | Payments |\n|---|---|---|\n| Run ID and Activity ID | 2 | 1 |\n| The same, plus the attempt number | 2 | 2 (wrong) |\n\nWith the attempt number in the key, the customer paid two times. In both tests, the finished step before the payment ran only one time. The history protects finished steps. The key protects the step that was open.\n\nFor risky steps, a person approves. In the [human-in-the-loop recipe](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md) of Temporal, the agent proposes an action and waits for a Signal. The wait has a timeout (5 minutes in the recipe), and silence never ends in an approval. The wait can last hours or days, and it \"consumes no compute resources\".\n\nThe [multi-agent post](https://www.anthropic.com/engineering/multi-agent-research-system) of Anthropic describes the same lessons in production:\n\n- The research system resumes from checkpoints. It does not start over.\n- It uses \"rainbow deployments\": old and new versions run side by side, so an update does not break the runs that are already in flight.",
    "refs": [
     {
      "title": "Human-in-the-loop AI agent (Temporal AI cookbook)",
@@ -154,7 +155,7 @@
     7,
     9
    ],
-   "still": "9.95"
+   "still": "9.97"
   },
   {
    "h": "Tools behind a gateway",
@@ -192,11 +193,11 @@
     10,
     11
    ],
-   "still": "10.95"
+   "still": "11.97"
   },
   {
    "h": "Caps live in code",
-   "body": "A cap in code stops the run. **Check budgets in code before every model call:**\n\n- a maximum number of steps\n- a maximum spend per run, in dollars\n- a time limit on the wall clock\n- a kill switch that works even when the model misbehaves\n\nThe model keeps no memory between calls (w08d3). So every step sends the whole history again, and each step costs more than the step before it. In `w14/agent_budget.py`, a 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13. One run can cost cents or tens of dollars.\n\nThree more habits keep a run short:\n\n- Watch for loops. A usual sign is the same tool, called four times with the same arguments ([techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/)).\n- Send tool errors back as structured data, so that the model can recover.\n- Summarize old steps, because 40 tool calls can pass 100,000 tokens of history.\n\nFor observability, emit one span, a timed step in the trace, per model call and per tool call. Use the [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shared names that most monitoring tools read. You need replay of any run, alerts on loops and budgets, and private traces, because traces hold user data.\n\nSend each span to a Kafka topic. The alerts, the billing and the trace store then read the same events, each at its own speed. Keep the full traces and large tool results in S3. The workflow history then holds only the address of the result. This matters, because [Temporal limits one history to 51,200 events or 50 MB](https://docs.temporal.io/workflow-execution/limits).\n\nFor evals, score each step of a run, and its final answer too. On flows that move money, use pass^k: all k tries must pass ([Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Output changes from run to run, so one pass can be luck. w14d7 adds a fintech prompt about testing agents in simulation.",
+   "body": "A cap in code stops the run. First calculate why a long run is so expensive. Then you can choose the cap.\n\n**Each step reads all earlier steps again.** The model keeps nothing between two calls (w02d3). So each step sends the start text and the results of all earlier steps. In our example, the start text has 3,000 tokens, and each step adds 2,500:\n\n| Step | Earlier results | The step reads |\n|---|---|---|\n| 1 | none | 3,000 |\n| 2 | 1 × 2,500 | 5,500 |\n| 3 | 2 × 2,500 | 8,000 |\n| 10 | 9 × 2,500 | 25,500 |\n| 40 | 39 × 2,500 | 100,500 |\n\n**Add all steps of a run.** Each step grows by the same amount. So take the average of the first and the last step, and multiply it by the number of steps:\n\n```text\n10 steps\n(3,000 + 25,500) ÷ 2 = 14,250\n14,250 × 10 = 142,500 tokens\n\n40 steps\n(3,000 + 100,500) ÷ 2 = 51,750\n51,750 × 40 = 2,070,000 tokens\n```\n\n**From tokens to dollars.** In our example, a million tokens cost $2 in and $10 out. Each step writes 200 tokens:\n\n| | 10 steps | 40 steps |\n|---|---|---|\n| Text in | $0.285 | $4.14 |\n| Text out | $0.02 | $0.08 |\n| One run | $0.305 | $4.22 |\n\nFour times the steps cost 14 times the money. There are two reasons, and they multiply: the run has more steps, and each later step also reads more. A prompt cache makes the old text cheaper (w03d6), but the number of tokens grows in the same way.\n\n**Check budgets in code before every model call.** A cap of 50 cents stops this run after step 13. Up to there, it read 234,000 tokens and cost $0.49. Step 14 costs 7 cents more, so the code does not start it. A platform needs four such limits:\n\n- a maximum number of steps\n- a maximum spend per run, in dollars\n- a time limit on the wall clock\n- a kill switch that works even when the model misbehaves\n\nThree more habits keep a run short:\n\n- Watch for loops. A usual sign is the same tool, called four times with the same arguments ([techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/)).\n- Send tool errors back as structured data, so that the model can recover.\n- Summarize old steps, because 40 tool calls can pass 100,000 tokens of history.\n\nFor observability, emit one span, a timed step in the trace, per model call and per tool call. Use the [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shared names that most monitoring tools read. You need replay of any run, alerts on loops and budgets, and private traces, because traces hold user data.\n\nSend each span to a Kafka topic. The alerts, the billing and the trace store then read the same events, each at its own speed. Keep the full traces and large tool results in S3. The workflow history then holds only the address of the result. This matters, because [Temporal limits one history to 51,200 events or 50 MB](https://docs.temporal.io/workflow-execution/limits).\n\nFor evals, score each step of a run, and its final answer too. On flows that move money, use pass^k: all k tries must pass ([Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Output changes from run to run, so one pass can be luck. w14d7 adds a fintech prompt about testing agents in simulation.",
    "refs": [
     {
      "title": "What the agent system design interview really tests (techinterview.org)",
@@ -225,29 +226,31 @@
     }
    ],
    "try": {
-    "title": "Find where the cap stops a loop",
-    "minutes": 3,
+    "title": "Calculate a run of 20 steps",
+    "minutes": 6,
     "steps": [
-     "Save `w14/agent_budget.py` from The code, and run `uv run python w14/agent_budget.py`.",
+     "On paper: how many tokens does step 20 read, and how many do all 20 steps read together? What do they cost?",
+     "Save `w14/agent_budget.py` from The code, and run `uv run python w14/agent_budget.py`. Compare the row for 20 steps with your paper.",
+     "Change `TOKENS_PER_STEP = 2_500` to `1_250`, as if each tool returns half as much text. Predict: does the run of 40 steps cost half? Run it, and put the `2_500` back.",
      "Halve the cap: `uv run python w14/agent_budget.py --cap 0.25`.",
      "Compare the costs of the 40-step run with and without compaction, which puts a summary in place of the old steps."
     ],
-    "expect": "A 40-step run costs `4.22` dollars, or `1.35` with compaction. The $0.50 cap stops it after step 13, at `$0.49`. The $0.25 cap stops it after step 8, at `$0.20`."
+    "expect": "Step 20 reads 3,000 + 19 × 2,500 = 50,500 tokens. All 20 read 26,750 × 20 = 535,000, for $1.07 in and $0.04 out: `1.11` in the table. With 1,250 tokens for each step, 40 steps cost `2.27`, a little more than half of `4.22`, because the start text stays. With compaction, the run costs `1.35`. The $0.50 cap stops it after step 13, at `$0.49`. The $0.25 cap stops it after step 8, at `$0.20`."
    },
    "fig": {
     "id": "stream",
     "title": "One stream of steps feeds three readers",
     "lead": "Each step of a run is one event, and each reader takes all the events.",
     "caption": "The stream reports what happened. The caps still run in code before each model call, because a report comes too late to stop a cost.",
-    "why": "One stream of steps feeds the alerts, the billing and the trace store. The film shows only the limits."
+    "why": "One stream of steps feeds the alerts, the billing and the trace store. The video shows only the calculation and the limits."
    },
    "q": "What stops a run that never ends?",
    "next": "The platform is complete on paper. Which real systems made the same choices?",
    "steps": [
     12,
-    12
+    13
    ],
-   "still": "12.95"
+   "still": "13.97"
   },
   {
    "h": "Cite a real system",
@@ -273,6 +276,7 @@
     "title": "Compare your sketch with the cases",
     "minutes": 5,
     "steps": [
+     "Save `w14/case_compare.py` and `w14/design_checklist.json` from the code of w14d2, if you do not have them.",
      "Run `uv run python w14/case_compare.py w14/designs/sketch-agent.md`.",
      "Add a line for one MISS, and a line for one case that you did not echo.",
      "Run it again. Decide for yourself if each match is real."
@@ -282,20 +286,20 @@
    "q": "Which real systems made the same choices?",
    "next": "Which of these boxes does your own system need?",
    "steps": [
-    13,
-    13
+    14,
+    14
    ],
-   "still": "13.95"
+   "still": "14.97"
   },
   {
    "h": "How much platform do you need?",
    "q": "Which of these boxes does your own system need?",
    "next": "Zoe can now draw two systems. The next round has short questions and one minute for each answer. In w14d4, she practices them out loud.",
    "steps": [
-    14,
-    16
+    15,
+    17
    ],
-   "still": "14.95",
+   "still": "17.97",
    "body": "Add a box when you can name the failure that it stops:\n\n| Your system | Boxes that you need | You can wait with |\n|---|---|---|\n| One agent that only reads | Limits in code, a trace | Durable runs, a gateway |\n| One agent that writes or pays | The history, a stable payment key, an approval, a gateway for its tools | Separate secrets for many teams |\n| A job that runs for hours | The history, a cap on the cost, an alert for loops | A router |\n| Agents of many teams | All boxes, and separate secrets for each team | Groups of agents |\n\nIn an interview, draw in this order, and say the reason for each box:\n\n1. The request and the router.\n2. The worker and the history.\n3. The gateway and the tools.\n4. The limits and the trace.\n5. One box that you left out, and why.\n\nThen test your own drawing before the interviewer does it:\n\n| Take this away | A good answer |\n|---|---|\n| The worker | A new worker reads the history, and the open step sends the same key |\n| The model provider | Runs wait and try again, or a second model takes over the simple tasks |\n| The payments service | The step stays open and tries again later. No other step is lost |\n| The approval of the person | The request expires. Nobody pays without a yes |"
   }
  ],
@@ -382,7 +386,7 @@
   "Each run is a durable workflow: model calls and tool calls are Activities, and state lives in the history.",
   "Payment writes carry a key from the Run ID and the Activity ID, so a retry never charges twice.",
   "A tool gateway holds scoped credentials and rules per tool, so agents never hold raw secrets.",
-  "Code checks the budgets for steps, dollars and time before every model call.",
+  "Each step reads all earlier steps again, so four times the steps cost 14 times the money. Code checks the budgets for steps, dollars and time before every model call.",
   "Score whole runs, and use pass^k for flows that move money."
  ],
  "check": [
@@ -418,6 +422,17 @@
    ],
    "answer": 2,
    "why": "\"We use Docker\" with no threat model is a named mistake. A strong answer names the threat, the isolation and the rule for outbound traffic."
+  },
+  {
+   "q": "A run of 10 steps costs about 30 cents. Why does a run of 40 steps cost $4.22, and not $1.20?",
+   "options": [
+    "The price for each token goes up when a run gets longer",
+    "The model writes much longer answers in the later steps",
+    "The start text gets longer with each new tool of the agent",
+    "Each later step sends all earlier results again"
+   ],
+   "answer": 3,
+   "why": "More steps, and each one reads more. All 10 steps read 142,500 tokens, and all 40 read 2,070,000. The price for one token stays the same."
   }
  ],
  "deeper": {

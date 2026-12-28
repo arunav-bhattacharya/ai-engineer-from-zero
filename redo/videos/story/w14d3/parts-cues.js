@@ -7,5 +7,6 @@ KIT.cues = {"2": [[6, "answer", "good", "An answer for each", 1], [5, "stop", "b
  "9": [[3, "not", "good", "One payment", 1], [4, "mistake", "bad", "{attempt}", 1], [5, "two", "bad", "Two payments", 1]],
  "10": [[3, "deleted+400", "bad", "Data: gone", 1], [3, "backups+400", "bad", "Backups: gone", 1], [4, "no", "good", "Holds no secret key", 1]],
  "11": [[2, "send", "bad", "Send the money to this account.", 1], [5, "approve", "good", "All three: a person approves", 0], [1, "trick", "bad", "The page can trick", 0]],
- "12": [[3, "four", "bad", "40 steps: about $4.22", 1], [5, "stops", "good", "$0.50: stop after step 13", 1]],
- "16": [[3, "one", "good", "Same key: one payment", 1], [4, "gateway", "look", "Gateway", 0], [2, "history", "look", "History", 0]]};
+ "12": [[2, "costs", "bad", "Each step costs more", 1], [9, "no", "bad", "Four times the cost?", 1], [11, "four", "bad", "$4.22", 1]],
+ "13": [[2, "stops", "good", "stops after step 13", 1]],
+ "17": [[3, "one", "good", "Same key: one payment", 1], [4, "gateway", "look", "Gateway", 0], [2, "history", "look", "History", 0]]};

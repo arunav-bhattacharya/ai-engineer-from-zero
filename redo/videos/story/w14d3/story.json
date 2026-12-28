@@ -26,7 +26,8 @@
  ],
  "limits": [
   "In the bank, Zoe comes back herself. On the platform, the saved history starts the open step again.",
-  "The crash is real: Temporal on our computer, a killed worker, and a table with one or two rows. The model is not in this test. The cost of forty steps is a calculation with example prices."
+  "The crash is real: Temporal on our computer, a killed worker, and a table with one or two rows. The model is not in this test. The cost of forty steps is a calculation with example prices.",
+  "The tokens of the steps are a calculation with example numbers (labs/w14/agent_budget.py): 3,000 at the start, 2,500 more for each step. The exact sums are 142,500 and 2,070,000."
  ],
  "poster": "9.5",
  "fine": [
@@ -48,16 +49,16 @@
   ],
   "job": [
    6,
-   13
+   14
   ],
   "where": [
-   14
+   15
   ],
   "when": [
-   14
+   15
   ],
   "dos": [
-   15
+   16
   ],
   "hard": {
    "the history": [
@@ -67,8 +68,11 @@
    "the key": [
     9
    ],
-   "the limits": [
+   "the price of a long run": [
     12
+   ],
+   "the limits": [
+    13
    ]
   }
  },
@@ -207,16 +211,41 @@
    ]
   },
   {
-   "title": "A run that does not stop",
-   "picture": "Forty bars that grow. A wall after step 13. The real output of the script.",
+   "title": "Why a long run costs so much",
+   "picture": "Bars for the steps of a run. Each bar has the start text and all results before it. Step 1: 3,000 tokens, step 2: 5,500, step 3: 8,000, step 40: 100,500. Under them two sums: 10 steps 142,500, 40 steps 2,070,000.",
    "lines": [
     "The last question: what if the run never stops?",
     "Each step sends the full history to the model again, so each step costs more than the one before.",
-    "In our calculation, forty steps cost about four dollars.",
+    "In the lesson “Context window”, you saw the reason: a model keeps nothing between two calls.",
+    "In our example, the start text has three thousand tokens. So step one reads three thousand.",
+    "Each step adds two thousand five hundred. So step two reads five thousand five hundred.",
+    "And step three reads eight thousand. The result of step one goes in again each time.",
+    "Add the first ten steps: they read about one hundred forty thousand tokens. At two dollars for a million tokens, this costs about thirty cents.",
+    "Now take four times as many steps. Does the run cost four times as much?",
+    "No. Step forty alone reads one hundred thousand tokens. All forty read about two million.",
+    "That is more than fourteen times the text of ten steps.",
+    "In our calculation, forty steps cost about four dollars."
+   ],
+   "more": {
+    "2": 0.5,
+    "6": 0.6,
+    "7": 0.7,
+    "8": 1.6,
+    "9": 0.6,
+    "10": 0.9
+   }
+  },
+  {
+   "title": "A limit in code",
+   "picture": "The same forty bars. A wall stands after step 13. The real output of the script.",
+   "lines": [
     "So the platform checks a limit in code before each call to the model.",
     "With a limit of fifty cents, the run stops after step thirteen.",
     "Zoe adds limits for the steps and the time, and a switch that stops each run at once."
-   ]
+   ],
+   "more": {
+    "2": 0.8
+   }
   },
   {
    "title": "Who builds it like this?",

@@ -186,110 +186,134 @@ An agent can read text from strangers, see private data, or change things outsid
 00:05:13.466 --> 00:05:17.924
 One run gets two of them at most, and with all three, a person must approve.
 
-00:05:20.124 --> 00:05:23.475
+00:05:20.124 --> 00:05:23.118
 The last question: what if the run never stops?
 
-00:05:24.175 --> 00:05:29.760
+00:05:23.818 --> 00:05:29.027
 Each step sends the full history to the model again, so each step costs more than the one before.
 
-00:05:30.460 --> 00:05:33.525
+00:05:30.227 --> 00:05:34.996
+In the lesson “Context window”, you saw the reason: a model keeps nothing between two calls.
+
+00:05:35.696 --> 00:05:41.149
+In our example, the start text has three thousand tokens. So step one reads three thousand.
+
+00:05:41.849 --> 00:05:46.642
+Each step adds two thousand five hundred. So step two reads five thousand five hundred.
+
+00:05:47.342 --> 00:05:51.555
+And step three reads eight thousand. The result of step one goes in again each time.
+
+00:05:52.855 --> 00:06:00.023
+Add the first ten steps: they read about one hundred forty thousand tokens. At two dollars for a million tokens, this costs about thirty cents.
+
+00:06:01.423 --> 00:06:05.767
+Now take four times as many steps. Does the run cost four times as much?
+
+00:06:08.067 --> 00:06:13.463
+No. Step forty alone reads one hundred thousand tokens. All forty read about two million.
+
+00:06:14.763 --> 00:06:17.520
+That is more than fourteen times the text of ten steps.
+
+00:06:19.120 --> 00:06:22.099
 In our calculation, forty steps cost about four dollars.
 
-00:05:34.225 --> 00:05:38.201
+00:06:24.299 --> 00:06:28.115
 So the platform checks a limit in code before each call to the model.
 
-00:05:38.901 --> 00:05:42.493
+00:06:28.815 --> 00:06:32.569
 With a limit of fifty cents, the run stops after step thirteen.
 
-00:05:43.193 --> 00:05:47.928
+00:06:34.069 --> 00:06:39.692
 Zoe adds limits for the steps and the time, and a switch that stops each run at once.
 
-00:05:50.128 --> 00:05:54.758
+00:06:41.892 --> 00:06:46.522
 A good answer also names real systems, and Zoe knows one detail of each.
 
-00:05:55.458 --> 00:05:59.392
+00:06:47.222 --> 00:06:51.156
 The agent of Spotify changes code in the background, with few permissions.
 
-00:06:00.092 --> 00:06:02.933
+00:06:51.856 --> 00:06:54.697
 Code checks its work first, and then a person reviews it.
 
-00:06:03.633 --> 00:06:08.744
+00:06:55.397 --> 00:07:00.509
 Shopify gave its assistant more than fifty tools, and the rules in its prompt became a tangle.
 
-00:06:09.444 --> 00:06:12.773
+00:07:01.209 --> 00:07:04.538
 So now each tool returns its own rules, together with its result.
 
-00:06:13.473 --> 00:06:16.816
+00:07:05.238 --> 00:07:08.580
 Anthropic starts several agents at once, but only for broad research.
 
-00:06:19.016 --> 00:06:24.709
+00:07:10.780 --> 00:07:16.474
 You need this for an agent for customers, for a night job, and for the agents of other teams.
 
-00:06:25.409 --> 00:06:28.044
+00:07:17.174 --> 00:07:19.809
 Three questions tell you which boxes you need.
 
-00:06:28.744 --> 00:06:31.347
+00:07:20.509 --> 00:07:23.111
 Does a run take longer than one request?
 
-00:06:32.047 --> 00:06:34.311
+00:07:23.811 --> 00:07:26.075
 Then keep its history outside the worker.
 
-00:06:35.011 --> 00:06:37.723
+00:07:26.775 --> 00:07:29.487
 Can a step change something, such as money or data?
 
-00:06:38.423 --> 00:06:42.910
+00:07:30.187 --> 00:07:34.675
 Then give the step a key that stays the same, and put the gateway before it.
 
-00:06:43.610 --> 00:06:45.478
+00:07:35.375 --> 00:07:37.242
 Does the model pick the next step?
 
-00:06:46.178 --> 00:06:49.424
+00:07:37.942 --> 00:07:41.188
 Then set limits in code for steps, money and time.
 
-00:06:51.624 --> 00:06:53.765
+00:07:43.388 --> 00:07:45.529
 Some habits make the design strong.
 
-00:06:54.465 --> 00:06:57.533
+00:07:46.229 --> 00:07:49.297
 Ask of each box: what happens when it stops?
 
-00:06:58.233 --> 00:07:01.105
+00:07:49.997 --> 00:07:52.870
 Kill the worker in a test, and count the payments.
 
-00:07:01.805 --> 00:07:05.314
+00:07:53.570 --> 00:07:57.079
 Save each step, so that you can replay a run.
 
-00:07:06.014 --> 00:07:07.590
+00:07:57.779 --> 00:07:59.355
 Start with a fixed flow.
 
-00:07:08.290 --> 00:07:10.946
+00:08:00.055 --> 00:08:02.710
 Do not put the number of the try into the key.
 
-00:07:11.646 --> 00:07:13.612
+00:08:03.410 --> 00:08:05.376
 Do not give an agent a secret key.
 
-00:07:14.312 --> 00:07:16.540
+00:08:06.076 --> 00:08:08.305
 Do not write the limits into the prompt.
 
-00:07:17.240 --> 00:07:21.790
+00:08:09.005 --> 00:08:13.555
 And do not name a tool as the whole answer, such as: we use Docker.
 
-00:07:23.990 --> 00:07:25.976
+00:08:15.755 --> 00:08:17.740
 Look at the design one more time.
 
-00:07:26.676 --> 00:07:30.611
+00:08:18.440 --> 00:08:22.375
 The interviewer takes the worker away, and a new one reads the history.
 
-00:07:31.311 --> 00:07:35.143
+00:08:23.075 --> 00:08:26.908
 The payment has the same key, so the customer pays one time.
 
-00:07:35.843 --> 00:07:40.631
+00:08:27.608 --> 00:08:32.395
 The gateway holds the secret keys, and the limits stop a run that goes on too long.
 
-00:07:41.331 --> 00:07:45.298
+00:08:33.095 --> 00:08:37.063
 Your turn: start the payment script of this lesson, and see one payment.
 
-00:07:45.998 --> 00:07:48.657
+00:08:37.763 --> 00:08:40.422
 Put the number of the try into the key, and count again.
 
-00:07:49.357 --> 00:07:54.270
+00:08:41.122 --> 00:08:46.034
 Then draw your own platform, take one box away, and say what happens.
