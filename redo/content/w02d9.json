@@ -1,7 +1,7 @@
 {
  "id": "w02d9",
  "title": "One decoder block, with shapes",
- "minutes": 45,
+ "minutes": 60,
  "goal": "By the end, you can give the shape after each step of a decoder block, find a silent shape bug, and explain RoPE.",
  "guess": {
   "q": "One layer of Llama 3 8B has attention and a feed-forward network. Where do most of the parameters of that layer sit?",
@@ -26,6 +26,10 @@
   {
    "term": "RMSNorm",
    "plain": "A norm that divides each token vector by its root mean square, then multiplies by a learned scale."
+  },
+  {
+   "term": "Feed-forward network",
+   "plain": "The second part of a block. It works on each token alone, and makes new facts from the facts that are there."
   },
   {
    "term": "Output head",
@@ -68,12 +72,12 @@
     1,
     3
    ],
-   "still": "3.98"
+   "still": "3.97"
   },
   {
    "h": "Same shape, wrong numbers",
    "q": "The shapes are right. So where does Jack lose his data?",
-   "body": "He loses it at the split into heads. Try it with numbers that you can read. In this small table, 11 to 14 belong to token 1, 21 to 24 to token 2, and 31 to 34 to token 3:\n\n```python\nimport numpy as np\nx = np.array([[11, 12, 13, 14], [21, 22, 23, 24], [31, 32, 33, 34]])   # (3, 4)\n\nx.reshape(2, 3, 2)[0]                      # wrong: head 1\n# [[11, 12], [13, 14], [21, 22]]           token 1 two times, token 3 never\n\nx.reshape(3, 2, 2).transpose(1, 0, 2)[0]   # right: head 1\n# [[11, 12], [21, 22], [31, 32]]           the first half of each token\n```\n\nBoth results have the shape (3, 2). `reshape` never moves a number. It only sets new borders in the stored order. `transpose` changes the order of the axes, and that is why the code needs both.\n\nIn a model, three learned matrices first make three tables from the token vectors: q, k and v. A query says what a token looks for, a key says what a token offers, and a value is what it gives. Each table is (3, 8), and the code splits all three in this way.\n\nLlama 3 8B adds one change: grouped-query attention, or GQA. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096). The KV cache, where a server keeps k and v of earlier tokens, is 4 times smaller.",
+   "body": "He loses it at the split into heads. Try it with numbers that you can read. In this small table, 11 to 14 belong to token 1, 21 to 24 to token 2, and 31 to 34 to token 3:\n\n```python\nimport numpy as np\nx = np.array([[11, 12, 13, 14], [21, 22, 23, 24], [31, 32, 33, 34]])   # (3, 4)\n\nx.reshape(2, 3, 2)[0]                      # wrong: head 1\n# [[11, 12], [13, 14], [21, 22]]           token 1 two times, token 3 never\n\nx.reshape(3, 2, 2).transpose(1, 0, 2)[0]   # right: head 1\n# [[11, 12], [21, 22], [31, 32]]           the first half of each token\n```\n\nBoth results have the shape (3, 2). `reshape` never moves a number. It only sets new borders in the stored order. `transpose` changes the order of the axes, and that is why the code needs both.\n\nIn a model, three learned matrices first make three tables from the token vectors: q, k and v. A query says what a token looks for, a key says what the token is, and a value is what it gives. Each table is (3, 8), and the code splits all three in this way.\n\nLlama 3 8B adds one change: grouped-query attention, or GQA. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096). The KV cache, where a server keeps k and v of earlier tokens, is 4 times smaller.",
    "refs": [
     {
      "title": "Llama 3 8B config.json",
@@ -86,7 +90,7 @@
     4,
     8
    ],
-   "still": "8.98",
+   "still": "8.97",
    "try": {
     "title": "See the two cuts",
     "minutes": 3,
@@ -103,27 +107,29 @@
    "q": "Each head has the right numbers. What does it do with them?",
    "steps": [
     9,
-    9
+    12
    ],
-   "still": "9.98",
+   "still": "12.97",
    "refs": [],
-   "body": "A head mixes the tokens in four lines. The shapes are for 3 tokens and 2 heads of 4 numbers:\n\n| Line | Shape |\n|---|---|\n| `scores = q @ k.transpose(0, 2, 1) / np.sqrt(4)` | (2, 3, 3) |\n| `scores[:, later] = -np.inf` | (2, 3, 3) |\n| `parts = softmax(scores)` over the last axis | (2, 3, 3) |\n| `mixed = parts @ v` | (2, 3, 4) |\n\nThen the code joins the heads back to (3, 8), and multiplies by an output matrix.\n\nWhy minus infinity? The softmax uses e to the power of the score, and e to minus infinity is 0. So a closed cell gets no part, and the other parts still add up to 1:\n\n```python\nsoftmax([2.0, 1.0, 0.1])      # [0.66, 0.24, 0.10]\nsoftmax([2.0, 1.0, -np.inf])  # [0.73, 0.27, 0.00]\n```\n\nWithout the closed cells, a token reads the answer that it must learn to predict. With this fault alone, the loss falls fast in training, and the model fails when it writes a new text.",
+   "body": "A head gives a score to each pair of tokens, turns each row of scores into shares, and mixes the tokens with these shares. Follow one row by hand first.\n\nTake three words from w02d5, with three numbers for each word. Is it a thing, an action, a small word? 1 means yes, and 0 means no:\n\n```text\n          thing action small\ncard        1     0      0\nwas         0     0      1\ndeclined    0     1      0\n```\n\n**One score.** The word `declined` looks for a thing: what was declined? So its query is 3, 0, 0. We made up the 3, and a larger number is a stronger wish. The key of a word is here simply its row. Multiply place by place, and add:\n\n```text\n            query  key of card\nthing         3  ×  1  =  3\naction        0  ×  0  =  0\nsmall word    0  ×  0  =  0\nscore                     3\n```\n\nA place gives points only if both lists have a number there. `was` and `declined` have a 0 at \"thing\", so both get the score 0.\n\n**One row of shares.** Softmax takes e to the power of each score, and e is about 2.7. So each result is above zero, also for a score below zero. Then softmax divides by the sum:\n\n```text\ncard      3 → 20  20 ÷ 22 = 0.91\nwas       0 →  1   1 ÷ 22 = 0.05\ndeclined  0 →  1   1 ÷ 22 = 0.05\nsum           22\n```\n\nThe exact shares add up to 1. Here you see 1.01, because the numbers are rounded.\n\n**One mix.** Now multiply the value of each word by its share. In this example, a thing and an action give what they are, and a small word gives only zeros:\n\n```text\n          share  thing action\ncard      0.91    × 1   × 0\nwas       0.05    × 0   × 0\ndeclined  0.05    × 0   × 1\nmix              0.91  0.05\n```\n\nThe third number of the mix is 0. So `declined` found its thing, the card.\n\n**All rows at the same time.** The code does this for each token and each head in four lines. The shapes are for 3 tokens and 2 heads of 4 numbers. The first line also divides by the square root of 4, and this keeps the scores small (w02d5):\n\n| Line | Shape |\n|---|---|\n| `scores = q @ k.transpose(0, 2, 1) / np.sqrt(4)` | (2, 3, 3) |\n| `scores[:, later] = -np.inf` | (2, 3, 3) |\n| `parts = softmax(scores)` over the last axis | (2, 3, 3) |\n| `mixed = parts @ v` | (2, 3, 4) |\n\nThen the code joins the heads back to (3, 8), and multiplies by an output matrix.\n\n**Why minus infinity?** A token must not see the tokens after it. So the code closes these cells before the softmax. If you take e to the power of minus infinity, you get 0. So a closed cell gets no share, and the other shares still add up to 1. This is the row of `was`, first without the closed cell and then with it:\n\n```python\nsoftmax([3, 0, 0])\n# [0.91, 0.05, 0.05]\nsoftmax([3, 0, -np.inf])\n# [0.95, 0.05, 0.00]\n```\n\nWithout the closed cells, a token reads the answer that it must learn to predict. With this fault alone, the loss falls fast in training, and the model fails when it writes a new text.",
    "try": {
-    "title": "Change the heads",
-    "minutes": 4,
+    "title": "Make the wish weaker",
+    "minutes": 5,
     "steps": [
-     "Predict the shapes for 5 tokens and 4 heads.",
-     "Run `uv run python w02/decoder_block.py --tokens 5 --heads 4`.",
-     "Compare the shapes with your guess."
+     "Copy `block_steps.py` from the Code section, and save it as `w02/block_steps.py`.",
+     "Run `uv run python w02/block_steps.py`. Compare block 1 of the output with the three calculations above.",
+     "Now `declined` looks for a thing with a 1 in place of the 3. On paper, calculate its three scores and its three shares.",
+     "In `ASK`, change the second row from `[3, 0, 0]` to `[1, 0, 0]`. Run the program, and compare block 1 with your paper.",
+     "Put the 3 back."
     ],
-    "expect": "With 5 tokens and 4 heads of 2 numbers, the split gives (4, 5, 2), and the scores are (4, 5, 5). After the join, the shape is (5, 8) again, and the logits are (5, 10)."
+    "expect": "The scores are 1, 0 and 0. e to the power gives 2.7, 1 and 1, and the sum is 4.7. So `card` gets 2.7 ÷ 4.7 = 0.58, and the other two words get 0.21 each. The program prints `parts:  0.58  0.21  0.21`. A weak wish gives a weak choice."
    },
    "next": "Attention mixes the tokens. What does the rest of the block do?"
   },
   {
    "h": "Add, normalize, then widen",
    "q": "Attention mixes the tokens. What does the rest of the block do?",
-   "body": "The rest is an add, a norm and a second network. Each half of a block is one line: x = x + f(norm(x)).\n\nThe add is the **residual connection**. It also helps the training. The gradient, the signal that tells each weight how to change, flows back through the adds. Without them, a deep stack is hard to train.\n\nFor the norm, Llama uses [RMSNorm](https://arxiv.org/abs/1910.07467): it divides each vector by its root mean square, then multiplies by a learned scale. For [3, 4], the root mean square is 3.54, so the result is [0.85, 1.13]. The original Transformer put the norm after the add. Most models now put it before each half. [Xiong et al.](https://arxiv.org/abs/2002.04745) show that this pre-norm order trains more stably.\n\nThe second half is the feed-forward network. Llama uses [SwiGLU](https://arxiv.org/abs/2002.05202):\n\n- Two matrices widen the vector from 4,096 to 14,336 numbers: a gate and an up projection.\n- The gate goes through silu, a smooth switch: 2 becomes 1.76, and -2 becomes -0.24. The result multiplies the up projection.\n- A third matrix brings the result back to 4,096 numbers.\n\nSo one layer has 3 × 4,096 × 14,336 = 176 million parameters here, and about a fifth of its numbers are in attention. At 2 bytes for each number, all 8 billion need about 16 GB of memory.",
+   "body": "The rest is an add, a norm and a second network. Each half of a block is one line: x = x + f(norm(x)). Here, f is attention in the first half, and the second network in the second half. Take one of these parts away, and you see what it is for.\n\n**Why add?** The mix for `declined` is 0.91, 0.05, 0. The simplest idea is that the mix replaces the row of the word. Compare this with an add:\n\n```text\n            row  replace  add\nthing        0     0.91   0.91\naction       1     0.05   1.05\nsmall word   0     0      0\n```\n\nWith replace, the word nearly forgets that it is an action. After a second block of this kind, only 0.02 is left. With the add, it is still an action, and it also has its thing. This add is the **residual connection**. It also helps the training: the signal that tells each parameter how to change (w02d8) flows back through the adds. Without them, a deep stack is hard to train.\n\n**Why a norm?** With each add, the numbers can grow. `card` is the first token, so it sees only itself, and its mix is its own row. Each block adds this row one more time:\n\n```text\nstart     1\nblock 1   1 + 1     = 2\nblock 2   2 + 2     = 4\nblock 3   4 + 4     = 8\nblock 10  512 + 512 = 1,024\n```\n\nThe query and the key both come from this row. If both are 10 times larger, their score is 10 × 10 = 100 times larger. This is what softmax does with it:\n\n| Two scores | Two shares |\n|---|---|\n| 1 and 0 | 73% and 27% |\n| 100 and 0 | 100% and 0% |\n\nOne word gets all, and the mix stops. So the block makes the numbers smaller before each part. One fixed number does not work, because one row is small and another row is large. Measure the size of each row first. A sum is no good measure: −7 and 7 give 0, and this row is not small. So multiply each number by itself. Take the row 1, 7:\n\n```text\nsquares  1 × 1 + 7 × 7 = 50\nmean     50 ÷ 2 = 25\nsize     5, because 5 × 5 = 25\ndivide   1 ÷ 5 = 0.2\n         7 ÷ 5 = 1.4\n```\n\nThe row 10, 70 has the size 50, and it also becomes 0.2 and 1.4. The size is gone, and the relation of the numbers stays: the second is 7 times the first. This is [RMSNorm](https://arxiv.org/abs/1910.07467), the norm of Llama. RMS means root mean square. Llama then multiplies by a learned scale.\n\nThe norm works on a copy, and the row itself goes to the add without a change. The original Transformer put the norm after the add. Most models now put it before each half. [Xiong et al.](https://arxiv.org/abs/2002.04745) show that this pre-norm order trains more stably.\n\n**Why a second network?** After attention, `declined` has about 1 at \"thing\" and about 1 at \"action\". Together, they are a new fact: something happened to a thing. We call it an event. `was` also took a part of `card`, so it has about 1 at \"thing\", but 0 at \"action\". It is no event.\n\nWe want one new number: 1 for an event, and 0 for no event. We leave out the norm here, to keep the numbers simple. Add the two facts, take 1 away, and cut each result below zero to zero:\n\n```text\n               sum  −1  cut\nno fact         0   −1   0\nonly a thing    1    0   0\nonly an action  1    0   0\nboth            2    1   1\n```\n\n- The sum alone fails: it gives a point to `was`. Attention cannot repair this, because its mix is also a sum.\n- Take 1 away, and one fact alone gives 0. But a word with no fact now gets −1, and the add takes something away from its row.\n- So one rule comes last: each number below zero becomes zero. Now the result is 1 only if both facts are there.\n\nThis is one question of the **feed-forward network**, the second half of the block. The network asks many such questions, and it works on each token alone. In the tiny model, a first table makes 16 new numbers from the 8 numbers of a token. Then comes the zero rule, which has the name ReLU. A second table brings the 16 numbers back to 8, so that the add fits. No person writes the questions: the training finds them.\n\n**What Llama does differently.** It uses [SwiGLU](https://arxiv.org/abs/2002.05202), with a softer rule and one more table:\n\n- Two matrices widen the vector from 4,096 to 14,336 numbers: a gate and an up projection.\n- The gate goes through silu, the softer form of the zero rule: 2 becomes 1.76, and -2 becomes -0.24. The result multiplies the up projection.\n- A third matrix brings the result back to 4,096 numbers.\n\nSo one layer has 3 × 4,096 × 14,336 = 176 million parameters here, and about a fifth of its numbers are in attention. At 2 bytes for each number, all 8 billion need about 16 GB of memory.",
    "try": {
     "title": "Count the parameters",
     "minutes": 3,
@@ -147,10 +153,10 @@
    ],
    "next": "The block is complete. How do its numbers become the next token?",
    "steps": [
-    10,
-    11
+    13,
+    20
    ],
-   "still": "11.98"
+   "still": "20.97"
   },
   {
    "h": "Two softmaxes",
@@ -165,10 +171,10 @@
    ],
    "next": "The scores still ignore the order of the tokens. What adds it?",
    "steps": [
-    12,
-    12
+    21,
+    21
    ],
-   "still": "12.98",
+   "still": "21.97",
    "try": {
     "title": "Change the temperature by hand",
     "minutes": 3,
@@ -183,16 +189,18 @@
   {
    "h": "Order, by rotation",
    "q": "The scores still ignore the order of the tokens. What adds it?",
-   "body": "A rotation adds the order, because attention alone has no sense of it (w02d5). The original Transformer added a fixed position vector to each embedding. Most open models now use [RoPE](https://arxiv.org/abs/2104.09864), rotary position embedding:\n\n1. It works on the queries and keys, after the projection.\n2. It takes their numbers in pairs.\n3. It rotates each pair by an angle: the position times a frequency. Each pair has its own frequency.\n\nCheck it with one pair. At frequency 1, position 5 turns the query by 5 radians, and position 3 turns the key by 3. The difference is 2. With the pair (1, 0) for both, the score is cos(5 - 3) = -0.42. For 105 and 103, it is cos(105 - 103), the same -0.42. In `w02/rope_check.py`, with more pairs, the score is 2.8867 for 5 and 3, for 105 and 103, and also for 5005 and 5003.\n\nThe frequencies come from a base, called `rope_theta` in a config. The RoPE paper uses 10,000, and Llama 3 uses 500,000. Think of the hands of a clock. Fast pairs are the second hand: they turn once every few tokens and track near order. Slow pairs are the hour hand: they turn once in tens of thousands of tokens or more, and they track far order. A larger base makes the slowest pairs slower, and that helps with long context.\n\nThe RoPE paper also notes a decay: scores tend to fall as the distance grows. This is one reason why a model can miss facts far from the question (w11d11).",
+   "body": "A rotation adds the order, because attention alone has no sense of it (w02d5). \"Dog bites man\" and \"man bites dog\" have the same three tokens, so each pair gets the same score in both. The score must also say how far apart two tokens are.\n\n**First try: multiply by the position.** Multiply the numbers of each token by its position. Then the score of two tokens gets both factors:\n\n| Positions | Steps apart | The score grows by |\n|---|---|---|\n| 5 and 3 | 2 | 5 × 3 = 15 |\n| 105 and 103 | 2 | 105 × 103 = 10,815 |\n\nThe distance is the same, but the two factors are very different. We need a calculation where only the distance counts.\n\n**Two numbers are an arrow.** Draw a point for two numbers. The first says how far to the right, and the second says how far up. The arrow goes from the middle to this point. So 1, 0 points to the right, and 0, 1 points up. Now calculate two scores:\n\n```text\nright, right  1 × 1 + 0 × 0 = 1\nright, up     1 × 0 + 0 × 1 = 0\n```\n\nFor arrows of the same length, the score says how near their directions are. Turn both arrows by the same angle: the angle between them stays, and so the score stays. For arrows of length 1, this score is the cosine of the angle (w02d4).\n\n**Turn by the position.** Now each position turns the arrow by 10 degrees. Both tokens start with the arrow 1, 0:\n\n```text\nplaces   angles     gap score\n5,3      50,30       20  0.94\n105,103  1050,1030   20  0.94\n5,1      50,10       40  0.77\n37,1     370,10     360  1.00\n```\n\nThe score is the cosine of the gap: cos(20°) = 0.94, and cos(40°) = 0.77. The first two rows are 2 steps apart, and they get the same score. The place in the text does not count. The third row is 4 steps apart, and its score is lower.\n\n**Many pairs, many speeds.** The last row shows a problem. After 36 positions, the arrow has made a full turn, so a far token looks like a near one. So a model takes the numbers of a query in many pairs, and each pair turns at its own speed. It does the same with the key. For example, a slow pair turns by 2 degrees for each position. After 36 positions it stands at 72 degrees, and not at the start. The value stays as it is, because it makes no score.\n\nThink of the hands of a clock. Fast pairs are the second hand: they turn once every few tokens and track near order. Slow pairs are the hour hand: they turn once in tens of thousands of tokens or more, and they track far order. This method is [RoPE](https://arxiv.org/abs/2104.09864), rotary position embedding. The original Transformer added a fixed position vector to each embedding, and most open models now use RoPE.\n\n**The code measures in radians.** A full turn is 360 degrees, or about 6.28 radians. So 1 radian is about 57 degrees. We chose 10 degrees for the example, and the fastest pair of a real model turns by 1 radian for each position:\n\n- Two steps are 2 radians, or about 115 degrees. This is more than 90 degrees, so the score is below zero: cos(2) = −0.42.\n- At 5 and 3 it is cos(5 − 3), and at 105 and 103 it is cos(105 − 103). Both are cos(2).\n\nThe script `w02/rope_check.py` does this with 64 pairs. Its score is 2.8867 for 5 and 3, for 105 and 103, and also for 5005 and 5003.\n\nThe speeds come from a base, called `rope_theta` in a config. The RoPE paper uses 10,000, and Llama 3 uses 500,000. A larger base makes the slowest pairs slower, and that helps with long context.\n\nThe RoPE paper also notes a decay: scores tend to fall as the distance grows. This is one reason why a model can miss facts far from the question (w11d11).",
    "try": {
-    "title": "Check RoPE by hand",
-    "minutes": 5,
+    "title": "Turn on paper, then with 64 pairs",
+    "minutes": 6,
     "steps": [
-     "Create `w02/rope_check.py` from the Code section.",
+     "On paper, take the positions 14 and 5, with 10 degrees for each position. Calculate the two angles, their difference and the score.",
+     "In `w02/block_steps.py`, change `(37, 1)` to `(14, 5)`. Run the program, and compare the last line with your paper.",
+     "Copy `rope_check.py` from the Code section, and save it as `w02/rope_check.py`.",
      "Run `uv run python w02/rope_check.py`.",
      "Run it again with `--base 500000`, and compare the wavelengths."
     ],
-    "expect": "The scores at (5, 3), (105, 103) and (5005, 5003) are all 2.8867. With base 10,000, the slowest pair turns once in 54,410 tokens. With 500,000, it turns once in about 2.56 million. The self-score falls from 128.0 at distance 0 to 26.2 at 1,024."
+    "expect": "The angles are 140 and 50 degrees, and the difference is 90. The arrows stand like \"right\" and \"up\", so the score is 0, and the program prints `score 0.00`. In `rope_check.py`, the scores at (5, 3), (105, 103) and (5005, 5003) are all 2.8867. With base 10,000, the slowest pair turns once in 54,410 tokens. With 500,000, it turns once in about 2.56 million. The self-score falls from 128.0 at distance 0 to 26.2 at 1,024."
    },
    "refs": [
     {
@@ -203,19 +211,26 @@
    ],
    "next": "How do you find such a bug in your own code?",
    "steps": [
-    13,
-    13
+    22,
+    25
    ],
-   "still": "13.98"
+   "still": "25.97",
+   "fig": {
+    "id": "turn",
+    "title": "Two steps apart give the same angle at each place",
+    "lead": "The same two tokens at two places in a text. Each position turns an arrow by 10 degrees.",
+    "caption": "q is the arrow of the query, and k is the arrow of the key. 1,050 degrees are two full turns and 330 degrees.",
+    "why": "the text speaks of arrows and angles, and a reader must see one time that both arrows turn and the gap stays"
+   }
   },
   {
    "h": "Four tests for one block",
    "q": "How do you find such a bug in your own code?",
    "steps": [
-    14,
-    15
+    26,
+    27
    ],
-   "still": "15.98",
+   "still": "27.97",
    "refs": [],
    "body": "Write one test for each question, on a table that you can check by eye:\n\n| Question | Test |\n|---|---|\n| Do the shapes fit? | `assert scores.shape == (H, T, T)` |\n| Does each head hold its tokens? | `assert np.allclose(heads[0, 2], x[2, :4])` |\n| Does each row add up to 1? | `assert np.allclose(parts.sum(axis=-1), 1)` |\n| Is the future closed? | `assert parts[:, 0, 1:].sum() == 0` |\n\nHere x is the table (3, 8) before the split, and `heads` is (2, 3, 4) after it. Only a wrong size stops Python by itself. The other three faults need the assert.\n\nFor the third question, print the sums. With `axis=1` in place of the last axis, the script gives rows with the sums 0.117, 0.526 and 2.357. A sum far from 1 tells you that the axis is wrong. The worksheet `shape_bugs.py` has the three quiet bugs of Jack, and one that stops Python.\n\nRun these tests before each training. They take less than a second, and a training can take hours.",
    "try": {
@@ -235,10 +250,10 @@
    "h": "When do you need this?",
    "q": "Do you need shapes in your daily work?",
    "steps": [
-    16,
-    18
+    28,
+    30
    ],
-   "still": "18.98",
+   "still": "30.97",
    "refs": [
     {
      "title": "NumPy: the absolute basics for beginners",
@@ -291,6 +306,12 @@
  "code": [
   {
    "lang": "python",
+   "title": "w02/block_steps.py",
+   "src": "# w02/block_steps.py\n# One decoder block in small steps: why it adds, why it has a norm, a feed-forward network and a rotation.\n# The words and their numbers are the ones of attention_steps.py. All numbers here are made up, so you can check them.\nimport math\n\n# Three questions about each word: is it a thing, an action, a small word? 1 is yes, 0 is no.\nOWN = {\"card\": [1, 0, 0], \"was\": [0, 0, 1], \"declined\": [0, 1, 0]}\nASK = [[0, 3, 0], [3, 0, 0], [3, 0, 0]]    # the query: a thing looks for an action, the others look for a thing\nGIVE = [[1, 0, 0], [0, 1, 0], [0, 0, 0]]   # the value: a small word gives nothing\n\n\ndef match(a, b):\n    \"\"\"The dot product: multiply place by place, and add.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef times(row, table):\n    \"\"\"A list times a table: take each table row as many times as the number says, and add.\"\"\"\n    return [sum(n * line[i] for n, line in zip(row, table)) for i in range(len(table[0]))]\n\n\ndef softmax(scores):\n    top = max(scores)\n    up = [math.exp(s - top) for s in scores]\n    return [u / sum(up) for u in up]\n\n\ndef attention(rows):\n    \"\"\"The mix for each word. A word sees only itself and the words before it. The key is the row itself.\"\"\"\n    mixes = []\n    for i, row in enumerate(rows):\n        seen = rows[:i + 1]\n        parts = softmax([match(times(row, ASK), key) for key in seen])\n        mixes.append(times(parts, [times(r, GIVE) for r in seen]))\n    return mixes\n\n\ndef add(a, b):\n    return [x + y for x, y in zip(a, b)]\n\n\ndef size(row):\n    \"\"\"The root mean square: each number times itself, the mean, then the square root.\"\"\"\n    return math.sqrt(sum(x * x for x in row) / len(row))\n\n\ndef norm(row):\n    return [x / size(row) for x in row]\n\n\ndef event(thing, action):\n    \"\"\"One new number of a feed-forward network: 1 only if both facts are there.\"\"\"\n    return max(0, thing + action - 1)\n\n\ndef turn(position, degrees=10):\n    \"\"\"The arrow (1, 0), turned by an angle that grows with the position.\"\"\"\n    angle = math.radians(position * degrees)\n    return [math.cos(angle), math.sin(angle)]\n\n\ndef main():\n    words, rows = list(OWN), list(OWN.values())\n    show = lambda row: \"  \".join(f\"{x:.2f}\" for x in row)\n\n    print(\"1. The row of \\\"declined\\\" in one head\")\n    scores = [match(times(OWN[\"declined\"], ASK), key) for key in rows]\n    print(\"  scores:\", scores, \"  e to the power:\", show([math.exp(s) for s in scores]))\n    print(\"  parts: \", show(softmax(scores)))\n    mix = attention(rows)[2]\n    print(\"  mix:   \", show(mix), \"  (thing, action, small word)\")\n\n    print(\"\\n2. Replace the row, or add to it?\")\n    print(\"  replace:\", show(mix), \"  after a second block:\", show(attention(attention(rows))[2]))\n    after = [add(r, m) for r, m in zip(rows, attention(rows))]\n    for word, row in zip(words, after):\n        print(f\"  add, {word:9}\", show(row))\n\n    print(\"\\n3. The numbers grow: \\\"thing\\\" of card after each block\")\n    grow, now = [], rows\n    for _ in range(10):\n        now = [add(r, m) for r, m in zip(now, attention(now))]\n        grow.append(round(now[0][0]))\n    print(\" \", grow)\n    for pair in ([1, 0], [100, 0]):\n        print(f\"  scores {pair}: parts {show(softmax(pair))}\")\n\n    print(\"\\n4. The norm divides a row by its size\")\n    for row in ([1, 7], [10, 70]):\n        print(f\"  {row}: size {size(row):.0f}, result {show(norm(row))}\")\n\n    print(\"\\n5. A new fact: a thing and an action together\")\n    for name, thing, action in ((\"no fact\", 0, 0), (\"only a thing\", 1, 0), (\"only an action\", 0, 1), (\"both\", 1, 1)):\n        print(f\"  {name:15} sum {thing + action}   minus one {thing + action - 1:2}   cut at zero {event(thing, action)}\")\n\n    print(\"\\n6. The order: multiply by the position, or turn?\")\n    print(\"  arrows (1, 0) and (1, 0):\", match([1, 0], [1, 0]), \"  (1, 0) and (0, 1):\", match([1, 0], [0, 1]))\n    for a, b in ((5, 3), (105, 103), (5, 1), (37, 1)):\n        print(f\"  positions {a:3} and {b:3}: multiply {a * b:6,}   angles {a * 10:5,} and {b * 10:5,}   \"\n              f\"difference {(a - b) * 10:3}   score {match(turn(a), turn(b)):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python w02/block_steps.py"
+  },
+  {
+   "lang": "python",
    "title": "w02/decoder_block.py",
    "src": "# w02/decoder_block.py\n\"\"\"One decoder block in numpy, Llama style: RMSNorm, attention with heads and RoPE, residuals, SwiGLU.\nThe weights are random, so the output means nothing. Watch the shapes.\nRun: uv run python w02/decoder_block.py\n     uv run python w02/decoder_block.py --tokens 5 --heads 4\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nVOCAB, D, FFN = 10, 8, 16        # vocabulary size, numbers per token vector, feed-forward width\nT = arg(\"--tokens\", 3)           # tokens in the prompt\nH = arg(\"--heads\", 2)            # attention heads; each head gets D // H numbers\nDH = D // H\nrng = np.random.default_rng(0)\n\n\ndef w(*shape):\n    return rng.normal(size=shape) / np.sqrt(shape[0])\n\n\ndef show(step, x):\n    print(f\"  {step:34} {str(x.shape):12}\")\n\n\ndef rms_norm(x, gain):\n    return x / np.sqrt((x ** 2).mean(axis=-1, keepdims=True) + 1e-5) * gain\n\n\ndef rope(x, base=10_000.0):\n    \"\"\"Rotate each pair of numbers by an angle that grows with the position (see w02/rope_check.py).\"\"\"\n    pos = np.arange(x.shape[-2])[:, None]\n    freq = base ** (-np.arange(0, x.shape[-1], 2) / x.shape[-1])\n    angle = pos * freq\n    a, b = x[..., 0::2], x[..., 1::2]\n    out = np.empty_like(x)\n    out[..., 0::2] = a * np.cos(angle) - b * np.sin(angle)\n    out[..., 1::2] = a * np.sin(angle) + b * np.cos(angle)\n    return out\n\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\n\nembed = w(VOCAB, D)\nWq, Wk, Wv, Wo = w(D, D), w(D, D), w(D, D), w(D, D)\nW_gate, W_up, W_down = w(D, FFN), w(D, FFN), w(FFN, D)\ng1, g2, g_final = np.ones(D), np.ones(D), np.ones(D)\nhead = w(D, VOCAB)                                     # the output head: one score per vocabulary token\n\nids = rng.integers(0, VOCAB, size=T)\nprint(f\"{T} tokens {ids.tolist()}, D = {D}, {H} heads of {DH}, feed-forward {FFN}, vocabulary {VOCAB}\\n\")\nshow(\"token ids\", ids)\nx = embed[ids]\nshow(\"embedding lookup\", x)\n\nprint(\" block, attention half\")\nh = rms_norm(x, g1)\nshow(\"RMSNorm\", h)\nq, k, v = h @ Wq, h @ Wk, h @ Wv\nshow(\"q = h @ Wq (k and v alike)\", q)\nq, k, v = (m.reshape(T, H, DH).transpose(1, 0, 2) for m in (q, k, v))\nshow(\"split into heads\", q)\nq, k = rope(q), rope(k)\nshow(\"RoPE on q and k\", q)\nscores = q @ k.transpose(0, 2, 1) / np.sqrt(DH)\nshow(\"scores = q @ k.T / sqrt(DH)\", scores)\nscores = np.where(np.triu(np.ones((T, T), dtype=bool), 1), -np.inf, scores)\nweights = softmax(scores)                              # softmax 1: over keys, per head and per query\nshow(\"softmax 1 over keys (causal)\", weights)\nmixed = weights @ v\nshow(\"weights @ v\", mixed)\njoined = mixed.transpose(1, 0, 2).reshape(T, D)\nshow(\"join heads\", joined)\nx = x + joined @ Wo\nshow(\"x + attention @ Wo (residual)\", x)\n\nprint(\" block, feed-forward half\")\nh = rms_norm(x, g2)\nshow(\"RMSNorm\", h)\ngate, up = h @ W_gate, h @ W_up\nshow(\"gate and up projections\", gate)\nact = gate / (1 + np.exp(-gate)) * up                  # SwiGLU: silu(gate) * up\nshow(\"silu(gate) * up\", act)\nx = x + act @ W_down\nshow(\"x + feed-forward (residual)\", x)\n\nprint(\" after the last block\")\nlogits = rms_norm(x, g_final) @ head\nshow(\"final norm, output head\", logits)\nprobs = softmax(logits[-1])                            # softmax 2: over the vocabulary, last row only\nshow(\"softmax 2 over vocabulary\", probs)\nprint(f\"\\nNext token: {int(probs.argmax())} with probability {probs.max():.2f}\")\n\nattn_params = 4 * D * D\nffn_params = 3 * D * FFN\nprint(f\"Parameters in this block: attention {attn_params}, feed-forward {ffn_params}, norms {2 * D}\")\n",
    "run": "uv run python w02/decoder_block.py",
@@ -324,20 +345,21 @@
    "Commit your work: `git add -A && git commit -m \"w02d9\"`."
   ],
   "hints": [
+   "For 5 tokens and 4 heads of 2 numbers, the split gives (4, 5, 2), and the scores are (4, 5, 5). After the join, the shape is (5, 8) again, and the logits are (5, 10).",
    "For BUG 1, the reshape must keep the numbers of each token together: (T, H, DH) first, then a transpose.",
    "For BUG 4, put minus infinity above the diagonal. `np.triu` with `k=1` finds those cells."
   ],
   "done_when": "All four checks in `w02/shape_bugs.py` pass. Your notes give the shapes for 5 tokens and 4 heads, and 41.9M and 176.2M for one Llama 3 8B layer."
  },
  "explain_back": {
-  "prompt": "In 3 to 4 sentences, walk a teammate through one decoder block, with shapes for T tokens and vectors of d numbers.",
-  "answer": "The block gets x as (T, d). It normalizes x, projects q, k and v, splits them into heads, and runs masked attention per head with RoPE on q and k. It joins the heads, projects back to (T, d), and adds the result to x. Then it normalizes again, runs the feed-forward network from d to a wider size and back, and adds that result too, so the output is (T, d) again."
+  "prompt": "In 4 to 6 sentences, walk a teammate through one decoder block, with shapes for T tokens and vectors of d numbers. Say what goes wrong without the add and without the norm.",
+  "answer": "The block gets x as (T, d). It normalizes x, projects q, k and v, splits them into heads, and runs masked attention per head with RoPE on q and k. It joins the heads, projects back to (T, d), and adds the result to x. Then it normalizes again, runs the feed-forward network from d to a wider size and back, and adds that result too, so the output is (T, d) again. Without the add, a word nearly loses its own numbers after one or two blocks. Without the norm, the numbers grow from block to block, and softmax gives everything to one token."
  },
  "recap": [
   "Token ids (T,) become embeddings (T, d). Every block keeps (T, d), so blocks stack.",
   "Attention splits q, k and v into heads. The scores are (heads, T, T). GQA gives k and v fewer heads.",
-  "Each half of a block is x = x + f(norm(x)): a pre-norm and a residual add.",
-  "The feed-forward network holds most parameters: 176M of about 218M per Llama 3 8B layer.",
+  "Each half of a block is x = x + f(norm(x)). The add keeps the facts of a word, and the norm stops the growth of the numbers.",
+  "Attention brings facts from other tokens, and the feed-forward network makes new facts from them. It holds 176M of the 218M parameters in a Llama 3 8B layer.",
   "Softmax 1 runs over keys inside attention. Softmax 2 runs over the vocabulary, and temperature acts only there.",
   "RoPE rotates pairs of numbers in q and k, so a score depends on the distance between tokens."
  ],
@@ -365,15 +387,15 @@
    "why": "Temperature divides the logits before the last softmax. Attention weights do not change."
   },
   {
-   "q": "With RoPE, why is the score the same for positions (5, 3) and (105, 103)?",
+   "q": "The same two words stand at the positions 205 and 203. With RoPE, is their score the same as at 5 and 3?",
    "options": [
-    "The model clips every position above 100 back to the start",
-    "The cache keeps only the last 100 tokens, so 105 becomes 5",
-    "RoPE adds the same position vector to every token in the prompt",
-    "The score depends only on the difference of the two angles"
+    "No, because the angles at 205 and 203 are much larger than at 5 and 3",
+    "No, because the score grows with the product of the two positions",
+    "Yes, because RoPE adds the same position vector to every token",
+    "Yes, because the difference of the two angles is the same in both"
    ],
    "answer": 3,
-   "why": "Both pairs are 2 tokens apart, so the angle difference is the same in every pair of numbers."
+   "why": "Both pairs are 2 tokens apart. With 10 degrees for each position, the angles are 2,050 and 2,030, or 50 and 30. The difference is 20 degrees each time, and only the difference counts."
   }
  ],
  "deeper": {

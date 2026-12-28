@@ -4,7 +4,7 @@
  "title": "One decoder block, with shapes",
  "style": 2,
  "claim": "A right shape does not prove right data. So test one value that you know, not only the size of the table.",
- "idea": "Jack writes one decoder block from scratch, because his team runs a model on its own server. The code runs, but the loss stays the same: a direct cut gives each head the wrong numbers. The comparison comes one time: six sheets of three hotel guests in one stack. Then the film goes through the block with three tokens, and Jack finds three quiet bugs with tests on the values.",
+ "idea": "Jack writes one decoder block from scratch, because his team runs a model on its own server. The code runs, but the loss stays the same: a direct cut gives each head the wrong numbers. The comparison comes one time: six sheets of three hotel guests in one stack. Then the film builds each part of the block from a try that fails, with three words of the lesson “Attention” and numbers for the head: why the block adds, why it needs a norm, a feed-forward network and a rotation. Then Jack finds three quiet bugs with tests on the values.",
  "map": [
   [
    "A token",
@@ -30,7 +30,9 @@
  "limits": [
   "The comparison explains only the cut into heads. The norm, the feed-forward network, the softmax and the rotation have no partner in it.",
   "A cook sees a wrong sheet when he reads it. Code does not see wrong numbers, and no error comes.",
-  "The loss, the parts of the softmax row and the sum with 2.0 and 0.1 are examples. The shapes, the row sums and the parameter counts come from the scripts and the worked example of the page."
+  "The words card, was and declined, their numbers, the queries and the values are made up, as in “Attention”. So are the row 1 and 7, the event with its minus one, and the ten degrees for each position. labs/w02/block_steps.py prints each result. The shapes, the row sums and the parameter counts come from the scripts and the worked example of the page.",
+  "Our example leaves out the division of the scores, the learned scale of the norm and the output table of attention. The norm has its own example, so the numbers of the event step are without it, and they are rounded to one and zero.",
+  "The zero rule is ReLU, the form of the first transformers. Llama uses SwiGLU: a softer rule and one more table."
  ],
  "poster": "7.5",
  "say": {
@@ -50,18 +52,18 @@
    6
   ],
   "job": [
-   14,
-   15
+   26,
+   27
   ],
   "when": [
-   16
+   28
   ],
   "dos": [
-   17
+   29
   ],
   "where": [
    2,
-   16
+   28
   ],
   "hard": {
    "what a shape says and does not say": [
@@ -74,10 +76,29 @@
     8
    ],
    "what the scores of a head are": [
-    9
+    9,
+    10,
+    11,
+    12
+   ],
+   "why the block adds": [
+    13
+   ],
+   "why it needs a norm": [
+    14,
+    15,
+    16
+   ],
+   "what the feed-forward network can do": [
+    17,
+    18,
+    19
    ],
    "why the order needs a rotation": [
-    13
+    22,
+    23,
+    24,
+    25
    ]
   },
   "open": [
@@ -187,42 +208,270 @@
    ]
   },
   {
-   "title": "A score for each pair",
-   "picture": "One head: three tokens against three tokens, the later ones closed, one row as parts of one.",
+   "title": "Three words with three numbers",
+   "picture": "Jack's editor goes to the next lines. Then a table fills row by row: card 1 0 0, was 0 0 1, declined 0 1 0. The columns are thing, action, small word. A small label: our example, shape (3, 3).",
    "lines": [
     "Another bug can hide in the next lines, so Jack follows the numbers through the block.",
+    "To make this easy, he takes three words from the lesson “Attention”: card, was, declined.",
+    "Each word has only three numbers. Is it a thing? Is it an action? Is it a small word?",
+    "One means yes, and zero means no.",
+    "Card is a thing: one, zero, zero.",
+    "Was is a small word: zero, zero, one.",
+    "Declined is an action: zero, one, zero.",
+    "The real code has eight numbers for each token, but it calculates in the same way.",
+    "One more name from that lesson: a layer is one such block."
+   ],
+   "more": {
+    "4": 0.5,
+    "5": 0.4,
+    "6": 0.4,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "A score for each pair",
+   "picture": "The query of declined (3, 0, 0) goes from key to key. At card: 3 x 1 = 3, the other places 0, sum 3. At was and at declined: 0. The three scores stand in one row: 3, 0, 0.",
+   "lines": [
     "A head gives each pair of tokens a score: how much does one token need the other?",
+    "For this, each token has two lists. The query says what it looks for.",
+    "The key says what it is. Here, the key is simply the row of the word.",
+    "Declined looks for a thing: what was declined? So its query is three, zero, zero.",
+    "Now its query meets the key of card. Multiply place by place, and add the results.",
+    "Why multiply? A place gives points only if both lists have a number there.",
+    "Three times one is three. The other two places give zero. So the score is three.",
+    "Was is not a thing, so three times zero gives zero.",
+    "And declined with itself also gives zero, because it is an action."
+   ],
+   "more": {
+    "4": 0.6,
+    "7": 1.0,
+    "8": 0.4,
+    "9": 0.6
+   }
+  },
+  {
+   "title": "Each row adds up to one",
+   "picture": "The table of nine scores, the three cells of later tokens closed. The row of declined comes out: 3, 0, 0, then 20, 1, 1, the sum 22, then 0.91, 0.05, 0.05 as three bars.",
+   "lines": [
     "Three tokens give a table of nine scores.",
     "A token must not see the tokens after it, so the code closes these cells.",
     "Then a function called softmax changes each row into parts that add up to one.",
-    "For example, token three takes six tenths from token two and three tenths from token one.",
-    "The last tenth comes from token three itself.",
-    "With these parts, the head mixes the numbers of the tokens."
-   ]
+    "Take the row of declined: three, zero, zero.",
+    "First, softmax takes e to the power of each score, and e is about two point seven.",
+    "So each result is above zero, also for a score below zero. Here you get twenty, one and one.",
+    "Then it divides by the sum. Twenty and one and one is twenty-two.",
+    "Card gets twenty of twenty-two. That is zero point nine one.",
+    "Was and declined each get one of twenty-two, about zero point zero five."
+   ],
+   "more": {
+    "4": 0.4,
+    "6": 0.9,
+    "7": 0.6,
+    "8": 0.9,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "The mix for one word",
+   "picture": "The three parts 0.91, 0.05, 0.05 stand beside the values of the three words: card 1 0 0, was 0 0 0, declined 0 1 0. Column thing lights up: 0.91. Column action lights up: 0.05. The mix is 0.91, 0.05, 0.",
+   "lines": [
+    "With these parts, the head mixes the numbers of the tokens.",
+    "Each token has a third list for this, the value: what it gives to the others.",
+    "In our example, a thing and an action give what they are. A small word gives only zeros.",
+    "Start with the column thing. Only card has a one there.",
+    "Zero point nine one times one is zero point nine one.",
+    "Now the column action. Only declined itself has a one there.",
+    "Zero point zero five times one is zero point zero five.",
+    "So this is the mix for declined: much thing, and nearly no action.",
+    "It found its thing: the card."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.9,
+    "7": 0.9,
+    "8": 0.5
+   }
   },
   {
    "title": "Add, do not replace",
-   "picture": "A row of numbers, a small change, and the sum.",
+   "picture": "The row of declined: 0, 1, 0. First try, with a red sign: the mix 0.91, 0.05, 0 takes its place, and the bar action falls from 1 to 0.05. Then the row stays, and the mix is added: 0.91, 1.05, 0, with a green tick.",
    "lines": [
     "Now attention has a result, and it does not replace the input.",
+    "Why not? Try it with declined. Its own row says: action, one.",
+    "The mix says: action, zero point zero five.",
+    "If the mix replaces the row, the word nearly forgets that it is an action.",
+    "If the next block does the same, this number gets even smaller.",
+    "So the block keeps the row.",
     "It adds the result to the input.",
-    "For example, the input is two, the result is one tenth, and the output is two point one.",
+    "For action, one plus zero point zero five is one point zero five.",
+    "For thing, zero plus zero point nine one is zero point nine one.",
+    "So the word is still an action, and now it also has its thing.",
     "This is called a residual connection.",
-    "So the first text is not lost, also after thirty-two blocks.",
+    "So the first text is not lost, also after thirty-two blocks."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.7,
+    "4": 0.7,
+    "8": 0.9,
+    "9": 0.9,
+    "10": 0.6,
+    "11": 0.6
+   }
+  },
+  {
+   "title": "The numbers grow",
+   "picture": "The row of card, 1 0 0, goes through block after block: 1, 2, 4, 8, then 1,024 after ten blocks, and the bar leaves the picture. Then two pairs of scores: 1 and 0 give 73% and 27%; 100 and 0 give 100% and 0%, red.",
+   "lines": [
+    "But when each block adds something, the numbers can grow.",
+    "Look at card. It is the first token, so it sees only itself.",
+    "So its mix is its own row, and the block adds this row one more time.",
+    "One plus one is two. The next block makes four, and the next one makes eight.",
+    "What do you get after ten blocks?",
+    "More than one thousand.",
+    "Why is this bad? The query and the key come from this row, so both grow with it.",
+    "If both are ten times larger, the score is ten times ten: one hundred times larger.",
+    "Take two scores: one and zero. Softmax gives seventy-three and twenty-seven percent.",
+    "Now take one hundred and zero. The first word gets all, and the other one gets nothing.",
+    "So large numbers stop the mix: each token listens to one word only."
+   ],
+   "more": {
+    "4": 0.7,
+    "5": 1.8,
+    "6": 1.0,
+    "8": 0.9,
+    "9": 0.9,
+    "10": 1.0
+   }
+  },
+  {
+   "title": "How large is a row?",
+   "picture": "A row with two numbers, 1 and 7, as bars. Under it, one operation after the other: 1 x 1 = 1, 7 x 7 = 49, the sum 50, half of it 25, and 25 = 5 x 5. The size 5 stands at the side of the row.",
+   "lines": [
+    "So the numbers must get smaller before each part. But how much smaller?",
+    "One fixed number does not help, because one row is small and another one is large.",
+    "So first measure the size of the row itself. Take a row with two numbers: one and seven.",
+    "The first idea is to add them. But a row can also have minus seven and seven.",
+    "Their sum is zero, and this row is not small.",
+    "So multiply each number by itself. The result is never below zero.",
+    "One times one is one. Seven times seven is forty-nine.",
+    "The sum is fifty. We have two numbers, so the mean is twenty-five.",
+    "But we multiplied each number by itself, so now go back: five times five is twenty-five.",
+    "So the size of this row is five."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.8,
+    "7": 0.8,
+    "8": 0.8,
+    "9": 0.7,
+    "10": 0.8
+   }
+  },
+  {
+   "title": "The norm divides by the size",
+   "picture": "The row 1 and 7 is divided by 5: 0.2 and 1.4. Then the row 10 and 70 is divided by 50: also 0.2 and 1.4. Then the block: the row goes straight on, and a copy goes through the norm into attention.",
+   "lines": [
+    "Now divide the row by its size. One of five is zero point two.",
+    "Seven of five is one point four.",
+    "Next, take a row that is ten times larger: ten and seventy. Its size is fifty.",
+    "What do you get now?",
+    "Ten of fifty is zero point two, and seventy of fifty is one point four: the same row.",
+    "The second number is still seven times the first one. Only the size is gone.",
+    "This calculation is called the norm.",
+    "The block uses it on a copy, and the row itself keeps its numbers.",
     "And before each part, a norm keeps the numbers in a stable range, not too big and not too small."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.7,
+    "3": 0.4,
+    "4": 1.8,
+    "5": 1.0,
+    "6": 0.6,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "One fact from two facts",
+   "picture": "The rows of was and declined after attention, rounded: was: thing 1, action 0; declined: thing 1, action 1. A new empty column, event. First try: the sum gives 1 and 2, and the 1 of was gets a red sign.",
+   "lines": [
+    "After attention, go back to declined. It has about one at thing, and about one at action.",
+    "To keep the numbers simple, we leave out the norm here, and we use one for both.",
+    "Together, these are a new fact: something happened to a thing. We call it an event.",
+    "The next block can find it more easily if it has its own number.",
+    "So we want a new number: one for an event, and zero for no event.",
+    "The first try is a sum. For declined, one plus one is two.",
+    "Now look at was. It also took a part of card, so it has about one at thing.",
+    "But it has zero at action. One plus zero is one.",
+    "So was gets a point, and it is no event.",
+    "Attention cannot repair this. Its mix only adds parts, so each half still counts alone."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.4,
+    "6": 0.7,
+    "8": 0.8,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "Take one away, and stop at zero",
+   "picture": "A small table with four rows: no fact, only a thing, only an action, both. The columns fill one after the other: the sum 0, 1, 1, 2; minus one: -1, 0, 0, 1; the zero rule: 0, 0, 0, 1. Only the last row gets a green tick.",
+   "lines": [
+    "One fact alone must give zero. So take one away from each sum.",
+    "For declined, two minus one is one. For was, one minus one is zero. Both are right.",
+    "Now take a word with no thing and no action. Zero minus one is minus one.",
+    "But the block adds the result to the row. So minus one takes something away.",
+    "No event must change nothing. So make one more rule: each number below zero becomes zero.",
+    "Test it with a word that has only an action. What do you get?",
+    "Zero plus one is one, and minus one is zero. Right again: no event.",
+    "So the new number is one only if both facts are there.",
+    "A sum alone cannot do this. The zero rule makes the difference."
+   ],
+   "more": {
+    "2": 0.9,
+    "3": 0.7,
+    "4": 0.5,
+    "5": 0.8,
+    "6": 1.8,
+    "7": 1.0,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "The feed-forward network",
+   "picture": "One row of eight numbers goes through a first table and becomes sixteen, each one with its own small question. The zero rule makes the numbers below zero grey. A second table makes eight again, and they are added to the row. The other tokens stay untouched.",
+   "lines": [
+    "The second part of the block is the feed-forward network.",
+    "It does this calculation, but with many questions at the same time.",
+    "It works on each token alone: eight numbers become sixteen, and then eight again.",
+    "A first table makes the sixteen new numbers. Each one looks for its own group of facts.",
+    "Then comes the zero rule: each number below zero becomes zero.",
+    "A second table turns them into eight numbers, because the block must add them to the row.",
+    "So attention brings facts from other tokens, and this network makes new facts from them.",
+    "No person writes these questions. The model learns them in its training.",
+    "Many real models, such as Llama, use a softer form of the zero rule."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.4,
+    "5": 0.3,
+    "7": 0.6
+   }
   },
   {
    "title": "The larger half",
-   "picture": "The feed-forward network: eight numbers, sixteen, eight. Then two bars with the size of attention and feed-forward.",
+   "picture": "Two bars with the size of attention and feed-forward in one block of Llama 3 8B: 42 million and 176 million.",
    "lines": [
-    "The second part of the block is the feed-forward network.",
-    "It works on each token alone: eight numbers become sixteen, and then eight again.",
     "The team of Jack runs a real model: Llama three, with eight billion parameters.",
     "Parameters are the numbers that a model learns, and they fill the memory of the server.",
     "In each block, attention has about forty-two million of them.",
     "The feed-forward network has about one hundred and seventy-six million, four times as many."
-   ]
+   ],
+   "more": {
+    "4": 0.6
+   }
   },
   {
    "title": "From the last block to the next token",
@@ -238,17 +487,88 @@
   },
   {
    "title": "The order of the tokens",
-   "picture": "Two sentences with the same words, then two arrows that turn with the position.",
+   "picture": "Two sentences with the same words: dog bites man, man bites dog. Then the first try, with a red sign: positions 5 and 3 give 15, positions 105 and 103 give 10,815, and both pairs are two steps apart.",
    "lines": [
     "One part is still missing: attention does not see the order of the tokens.",
     "Dog bites man, and man bites dog: the same three tokens give the same scores.",
+    "So the score must also depend on the positions: how far are two tokens apart?",
+    "First try: multiply the numbers of each token by its position.",
+    "At five and three, the score gets five times three: it is fifteen times larger.",
+    "The next pair stands at one hundred and five and one hundred and three.",
+    "Its score gets more than ten thousand times larger.",
+    "But both pairs are two steps apart. So their scores must be the same.",
+    "We need a calculation where only the distance counts."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.7,
+    "7": 0.8,
+    "8": 0.5
+   }
+  },
+  {
+   "title": "Two numbers are an arrow",
+   "picture": "A cross of two axes. Two arrows to (1, 0) lie on each other: 1 x 1 + 0 x 0 = 1. One turns up to (0, 1): 1 x 0 + 0 x 1 = 0. Then both arrows turn together, and the angle between them stays.",
+   "lines": [
     "Two numbers make a point, and the model can turn a point by an angle.",
+    "Draw an arrow from the middle to this point.",
+    "Take two arrows that both point to the right. Each one has the numbers one and zero.",
+    "Calculate their score. One times one is one, zero times zero is zero, so the score is one.",
+    "Now turn one of them by ninety degrees, so it points up. Its numbers are zero and one.",
+    "One times zero is zero, and zero times one is zero. So the score is zero.",
+    "So the score of two arrows says how near their directions are.",
+    "Now turn both arrows by the same angle. Does the score change?",
+    "No. The angle between them is still the same."
+   ],
+   "more": {
+    "4": 0.9,
+    "6": 0.9,
+    "7": 0.6,
+    "8": 1.6,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Turn by the position",
+   "picture": "Two arrows on a dial with ten degrees for each position. Positions 5 and 3: 50 and 30 degrees, between them 20, score 0.94. Positions 105 and 103: 1,050 and 1,030, between them 20, score 0.94. Positions 5 and 1: 40 degrees, score 0.77.",
+   "lines": [
+    "This is what the model needs.",
     "So it turns the numbers of each token, and the angle grows with the position.",
+    "In our example, each position turns the arrow by ten degrees.",
+    "Position five gives fifty degrees, and position three gives thirty.",
+    "The difference is twenty degrees.",
+    "Now the other pair. One hundred and five gives one thousand and fifty degrees.",
+    "One hundred and three gives one thousand and thirty. The difference is again twenty.",
     "Attention compares two tokens, and only the difference of their angles counts.",
-    "Take positions five and three, and then one hundred and five and one hundred and three.",
     "Both pairs are two steps apart, so both get the same score.",
+    "This score is the cosine from the lesson “Embeddings”. For twenty degrees, it is zero point nine four.",
+    "Four steps are forty degrees, and the score falls to zero point seven seven."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.7,
+    "7": 1.0,
+    "9": 0.4,
+    "10": 0.7
+   }
+  },
+  {
+   "title": "Many pairs, many speeds",
+   "picture": "The arrow goes on: after 36 positions it stands at the start again, red sign. Then three dials side by side, a fast one, a middle one and a slow one. Query and key go through the dials, the value goes past them.",
+   "lines": [
+    "One problem is left. Ten degrees, thirty-six times, is one full turn.",
+    "So after thirty-six positions, the arrow is back at the start.",
+    "Then a far token looks like a near one.",
+    "So a real model uses many pairs of numbers, and each pair turns at its own speed.",
+    "A fast pair shows small distances. A slow pair is not back at the start after thirty-six steps, so it shows large ones.",
+    "The model turns only the query and the key, because only they make the score.",
     "This method is called RoPE."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.7,
+    "5": 0.5
+   }
   },
   {
    "title": "The full job: test the values",
@@ -318,5 +638,6 @@
     "Write one assert for it."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

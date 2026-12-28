@@ -3,9 +3,10 @@
   var k = KIT, S = k.S, t = k.studio, WORD = ['dog', 'bites', 'man'], FILL = ['#2E5FB4', '#C6D9F6', '#F3F6FB'], R = 46, RH = 40, ALL = [0, 1, 2, 3, 4, 5], IN = 92, OUT = 500, BK = 326, BH = 80, sc;
   // piece i: word i >> 1, half i % 2. The wrong cut gives the first three pieces to the left column and the others to the right one
   var goal = function (i) { return [i > 2 ? 1 : 0, i % 3]; };
+  k.dir = '';
   // the terminal: one run of the block, then the training. The loss must fall, but it stays
   var body = function (b, T) {
-    var x = b.x, y = b.y, D = T.dark, ln = function (id, v, q, c) { return T.cmd('t' + id, x, y + v, q.replace(/ /g, '&nbsp;'), { c: c, z: 21 }); };
+    var x = b.x, y = b.y, D = T.dark, ln = function (id, v, q, c) { return T.cmd('t' + id, x, y + v, q[0] === '$' ? q : q.replace(/ /g, '&nbsp;'), { c: c, z: 21 }); };
     return ln('a', 0, '$ uv run python block.py') + ln('b', 50, 'text:      Dog bites man', '#fff') + ln('c', 84, 'shape in:  (3, 8)', '#fff') + ln('d', 134, 'shape out: (3, 8)', '#fff') + T.did('te', x, y + 168, 'No error', { ok: 1 })
       + ln('f', 238, '$ uv run python train.py') + ln('g', 288, 'step  100   loss 2.31', '#fff') + ln('h', 322, 'step  500   loss 2.30', '#fff') + ln('i', 356, 'step 2000   loss 2.31', '#fff') + T.card2('tj', x, y + 420, b.w, 'The loss must fall', 'It learns nothing', 'bad');
   };

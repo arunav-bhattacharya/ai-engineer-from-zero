@@ -1,22 +1,23 @@
-/* Steps 1 to 9: the code runs, a shape, the block and its heads, the direct cut, the sheets of the guests, the two steps, the scores, the residual */
+/* Steps 2 to 8: the code runs, a shape, the block and its heads, the sheets of the guests, the direct cut, the two steps */
 (function () {
   var k = KIT, S = k.S, t = k.w, w = k.work, u = k.dv, KP = w.KP, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, BAD = k.BAD, B = w.B, C = k.tokd, G = w.G, BADT = w.BAD, J = k.CAST.Jack, L = t.L;
   var tab = function (x, y, z, o, n) { return t.gr(x, y, n || 3, 8, z, function (r) { return t.C[r]; }, o); };
 
   // step 2: the code runs, the loss stays
   S[2] = function () {
+    k.dir = 'block';
     var s = t.desk(J, 190, 330, 1.6, { on: 0, now: ['1@jack'] }, 'Jack'), X = 390, W = 420, Z = 838;
-    s += w.card(96, 470, 262, ['Server of the team', 'Runs Llama 3 8B'], { on: 0, now: ['1@server'] });
+    s += k.duoI('node', 96, 440, 270, 'Team server', 'Runs Llama 3', { on: 0, now: ['1@server'] });
     s += w.ide(X, 112, W, 262, 'block.py', { on: 0, now: ['2@writes'] }) + [[C.k('def') + ' ' + C.f('block') + '(x):', '@writes'], ['  x = x + ' + C.f('attention') + '(x)', '@block'], ['  x = x + ' + C.f('network') + '(x)', '@scratch'], ['  ' + C.k('return') + ' x', '@scratch']].map(function (q, i) { return w.src(X + 12, 188 + i * 44, W - 24, i + 1, q[0], { on: i ? 2 : 0, wait: i ? L(2, q[1]) + (i === 3 ? 300 : 0) : 0 }); }).join('');
     s += [0, 1, 2, 3].map(function (i) { return part('<rect class="hl" x="' + (Z - 6) + '" y="' + (112 + i * 70) + '" width="358" height="62" rx="11"/><rect class="sheet" x="' + Z + '" y="' + (118 + i * 70) + '" width="346" height="50" rx="9"/>' + text(Z + 173, 151 + i * 70, ['Block 1', 'Block 2', 'Block 3', '. . . and many more'][i], { a: 'middle', s: w.bold }), KP({ on: 0, now: ['1@inside'], wait: 300 + i * 220 })); }).join('');
-    s += w.term(X, 402, 794, 222, 'Training', { on: 2, wait: '@trains', now: ['2@trains'] }) + w.cmd(X + 12, 476, 770, '$ uv run python train.py', { on: 2, wait: '@trains+300' }) + ['step  100   loss 2.31', 'step  500   loss 2.30', 'step 2000   loss 2.31'].map(function (q, i) { return w.cmd(X + 12, 516 + i * 38, 400, q, { on: 3, now: ['3@number', '4@same'], wait: L(3, '@number') + i * 500 }); }).join('');
+    s += w.term(X, 402, 794, 222, 'Training', { on: 2, wait: '@trains', now: ['2@trains'] }) + w.typ('ty2', X + 12, 476, 770, '$ uv run python train.py', { on: 2, wait: '@trains' }, L(2, '@trains') + 350, 42) + ['step  100   loss 2.31', 'step  500   loss 2.30', 'step 2000   loss 2.31'].map(function (q, i) { return w.cmd(X + 12, 516 + i * 38, 400, q, { on: 3, now: ['3@number', '4@same'], wait: L(3, '@number') + i * 500 }); }).join('');
     s += part('<text class="mono term" x="860" y="516">no error</text>', { on: 4, cls: 'code dark', wait: '@error' }) + part('<text class="mono term" x="860" y="554" style="fill:#FF6B5E">The loss must fall</text>', { on: 3, cls: 'code dark', wait: '@fall' });
     s += part(label(0, 602, 'Where is the fault?', null, { left: 96 }), { on: 5, now: ['5@where'], wait: '@where' });
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 5);
   };
 
   // 3D diagrams: the pieces of the three words from the opening, as solid blocks, and one glass tray for each head
-  var v3 = k.low, CAM = [2600, '40% 30%'], INK = '#1B2438', C3 = [['#B4C7F0', '#96B0E4', '#829FDA', '#6280BD', INK], ['#AEDDD7', '#90CBC4', '#7ABAB2', '#57968E', INK], ['#D3C8F0', '#BFB1E5', '#AD9DD9', '#8775BB', INK]], P3 = [['#DDE6FA', '#CEDAF5', '#BECDEF', '#98ABD8', INK], ['#D9F0EC', '#C8E7E2', '#B5DBD5', '#86B9B1', INK], ['#EDE7FA', '#E1D9F5', '#D3C8EE', '#AA9AD4', INK]];
+  var v3 = k.low, CAM = [8000, '50% 45%'], INK = '#1B2438', C3 = [['#B4C7F0', '#96B0E4', '#829FDA', '#6280BD', INK], ['#AEDDD7', '#90CBC4', '#7ABAB2', '#57968E', INK], ['#D3C8F0', '#BFB1E5', '#AD9DD9', '#8775BB', INK]], P3 = [['#DDE6FA', '#CEDAF5', '#BECDEF', '#98ABD8', INK], ['#D9F0EC', '#C8E7E2', '#B5DBD5', '#86B9B1', INK], ['#EDE7FA', '#E1D9F5', '#D3C8EE', '#AA9AD4', INK]];
   var put = function (id, P) { v3.move(id, false, [[0, P]]); }, off = function (P) { return Object.assign({}, P, { o: 0 }); }, pc = function (id, i, W, H, name) { return v3.solid(id, name || (i >> 1) + 1 + 'ab'[i % 2], W || 98, H || 44, (i % 2 ? P3 : C3)[i >> 1], { d: 30, fs: 24, r: 12 }); };
   // a piece flies from one place to another one: it comes nearer on its way
   var fly = function (P, Q, a, ms) { ms = ms || 850; return [[0, off(P)], [a, off(P)], [a + 80, P, v3.IO], [a + ms * .5, { x: (P.x + Q.x) / 2, y: Math.min(P.y, Q.y) - 26, z: 130, rx: P.rx, ry: P.ry }, v3.IO], [a + ms, Q]]; };
@@ -45,7 +46,7 @@
     s += [0, 1].map(function (h) { return part(text(H[h] + 129, 326, 'Head ' + (h + 1), { a: 'middle', s: w.bold }), KP({ on: 5, wait: L(5, '@two') + h * 300 })) + t.txt(H[h] + 129, 610, '4 numbers each', { on: 6, wait: '@four' }, { a: 'middle' }) + t.txt(H[h] + 129, 472, '?', { on: 5, off: '6@four', wait: L(5, '@side') + h * 300 }, { a: 'middle', s: 'font-weight:650;font-size:52px' }); }).join('');
     s = v3.scene(v3.solid('b4a', 'Block', 158, 78, 'white', { d: 66, fs: 24, r: 16 }) + v3.solid('b4b', 'Next block', 176, 78, 'white', { d: 66, fs: 24, r: 16 }) + [0, 1].map(function (h) { return v3.glass('g4' + h, 226, 218, '', { d: 74, r: 24, e: 7 }) + [0, 1, 2].map(function (i) { return pc('p4' + h + i, i * 2 + h, 176, 48, WORDS[i]); }).join(''); }).join(''), { on: 0 }, 'c4', CAM) + s;
     s += part(label(922, 262, 'How does he cut the table?'), { on: 7, now: ['7@cut'], wait: '@cut' });
-    var BA = { x: 427, y: y + 2, rx: -10, ry: -12 }, BB = { x: 925, y: y + 2, rx: -10, ry: -12 }, GP = function (h) { return { x: H[h] + 129, y: 456, rx: -10, ry: -10 }; }, in4 = function (h, i) { return v3.on(GP(h), { x: 0, y: -64 + i * 64, z: -16 }); }, go = {};
+    var BA = { x: 427, y: y + 2, rx: -10, ry: 0 }, BB = { x: 925, y: y + 2, rx: -10, ry: 0 }, GP = function (h) { return { x: H[h] + 129, y: 456, rx: -10, ry: 0 }; }, in4 = function (h, i) { return v3.on(GP(h), { x: 0, y: -64 + i * 64, z: -16 }); }, go = {};
     for (var n = 0; n < 8; n++) (function (n) { go[n] = function (mv) {
       put('b4a', BA); put('b4b', n >= 2 ? BB : off(BB)); [0, 1].forEach(function (h) { put('g4' + h, n >= 5 ? GP(h) : off(GP(h))); [0, 1, 2].forEach(function (i) { put('p4' + h + i, n >= 6 ? in4(h, i) : off(in4(h, i))); }); });
       if (n === 1) v3.move('b4a', mv, [[0, BA], [L(1, '@block'), BA, v3.IO], [L(1, '@block') + 350, Object.assign({}, BA, { z: 70 }), v3.IO], [L(1, '@block') + 950, BA]]);
@@ -72,7 +73,7 @@
     s += [[1, 1], [2, 0], [2, 1]].map(function (q, j) { var o = { on: 6, now: j ? ['6@three'] : [], wait: j * 150 }; return t.txt(H + 204, yy[j] + 299, 'Token ' + (q[0] + 1), o); }).join('');
     s += part(label(0, 352, 'No token 3', null, { left: H + 204 }), { on: 6, now: ['6@nothing'], wait: '@nothing' });
     s += u.duo(X, 530, 324, 'Shape: right', 'No error comes', { on: 7, now: ['7@right'], wait: '@shape' }, '#7FA487', 0, { on: 7, wait: '@error' }) + u.duo(X + 348, 530, 324, 'Numbers: wrong', 'Token 3 is not in head 1', { on: 7, now: ['7@wrong'], wait: '@numbers' }, RED);
-    var row = function (i, cut) { return { x: X + 49 + i * 104 + (cut && i > 2 ? 26 : 0) + (cut ? 0 : 13), y: 408, rx: -12, ry: -4 }; }, GP = function (h) { return { x: H + 98, y: 258 + h * 270, rx: -10, ry: -12 }; }, inT = function (i) { return v3.on(GP(i > 2 ? 1 : 0), { x: 0, y: -54 + (i % 3) * 54, z: -16 }); }, go = {};
+    var row = function (i, cut) { return { x: X + 49 + i * 104 + (cut && i > 2 ? 26 : 0) + (cut ? 0 : 13), y: 408, rx: -12, ry: 0 }; }, GP = function (h) { return { x: H + 98, y: 258 + h * 270, rx: -10, ry: 0 }; }, inT = function (i) { return v3.on(GP(i > 2 ? 1 : 0), { x: 0, y: -54 + (i % 3) * 54, z: -16 }); }, go = {};
     for (var n = 0; n < 8; n++) (function (n) { go[n] = function (mv) {
       [0, 1].forEach(function (h) { put('g7' + h, n >= 4 ? GP(h) : off(GP(h))); }); for (var j = 0; j < 6; j++) { put('p7' + j, n >= 3 || !j ? row(j, n >= 4) : off(row(j))); put('q7' + j, n >= (j > 2 ? 6 : 5) ? inT(j) : off(inT(j))); }
       if (n === 3) for (j = 1; j < 6; j++) v3.move('p7' + j, mv, v3.slide(row(j), L(3, '@long') + (j - 1) * 170, 520, 200));
@@ -134,7 +135,7 @@
     s += t.h(436, 486, y(1) + 21, { on: 3, wait: '@reshape' }) + t.h(724, 800, y(1) + 21, { on: 5, wait: '@swap' }) + t.shape(604, 530, '(3, 2, 4)', { on: 3, now: ['3@three'], wait: '@three' }) + t.txt(604, 586, 'A row is one token', { on: 4, wait: '@row' }, { a: 'middle' }) + t.shape(208, 530, '(3, 8)', { on: 0 });
     s += [0, 1].map(function (h) { return t.bt(902 + h * 190, y(0) - 4, 'Head ' + (h + 1), { on: 5, wait: '@swap' }, 'middle'); }).join('') + v3.scene([0, 1].map(function (h) { return v3.glass('g8' + h, 150, 196, '', { d: 70, r: 24, e: 7 }); }).join('') + [0, 1, 2, 3, 4, 5].map(function (i) { return pc('p8' + i, i) + pc('q8' + i, i, 108, 46); }).join(''), { on: 0 }, 'c8', CAM);
     s += t.shape(997, 568, '(2, 3, 4)', { on: 7, now: ['7@shape'], wait: '@two' }) + t.txt(997, 622, 'Now the numbers are right', { on: 7, wait: '@now' }, { a: 'middle', s: w.G.s });
-    var tk = function (j) { return { x: 548 + (j % 2) * 108, y: y(j >> 1) + 21, rx: -12, ry: -4 }; }, gd = function (j) { return { x: 250 + (j % 2) * 112, y: y(j >> 1) + 21, z: 20, rx: -12, ry: -4 }; }, GP = function (h) { return { x: 902 + h * 190, y: 444, rx: -10, ry: -12 }; }, inT = function (j) { return v3.on(GP(j % 2), { x: 0, y: -54 + (j >> 1) * 54, z: -16 }); }, go = {};
+    var tk = function (j) { return { x: 548 + (j % 2) * 108, y: y(j >> 1) + 21, rx: -12, ry: 0 }; }, gd = function (j) { return { x: 250 + (j % 2) * 112, y: y(j >> 1) + 21, z: 20, rx: -12, ry: 0 }; }, GP = function (h) { return { x: 902 + h * 190, y: 444, rx: -10, ry: 0 }; }, inT = function (j) { return v3.on(GP(j % 2), { x: 0, y: -54 + (j >> 1) * 54, z: -16 }); }, go = {};
     for (var n = 0; n < 8; n++) (function (n) { go[n] = function (mv) {
       [0, 1].forEach(function (h) { put('g8' + h, n >= 5 ? GP(h) : off(GP(h))); }); for (var j = 0; j < 6; j++) { put('p8' + j, n >= 3 ? tk(j) : off(tk(j))); put('q8' + j, n >= 6 ? inT(j) : off(inT(j))); }
       if (n === 3) for (j = 0; j < 6; j++) v3.move('p8' + j, mv, fly(gd(j), tk(j), L(3, '@reshape') + (j >> 1) * 260, 900));
@@ -143,36 +144,5 @@
       if (n === 6) for (j = 0; j < 6; j++) v3.move('q8' + j, mv, fly(tk(j), inT(j), L(6, j % 2 ? '@second' : '@first') + (j >> 1) * 200));
     }; })(n);
     return { s: s, dy: 4, go: go };
-  };
-
-  // step 9: one head: the table of the scores
-  S[9] = function () {
-    var s = '', X = 250, Y = 196, Z = 84, i, c, V = [['1.0', '', ''], ['0.4', '0.6', ''], ['0.3', '0.6', '0.1']];
-    s += part('<rect class="sheet" x="96" y="112" width="480" height="502" rx="12"/>' + text(122, 152, 'Head 1: a score for each pair', B), KP({ on: 2, now: ['2@head'], wait: 0 }));
-    for (i = 0; i < 3; i++) s += t.txt(X - 24, Y + i * Z + 50, WORDS[i], { on: 2, wait: 0 }, { a: 'end', s: w.bold }) + t.txt(X + i * Z + 40, Y + 3 * Z + 32, WORDS[i], { on: 2, wait: 0 }, { a: 'middle' });
-    for (i = 0; i < 3; i++) for (c = 0; c < 3; c++) {
-      var later = c > i, x = X + c * Z, yy = Y + i * Z;
-      s += part('<rect class="hl" x="' + (x - 3) + '" y="' + (yy - 3) + '" width="' + (Z - 2) + '" height="' + (Z - 2) + '" rx="10"/><rect x="' + x + '" y="' + yy + '" width="' + (Z - 8) + '" height="' + (Z - 8) + '" rx="8" fill="#DCE5F4"/>', KP({ on: 2, now: i === 2 ? (c === 1 ? ['6@two'] : c === 0 ? ['6@one'] : ['7@itself']) : [], wait: 500 + (i * 3 + c) * 160 }));
-      if (later) s += part('<rect x="' + x + '" y="' + yy + '" width="' + (Z - 8) + '" height="' + (Z - 8) + '" rx="8" fill="#E9E6DF"/>', KP({ on: 4, wait: '@closes' })) + part(k.xmark(x + 38, yy + 38), KP({ on: 4, wait: '@closes' }));
-      else s += part(text(x + 38, yy + 46, V[i][c], { a: 'middle', s: w.bold }), KP({ on: 5, wait: L(5, '@parts') + i * 200 }));
-    }
-    s += part(text(X, 536, '3 × 3 = 9 scores', { c: 'k' }), KP({ on: 3, wait: '@nine' })) + part(text(X, 576, 'Closed: later tokens', { c: 'k' }), KP({ on: 4, wait: '@cells' }));
-    s += w.ide(612, 112, 572, 172, 'block.py', { on: 0, now: ['1@lines'] }) + w.src(624, 182, 548, 3, 'scores = score_pairs(heads)', { on: 0, now: ['2@score'] }) + w.src(624, 219, 548, 4, 'scores[later] = -' + C.f('inf'), { on: 4, now: ['4@code'], wait: '@code' }) + w.src(624, 256, 548, 5, 'parts = ' + C.f('softmax') + '(scores)', { on: 5, now: ['5@softmax'], wait: '@softmax' });
-    s += t.sheet(612, 314, 572, 300, { on: 5, wait: '@row' }) + t.bt(638, 354, 'The row of token 3 adds up to 1', { on: 5, now: [], wait: '@one' }) + [['Dog', .3, '6@one', 6, '@one'], ['bites', .6, '6@two', 6, '@six'], ['man', .1, '7@itself', 7, '@tenth']].map(function (r, i) { var y = 378 + i * 52, o = { on: r[3], now: [r[2]], wait: r[4] }; return t.txt(638, y + 30, WORDS[i], { on: 5, wait: '@one' }) + part('<rect class="hl" x="724" y="' + (y - 4) + '" width="' + (r[1] * 480 + 8) + '" height="48" rx="9"/><rect x="728" y="' + y + '" width="' + r[1] * 480 + '" height="40" rx="7" fill="' + t.C[i] + '"/>', KP(o)) + t.txt(740 + r[1] * 480, y + 28, r[1].toFixed(1), { on: r[3], wait: r[4] }, B); }).join('');
-    s += t.txt(638, 580, 'New numbers for “man”: a mix of all three', { on: 8, wait: '@mixes' }, w.G) + t.note(1184, 640, 'Example numbers', { on: 5, wait: '@parts' }, 'end');
-    return { s: s, dy: 0 };
-  };
-
-  var plus = function (x, y, o) { return part('<circle class="halo" cx="' + x + '" cy="' + y + '" r="32"/><circle cx="' + x + '" cy="' + y + '" r="20" fill="#fff" stroke="' + NAVY + '" stroke-width="2"/><path d="M' + (x - 9) + ',' + y + ' h18 M' + x + ',' + (y - 9) + ' v18" stroke="' + NAVY + '" stroke-width="3" stroke-linecap="round"/>', KP(o)); };
-  // step 10: the result is added to the input; the norm
-  S[10] = function () {
-    var s = '', y = 220, i;
-    s += tab(96, y - 33, 22, { on: 0, now: ['1@input', '2@input'] }) + t.txt(184, y + 66, 'Input', { on: 0 }, { a: 'middle' }) + t.h(284, 336, y, { on: 0 }) + t.box(348, y - 42, 180, 84, 'model', 'Attention', { on: 0, now: ['1@attention'] });
-    s += t.h(540, 592, y, { on: 1, wait: '@result' }) + t.gr(606, y - 33, 3, 8, 22, function (r) { return t.P[r]; }, { on: 1, now: ['2@result'], wait: '@result' }) + t.txt(694, y + 66, 'Result', { on: 1, wait: '@result' }, { a: 'middle' }) + t.h(792, 832, y, { on: 2, wait: '@adds' }) + plus(856, y, { on: 2, now: ['2@adds'], wait: '@adds' });
-    s += t.ar('M184,176 C184,112 230,116 300,116 H760 C830,116 856,130 856,176', [856, 194], { on: 2, wait: '@input' }, GREEN, { a: 90, w: 3.4 }) + t.h(882, 932, y, { on: 2, wait: '@input' }) + tab(946, y - 33, 22, { on: 2, wait: '@input' }) + t.txt(1034, y + 66, 'Output', { on: 2, wait: '@input' }, { a: 'middle' }) + part(label(560, 150, 'Residual connection'), { on: 4, now: ['4@residual'], wait: '@residual' });
-    s += t.sheet(96, 330, 520, 292, { on: 3, now: [], wait: 0 }) + t.bt(122, 372, 'One number, for example', { on: 3, wait: 0 }) + [['Input', '2.0', '@two'], ['Result', '0.1', '@tenth'], ['Output', '2.1', '@output']].map(function (r, i) { return part('<rect class="hl" x="112" y="' + (388 + i * 50) + '" width="488" height="44" rx="8"/>' + text(126, 418 + i * 50, (i === 1 ? '+ ' : i === 2 ? '= ' : '') + r[0]) + text(586, 418 + i * 50, r[1], { a: 'end', s: w.bold }), KP({ on: 3, now: ['3' + r[2]], wait: r[2] })); }).join('') + t.txt(126, 588, '32 blocks add, and the input stays in', { on: 5, wait: '@blocks' }, w.G);
-    var V = [4, 1, -6, 2], N = [1.06, .27, -1.59, .53], bar = function (X0, v, c, o) { return part('<path d="M' + X0 + ',478 h196" stroke="#9AA5BA" stroke-width="1.8"/>' + v.map(function (q, j) { var h = Math.abs(q) * 14; return '<rect x="' + (X0 + 12 + j * 46) + '" y="' + (q > 0 ? 478 - h : 478) + '" width="34" height="' + h + '" rx="4" fill="' + c + '"/>'; }).join(''), KP(o)); };
-    s += t.sheet(652, 330, 532, 292, { on: 5, wait: '@after' }) + t.bt(678, 372, 'The norm, before each part', { on: 5, now: [], wait: '@after' }) + bar(678, V, '#C48C7D', { on: 6, wait: '@norm' }) + t.h(884, 934, 478, { on: 6, wait: '@stable' }) + bar(948, N, '#7FA3A0', { on: 6, wait: '@stable' }) + t.txt(678, 602, 'Too big', { on: 6, wait: '@norm' }, { c: 'k' }) + t.txt(948, 602, 'In a stable range', { on: 6, now: [], wait: '@range' }, w.G);
-    return { s: s, dy: 0 };
   };
 })();

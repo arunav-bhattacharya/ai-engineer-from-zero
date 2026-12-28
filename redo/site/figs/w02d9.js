@@ -73,22 +73,22 @@
   }
 
   /* turn · compare. Claim: the score depends only on the distance, so 5 and 3 score the same as 105 and 103. Reason: the same pair of
-     tokens in two places (question 3); the three equal scores of the lab are one number, so no chart. The accent is the shared result.
-     The angles are those of pair 0 of labs/w02/rope_check.py: the frequency is 1, so the angle is the position in radians. */
+     tokens in two places (question 3); the two equal scores are one number, so no chart. The accent is the shared result.
+     The angles are those of labs/w02/block_steps.py: 10 degrees for each position. */
   function turn(phone) {
     var s = K.size(phone), C = s.C, R = phone ? 50 : 62, d = phone ? 82 : 150, cy = (phone ? 50 : 54) + R, kids = [];
     [[5, 3], [105, 103]].forEach(function (p, j) {
       var cx = C + (j ? d : -d);
       kids.push(K.caps(cx, 22, 'QUERY ' + p[0] + ', KEY ' + p[1]));
       kids.push(O.el('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: 'var(--d-quiet)', 'stroke-width': O.SW, 'stroke-dasharray': '2 4' }));
-      var a = p.map(function (n) { return n % (2 * Math.PI); }), pt = function (t, r) { return [cx + r * Math.cos(t), cy - r * Math.sin(t)]; };
+      var a = p.map(function (n) { return n * 10 % 360 * Math.PI / 180; }), pt = function (t, r) { return [cx + r * Math.cos(t), cy - r * Math.sin(t)]; };
       var w0 = pt(a[1], R * 0.5), w1 = pt(a[0], R * 0.5);
       kids.push(O.el('path', { d: 'M' + cx + ' ' + cy + 'L' + w0.join(' ') + 'A' + R * 0.5 + ' ' + R * 0.5 + ' 0 0 0 ' + w1.join(' ') + 'Z', fill: O.mat('butter', 1), stroke: O.INK, 'stroke-width': 1 }));
       ['q', 'k'].forEach(function (t, i) { kids.push(O.link([[cx, cy], pt(a[i], R - 3)], 'call', false), K.mid(pt(a[i], R + 17)[0], pt(a[i], R + 17)[1] + 4.5, t, { strong: true })); });
-      kids.push(K.mid(cx, cy + R + 42, 'gap of 2 radians'));
+      kids.push(K.mid(cx, cy + R + 42, p.map(function (n) { return (n * 10).toLocaleString('en-US') + '°'; }).join(' and ')));
     });
-    kids.push(O.tag(C, cy + R + 76, 'same gap, score 2.8867', { tone: 'accent' }));
-    return { svg: O.svg(s.W, cy + R + 94, 'Two dials for the fastest pair of RoPE, which turns 1 radian for each position. On the left, the query at 5 and the key at 3. On the right, the query at 105 and the key at 103. The arrows point in other directions, but the gap between them is 2 radians in both. So the score is 2.8867 in both.', kids), legend: null };
+    kids.push(O.tag(C, cy + R + 76, '20° apart, score 0.94', { tone: 'accent' }));
+    return { svg: O.svg(s.W, cy + R + 94, 'Two dials. Each position turns an arrow by 10 degrees. On the left, the query at 5 and the key at 3. On the right, the query at 105 and the key at 103. The arrows point in other directions, but the angle between them is 20 degrees in both. So the score is 0.94 in both.', kids), legend: null };
   }
 
   window.LESSON_FIGS = { path: path, split: split, residual: residual, turn: turn };

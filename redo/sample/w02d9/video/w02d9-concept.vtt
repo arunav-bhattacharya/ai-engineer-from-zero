@@ -144,218 +144,572 @@ The first head gets the first half of each token, and the second head gets the s
 00:03:56.378 --> 00:04:01.323
 The wrong line had the same shape: two, three, four. Only now the numbers are right.
 
-00:04:03.523 --> 00:04:08.544
+00:04:03.523 --> 00:04:08.362
 Another bug can hide in the next lines, so Jack follows the numbers through the block.
 
-00:04:09.244 --> 00:04:14.312
+00:04:09.062 --> 00:04:14.699
+To make this easy, he takes three words from the lesson “Attention”: card, was, declined.
+
+00:04:15.399 --> 00:04:20.964
+Each word has only three numbers. Is it a thing? Is it an action? Is it a small word?
+
+00:04:21.664 --> 00:04:24.175
+One means yes, and zero means no.
+
+00:04:25.375 --> 00:04:27.880
+Card is a thing: one, zero, zero.
+
+00:04:28.980 --> 00:04:31.554
+Was is a small word: zero, zero, one.
+
+00:04:32.654 --> 00:04:35.082
+Declined is an action: zero, one, zero.
+
+00:04:36.582 --> 00:04:40.474
+The real code has eight numbers for each token, but it calculates in the same way.
+
+00:04:41.174 --> 00:04:44.172
+One more name from that lesson: a layer is one such block.
+
+00:04:46.372 --> 00:04:51.786
 A head gives each pair of tokens a score: how much does one token need the other?
 
-00:04:15.012 --> 00:04:17.063
+00:04:52.486 --> 00:04:56.718
+For this, each token has two lists. The query says what it looks for.
+
+00:04:57.418 --> 00:05:01.836
+The key says what it is. Here, the key is simply the row of the word.
+
+00:05:02.536 --> 00:05:07.971
+Declined looks for a thing: what was declined? So its query is three, zero, zero.
+
+00:05:09.271 --> 00:05:14.322
+Now its query meets the key of card. Multiply place by place, and add the results.
+
+00:05:15.022 --> 00:05:19.261
+Why multiply? A place gives points only if both lists have a number there.
+
+00:05:19.961 --> 00:05:24.399
+Three times one is three. The other two places give zero. So the score is three.
+
+00:05:26.099 --> 00:05:29.149
+Was is not a thing, so three times zero gives zero.
+
+00:05:30.249 --> 00:05:33.334
+And declined with itself also gives zero, because it is an action.
+
+00:05:36.134 --> 00:05:38.473
 Three tokens give a table of nine scores.
 
-00:04:17.763 --> 00:04:22.042
+00:05:39.173 --> 00:05:43.463
 A token must not see the tokens after it, so the code closes these cells.
 
-00:04:22.742 --> 00:04:27.087
+00:05:44.163 --> 00:05:48.314
 Then a function called softmax changes each row into parts that add up to one.
 
-00:04:27.787 --> 00:04:32.904
-For example, token three takes six tenths from token two and three tenths from token one.
+00:05:49.014 --> 00:05:51.741
+Take the row of declined: three, zero, zero.
 
-00:04:33.604 --> 00:04:36.342
-The last tenth comes from token three itself.
+00:05:52.841 --> 00:05:58.108
+First, softmax takes e to the power of each score, and e is about two point seven.
 
-00:04:37.042 --> 00:04:40.225
+00:05:58.808 --> 00:06:04.761
+So each result is above zero, also for a score below zero. Here you get twenty, one and one.
+
+00:06:06.361 --> 00:06:10.379
+Then it divides by the sum. Twenty and one and one is twenty-two.
+
+00:06:11.679 --> 00:06:15.293
+Card gets twenty of twenty-two. That is zero point nine one.
+
+00:06:16.893 --> 00:06:21.368
+Was and declined each get one of twenty-two, about zero point zero five.
+
+00:06:24.468 --> 00:06:27.563
 With these parts, the head mixes the numbers of the tokens.
 
-00:04:42.425 --> 00:04:45.798
+00:06:28.263 --> 00:06:32.681
+Each token has a third list for this, the value: what it gives to the others.
+
+00:06:33.381 --> 00:06:38.938
+In our example, a thing and an action give what they are. A small word gives only zeros.
+
+00:06:40.038 --> 00:06:43.745
+Start with the column thing. Only card has a one there.
+
+00:06:44.445 --> 00:06:48.015
+Zero point nine one times one is zero point nine one.
+
+00:06:49.615 --> 00:06:52.810
+Now the column action. Only declined itself has a one there.
+
+00:06:53.510 --> 00:06:57.056
+Zero point zero five times one is zero point zero five.
+
+00:06:58.656 --> 00:07:02.446
+So this is the mix for declined: much thing, and nearly no action.
+
+00:07:03.646 --> 00:07:05.200
+It found its thing: the card.
+
+00:07:07.400 --> 00:07:10.979
 Now attention has a result, and it does not replace the input.
 
-00:04:46.498 --> 00:04:47.861
+00:07:11.679 --> 00:07:16.358
+Why not? Try it with declined. Its own row says: action, one.
+
+00:07:17.458 --> 00:07:20.489
+The mix says: action, zero point zero five.
+
+00:07:21.889 --> 00:07:26.466
+If the mix replaces the row, the word nearly forgets that it is an action.
+
+00:07:27.866 --> 00:07:31.071
+If the next block does the same, this number gets even smaller.
+
+00:07:31.771 --> 00:07:33.129
+So the block keeps the row.
+
+00:07:33.829 --> 00:07:35.374
 It adds the result to the input.
 
-00:04:48.861 --> 00:04:55.192
-For example, the input is two, the result is one tenth, and the output is two point one.
+00:07:36.074 --> 00:07:40.132
+For action, one plus zero point zero five is one point zero five.
 
-00:04:55.892 --> 00:04:57.436
+00:07:41.732 --> 00:07:46.235
+For thing, zero plus zero point nine one is zero point nine one.
+
+00:07:47.835 --> 00:07:51.227
+So the word is still an action, and now it also has its thing.
+
+00:07:52.527 --> 00:07:54.168
 This is called a residual connection.
 
-00:04:58.136 --> 00:05:02.120
+00:07:55.468 --> 00:07:58.705
 So the first text is not lost, also after thirty-two blocks.
 
-00:05:02.820 --> 00:05:08.458
+00:08:00.905 --> 00:08:04.208
+But when each block adds something, the numbers can grow.
+
+00:08:04.908 --> 00:08:08.800
+Look at card. It is the first token, so it sees only itself.
+
+00:08:09.500 --> 00:08:14.130
+So its mix is its own row, and the block adds this row one more time.
+
+00:08:14.830 --> 00:08:19.348
+One plus one is two. The next block makes four, and the next one makes eight.
+
+00:08:20.748 --> 00:08:22.414
+What do you get after ten blocks?
+
+00:08:24.914 --> 00:08:26.055
+More than one thousand.
+
+00:08:27.755 --> 00:08:32.210
+Why is this bad? The query and the key come from this row, so both grow with it.
+
+00:08:32.910 --> 00:08:37.619
+If both are ten times larger, the score is ten times ten: one hundred times larger.
+
+00:08:39.219 --> 00:08:44.791
+Take two scores: one and zero. Softmax gives seventy-three and twenty-seven percent.
+
+00:08:46.391 --> 00:08:51.018
+Now take one hundred and zero. The first word gets all, and the other one gets nothing.
+
+00:08:52.718 --> 00:08:56.918
+So large numbers stop the mix: each token listens to one word only.
+
+00:08:59.118 --> 00:09:03.405
+So the numbers must get smaller before each part. But how much smaller?
+
+00:09:04.105 --> 00:09:09.073
+One fixed number does not help, because one row is small and another one is large.
+
+00:09:09.773 --> 00:09:15.220
+So first measure the size of the row itself. Take a row with two numbers: one and seven.
+
+00:09:16.320 --> 00:09:21.420
+The first idea is to add them. But a row can also have minus seven and seven.
+
+00:09:22.120 --> 00:09:24.834
+Their sum is zero, and this row is not small.
+
+00:09:26.334 --> 00:09:30.335
+So multiply each number by itself. The result is never below zero.
+
+00:09:31.035 --> 00:09:33.923
+One times one is one. Seven times seven is forty-nine.
+
+00:09:35.423 --> 00:09:38.902
+The sum is fifty. We have two numbers, so the mean is twenty-five.
+
+00:09:40.402 --> 00:09:45.604
+But we multiplied each number by itself, so now go back: five times five is twenty-five.
+
+00:09:47.004 --> 00:09:48.865
+So the size of this row is five.
+
+00:09:51.865 --> 00:09:56.510
+Now divide the row by its size. One of five is zero point two.
+
+00:09:57.710 --> 00:09:59.809
+Seven of five is one point four.
+
+00:10:01.209 --> 00:10:06.174
+Next, take a row that is ten times larger: ten and seventy. Its size is fifty.
+
+00:10:07.274 --> 00:10:08.332
+What do you get now?
+
+00:10:10.832 --> 00:10:15.969
+Ten of fifty is zero point two, and seventy of fifty is one point four: the same row.
+
+00:10:17.669 --> 00:10:22.151
+The second number is still seven times the first one. Only the size is gone.
+
+00:10:23.451 --> 00:10:25.504
+This calculation is called the norm.
+
+00:10:26.704 --> 00:10:30.820
+The block uses it on a copy, and the row itself keeps its numbers.
+
+00:10:31.520 --> 00:10:37.491
 And before each part, a norm keeps the numbers in a stable range, not too big and not too small.
 
-00:05:10.658 --> 00:05:13.512
+00:10:39.691 --> 00:10:45.874
+After attention, go back to declined. It has about one at thing, and about one at action.
+
+00:10:46.574 --> 00:10:51.082
+To keep the numbers simple, we leave out the norm here, and we use one for both.
+
+00:10:51.782 --> 00:10:56.499
+Together, these are a new fact: something happened to a thing. We call it an event.
+
+00:10:57.799 --> 00:11:01.231
+The next block can find it more easily if it has its own number.
+
+00:11:01.931 --> 00:11:06.535
+So we want a new number: one for an event, and zero for no event.
+
+00:11:07.635 --> 00:11:11.590
+The first try is a sum. For declined, one plus one is two.
+
+00:11:12.990 --> 00:11:18.050
+Now look at was. It also took a part of card, so it has about one at thing.
+
+00:11:18.750 --> 00:11:22.415
+But it has zero at action. One plus zero is one.
+
+00:11:23.915 --> 00:11:26.593
+So was gets a point, and it is no event.
+
+00:11:27.993 --> 00:11:33.015
+Attention cannot repair this. Its mix only adds parts, so each half still counts alone.
+
+00:11:35.215 --> 00:11:38.985
+One fact alone must give zero. So take one away from each sum.
+
+00:11:39.685 --> 00:11:46.078
+For declined, two minus one is one. For was, one minus one is zero. Both are right.
+
+00:11:47.678 --> 00:11:52.441
+Now take a word with no thing and no action. Zero minus one is minus one.
+
+00:11:53.841 --> 00:11:58.049
+But the block adds the result to the row. So minus one takes something away.
+
+00:11:59.249 --> 00:12:04.650
+No event must change nothing. So make one more rule: each number below zero becomes zero.
+
+00:12:06.150 --> 00:12:09.396
+Test it with a word that has only an action. What do you get?
+
+00:12:11.896 --> 00:12:17.092
+Zero plus one is one, and minus one is zero. Right again: no event.
+
+00:12:18.792 --> 00:12:21.738
+So the new number is one only if both facts are there.
+
+00:12:23.038 --> 00:12:26.705
+A sum alone cannot do this. The zero rule makes the difference.
+
+00:12:28.905 --> 00:12:31.569
 The second part of the block is the feed-forward network.
 
-00:05:14.212 --> 00:05:19.330
+00:12:32.869 --> 00:12:36.316
+It does this calculation, but with many questions at the same time.
+
+00:12:37.016 --> 00:12:41.852
 It works on each token alone: eight numbers become sixteen, and then eight again.
 
-00:05:20.030 --> 00:05:24.579
+00:12:42.952 --> 00:12:47.755
+A first table makes the sixteen new numbers. Each one looks for its own group of facts.
+
+00:12:48.455 --> 00:12:52.388
+Then comes the zero rule: each number below zero becomes zero.
+
+00:12:53.388 --> 00:12:58.096
+A second table turns them into eight numbers, because the block must add them to the row.
+
+00:12:58.796 --> 00:13:03.378
+So attention brings facts from other tokens, and this network makes new facts from them.
+
+00:13:04.678 --> 00:13:08.206
+No person writes these questions. The model learns them in its training.
+
+00:13:08.906 --> 00:13:13.049
+Many real models, such as Llama, use a softer form of the zero rule.
+
+00:13:15.249 --> 00:13:19.945
 The team of Jack runs a real model: Llama three, with eight billion parameters.
 
-00:05:25.279 --> 00:05:29.517
+00:13:20.645 --> 00:13:25.141
 Parameters are the numbers that a model learns, and they fill the memory of the server.
 
-00:05:30.217 --> 00:05:32.851
+00:13:25.841 --> 00:13:28.713
 In each block, attention has about forty-two million of them.
 
-00:05:33.551 --> 00:05:37.664
+00:13:29.413 --> 00:13:33.606
 The feed-forward network has about one hundred and seventy-six million, four times as many.
 
-00:05:39.864 --> 00:05:43.027
+00:13:36.406 --> 00:13:39.569
 After the last block, the model needs the next token.
 
-00:05:43.727 --> 00:05:48.052
+00:13:40.269 --> 00:13:44.594
 It takes the row of the last token, and it gives a score to each token that it knows.
 
-00:05:48.752 --> 00:05:52.375
+00:13:45.294 --> 00:13:48.918
 The small model knows ten tokens, so the row has ten scores.
 
-00:05:53.075 --> 00:05:56.754
+00:13:49.618 --> 00:13:53.296
 Then a second softmax changes the scores into probabilities.
 
-00:05:57.454 --> 00:06:01.429
+00:13:53.996 --> 00:13:57.972
 Temperature, the setting that you know from an API, acts only here.
 
-00:06:02.129 --> 00:06:04.473
+00:13:58.672 --> 00:14:01.015
 It does not change the softmax inside attention.
 
-00:06:06.673 --> 00:06:10.681
+00:14:03.215 --> 00:14:07.663
 One part is still missing: attention does not see the order of the tokens.
 
-00:06:11.381 --> 00:06:16.433
+00:14:08.363 --> 00:14:13.719
 Dog bites man, and man bites dog: the same three tokens give the same scores.
 
-00:06:17.133 --> 00:06:20.859
+00:14:14.419 --> 00:14:19.120
+So the score must also depend on the positions: how far are two tokens apart?
+
+00:14:20.220 --> 00:14:23.612
+First try: multiply the numbers of each token by its position.
+
+00:14:24.312 --> 00:14:29.012
+At five and three, the score gets five times three: it is fifteen times larger.
+
+00:14:30.412 --> 00:14:33.398
+The next pair stands at one hundred and five and one hundred and three.
+
+00:14:34.098 --> 00:14:36.997
+Its score gets more than ten thousand times larger.
+
+00:14:38.497 --> 00:14:42.326
+But both pairs are two steps apart. So their scores must be the same.
+
+00:14:43.526 --> 00:14:46.051
+We need a calculation where only the distance counts.
+
+00:14:48.251 --> 00:14:52.443
 Two numbers make a point, and the model can turn a point by an angle.
 
-00:06:21.559 --> 00:06:26.057
+00:14:53.143 --> 00:14:55.307
+Draw an arrow from the middle to this point.
+
+00:14:56.007 --> 00:15:01.423
+Take two arrows that both point to the right. Each one has the numbers one and zero.
+
+00:15:02.123 --> 00:15:08.045
+Calculate their score. One times one is one, zero times zero is zero, so the score is one.
+
+00:15:09.645 --> 00:15:14.728
+Now turn one of them by ninety degrees, so it points up. Its numbers are zero and one.
+
+00:15:15.428 --> 00:15:20.490
+One times zero is zero, and zero times one is zero. So the score is zero.
+
+00:15:22.090 --> 00:15:26.096
+So the score of two arrows says how near their directions are.
+
+00:15:27.396 --> 00:15:30.748
+Now turn both arrows by the same angle. Does the score change?
+
+00:15:33.048 --> 00:15:35.671
+No. The angle between them is still the same.
+
+00:15:38.671 --> 00:15:40.022
+This is what the model needs.
+
+00:15:40.722 --> 00:15:44.812
 So it turns the numbers of each token, and the angle grows with the position.
 
-00:06:26.757 --> 00:06:30.867
+00:15:45.512 --> 00:15:48.907
+In our example, each position turns the arrow by ten degrees.
+
+00:15:50.007 --> 00:15:53.424
+Position five gives fifty degrees, and position three gives thirty.
+
+00:15:54.124 --> 00:15:55.656
+The difference is twenty degrees.
+
+00:15:57.056 --> 00:16:01.379
+Now the other pair. One hundred and five gives one thousand and fifty degrees.
+
+00:16:02.079 --> 00:16:06.715
+One hundred and three gives one thousand and thirty. The difference is again twenty.
+
+00:16:08.415 --> 00:16:12.607
 Attention compares two tokens, and only the difference of their angles counts.
 
-00:06:31.567 --> 00:06:36.215
-Take positions five and three, and then one hundred and five and one hundred and three.
-
-00:06:36.915 --> 00:06:40.707
+00:16:13.307 --> 00:16:16.711
 Both pairs are two steps apart, so both get the same score.
 
-00:06:41.407 --> 00:06:42.808
+00:16:17.811 --> 00:16:22.853
+This score is the cosine from the lesson “Embeddings”. For twenty degrees, it is zero point nine four.
+
+00:16:24.253 --> 00:16:28.328
+Four steps are forty degrees, and the score falls to zero point seven seven.
+
+00:16:30.528 --> 00:16:34.937
+One problem is left. Ten degrees, thirty-six times, is one full turn.
+
+00:16:36.137 --> 00:16:39.799
+So after thirty-six positions, the arrow is back at the start.
+
+00:16:40.499 --> 00:16:43.174
+Then a far token looks like a near one.
+
+00:16:44.574 --> 00:16:49.463
+So a real model uses many pairs of numbers, and each pair turns at its own speed.
+
+00:16:50.163 --> 00:16:57.313
+A fast pair shows small distances. A slow pair is not back at the start after thirty-six steps, so it shows large ones.
+
+00:16:58.513 --> 00:17:03.124
+The model turns only the query and the key, because only they make the score.
+
+00:17:03.824 --> 00:17:05.350
 This method is called RoPE.
 
-00:06:45.008 --> 00:06:50.055
+00:17:07.550 --> 00:17:12.596
 Jack knows each step of the block now, so he can test his code with four questions.
 
-00:06:50.755 --> 00:06:52.599
+00:17:13.296 --> 00:17:15.141
 First: do the shapes fit?
 
-00:06:53.299 --> 00:06:58.491
+00:17:15.841 --> 00:17:21.033
 Yes, and this is the easy case, because Python stops with an error when they do not fit.
 
-00:06:59.191 --> 00:07:02.092
+00:17:21.733 --> 00:17:24.633
 Second: does each head hold the right numbers?
 
-00:07:02.792 --> 00:07:08.057
+00:17:25.333 --> 00:17:30.599
 He takes one token that he knows, and he compares its first half with the row in head one.
 
-00:07:08.757 --> 00:07:13.251
+00:17:31.299 --> 00:17:35.793
 An assert does this, and an assert stops the program when something is false.
 
-00:07:13.951 --> 00:07:16.499
+00:17:36.493 --> 00:17:39.040
 With the old line, the test fails at once.
 
-00:07:17.199 --> 00:07:18.695
+00:17:39.740 --> 00:17:41.237
 With the two steps, it passes.
 
-00:07:20.895 --> 00:07:24.241
+00:17:43.437 --> 00:17:46.782
 Third: does each row of the softmax add up to one?
 
-00:07:24.941 --> 00:07:29.419
+00:17:47.482 --> 00:17:51.960
 No, because his softmax runs down the columns, and not along the rows.
 
-00:07:30.119 --> 00:07:33.442
+00:17:52.660 --> 00:17:55.983
 He changes this setting, and each row adds up to one.
 
-00:07:34.142 --> 00:07:36.373
+00:17:56.683 --> 00:17:58.914
 Fourth: can a token see a later token?
 
-00:07:37.073 --> 00:07:41.501
+00:17:59.614 --> 00:18:04.042
 Yes, because Jack forgot to close these cells, and now he adds the line.
 
-00:07:42.201 --> 00:07:45.177
+00:18:04.742 --> 00:18:07.718
 So he had three bugs, and not one of them gave an error.
 
-00:07:45.877 --> 00:07:49.379
+00:18:08.418 --> 00:18:11.921
 Jack trains the small model again, and now the loss falls.
 
-00:07:51.579 --> 00:07:53.596
+00:18:14.121 --> 00:18:16.138
 Do you need this in your daily work?
 
-00:07:54.296 --> 00:07:57.945
+00:18:16.838 --> 00:18:20.487
 Do you only send texts to the API of a provider?
 
-00:07:58.645 --> 00:08:02.862
+00:18:21.187 --> 00:18:25.403
 Then you need no shapes, and this picture of a block is enough.
 
-00:08:03.562 --> 00:08:05.753
+00:18:26.103 --> 00:18:28.294
 Do you run a model on your own server?
 
-00:08:06.453 --> 00:08:11.232
+00:18:28.994 --> 00:18:33.773
 Then read its config file, because these sizes tell you how much memory it needs.
 
-00:08:11.932 --> 00:08:15.033
+00:18:34.473 --> 00:18:37.574
 Do you change the code of a model, or train one?
 
-00:08:15.733 --> 00:08:19.782
+00:18:38.274 --> 00:18:42.324
 Then write the shape next to each line, and test the values too.
 
-00:08:21.982 --> 00:08:25.149
+00:18:44.524 --> 00:18:47.691
 A few rules help with each table of numbers.
 
-00:08:25.849 --> 00:08:28.958
+00:18:48.391 --> 00:18:51.500
 Start with three tokens, because you can check them by eye.
 
-00:08:29.658 --> 00:08:32.778
+00:18:52.200 --> 00:18:55.320
 Write the shape as a comment next to each line.
 
-00:08:33.478 --> 00:08:37.678
+00:18:56.020 --> 00:19:00.219
 Test one value that you know, because a right shape can hold wrong numbers.
 
-00:08:38.378 --> 00:08:41.343
+00:19:00.919 --> 00:19:03.885
 Say for each softmax what adds up to one.
 
-00:08:42.043 --> 00:08:46.642
+00:19:04.585 --> 00:19:09.183
 Do not use reshape to swap two axes, because it only cuts the row again.
 
-00:08:47.342 --> 00:08:50.758
+00:19:09.883 --> 00:19:13.299
 Do not wait for an error, because most of these bugs are quiet.
 
-00:08:51.458 --> 00:08:54.776
+00:19:13.999 --> 00:19:17.318
 And do not start a long training before the small test passes.
 
-00:08:56.976 --> 00:08:58.376
+00:19:19.518 --> 00:19:20.918
 So this is the whole picture.
 
-00:08:59.076 --> 00:09:03.576
+00:19:21.618 --> 00:19:26.118
 Three tokens go in as a table, and each head gets one half of each token.
 
-00:09:04.276 --> 00:09:09.646
+00:19:26.818 --> 00:19:32.187
 Attention mixes the tokens, and the feed-forward network works on each one alone.
 
-00:09:10.346 --> 00:09:14.609
+00:19:32.887 --> 00:19:37.151
 Each part adds its result, and a table of the same size comes out.
 
-00:09:15.309 --> 00:09:16.553
+00:19:37.851 --> 00:19:39.094
 Now it is your turn.
 
-00:09:17.253 --> 00:09:21.365
+00:19:39.794 --> 00:19:43.907
 Find one reshape in your own code or in the script of this lesson.
 
-00:09:22.065 --> 00:09:25.600
+00:19:44.607 --> 00:19:48.141
 Which value do you know, and where must it be after the cut?
 
-00:09:26.300 --> 00:09:27.655
+00:19:48.841 --> 00:19:50.197
 Write one assert for it.
