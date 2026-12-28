@@ -10,6 +10,6 @@ KIT.cues = {"2": [[5, "only", "bad", "1 of 100 right", 1], [7, "not", "bad", "0 
  "14": [[3, "right", "good", "25 of 50", 0], [3, "wrong", "bad", "No example: mostly wrong", 1], [5, "thirty", "bad", "32 of 100", 1], [8, "no", "good", "0 of 100", 1], [1, "wrong", "bad", "7 of 50", 0], [4, "invented", "bad", "17 of 100", 0]],
  "15": [[5, "dynamic", "look", "Dynamic few-shot", 0]],
  "7": [[4, "same", "good", "The same form", 0], [6, "pay", "bad", "You pay for it in each call", 0]],
- "9": [[3, "little", "look", "Right answers: only a few less", 0]],
+ "9": [[3, "little", "look", "Right answers: down only a little", 0]],
  "11": [[6, "mistakes", "bad", "the model copies mistakes too", 0]],
  "17": [[2, "facts", "good", "Check in code", 0]]};

@@ -126,182 +126,182 @@ But this example has two accidents: its change was a new feature, and it had a t
 00:03:49.510 --> 00:03:55.165
 Five of our ten changes are clearly something else: a repair, a test, or a new name.
 
-00:03:56.165 --> 00:04:01.661
+00:03:55.865 --> 00:04:01.361
 The model saw these five changes fifty times, and only twelve times it wrote the right kind.
 
-00:04:02.761 --> 00:04:05.803
+00:04:02.461 --> 00:04:05.503
 Almost all the others say feat, as in the example.
 
-00:04:06.503 --> 00:04:10.792
+00:04:06.203 --> 00:04:10.492
 And twenty-four of the hundred messages have a ticket number, but the change named no ticket.
 
-00:04:11.492 --> 00:04:14.682
+00:04:11.192 --> 00:04:14.382
 The form is right almost each time, so nobody sees this fast.
 
-00:04:16.882 --> 00:04:20.159
+00:04:16.582 --> 00:04:19.859
 How much does a model learn from the answers in the examples?
 
-00:04:20.859 --> 00:04:26.078
+00:04:20.559 --> 00:04:25.778
 Researchers tested this with a similar job: the model gave a label to each text.
 
-00:04:26.778 --> 00:04:31.578
+00:04:26.478 --> 00:04:31.278
 They put random labels into the examples, and the right answers went down only a little.
 
-00:04:32.278 --> 00:04:35.074
+00:04:31.978 --> 00:04:34.774
 So the examples mostly show the task and the form.
 
-00:04:35.774 --> 00:04:39.980
+00:04:35.474 --> 00:04:39.680
 Another study found that models prefer the label that they see most often.
 
-00:04:40.680 --> 00:04:43.188
+00:04:40.380 --> 00:04:42.888
 So if all your examples say feat, you get feat.
 
-00:04:45.388 --> 00:04:49.275
+00:04:45.088 --> 00:04:48.975
 So Jack adds a second message, and it differs in both accidents.
 
-00:04:49.975 --> 00:04:55.491
+00:04:49.675 --> 00:04:55.191
 This one says: test, login, add a test for an empty password. It has no ticket.
 
-00:04:56.191 --> 00:05:00.684
+00:04:55.891 --> 00:05:00.384
 The helpers at the table understood after one more box, but this small model does not.
 
-00:05:01.384 --> 00:05:05.492
+00:05:01.084 --> 00:05:05.192
 We ran the test again: seven right kinds of fifty, and twelve before.
 
-00:05:06.192 --> 00:05:09.266
+00:05:05.892 --> 00:05:08.966
 And twenty invented tickets, with twenty-four before.
 
-00:05:09.966 --> 00:05:14.175
+00:05:09.666 --> 00:05:13.875
 So a second example is not always the cure, and only a test tells you this.
 
-00:05:16.375 --> 00:05:17.685
+00:05:16.075 --> 00:05:17.385
 How do you pick a good example?
 
-00:05:18.385 --> 00:05:22.457
+00:05:18.085 --> 00:05:22.157
 Look at the wrong results first, and pick examples for these cases.
 
-00:05:23.157 --> 00:05:26.546
+00:05:22.857 --> 00:05:26.246
 Take real cases, but use fake names and fake numbers in them.
 
-00:05:27.246 --> 00:05:30.596
+00:05:26.946 --> 00:05:30.296
 Make the examples different, so that no accident is in all of them.
 
-00:05:31.296 --> 00:05:36.251
+00:05:30.996 --> 00:05:35.951
 Show each kind of result at least one time, and each kind about equally often.
 
-00:05:36.951 --> 00:05:42.780
+00:05:36.651 --> 00:05:42.480
 And write all of them in exactly the same form, because the model also copies your mistakes.
 
-00:05:44.980 --> 00:05:49.096
+00:05:44.680 --> 00:05:48.796
 In your own program, an example can stand in two places of the call to the model.
 
-00:05:49.796 --> 00:05:54.864
+00:05:49.496 --> 00:05:54.564
 The first place is the system prompt, the instructions of your program, between two tags.
 
-00:05:55.564 --> 00:06:01.325
+00:05:55.264 --> 00:06:01.025
 The second place is the chat: a message from the user, and the good answer as the reply.
 
-00:06:02.025 --> 00:06:05.592
+00:06:01.725 --> 00:06:05.292
 Then the model sees the example as its own earlier answer.
 
-00:06:06.292 --> 00:06:09.076
+00:06:05.992 --> 00:06:08.776
 In both places, the real input comes last.
 
-00:06:09.776 --> 00:06:14.299
+00:06:09.476 --> 00:06:13.999
 Do not add the start of the answer after it, because the current Claude models reject this.
 
-00:06:16.499 --> 00:06:19.632
+00:06:16.199 --> 00:06:19.332
 How many examples do you need? The experts do not agree.
 
-00:06:20.332 --> 00:06:22.146
+00:06:20.032 --> 00:06:21.846
 Anthropic says three to five.
 
-00:06:22.846 --> 00:06:26.950
+00:06:22.546 --> 00:06:26.650
 Eugene Yan, an engineer who writes about prompts, uses at least twelve.
 
-00:06:27.650 --> 00:06:32.936
+00:06:27.350 --> 00:06:32.636
 OpenAI says: reasoning models, which think in writing before they answer, often need none.
 
-00:06:33.636 --> 00:06:39.089
+00:06:33.336 --> 00:06:38.789
 The authors of one such model, DeepSeek R one, saw that examples made its results worse.
 
-00:06:39.789 --> 00:06:42.593
+00:06:39.489 --> 00:06:42.293
 They all tested different models with different tasks.
 
-00:06:43.293 --> 00:06:46.673
+00:06:42.993 --> 00:06:46.373
 So no number is right for each case, and you need a small test.
 
-00:06:48.873 --> 00:06:54.352
+00:06:48.573 --> 00:06:54.052
 Jack reads the wrong messages. The model never saw a repair or a help page as an example.
 
-00:06:55.052 --> 00:06:57.886
+00:06:54.752 --> 00:06:57.586
 So he adds one message for each: fix and docs.
 
-00:06:58.586 --> 00:07:04.737
+00:06:58.286 --> 00:07:04.437
 Now twenty-five of the fifty kinds are right. The kinds with no example are still mostly wrong.
 
-00:07:05.437 --> 00:07:08.873
+00:07:05.137 --> 00:07:08.573
 But seventeen of the hundred messages still have an invented ticket.
 
-00:07:09.573 --> 00:07:15.152
+00:07:09.273 --> 00:07:14.852
 So he adds a rule: write a ticket number only if the change names one. Now it is thirty-two.
 
-00:07:15.852 --> 00:07:20.221
+00:07:15.552 --> 00:07:19.921
 A ticket number is a fact, and examples and rules cannot make sure of a fact.
 
-00:07:20.921 --> 00:07:25.344
+00:07:20.621 --> 00:07:25.044
 So he takes the rule out, and a check in code compares each ticket with the change.
 
-00:07:26.044 --> 00:07:28.615
+00:07:25.744 --> 00:07:28.315
 After this check, no invented ticket is left.
 
-00:07:30.815 --> 00:07:35.278
+00:07:30.515 --> 00:07:34.978
 When do you use examples? First, try a short rule with no example.
 
-00:07:35.978 --> 00:07:41.178
+00:07:35.678 --> 00:07:40.878
 Is the form hard to describe, but easy to show? Then add a few examples that differ.
 
-00:07:41.878 --> 00:07:46.516
+00:07:41.578 --> 00:07:46.216
 Must a part be exactly right, such as a ticket number? Then check it in code.
 
-00:07:47.216 --> 00:07:52.202
+00:07:46.916 --> 00:07:51.902
 Do you have hundreds of solved cases? Then let your program pick the most similar ones each time.
 
-00:07:52.902 --> 00:07:56.120
+00:07:52.602 --> 00:07:55.820
 This is called dynamic few-shot, and the lesson text shows it.
 
-00:07:58.320 --> 00:08:02.467
+00:07:58.020 --> 00:08:02.167
 Do run the prompt with no example first, so that you can compare.
 
-00:08:03.167 --> 00:08:07.969
+00:08:02.867 --> 00:08:07.669
 Do add examples that differ, with one for each kind of result.
 
-00:08:08.669 --> 00:08:12.250
+00:08:08.369 --> 00:08:11.950
 Do keep some cases for the test, and never put them into the prompt.
 
-00:08:12.950 --> 00:08:15.953
+00:08:12.650 --> 00:08:15.653
 Do run the test again when you change the model.
 
-00:08:16.653 --> 00:08:21.940
+00:08:16.353 --> 00:08:21.640
 Do not put real customer data into an example, because it can come out in an answer.
 
-00:08:22.640 --> 00:08:26.798
+00:08:22.340 --> 00:08:26.498
 Do not add a long list of rare cases, because you pay for them in each call.
 
-00:08:27.498 --> 00:08:31.629
+00:08:27.198 --> 00:08:31.329
 And do not trust a perfect form, because the content can still be wrong.
 
-00:08:33.829 --> 00:08:40.303
+00:08:33.529 --> 00:08:40.003
 So this is the whole prompt: one short rule, a few examples that differ, and then the real input.
 
-00:08:41.003 --> 00:08:44.323
+00:08:40.703 --> 00:08:44.023
 The model copies the form, and your code checks the facts.
 
-00:08:45.023 --> 00:08:48.831
+00:08:44.723 --> 00:08:48.531
 Now take one prompt of yours that gives a new form each time.
 
-00:08:49.531 --> 00:08:52.578
+00:08:49.231 --> 00:08:52.278
 Put one good result into it, and run it ten times.
 
-00:08:53.278 --> 00:08:57.936
+00:08:52.978 --> 00:08:57.636
 Then ask: which part of my example did the model copy, and is it right each time?
