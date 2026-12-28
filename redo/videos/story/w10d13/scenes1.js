@@ -11,7 +11,7 @@
   S[2] = function () {
     var X = 96, s = t.ide(X, 106, 720, 296, 'prompts / triage.txt', { on: 1, now: ['1@file'], wait: '@file' }) + t.src(X + 12, 192, 696, 1, 'Sort the message into one queue: dispute,', { on: 1, now: ['1@tells'], wait: '@tells' }) + t.src(X + 12, 230, 696, 2, 'late_fee, autopay, moving or other.', { on: 1, now: [], wait: '@tells+300' });
     [[' ', '"overcharged on the internet" → dispute', '@internet', 4], [' ', '"penalty for paying" → late_fee', '@copied', 3], [' ', '"relocated and need" → moving', '@copied+300', 3], [' ', '… and four more phrases', '@copied+600', 3]].forEach(function (q, i) { s += t.src(X + 12, 268 + i * 38, 696, q[0], q[1], { on: 3, now: i ? ['3@phrase'] : ['3@phrase', '4@internet'], wait: i ? q[2] : '@copied' }, 'add'); });
-    s += part(k.halo(1000, 232, 40, 17) + draw('Figure', 1000, 232, 1.6, ZO) + label(1000, 266, 'Zoe'), { on: 1, now: ['3@zoe'], wait: 0 });
+    s += k.work.who('Zoe', 1014, 214, 1.4, { on: 1, now: ['3@zoe'], wait: 0 });
     s += t.duo(844, 300, 340, '7 of 20 failed', 'The first test', { on: 2, now: ['2@seven'], wait: '@seven' }, RED, 0, { on: 2, wait: '@failed' });
     s += t.duo(X, 424, 532, 'The test now: 20 of 20', 'With seven copied phrases', { on: 4, now: ['4@twenty'], wait: '@test' }, '#7FA487', t.G, { on: 4, wait: '@twenty' }) + t.duo(652, 424, 532, '“… overcharged for water”', 'This phrase is not in the prompt', { on: 5, now: ['5@water', '5@phrase'], wait: '@writes' }, RED, t.BAD, { on: 5, wait: '@phrase' });
     s += t.note(X, 556, 'A sketch of the file. The phrases are those of the lab', { on: 3, wait: '@copied' });
@@ -45,9 +45,11 @@
   S[5] = function () {
     var X = 96, CC = [X + 30, X + 390, X + 740], s = '';
     s += t.grid(X, 116, 1088, 54, 104, CC, [['On the way to a license', { on: 0 }], ['In the experiment', { on: 1, wait: '@sets' }], ['What Zoe sees', { on: 1, wait: '@twenty' }]], [
-      [['The exercise sheet', { on: 1, now: ['2@sheet'], wait: '@first' }], ['Repair set, 20 messages', { on: 2, now: ['2@repair'], wait: '@repair' }, B, 330], ['Each failure', { on: 2, now: ['2@failure'], wait: '@failure' }]],
-      [['The practice test', { on: 1, now: ['3@practice'], wait: '@new' }], ['Choice set, 20 messages', { on: 3, now: ['3@choice'], wait: '@choice' }, B, 330], ['Only the scores', { on: 3, now: ['3@scores'], wait: '@scores' }]],
-      [['The real test', { on: 1, now: ['4@real'], wait: '@more' }], ['Holdout, 20 messages', { on: 4, now: ['4@holdout'], wait: '@holdout' }, B, 330], ['Nothing, until one wins', { on: 4, now: ['4@sealed'], wait: '@sealed' }]]], { on: 0 });
+      [['The exercise sheet', { on: 2, now: ['2@sheet'], wait: '@exercise' }], ['Repair set: the first 20', { on: 2, now: ['2@repair'], wait: '@repair' }, B, 330], ['Each failure', { on: 2, now: ['2@failure'], wait: '@failure' }]],
+      [['The practice test', { on: 3, now: ['3@practice'], wait: '@practice' }], ['Choice set: the 20 new ones', { on: 3, now: ['3@choice'], wait: '@choice' }, B, 330], ['Only the scores', { on: 3, now: ['3@scores'], wait: '@scores' }]],
+      [['The real test', { on: 4, now: ['4@real'], wait: '@real' }], ['Holdout: 20 more', { on: 4, now: ['4@holdout'], wait: '@holdout' }, B, 330], ['Nothing, until one wins', { on: 4, now: ['4@sealed'], wait: '@sealed' }]]], { on: 0 });
+    // which messages each set holds, before the sets have their names
+    [['The first 20 messages', '@first', '2@repair'], ['The 20 new ones', '@new', '3@choice'], ['20 more', '@more', '4@holdout']].forEach(function (q, i) { s += t.txt(CC[1], 230 + i * 104, q[0], { on: 1, off: q[2], now: [], wait: q[1] }); });
     return { s: s, dy: 30 };
   };
 
@@ -79,14 +81,14 @@
     return { s: s, dy: 40, go: d.go };
   };
 
-  // step 9: three rounds and one dollar
-  S[9] = function () {
+  // step 11: three rounds and one dollar
+  S[11] = function () {
     var F = { d: 52, r: 20, fs: 30 }, s = '';
     var d = k.d3({ id: 'k9', g: 0, cam: [2500, '50% 32%'], items: ['Round 1', 'Round 2', 'Round 3'].map(function (q, i) { return { k: 'r' + i, t: q, sub: ['Two ideas', 'Two ideas', 'The last one'][i], w: 300, h: 112, c: ['sky', 'sky', 'violet'][i], f: F, at: at(246 + i * 394, 186), up: 30, path: [[2, 'drop', L(2, '@three', 0) + i * 200, 720]] }; }) });
     s += part(label(640, 186, 'One more idea each day: one wins by luck'), { on: 1, off: 2, now: ['1@luck'], wait: '@idea' }) + d.s + t.ar('M404,186 H468', [480, 186], { on: 2, wait: '@three+300' }) + t.ar('M798,186 H862', [874, 186], { on: 2, wait: '@three+500' });
     s += t.duo(96, 296, 1088, 'After many rounds, the prompt fits the choice set too well', 'She keeps what scores well there', { on: 3, now: ['3@fits', '3@keeps'], wait: '@prompt' }, RED, 0, { on: 3, wait: '@keeps' });
-    s += t.paper(96, 408, 1088, 154, 'Money: $1.00 for the full experiment', NAVY, { on: 4, now: ['4@money', '4@dollar'], wait: '@money' }) + part('<rect x="126" y="486" width="1028" height="30" rx="15" fill="#EEF2F9"/>', KP({ on: 4, wait: '@dollar' })) + part('<rect x="126" y="486" width="329" height="30" rx="15" fill="#8DA3C4"/>' + text(126, 546, 'Round 1: $0.32'), KP({ on: 5, now: ['5@checks'], wait: '@checks' })) + part('<rect x="455" y="486" width="271" height="30" rx="15" fill="#B9C8DF"/>' + text(480, 546, 'With round 2: $0.58'), KP({ on: 5, now: ['5@stops'], wait: '@stops' }));
-    s += t.note(1154, 546, 'Example price', { on: 5, wait: '@checks' }, 'end');
+    s += t.paper(96, 408, 1088, 154, 'Money: $1.00 for the full experiment', NAVY, { on: 4, now: ['4@money', '4@dollar'], wait: '@money' }) + part('<rect x="126" y="486" width="1028" height="30" rx="15" fill="#EEF2F9"/>', KP({ on: 4, wait: '@dollar' })) + part('<rect x="126" y="486" width="329" height="30" rx="15" fill="#8DA3C4"/>' + text(126, 546, 'Round 1: $0.32'), KP({ on: 5, now: ['5@checks'], wait: '@checks' })) + part('<rect x="455" y="486" width="271" height="30" rx="15" fill="#B9C8DF"/>' + text(480, 546, 'With round 2: $0.58'), KP({ on: 5, now: [], wait: '@checks+450' }));
+    s += part('<path d="M1154,478 V524" stroke="#C07F6E" stroke-width="4" stroke-linecap="round"/>' + text(1154, 546, 'At $1.00: stop', { a: 'end', s: 'font-weight:650' }), KP({ on: 5, now: ['5@stops'], wait: '@stops' })) + t.note(1184, 596, 'Example price', { on: 5, wait: '@checks' }, 'end');
     return { s: s, dy: 6, go: d.go };
   };
 })();

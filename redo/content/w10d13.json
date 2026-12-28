@@ -1,7 +1,7 @@
 {
  "id": "w10d13",
  "title": "Prompt experiments with a sealed test",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can run a prompt experiment that a reviewer can trust, with three sets, fixed limits, an approval and a rollback.",
  "guess": {
   "q": "A new prompt scores 20 of 20 on the cases that you used to write it. The old prompt scores 13. What do you know about the new prompt?",
@@ -66,7 +66,7 @@
     1,
     3
    ],
-   "still": "3.98"
+   "still": "3.97"
   },
   {
    "h": "Three sets, three jobs",
@@ -84,7 +84,7 @@
     "title": "What you read in a set decides what it can still prove",
     "lead": "Sixty cases in three sets of twenty, each with one job.",
     "caption": "The three sets of this part. `open_final()` refuses a second opening in the same round.",
-    "why": "the three sets with what you may read in each: the film shows only the names"
+    "why": "the three sets with what you may read in each: the video shows only the names"
    },
    "try": {
     "title": "Try to peek twice",
@@ -100,33 +100,35 @@
     4,
     6
    ],
-   "still": "6.98"
+   "still": "6.97"
   },
   {
    "h": "Limits before the first run",
    "q": "How do you stop an experiment that goes on and on?",
-   "body": "Set three limits before the first run:\n\n| Limit | Value in the lab | What it stops |\n|---|---|---|\n| Margin | A version must beat the current prompt by 2 cases on the choice set | A lucky case that decides a release |\n| Rounds | At most 3 per experiment | A choice set that slowly tunes the prompt |\n| Budget | At most $1.00, at an example price of $0.002 per case | A cost that nobody planned |\n\nA margin of 2 is only a first filter. From 20 cases, a score of 65% can stand for a true rate from about 43% to 82% (w07d3).\n\nThe budget check runs before each scoring call, and it refuses a call that it cannot pay for. Round 1 costs $0.32: 120 calls for three prompts on the repair set and the choice set, and 40 calls for two prompts on the holdout.",
+   "body": "Set three limits before the first run:\n\n| Limit | Value in the lab | What it stops |\n|---|---|---|\n| Margin | A version must beat the current prompt by 2 cases on the choice set | A lucky case that decides a release |\n| Rounds | At most 3 per experiment | A choice set that slowly tunes the prompt |\n| Budget | At most $1.00, at an example price of $0.002 per case | A cost that nobody planned |\n\nSet them before the run, because after it, each small gain looks like a good reason. The next two calculations show why the margin and the rounds are necessary.\n\n**A prompt that is not better can win.** The old prompt is right for 65% of all messages. This number comes from its score: 13 of 20 is 0.65. Now take a new prompt that is also right for 65%, so it is not better at all.\n\nBegin with a set of only two messages. Think of 100 such sets. The first message is right in 65 of them. In 65% of these 65 sets, the second message is right too: 0.65 × 65 = 42 sets. So you multiply the two chances. A message is wrong with 35%, because 100 − 65 = 35:\n\n| Score | Calculation | Chance |\n|---|---|---|\n| 2 of 2 | 0.65 × 0.65 | 42% |\n| 1 of 2 | 2 × 0.65 × 0.35 | 46% |\n| 0 of 2 | 0.35 × 0.35 | 12% |\n\nThe \"2 ×\" is there because the wrong message can be the first or the second one. It is the same prompt in each row. Only the messages that came into the set are different.\n\nWith twenty messages, the average is 0.65 × 20 = 13. The calculation is the same, with more rows. The program `w10/prompt_luck.py` adds them up:\n\n| Score of an equal prompt | How often |\n|---|---|\n| 15 or more: it wins by 2 | 25 of 100 runs |\n| 19 or more, as v2 | 2 of 1,000 runs |\n\nSo the 19 of v2 is not only luck. But a win by two cases can be luck, and the margin of 2 is only a first filter. The other direction is the same: a score of 65% from 20 cases can stand for a true rate from about 43% to 82% (w07d3).\n\n**More versions, more luck.** Now you try five prompts, and none of them is better. Take 100 such experiments, and count those with no lucky prompt. Each prompt is lucky in about 25 of 100 cases, so about 75% of the experiments stay after each one:\n\n```text\nprompt 1   100 × 0.755 = 75\nprompt 2    75 × 0.755 = 57\nprompt 3    57 × 0.755 = 43\nprompt 4    43 × 0.755 = 32\nprompt 5    32 × 0.755 = 24\n```\n\nThe program calculates with 0.7546 and rounds only the result, so the first line says 75. Only 24 experiments have no lucky prompt. So in 100 − 24 = 76 of them, a prompt reaches the margin and is not better. The more versions you try, the more the best score is luck. This is why you limit the rounds, and why the winner needs new messages: the holdout.\n\nOne limit of this calculation: it draws new messages for each prompt. Real prompts read the same twenty messages, so their scores are more alike, and luck helps a little less.\n\n**The budget.** The check runs before each scoring call, and it refuses a call that it cannot pay for. Round 1 costs $0.32, for 160 calls:\n\n- 120 calls for three prompts on the repair set and the choice set.\n- 40 calls for two prompts on the holdout.\n\nTo see the check, set the `1.00` in the line with `BUDGET` in `promptlab/experiment.py` to `0.50`. Then run the experiment with an approver:\n\n```bash\nuv run python -m promptlab.experiment --approved-by \"Test Reviewer\"\n```\n\nRound 2 stops with `Budget: needs $0.52, budget $0.50`. Set the number back to `1.00`.",
    "refs": [],
    "try": {
-    "title": "Hit the budget",
-    "minutes": 2,
+    "title": "Raise the margin",
+    "minutes": 5,
     "steps": [
-     "Set `BUDGET` to `0.50` in `promptlab/experiment.py`.",
-     "Run `uv run python -m promptlab.experiment --approved-by \"Test Reviewer\"`."
+     "Save `prompt_luck.py` from the Code section as `w10/prompt_luck.py`.",
+     "Run `uv run python w10/prompt_luck.py`, and compare its three lines with the text above.",
+     "A margin of 4 means 17 of 20. An equal prompt gets there in 4.4 of 100 runs. On paper, calculate how many of 100 experiments have no lucky prompt after two prompts.",
+     "Set `MARGIN = 17`, and run it again. Read the second line. Then set it back to 15."
     ],
-    "expect": "Round 2 stops with `Budget: needs $0.52, budget $0.50`. Set `BUDGET` back to `1.00`."
+    "expect": "On paper: 100 − 4.4 = 95.6, and 95.6 × 0.956 = 91. The program prints `96 91 87 83 80`. After five prompts, 20 of 100 experiments still have a lucky winner, and with the margin of 2 it was 76. So a larger margin helps, but it does not replace the holdout. It also has a price: it refuses a small gain that is real."
    },
    "next": "What do you do when no version wins?",
    "steps": [
     7,
-    9
+    11
    ],
-   "still": "9.98"
+   "still": "11.97"
   },
   {
    "h": "No improvement is a result",
    "q": "What do you do when no version wins?",
-   "body": "Keep the current prompt, and record the round in the same form as a win. This is the record of round 2:\n\n| Version | The change | Choice set | Result |\n|---|---|---|---|\n| v2 | None, the current prompt | 19 of 20 | Stays |\n| v4 | v2 in a friendlier tone | 19 of 20 | Rejected, a tie |\n| v5 | v2 without the line \"answer other when unsure\" | 16 of 20 | Rejected |\n\nThe run records `no_improvement`. In this lab, the tone changes nothing, and the \"other\" line earns its place.\n\nThe round did not open the holdout. Without a winner, there is no decision, so the seal stays intact for a later round.",
+   "body": "Keep the current prompt, and record the round in the same form as a win. This is the record of round 2:\n\n| Version | The change | Choice set |\n|---|---|---|\n| v2 | None, the current prompt | 19 of 20: stays |\n| v4 | v2 in a friendlier tone | 19 of 20, a tie: rejected |\n| v5 | v2 without the line \"answer other when unsure\" | 16 of 20: rejected |\n\nThe run records `no_improvement`. In this lab, the tone changes nothing, and the \"other\" line earns its place.\n\nThe round did not open the holdout. Without a winner, there is no decision, so the seal stays intact for a later round.",
    "refs": [],
    "try": {
     "title": "Read round 2",
@@ -139,15 +141,15 @@
    },
    "next": "A version wins. Is it safe to release?",
    "steps": [
-    10,
-    10
+    12,
+    12
    ],
-   "still": "10.98"
+   "still": "12.97"
   },
   {
    "h": "Approve, watch, go back",
    "q": "A version wins. Is it safe to release?",
-   "body": "A win on the holdout is not a release. Without `--approved-by`, the run stops at \"awaiting approval\", and the live prompt stays at v1. In a team, the pull request does this job: it holds the diff of the prompt, the three scores and the cost, and a teammate approves it.\n\nAfter the release, a canary check runs v2 and v1 on six newer messages. Customers now write \"Please refund the late fee\". v2 learned \"refund\" as a sign of a dispute, so it sends five of the six to the wrong queue:\n\n| Prompt | Six newer messages |\n|---|---|\n| v2, released | 1 right |\n| v1, the previous version | 4 right |\n\nThe drop is 3, more than the margin, so the run rolls back to v1.\n\nThe rollback is the safe first move. The repair comes after it. In v2, one example says that \"refund\" means a dispute. We took this example out, and ran the messages about refunds:\n\n| Messages | v2 | v2 without \"refund\" |\n|---|---|---|\n| The six of the canary check | 1 of 6 | 6 of 6 |\n| Six others, written before this run | 4 of 6 | 5 of 6 |\n\nOnly the second row counts, because the first six messages shaped the repair. The gain there is one message, less than the margin. So the next step is not a release. It is more real messages about refunds, for all three sets: none of the sixty old messages has this word.\n\n**What a real model does**\n\nThe stand-in makes the effect easy to see. We also gave three prompts of the same kind to a real model, `qwen3.5:4b`:\n\n| Prompt | Repair, choice, holdout | Canary |\n|---|---|---|\n| Short | 19, 18 and 19 of 20 | 1 of 6 |\n| With copied phrases | 19, 19 and 19 of 20 | 3 of 6 |\n| With examples | 19, 20 and 20 of 20 | 1 of 6 |\n\nA real model already knows what \"overcharged\" means, so the sixty easy messages can hardly tell these prompts apart. All three prompts fail on the refunds. When each version scores about 95%, look for harder messages before you write a better prompt.",
+   "body": "A win on the holdout is not a release. Without `--approved-by`, the run stops at \"awaiting approval\", and the live prompt stays at v1. In a team, the pull request does this job. It holds the diff of the prompt, the three scores and the cost, and a teammate approves it.\n\nAfter the release, a canary check runs v2 and v1 on six newer messages. Customers now write \"Please refund the late fee\". v2 learned \"refund\" as a sign of a dispute, so it sends five of the six to the wrong queue:\n\n| Prompt | Six newer messages |\n|---|---|\n| v2, released | 1 right |\n| v1, the previous version | 4 right |\n\nThe drop is 3, more than the margin, so the run rolls back to v1.\n\nThe rollback is the safe first move. The repair comes after it. In v2, one example says that \"refund\" means a dispute. We took this example out, and ran the messages about refunds:\n\n| Messages | v2 | v2 without \"refund\" |\n|---|---|---|\n| The six of the canary check | 1 of 6 | 6 of 6 |\n| Six others, written before this run | 4 of 6 | 5 of 6 |\n\nOnly the second row counts, because the first six messages shaped the repair. The gain there is one message, less than the margin. So the next step is not a release. It is more real messages about refunds, for all three sets: none of the sixty old messages has this word.\n\n**What a real model does**\n\nThe stand-in makes the effect easy to see. We also gave three prompts of the same kind to a real model, `qwen3.5:4b`:\n\n| Prompt | Repair, choice, holdout | Canary |\n|---|---|---|\n| Short | 19, 18 and 19 of 20 | 1 of 6 |\n| With copied phrases | 19, 19 and 19 of 20 | 3 of 6 |\n| With examples | 19, 20 and 20 of 20 | 1 of 6 |\n\nA real model already knows what \"overcharged\" means, so the sixty easy messages can hardly tell these prompts apart. All three prompts fail on the refunds. When each version scores about 95%, look for harder messages before you write a better prompt.",
    "refs": [
     {
      "title": "Define success criteria and build evaluations (Claude docs)",
@@ -166,10 +168,10 @@
    },
    "next": "Your experiment now has a result that a reviewer can check. In w13d11, you pack your projects, so that each one also passes in a clean folder on the machine of the reviewer.",
    "steps": [
-    11,
-    16
+    13,
+    18
    ],
-   "still": "16.98"
+   "still": "18.97"
   }
  ],
  "analogy": "Think of how you learned to drive a car.\n\nFirst, you had an exercise sheet, and you read why an answer was wrong. Then came a practice test that showed only a score. The real test had questions that you never saw, and you took it one time.\n\n- The exercise sheet is the repair set.\n- The practice test is the choice set.\n- The real test is the holdout.\n\nThe picture breaks at one point. A person who learns the answers by heart still learns some rules. A prompt can hold a test message word for word, and learn nothing.",
@@ -224,6 +226,12 @@
    "title": "tests/test_promptlab.py",
    "src": "\"\"\"w10d13: prompt experiments with tuning, selection and a sealed final set.\"\"\"\nimport pytest\n\nfrom promptlab import experiment as E\nfrom promptlab.cases import FINAL, SELECTION, TUNING\n\n\ndef quiet(_):\n    pass\n\n\ndef test_splits_do_not_overlap():\n    texts = [c[\"text\"] for c in TUNING + SELECTION + FINAL]\n    assert len(texts) == len(set(texts)) == 60\n\n\ndef test_memorised_prompt_overfits_tuning():\n    lab = E.Lab()\n    assert lab.score(\"v3\", TUNING)[0] == 20 and lab.score(\"v3\", SELECTION)[0] == lab.score(\"v1\", SELECTION)[0]\n\n\ndef test_without_approval_nothing_is_released():\n    lab = E.Lab()\n    r = lab.run_round([\"v2\", \"v3\"], quiet)\n    assert lab.log[-1][\"event\"] == \"awaiting_approval\" and lab.current == \"v1\" and r[\"version\"] == \"v2\"\n\n\ndef test_acceptance_rejection_no_improvement_and_rollback():\n    lab = E.Lab(approved_by=\"Test Reviewer\")\n    for cands in E.ROUNDS:\n        lab.run_round(cands, quiet)\n    lab.canary(quiet)\n    assert [(e[\"event\"], e.get(\"version\") or e.get(\"kept\") or e.get(\"to\")) for e in lab.log] == [\n        (\"rejected\", \"v3\"), (\"released\", \"v2\"), (\"rejected\", \"v4\"), (\"rejected\", \"v5\"), (\"no_improvement\", \"v2\"), (\"rollback\", \"v1\")]\n    assert lab.current == \"v1\" and round(lab.spent, 3) == 0.584\n\n\ndef test_final_set_opens_once_per_round():\n    lab = E.Lab()\n    lab.round = 1\n    lab.open_final()\n    with pytest.raises(E.SealBroken):\n        lab.open_final()\n\n\ndef test_round_and_budget_limits():\n    lab = E.Lab(approved_by=\"Test Reviewer\")\n    lab.round = E.MAX_ROUNDS\n    with pytest.raises(E.Budget):\n        lab.run_round([\"v2\"], quiet)\n    lab = E.Lab()\n    lab.spent = E.BUDGET - 0.01\n    with pytest.raises(E.Budget):\n        lab.score(\"v2\", TUNING)\n",
    "run": "uv run pytest -q tests/test_promptlab.py"
+  },
+  {
+   "lang": "python",
+   "title": "w10/prompt_luck.py",
+   "src": "# w10/prompt_luck.py\n# How often does a prompt that is no better win by luck? Exact counts for twenty messages. No model.\n#   uv run python w10/prompt_luck.py\nfrom math import comb\n\nMESSAGES, RIGHT = 20, 0.65        # the old prompt gets thirteen of twenty\nMARGIN = 15                       # thirteen, and the margin of two\n\n\ndef lucky(score, right=RIGHT, n=MESSAGES):\n    \"\"\"The chance that a prompt with this quality gets at least this score.\"\"\"\n    return sum(comb(n, k) * right ** k * (1 - right) ** (n - k) for k in range(score, n + 1))\n\n\ndef without_a_winner(prompts, experiments=100):\n    \"\"\"How many of one hundred experiments have no lucky prompt, after each prompt that you try.\"\"\"\n    left = [float(experiments)]\n    for _ in range(prompts):\n        left.append(left[-1] * (1 - lucky(MARGIN)))\n    return left\n\n\nif __name__ == \"__main__\":\n    print(f\"one equal prompt gets {MARGIN} or more: {lucky(MARGIN):.0%} of the runs\")\n    print(\"100 experiments, no lucky prompt after 1 to 5 tries:\", *(round(x) for x in without_a_winner(5)[1:]))\n    print(f\"one equal prompt gets 19 or more: {1000 * lucky(19):.1f} of 1,000 runs\")\n",
+   "run": "uv run python w10/prompt_luck.py"
   }
  ],
  "kotlin": "On the JVM, make the seal and the approval part of the types, so that a release without them does not compile:\n\n```kotlin\nclass SealBroken(msg: String) : Exception(msg)\n\nclass FinalSet(private val cases: List<Case>) {\n    private val opened = mutableSetOf<Int>()\n    fun open(round: Int): List<Case> {\n        if (!opened.add(round)) throw SealBroken(\"final set already opened in round $round\")\n        return cases\n    }\n}\n\ndata class Approval(val version: String, val by: String)\n\nfun release(winner: String, approval: Approval?): String =\n    if (approval?.version == winner) winner else error(\"$winner awaiting approval\")\n```\n\nKeep every released version in a registry, so a rollback is one pointer change.",
@@ -243,12 +251,12 @@
  },
  "explain_back": {
   "prompt": "In 3 or 4 sentences, tell a teammate why a prompt experiment needs three sets. Say what the margin and the budget prevent, and what happens after a release.",
-  "answer": "The repair set shapes the prompt, so its score flatters every change, and the choice set picks between versions by score only. The holdout opens once per decision, so it judges the winner on cases that nothing tuned. The margin stops a one-case wobble from shipping, and the round and cost limits stop the choice set from slowly tuning the prompt. After a release, a canary check on newer messages can roll back to the previous version."
+  "answer": "The repair set shapes the prompt, so its score flatters every change, and the choice set picks between versions by score only. The holdout opens once per decision, so it judges the winner on cases that nothing tuned. The margin stops a win by one lucky case. The limit of rounds is necessary because each new version is one more chance for luck, and the budget stops the cost. After a release, a canary check on newer messages can roll back to the previous version."
  },
  "recap": [
   "Cases that shaped a prompt cannot judge it.",
   "Three sets: the repair set shows failures, the choice set shows scores, the holdout opens once per decision.",
-  "A margin, a round limit and a budget, all set before the first run.",
+  "Set a margin, a round limit and a budget before the first run. Of five prompts that are not better, one wins by luck in 76 of 100 experiments.",
   "No improvement is a result. Record it, and keep the holdout closed.",
   "A release needs the approval of a person.",
   "A canary check after release can roll back. Then fix through the same three sets."
@@ -264,6 +272,17 @@
    ],
    "answer": 0,
    "why": "Memorised phrases fix exactly the messages that you read. New messages use other words, so the gain disappears."
+  },
+  {
+   "q": "You try five prompts on twenty messages, and in truth all are as good as the old one. In about 76 of 100 such experiments, one of them beats the old prompt by two. Why?",
+   "options": [
+    "Five prompts learn from each other, so the last one is the best",
+    "The old prompt gets worse each time when you run the test again",
+    "Twenty messages are always easier for a prompt that is new",
+    "Each prompt has a chance to be lucky, and you keep the best"
+   ],
+   "answer": 3,
+   "why": "One equal prompt reaches the margin in about 25 of 100 runs. With five tries, only about 24 of 100 experiments have no lucky prompt. New messages that chose nothing, the holdout, can judge the winner."
   },
   {
    "q": "In round 2, no candidate beats v2 by the margin. What happens to the holdout?",
@@ -372,7 +391,7 @@
    {
     "t": "Approve, watch, roll back",
     "sec": 4,
-    "b": "Zoe reads the scores, and she approves the new prompt. After the release, a check runs 6 newer messages about refunds. The new prompt gets only 1 right, and the old one gets 4. So the old prompt comes back, and the new messages go to the repair set.",
+    "b": "Zoe shows the scores in a pull request, and a teammate approves the new prompt. After the release, a check runs 6 newer messages about refunds. The new prompt gets only 1 right, and the old one gets 4. So the old prompt comes back, and the new messages go to the repair set.",
     "c": [
      "next",
      "Rule",

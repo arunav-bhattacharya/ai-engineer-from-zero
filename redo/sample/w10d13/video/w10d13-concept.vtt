@@ -117,131 +117,176 @@ Why before? After the run, each small gain looks like a good reason.
 00:03:24.077 --> 00:03:28.474
 But two of twenty can still be luck. For a small gain, she needs many more messages.
 
-00:03:30.674 --> 00:03:36.145
+00:03:30.674 --> 00:03:35.592
+How often does luck reach this margin? Take a new prompt that is not better at all.
+
+00:03:36.292 --> 00:03:41.566
+It is right for sixty-five percent of all messages. So on average, it gets thirteen of twenty.
+
+00:03:42.766 --> 00:03:47.907
+But one set has a few more easy messages, and another set has a few more hard ones.
+
+00:03:48.607 --> 00:03:53.598
+The lesson “Building a test set” shows this: luck moves the count up and down.
+
+00:03:54.298 --> 00:03:59.258
+We calculated all possible scores. In one of four runs, this prompt gets fifteen or more.
+
+00:04:00.958 --> 00:04:05.850
+And nineteen, like the short examples? It gets there in only two of one thousand runs.
+
+00:04:07.450 --> 00:04:12.104
+So the short examples are not only lucky. But a win by two messages can be luck.
+
+00:04:14.304 --> 00:04:19.692
+Now Zoe tries five prompts, and no one of them is better. Does one of them reach the margin?
+
+00:04:20.392 --> 00:04:24.314
+Take one hundred such experiments, and count those with no lucky prompt.
+
+00:04:25.014 --> 00:04:29.549
+The first prompt is lucky in twenty-five of them. So seventy-five are left.
+
+00:04:30.749 --> 00:04:35.174
+The second prompt is lucky in a quarter of these. So about fifty-seven are left.
+
+00:04:36.474 --> 00:04:40.801
+Each new prompt takes a quarter of the rest away. How many are left after five?
+
+00:04:43.101 --> 00:04:48.781
+Only twenty-four. So in seventy-six of one hundred experiments, a prompt wins that is not better.
+
+00:04:50.581 --> 00:04:53.888
+The more versions you try, the more the best score is luck.
+
+00:04:55.188 --> 00:04:59.358
+This is why the winner needs new messages, and why the holdout stays closed until then.
+
+00:05:01.558 --> 00:05:07.029
 An experiment can go on and on. With one more idea each day, some version wins by luck.
 
-00:03:36.845 --> 00:03:43.242
+00:05:07.729 --> 00:05:14.126
 So Zoe sets two more limits. The first one is three rounds, and a round is one such comparison.
 
-00:03:43.942 --> 00:03:48.959
+00:05:14.826 --> 00:05:19.844
 After many rounds, the prompt fits the choice set too well: she keeps what scores well there.
 
-00:03:49.659 --> 00:03:53.071
+00:05:20.544 --> 00:05:23.955
 The second one is money: one dollar for the full experiment.
 
-00:03:53.771 --> 00:03:57.855
+00:05:24.655 --> 00:05:28.739
 The code checks this before each call, and it stops when the money is not enough.
 
-00:04:00.055 --> 00:04:05.910
+00:05:30.939 --> 00:05:36.794
 The prompt with the examples is the best one now. In the second round, Zoe tries two more ideas.
 
-00:04:06.610 --> 00:04:09.620
+00:05:37.494 --> 00:05:40.504
 A friendlier tone gets nineteen, the same as before.
 
-00:04:10.320 --> 00:04:15.220
+00:05:41.204 --> 00:05:46.104
 Then she takes out one line: when you are not sure, answer other. The score falls to sixteen.
 
-00:04:15.920 --> 00:04:20.907
+00:05:46.804 --> 00:05:51.791
 So nothing wins, and the prompt with the examples stays. The holdout stays closed.
 
-00:04:21.607 --> 00:04:25.189
+00:05:52.491 --> 00:05:56.073
 She writes this down. The next person does not try the same ideas again.
 
-00:04:27.389 --> 00:04:31.517
+00:05:58.273 --> 00:06:02.401
 Can the prompt with the examples go live? Now Zoe opens the holdout.
 
-00:04:32.217 --> 00:04:37.765
+00:06:03.101 --> 00:06:08.649
 It gets nineteen of twenty, and the old prompt gets thirteen. The gain is real in this lab.
 
-00:04:38.465 --> 00:04:44.004
+00:06:09.349 --> 00:06:14.888
 She puts it into the pull request: the change, the scores of all three sets, and the cost.
 
-00:04:44.704 --> 00:04:49.418
+00:06:15.588 --> 00:06:20.303
 A teammate reads it and says yes. Only then does the new prompt go live.
 
-00:04:50.118 --> 00:04:54.204
+00:06:21.003 --> 00:06:25.088
 The old version stays ready, because a prompt can fail in ways that no test knew.
 
-00:04:56.404 --> 00:05:02.373
+00:06:27.288 --> 00:06:33.258
 After the release, customers begin to write: please refund the late fee. This is for the fee team.
 
-00:05:03.073 --> 00:05:08.243
+00:06:33.958 --> 00:06:39.127
 But one example says that refund means a dispute. So the new prompt sends them to the wrong team.
 
-00:05:08.943 --> 00:05:14.975
+00:06:39.827 --> 00:06:45.859
 A small check looks for exactly this. It runs the new and the old prompt on six fresh messages.
 
-00:05:15.675 --> 00:05:19.399
+00:06:46.559 --> 00:06:50.283
 The new one gets one of six right, and the old one gets four.
 
-00:05:20.099 --> 00:05:25.656
+00:06:50.983 --> 00:06:56.541
 This check is called a canary. It looks at the messages of today, and not of the past.
 
-00:05:27.856 --> 00:05:31.898
+00:06:58.741 --> 00:07:02.782
 What does Zoe do first? She does not write a new line in a hurry.
 
-00:05:32.598 --> 00:05:37.814
+00:07:03.482 --> 00:07:08.699
 She switches back to the old prompt. This takes a minute, and no customer waits for her idea.
 
-00:05:38.514 --> 00:05:40.939
+00:07:09.399 --> 00:07:11.824
 Then the six messages go into the repair set.
 
-00:05:41.639 --> 00:05:47.170
+00:07:12.524 --> 00:07:18.055
 Zoe changes the example with the word refund, and the new version goes the same way again.
 
-00:05:47.870 --> 00:05:52.216
+00:07:18.755 --> 00:07:23.100
 It gets all six right. But these six shaped it, so they cannot judge it.
 
-00:05:52.916 --> 00:05:58.651
+00:07:23.800 --> 00:07:29.536
 On six other messages about refunds, it gets five, and the version before it got four.
 
-00:05:59.351 --> 00:06:02.970
+00:07:30.236 --> 00:07:33.854
 That is only one more, so Zoe collects more of these messages first.
 
-00:06:05.170 --> 00:06:08.903
+00:07:36.054 --> 00:07:39.787
 You use this each time when you change a prompt that already works for customers.
 
-00:06:09.603 --> 00:06:14.696
+00:07:40.487 --> 00:07:45.581
 Do you read the failures and then change the prompt? Then test it on other messages.
 
-00:06:15.396 --> 00:06:19.374
+00:07:46.281 --> 00:07:50.259
 Do you compare two or more versions? Then set the margin first.
 
-00:06:20.074 --> 00:06:25.193
+00:07:50.959 --> 00:07:56.077
 Does a wrong answer cost money? Then keep a sealed set, and let a person approve.
 
-00:06:25.893 --> 00:06:31.395
+00:07:56.777 --> 00:08:02.279
 Is it only a first try, with no customers? Then a few examples and your own eyes are enough.
 
-00:06:33.595 --> 00:06:38.438
+00:08:04.479 --> 00:08:09.322
 Keep each version of the prompt in Git, because you want to go back in one minute.
 
-00:06:39.138 --> 00:06:44.679
+00:08:10.022 --> 00:08:15.564
 Show the count beside each score, because two mistakes in twenty are not two in a thousand.
 
-00:06:45.379 --> 00:06:49.612
+00:08:16.264 --> 00:08:20.497
 Take messages from real customers, because your own examples are too clean.
 
-00:06:50.312 --> 00:06:55.780
+00:08:21.197 --> 00:08:26.664
 Do not copy phrases from failed messages into the prompt, because they help only these messages.
 
-00:06:56.480 --> 00:07:00.255
+00:08:27.364 --> 00:08:31.139
 Do not open the holdout to have a quick look, because then it is not sealed.
 
-00:07:00.955 --> 00:07:04.398
+00:08:31.839 --> 00:08:35.282
 Do not delete a result with no winner, because somebody tries it again.
 
-00:07:06.598 --> 00:07:10.742
+00:08:37.482 --> 00:08:41.626
 With the short examples, the message about the water bill lands in the right queue.
 
-00:07:11.442 --> 00:07:16.130
+00:08:42.326 --> 00:08:47.014
 And if somebody says that all tests pass, Zoe asks: which tests?
 
-00:07:16.830 --> 00:07:21.588
+00:08:47.714 --> 00:08:52.472
 Now it is your turn. Take a prompt of your own, and write ten new messages for it.
 
-00:07:22.288 --> 00:07:25.162
+00:08:53.172 --> 00:08:56.046
 Do not change the prompt before you see the score.
 
-00:07:25.862 --> 00:07:29.781
+00:08:56.746 --> 00:09:00.665
 Is it lower than your old score? Then your prompt learned the test.
