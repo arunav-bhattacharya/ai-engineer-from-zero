@@ -623,6 +623,7 @@ pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-si
 :is(.code, .cx) .nd { color: var(--ij-meta); }
 :is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
 :is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx)[data-lang="yaml"] .no { color: inherit; font-style: normal; }  /* the lines below "run: |" are text, not a constant */
 :is(.code, .cx) .gi { color: var(--ij-str); }
 :is(.code, .cx) .gd { color: var(--ij-del); }
 /* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
@@ -1758,7 +1759,7 @@ html { scrollbar-color: var(--hair-2) transparent; }
    The number of a part is the thread: the same number and name stand on the map, in the chapter list and on the part. */
 .lead { margin: 14px 0 0; color: var(--ink); font-size: calc(20px * var(--fs)); line-height: 1.5; text-wrap: pretty; }
 .head .lead + .intro { margin-top: 10px; font-size: calc(17px * var(--fs)); color: var(--ink-2); }
-.no { display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--sheet); color: var(--ink); font: 600 .62em/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.no:not(:where(.code, .cx) *) { display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--sheet); color: var(--ink); font: 600 .62em/1 var(--font-text); font-variant-numeric: tabular-nums; }
 .sec > .part__h { display: flex; align-items: center; gap: 12px; margin-bottom: var(--s-4); }
 .part__q { margin: -8px 0 var(--s-5); color: var(--ink); font-size: calc(20px * var(--fs)); line-height: 1.45; text-wrap: pretty; }
 .group#theory { gap: 64px; }
