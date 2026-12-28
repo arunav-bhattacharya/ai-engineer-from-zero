@@ -40,14 +40,15 @@
   // ---- the window: the test run in the terminal, and the letter of one green run (the case of step 8)
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y, v = y + 172;
-    return T.cmd('a0', x, y, '$ python -m ship') + T.cmd('a1', x, y + 36, '40 runs', { c: T.dark.dim }) + T.did('a2', x, y + 72, '36 of 40 solved', { ok: 1 })
+    return T.cmd('a0', x, y, '$ uv run python ship.py') + T.cmd('a1', x, y + 36, '40 runs', { c: T.dark.dim }) + T.did('a2', x, y + 72, '36 of 40 solved', { ok: 1 })
       + T.did('a3', x, y + 130, 'Run C-16: solved', { ok: 1 })
       + T.g('a4', T.svg(T.box(x, v, w, 78, 11, '#2C3444', 0)) + T.g('lb', T.svg(T.box(x, v, w, 78, 11, '#4A2B2B', 0))) + T.t(x + 16, v + 9, 'The letter of this run', 20.5, { c: '#D9E1F0' }) + T.g('l0', T.t(x + 16, v + 38, 'We propose a dispute', 24, { b: 2, c: '#fff' })) + T.g('l1', T.t(x + 16, v + 38, 'We propose a dispute', 24, { b: 2, c: T.dark.bad })))
       + T.did('a5', x, y + 266, 'Nobody asked for it', { bad: 1 }) + T.did('a6', x, y + 302, 'Reason: account closed') + T.did('a7', x, y + 338, 'Right: add an account', { ok: 1 })
       + T.card2('a8', x, y + 392, w, 'After the reading', '2 more are wrong', 'bad') + T.cmd('a9', x, y + 488, 'errors: 0', { c: T.dark.dim });
   };
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'h1', open: 1, pair: 'mia-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Mia, developer', sad: [3, '@nobody'], three: [3, '@app'], off: [6, '@ship'], cue: { want: ['A new bank account', [3, '@new']], got: ['A dispute', [3, '@dispute']] }, ray: [1, 0], x: 428, wide: 338, panelWidth: 356, shift: { x: 90 }, body: body, panel: panel });
-  [['a1', 1, '@forty'], ['a2', 1, '@thirty'], ['a3', 2, '@one'], ['a4', 2, '@letter'], ['a5', 3, '@nobody'], ['a6', 3, '@closed'], ['a7', 3, '@needs'], ['a8', 5, '@two'], ['a9', 5, '@no']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  [['a0', 1, '@command'], ['a1', 1, '@forty'], ['a2', 1, '@thirty'], ['a3', 2, '@one'], ['a4', 2, '@letter'], ['a5', 3, '@nobody'], ['a6', 3, '@closed'], ['a7', 3, '@needs'], ['a8', 5, '@two'], ['a9', 5, '@no', 260]].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2], {}, 320, q[3] || 0]]); });
   sc.fade('lb', 0, [[3, '@nobody', 1]]); sc.play('l0', {}, [[3, '@nobody', { o: 0 }, 120]]); sc.play('l1', { o: 0 }, [[3, '@nobody', { o: 1 }, 200, -120]]);
   var pop = function (i, b, w, lead) { sc.play('w' + i, {}, [[b, w, { s: 1.16 }, 200, lead], [b, w, { s: 1 }, 260, lead - 200]]); sc.play('x' + i, { o: 0 }, [[b, w, { o: 1 }, 160, lead]]); };
   pop(ONE, 4, '@see', 0); pop(MORE[0], 5, '@two', 0); pop(MORE[1], 5, '@two', -420);

@@ -26,7 +26,8 @@
  "limits": [
   "A car stays the same, but the helper writes a new letter each time. Step 4 says it.",
   "The points of the car list are examples. All numbers of the helper are the runs of the page.",
-  "An AI model read the letters, and no person from a bank. Step 9 says it."
+  "An AI model read the letters, and no person from a bank. Step 9 says it.",
+  "The helper that fails in 1 of 10 runs is an example. The 19 of 100 teams are calculated in labs/w15/by_hand.py, as if each run is independent."
  ],
  "poster": "5.6",
  "say": {},
@@ -48,44 +49,46 @@
   "job": [
    2,
    5,
-   9,
-   14
+   11,
+   16
   ],
   "where": [
    2,
-   9,
-   15
+   11,
+   17
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "hard": {
    "a number that is too good": [
     5,
-    6
-   ],
-   "what a rule cannot see": [
+    6,
     7,
     8
    ],
+   "what a rule cannot see": [
+    9,
+    10
+   ],
    "a pass for one exact report": [
-    10,
-    11
+    12,
+    13
    ],
    "the runs that stopped": [
-    13
+    15
    ]
   }
  },
  "steps": [
   {
    "title": "Green, and still wrong",
-   "picture": "Mia at her laptop, her terminal with the test run: 36 of 40 solved. She opens one green run and reads its letter: we propose a dispute. Nobody asked for it, and the line turns red. Then a wall of forty runs: the checks read fields, dates and amounts, and no check reads the sentences. Two more green runs turn red.",
+   "picture": "Mia at her laptop, her terminal with the test run: 36 of 40 solved. She opens one green run and reads its letter: we propose a dispute. Nobody asked for it, and the line turns red. Then a wall of forty runs: the checks read fields, dates and amounts, and no check reads the sentences. Two more green runs turn red. The terminal shows the real command: uv run python -m w15.d6_ship.",
    "lines": [
-    "You test your AI helper with forty runs, and thirty-six of them are green.",
+    "One command tests your AI helper with forty runs, and thirty-six of them are green.",
     "One green run is this letter to a customer: we propose a dispute.",
     "But nobody asked for a dispute. The bank account is closed, so the app needs a new one.",
     "Your checks compare fields, dates and amounts, so they do not see it.",
@@ -156,8 +159,46 @@
     "For this reason, Mia kept eight of the twenty cases back. She did not use them for a repair.",
     "Twelve work cases, two runs each: the new helper solves twenty of twenty-four.",
     "Eight cases that she kept back, two runs each: it solves sixteen of sixteen.",
-    "So the repairs also help with new cases. But sixteen runs are few, so she does not promise much."
-   ]
+    "So the repairs also help with new cases. Sixteen of sixteen looks perfect.",
+    "But Mia does not promise much. Why not?"
+   ],
+   "more": {
+    "5": 0.5,
+    "7": 1.2
+   }
+  },
+  {
+   "title": "What do sixteen good runs prove?",
+   "picture": "One hundred small squares, one for each team with the same helper: it fails in 1 of 10 runs. After run 1, 90 squares stay green, after run 2, 81. The counter goes on to run 16: 19 are green. Beside it a helper that fails in each second run: 100, 50, 25, and soon none.",
+   "lines": [
+    "Suppose that a helper fails in one of ten runs. One hundred teams test it, and nobody knows this.",
+    "After the first run, ninety teams still see no fault.",
+    "The second run is good for nine of ten of these ninety. That is eighty-one.",
+    "You know these rounds from the lesson Add evals. Each run takes away one tenth of the rest.",
+    "After sixteen runs, how many teams still see no fault?",
+    "About nineteen. So nearly one team in five sees sixteen of sixteen, and the helper still fails.",
+    "A helper that fails in each second run is out. It almost never passes sixteen runs in a row.",
+    "But one fault in ten runs is still possible."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 1.7,
+    "6": 0.9,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "How many runs are enough?",
+   "picture": "The same one hundred squares. The counter goes from run 16 to run 44: 19 green ones become 1. Then the closed box with the eight cases: each one stands there two times, so sixteen runs are eight pairs.",
+   "lines": [
+    "More runs help. After forty-four runs, only one of the hundred teams still sees no fault.",
+    "And the sixteen runs of Mia are only eight cases, two times each.",
+    "Two runs of one case are often alike, so they prove less than sixteen different cases.",
+    "So she writes down the number, and also how small the test is."
+   ],
+   "more": {
+    "1": 0.8
+   }
   },
   {
    "title": "Now read the letters",
@@ -286,5 +327,6 @@
     "Then write one line about a thing that you did not measure."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

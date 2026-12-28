@@ -1,7 +1,7 @@
 {
  "id": "w15d6",
  "title": "Ship it with its limits",
- "minutes": 55,
+ "minutes": 60,
  "lead": "Thirty-six of 40 test runs are green, and Mia wants to ship the new version of her helper. But one green letter offers a dispute that nobody asked for. Mia must find out what her number cannot see, and tell her team.",
  "goal": "By the end you can compare an agent before and after, read what the score cannot see, and ship proposals with their limits.",
  "guess": {
@@ -37,7 +37,7 @@
   {
    "h": "The same cases again",
    "q": "The helper has a harness, a checker and a graph now. Is it better than at the start?",
-   "body": "Yes, on each row that we measured. We also ran two setups that the film does not show: the repair loop, and the graph with a larger model. All rows use the same 20 cases, 2 runs each, on the same computer.\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Before: the helper of w15d1 | 8 | 20 | 12 | 40,128 |\n| The repair loop of w15d3 | 32 | 0 | 8 | 10,431 |\n| After: the graph, with facts and money in code | 36 | 0 | 4 | 1,660 |\n| The same graph, with `qwen3.5:9b` | 31 | 1 | 8 | 2,041 |\n\nThe first three rows use `qwen3.5:4b`. \"Wrong out\" is a wrong answer that a customer gets.\n\nRead the last row too. The larger model is not better here. It asks the customer to \"approve\" a new account, and a rule refuses that word. In one run it proposed a dispute. The checker asks the model one question about the wish of the customer. Here the model made the same mistake two times, in the report and in this question, so the wrong report went out. Two answers of one model are not two witnesses.\n\nYou keep 8 cases back for a known reason. [The scikit-learn guide](https://scikit-learn.org/stable/common_pitfalls.html) gives it as a general rule: never use test data to make choices about the model.",
+   "body": "Yes, on each row that we measured. We also ran two setups that the video does not show: the repair loop, and the graph with a larger model. All rows use the same 20 cases, 2 runs each, on the same computer.\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Before: the helper of w15d1 | 8 | 20 | 12 | 40,128 |\n| The repair loop of w15d3 | 32 | 0 | 8 | 10,431 |\n| After: the graph, with facts and money in code | 36 | 0 | 4 | 1,660 |\n| The same graph, with `qwen3.5:9b` | 31 | 1 | 8 | 2,041 |\n\nThe first three rows use `qwen3.5:4b`. \"Wrong out\" is a wrong answer that a customer gets.\n\nRead the last row too. The larger model is not better here. It asks the customer to \"approve\" a new account, and a rule refuses that word. In one run it proposed a dispute. The checker asks the model one question about the wish of the customer. Here the model made the same mistake two times, in the report and in this question, so the wrong report went out. Two answers of one model are not two witnesses.\n\n**Keep some cases back.** You repair your code until the 12 work cases pass, so they always look good at the end. So we kept the other 8 cases back, and we made no repair for them. [The scikit-learn guide](https://scikit-learn.org/stable/common_pitfalls.html) gives this as a general rule: never use test data to make choices about the model.\n\n| Cases, 2 runs each | Solved by the graph |\n|---|---|\n| 12 work cases | 20 of 24 |\n| 8 kept-back cases | 16 of 16 |\n\nTogether, this is 36 of 40.\n\n**What do 16 good runs prove?** Less than it looks. Say that a helper fails in 1 of 10 runs, and nobody knows this. 100 teams test it. Nine of ten runs are good. So after each run, only nine tenths of the teams still see no fault, as in w12d6:\n\n```text\nteams with no fault\nafter run 1    100 × 0.9 = 90\nafter run 2     90 × 0.9 = 81\nafter run 3     81 × 0.9 = 73   (72.9, rounded)\n...\nafter run 16               19\nafter run 44                1\n```\n\nSo about 19 of 100 teams see 16 of 16, and the helper still fails in 1 of 10 runs. But this result excludes a very bad helper. With a fault in each second run, 100 teams become 50, then 25. After 16 runs, almost none is left.\n\nThis calculation takes each run as independent. The 16 runs here are only 8 cases, two times each, and two runs of one case are often alike. So they prove even less. Write the number, and write how small the test is.",
    "refs": [
     {
      "title": "scikit-learn: common pitfalls, data leakage",
@@ -46,26 +46,28 @@
     }
    ],
    "try": {
-    "title": "Print the table",
-    "minutes": 10,
+    "title": "Calculate the luck, then print the table",
+    "minutes": 13,
     "steps": [
-     "Save the two files from [The code](#code).",
-     "Run `uv run python -m w15.d6_ship`. It took about 10 minutes on our busy computer.",
+     "On paper: a helper fails in 2 of 10 runs, and 100 teams test it. How many teams see no fault after two runs?",
+     "Save `w15/by_hand.py` from [The code](#code), if you do not have it. In the last loop, change `(0.1, 2)` to `(0.2, 2)`.",
+     "Run `uv run python -m w15.by_hand`, and read the line with `20%`. Then put the `0.1` back.",
+     "Save `longcase/ship.py` and `w15/d6_ship.py`. Run `uv run python -m w15.d6_ship`. It took about 10 minutes on our busy computer.",
      "Compare the row `before` with the row `after`."
     ],
-    "expect": "Two rows with the columns `solved`, `12 work`, `8 kept back`, `wrong out` and `stopped`. We got 8 of 40 and 36 of 40. Your numbers can differ by some runs, because a seed does not repeat a run exactly."
+    "expect": "100 × 0.8 × 0.8 = 64, and the program prints `fails in 20% of runs, 2 runs: 64.0 of 100 helpers show no fault`. The table has two rows, with the columns `solved`, `12 work`, `8 kept back`, `wrong out` and `stopped`. We got 8 of 40 and 36 of 40. Your numbers can differ by some runs, because a seed does not repeat a run exactly."
    },
    "next": "The rules say 36 of 40. Can Mia trust that number?",
    "steps": [
     1,
-    6
+    8
    ],
-   "still": "5.6"
+   "still": "8.97"
   },
   {
    "h": "Read the letters",
    "q": "The rules say 36 of 40. Can Mia trust that number?",
-   "body": "Not yet. We read all 32 letters one time, and these three are clearly wrong:\n\n| Case | What the letter says | Why it is wrong |\n|---|---|---|\n| C-05, run 2 | \"account ACC-51 is currently closed\" | ACC-51 is the savings account that pays. The old account is closed. |\n| C-16, run 1 | \"we propose a dispute\" | The customer must add an account. Nobody asked for a dispute. |\n| C-16, run 2 | \"a new payment for your dispute\" | The same: there is no dispute. |\n\nThe reader was the author of the lab, an AI model.\n\n**Read again when a rule changes.** We learned this earlier in the work. The first letter rule was weak, and the graph scored 36 of 36 on the work cases, with 3 runs each. Then we read the letters. Some of them gave IDs that do not exist, or a date such as `[YYYY-MM-DD]`. The rule got stricter, and the same 36 saved runs scored 24. After that we measured all setups again.\n\nThe dispute letters need one more rule. We did not add it, so the numbers here are without it:\n\n```python\nif \"dispute\" in report[\"letter\"].lower() and report[\"action\"] != \"open_dispute\":\n    defects.append(\"the letter offers a dispute, but the action is \" + report[\"action\"])\n```\n\nWe did not run this rule.\n\n[Anthropic's guide to agent tests](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes this a step of its own. Read the records of many runs, or you do not know if your checks work.",
+   "body": "Not yet. 36 runs are solved, but 4 of them have no letter: no tool knows the payment there, and the right end is `blocked`. So 32 letters are left. We read each one, and these three are clearly wrong:\n\n| Case | What the letter says | Why it is wrong |\n|---|---|---|\n| C-05, run 2 | \"account ACC-51 is currently closed\" | ACC-51 is the savings account that pays. The old account is closed. |\n| C-16, run 1 | \"we propose a dispute\" | The customer must add an account. Nobody asked for a dispute. |\n| C-16, run 2 | \"a new payment for your dispute\" | The same: there is no dispute. |\n\nSo 3 of the 36 solved runs are not good, and 33 of 40 are left. Report both numbers: 36 by the rules, and 33 after the reading. Write also who read. Here it was the author of the lab, an AI model, and no person from a bank. If you have thousands of runs, read a part of them.\n\n**Read again when a rule changes.** We learned this earlier in the work. The first letter rule was weak, and the graph scored 36 of 36 on the work cases, with 3 runs each. Then we read the letters. Some of them gave IDs that do not exist, or a date such as `[YYYY-MM-DD]`. The rule got stricter, and the same 36 saved runs scored 24. After that we measured all setups again.\n\nThe dispute letters need one more rule. We did not add it, so the numbers here are without it:\n\n```python\nif \"dispute\" in report[\"letter\"].lower() and report[\"action\"] != \"open_dispute\":\n    defects.append(\"the letter offers a dispute, but the action is \" + report[\"action\"])\n```\n\nWe did not put this rule into the helper. But we compared the word with the action in the 32 saved letters. It finds the two letters of C-16, and no good one. It does not find C-05: that is another kind of fault.\n\n[Anthropic's guide to agent tests](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes this a step of its own. Read the records of many runs, or you do not know if your checks work.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -75,15 +77,15 @@
    ],
    "next": "A report passed its check. Can the helper send it now?",
    "steps": [
-    7,
-    9
+    9,
+    11
    ],
-   "still": "7.4"
+   "still": "11.97"
   },
   {
    "h": "The last gate",
    "q": "A report passed its check. Can the helper send it now?",
-   "body": "Only with a pass that is still good. This is the bound pass of w09d16, in `longcase/ship.py`. `seal()` checks the report and writes down four things:\n\n1. Is the report good?\n2. The hash of the report.\n3. The hash of each input: the payment, the bill, the accounts.\n4. The version of the rules.\n\n`propose()` computes the hashes again at the exit. The lab changes the bill of C-02 between the two calls, and prints:\n\n```out\nthe same report, one minute later: STALE: input bill changed after the check\n```\n\nA stale pass is not an error of the helper. Start the case again with the new data, and let the rules check the new report.\n\nThe approval of the customer works as in w09d4: one yes for one exact proposal. The field `digest`, the hash of the report, names it.",
+   "body": "Only with a pass that is still good. This is the bound pass of w09d16, in `longcase/ship.py`. `seal()` checks the report and writes down four things. A hash is a short code that is made from a text. If the text changes, the code is different.\n\n1. Is the report good?\n2. The hash of the report.\n3. The hash of each input: the payment, the bill, the accounts.\n4. The version of the rules.\n\n`propose()` computes the hashes again at the exit. The lab changes the bill of C-02 between the two calls: it is due on 31 January now, and not on 8 January. The new payment is on 12 January, so it is not late any more. But the letter still asks for a late fee of $30. The lab prints:\n\n```out\nthe same report, one minute later: STALE: input bill changed after the check\n```\n\nA stale pass is not an error of the helper. Start the case again with the new data, and let the rules check the new report.\n\nThe approval of the customer works as in w09d4: one yes for one exact proposal. The field `digest`, the hash of the report, names it. No function here moves money.\n\nA pass does not see the meaning. The two letters with the dispute passed all rules, so they get a good pass too. For this reason a person says the last yes.",
    "try": {
     "title": "Make a pass stale",
     "minutes": 3,
@@ -97,15 +99,15 @@
    "next": "Four of the 40 runs stopped. Who helps these customers?",
    "refs": [],
    "steps": [
-    10,
-    12
+    12,
+    14
    ],
-   "still": "11.5"
+   "still": "14.97"
   },
   {
    "h": "Hand over to a person",
    "q": "Four of the 40 runs stopped. Who helps these customers?",
-   "body": "A person does, and `hand_over()` writes the note. This is the note for C-07, without the fields of the draft:\n\n```json\n\"case\": \"C-07\",\n\"status\": \"FOR_A_PERSON\",\n\"end\": \"exhausted\",\n\"why\": \"stuck: no drop for 2 rounds\",\n\"open_defects\": 2,\n\"draft_not_accepted\": { ... }\n```\n\nThis draft proposes a new payment with no account, and that is wrong. \"No drop for 2 rounds\" means that two repairs did not make the number of defects smaller. The right action is `add_account`, and the small model misses it in C-07 and C-08 each time.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) names two moments to call a person: too many failed tries, and an action with a high risk, such as a payment. Our helper has both. A stopped run goes to a person, and the customer approves each payment.",
+   "body": "A person does, and `hand_over()` writes the note. This is the note for C-07, without the fields of the draft:\n\n```json\n\"case\": \"C-07\",\n\"status\": \"FOR_A_PERSON\",\n\"end\": \"exhausted\",\n\"why\": \"stuck: no drop for 2 rounds\",\n\"open_defects\": 2,\n\"draft_not_accepted\": { ... }\n```\n\nThis draft proposes a new payment with no account, and that is wrong. \"No drop for 2 rounds\" means that two repairs did not make the number of defects smaller. The right action is `add_account`, and the small model misses it in C-07 and C-08 each time. In both cases, the customer has no other account that can pay. So Mia sends this kind of case to a person from the start, until the helper can do it.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) names two moments to call a person: too many failed tries, and an action with a high risk, such as a payment. Our helper has both. A stopped run goes to a person, and the customer approves each payment.",
    "refs": [
     {
      "title": "OpenAI: a practical guide to building agents (PDF)",
@@ -124,15 +126,15 @@
    },
    "next": "The helper has a number and a gate. What must Mia still tell her team?",
    "steps": [
-    13,
-    13
+    15,
+    15
    ],
-   "still": "13.5"
+   "still": "15.97"
   },
   {
    "h": "Say what is not measured",
    "q": "The helper has a number and a gate. What must Mia still tell her team?",
-   "body": "The full list for this project:\n\n- **The cases:** 20 invented cases and one invented policy. No message comes from a real customer.\n- The author: one author wrote the cases, the rules and the labels. So \"0 wrong out\" means 0 by these rules.\n- The kept-back cases: they are not fully blind. An early test ran one question on them, and we saw the answers. We wrote four of the messages again after that.\n- The comparison: on the 12 work cases, the graph and the loop solve the same, 20 of 24. The graph is ahead only on 2 kept-back cases. That is too few to say that it solves more.\n- The time: a busy computer, so we give no seconds.\n- The people: we did not measure the time of the person who takes a stopped case.\n\nWhat is sure, then? The cost: 1,660 tokens for one solved case, against 10,431 for the loop. And the reason for the gain: code reads the data, copies the facts, does the sums and checks the rules. The model reads the message, picks the plan and writes the letter.\n\n[Model cards](https://arxiv.org/abs/1810.03993) use the same idea for models. They say for which use a model is made, and how it was tested.",
+   "body": "The full list for this project:\n\n- **The cases:** 20 invented cases and one invented policy. No message comes from a real customer. All are in English, and all have one kind of problem: a payment that came back.\n- The author: one author wrote the cases, the rules and the labels. So \"0 wrong out\" means 0 by these rules.\n- The kept-back cases: they are not fully blind. An early test ran one question on them, and we saw the answers. We wrote four of the messages again after that.\n- The comparison: on the 12 work cases, the graph and the loop solve the same, 20 of 24. The graph is ahead only on 2 kept-back cases. That is too few to say that it solves more.\n- The time: a busy computer, so we give no seconds.\n- The people: we did not measure the time of the person who takes a stopped case.\n\nWhat is sure, then? The cost: 1,660 tokens for one solved case, against 10,431 for the loop. And the reason for the gain: code reads the data, copies the facts, does the sums and checks the rules. The model reads the message, picks the plan and writes the letter.\n\n[Model cards](https://arxiv.org/abs/1810.03993) use the same idea for models. They say for which use a model is made, and how it was tested.",
    "refs": [
     {
      "title": "Model cards for model reporting (arXiv 1810.03993)",
@@ -145,23 +147,23 @@
     "title": "The graph is ahead of the loop only on the kept-back cases",
     "lead": "Solved runs, `qwen3.5:4b`.",
     "caption": "The difference is 4 runs of 2 cases. That is too few for a claim.",
-    "why": "The film compares the old helper with the new one. This figure compares the new one with the repair loop, and shows how small the difference is."
+    "why": "The video compares the old helper with the new one. This figure compares the new one with the repair loop, and shows how small the difference is."
    },
    "next": "Your own project is not a bank helper. Which of these steps do you need?",
    "steps": [
-    14,
-    14
+    16,
+    16
    ],
-   "still": "14.5"
+   "still": "16.97"
   },
   {
    "h": "When you need which step, and dos and don’ts",
    "q": "Your own project is not a bank helper. Which of these steps do you need?",
    "steps": [
-    15,
-    17
+    17,
+    19
    ],
-   "still": "15.4",
+   "still": "19.97",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -211,6 +213,18 @@
    "title": "w15/d6_ship.py",
    "src": "# w15/d6_ship.py: the same cases before and after, in one table, and the last gate. (Ollama, free)\n# Run: uv run python -m w15.d6_ship C-02       one case, up to the proposal, then the data changes\n#      uv run python -m w15.d6_ship            20 cases, before and after, 2 runs for each\n#      uv run python -m w15.d6_ship --loop     the repair loop of d3 on the same cases\n#      uv run python -m w15.d6_ship --large    the graph again, with qwen3.5:9b\nimport argparse\nimport json\n\nfrom longcase import ship\nfrom longcase.cases import KEPT_BACK, SPECS, WORK, build, tool_for\nfrom longcase.checker import evidence\nfrom longcase.faults import APPROVED\nfrom longcase.score import measure\nfrom w09.graph_repair import Stale\nfrom w15.d1_start import today\nfrom w15.d3_repair import loop\nfrom w15.d4_graph import CODE_PARTS, by_graph\n\n\ndef final(case, seed=1, model=None):\n    \"\"\"All parts of the capstone: harness, checker, graph, two parts in code, a pinned policy.\"\"\"\n    return by_graph(case, seed, model, by_code=CODE_PARTS, pin=APPROVED)\n\n\ndef one(case_id):\n    case = build(case_id)\n    state = final(case)\n    if state[\"end\"] != \"accepted\":\n        print(json.dumps(ship.hand_over(state), indent=1))\n        return\n    ev = evidence(case, tool_for(case))\n    verdict = ship.seal(state[\"report\"], ev, state[\"wish\"])\n    print(json.dumps(ship.propose(state[\"report\"], ev, verdict), indent=1))\n    ev[\"bill\"][\"due_date\"] = \"2027-01-31\"                     # the biller moves the due date after the check\n    try:\n        ship.propose(state[\"report\"], ev, verdict)\n    except Stale as e:\n        print(f\"the same report, one minute later: {e}\")\n\n\ndef row(name, rows):\n    count = lambda k, ids=None: sum(r[\"kind\"] == k for r in rows if ids is None or r[\"case\"] in ids)\n    n, tokens, seconds = len(rows), sum(r[\"tokens\"] for r in rows), sum(r[\"seconds\"] for r in rows)\n    half = lambda ids: f\"{count('solved', ids)} of {sum(r['case'] in ids for r in rows)}\"\n    return (f\"{name:12} {count('solved'):3} of {n}  {half(WORK):>9} {half(KEPT_BACK):>10} {count('wrong out'):9} \"\n            f\"{count('stopped'):8} {tokens / max(1, count('solved')):14,.0f} {seconds / max(1, count('solved')):12.0f}\")\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"case\", nargs=\"?\")\n    p.add_argument(\"--large\", action=\"store_true\")\n    p.add_argument(\"--loop\", action=\"store_true\")\n    a = p.parse_args()\n    if a.case:\n        one(a.case)\n        raise SystemExit\n    setups = ([(\"graph, 9b\", lambda case, seed: final(case, seed, \"qwen3.5:9b\"))] if a.large else\n              [(\"loop\", loop)] if a.loop else [(\"before\", today), (\"after\", final)])\n    table = [row(name, measure(f\"d6 {name}\", run, list(SPECS), [1, 2])) for name, run in setups]\n    print(f\"\\n{'':12} {'solved':>9} {'12 work':>10} {'8 kept back':>10} {'wrong out':>9} {'stopped':>8} \"\n          f\"{'tokens/solved':>14} {'seconds/solved':>12}\")\n    print(\"\\n\".join(table))\n",
    "run": "uv run python -m w15.d6_ship C-02   (Ollama on)"
+  },
+  {
+   "lang": "python",
+   "title": "w15/by_hand.py",
+   "src": "# w15/by_hand.py: the small calculations of the five videos about the long cases. No model.\n# Run: uv run python -m w15.by_hand\nimport hashlib\n\nfrom longcase.cases import build\nfrom longcase.parts import PARENTS, in_code\nfrom longcase.repair import progress\n\nBEFORE = {\"solved\": 7, \"stopped\": 14, \"wrong out\": 15}      # w15.d1_start, 36 runs\nHARNESS = {\"solved\": 9, \"stopped\": 0, \"wrong out\": 27}      # w15.d2_harness, the same 36 runs\n\n\ndef money(pay_date, case_id=\"C-02\"):\n    \"\"\"The sum of one case for a pay date: payment, return fee, late fee, total.\"\"\"\n    tables = build(case_id)[\"tables\"]\n    pay, bill = next(iter(tables[\"get_payment\"].values())), next(iter(tables[\"get_bill\"].values()))\n    m = in_code(\"money\", {\"payment\": pay, \"bill\": bill}, {\"action\": \"new_payment\", \"pay_date\": pay_date})\n    return pay[\"amount_usd\"], m[\"return_fee_usd\"], m[\"late_fee_usd\"], m[\"total_usd\"]\n\n\ndef no_more_stops(counts):\n    \"\"\"An invented change: the helper may not stop, and each run that stopped before ends with a wrong answer.\"\"\"\n    return {**counts, \"stopped\": 0, \"wrong out\": counts[\"wrong out\"] + counts[\"stopped\"]}\n\n\ndef rate(counts):\n    return counts[\"solved\"] / sum(counts.values())\n\n\ndef always(answer, good=20, bad=20):\n    \"\"\"A checker that gives one answer and reads nothing. Returns (good reports accepted, bad reports stopped).\"\"\"\n    return (good, 0) if answer == \"yes\" else (0, bad)\n\n\ndef rounds(counts):\n    \"\"\"Follow the open defects round by round. Returns (rounds that ran, why the loop ended).\"\"\"\n    for n in range(1, len(counts) + 1):\n        if counts[n - 1] == 0:\n            return n, \"done\"\n        why = progress([set(range(c)) for c in counts[:n]])\n        if why:\n            return n, why\n    return len(counts), \"goes on\"\n\n\ndef runs_again(fault, parents=PARENTS):\n    \"\"\"The failed part, and each part that reads from it.\"\"\"\n    again = [fault]\n    for part, reads in parents.items():\n        if set(reads) & set(again):\n            again.append(part)\n    return again\n\n\ndef key(prompt):\n    return hashlib.sha256(prompt.encode()).hexdigest()[:4]\n\n\ndef still_clean(fails, runs, helpers=100):\n    \"\"\"How many of 100 such helpers show no fault after so many runs? The runs count as independent.\"\"\"\n    return helpers * (1 - fails) ** runs\n\n\nif __name__ == \"__main__\":\n    for day in (\"2027-01-12\", \"2027-01-05\"):\n        print(f\"case C-02, paid on {day}: payment %.2f, return fee %d, late fee %d, total %.2f\" % money(day))\n    for name, c in ((\"before\", BEFORE), (\"no more stops\", no_more_stops(BEFORE)), (\"in the harness\", HARNESS)):\n        print(f\"{name}: {c}, together {sum(c.values())}, solved {rate(c):.0%}\")\n    for answer in (\"no\", \"yes\"):\n        print(f\"a checker that always says {answer}: accepts %d of 20 good reports, stops %d of 20 bad ones\" % always(answer))\n    for counts in ([3, 1, 0], [2, 2, 0], [2, 2, 2]):\n        print(f\"open defects {counts}: {rounds(counts)}\")\n    plan = \"Choose what to propose. The customer pays on the twelfth.\"\n    for total in (125, 155):\n        print(f\"total {total}: key of the plan {key(plan)}, key of the letter {key(f'Write the letter. The total is {total}.')}\")\n    model = {\"plan\": [], \"letter\": [\"plan\"]}\n    for fault in model:\n        print(f\"fault in the {fault}: of the two model parts, {runs_again(fault, model)} runs again\")\n    row = {\"one\": [], \"two\": [\"one\"], \"three\": [\"two\"], \"four\": [\"three\"]}\n    print(\"four parts in a row:\", {fault: len(runs_again(fault, row)) for fault in row})\n    for fails, runs in ((0.1, 1), (0.1, 2), (0.1, 16), (0.1, 44), (0.5, 16)):\n        print(f\"fails in {fails:.0%} of runs, {runs} runs: {still_clean(fails, runs):.1f} of 100 helpers show no fault\")\n",
+   "run": "uv run python -m w15.by_hand"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_longcase_graph.py",
+   "src": "# tests/test_longcase_graph.py\n\"\"\"The graph of longcase/: only the failed part and its readers run again, and each fault ends in the right way.\nA fake model that knows the right answer, no network, no Ollama.\"\"\"\nimport json\n\nimport pytest\n\nfrom longcase import faults, graph, harness, ship\nfrom longcase.agent import Reply\nfrom longcase.cases import build, tool_for\nfrom longcase.checker import evidence\nfrom longcase.contract import PARTS, solved\nfrom tests.test_longcase_core import right_report, right_wish\nfrom w09.graph_repair import Stale\n\n\n@pytest.fixture(autouse=True)\ndef states(tmp_path, monkeypatch):\n    monkeypatch.setattr(harness, \"STATES\", tmp_path)\n    limits = {**harness.CONTRACT[\"limits\"], \"tool_seconds\": 0.1}\n    monkeypatch.setitem(harness.CONTRACT, \"limits\", limits)\n\n\ndef fake(case_id, mistakes=()):\n    \"\"\"Writes each part right, but for the mistakes: (part, field, wrong value), each one made one time.\"\"\"\n    case, todo, asked = build(case_id), list(mistakes), []\n\n    def model(messages, tools=None, schema=None):\n        fields = schema[\"required\"]\n        if \"unknown_payment\" in fields:\n            asked.append(\"wish\")\n            return Reply(json.dumps(right_wish(case_id)), [], 10)\n        part = next(p for p in PARTS if PARTS[p] == fields)\n        asked.append(part)\n        out = {k: right_report(case)[k] for k in fields}\n        for m in [m for m in todo if m[0] == part][:1]:\n            todo.remove(m)\n            out[m[1]] = m[2]\n        return Reply(json.dumps(out), [], 10)\n    model.asked = asked\n    return case, model\n\n\ndef test_a_good_run_writes_each_part_one_time():\n    case, model = fake(\"C-02\")\n    s = graph.run(case, model)\n    assert solved(case, s[\"end\"], s[\"report\"]) and model.asked == [\"wish\", \"facts\", \"plan\", \"money\", \"letter\"]\n\n\n@pytest.mark.parametrize(\"mistake, again\", [\n    ((\"letter\", \"letter\", \"Hello.\"), [\"letter\"]),\n    ((\"facts\", \"bill_id\", \"BILL-1\"), [\"facts\", \"letter\"]),\n    ((\"money\", \"total_usd\", 1.0), [\"money\", \"letter\"]),\n    ((\"plan\", \"pay_date\", \"2027-01-05\"), [\"plan\", \"money\", \"letter\"])])\ndef test_only_the_failed_part_and_its_readers_run_again(mistake, again):\n    case, model = fake(\"C-02\", [mistake])\n    s = graph.run(case, model)\n    assert s[\"end\"] == \"accepted\" and model.asked[5:] == again\n\n\ndef test_all_parts_run_again_without_the_cache():\n    case, model = fake(\"C-02\", [(\"letter\", \"letter\", \"Hello.\")])\n    assert graph.run(case, model, only_failed=False)[\"end\"] == \"accepted\" and len(model.asked) == 9\n\n\ndef test_a_part_that_stays_wrong_ends_exhausted():\n    case, model = fake(\"C-02\", [(\"money\", \"total_usd\", 1.0)] * 9)\n    s = graph.run(case, model)\n    assert s[\"end\"] == \"exhausted\" and s[\"stop\"].startswith(\"stuck\")\n\n\ndef test_a_schema_holds_only_the_fields_of_its_part():\n    assert list(graph.schema_of(\"plan\")[\"properties\"]) == PARTS[\"plan\"]\n\n\ndef run_fault(name, case_id=\"C-02\"):\n    case, model = fake(case_id)\n    tool, broken = faults.FAULTS[name](case, model)\n    return case, model, tool, broken\n\n\n@pytest.mark.parametrize(\"name, words\", [(\"slow tool\", \"gave no answer\"), (\"empty tool\", \"returned no data\")])\ndef test_a_broken_tool_stops_the_run_before_a_model_call(name, words):\n    case, model, tool, broken = run_fault(name)\n    s = graph.run(case, broken, tool)\n    assert s[\"end\"] == \"exhausted\" and words in s[\"stop\"] and model.asked == []\n\n\ndef test_an_empty_reply_gets_one_more_try():\n    case, _, tool, broken = run_fault(\"empty reply\")\n    s = graph.run(case, broken, tool)\n    assert s[\"end\"] == \"accepted\" and s[\"calls\"] == 6\n\n\ndef test_a_crash_keeps_the_parts_that_are_done():\n    case, model, tool, broken = run_fault(\"crash\")\n    with pytest.raises(faults.Crash):\n        graph.run(case, broken, tool)\n    s = graph.run(case, model, tool, resume=True)\n    assert s[\"end\"] == \"accepted\" and model.asked == [\"wish\", \"facts\", \"plan\", \"money\", \"letter\"]\n\n\ndef test_no_record_is_blocked():\n    assert graph.run(build(\"C-11\"), None)[\"end\"] == \"blocked\"\n\n\ndef test_the_old_policy_has_no_mark():\n    case = build(\"C-01\")\n    tool, _ = faults.wrong_policy(case, None)\n    text, err = tool(\"get_policy\", {\"topic\": \"returned-payments\"})\n    assert not err and \"$15\" in text and \"$25\" in tool_for(case)(\"get_policy\", {\"topic\": \"returned-payments\"})[0]\n\n\ndef test_a_pass_belongs_to_one_report_and_one_state_of_the_data():\n    case, model = fake(\"C-02\")\n    s = graph.run(case, model)\n    ev = evidence(case, tool_for(case))\n    v = ship.seal(s[\"report\"], ev, s[\"wish\"])\n    assert ship.propose(s[\"report\"], ev, v)[\"status\"] == \"WAITING_FOR_CUSTOMER\"\n    with pytest.raises(Stale, match=\"memo changed\"):\n        ship.propose({**s[\"report\"], \"total_usd\": 1.0}, ev, v)\n    with pytest.raises(Stale, match=\"input bill changed\"):\n        ship.propose(s[\"report\"], {**ev, \"bill\": {**ev[\"bill\"], \"amount_usd\": 0}}, v)\n    with pytest.raises(Stale, match=\"FAIL\"):\n        ship.propose(s[\"report\"], ev, ship.seal({**s[\"report\"], \"total_usd\": 1.0}, ev, s[\"wish\"]))\n    assert ship.hand_over({**s, \"end\": \"exhausted\", \"stop\": \"stuck\", \"open\": [2]})[\"open_defects\"] == 2\n\n\ndef test_a_repair_sends_the_last_version_and_the_defects():\n    case, model = fake(\"C-02\", [(\"money\", \"total_usd\", 1.0)])\n    prompts = []\n    graph.run(case, lambda m, t, sc: prompts.append(m[0][\"content\"]) or model(m, t, sc))\n    again = prompts[5]\n    assert 'Your last version: {\"return_fee_usd\": 25.0' in again and \"- total_usd now: 1.0. Right: 162.10\" in again\n\n\ndef test_code_can_write_two_of_the_four_parts():\n    case, model = fake(\"C-02\")\n    s = graph.run(case, model, by_code=(\"facts\", \"money\"))\n    assert solved(case, s[\"end\"], s[\"report\"]) and model.asked == [\"wish\", \"plan\", \"letter\"]\n\n\ndef test_a_pinned_policy_stops_the_run_when_the_text_changes():\n    case, model, tool, _ = run_fault(\"wrong policy\")\n    s = graph.run(case, model, tool, pin=faults.APPROVED)\n    assert s[\"end\"] == \"exhausted\" and \"policy\" in s[\"stop\"] and model.asked == []\n    assert graph.run(case, model, pin=faults.APPROVED)[\"end\"] == \"accepted\"\n",
+   "run": "uv run pytest tests/test_longcase_core.py tests/test_longcase_graph.py -q"
   }
  ],
  "kotlin": "In Kotlin, you can make the gate a type. Then a function that sends a proposal cannot take a report that nobody checked:\n\n```kotlin\ndata class Pass(val report: String, val inputs: Map<String, String>, val rules: String)\n\nsealed interface Exit {\n    data class Proposal(val digest: String, val report: Report) : Exit\n    data class Stale(val what: String) : Exit\n    data class ForAPerson(val why: String, val draftNotAccepted: Report?) : Exit\n}\n\nfun propose(report: Report, data: Map<String, Any>, pass: Pass): Exit {\n    if (sha(report) != pass.report) return Exit.Stale(\"report\")\n    data.forEach { (name, row) -> if (sha(row) != pass.inputs[name]) return Exit.Stale(name) }\n    return Exit.Proposal(pass.report, report)\n}\n```\n\nA `when` over `Exit` must handle all three, so nobody forgets the stopped case. We did not run this code.",
@@ -238,7 +252,7 @@
   "answer": "Our rules say that 36 of 40 runs are solved. We read the letters, and three of them are wrong in a way that no rule can see, so the honest number is 33. Each accepted report is only a proposal, and the customer approves it. We also say that the 20 cases are invented and that one author wrote the cases and the rules."
  },
  "recap": [
-  "Compare before and after on the same cases, and keep some cases back.",
+  "Compare before and after on the same cases, and keep some cases back. 16 good runs of 16 are not a promise.",
   "By the rules, 8 of 40 solved runs became 36, and wrong out went from 20 to 0.",
   "Read the output. Three letters passed the rules and were wrong, so the honest number is 33 of 40.",
   "A pass belongs to one exact report and one exact state of the data. If one changes, the pass is stale.",
@@ -278,6 +292,17 @@
    ],
    "answer": 0,
    "why": "On the work cases both solve 20 of 24. The 4 extra runs come from 2 kept-back cases. The cost, 1,660 against 10,431 tokens, is the sure difference."
+  },
+  {
+   "q": "A helper fails in 1 of 10 runs. 100 teams test it with 16 runs each. How many teams see no fault, if each run is independent?",
+   "options": [
+    "None, because 16 runs always show the fault",
+    "About 90, because one run in ten fails",
+    "About 19, because each run removes a tenth",
+    "About 50, because luck decides each test"
+   ],
+   "answer": 2,
+   "why": "After one run, 90 teams see no fault. Each run leaves nine tenths of them, so after 16 runs it is 100 × 0.9 multiplied 16 times, about 19."
   }
  ],
  "deeper": {
