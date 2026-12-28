@@ -4,7 +4,7 @@
 /* w02d5 · Attention: the stage is the map of the page. Eight steps, with the names and the order of the parts (content/w02d5.tour.json).
    Steps 1, 7 and 8: the code of Grace is in the middle, and the customer, the model, Grace and the pages (or the log) stand around it.
    Steps 2 to 4: the token "it" stands in the middle, with the four tokens before it around it. Step 5: three heads and the next layers.
-   Step 6: the pairs of a text and of a text with double length. The scores and shares are the output of labs/w02/toy_attention.py. */
+   Step 6: the pairs of a text and of a text with double length. The scores and shares are the output of labs/w02/attention_steps.py. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // it: the middle token, hub: [dx, dy] to a neighbor. heads, next: the tiles of step 5, with their cell size. small, big: the tiles of step 6.
@@ -23,9 +23,9 @@
     phone: { O: { app: G.app(0, 6), llm: G.model(119, -53.5), cust: G.person(-119, -53.5), dev: G.person(-119, 65.5), side: [119, 65.5] }, at: { app: [0, -38], llm: [112, -98], cust: [-94, -114, 170, 'bl'] } }
   };
   var NEAR = [['card', -1, -1], ['was', 1, -1], ['declined', 1, 1], ['because', -1, 1]];
-  var SCORE = { card: '1.73', was: '0.02', declined: '0.58', because: '0.05', it: '0.87' }, SHARE = { card: '47.6%', was: '8.6%', declined: '15.0%', because: '8.8%', it: '20.0%' };
+  var SCORE = { card: '3', was: '0', declined: '0', because: '0', it: '0' }, SHARE = { card: '83%', was: '4%', declined: '4%', because: '4%', it: '4%' };
   var LABEL = ['The code of Grace is in the middle. It gets a question from the customer and nine help pages, and sends all of it to the model.', 'The token it looks at the four tokens before it, and takes most from card.',
-    'The token it has a query. The token card has a key and a value.', 'Each token gets a score and then a share. Card gets the largest share, 47.6%.',
+    'The token it has a query. The token card has a key and a value.', 'Each token gets a score and then a share. Card gets the largest share, 83%.',
     'Three heads side by side, each one a grid of token pairs. The cells of later tokens are empty. The next layers follow.', 'A small grid of pairs for 1,000 tokens, and a grid with four times the area for 2,000 tokens.', 'Two of nine help pages go into the code, and the answer comes back earlier.', 'The code writes a line into the log for each request, and Grace reads it.'];
 
   function scene(s, b, phone) {
