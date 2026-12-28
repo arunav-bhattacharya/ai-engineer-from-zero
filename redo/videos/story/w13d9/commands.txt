@@ -1,0 +1,7 @@
+uv run pytest tests/test_protected.py -k bad_identity
+
+curl helper.test/approve \
+  -H "Authorization: Bearer $BOB" \
+  --json '{"user_id": "u-100"}'
+
+uv run python -m helper.protected

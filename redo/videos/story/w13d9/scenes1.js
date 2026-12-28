@@ -1,10 +1,10 @@
-/* Steps 2 to 9: one passcode, the office (two steps), the parts, the token, a changed body, five checks, the table of users.
+/* Steps 2 to 7, 19 and 20: one passcode, the office (two steps), the parts, the token, a changed body, five checks, the table of users.
    The code is helper/identity.py; the claims are a real token of its test service. */
 (function () {
   var k = KIT, S = k.S, t = k.c3, h = k.h, w = k.work, L = k.when, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, B = w.B, KP = w.KP, C = k.tokd, D = k.d3, v = k.studio, GD = { s: w.bold + ';fill:#4C7A57' }, BD = { s: w.bold + ';fill:#8E4636' };
   var H0 = function () { return [[0, { o: 0 }]]; }, A = function (p, m) { return Object.assign({}, p, m); }, HOP = function (p, a, z) { a = Math.max(0, a); return [[0, p], [a, p, v.IO], [a + 240, A(p, { z: (p.z || 0) + (z || 46), y: p.y - 6 }), v.IO], [a + 620, p]]; }, AT = function (p) { return function () { return [[0, p]]; }; };
   var tag = function (x, y, s, o) { return part(label(x, y, s), o); }, tagL = function (x, y, s, o) { return part(label(0, y, s, null, { left: x }), o); }, tagR = function (x, y, s, o) { return part(label(0, y, s, null, { right: x }), o); };
-  var K = C.k, F = C.f, Q = C.s, bob = function (x, y, z, o) { return h.fig(h.BOB, x, y, z, o, {}, 'Bob'); };
+  var K = C.k, F = C.f, Q = C.s, bob = function (x, y, z, o) { return w.who('Daniel', x, y, z, o, {}, 'Bob'); };
 
   // step 2: one passcode, one user number
   S[2] = function () {
@@ -64,28 +64,28 @@
     s += bob(1070, 250, 1.6, { on: 0, now: ['3@bob', '3@he'] });
     s += w.card(96, 384, 530, ['The first try of Zoe', 'Open the body, read the name'], { on: 1, now: ['1@first', '1@reads'], wait: '@first' }) + w.card(654, 384, 530, ['Anybody can write text', 'The body is only text'], { on: 2, now: ['2@text', '2@anybody'], wait: '@text' }) + w.card(96, 498, 530, ['It believes the body', 'And it pays'], { on: 4, now: ['4@believes', '4@pays'], wait: '@believes' }, RED) + w.card(654, 498, 530, ['With a check: bad signature', 'The body and the signature do not fit'], { on: 5, now: ['5@signature', '5@code'], wait: '@signature' }, GREEN);
     tr.f7s = { 0: AT({ x: 560, y: 312, z: -110 }) }; tr.f7a = { 0: H0, 1: function () { return v.slide(P1, L(1, '@body', 0) - 300, 640, -240); }, 3: function () { return D.gone(P1, L(3, '@alice', 0)); } }; tr.f7x = { 0: H0, 3: function () { return D.come(P1, L(3, '@alice', 0)); }, 4: function () { return HOP(P1, L(4, '@believes', 0)); } };
-    tr.f7g = { 0: H0, 1: function () { return v.slide(P2, L(1, '@body', 0), 640, 240); }, 5: function () { var a = L(5, '@signature', 0); return [[0, P2], [a, P2, v.OUT], [a + 300, A(P2F, { rz: 5, z: 40 }), v.IO], [a + 600, A(P2F, { rz: 4 })]]; } };
+    tr.f7g = { 0: H0, 1: function () { return v.slide(P2, L(1, '@body', 0), 640, 240); }, 5: function () { var a = L(5, '@signature', 0); return [[0, P2], [a, P2, v.OUT], [a + 300, A(P2F, { rz: 5, z: 40 }), v.IO], [a + 600, P2F]]; } };
     return { s: s, go: D.play(tr, 5) };
   };
 
-  // step 8: five checks
-  S[8] = function () {
-    var s = '', X = 96, W = 1088, R = [[K('if') + ' header[' + Q('"alg"') + '] != ' + Q('"HS256"') + ':', 2, '@method', ['2@method'], 'the method'], [K('if') + ' ' + K('not') + ' same(signature, want):', 2, '@never', ['2@signature'], 'the signature'], [K('if') + ' claims[' + Q('"iss"') + '] != ISSUER:', 3, '@service', ['3@service'], 'the service'], [K('if') + ' claims[' + Q('"aud"') + '] != AUDIENCE:', 3, '@app', ['3@app'], 'the app'], [K('if') + ' now > claims[' + Q('"exp"') + '] + 30:', 4, '@end', ['4@end', '4@thirty'], 'the end time']];
+  // step 19: five checks
+  S[19] = function () {
+    k.dir = 'bill-app'; var s = '', X = 96, W = 1088, R = [[K('if') + ' header[' + Q('"alg"') + '] != ' + Q('"HS256"') + ':', 2, '@method', ['2@method'], 'the method'], [K('if') + ' ' + K('not') + ' same(signature, want):', 2, '@never', ['2@signature'], 'the signature'], [K('if') + ' claims[' + Q('"iss"') + '] != ISSUER:', 3, '@service', ['3@service'], 'the service'], [K('if') + ' claims[' + Q('"aud"') + '] != AUDIENCE:', 3, '@app', ['3@app'], 'the app'], [K('if') + ' now > claims[' + Q('"exp"') + '] + 30:', 4, '@end', ['4@end', '4@thirty'], 'the end time']];
     s += w.ide(X, 106, W, 262, 'identity.py, verify()', { on: 1, now: ['1@function'], wait: '@function' }, 'shortened') + R.map(function (q, i) { return w.src(X + 12, 182 + i * 40, W - 24, i + 1, q[0], { on: q[1], now: q[3], wait: q[2] }) + part('<text x="800" y="' + (190 + i * 40) + '" style="font-size:23px;fill:#C7D3EA">' + (i + 1) + '  ' + q[4] + '</text>', { on: q[1], now: [], wait: q[2], cls: 'code dark' }); }).join('');
-    s += w.card(X, 396, 530, ['One check fails: stop', 'No payment changes'], { on: 5, now: ['5@fails', '5@stops'], wait: '@fails' }, RED) + w.term(654, 396, 530, 160, 'Seven bad tokens', { on: 6, now: ['6@seven'], wait: '@sends' }) + w.cmd(666, 470, 506, '$ uv run pytest -k bad_identity', { on: 6, wait: '@bad' }) + w.cmd(666, 514, 506, '7 passed', { on: 6, now: ['6@refused'], wait: '@refused' }) + w.note(X, 594, 'Real test run', { on: 6, wait: '@refused' });
-    return { s: s };
+    s += w.card(X, 396, 490, ['One check fails: stop', 'No payment changes'], { on: 5, now: ['5@fails', '5@stops'], wait: '@fails' }, RED) + w.term(X, 508, W, 128, 'Terminal', { on: 6, now: ['6@seven'], wait: 0 }) + w.typ('ty19', X + 12, 574, W - 24, '$ uv run pytest tests/test_protected.py -k bad_identity', { on: 6, wait: 0 }, 60, 42) + w.cmd(X + 12, 612, W - 24, '7 passed', { on: 6, now: ['6@refused'], wait: '@refused' }) + w.note(1184, 484, 'Real test run', { on: 6, wait: '@refused' }, 'end');
+    return k.typed({ s: s }, 6);
   };
 
-  // step 9: from a token to a user
-  S[9] = function () {
-    var s = '', X = 96, W = 1088, y = function (i) { return 206 + i * 48; };
+  // step 20: from a token to a user
+  S[20] = function () {
+    k.dir = 'bill-app'; var s = '', X = 96, W = 1088, y = function (i) { return 206 + i * 48; };
     s += part('<rect class="sheet" x="' + X + '" y="106" width="760" height="168" rx="14"/>' + text(X + 24, 144, 'Service', { c: 'k' }) + text(X + 330, 144, 'Person there', { c: 'k' }) + text(X + 570, 144, 'User of the app', { c: 'k' }) + '<path d="M' + (X + 20) + ',160 H' + (X + 740) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 2, wait: '@table' }));
     s += [['id.test.local', 'alice-7f3a', 'u-100'], ['id.test.local', 'bob-91c2', 'u-101']].map(function (q, i) { return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y(i) - 31) + '" width="740" height="44" rx="9"/>' + k.mono(X + 24, y(i), q[0]) + k.mono(X + 330, y(i), q[1]) + k.mono(X + 570, y(i), q[2]), KP({ on: 2, now: i ? ['6@table'] : ['2@user'], wait: L(2, '@person', 0) + i * 260 })); }).join('');
     // two numbers for one person, until the table joins them
     s += w.card(X, 116, 340, ['The sign-in service', 'This person is alice-7f3a'], { on: 1, off: '2@table', now: ['1@service'], wait: '@service' }) + w.card(X + 380, 116, 340, ['The app', 'This user is u-100'], { on: 1, off: '2@table', now: ['1@numbers'], wait: '@app' });
     s += w.card(884, 116, 300, ['A person there', 'A user number here'], { on: 1, now: ['1@person', '1@numbers'], wait: '@person' }) + tagL(890, 252, 'No email address', { on: 3, now: ['3@email', '3@address'], wait: '@email' });
-    s += w.term(X, 302, 530, 188, 'Request of Bob', { on: 4, now: ['4@bob'], wait: '@bob' }) + w.cmd(X + 12, 374, 506, '$ curl helper.test/approve \\', { on: 4, now: ['4@tries'], wait: '@tries' }) + w.cmd(X + 12, 416, 506, '  -H "Authorization: Bearer $BOB" \\', { on: 4, now: ['4@token'], wait: '@token' }) + w.cmd(X + 12, 458, 506, '  -d \'{"user_id": "u-100"}\'', { on: 4, now: ['4@number'], wait: '@number' });
-    s += w.card(654, 302, 530, ['The first try reads u-100', 'It pays with the money of Alice'], { on: 5, now: ['5@reads', '5@pays'], wait: '@reads' }, RED) + w.card(654, 410, 530, ['The new code reads the token', 'bob-91c2 is u-101'], { on: 6, now: ['6@never', '6@token'], wait: '@new' }, GREEN) + tag(640, 540, 'The user comes from the token and the table, never from the request', { on: 6, now: ['6@only', '6@table'], wait: '@asks' });
+    s += w.term(X, 302, 530, 188, 'Request of Bob', { on: 4, now: ['4@bob'], wait: '@bob' }) + w.cmd(X + 12, 374, 506, '$ curl helper.test/approve \\', { on: 4, now: ['4@tries'], wait: '@tries' }) + w.cmd(X + 12, 416, 506, '  -H "Authorization: Bearer $BOB" \\', { on: 4, now: ['4@token'], wait: '@token' }) + w.cmd(X + 12, 458, 506, '  --json \'{"user_id": "u-100"}\'', { on: 4, now: ['4@number'], wait: '@number' });
+    s += w.note(X, 524, 'An example request, shortened', { on: 4, off: 6, wait: '@bob' }) + w.card(654, 302, 530, ['The first try reads u-100', 'It pays with the money of Alice'], { on: 5, now: ['5@reads', '5@pays'], wait: '@reads' }, RED) + w.card(654, 410, 530, ['The new code reads the token', 'bob-91c2 is u-101'], { on: 6, now: ['6@never', '6@token'], wait: '@new' }, GREEN) + tag(640, 540, 'The user comes from the token and the table, never from the request', { on: 6, now: ['6@only', '6@table'], wait: '@asks' });
     return { s: s };
   };
 })();

@@ -4,7 +4,7 @@
  "title": "Protect the hosted helper",
  "style": 2,
  "claim": "Check the token, find the user in your own table, and check a rule before each action.",
- "idea": "Another user says yes, and your money leaves, because the helper knows only one shared passcode. An office with one door code has the same problem, and it needs badges, a list and a rule for each door. Zoe builds the same into her helper, and she runs ten attacks against both versions.",
+ "idea": "Another user says yes, and your money leaves, because the helper knows only one shared passcode. An office with one door code has the same problem, and it needs badges, a list and a rule for each door. A signature by hand, in three tries, shows why Bob cannot change his token. Four bad tokens show why the other checks exist. Zoe builds the same into her helper, and she runs ten attacks against both versions.",
  "map": [
   [
    "One passcode for all",
@@ -28,7 +28,9 @@
   ]
  ],
  "limits": [
-  "A badge is a card in one pocket. A token is text, and a thief can copy it. So it must end soon."
+  "A badge is a card in one pocket. A token is text, and a thief can copy it. So it must end soon.",
+  "The numbers 13, 14, 39, 42, 91, 98, 9, 52, 3, 7 and 55 are a small example (labs/w13/token_steps.py). A real signature signs a hash of the header and the body, and its numbers have hundreds of digits.",
+  "The test service of the page shares one secret with the helper (HS256). A real service signs with a private key, and publishes its public keys."
  ],
  "poster": "1.5",
  "say": {
@@ -50,37 +52,49 @@
   ],
   "where": [
    2,
-   8,
-   9,
-   12,
-   13
+   19,
+   20,
+   23,
+   24
   ],
   "job": [
-   8,
-   9,
-   12,
-   13
+   19,
+   20,
+   23,
+   24
   ],
   "when": [
-   15
+   26
   ],
   "dos": [
-   16
+   27
   ],
   "hard": {
    "why a token needs a check": [
     6,
     7
    ],
-   "from a token to a user": [
+   "why a signature needs a secret": [
+    8,
     9
    ],
-   "a sign-in is not a permission": [
+   "two keys: one signs, one checks": [
     10,
-    11
+    14
+   ],
+   "four more tricks": [
+    15,
+    18
+   ],
+   "from a token to a user": [
+    20
+   ],
+   "a sign-in is not a permission": [
+    21,
+    22
    ],
    "what only the host can prove": [
-    14
+    25
    ]
   }
  },
@@ -165,6 +179,212 @@
     "The first try believes it, and it pays.",
     "But the signature does not fit the new body. Code can see this with a key of the service."
    ]
+  },
+  {
+   "title": "First try: a check sum",
+   "picture": "The token of Bob with a body, 14, and an empty place for a check number. The calculation 14 x 3 = 42 fills it. Then Bob writes 13 and 39 (his own calculation), and the app says: it fits (red sign).",
+   "lines": [
+    "What is this key, and how can a signature show a change? Build one with small numbers.",
+    "In our example, the body is only one number. Bob is fourteen, and Alice is thirteen.",
+    "First try: the service adds a check number. It takes the body times three.",
+    "Fourteen times three is forty-two. So the token of Bob says fourteen, and then forty-two.",
+    "The app calculates the same. If somebody changes only the body, the two numbers do not fit.",
+    "But Bob can also calculate. He writes thirteen for Alice. Which check number does he add?",
+    "Thirteen times three is thirty-nine. He writes thirty-nine, everything fits, and the app pays.",
+    "So a calculation that everybody can do is no protection."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "6": 1.6,
+    "7": 0.9,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "Second try: a secret number",
+   "picture": "The service and the app each hold the secret 7. 7 x 14 = 98, the last digit 8 is the signature. Bob changes 14 to 13 and keeps the 8. The app calculates 7 x 13 = 91, last digit 1. 8 and 1 do not fit (refused). Bob has a question mark in place of the 7.",
+   "lines": [
+    "What does the check need? A number that Bob does not have.",
+    "The lesson “A code review agent that starts from a webhook” shows such a number.",
+    "There, two programs share a secret, the number seven.",
+    "The service multiplies: seven times fourteen is ninety-eight.",
+    "The last digit is eight, and this eight is the signature.",
+    "Bob changes the body to thirteen, and he keeps the eight.",
+    "The app also knows the seven. Seven times thirteen is ninety-one, so the signature must be one.",
+    "But the token says eight. So the app refuses it.",
+    "Bob does not know the seven, so he cannot calculate the right signature."
+   ],
+   "more": {
+    "1": 0.6,
+    "5": 0.8,
+    "7": 0.6,
+    "8": 0.9
+   }
+  },
+  {
+   "title": "Who can check can also sign",
+   "picture": "One sign-in service in the middle with the secret 7, and three apps around it: the bill app, a game, a shop. The 7 goes to each of them. The game makes a token for Alice with 7 x 13, signature 1, and the bill app accepts it (red sign).",
+   "lines": [
+    "This works well between two programs that trust each other.",
+    "But a sign-in service works for many apps.",
+    "With one secret, each app must know the seven, or it cannot check a token.",
+    "Say that a small game also has the seven. Can the game make a token for Alice?",
+    "Yes. Seven times thirteen gives the signature one, and the bill app accepts it.",
+    "So who can check a token can also make one. Now we need two different numbers.",
+    "The service keeps one number to sign. All the apps get another one, and it can only check."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.9,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Third try: two numbers",
+   "picture": "At the left the service with the secret 7. The body 14 goes in, seven fourteens are multiplied, the rest after 55 is 9: the signature. At the right the app with 3 and 55, still empty.",
+   "lines": [
+    "The service has the secret seven. And everybody can know two other numbers: three and fifty-five.",
+    "To sign, the service multiplies fourteen by itself, with seven fourteens in the product.",
+    "It divides by fifty-five, and it keeps only the rest.",
+    "Why only the rest? The full product shows how many fourteens are in it. The rest hides this.",
+    "The rest is nine, and this is the signature."
+   ],
+   "more": {
+    "1": 0.5,
+    "4": 0.6,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "The public numbers check it",
+   "picture": "The app with 3 and 55, and the signature 9. The check line by line: 9 x 9 = 81, rest 26. 26 x 9 = 234, rest 14. The 14 stands next to the 14 of the body: green sign.",
+   "lines": [
+    "Now the app checks this signature. It does the same calculation, but with the public three.",
+    "So it multiplies three nines.",
+    "Nine times nine is eighty-one.",
+    "Divide by fifty-five. It fits one time, and the rest is twenty-six.",
+    "Now the third one: twenty-six times nine is two hundred and thirty-four.",
+    "Divide by fifty-five again. It fits four times, and the rest is fourteen.",
+    "Fourteen is the number of Bob. So the three brings back what the seven signed.",
+    "This is no accident: the service chose the three numbers so that they fit together."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "6": 0.9,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Bob changes the body again",
+   "picture": "The token with the body 13 and the signature 9. The app calculates 9 to 14 with its public numbers, and 14 is not 13: refused. Below it, Bob tries to sign: he has 3 and 55, and the 3 gives 52, which the check refuses (red sign), and the place of the secret number is empty.",
+   "lines": [
+    "Now Bob writes thirteen into the body, and he keeps the signature nine.",
+    "The app calculates again. What does it get from nine?",
+    "It gets fourteen again, because the signature did not change. But the body says thirteen.",
+    "So the app sees the change, and it stops.",
+    "Can Bob make a new signature, one that fits thirteen? For this, he needs the secret number.",
+    "The three and the fifty-five are public, but they can only check.",
+    "If Bob signs thirteen with the public three, he gets fifty-two. The app gets twenty-eight from it, and not thirteen, so it refuses.",
+    "With such small numbers, Bob can find the secret. He tries one number after the other.",
+    "Real numbers have hundreds of digits, and no computer can try them all."
+   ],
+   "more": {
+    "2": 1.6,
+    "3": 0.9,
+    "5": 0.6,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "The names: two keys",
+   "picture": "Two cards: private key, at the service, signs; public key, at an address on the web, checks. An arrow takes the public key into the app. Then the service makes a new pair, and the app gets the new public key.",
+   "lines": [
+    "The secret number has a name: private key. It stays at the service, and it signs.",
+    "The number for all has the name public key. It can only check.",
+    "The service shows its public keys at a fixed web address, and the app gets them there.",
+    "Sometimes the service makes a new pair. Then the app must get the new public key.",
+    "In her test, Zoe has a small sign-in service on her own computer.",
+    "It shares one secret with the helper.",
+    "That is our second try. It is enough for a test, and the other checks stay the same."
+   ],
+   "more": {
+    "1": 0.7,
+    "2": 0.7,
+    "4": 0.5,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "The token must not choose the method",
+   "picture": "A token opens: header, body, signature. The header says: method none. The body says Alice. The signature is empty. One app follows the header and pays (red sign). The other app has its own fixed method and refuses (green sign).",
+   "lines": [
+    "The signature is good now. But four more tricks are possible, and the first one is in the header.",
+    "The header names the method: the way to calculate the signature.",
+    "Bob writes into it: method none.",
+    "Then he writes Alice into the body, and leaves the signature empty.",
+    "What does code do that follows the header? It reads none, so it checks nothing, and it pays.",
+    "So the method stands in the code of the app.",
+    "This code looks for a signature, finds none, and refuses.",
+    "The sender must never choose how you check him."
+   ],
+   "more": {
+    "4": 0.5,
+    "5": 0.9,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Who made this token?",
+   "picture": "Two sign-in services: the one that Zoe trusts, and one that Bob started. The service of Bob makes a token for Alice, with a signature that fits its own public key. The app looks at the name of the service in the body and refuses.",
+   "lines": [
+    "Now the second trick. Everybody can start a sign-in service, and Bob starts one too.",
+    "His service makes a token that says: this is Alice. The signature is correct, for his own keys.",
+    "So a correct signature is not enough. You must also ask: whose signature is it?",
+    "The body names the service that made the token. This is the issuer.",
+    "The code of Zoe has the name of one service that she trusts, and it refuses all others."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "Which app is it for?",
+   "picture": "Alice signs in to a small game with the good sign-in service. The game holds her token: issuer good, signature good, app: game. The owner of the game sends it to the bill app. The bill app compares the name of the app: game is not bill app, refused.",
+   "lines": [
+    "The third trick uses a real token. Alice also plays a small game, and she signs in there.",
+    "It is the same good service. So the game gets a token with her name and a correct signature.",
+    "Now the owner of the game sends this token to the bill app. What happens?",
+    "The service is right, and the signature is right. Without one more check, the bill app pays.",
+    "But the body also says for which app the token is: the game. This has the name audience.",
+    "The bill app is not the game, so it refuses."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 1.6,
+    "4": 0.8,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Until when is it good?",
+   "picture": "A clock line from ten o'clock: the token ends at ten past ten. A thief uses the copy at eleven: refused. Below it, two clocks that differ by twenty seconds, and a small field of 30 seconds after the end.",
+   "lines": [
+    "The last trick is a copy. A thief finds an old token of Alice, and all its parts are correct.",
+    "So each token has an end time. In our test, a token is good for ten minutes.",
+    "She signs in at ten. The thief sends the copy at eleven, and the helper refuses it.",
+    "But two computers never have exactly the same time. The clock of the helper can be a little ahead.",
+    "Then it refuses a good token some seconds too early. So the helper gives thirty seconds more."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.6
+   }
   },
   {
    "title": "The full job: check the token",
@@ -282,5 +502,6 @@
     "Then sign in as a second user, and open it. If you see the data, a rule is missing."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

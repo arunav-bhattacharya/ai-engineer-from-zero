@@ -102,170 +102,401 @@ The first try believes it, and it pays.
 00:02:55.267 --> 00:03:00.290
 But the signature does not fit the new body. Code can see this with a key of the service.
 
-00:03:02.490 --> 00:03:07.755
+00:03:02.490 --> 00:03:07.124
+What is this key, and how can a signature show a change? Build one with small numbers.
+
+00:03:07.824 --> 00:03:12.977
+In our example, the body is only one number. Bob is fourteen, and Alice is thirteen.
+
+00:03:14.177 --> 00:03:18.127
+First try: the service adds a check number. It takes the body times three.
+
+00:03:18.827 --> 00:03:24.056
+Fourteen times three is forty-two. So the token of Bob says fourteen, and then forty-two.
+
+00:03:25.356 --> 00:03:30.225
+The app calculates the same. If somebody changes only the body, the two numbers do not fit.
+
+00:03:30.925 --> 00:03:35.856
+But Bob can also calculate. He writes thirteen for Alice. Which check number does he add?
+
+00:03:38.156 --> 00:03:43.028
+Thirteen times three is thirty-nine. He writes thirty-nine, everything fits, and the app pays.
+
+00:03:44.628 --> 00:03:47.344
+So a calculation that everybody can do is no protection.
+
+00:03:50.244 --> 00:03:54.159
+What does the check need? A number that Bob does not have.
+
+00:03:55.459 --> 00:03:59.091
+The lesson “A code review agent that starts from a webhook” shows such a number.
+
+00:03:59.791 --> 00:04:03.194
+There, two programs share a secret, the number seven.
+
+00:04:03.894 --> 00:04:07.154
+The service multiplies: seven times fourteen is ninety-eight.
+
+00:04:07.854 --> 00:04:10.754
+The last digit is eight, and this eight is the signature.
+
+00:04:12.254 --> 00:04:15.234
+Bob changes the body to thirteen, and he keeps the eight.
+
+00:04:15.934 --> 00:04:21.597
+The app also knows the seven. Seven times thirteen is ninety-one, so the signature must be one.
+
+00:04:22.897 --> 00:04:25.600
+But the token says eight. So the app refuses it.
+
+00:04:27.200 --> 00:04:30.557
+Bob does not know the seven, so he cannot calculate the right signature.
+
+00:04:32.757 --> 00:04:35.936
+This works well between two programs that trust each other.
+
+00:04:36.636 --> 00:04:39.054
+But a sign-in service works for many apps.
+
+00:04:39.754 --> 00:04:44.725
+With one secret, each app must know the seven, or it cannot check a token.
+
+00:04:45.925 --> 00:04:50.580
+Say that a small game also has the seven. Can the game make a token for Alice?
+
+00:04:52.880 --> 00:04:58.008
+Yes. Seven times thirteen gives the signature one, and the bill app accepts it.
+
+00:04:59.608 --> 00:05:03.968
+So who can check a token can also make one. Now we need two different numbers.
+
+00:05:04.668 --> 00:05:09.394
+The service keeps one number to sign. All the apps get another one, and it can only check.
+
+00:05:12.394 --> 00:05:18.024
+The service has the secret seven. And everybody can know two other numbers: three and fifty-five.
+
+00:05:19.224 --> 00:05:23.584
+To sign, the service multiplies fourteen by itself, with seven fourteens in the product.
+
+00:05:24.284 --> 00:05:27.601
+It divides by fifty-five, and it keeps only the rest.
+
+00:05:28.301 --> 00:05:33.221
+Why only the rest? The full product shows how many fourteens are in it. The rest hides this.
+
+00:05:34.521 --> 00:05:37.400
+The rest is nine, and this is the signature.
+
+00:05:40.400 --> 00:05:45.291
+Now the app checks this signature. It does the same calculation, but with the public three.
+
+00:05:45.991 --> 00:05:47.767
+So it multiplies three nines.
+
+00:05:48.967 --> 00:05:50.543
+Nine times nine is eighty-one.
+
+00:05:51.243 --> 00:05:54.839
+Divide by fifty-five. It fits one time, and the rest is twenty-six.
+
+00:05:56.239 --> 00:06:00.923
+Now the third one: twenty-six times nine is two hundred and thirty-four.
+
+00:06:01.623 --> 00:06:05.780
+Divide by fifty-five again. It fits four times, and the rest is fourteen.
+
+00:06:07.380 --> 00:06:11.003
+Fourteen is the number of Bob. So the three brings back what the seven signed.
+
+00:06:12.503 --> 00:06:16.440
+This is no accident: the service chose the three numbers so that they fit together.
+
+00:06:18.640 --> 00:06:23.094
+Now Bob writes thirteen into the body, and he keeps the signature nine.
+
+00:06:23.794 --> 00:06:26.732
+The app calculates again. What does it get from nine?
+
+00:06:29.032 --> 00:06:34.529
+It gets fourteen again, because the signature did not change. But the body says thirteen.
+
+00:06:36.129 --> 00:06:38.510
+So the app sees the change, and it stops.
+
+00:06:39.209 --> 00:06:43.766
+Can Bob make a new signature, one that fits thirteen? For this, he needs the secret number.
+
+00:06:45.066 --> 00:06:47.908
+The three and the fifty-five are public, but they can only check.
+
+00:06:48.608 --> 00:06:56.815
+If Bob signs thirteen with the public three, he gets fifty-two. The app gets twenty-eight from it, and not thirteen, so it refuses.
+
+00:06:57.515 --> 00:07:01.771
+With such small numbers, Bob can find the secret. He tries one number after the other.
+
+00:07:02.471 --> 00:07:05.793
+Real numbers have hundreds of digits, and no computer can try them all.
+
+00:07:08.793 --> 00:07:14.094
+The secret number has a name: private key. It stays at the service, and it signs.
+
+00:07:15.494 --> 00:07:19.459
+The number for all has the name public key. It can only check.
+
+00:07:20.859 --> 00:07:26.258
+The service shows its public keys at a fixed web address, and the app gets them there.
+
+00:07:26.958 --> 00:07:31.827
+Sometimes the service makes a new pair. Then the app must get the new public key.
+
+00:07:33.027 --> 00:07:36.965
+In her test, Zoe has a small sign-in service on her own computer.
+
+00:07:37.665 --> 00:07:39.640
+It shares one secret with the helper.
+
+00:07:40.340 --> 00:07:45.040
+That is our second try. It is enough for a test, and the other checks stay the same.
+
+00:07:47.740 --> 00:07:53.285
+The signature is good now. But four more tricks are possible, and the first one is in the header.
+
+00:07:53.985 --> 00:07:57.690
+The header names the method: the way to calculate the signature.
+
+00:07:58.390 --> 00:08:00.659
+Bob writes into it: method none.
+
+00:08:01.359 --> 00:08:05.044
+Then he writes Alice into the body, and leaves the signature empty.
+
+00:08:06.244 --> 00:08:11.786
+What does code do that follows the header? It reads none, so it checks nothing, and it pays.
+
+00:08:13.386 --> 00:08:15.710
+So the method stands in the code of the app.
+
+00:08:16.410 --> 00:08:19.559
+This code looks for a signature, finds none, and refuses.
+
+00:08:21.059 --> 00:08:23.354
+The sender must never choose how you check him.
+
+00:08:25.554 --> 00:08:30.327
+Now the second trick. Everybody can start a sign-in service, and Bob starts one too.
+
+00:08:31.027 --> 00:08:36.469
+His service makes a token that says: this is Alice. The signature is correct, for his own keys.
+
+00:08:37.769 --> 00:08:42.412
+So a correct signature is not enough. You must also ask: whose signature is it?
+
+00:08:43.712 --> 00:08:47.785
+The body names the service that made the token. This is the issuer.
+
+00:08:48.485 --> 00:08:53.258
+The code of Zoe has the name of one service that she trusts, and it refuses all others.
+
+00:08:56.258 --> 00:09:01.656
+The third trick uses a real token. Alice also plays a small game, and she signs in there.
+
+00:09:02.356 --> 00:09:07.497
+It is the same good service. So the game gets a token with her name and a correct signature.
+
+00:09:08.697 --> 00:09:12.801
+Now the owner of the game sends this token to the bill app. What happens?
+
+00:09:15.101 --> 00:09:20.439
+The service is right, and the signature is right. Without one more check, the bill app pays.
+
+00:09:21.939 --> 00:09:27.862
+But the body also says for which app the token is: the game. This has the name audience.
+
+00:09:28.562 --> 00:09:31.804
+The bill app is not the game, so it refuses.
+
+00:09:34.804 --> 00:09:41.265
+The last trick is a copy. A thief finds an old token of Alice, and all its parts are correct.
+
+00:09:41.965 --> 00:09:47.128
+So each token has an end time. In our test, a token is good for ten minutes.
+
+00:09:48.328 --> 00:09:53.092
+She signs in at ten. The thief sends the copy at eleven, and the helper refuses it.
+
+00:09:54.592 --> 00:09:59.981
+But two computers never have exactly the same time. The clock of the helper can be a little ahead.
+
+00:10:00.681 --> 00:10:05.908
+Then it refuses a good token some seconds too early. So the helper gives thirty seconds more.
+
+00:10:08.708 --> 00:10:13.973
 So Zoe writes one function. It checks each token before the code reads the name.
 
-00:03:08.455 --> 00:03:14.763
+00:10:14.673 --> 00:10:20.981
 First the method of the signature: the app chooses it, and never the token. Then the signature.
 
-00:03:15.463 --> 00:03:20.398
+00:10:21.681 --> 00:10:26.616
 Then the service that made the token. Then the app, because a token can be for another app.
 
-00:03:21.098 --> 00:03:25.439
+00:10:27.316 --> 00:10:31.657
 At last, the end time, with thirty seconds more for clocks that are not exact.
 
-00:03:26.139 --> 00:03:29.645
+00:10:32.357 --> 00:10:35.864
 One check fails, and the request stops. No payment changes.
 
-00:03:30.345 --> 00:03:34.047
+00:10:36.564 --> 00:10:40.266
 Then she sends seven bad tokens to the helper, and all seven are refused.
 
-00:03:36.247 --> 00:03:42.409
+00:10:42.466 --> 00:10:48.627
 A good token names a person at the sign-in service. The app has its own user numbers.
 
-00:03:43.109 --> 00:03:48.360
+00:10:49.327 --> 00:10:54.579
 So Zoe makes a small table. For a service and a person, it gives one user of the app.
 
-00:03:49.060 --> 00:03:54.129
+00:10:55.279 --> 00:11:00.347
 She does not use the email address, because the same address can later go to another person.
 
-00:03:54.829 --> 00:03:59.994
+00:11:01.047 --> 00:11:06.212
 Now Bob tries another way. With his own good token, he sends the user number of Alice.
 
-00:04:00.694 --> 00:04:03.395
+00:11:06.912 --> 00:11:09.613
 The first try reads this number, and it pays again.
 
-00:04:04.095 --> 00:04:09.212
+00:11:10.313 --> 00:11:15.430
 The new code never reads a user from the request. It asks only the token and the table.
 
-00:04:11.412 --> 00:04:16.560
+00:11:17.630 --> 00:11:22.778
 Bob is signed in now, and his token is good. Can he approve the payment of Alice?
 
-00:04:17.260 --> 00:04:21.932
+00:11:23.478 --> 00:11:28.151
 The sign-in says only who he is. It does not say what he can do.
 
-00:04:22.632 --> 00:04:28.136
+00:11:28.851 --> 00:11:34.354
 So the code has one rule for each action. To approve a payment, the request must be your own.
 
-00:04:28.836 --> 00:04:31.871
+00:11:35.054 --> 00:11:38.089
 Bob is stopped, and the answer is: not your request.
 
-00:04:32.571 --> 00:04:37.271
+00:11:38.789 --> 00:11:43.489
 He tries a request that does not exist, and he gets the same answer. So he learns nothing.
 
-00:04:37.971 --> 00:04:41.342
+00:11:44.189 --> 00:11:47.560
 And an action without a rule is refused, too.
 
-00:04:43.542 --> 00:04:48.487
+00:11:49.760 --> 00:11:54.705
 One more case. Alice signed in twenty minutes ago, and she left her laptop open.
 
-00:04:49.187 --> 00:04:51.846
+00:11:55.405 --> 00:11:58.064
 A stranger sits down and clicks yes for the payment.
 
-00:04:52.546 --> 00:04:57.108
+00:11:58.764 --> 00:12:03.326
 The token is good, and the request is her own. But the helper refuses.
 
-00:04:57.808 --> 00:05:00.458
+00:12:04.026 --> 00:12:06.676
 A payment needs a sign-in from the last five minutes.
 
-00:05:01.158 --> 00:05:06.431
+00:12:07.376 --> 00:12:12.649
 With the old sign-in, the stranger can only see the bills. After a new sign-in, Alice can pay.
 
-00:05:08.631 --> 00:05:13.512
+00:12:14.849 --> 00:12:19.730
 Is the new code really better? Zoe wrote ten attacks as test cases.
 
-00:05:14.212 --> 00:05:18.136
+00:12:20.430 --> 00:12:24.354
 She runs them on her first try. Three cases hold, and seven fail.
 
-00:05:18.836 --> 00:05:23.531
+00:12:25.054 --> 00:12:29.749
 Each line shows what went wrong, for example a payment without a yes of its owner.
 
-00:05:24.231 --> 00:05:28.219
+00:12:30.449 --> 00:12:34.437
 Then she runs the same ten cases on the new code. All ten hold.
 
-00:05:28.919 --> 00:05:33.060
+00:12:35.137 --> 00:12:39.278
 And she keeps these cases, because each change of the code can open a gap again.
 
-00:05:35.260 --> 00:05:39.499
+00:12:41.478 --> 00:12:45.717
 A payment that waits for a yes must live longer than the program.
 
-00:05:40.199 --> 00:05:44.620
+00:12:46.417 --> 00:12:50.838
 So Zoe keeps it in a file. She stops the helper, and starts it again.
 
-00:05:45.320 --> 00:05:49.430
+00:12:51.538 --> 00:12:55.648
 The payment of Alice still waits there. She says yes, and it goes out.
 
-00:05:50.130 --> 00:05:53.909
+00:12:56.348 --> 00:13:00.127
 Then the same yes comes a second time, and it pays nothing.
 
-00:05:54.609 --> 00:05:59.995
+00:13:00.827 --> 00:13:06.213
 The code writes each refusal into a log, with the user and the reason, but never with the token.
 
-00:06:02.195 --> 00:06:08.194
+00:13:08.413 --> 00:13:14.412
 All tests pass on the computer of Zoe. But some things exist only on the real host.
 
-00:06:08.894 --> 00:06:12.036
+00:13:15.112 --> 00:13:18.254
 The files of the program can disappear there when it stops.
 
-00:06:12.736 --> 00:06:16.439
+00:13:18.954 --> 00:13:22.657
 A real sign-in service changes its keys from time to time.
 
-00:06:17.139 --> 00:06:20.682
+00:13:23.357 --> 00:13:26.900
 And two copies of the helper can run at the same moment.
 
-00:06:21.382 --> 00:06:26.208
+00:13:27.600 --> 00:13:32.426
 Zoe writes each open point into a list, together with the test that will prove it.
 
-00:06:26.908 --> 00:06:30.604
+00:13:33.126 --> 00:13:36.822
 Such a list is a part of the work, and not a sign of bad work.
 
-00:06:32.804 --> 00:06:34.455
+00:13:39.022 --> 00:13:40.673
 How much of this does your app need?
 
-00:06:35.155 --> 00:06:39.700
+00:13:41.373 --> 00:13:45.918
 If you show a demo with false data to some friends, one passcode is enough.
 
-00:06:40.400 --> 00:06:45.515
+00:13:46.618 --> 00:13:51.733
 If each user has private data, you need a sign-in, a table of users, and rules.
 
-00:06:46.215 --> 00:06:50.767
+00:13:52.433 --> 00:13:56.985
 If an action moves money or deletes something, also ask for a new sign-in.
 
-00:06:51.467 --> 00:06:56.329
+00:13:57.685 --> 00:14:02.547
 And do not write a sign-in service yourself. Take a known one, and check its tokens.
 
-00:06:58.529 --> 00:07:02.125
+00:14:04.747 --> 00:14:08.343
 Check the token before you read it, because anybody can write one.
 
-00:07:02.825 --> 00:07:07.010
+00:14:09.043 --> 00:14:13.229
 Check the owner in each action, because a sign-in is not a permission.
 
-00:07:07.710 --> 00:07:13.272
+00:14:13.929 --> 00:14:19.490
 Give one answer for “not yours” and “does not exist”, because a difference helps an attacker.
 
-00:07:13.972 --> 00:07:18.617
+00:14:20.190 --> 00:14:24.835
 Do not take the user from the request, because the sender can write any number.
 
-00:07:19.317 --> 00:07:22.793
+00:14:25.535 --> 00:14:29.011
 Do not write a token into a log, because each reader can use it.
 
-00:07:23.493 --> 00:07:28.148
+00:14:29.711 --> 00:14:34.366
 And do not let a new action run without a rule, because nobody thought about it yet.
 
-00:07:30.348 --> 00:07:34.177
+00:14:36.566 --> 00:14:40.395
 Now each request goes through three gates before anything happens.
 
-00:07:34.877 --> 00:07:39.518
+00:14:41.095 --> 00:14:45.736
 Is the token real? Which user is it? And can this user do this action?
 
-00:07:40.218 --> 00:07:44.811
+00:14:46.436 --> 00:14:51.029
 The yes of Bob stops at the last gate, and the money of Alice stays.
 
-00:07:45.511 --> 00:07:48.133
+00:14:51.729 --> 00:14:54.351
 Now it is your turn, with one app of your own.
 
-00:07:48.833 --> 00:07:53.355
+00:14:55.051 --> 00:14:59.573
 Sign in as one user, and copy the address of a page with private data.
 
-00:07:54.055 --> 00:07:59.343
+00:15:00.273 --> 00:15:05.561
 Then sign in as a second user, and open it. If you see the data, a rule is missing.
