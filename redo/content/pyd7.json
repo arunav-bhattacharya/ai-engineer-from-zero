@@ -67,7 +67,7 @@
   {
    "h": "An empty project",
    "q": "The plan is ready. How does an empty folder become a project?",
-   "body": "This is step 1 of the build. Create the project from the repo root, with `uv init` and the flag `--no-workspace`. A uv workspace is a group of projects that share one lock file. Without the flag, uv adds `pya/billsum` to the workspace of the course project, and edits the root `pyproject.toml`.\n\nThen add the two libraries, and add pytest as a dev-only tool with `uv add --dev pytest`. Last, run the entry point that `uv init` wrote, the `billsum` command in `[project.scripts]`.\n\nuv sees the git repository of the course, so it creates no second one. The new project gets its own `.venv`, and the `.gitignore` of the repo already ignores it.\n\nCheckpoint: `uv run billsum` prints the greeting. `pyproject.toml` lists pydantic and httpx under `dependencies`, and pytest under `dev`.",
+   "body": "This is step 1 of the build. Create the project from the repo root, with `uv init` and the flag `--no-workspace`. A uv workspace is a group of projects that share one lock file. Without the flag, uv adds `pya/billsum` to the workspace of the course project, and edits the root `pyproject.toml`.\n\nThen add the two libraries, and add pytest with `uv add --dev pytest`. The word `dev` means that only the developer needs it, and that the finished tool does not install it. Last, run the entry point that `uv init` wrote, the `billsum` command in `[project.scripts]`.\n\nuv sees the git repository of the course, so it creates no second one. The new project gets its own `.venv`, and the `.gitignore` of the repo already ignores it.\n\nCheckpoint: `uv run billsum` prints the greeting. `pyproject.toml` lists pydantic and httpx under `dependencies`, and pytest under `dev`.",
    "refs": [
     {
      "title": "Creating projects (uv docs)",
@@ -174,7 +174,7 @@
   {
    "h": "Two output streams",
    "q": "The call works. Where do the report and the problems go?",
-   "body": "Print problems to standard error with `print(msg, file=sys.stderr)`. Print the report to standard output with a plain `print`. Then the `--json` output stays clean for other tools.\n\nThis is step 4 of the build, the command line. `cli.py` uses `argparse`, the parser for command-line arguments in the standard library. It takes one positional `file`, a `--json` flag, `--post URL` and `--timeout`.\n\n`main(argv)` returns an exit code. Because it takes `argv` as a parameter, tests can call `main([...])` directly.\n\nCheckpoint: `uv run pytest -q` prints `9 passed`.",
+   "body": "Print problems to standard error with `print(msg, file=sys.stderr)`. Print the report to standard output with a plain `print`. If both go to one output, the first line that the next program gets is `skipped row 9: bad amount`. This is no JSON, so the program stops with `Expecting value: line 1 column 1`. With two outputs, the `--json` output stays clean for other tools.\n\nThis is step 4 of the build, the command line. `cli.py` uses `argparse`, the parser for command-line arguments in the standard library. It takes one positional `file`, a `--json` flag, `--post URL` and `--timeout`.\n\n`main(argv)` returns an exit code. Because it takes `argv` as a parameter, tests can call `main([...])` directly.\n\nCheckpoint: `uv run pytest -q` prints `9 passed`.",
    "refs": [
     {
      "title": "argparse (Python docs)",
@@ -208,7 +208,7 @@
   {
    "h": "The same file twice",
    "q": "Victor posts the same file again. How does the server know?",
-   "body": "The server recognizes the file by the idempotency key, one id that is the same on every try. To make the key, hash the bytes of the file with `hashlib.sha256`. It turns any bytes into a fixed fingerprint of 64 characters. The same file always gives the same key, so two posts of it cannot create two summaries, as long as the server remembers the key. The fake API forgets its keys when you stop it.\n\nCheckpoint: with the fake API on, the first post prints `duplicate: False`, and the second prints `duplicate: True`, with the same id.",
+   "body": "The server recognizes the file by the idempotency key, one id that is the same on every try. To make the key, hash the bytes of the file with `hashlib.sha256`. It turns any bytes into a fixed fingerprint of 64 characters. The tool uses the first 16 of them. The same file always gives the same key, so two posts of it cannot create two summaries, as long as the server remembers the key. The fake API forgets its keys when you stop it.\n\nCheckpoint: with the fake API on, the first post prints `duplicate: False`, and the second prints `duplicate: True`, with the same id.",
    "refs": [
     {
      "title": "http.server (Python docs)",
@@ -376,6 +376,17 @@
    ],
    "answer": 1,
    "why": "Only the report belongs on stdout. Skip messages go to stderr, so the redirected output stays valid JSON."
+  },
+  {
+   "q": "The server saves your report, but its answer gets lost. You send the same file again. What does the server do?",
+   "options": [
+    "It saves a second report, because it got two requests",
+    "It answers with an error, because the file is a repeat",
+    "It saves nothing new, and sends back the first id",
+    "It deletes the first report, and saves the new one"
+   ],
+   "answer": 2,
+   "why": "The key is a hash of the file, so both requests carry the same key. The server knows it, and answers with the first id."
   }
  ],
  "deeper": {

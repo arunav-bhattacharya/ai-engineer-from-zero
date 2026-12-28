@@ -31,6 +31,7 @@
       + mill('sc', '#C6D9F6', 'Your script', 27) + mill('cl', T.BLUE, 'Command-<br>line tool', 27, '#fff')
       + T.g('cr', T.svg(d.disc(hx, hy, 34, '#fff', 1.8) + d.disc(hx, hy, 26, 'none', 1.2) + d.line('M' + hx + ' ' + (hy - 26) + 'v52M' + (hx - 26) + ' ' + hy + 'h52', 0, 1.6) + d.disc(hx, hy, 5, d.c.ink, 0) + d.disc(hx, hy - 24, 7.5, d.c.deep, 1.5)), hx, hy);
   };
+  k.dir = '';
   sc = k.scr({ id: 'g1', open: 1, pair: 'victor-office', clean: 1, title: 'Terminal', dark: 1, tag: 'Victor, developer', sad: [3, '@low'], three: [0], off: [6, '@command'], cue: { want: ['The right total', [2, '@total']], got: ['$12 too low', [3, '@twelve']] }, ray: [1, '@write'], x: 406, wide: 318, panelWidth: 334, shift: { x: 130 }, big: { x: 0 }, fade: 600, body: body, panel: panel });
   [['a0', 2, '@runs', 100], ['a1', 2, '@total', 0], ['a2', 2, '@sends', 0], ['a3', 3, '@nobody', 0], ['b1', 4, '@network', 0], ['b0', 4, '@start', 0], ['b2', 4, '@again', -200], ['b3', 4, '@finance', 0]].forEach(function (q) { sc.play(q[0], { o: 0 }, [[q[1], q[2], { o: 1 }, 160, q[3]]]); });
   sc.play('k1', { in: 1 }, [[1, '@adds', {}, 260, 200]]); sc.play('k2', { in: 1 }, [[1, '@day', {}, 260, 200]]);

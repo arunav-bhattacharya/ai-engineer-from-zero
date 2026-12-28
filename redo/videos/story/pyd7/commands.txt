@@ -1,0 +1,21 @@
+cat quick.py
+
+python3 quick.py
+
+uv init --no-workspace billsum
+
+cd billsum
+
+uv add pydantic httpx
+
+uv add --dev pytest
+
+uv run billsum
+
+uv run billsum data/payments.json
+
+uv run billsum data/payments.json --json | python3 -m json.tool
+
+uv run billsum data/payments.json --post http://127.0.0.1:8765/summaries
+
+uv run pytest -q
