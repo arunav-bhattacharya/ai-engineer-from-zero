@@ -9,6 +9,7 @@ parts*.js (drawings and layouts that only this video uses).
   takes      give each step the old take that has its words, also when the step moved (voice does this first)
   voice      record the voice, one take for each step, and cut it into sentences
   time       set the pace, find the time of each word, build the deck, add a pause where a picture needs it
+  words      the time of each word while the pictures are still being drawn (time does the same and also looks into the pictures)
   build      build the deck again after a change in the pictures
   people     style 2: who of the fixed set plays each person without a name, and who has no drawing
   look A,B   stills of "step.sentence", for example  look 2.1,2.4  or  look 3  or  look all   -> look.png
@@ -393,6 +394,13 @@ def timing():
     if any(v > 2 for v in pads.values()): sys.exit(1)
 
 
+def words():
+    """the time of each word while the pictures are still being drawn: as time, but without the look into the pictures. Do time after the drawings"""
+    (W / "pads.json").unlink(missing_ok=True); clips()
+    with lock("asr", C.get("asr", 2)): print(sh(C["python"]["hear"], E / "audio/hear.py", "words", W).strip(), flush=True)
+    (W / "pads.json").write_text("{}")
+
+
 # ---------------------------------------------------------------- the picture
 def look(which="all"):
     build(); n = [len(s["lines"]) for s in STEPS]; L = []
@@ -598,7 +606,7 @@ if __name__ == "__main__":
     S = json.loads((F / "story.json").read_text())
     STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
-    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "keep": keep, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
+    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "words": words, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "keep": keep, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
     sys.path.insert(0, str(E / "check")); import stages; more, GATE = stages.make(globals()); ALL.update(more)
     while A:
         st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review", "keep", "slides") and A and re.match(r"^(all|[\d.,]+)$", A[0]) or st == "read" and A[:1] == ["open"] else []

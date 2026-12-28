@@ -1,7 +1,7 @@
 {
  "id": "w02d5",
  "title": "Attention (intuition only)",
- "minutes": 40,
+ "minutes": 105,
  "goal": "By the end, you can explain how each token uses the tokens before it, and make a slow prompt faster.",
  "guess": {
   "q": "In `The card was declined because it had expired`, the model must work out what `it` means. How does it do that?",
@@ -21,7 +21,11 @@
   },
   {
    "term": "Query, key, value",
-   "plain": "Three vectors that each token makes: what it looks for, what it offers, and what it passes on."
+   "plain": "Three lists of numbers that each token makes: what it looks for, what it is, and what it gives."
+  },
+  {
+   "term": "Matrix multiplication",
+   "plain": "A list of numbers times a table: take each row as many times as the list says, and add the rows."
   },
   {
    "term": "Causal mask",
@@ -54,7 +58,7 @@
    ],
    "still": "2.97",
    "next": "So what does the model do with each word that it reads?",
-   "body": "Almost the full wait goes into the reading of the prompt, and you can see it in one command. With `--verbose`, Ollama prints the times of a request after the answer:\n\n```out\nprompt eval count:    1465 token(s)\nprompt eval duration: 3.416122375s\neval count:           32 token(s)\neval duration:        2.465146208s\n```\n\nThis is a run for you to repeat, with a README file as the prompt. \"Prompt eval\" is the time for your text. \"Eval\" is the time for the answer. So this user waits 3.4 seconds before the first word comes.\n\nYou meet the same two numbers in other places:\n\n- A hosted model shows the tokens of the prompt in the `usage` of each reply (w02d1).\n- A trace tool shows the time to first token, often with the short name TTFT.",
+   "body": "Almost the full wait goes into the reading of the prompt, and you can see it in one command. With `--verbose`, Ollama prints the times of a request after the answer:\n\n```out\nprompt eval count:    1465 token(s)\nprompt eval duration: 3.416122375s\neval count:           32 token(s)\neval duration:        2.465146208s\n```\n\nThis is a run for you to repeat, with a README file as the prompt. \"Prompt eval\" is the time for your text. \"Eval\" is the time for the answer. So you wait 3.4 seconds before the first word comes.\n\nYou meet the same two numbers in other places:\n\n- A hosted model shows the tokens of the prompt in the `usage` of each reply (w02d1).\n- A trace tool shows the time to first token, often with the short name TTFT.",
    "try": {
     "title": "Measure the reading time",
     "minutes": 4,
@@ -71,10 +75,10 @@
    "q": "How does a model know what the word \"it\" means?",
    "steps": [
     3,
-    5
+    6
    ],
-   "still": "5.97",
-   "body": "A token starts as a fixed vector, a list of numbers (w02d4), and attention adds the meaning that comes from the text around it. Three more examples show why this is necessary:\n\n- In `river bank` and `bank account`, the word `bank` means two different things, but its first vector is identical.\n- In `The bus was late because it had a flat tire`, `it` is a vehicle.\n- In `the payment that the customer scheduled last week failed`, `failed` belongs to `payment`, many words back.\n\nThis gap is easy to miss, because chat models handle such sentences well.\n\nOlder language models read text from left to right through one running memory:\n\n| | Older models | Attention |\n|---|---|---|\n| Far words | They lost track over long spans | Each token looks straight at them |\n| Training | Slow, because each step waited for the one before it | All tokens run at once |\n\nThe 2017 paper [\"Attention Is All You Need\"](https://arxiv.org/abs/1706.03762) built a whole model around this idea, called the Transformer.",
+   "still": "6.97",
+   "body": "A token starts as a fixed vector, a list of numbers (w02d4). Attention adds the meaning that comes from the text around it. Two examples show why this is necessary:\n\n- In `river bank` and `bank account`, the word `bank` means two different things, but its first vector is identical.\n- In `the payment that the customer scheduled last week failed`, the word `failed` belongs to `payment`, many words back.\n\nOlder language models read text from left to right through one memory:\n\n| | Older models | Attention |\n|---|---|---|\n| Far words | They lost track over long spans | Each token looks straight at them |\n| Training | Slow, because each step waited for the one before it | All tokens run at once |\n\nThe 2017 paper [\"Attention Is All You Need\"](https://arxiv.org/abs/1706.03762) built a whole model around this idea, called the Transformer.\n\n**Words as numbers.** A program cannot read the word `card`. It can only calculate, so it needs numbers. In our example, each word is one token, and three questions give its numbers:\n\n1. Is it a thing?\n2. Is it an action?\n3. Is it a small word, such as `was` or `it`?\n\n1 means yes, and 0 means no. This is the table for five words of the message. We leave out `The`, so that the example stays short:\n\n```text\n          thing action small\n                       word\ncard        1     0      0\nwas         0     0      1\ndeclined    0     1      0\nbecause     0     0      1\nit          0     0      1\n```\n\nLook at the last row. `it` means the card, but its numbers say only \"small word\". The next three parts repair this, and each calculation starts from this table.\n\nWe wrote these numbers by hand. A real model learns its numbers in training. It has thousands for each token, and most of them have no clear name. But it calculates with them in the same way.",
    "refs": [
     {
      "title": "Attention in transformers, step-by-step (3Blue1Brown)",
@@ -87,34 +91,39 @@
      "kind": "read"
     }
    ],
-   "next": "What does a token compare to find a match?",
+   "next": "How can `it` find the word `card`, when a program sees only these numbers?",
    "try": {
-    "title": "See where \"it\" looks",
-    "minutes": 3,
+    "title": "Give a word its numbers",
+    "minutes": 4,
     "steps": [
-     "Save `toy_attention.py` from the Code section as `w02/toy_attention.py`, and run `uv run python w02/toy_attention.py`.",
-     "Read the weight column and the bars next to it."
+     "Save `attention_steps.py` from the Code section as `w02/attention_steps.py`.",
+     "Run `uv run python w02/attention_steps.py`. The first line of the output is `Try 1: the same share for each word`.",
+     "Open the file and find `OWN`. Compare its five rows with the table above.",
+     "On paper, write the three numbers for `payment` and for `failed`."
     ],
-    "expect": "`card` gets 47.6%, the most of any token, and `it` itself comes second at 20.0%. The update for `it` is `[0.57, 0.18]`: mostly the thing-ness that it borrowed from `card`."
+    "expect": "`payment` is a thing: 1, 0, 0. `failed` is an action: 0, 1, 0. So `payment` has the same numbers as `card`. Three questions cannot show the difference between them, and this is one reason why a real model needs thousands of numbers."
    }
   },
   {
    "h": "Query, key and value",
    "q": "What does a token compare to find a match?",
    "steps": [
-    6,
-    7
+    7,
+    14
    ],
-   "still": "7.97",
-   "body": "A token compares its query with the key of each token, and gets a blend of the values back. In Kotlin or Java, the exact version is `HashMap.get`: one key matches with weight 1, and every other key gets 0. In attention, every key gets a weight between 0 and 1, and the weights add up to 1.\n\nThe three vectors come from one. The model multiplies the vector of a token by three grids of learned numbers, one grid for each:\n\n| Vector | Its job | Example |\n|---|---|---|\n| Query | What this token looks for | `it`: a thing that I can refer to |\n| Key | What a token offers to others | `card`: a thing |\n| Value | What a token passes on when another token picks it | The information of `card` |\n\nThe examples are only a mental model, because real queries and keys are numbers with no readable meaning. The tidy [example from 3Blue1Brown](https://www.3blue1brown.com/lessons/attention), a popular math video series, has the same limit. In it, adjectives update their nouns, and the lesson itself says that the example \"is made up\".\n\nThe textbook [Dive into Deep Learning](https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html) describes attention as a database query that is fuzzy and trainable.",
+   "still": "14.97",
+   "body": "A token compares what it looks for with what each other token is. These are two lists of numbers, the query and the key. Three tries show why both are necessary. Each number comes from the table of the last part.\n\n**Try 1: the same share for each word.** `it` must take something from the other words, so it mixes the numbers of all five. The simplest mix takes the same share from each word. One word of five is 20%, or 0.2. Start with the column \"thing\". Multiply the number of each word by its share, and add:\n\n```text\n            share  thing\ncard         0.2 × 1  =  0.2\nwas          0.2 × 0  =  0\ndeclined     0.2 × 0  =  0\nbecause      0.2 × 0  =  0\nit           0.2 × 0  =  0\nsum                      0.2\n```\n\nIn the column \"small word\", three words have a 1: `was`, `because` and `it`. So the sum there is 0.2 + 0.2 + 0.2 = 0.6.\n\nThe mix says mostly \"small word\", and the card is almost lost. So `card` needs a larger share. The program must find this out from the numbers.\n\n**Why multiply?** The program needs points for two words that match. Take only one place in the lists, for example \"thing\". Two words match there if both have a 1:\n\n| Two words | Add | Multiply |\n|---|---|---|\n| 1 and 1: a match | 2 | 1 |\n| 1 and 0: no match | 1 | 0 |\n| 0 and 0: no match | 0 | 0 |\n\nLook at the second row. The sum gives a point to a pair that does not match. The product gives a point only to 1 and 1, so attention multiplies.\n\n**The dot product.** A word has three places. Multiply at each place, and then add the points. This is the dot product (w02d4):\n\n```text\n             it    was\nthing        0  ×  0  =  0\naction       0  ×  0  =  0\nsmall word   1  ×  1  =  1\nsum                      1\n\n             it    card\nthing        0  ×  1  =  0\naction       0  ×  0  =  0\nsmall word   1  ×  0  =  0\nsum                      0\n```\n\n**Try 2: compare what each word is.** The program does the same for the other words. `was`, `because` and `it` get 1. `card` and `declined` get 0. The calculation is right, but the question is wrong. It finds words that are like `it`, and `it` looks for a different kind of word: a thing.\n\n**Query and key.** What a word is and what it looks for are two facts. So each token gets two lists:\n\n- The key says what the token is. For `card`, it is 1, 0, 0: a thing.\n- The query says what the token looks for. For `it`, it is 3, 0, 0: a strong wish for a thing. A larger number is a stronger wish, and we chose the 3 by hand.\n\n**A table makes the query.** The program calculates the query from the numbers of the word, with the table `ASK`. Each row of `ASK` says what one kind of word looks for. The three numbers have the same order as before: thing, action, small word.\n\n| Kind of word | Its row in `ASK` |\n|---|---|\n| A thing looks for an action | 0, 3, 0 |\n| An action looks for a thing | 3, 0, 0 |\n| A small word looks for a thing | 3, 0, 0 |\n\n`it` is not a thing and not an action, so the first two rows must not count. It is a small word, so the third row must count. Multiplication does this. Zero times a row removes it, and one times a row keeps it. Then add the three results, column by column. In the first column, this is 0 + 0 + 3 = 3:\n\n```text\n\"it\"            row       result\nthing      0 × [0 3 0] = [0 0 0]\naction     0 × [3 0 0] = [0 0 0]\nsmall word 1 × [3 0 0] = [3 0 0]\nquery of \"it\"            [3 0 0]\n```\n\nA table of numbers is a matrix, and this calculation is a matrix multiplication. In the program, it is `times(word, table)`. A second table, `IS`, makes the key. In our example, it gives each word back without a change.\n\n**Who writes these tables?** We wrote ours by hand. In a real model, all the numbers are random at first. In training, the model reads text and guesses each next word. For each number in the tables, the program finds out: do the guesses get better with a little more, or with a little less? It moves the number a small step in the better direction, again and again (w02d8).\n\n**Try 3: the query meets each key.** This is the dot product again, but now with the query of `it`:\n\n```text\n            query  key of card\nthing         3  ×  1  =  3\naction        0  ×  0  =  0\nsmall word    0  ×  0  =  0\nscore                     3\n\n            query  key of was\nthing         3  ×  0  =  0\naction        0  ×  0  =  0\nsmall word    0  ×  1  =  0\nscore                     0\n```\n\nA score says how much of the wish a word has. `was` is not a thing, so a strong wish finds nothing there. `declined`, `because` and `it` also get 0. Now `card` is first. The words have the same numbers as in try 2, and only the question is new.\n\nEach token also has a third list, the value: what it gives to the others. The next part shows why.",
    "try": {
-    "title": "Follow the shapes",
-    "minutes": 3,
+    "title": "Change what a small word looks for",
+    "minutes": 5,
     "steps": [
-     "Save `attention_numpy.py` from the Code section, and run `uv run python w02/attention_numpy.py`.",
-     "Set `D_HEAD = 2` and run it again."
+     "On paper, calculate the query of `card` with the table `ASK`. The numbers of `card` are 1, 0, 0.",
+     "At the end of `w02/attention_steps.py`, add `print(\"query of card:\", times(OWN[\"card\"], ASK))`. Run the program, and compare the last line with your paper.",
+     "In `ASK`, change the last row from `[3, 0, 0]` to `[0, 3, 0]`. Now a small word looks for an action.",
+     "Predict: which word gets the highest score from `it`, and so the largest share? Then run the program and read \"Try 3\".",
+     "Put the row back."
     ],
-    "expect": "The first line reads `X (6, 8) -> Q, K, V (6, 4) -> weights (6, 6) -> output (6, 4)`: six tokens, each with its own query, key and value. With `D_HEAD = 2`, Q, K, V and the output become `(6, 2)`. The weights stay `(6, 6)`, one for every pair of tokens."
+    "expect": "The last line is `query of card: [0, 3, 0]`. Only the first row counts, so `card` looks for an action. After the change, `declined` has the score 3 and a share of 83%, and `card` falls to 4%. The next part calculates these shares."
    },
    "refs": [
     {
@@ -128,26 +137,27 @@
      "kind": "read"
     }
    ],
-   "next": "How do the matches change the numbers of a token?"
+   "next": "How does a score become a share, and what does the token get for it?"
   },
   {
    "h": "Scores become a mix",
    "q": "How do the matches change the numbers of a token?",
    "steps": [
-    8,
-    10
+    15,
+    19
    ],
-   "still": "10.97",
-   "body": "Ten lines of Python turn the matches into a mix. This is the part of `toy_attention.py` that does it, with the lines of the weights and the mix:\n\n```python :1\nscores = {tok: dot(QUERY_IT, key) / SCALE for tok, key in KEYS.items()}\nexps = {tok: math.exp(s) for tok, s in scores.items()}\ntotal = sum(exps.values())\nweights = {tok: e / total for tok, e in exps.items()}\nmixed = [sum(weights[tok] * VALUES[tok][i] for tok in KEYS) for i in range(2)]\n```\n\n1. `dot` is the dot product (w02d4). `SCALE` is the square root of the vector size.\n2. The next three lines are the softmax from w02d2.\n3. `mixed` is the update for `it`: `[0.57, 0.18]`. The model adds it to the vector of `it`.\n\nYou can check the first number by hand. Multiply each share with the first number of the value, and add the results:\n\n| Token | Share | Value: thing, action |\n|---|---|---|\n| card | 47.6% | 1.0, 0.0 |\n| was | 8.6% | 0.0, 0.2 |\n| declined | 15.0% | 0.1, 1.0 |\n| because | 8.8% | 0.0, 0.1 |\n| it | 20.0% | 0.4, 0.0 |\n\nFor the thing: 0.476 × 1.0 + 0.150 × 0.1 + 0.200 × 0.4 = 0.57.\n\n**Scale the scores before softmax. Without it, one token takes almost all the weight.** A dot product adds one product per number, so vectors with many numbers give huge scores. Then small changes barely move the result, and training struggles. The original Transformer used queries and keys of 64 numbers, so it divided by 8.",
+   "still": "19.97",
+   "body": "Softmax turns the scores into shares, and the shares mix what the words give. The query of `it` gave these scores: 3 for `card`, and 0 for the other four words.\n\n**Why not divide by the sum?** All shares together must be 100%, so this is the simplest idea. But a real model also has numbers below zero in its lists, so a score can be below zero too. Take another example, with the scores 2, 1 and −1. Their sum is 2:\n\n```text\n 2 ÷ 2 = 100%\n 1 ÷ 2 =  50%\n−1 ÷ 2 = −50%\n```\n\nNobody can take −50% of a word. So each score must first become a number above zero, and a higher score must still give a larger number.\n\n**e to the power of the score.** The letter e is a fixed number, about 2.7. One step up in the score multiplies the result by e. One step down divides it by e:\n\n| Score | Calculation | Result |\n|---|---|---|\n| 3 | e × e × e | 20 |\n| 2 | e × e | 7.4 |\n| 1 | e | 2.7 |\n| 0 | e ÷ e | 1 |\n| −1 | 1 ÷ e | 0.4 |\n\nYou can divide by e as often as you want: the result gets smaller, but it stays above zero. Another number, such as 2, also works. Models use e because it makes the calculations of the training simple.\n\n**Softmax by hand.** Softmax (w02d2) has two steps: first e to the power of each score, then divide by the sum.\n\n| Word and score | e to the power | Share |\n|---|---|---|\n| card: 3 | 20 | 20 ÷ 24 = 83% |\n| was: 0 | 1 | 1 ÷ 24 = 4% |\n| declined: 0 | 1 | 1 ÷ 24 = 4% |\n| because: 0 | 1 | 1 ÷ 24 = 4% |\n| it: 0 | 1 | 1 ÷ 24 = 4% |\n| Sum | 24 | 100% |\n\nThe numbers are rounded, so the shares that you see add up to 99%. Another name for such a share is attention weight.\n\n**The mix by hand.** Now do try 1 again, with these shares in place of 0.2:\n\n```text\n            share   thing\ncard         0.83 × 1  =  0.83\nwas          0.04 × 0  =  0\ndeclined     0.04 × 0  =  0\nbecause      0.04 × 0  =  0\nit           0.04 × 0  =  0\nsum                       0.83\n\n            share   small word\ncard         0.83 × 0  =  0\nwas          0.04 × 1  =  0.04\ndeclined     0.04 × 0  =  0\nbecause      0.04 × 1  =  0.04\nit           0.04 × 1  =  0.04\nsum                       0.12\n```\n\nIn the column \"action\", only `declined` has a 1, so the sum is 0.04. \"Thing\" goes from 0.2 to 0.83, because `card` now has most of the shares.\n\n**Why a third list, the value?** The 0.12 at \"small word\" is not useful. A key needs this number, so that a query can find or skip the word. But it tells `it` nothing about the card. What helps to find a word and what the word gives are two different facts, so the value has its own table, `GIVE`:\n\n| Kind of word | Its row in `GIVE` |\n|---|---|\n| A thing gives \"thing\" | 1, 0, 0 |\n| An action gives \"action\" | 0, 1, 0 |\n| A small word gives nothing | 0, 0, 0 |\n\nWith the values, the mix is 0.83, 0.04 and 0.\n\n**The token before and after.** `it` adds the mix to its own numbers, so it keeps what it had:\n\n```text\n            before  mix   after\nthing         0  + 0.83 = 0.83\naction        0  + 0.04 = 0.04\nsmall word    1  + 0    = 1\n```\n\n`it` is still a small word, but now it also says \"I mean a thing\". Our three numbers cannot say which thing. In a real model, a value has many more numbers, so it can carry much more of the meaning of `card`.\n\n**The scale factor.** A real model divides each score by a fixed number before softmax: the square root of the length of a key. Each place in a list can add points, so long lists give large scores. Take ten places with 3 points each. The score is 30, and e to the power of 30 is about 10 trillion. One word then has almost 100%, and a small change in a table changes no share. So the training cannot see which direction is better. The first Transformer had keys of 64 numbers, so it divided by 8. Our lists are short and our scores are small, so we leave this step out: the program has `SCALE = 1.0`.",
    "try": {
-    "title": "Check one score by hand",
-    "minutes": 4,
+    "title": "Two things in one sentence",
+    "minutes": 5,
     "steps": [
-     "Find the query `[3.0, 0.4, 0.0]` and the key of `card`, `[1.0, 0.0, 0.0]`, in `toy_attention.py`.",
-     "Take their dot product, and divide it by the square root of 3. Compare the result with the `score` column.",
-     "Change the key of `was` to `[1.0, 0.0, 0.0]`, the same as `card`, and run the script again."
+     "Predict the shares for the scores 3, 3, 0, 0, 0. On paper, write e to the power of each score, add the five results, and divide.",
+     "In `OWN`, change the numbers of `because` to `[1, 0, 0]`. Now the sentence has two things, `card` and `because`.",
+     "Run the program, and compare \"Try 4\" with your paper.",
+     "Put the numbers of `because` back."
     ],
-    "expect": "3.0 divided by 1.73 is 1.73, the score printed for `card`. After the change, `card` and `was` both score 1.73 and get 34.2% each. The update for `it` drops to `[0.41, 0.18]`, because half the top weight now goes to a value with no thing-ness."
+    "expect": "The five results are 20, 20, 1, 1 and 1, and their sum is 43. So `card` and `because` get 20 ÷ 43 = 47% each, and each other word gets 1 ÷ 43 = 2%. The program prints the same shares. Two words with the same key always get the same share. So `it` takes the same part from both, and these three numbers cannot say which one it means. A real model has more numbers for each word, and it uses the position too."
    },
    "refs": [
     {
@@ -161,25 +171,41 @@
      "kind": "watch"
     }
    ],
-   "next": "What turns this one lookup into a full model?"
+   "next": "What turns this one lookup into a full model?",
+   "fig": {
+    "id": "soft",
+    "title": "HashMap.get returns one value, and attention returns a mix of all values",
+    "lead": "You know the words key and value from a dictionary in Python: `d[\"card\"]` finds one value. In Kotlin or Java, this is `HashMap.get`. This is the same lookup in two versions.",
+    "caption": "The keys are four of the five words in `w02/attention_steps.py`. In attention, each key gets a share between 0 and 1.",
+    "why": "the lookup that a Kotlin or Java developer knows, next to attention"
+   }
   },
   {
    "h": "Mask, heads and layers",
    "q": "What turns this one lookup into a full model?",
    "steps": [
-    11,
-    12
+    20,
+    25
    ],
-   "still": "12.97",
-   "body": "Four additions turn one lookup into a full model:\n\n- Position. Attention alone sees a bag of tokens with no order, so `card declined payment` and `payment declined card` look the same. Models mix a pattern of numbers into each vector that marks where the token sits. So a new order of the same prompt can change the answer.\n- Causal mask. The code sets the scores of all later positions to minus infinity, so softmax gives them exactly 0.\n- Heads. The original Transformer used 8 of them, each with its own three grids of numbers. The model joins their outputs.\n- Layers. A layer is attention and then a feed-forward network, a block of learned multiply-and-add steps. The network reworks the vector of each token on its own.\n\nAfter the last layer, the vector at the final position produces the next-token scores from w02d2. This whole stack is the Transformer, and most LLMs that you use have this design. In GPT-3, about 58 billion parameters sit in attention, roughly a third of the model. Parameters are the learned numbers inside the model.\n\nEmbedding models often have no causal mask. They read a whole text at once and write nothing, so their tokens can look both ways.",
+   "still": "25.97",
+   "body": "Three additions turn this one round into a full model: the mask, the heads and the layers. Each one repairs one problem.\n\n**The mask: no look ahead.** In training, the model gets a full text and must guess each next word. If `was` can look at `declined`, it sees the answer and learns nothing. So the program takes out the scores of all later tokens before softmax, and their shares are 0. This rule is the causal mask. Each row is a token that looks:\n\n| | card | was | declined | because | it |\n|---|---|---|---|---|---|\n| card | 100% | 0 | 0 | 0 | 0 |\n| was | 95% | 5% | 0 | 0 | 0 |\n| declined | 91% | 5% | 5% | 0 | 0 |\n| because | 87% | 4% | 4% | 4% | 0 |\n| it | 83% | 4% | 4% | 4% | 4% |\n\nThe numbers are rounded, so a row can add up to 99% or 101%. Check the row of `was` by hand. It is a small word, so its query is 3, 0, 0. It sees only `card` with the score 3, and itself with the score 0. So the two shares are 20 ÷ 21 = 95% and 1 ÷ 21 = 5%.\n\n**Heads: two questions at the same time.** The word `declined` sees `card`, `was` and itself. It has two questions. What was declined? The thing `card` has the answer. Is it now, or in the past? The small word `was` has the answer.\n\nPut both wishes into one query: 3, 0, 3. Then `card` and `was` both have the score 3. The score of `declined` itself is 0. As before, the score 3 gives 20, and the score 0 gives 1. So the sum is 20 + 20 + 1 = 41.\n\nNow compare this with two queries, one for each question. Each of them finds only one word with the score 3. So each sum is 20 + 1 + 1 = 22:\n\n| Query | Share of `card` | Share of `was` |\n|---|---|---|\n| Both wishes: 3, 0, 3 | 20 ÷ 41 = 49% | 20 ÷ 41 = 49% |\n| First question: 3, 0, 0 | 20 ÷ 22 = 91% | 1 ÷ 22 = 5% |\n| Second question: 0, 0, 3 | 1 ÷ 22 = 5% | 20 ÷ 22 = 91% |\n\nOne query gives half of each answer, and `declined` cannot take them apart. Two queries give two clear answers. So the model does two rounds side by side, and each round has its own three tables. Such a round is a head. In the second head, `GIVE` must also be different, so that a small word gives something. The model then joins the results of all heads.\n\n**Layers: the next question.** After the first round, `it` knows that it means a thing. Now it can ask: what happened to this thing? Before, this question was not possible, because \"thing\" was 0 in its numbers. So the model does a second round with the new numbers, 0.83, 0.04 and 1. In our example, the table `ASK` is the same, but now its first row counts too:\n\n```text\n\"it\"           row     result\nthing  0.83 × [0 3 0] 0    2.5 0\naction 0.04 × [3 0 0] 0.12 0   0\nsmall  1    × [3 0 0] 3    0   0\nnew query of \"it\"     3.12 2.5 0\n```\n\nThe 2.5 is a wish for an action, and it is new. It comes from 0.83 × 3. In this block, \"small\" is the row for a small word.\n\n`declined` did its first round at the same time, so its numbers are new too. It took 91% of `card`, so \"thing\" is now 0.91. It also took 5% of itself, so \"action\" is 1.05. The new query meets this key:\n\n```text\n            query  key\nthing       3.12 × 0.91 = 2.84\naction      2.5  × 1.05 = 2.63\nsmall word  0    × 0    = 0\nscore                     5.47\n```\n\nThe program prints 5.5. In the first round, this score was 0. Now the share of `declined` goes from 4% to 29%. `card` still has the largest share, 64%. The worked example below calculates the full round.\n\nOne such round, with all its heads, is a layer. Each layer starts with the results of the layer before it, so it can ask a question that was not possible before.\n\n**What a real model does differently:**\n\n- Each layer has new tables. The training makes them, and the question of a head is seldom as clear as ours.\n- Each layer has a second part, the feed-forward network. It works on each token alone, and changes its numbers one more time.\n- The model also uses the position of each token. In our example, `card` gets the same score at each place before `it`.\n- It has many layers. GPT-3 has 96, with 96 heads in each one.\n\nAfter the last layer, the numbers of the last token give a score for each possible next token (w02d2). This stack of layers is the Transformer. Embedding models often have no causal mask: they write no text, so their tokens can look both ways.",
+   "fig": {
+    "id": "map",
+    "title": "A token asks, gets shares, and takes a mix",
+    "lead": "The full way of one token through one round.",
+    "caption": "The keys and the values come from the token itself and from all tokens before it. The next layer starts with the new numbers.",
+    "why": "all parts of the lesson in one map, to look up later"
+   },
    "try": {
-    "title": "See the causal mask",
-    "minutes": 3,
+    "title": "Check the mask and the second layer",
+    "minutes": 4,
     "steps": [
-     "Run `uv run python w02/attention_numpy.py` and look at the weights table.",
-     "Set `CAUSAL = False` and run it once more."
+     "On paper, calculate the row of `because` in the mask table. Its scores are 3, 0, 0 and 0.",
+     "Run `uv run python w02/attention_steps.py`, and find the row under \"causal mask\".",
+     "Find \"The second layer\" in the output. Compare the share of `declined` there with its share in \"Try 4\".",
+     "Find the line `it, after layer 2`. Compare its number for \"action\" with the line `it, after:` in \"Try 4\"."
     ],
-    "expect": "With the mask on, every number above the diagonal is `0.00`, and each row adds up to 1. The first row is `1.00`, because `The` can see only itself. With `CAUSAL = False`, the zeros fill in, the way an embedding model reads both ways. The weights are random, so the pattern itself means nothing."
+    "expect": "The sum is 20 + 1 + 1 + 1 = 23. So `card` gets 20 ÷ 23 = 87%, and each of the other three words gets 4%. The share of `declined` goes from 4% to 29%. The number for \"action\" goes from 0.04 to 0.35. Now `it` also has a part of `declined`."
    },
    "refs": [
     {
@@ -194,18 +220,19 @@
    "h": "The cost of long text",
    "q": "What does all this cost for a long text?",
    "steps": [
-    13,
-    14
+    26,
+    27
    ],
-   "still": "14.97",
-   "body": "The work of attention grows with the square of the length, but the time in your log often grows more slowly. The reason: for each token, the model also does work that does not depend on the other tokens, such as the feed-forward network. In a short prompt, this work is the larger part.\n\nTwo caches keep the cost down:\n\n| Cache | What it saves | Where you see it |\n|---|---|---|\n| KV cache | The keys and values inside one request | Memory of the model server |\n| Prompt cache (w03d6) | The same work for the next request, if the prompt starts the same way | A discount, or a faster first word |\n\nThis is one step of the KV cache with a very short prompt:\n\n```text\nin the store     The   card   was\nnew token        declined       makes its own query, key and value\nits query meets  The   card   was   declined\nin the store     The   card   was   declined\n```\n\nThe program does not compute the first three again. The KV cache grows in a straight line, one key and one value for each token, head and layer. In Ollama, the setting `OLLAMA_CONTEXT_LENGTH` decides how much memory it can take. The \"Go deeper\" part has the calculation: about 4 GiB for 32,000 tokens in an example model.",
+   "still": "27.97",
+   "body": "Twice the text needs about four times the comparisons. Each token compares itself with itself and with each token before it, so you can count them:\n\n| Tokens | Comparisons | Sum |\n|---|---|---|\n| 3 | 1 + 2 + 3 | 6 |\n| 6 | 1 + 2 + … + 6 | 21 |\n| 1,000 | 1 + 2 + … + 1,000 | about 500,000 |\n| 2,000 | 1 + 2 + … + 2,000 | about 2,000,000 |\n\nSo the work of attention grows with the square of the length. But the time in your log often grows more slowly. The reason: for each token, the model also does work that does not depend on the other tokens, such as the feed-forward network. In a short prompt, this work is the larger part.\n\nTwo caches keep the cost down:\n\n| Cache | What it saves | Where you see it |\n|---|---|---|\n| KV cache | The keys and values inside one request | Memory of the model server |\n| Prompt cache (w03d6) | The same work for the next request, if the prompt starts the same way | A discount, or a faster first word |\n\nThis is one step of the KV cache with a very short prompt:\n\n```text\nin the store    The card was\nnew token       declined\nits query meets The card was\n                declined\nin the store    The card was\n                declined\n```\n\nThe new token makes its own query, key and value. The program does not compute the keys and values of the first three again. The KV cache grows in a straight line, one key and one value for each token, head and layer. In Ollama, the setting `OLLAMA_CONTEXT_LENGTH` decides how much memory it can take. The \"Go deeper\" part has the calculation: about 4 GiB for 32,000 tokens in an example model.",
    "try": {
     "title": "Time the square growth",
-    "minutes": 3,
+    "minutes": 4,
     "steps": [
-     "Run `uv run python w02/attention_numpy.py --time`."
+     "Save `attention_numpy.py` from the Code section as `w02/attention_numpy.py`. It calculates all rows of the mask table at the same time.",
+     "Run `uv run python w02/attention_numpy.py --time`. If Python does not find `numpy`, run `uv add numpy` one time."
     ],
-    "expect": "Each doubling of tokens takes roughly 3 to 5 times longer. The score table grows 4 times each step: 4, 16, 64 and 256 MB for 1,000, 2,000, 4,000 and 8,000 tokens. Your own times differ from anyone else's. The ratio is the point."
+    "expect": "First comes a table for six tokens. Its numbers are random, so only the `0.00` above the diagonal has a meaning: this is the mask. Then come four times. Each time the number of tokens doubles, the time grows about 4 times. Other work on the computer can make one step much larger or smaller, so run it two or three times. The score table grows 4 times each step: 4, 16, 64 and 256 MB for 1,000, 2,000, 4,000 and 8,000 tokens. Your own times are different."
    },
    "refs": [
     {
@@ -225,10 +252,10 @@
    "h": "Send less text",
    "q": "How do you make a slow prompt faster?",
    "steps": [
-    15,
-    16
+    28,
+    29
    ],
-   "still": "15.97",
+   "still": "29.97",
    "next": "Which rules keep your prompts short later?",
    "refs": [
     {
@@ -237,109 +264,141 @@
      "url": "https://arxiv.org/abs/2307.03172"
     }
    ],
-   "body": "Two help pages in place of nine cut the reading time from 2.8 to 1.1 seconds. These are the runs of Grace, three for each prompt, with the median time:\n\n| Prompt | Tokens | Reading time |\n|---|---|---|\n| 9 pages, rule in the middle | 1,091 | 2.8 seconds |\n| 9 pages, rule at the end | 1,091 | 2.6 seconds |\n| 2 pages, rule at the end | 297 | 1.1 seconds |\n\nRead the table with care:\n\n- The place of the rule can change the answer, but not the time. The small difference comes from other work on the laptop.\n- The model followed the rule in all nine runs, also from the middle. In a prompt of 1,000 tokens this is not hard. In long prompts, researchers found that models use the start and the end better than the middle.\n\nHow do you select the pages for each question? A simple search is not always right. Grace compared the question with each full page by meaning, with the model `nomic-embed-text`. The page about security came first, and the page about payment methods only fifth. So test your search too. The part about RAG shows how to cut pages and search them (w05d5)."
+   "try": {
+    "title": "Measure nine pages and two pages",
+    "minutes": 4,
+    "steps": [
+     "Save `long_prompt.py` from the Code section as `w02/long_prompt.py`. Ollama must run.",
+     "Run `uv run python w02/long_prompt.py`. If Python does not find `httpx`, run `uv add httpx` one time. The program asks three times with each prompt, and prints the middle time.",
+     "Add `\"late-fees\"` to the list with the two pages, and run it again."
+    ],
+    "expect": "On the test Mac: `9 pages 503 tokens read: 0.8 s`, and then `2 pages 145 tokens read: 0.3 s`. The token counts are the same on your computer, and the times are different. With `\"late-fees\"`, the last line has 3 pages and more tokens."
+   },
+   "body": "Two help pages in place of nine cut the reading time from 2.8 to 1.1 seconds. These are the runs of Grace, three for each prompt, with the median time (the middle one of the three):\n\n| Prompt | Tokens | Reading time |\n|---|---|---|\n| 9 pages, rule in the middle | 1,091 | 2.8 seconds |\n| 9 pages, rule at the end | 1,091 | 2.6 seconds |\n| 2 pages, rule at the end | 297 | 1.1 seconds |\n\nRead the table with care:\n\n- The place of the rule can change the answer, but not the time. The small difference comes from other work on the laptop.\n- The model followed the rule in all nine runs, also from the middle. In a prompt of 1,000 tokens this is not hard. In long prompts, researchers found that models use the start and the end better than the middle.\n\nHow do you select the pages for each question? A simple search is not always right. Grace compared the question with each full page by meaning, with the model `nomic-embed-text`. The page about security came first, and the page about payment methods only fifth. So test your search too. The part about RAG (search first, then answer) shows how to cut pages and search them (w05d5).\n\nYour own test uses nine shorter pages, which are in the program itself. So your token counts and your times are smaller than those of Grace. Look at the step from nine pages to two."
   },
   {
    "h": "Dos and don’ts",
    "q": "Which rules keep a prompt fast?",
    "steps": [
-    17,
-    18
+    30,
+    31
    ],
-   "still": "18.97",
+   "still": "31.97",
    "next": "The assistant answers fast now. But which model do you take for such a job? In w02d6, you pick one: hard limits first, then benchmarks, then your own tests.",
-   "body": "These habits keep a prompt fast in a real project.\n\nDo this:\n\n1. Write the prompt tokens and the time to first token into each log line. Then you see which release made the prompt longer.\n2. Set a token limit for each part of the prompt, for example 1,000 tokens for help pages. Let the code stop or cut when a part is over its limit.\n3. Put text that never changes at the start of the prompt. Then a prompt cache can use it again.\n4. Use clear labels, such as `<doc>`, and one good example. They give the right tokens strong keys to match.\n\nDo not do this:\n\n1. Do not set the context length of a local model to its maximum. The memory for it is taken, also when your prompts are short.\n2. Do not trust one measurement. In our runs with the same nine pages, the reading time went from 2.7 to 5.7 seconds.\n3. Do not show attention weights to a user as \"what the model focused on\". They are learned averages, and most heads are hard to interpret."
+   "body": "These habits keep a prompt fast in a real project.\n\nDo this:\n\n1. Write the prompt tokens and the time to first token into each log line. Then you see which release made the prompt longer.\n2. Set a token limit for each part of the prompt, for example 1,000 tokens for help pages. Let the code stop or cut when a part is over its limit.\n3. Put text that never changes at the start of the prompt. Then a prompt cache can use it again.\n4. Use clear labels, such as `<doc>`, and one good example. They show the model where each part of the prompt starts and ends.\n\nDo not do this:\n\n1. Do not set the context length of a local model to its maximum. The model server can reserve the memory for it, also when your prompts are short.\n2. Do not trust one measurement. In our runs with the same nine pages, the reading time went from 2.7 to 5.7 seconds.\n3. Do not show attention weights to a user as \"what the model focused on\". They show where one head looked, and not why the model gave its answer. Most heads are hard to interpret."
   }
  ],
  "analogy": "Grace comes to a house party, and at home her washing machine leaks. Four guests are already there. She says hello to each one, and each one says a job. She talks longest with the plumber, some minutes with the teacher, and only a little with the others. She goes home with a mix of answers. Map it part by part. A guest is a token that came before. The question of Grace is the query, and the job of a guest is the key. The answer of a guest is the value, and the time for each talk is the share. The mix that she takes home is the new meaning of her token. The picture breaks at one point: Grace can skip a guest, but a token scores every earlier token, also the ones that do not help.",
- "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The token it scores every earlier token and itself; card gets the largest weight\"><rect class=\"bxt\" x=\"12\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"56\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">card</text><text class=\"ts\" x=\"56\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">47.6%</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"56\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"114\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">was</text><text class=\"ts\" x=\"158\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.6%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"158\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"216\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">declined</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">15.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"318\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"362\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">because</text><text class=\"ts\" x=\"362\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.8%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"362\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"420\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">it</text><text class=\"ts\" x=\"464\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">20.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"464\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"176\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">it (query)</text><text class=\"ts\" x=\"12\" y=\"198\" font-size=\"11\">query vs every key</text><text class=\"ts\" x=\"508\" y=\"198\" font-size=\"11\" text-anchor=\"end\">weights add to 100%</text></svg>",
- "diagram_caption": "The token 'it' scores every earlier token and itself, then mixes their values by weight. The numbers come from toy_attention.py.",
+ "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The token it scores every earlier token and itself; card gets the largest share\"><rect class=\"bxt\" x=\"12\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"56\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">card</text><text class=\"ts\" x=\"56\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">83%</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"56\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"114\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">was</text><text class=\"ts\" x=\"158\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">4%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"158\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"216\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">declined</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">4%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"318\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"362\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">because</text><text class=\"ts\" x=\"362\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">4%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"362\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"420\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">it</text><text class=\"ts\" x=\"464\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">4%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"464\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"176\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">it (query)</text><text class=\"ts\" x=\"12\" y=\"198\" font-size=\"11\">query vs every key</text><text class=\"ts\" x=\"508\" y=\"198\" font-size=\"11\" text-anchor=\"end\">shares add up to 100%</text></svg>",
+ "diagram_caption": "The token 'it' scores every earlier token and itself, then mixes their values by share. The numbers come from attention_steps.py and are rounded.",
  "worked": {
-  "title": "Watch a noun absorb its adjectives",
+  "title": "The second round of \"it\", step by step",
   "steps": [
    {
-    "say": "Take the phrase `a fluffy blue creature` from 3Blue1Brown. Before attention, `creature` knows nothing about fluffy or blue. Give each token a tiny made-up key. Give `creature` a query that roughly asks: does anything describe me?",
-    "code": "query(creature) = [2.0, 0.0]\nkey(a)        = [0.0, 0.5]\nkey(fluffy)   = [1.5, 0.0]\nkey(blue)     = [1.5, 0.0]\nkey(creature) = [0.0, 1.0]",
+    "say": "Start with the numbers after the first round. All words did it at the same time, so each word has a new key. The new query of `it` is 3.12, 2.50, 0, as in the part about layers. \"Small\" is the column \"small word\".",
+    "code": "key      thing action small\ncard     2.00  0.00   0.00\nwas      0.95  0.00   1.00\ndeclined 0.91  1.05   0.00\nbecause  0.87  0.04   1.00\nit       0.83  0.04   1.00",
     "lang": "text"
    },
    {
-    "say": "Score: take the dot product of the query with each key. Only the words that describe match, because only they have a large first number.",
-    "code": "a 0.0   fluffy 3.0   blue 3.0   creature 0.0",
+    "say": "Why does `card` have 2.00? It is the first word, so it sees only itself. It takes 100% of its own value, 1, and adds it to its own number, 1."
+   },
+   {
+    "say": "Calculate the score of each key with the dot product. For `declined`: 3.12 × 0.91 = 2.84 for thing, and 2.50 × 1.05 = 2.63 for action. Together, this is 5.47, about 5.5. The place for small word always gives 0, because the query has 0 there.",
+    "lang": "text",
+    "code": "         thing  action\ncard     6.24 + 0.00 = 6.2\nwas      2.96 + 0.00 = 3.0\ndeclined 2.84 + 2.63 = 5.5\nbecause  2.71 + 0.10 = 2.8\nit       2.59 + 0.10 = 2.7"
+   },
+   {
+    "say": "Do softmax: e to the power of each score, then divide by the sum. The program calculates with more decimal places than you see here. So e to the power of the rounded 6.2 gives you a slightly different number, and the five results here add up to 804.",
+    "code": "card      518   ÷ 803 = 64%\nwas        20   ÷ 803 =  2%\ndeclined  234   ÷ 803 = 29%\nbecause    17   ÷ 803 =  2%\nit         15   ÷ 803 =  2%\nsum       803",
     "lang": "text"
    },
    {
-    "say": "Scale, then normalize. The vectors have 2 numbers, so divide each score by the square root of 2. Softmax then turns the scores into weights. Fluffy and blue get almost 90% of the weight between them.",
-    "code": "scaled:  a 0.00   fluffy 2.12   blue 2.12   creature 0.00\nweights: a 5.4%   fluffy 44.6%  blue 44.6%  creature 5.4%",
+    "say": "Mix the values with these shares. Start with \"thing\". The small shares have three decimal places here, so that the sum is right. For \"action\", almost all comes from `declined`: 0.292 × 1.05 = 0.31. The table `GIVE` takes out the number for small word, so its sum is 0.",
+    "lang": "text",
+    "code": "the column \"thing\"\n         share   value\ncard     0.644 × 2.00 = 1.288\nwas      0.024 × 0.95 = 0.023\ndeclined 0.292 × 0.91 = 0.266\nbecause  0.021 × 0.87 = 0.018\nit       0.019 × 0.83 = 0.016\nsum                     1.611"
+   },
+   {
+    "say": "Add the mix to the numbers of `it`. \"Action\" goes from 0.04 to 0.35. So `it` now says two facts: I mean a thing, and this thing was declined.",
+    "code": "\"it\"     before  mix\nthing     0.83 + 1.61 = 2.44\naction    0.04 + 0.31 = 0.35\nsmall     1.00 + 0.00 = 1.00",
     "lang": "text"
    },
    {
-    "say": "Mix the values. Each value carries what its token passes on, here two made-up numbers for texture and color. The weighted blend is about [0.45, 0.45]: some fluffiness and some blueness.",
-    "code": "value(fluffy) = [1.0, 0.0]   value(blue) = [0.0, 1.0]\nvalue(creature) = [0.1, 0.1]   value(a) = [0.0, 0.0]\nblend = 0.446*[1,0] + 0.446*[0,1] + 0.054*[0.1,0.1] = [0.45, 0.45]",
-    "lang": "text"
-   },
-   {
-    "say": "Add the blend to the vector of `creature`. Now the next layer sees a creature that is fluffy and blue. Real models do this with thousands of numbers and many heads at once, and the links that they learn are rarely this tidy."
+    "say": "The numbers grow in each layer. A real model has one more small step for this: it brings each list back to a normal size before the next calculation. Your program leaves it out."
    }
   ]
  },
  "code": [
   {
    "lang": "python",
-   "title": "w02/toy_attention.py",
-   "src": "# w02/toy_attention.py\n# Attention for one token, with tiny made-up vectors.\n# Real models learn these numbers and use far more of them per token.\nimport math\n\n# Keys: what each token offers to others.\nKEYS = {\n    \"card\":     [1.0, 0.0, 0.0],\n    \"was\":      [0.0, 0.1, 1.0],\n    \"declined\": [0.2, 1.0, 0.0],\n    \"because\":  [0.0, 0.2, 0.8],\n    \"it\":       [0.5, 0.0, 0.3],\n}\n# Values: what each token passes on (made up: [thing-ness, action-ness]).\nVALUES = {\n    \"card\": [1.0, 0.0], \"was\": [0.0, 0.2], \"declined\": [0.1, 1.0],\n    \"because\": [0.0, 0.1], \"it\": [0.4, 0.0],\n}\n# Query: what \"it\" is looking for (roughly: a thing it could refer to).\nQUERY_IT = [3.0, 0.4, 0.0]\nSCALE = math.sqrt(len(QUERY_IT))   # real models divide by the square root of the vector size\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\n# 1. Score: dot product of the query with every key, then scale.\nscores = {tok: dot(QUERY_IT, key) / SCALE for tok, key in KEYS.items()}\n# 2. Normalize: softmax turns scores into weights that add up to 1.\nexps = {tok: math.exp(s) for tok, s in scores.items()}\ntotal = sum(exps.values())\nweights = {tok: e / total for tok, e in exps.items()}\n# 3. Mix: weighted sum of the value vectors.\nmixed = [sum(weights[tok] * VALUES[tok][i] for tok in KEYS) for i in range(2)]\n\nprint(\"token      score   weight\")\nfor tok in KEYS:\n    bar = \"#\" * round(weights[tok] * 40)\n    print(f\"{tok:9} {scores[tok]:6.2f}   {weights[tok]:5.1%}  {bar}\")\nprint(\"\\nupdate for 'it':\", [round(x, 2) for x in mixed])\n",
-   "run": "uv run python w02/toy_attention.py"
+   "title": "w02/attention_steps.py",
+   "src": "# w02/attention_steps.py\n# Attention, built from the simplest try. The numbers are small, so you can check each result in your head.\n# Sentence: The card was declined because it had expired.\nimport math\n\nNAMES = [\"thing\", \"action\", \"small word\"]\n# Three questions about each word: is it a thing, an action, a small word? 1 is yes, 0 is no.\nOWN = {\n    \"card\":     [1, 0, 0],\n    \"was\":      [0, 0, 1],\n    \"declined\": [0, 1, 0],\n    \"because\":  [0, 0, 1],\n    \"it\":       [0, 0, 1],\n}\n# Three tables. One row for each kind of word: thing, action, small word. A real model learns these numbers.\nASK = [[0, 3, 0],    # a thing looks for an action\n       [3, 0, 0],    # an action looks for a thing\n       [3, 0, 0]]    # a small word looks for a thing\nIS = [[1, 0, 0],     # the key: each word says what it is\n      [0, 1, 0],\n      [0, 0, 1]]\nGIVE = [[1, 0, 0],   # the value: a thing and an action give their meaning\n        [0, 1, 0],\n        [0, 0, 0]]   # a small word gives nothing\nSCALE = 1.0          # a real model divides each score by the square root of the length of a key\n\n\ndef match(a, b):\n    \"\"\"The dot product: multiply place by place, and add. A place gets points only if both lists have something there.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef times(word, table):\n    \"\"\"A list times a table: take each row as many times as the number of the word says, and add the rows.\"\"\"\n    return [sum(n * row[i] for n, row in zip(word, table)) for i in range(len(table[0]))]\n\n\ndef softmax(scores):\n    \"\"\"Scores to shares. Step 1: e to the power of each score. Step 2: divide by the sum.\"\"\"\n    up = [math.exp(s) for s in scores]\n    return [u / sum(up) for u in up]\n\n\ndef show(row):\n    return \"  \".join(f\"{name} {x:.2f}\" for name, x in zip(NAMES, row))\n\n\ndef one_round(query, keys, values, words):\n    \"\"\"Scores, shares and mix for one query.\"\"\"\n    scores = [match(query, key) / SCALE for key in keys]\n    shares = softmax(scores)\n    for word, score, share in zip(words, scores, shares):\n        print(f\"  {word:9} score {score:4.1f}   e^score {math.exp(score):6.1f}   share {share:4.0%}\")\n    result = times(shares, values)\n    print(\"  mix:\", show(result))\n    return result\n\n\ndef layer(lists):\n    \"\"\"All words do their round at the same time. Each one sees only itself and the words before it.\"\"\"\n    new = []\n    for i, own in enumerate(lists):\n        seen = lists[:i + 1]\n        shares = softmax([match(times(own, ASK), times(w, IS)) / SCALE for w in seen])\n        mix = times(shares, [times(w, GIVE) for w in seen])\n        new.append([a + b for a, b in zip(own, mix)])\n    return new\n\n\nwords, own = list(OWN), list(OWN.values())\nprint(\"Try 1: the same share for each word\")\nprint(\"  mix:\", show(times([1 / 5] * 5, own)))\n\nprint(\"\\nTry 2: compare what each word is\")\nfor word in words:\n    print(f\"  it and {word:9} {match(OWN['it'], OWN[word])}\")\n\nquery = times(OWN[\"it\"], ASK)\nprint(\"\\nTry 3: the table ASK makes the query of \\\"it\\\":\", query)\none_round(query, own, own, words)\n\nprint(\"\\nTry 4: the table GIVE makes the values\")\nmix = one_round(query, [times(w, IS) for w in own], [times(w, GIVE) for w in own], words)\nprint(\"  it, before:\", show(OWN[\"it\"]))\nprint(\"  it, after: \", show([a + b for a, b in zip(OWN[\"it\"], mix)]))\n\nprint(\"\\nWhy e to the power: the scores 2, 1 and -1\")\nthree = [2, 1, -1]\nprint(\"  divide by the sum:\", \"  \".join(f\"{s / sum(three):.0%}\" for s in three))\nprint(\"  e to the power:   \", \"  \".join(f\"{math.exp(s):.1f}\" for s in three))\nprint(\"  softmax:          \", \"  \".join(f\"{s:.0%}\" for s in softmax(three)))\n\nprint(\"\\nEach word looks only at itself and back (causal mask)\")\nfor i, word in enumerate(words):\n    print(f\"  {word:9}\", \"  \".join(f\"{s:4.0%}\" for s in softmax([match(times(own[i], ASK), w) for w in own[:i + 1]])))\n\nprint(\"\\nTwo questions of \\\"declined\\\": what was declined, and when?\")\nseen = own[:3]\nfor name, q in ((\"one query for both\", [3, 0, 3]), (\"head 1: which thing\", [3, 0, 0]), (\"head 2: which small word\", [0, 0, 3])):\n    print(f\"  {name:25}\", \"  \".join(f\"{w} {s:.0%}\" for w, s in zip(words, softmax([match(q, k) for k in seen]))))\n\nprint(\"\\nThe second layer: the same tables, the new numbers\")\nfirst = layer(own)\nfor word, row in zip(words, first):\n    print(f\"  {word:9}\", show(row))\nquery = times(first[4], ASK)\nprint(\"  the new query of \\\"it\\\":\", show(query))\nmix = one_round(query, [times(w, IS) for w in first], [times(w, GIVE) for w in first], words)\nprint(\"  it, after layer 2:\", show([a + b for a, b in zip(first[4], mix)]))\n",
+   "run": "uv run python w02/attention_steps.py"
   },
   {
    "lang": "python",
    "title": "w02/attention_numpy.py",
    "src": "# w02/attention_numpy.py\n# Self-attention for a whole sentence at once, in numpy, with a causal mask.\n# The weights here are random, so the pattern means nothing: watch the mechanics.\n# Add --time to measure how the work grows with the number of tokens.\nimport sys\nimport time\n\nimport numpy as np\n\nTOKENS = [\"The\", \"card\", \"was\", \"declined\", \"because\", \"it\"]\nD_MODEL = 8              # numbers in each token vector\nD_HEAD = 4               # numbers in each query, key and value\nCAUSAL = True            # False lets every token look both ways, as many embedding models do\nrng = np.random.default_rng(0)\n\n\ndef attention(Q, K, V, causal=True):\n    scores = Q @ K.T / np.sqrt(K.shape[1])                # every query against every key, scaled\n    if causal:\n        later = np.triu(np.ones(scores.shape, dtype=bool), k=1)\n        scores = np.where(later, -np.inf, scores)         # a token may not see later tokens\n    weights = np.exp(scores - scores.max(axis=1, keepdims=True))\n    weights /= weights.sum(axis=1, keepdims=True)         # softmax: each row adds up to 1\n    return weights @ V, weights\n\n\nX = rng.normal(size=(len(TOKENS), D_MODEL))                     # one made-up vector per token\n# Three weight matrices. A real model learns them; here they are random.\nWq, Wk, Wv = (rng.normal(size=(D_MODEL, D_HEAD)) / np.sqrt(D_MODEL) for _ in range(3))\nout, weights = attention(X @ Wq, X @ Wk, X @ Wv, causal=CAUSAL)\nprint(f\"X {X.shape} -> Q, K, V {(X @ Wq).shape} -> weights {weights.shape} -> output {out.shape}\\n\")\nprint(\"row = token that looks, column = token it looks at\")\nprint(\" \" * 9 + \"\".join(f\"{t:>9}\" for t in TOKENS))\nfor tok, row in zip(TOKENS, weights):\n    print(f\"{tok:>9}\" + \"\".join(f\"{w:9.2f}\" for w in row))\n\nif \"--time\" in sys.argv:\n    print()\n    for n in (1000, 2000, 4000, 8000):\n        Xn = rng.normal(size=(n, 64)).astype(np.float32)\n        start = time.perf_counter()\n        attention(Xn, Xn, Xn)\n        print(f\"{n:5d} tokens: {time.perf_counter() - start:6.3f}s, score table {n * n * 4 / 1e6:5.0f} MB\")\n",
    "run": "uv run python w02/attention_numpy.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/long_prompt.py",
+   "src": "# w02/long_prompt.py\n# The same question with nine help pages and with two. How long does the model read before the first word?\nimport statistics\nimport time\n\nimport httpx\n\nPAGES = {   # short help pages of an invented app that pays bills\n    \"autopay\": \"Go to Settings > AutoPay and pick a bank account. AutoPay runs 2 days before the due date. \"\n               \"Turn it off at least 3 days before the due date. If you turn it off later, it can still run.\",\n    \"cutoff-times\": \"Payments made before 8 pm Eastern on a business day post the same day. Later payments post \"\n                    \"the next business day. Your available credit can take 3 business days to update.\",\n    \"failed-payments\": \"Your bank can return a payment for low funds, a closed account or an expired card. We do not \"\n                       \"retry a returned payment. Fix the payment method, then make a new payment.\",\n    \"late-fees\": \"If the minimum due has not posted by the due date, we charge a late fee of $30. You can ask us to \"\n                 \"waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\",\n    \"payment-methods\": \"Pay from a US checking account for free, or with a debit card for $3. To replace an expired \"\n                       \"card, go to Settings > Payment methods, remove the old card and add the new one.\",\n    \"scheduled-payments\": \"You can schedule a payment up to 60 days ahead. Edit or cancel it in Activity > Scheduled \"\n                          \"until 8 pm Eastern on the business day before it runs. The limit is $10,000.\",\n    \"security\": \"The app shows only the last 4 digits of your card. A new device needs a one-time code. If you see a \"\n                \"payment that you did not make, lock your card in Settings > Security and call support.\",\n    \"disputes\": \"If you do not recognize a charge, open a dispute in Activity > Charges within 60 days. Add photos. \"\n                \"You do not have to pay the disputed amount while we review it.\",\n    \"statements\": \"A new statement comes each month in Activity > Statements. You can download it as a PDF. We keep \"\n                  \"statements for 7 years. For paper statements, go to Settings > Mail.\",\n}\nQUESTION = \"The card was declined because it had expired. What can I do now?\"\n\n\ndef read_time(names):\n    \"\"\"Send the pages and the question. Return the prompt tokens and the seconds that the model needs to read them.\"\"\"\n    pages = \"\\n\\n\".join(f\"<doc>\\n{PAGES[name]}\\n</doc>\" for name in names)\n    prompt = f\"Request {time.time_ns()}\\n{pages}\\n\\n{QUESTION}\"   # a new first line, so no cache can help\n    body = {\"model\": \"qwen3.5:4b\", \"messages\": [{\"role\": \"user\", \"content\": prompt}], \"think\": False,\n            \"stream\": False, \"options\": {\"num_predict\": 1}}       # one token is enough: we time the reading only\n    reply = httpx.post(\"http://localhost:11434/api/chat\", json=body, timeout=300).raise_for_status().json()\n    return reply[\"prompt_eval_count\"], reply[\"prompt_eval_duration\"] / 1e9\n\n\nfor names in (list(PAGES), [\"failed-payments\", \"payment-methods\"]):\n    runs = [read_time(names) for _ in range(3)]\n    print(f\"{len(names)} pages   {runs[0][0]:4} tokens   read: {statistics.median(s for _, s in runs):.1f} s\")\n",
+   "run": "uv run python w02/long_prompt.py"
   }
  ],
- "kotlin": "There is nothing to install for this on the JVM. The same toy fits in a few lines of plain Kotlin.\n\n```kotlin\nimport kotlin.math.exp\nimport kotlin.math.sqrt\n\nfun dot(a: List<Double>, b: List<Double>) = a.zip(b).sumOf { (x, y) -> x * y }\n\nfun main() {\n    val keys = mapOf(\n        \"card\" to listOf(1.0, 0.0, 0.0), \"was\" to listOf(0.0, 0.1, 1.0),\n        \"declined\" to listOf(0.2, 1.0, 0.0), \"it\" to listOf(0.5, 0.0, 0.3),\n    )\n    val query = listOf(3.0, 0.4, 0.0)\n    val scale = sqrt(query.size.toDouble())\n    val exps = keys.mapValues { (_, k) -> exp(dot(query, k) / scale) }\n    val total = exps.values.sum()\n    exps.forEach { (tok, e) -> println(\"%-9s %.1f%%\".format(tok, 100 * e / total)) }\n}\n```",
+ "kotlin": "There is nothing to install for this on the JVM. The query of `it` and the shares of \"Try 4\" fit in a few lines of plain Kotlin.\n\n```kotlin\nimport kotlin.math.exp\n\nfun dot(a: List<Double>, b: List<Double>) = a.zip(b).sumOf { (x, y) -> x * y }\n\n// a list times a table: take each row as many times as the word says, and add the rows\nfun times(word: List<Double>, table: List<List<Double>>) =\n    table[0].indices.map { i -> word.zip(table).sumOf { (n, row) -> n * row[i] } }\n\nfun main() {\n    val thing = listOf(1.0, 0.0, 0.0)\n    val action = listOf(0.0, 1.0, 0.0)\n    val small = listOf(0.0, 0.0, 1.0)\n    val own = linkedMapOf(\"card\" to thing, \"was\" to small, \"declined\" to action, \"because\" to small, \"it\" to small)\n    val ask = listOf(listOf(0.0, 3.0, 0.0), listOf(3.0, 0.0, 0.0), listOf(3.0, 0.0, 0.0))\n\n    val query = times(own.getValue(\"it\"), ask)\n    println(\"query of it: $query\")\n    val up = own.mapValues { (_, key) -> exp(dot(query, key)) }\n    up.forEach { (word, u) -> println(\"%-9s %.0f%%\".format(word, 100 * u / up.values.sum())) }\n}\n```\n\nIt prints the query `[3.0, 0.0, 0.0]`, then 83% for `card` and 4% for each other word.",
  "mistake": "The usual mistake: you add more pages to a prompt, because the model has room for them. Each page makes the first word later, and it takes a part of the weight. In a long, noisy prompt, a key rule can get very little weight, and the model acts as if it never saw the rule. Keep prompts focused. Then remove a rule, and test whether the answer changes.",
  "tie_in": "The KV cache is memoization: compute each prefix once, and reuse it for every later step. It is the same idea as a cache for an expensive Oracle query result, keyed by its inputs. It is also why a provider can charge less for a cached prompt start.",
  "task": {
-  "title": "Run attention by hand",
+  "title": "Predict, then run",
   "steps": [
-   "Run `uv run python w02/toy_attention.py`. Check that `card` gets the largest weight.",
-   "Change the query to `[0.0, 1.0, 0.0]` and run it again. Which token wins now, and why?",
-   "Put the query back, then double every number in it. Do the weights get sharper or flatter? Compare with temperature in w02d2.",
-   "Put the query back again and set `SCALE` to 1.0. What changes, and why do real models scale?",
-   "Add a token `expired` with a key and value of your choice. See how the weights shift.",
-   "On paper, write `The payment that the customer scheduled failed`. Draw an arrow from `failed` to the word that it needs most.",
-   "Explain attention out loud in under a minute, with the HashMap analogy.",
+   "On paper: `was` looks back at `card` and at itself. What is its query, and what are its two scores? Check the shares in the row of `was` under \"causal mask\".",
+   "In `w02/attention_steps.py`, change the last row of `ASK` to `[1, 0, 0]`, a weak wish. Predict: is the share of `card` in \"Try 4\" now higher or lower than 83%? Run it. Then try `[6, 0, 0]`, and put the row back.",
+   "Set `SCALE = math.sqrt(3)`, as a real model does for lists of three numbers. Run it, and read the share of `card` in \"Try 4\". Then set `SCALE = 1.0` again.",
+   "Explain attention aloud in less than one minute, with the comparison to `HashMap.get`.",
    "Commit your work: `git add -A && git commit -m \"w02d5\"`."
   ],
   "hints": [
-   "A dot product is biggest where the query and the key both have large numbers in the same position.",
-   "When you double the query, every score doubles. Think back to the effect of a small temperature."
+   "For step 2, use the table with e to the power: the score 1 gives 2.7, and the four other words still give 1 each. So the sum is 6.7.",
+   "Your results: in step 1, the query 3, 0, 0, the scores 3 and 0, and the shares 95% and 5%. In step 2, 40% with the weak wish and 99% with the strong one. In step 3, 59%."
   ],
-  "done_when": "You are done when you can explain query, key and value without notes, and say why long prompts cost more."
+  "done_when": "You are done when you can say why a token needs a query, a key and a value, and why long prompts cost more."
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 to 4 sentences, what attention does. Use the HashMap comparison, and say why it makes long prompts expensive.",
-  "answer": "Attention lets each token pull in meaning from the other tokens that matter to it, so `it` can take on the meaning of `card`. Each token makes a query. The model scores it against the key of every earlier token, turns the scores into weights with softmax, and mixes their values. It is like a `HashMap.get` that returns a weighted blend of every value, where a normal map returns one exact match. Every token compares with every earlier token, so twice the prompt means roughly four times the work, and the KV cache of past keys and values grows with every token."
+  "answer": "Attention lets each token take meaning from the tokens before it, so `it` can take on the meaning of `card`. Each token makes a query (what it looks for), a key (what it is) and a value (what it gives). The model multiplies the query with each key, place by place, and adds the points. Softmax turns these scores into shares, and the shares mix the values. It is like a `HashMap.get` that returns a mix of all values, where a normal map returns one exact match. Each token compares itself with every token before it, so twice the prompt means about four times the comparisons."
  },
  "recap": [
   "Attention lets each token mix in meaning from the earlier tokens that matter to it.",
-  "Each token makes a query, a key and a value. Scores are query-key dot products.",
-  "The model scales the scores, turns them into weights with softmax, and blends the values.",
-  "A causal mask blocks later tokens. Many heads run side by side, and layers stack.",
-  "The model reads the full prompt before the first word, so a long prompt starts late.",
-  "Send only the text that helps, and measure the tokens and the reading time."
+  "Three learned tables make the query (what a token looks for), the key (what it is) and the value (what it gives).",
+  "Query times key, place by place, gives a score: how much of the wish does this word have?",
+  "Softmax turns scores into shares: e to the power of each score, then divide by the sum. The shares mix the values.",
+  "A causal mask hides the later tokens. Each head asks its own question, and each layer can ask a new one, because the numbers are new.",
+  "The model reads the full prompt before the first word. So send only the text that helps, and measure the tokens and the time."
  ],
  "check": [
   {
-   "q": "In attention, what does the dot product between a query and a key measure?",
+   "q": "In the example, `was` has the numbers 0, 0, 1. The rows of `ASK` are `[0, 3, 0]` for a thing, `[3, 0, 0]` for an action and `[3, 0, 0]` for a small word. What is the query of `was`?",
    "options": [
-    "How close the two tokens are to each other in the prompt",
-    "How well what one token seeks matches what another offers",
-    "The probability that the key token is the next token in the text",
-    "How often the two tokens appeared together in training"
+    "0, 0, 1, because a query repeats what the word is",
+    "3, 0, 0, because only the row for a small word counts",
+    "6, 3, 0, because all three rows are added together",
+    "0, 3, 0, because the first row of the table counts"
    ],
    "answer": 1,
-   "why": "A high query-key dot product means a good match, so the value of that token gets more weight."
+   "why": "The numbers of `was` say how often each row counts: 0 times, 0 times and 1 time. So the third row stays, and `was` looks for a thing."
+  },
+  {
+   "q": "The query of `it` changes from 3, 0, 0 to 1, 0, 0. The keys stay the same. What happens to the shares?",
+   "options": [
+    "Nothing, because `card` is still the best match",
+    "`card` gets 100%, because a smaller query is more exact",
+    "`card` gets less, and the other words get more",
+    "All words get 20%, because the wish is too weak"
+   ],
+   "answer": 2,
+   "why": "The score of `card` falls from 3 to 1, so e to the power falls from 20 to 2.7. The other four words still have 1 each. So `card` gets 2.7 of 6.7, about 40%, and is still first."
   },
   {
    "q": "Why does a prompt of twice the length make attention work grow by about four times?",
@@ -366,7 +425,7 @@
  ],
  "deeper": {
   "minutes": 13,
-  "body": "These are the attention questions that come up most in interviews. A strong answer to each fits in a minute.\n\n\"What are Q, K and V?\" Each token makes its three vectors. It multiplies its own vector with three learned weight matrices. Then the lookup runs in order:\n\n1. Scores come from query-key dot products.\n2. Softmax turns the scores into weights.\n3. The output is the weighted sum of the values.\n\nThe [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) from Jay Alammar walks through it with the sentence `The animal didn't cross the street because it was too tired`, where `it` attends to `animal`.\n\n\"Why divide by the square root of the key size?\" Dot products of long vectors get large. Large scores push softmax toward one winner, and that makes training unstable. A division by the square root keeps scores in a range where softmax stays soft. With 64 numbers per head, you divide by 8. You can feel this in the hands-on: set `SCALE` to 1.0, and the weights get sharper, much like a lower temperature.\n\n\"What is multi-head attention?\" Several smaller attention lookups run side by side, each with its own three weight matrices. The model joins their outputs. Each head can track a different kind of link. The original Transformer used 8 heads. Newer models often let several query heads share one set of keys and values, and that shrinks the KV cache.\n\n\"How much memory does the KV cache need?\" Work it out from the shape of the model. For each token, every layer stores one key and one value for each key-value head. Here is the math for an example model shape:\n\n1. Take 32 layers, 8 key-value heads and 128 numbers per head, stored at 2 bytes each.\n2. Per token, that is 2 (key and value) × 32 × 8 × 128 × 2 bytes, or 131,072 bytes.\n3. That is 128 KiB per token.\n4. At 32,000 tokens of context, that is about 4 GiB, on top of the model weights.\n\nThis is why a higher `OLLAMA_CONTEXT_LENGTH` on a laptop can make a model slow, or stop it from loading. The cache grows in a straight line with length, while the attention work for a full prompt grows with the square. The [cache explanation](https://huggingface.co/docs/transformers/cache_explanation) from Hugging Face has the details.\n\n\"What is causal masking?\" Before softmax, the model sets the scores for all later positions to minus infinity. Their weights become exactly 0, so no token can see the future. That matches generation, where nobody has written the future yet.\n\n\"What is teacher forcing?\" Picture a music student who plays one note at a time. Before each note, the teacher plays the right notes so far. In training, the model gets the same help: it reads the true text, never its own guesses. Position 5 predicts token 6 from the real tokens 1 to 5. The causal mask lets every position train in the same pass, so one text of 1,000 tokens gives 999 next-token lessons. In generation, the teacher is gone. The model has only its own past tokens, so one early mistake can carry forward.\n\n\"Encoder or decoder?\" The mask decides. The original Transformer had both:\n\n- An encoder reads the whole input with no mask, so each token sees both sides. BERT and most embedding models work this way.\n- A decoder uses the causal mask and writes one token at a time. GPT, Llama and most chat models work this way.\n- An encoder-decoder, such as T5, reads the input with an encoder and writes the output with a decoder. Cross-attention links the two. Translation models used this shape first.\n\nSo ask one question of any model: can a token see the tokens after it?\n\nFor the visual version, see the [attention chapter](https://www.3blue1brown.com/lessons/attention) from 3Blue1Brown. It shows how `mole` takes on different meanings in \"American shrew mole\", \"one mole of carbon dioxide\" and \"biopsy of the mole\". It also explains why the attention pattern grows with the square of the context length. That growth is a major limit on context size."
+  "body": "These are the attention questions that come up most in interviews. A strong answer to each fits in a minute.\n\n\"What are Q, K and V?\" Each token makes its three vectors. It multiplies its own vector with three learned weight matrices, the tables `ASK`, `IS` and `GIVE` of our example. Then the lookup runs in order:\n\n1. Scores come from query-key dot products.\n2. Softmax turns the scores into weights.\n3. The output is the weighted sum of the values.\n\nThe [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) from Jay Alammar walks through it with the sentence `The animal didn't cross the street because it was too tired`, where `it` attends to `animal`.\n\n\"Why divide by the square root of the key size?\" Dot products of long vectors get large. Large scores push softmax toward one winner. Then small changes barely move the result, and training gets very slow. A division by the square root keeps scores in a range where softmax stays soft. With 64 numbers per head, you divide by 8. Why the root, and not the length? In a sum of many products, some are above zero and some below, so a part of them cancels out. With random numbers, the typical score grows only with the root of the length. You can see the effect of a division in `attention_steps.py`. With `SCALE = math.sqrt(3)`, the share of `card` goes from 83% to 59%, much like a higher temperature.\n\n\"What is multi-head attention?\" Several smaller attention lookups run side by side, each with its own three weight matrices. The model joins their outputs. Each head can track a different kind of link. The original Transformer used 8 heads. Newer models often let several query heads share one set of keys and values, and that shrinks the KV cache.\n\n\"How much memory does the KV cache need?\" Work it out from the shape of the model. For each token, every layer stores one key and one value for each key-value head. Here is the math for an example model shape:\n\n1. Take 32 layers, 8 key-value heads and 128 numbers per head, stored at 2 bytes each.\n2. Per token, that is 2 (key and value) × 32 × 8 × 128 × 2 bytes, or 131,072 bytes.\n3. That is 128 KiB per token.\n4. At 32,000 tokens of context, that is about 4 GiB, on top of the model weights.\n\nThis is why a higher `OLLAMA_CONTEXT_LENGTH` on a laptop can make a model slow, or stop it from loading. The cache grows in a straight line with length, while the attention work for a full prompt grows with the square. The [cache explanation](https://huggingface.co/docs/transformers/cache_explanation) from Hugging Face has the details.\n\n\"What is causal masking?\" Before softmax, the model sets the scores for all later positions to minus infinity. Their weights become exactly 0, so no token can see the future. That matches generation, where nobody has written the future yet.\n\n\"What is teacher forcing?\" Picture a music student who plays one note at a time. Before each note, the teacher plays the right notes so far. In training, the model gets the same help: it reads the true text, never its own guesses. Position 5 predicts token 6 from the real tokens 1 to 5. The causal mask lets every position train in the same pass, so one text of 1,000 tokens gives 999 next-token lessons. In generation, the teacher is gone. The model has only its own past tokens, so one early mistake can carry forward.\n\n\"Encoder or decoder?\" The mask decides. The original Transformer had both:\n\n- An encoder reads the whole input with no mask, so each token sees both sides. BERT and most embedding models work this way.\n- A decoder uses the causal mask and writes one token at a time. GPT, Llama and most chat models work this way.\n- An encoder-decoder, such as T5, reads the input with an encoder and writes the output with a decoder. Cross-attention links the two. Translation models used this shape first.\n\nSo ask one question of any model: can a token see the tokens after it?\n\nFor the visual version, see the [attention chapter](https://www.3blue1brown.com/lessons/attention) from 3Blue1Brown. It shows how `mole` takes on different meanings in \"American shrew mole\", \"one mole of carbon dioxide\" and \"biopsy of the mole\". It also explains why the attention pattern grows with the square of the context length. That growth is a major limit on context size."
  },
  "sources": [
   {
@@ -444,7 +503,7 @@
    {
     "t": "Scores become a mix",
     "sec": 3,
-    "b": "The query meets each key, and card gets the highest score. The scores become shares, and card gets 47.6% of them. The shares mix the values, and now the word it means mostly the card.",
+    "b": "The query meets each key, and card gets the highest score. The scores become shares, and card gets 83% of them. The shares mix the values, and now the word it means mostly the card.",
     "c": [
      "next",
      "Rule",
