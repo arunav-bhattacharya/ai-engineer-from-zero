@@ -31,7 +31,7 @@
     return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), K2(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), K2(o2 || Object.assign({}, o, { now: [] })));
   };
   // a table of the database: its name, and the names of its columns [[name, dx]]
-  t.db = function (x, y, W, h, name, cols, o) { return w.win(x, y, W, h, name, 'data', o, '#F6EBE7') + cols.map(function (c) { return w.txt(x + c[1], y + 82, c[0], Object.assign({}, o, { now: [] }), { c: 'k' }); }).join(''); };
+  t.db = function (x, y, W, h, name, cols, o) { return w.win(x, y, W, h, name, 'database', o, '#F6EBE7') + cols.map(function (c) { return w.txt(x + c[1], y + 82, c[0], Object.assign({}, o, { now: [] }), { c: 'k' }); }).join(''); };
   // a number in a navy dot
   t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', K2(o)); };
   // 3D diagrams: list = [{ id, at: function (n) { the pose when sentence n has ended, or 0 = not there }, m: { n: function () { the way in sentence n } } }]

@@ -24,9 +24,10 @@
   ]
  ],
  "limits": [
-  "The house is in steps 3 and 4. Step 10 looks back at it in one sentence. All other steps show software.",
+  "The house is in steps 4 and 5. Step 13 looks back at it in one sentence. All other steps show software.",
   "A person can write across the boxes of a card. The server blocks each piece of text that breaks the schema.",
-  "The company and the house are the story. All counts come from the runs of the lesson on a small local model (qwen3.5:4b)."
+  "The company and the house are the story. All counts come from the runs of the lesson on a small local model (qwen3.5:4b).",
+  "The chances in steps 7, 8, 14 and 15 are made up (50, 30, 10, 10 and 90, 6, 4). labs/w03/schema_block.py prints each result. A real model cuts numbers into its own pieces: one piece can be 120."
  ],
  "sources": {
   "16 of 20 parsed, 4 with a code fence": "page, part 1",
@@ -34,16 +35,18 @@
   "10 of 10 valid shape, 2 of 10 correct": "page, part 4",
   "400.0 and 2019-06-23, next Friday": "business_rules.py, page, part 4 and worked",
   "the tables payments and review, 2 passed": "real run of save_reply.py and pytest on our computer, December 2026",
-  "one of three APIs ignored the schema; 3 errors, 1 error, valid": "page, parts 5 and 6"
+  "one of three APIs ignored the schema; 3 errors, 1 error, valid": "page, parts 5 and 6",
+  "the chances of the pieces, 75 and 25, 60 and 40": "made-up example, labs/w03/schema_block.py"
  },
- "poster": "12.7",
+ "poster": "16.7",
  "say": {
   "JSON": "Jason",
   "pytest": "pie test"
  },
  "fine": [
   "during",
-  "morning"
+  "morning",
+  "given"
  ],
  "view": {
   "analogy": [
@@ -51,33 +54,37 @@
    5
   ],
   "back": [
-   11
-  ],
-  "job": [
-   9,
    13
   ],
+  "job": [
+   11,
+   17
+  ],
   "when": [
-   15
+   19
   ],
   "dos": [
-   16
+   20
   ],
   "where": [
    3,
-   15
+   19
   ],
   "hard": {
    "how a server blocks a wrong word": [
     6,
-    7
+    7,
+    8,
+    9
    ],
    "right shape, invented value": [
-    11,
-    12
+    13,
+    14,
+    15,
+    16
    ],
    "a server that ignores the schema": [
-    14
+    18
    ]
   },
   "open": [
@@ -164,17 +171,70 @@
    ]
   },
   {
-   "title": "How the server holds the shape",
-   "picture": "The start of a reply and four possible pieces with their points. Two of them are blocked, and 42 goes into the place.",
+   "title": "A chance for each piece",
+   "picture": "The start of a reply: amount and a colon, then an empty place. Under it four possible pieces with a bar each, example numbers: about 50 percent, 1 with 30 percent, 4 with 10 percent, maybe with 10 percent. The word about goes into the place, with a red sign.",
    "lines": [
     "A model writes its reply in small pieces, one after the other.",
     "For each place, it gives points to every possible piece.",
+    "From the points, it makes a chance for each piece. The lesson Temperature shows how.",
     "Now the reply holds the word amount and a colon.",
+    "The email says one hundred twenty point five.",
+    "Look at four pieces that can come here, with example numbers.",
+    "The word about has fifty percent, and the digit one has thirty.",
+    "The digit four has ten percent, and the word maybe has the last ten.",
+    "So with no schema, the word about comes in half of all replies.",
+    "Then the code cannot calculate with the amount."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.5,
+    "6": 0.4,
+    "7": 0.6,
+    "8": 0.7,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "Block, then share again",
+   "picture": "The same four bars. The rule number comes, and the bars of about and maybe fall to 0 with a red sign. 30 and 10 stay, the sum 40 stands under them. Then each one is divided by 40: 30 / 40 = 75 percent, 10 / 40 = 25 percent, and the two bars grow. The digit 1 goes into the place, with a green sign.",
+   "lines": [
     "The schema says that a number comes next.",
     "So the server blocks every word, and it lets only digits pass.",
+    "The words about and maybe fall to zero percent.",
+    "What is left? Thirty for the digit one and ten for the digit four: together forty.",
+    "But all chances together must be one hundred percent again.",
+    "So the server divides each one by forty.",
+    "Thirty of forty is seventy-five percent, and ten of forty is twenty-five percent.",
+    "The digit one is still three times as likely as the digit four. The block did not change this.",
     "The model picks only from the pieces that are left.",
     "So the word about can never come here, even with the most points."
-   ]
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 0.4,
+    "7": 1.0,
+    "8": 0.6,
+    "9": 0.4
+   }
+  },
+  {
+   "title": "The same for each place",
+   "picture": "The reply grows: amount, colon, 1, then 2, 0, a point, 5. At each place the pieces that do not fit are blocked. Then a comma, and the place of the next field name: pay_date passes, payDate is blocked.",
+   "lines": [
+    "Now the digit one is in the reply, and the server does the same for the next place.",
+    "What can come here? Another digit, the decimal point, or the end of the number.",
+    "All other pieces are blocked, and the model picks again.",
+    "At the place of a field name, only a name from the schema can pass.",
+    "So the server holds the shape piece by piece, to the end of the reply."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.6
+   }
   },
   {
    "title": "JSON mode is weaker",
@@ -223,6 +283,49 @@
     "The model invented both values, and no error came.",
     "Think of the card of the neighbor: each box is full, but the number is a guess."
    ]
+  },
+  {
+   "title": "Why the model invents an amount",
+   "picture": "The place after amount again, now for the question about Australia. Three bars, example numbers: not given 90 percent, 4 with 6 percent, null with 4 percent. The words are blocked and 90 falls to 0. The rest is 10: 6 of 10 = 60 percent for the digit 4, 4 of 10 = 40 percent for null.",
+   "lines": [
+    "Why does the model write a number, when the message has none?",
+    "Look at the place after the word amount again, with new example numbers.",
+    "The model finds no amount, so it gives ninety percent to words such as: not given.",
+    "The digit four gets six percent, and null gets four.",
+    "In JSON, null is the word for no value, as None in Python.",
+    "The schema permits a number or null. So the server blocks the words.",
+    "Now only ten percent are left, and the digit four has six of these ten. What is its new chance?",
+    "Six of ten is sixty percent. And null has four of ten, forty percent.",
+    "So a number comes more often than null, but no fact in the message supports it."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.5,
+    "6": 0.7,
+    "7": 1.7,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "A stricter schema does not help",
+   "picture": "The same bars, but null is not in the schema now. The words and null are blocked, only the digit 4 stays, and 6 of 6 is 100 percent. A form with a green sign for its shape and a red sign for its value. Then null comes back into the schema.",
+   "lines": [
+    "Now take null out of the schema, so that only a number fits.",
+    "What must the model write for this message?",
+    "It must write a number, because all other pieces are blocked.",
+    "So each reply has an invented amount now, and each shape is right.",
+    "The server can only take pieces away. It cannot give the model a fact.",
+    "So null must stay in the schema: with it, the model can say that it found no amount."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 1.7,
+    "3": 0.7,
+    "4": 0.7,
+    "5": 0.8
+   }
   },
   {
    "title": "The full job: rules in the code",
@@ -303,5 +406,6 @@
     "Then send a schema, count again, and look at each value."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

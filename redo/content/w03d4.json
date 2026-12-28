@@ -1,7 +1,7 @@
 {
  "id": "w03d4",
  "title": "Structured JSON output",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can get a checked JSON object from a model with one Pydantic class, and find an object that is still wrong.",
  "guess": {
   "q": "You turn on JSON mode, with no schema. You ask for an object with the fields `amount` and `pay_date`. What do you get in each reply?",
@@ -25,7 +25,7 @@
   },
   {
    "term": "Constrained decoding",
-   "plain": "At each step, the server blocks each token that breaks the schema, and the model chooses from the rest."
+   "plain": "At each step, the server blocks each token that breaks the schema, and the model picks from the rest."
   },
   {
    "term": "Pydantic",
@@ -61,7 +61,7 @@
     1,
     5
    ],
-   "still": "3.98",
+   "still": "5.97",
    "refs": [
     {
      "title": "Structured outputs (Claude docs)",
@@ -73,7 +73,7 @@
   {
    "h": "The schema holds the shape",
    "q": "How do you make each reply have the same shape?",
-   "body": "Send a JSON schema with the request, and the server forces the reply to match it. This is structured output. The server is the program that runs the model. In the labs, it is Ollama on your own computer.\n\nA JSON schema is a JSON document that describes the shape of other JSON. For example, `{\"type\": \"object\", \"properties\": {\"amount\": {\"type\": \"number\"}}, \"required\": [\"amount\"]}` describes an object with one required number, `amount`. The object `{\"amount\": 42.5}` matches it.\n\nThe method behind it is constrained decoding. At each step, the model gives a score to each possible next token (w02d2). The server blocks each token that breaks your schema, and the model chooses from the rest. After `{\"amount\": `, a number comes next. So the token `42` can come, and the token `about` cannot.\n\nTwo modes have almost the same name. We compared them with 20 replies in each mode on the test Mac:\n\n| Mode | What it promises | Replies that parsed | Replies with the name `pay_date` |\n|---|---|---|---|\n| JSON mode | Text that parses as JSON | 20 of 20 | 16 of 20; the other 4 had `payDate` |\n| Structured output | Your schema | 20 of 20 | 20 of 20 |\n\n[The OpenAI guide](https://developers.openai.com/api/docs/guides/structured-outputs) also recommends structured output.",
+   "body": "Send a JSON schema with the request, and the server forces the reply to match it. This is structured output. The server is the program that runs the model. In the labs, it is Ollama on your own computer.\n\nA JSON schema is a JSON document that describes the shape of other JSON. For example, `{\"type\": \"object\", \"properties\": {\"amount\": {\"type\": \"number\"}}, \"required\": [\"amount\"]}` describes an object with one required number, `amount`. The object `{\"amount\": 42.5}` matches it.\n\nBut a model picks each word by chance. How can a server hold the shape? Look at one place in the reply.\n\n**A chance for each piece.** The model writes its reply in small pieces, the tokens. For each place, it gives a score to each possible piece, and softmax turns the scores into chances (w02d2). Now the reply is `{\"amount\": `, and the email says 120.50. Take four pieces that can come here, with example numbers: `about` 50%, `1` 30%, `4` 10% and `maybe` 10%.\n\nWith no schema, `about` comes in half of all replies, and your code cannot calculate with it.\n\n**Block, then share again.** The schema says that a number comes here. So the server takes out `about` and `maybe`. The pieces `1` and `4` are left, with 30 + 10 = 40. But all chances together must be 100%, so the server divides each one by 40:\n\n```text\npiece   before  after block\nabout     50     0\n1         30    30 ÷ 40 = 75%\n4         10    10 ÷ 40 = 25%\nmaybe     10     0\nsum      100   100%\n```\n\n**Why divide?** A division keeps the proportion. Before the block, `1` is three times as likely as `4`, and after it too. So the block only takes pieces away. The model still picks by chance, but `about` can never come here.\n\n**The same for each place.** After the `1`, another digit, the decimal point or the end of the number can come. At the place of a field name, only a name from the schema can come. So the server holds the shape piece by piece, to the end of the reply. This method is constrained decoding. In a real model, a piece can be longer: `120` can be one piece.\n\nA second mode has almost the same name, but a weaker rule: JSON mode. Its reply is always correct JSON, but the server does not check the names of the fields. We compared the two with 20 replies in each mode on the test Mac:\n\n| Mode | Parsed | Right field name |\n|---|---|---|\n| JSON mode | 20 of 20 | 16 of 20 |\n| Structured output | 20 of 20 | 20 of 20 |\n\nIn JSON mode, the other 4 replies had `payDate` in place of `pay_date`.\n\n[The OpenAI guide](https://developers.openai.com/api/docs/guides/structured-outputs) also recommends structured output.",
    "refs": [
     {
      "title": "Structured outputs (OpenAI API docs)",
@@ -110,9 +110,9 @@
    "next": "How do you write the shape one time for each provider?",
    "steps": [
     6,
-    8
+    10
    ],
-   "still": "6.98"
+   "still": "10.97"
   },
   {
    "h": "One class, three providers",
@@ -144,15 +144,15 @@
    },
    "next": "The shape is right now. Can the values still be wrong?",
    "steps": [
-    9,
-    10
+    11,
+    12
    ],
-   "still": "10.98"
+   "still": "12.97"
   },
   {
    "h": "A valid shape, a guess",
    "q": "The shape is right now. Can the values still be wrong?",
-   "body": "A schema fixes the shape, and only the shape. The block controls the form of the reply, and the scores of the model still control the content.\n\nCustomers also send messages that are not a bill, so Helen tests one.\n\nOn the test Mac, the message was \"What is the capital of Australia?\". The schema forced a payment object, and 10 of 10 replies had a valid shape. Only 2 had the correct content: the intent `other`, with no amount and no date. One reply had an amount of 150 and a date in 2024. The model invented the two values, and no error came. A second set of ten was no better: 1 reply was correct.\n\nGive the model a way to say \"not known\". Permit `null` in the field, and tell the model to use null for a value that the message does not give. This is necessary, but it is not enough. The schema of this test said it too, and 8 of 10 replies were still wrong.\n\nFour cases get past a schema:\n\n- A wrong value. The amount or the date is invented or changed.\n- A cut reply. With a cap of 12 output tokens, the reply was `{\"intent\": \"pay_bill\", \"`. The `parse` helper raised a `ValidationError`.\n- A refusal. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) say that it comes with HTTP 200 and `stop_reason: \"refusal\"`. You pay for its tokens, and the output can differ from your schema.\n- A different letter case. The docs also say that an enum value can come back with different capital letters.",
+   "body": "A schema fixes the shape, and only the shape. Customers also send messages that are not a bill, so Helen tests one.\n\nOn the test Mac, the message was \"What is the capital of Australia?\". The schema forced a payment object, and 10 of 10 replies had a valid shape. Only 2 had the correct content: the intent `other`, with no amount and no date. One reply had an amount of 150 and a date in 2024. The model invented the two values, and no error came. A second set of ten was no better: 1 reply was correct.\n\n**Why does a number come without a fact?** Go back to the place after `\"amount\": `, now with a message that has no amount. The model prefers words such as `not given`. In JSON, `null` is the word for no value. These chances are example numbers again:\n\n```text\npiece     before  after block\nnot given   90     0\n4            6    6 ÷ 10 = 60%\nnull         4    4 ÷ 10 = 40%\nsum        100  100%\n```\n\nThe schema permits a number or `null`, so the server blocks the words. Only 6 + 4 = 10 are left. Now `4` comes more often than `null`, but no fact in the message supports it. The model was 90% for \"no amount\", and the block took these words away.\n\n**A stricter schema does not help.** Take `null` out of the schema. Then only `4` is left, with 6 ÷ 6 = 100%. The model must write a number, so each reply has an invented amount, and each shape is right. The server can only take pieces away. It cannot add a fact.\n\nSo permit `null`, and tell the model in the description of the field when to use it. This is necessary, but it is not enough. The schema of our test did both, and 8 of 10 replies were still wrong.\n\nFour cases get past a schema:\n\n- A wrong value. The amount or the date is invented or changed.\n- A cut reply. With a cap of 12 output tokens, the reply was `{\"intent\": \"pay_bill\", \"`. The `parse` helper raised a `ValidationError`.\n- A refusal. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) say that it comes with HTTP 200 and `stop_reason: \"refusal\"`. You pay for its tokens, and the output can differ from your schema.\n- A different letter case. The docs also say that an enum value can come back with different capital letters.",
    "refs": [
     {
      "title": "Structured outputs (Claude docs)",
@@ -162,10 +162,22 @@
    ],
    "next": "Who finds a wrong value in a right shape?",
    "steps": [
-    11,
-    11
+    13,
+    15
    ],
-   "still": "11.98"
+   "still": "15.97",
+   "try": {
+    "title": "Block the pieces by hand",
+    "minutes": 5,
+    "steps": [
+     "Make `w03/schema_block.py` from the Code section, and run `uv run python w03/schema_block.py`. It calls no model. Compare its three results with the tables of this page.",
+     "Now the model is more sure of `null`: `not given` has 80, `4` has 6 and `null` has 14. On paper, block the words, and calculate the two new chances.",
+     "In the line `NO_AMOUNT`, change 90 to 80 and the 4 of `null` to 14. Run the program, and compare the second result with your paper.",
+     "Read the third result, where the schema permits only a number. Did it change?",
+     "Put the two numbers back."
+    ],
+    "expect": "The first run gives 75 and 25, then 60 and 40, then 100. After the change, 6 + 14 = 20 are left. So `4` has 6 ÷ 20 = 30%, and `null` has 14 ÷ 20 = 70%. The third result stays at 100 for `4`. Without `null` in the schema, a better model invents a number too."
+   }
   },
   {
    "h": "Rules check the values",
@@ -201,10 +213,10 @@
    },
    "next": "What do you do when a server does not force the schema?",
    "steps": [
-    12,
-    13
+    16,
+    17
    ],
-   "still": "13.98"
+   "still": "17.97"
   },
   {
    "h": "Validate and retry",
@@ -234,20 +246,20 @@
    },
    "next": "Does each call to a model need a schema?",
    "steps": [
-    14,
-    14
+    18,
+    18
    ],
-   "still": "14.98"
+   "still": "18.97"
   },
   {
    "h": "When to use a schema",
    "q": "Does each call to a model need a schema?",
    "body": "Use a schema where text from a person or a document must become data. Everything else has a simpler tool:\n\n| The job | Use this |\n|---|---|\n| Get the amount and the date from an email | A schema, and rules for the values |\n| Give a support ticket one of five labels | A schema with a `Literal` of five values |\n| Choose the next action of an assistant | A tool, which has a schema too (w08d1) |\n| Write a summary for a person | No schema |\n| Import a CSV file from a bank | `csv` or a parser, no model |\n\nYou meet this in three places of a normal project:\n\n- In the code: a `json.loads` or a regular expression right after a call to a model.\n- In the logs: a `JSONDecodeError` or a `KeyError` that comes only sometimes.\n- In a prompt file: a sentence such as \"Return only JSON, no other text\".\n\nA schema also has a cost. The class and the database table must change together, so a new field is a change in two places and one migration.",
    "steps": [
-    15,
-    15
+    19,
+    19
    ],
-   "still": "15.98",
+   "still": "19.97",
    "refs": [
     {
      "title": "Structured outputs (OpenAI API docs)",
@@ -262,10 +274,10 @@
    "q": "You send a schema now. Which rules keep wrong data out of your database?",
    "body": "Put these settings into your code:\n\n1. Null: write `float | None = Field(description=\"Null if the message gives no amount\")`.\n2. Log: save `message`, the raw reply and the list `problems` in one line for each call.\n3. Retry: set `MAX_TRIES = 3`, and raise an error after that.\n4. Database: add your last rule there, with `amount REAL CHECK (amount > 0)`. For a value of -5, SQLite raises `IntegrityError: CHECK constraint failed: amount > 0`.\n\nKeep these limits in mind:\n\n1. A schema is not private. Claude keeps the compiled grammar for 24 hours from its last use, so field names and descriptions hold no customer data.\n2. A right shape is no approval. The step that moves money waits for a person.\n\nTest one prompt of your own project now:\n\n1. Search for \"JSON\" in your prompts: `grep -rn \"JSON\" --include=\"*.py\" .`\n2. Call it in a loop of 20 with the same input, and count the `JSONDecodeError`s.\n3. Change the call to `parse` with a class, and compare the two counts. Then read the values of all 20 replies.",
    "steps": [
-    16,
-    17
+    20,
+    21
    ],
-   "still": "17.98",
+   "still": "21.97",
    "refs": [
     {
      "title": "Structured outputs (Claude docs)",
@@ -318,6 +330,12 @@
   },
   {
    "lang": "python",
+   "title": "w03/schema_block.py",
+   "src": "# w03/schema_block.py\n# What a schema does to the chances of the next piece, with example numbers. No model call needed.\n#   uv run python w03/schema_block.py\nAMOUNT = {\"about\": 50, \"1\": 30, \"4\": 10, \"maybe\": 10}       # the email has an amount: 120.50\nNO_AMOUNT = {\"not given\": 90, \"4\": 6, \"null\": 4}            # the message has no amount\n\n\ndef block(chances, allowed):\n    \"\"\"Keep only the pieces that the schema permits.\"\"\"\n    return {piece: c for piece, c in chances.items() if allowed(piece)}\n\n\ndef share_again(left):\n    \"\"\"Divide by the sum, so that all chances together are 100 percent again.\"\"\"\n    total = sum(left.values())\n    return {piece: 100 * c / total for piece, c in left.items()}\n\n\ndef number(piece):\n    return piece.isdigit()\n\n\ndef number_or_null(piece):\n    return number(piece) or piece == \"null\"\n\n\nif __name__ == \"__main__\":\n    for title, chances, allowed in (\n        (\"amount in the email, number or null\", AMOUNT, number_or_null),\n        (\"no amount, number or null\", NO_AMOUNT, number_or_null),\n        (\"no amount, only a number\", NO_AMOUNT, number),\n    ):\n        left = block(chances, allowed)\n        print(f\"{title}: {chances}\")\n        print(f\"  left {left}, sum {sum(left.values())} -> {share_again(left)}\")\n",
+   "run": "uv run python w03/schema_block.py"
+  },
+  {
+   "lang": "python",
    "title": "w03/extract_openai.py",
    "src": "# w03/extract_openai.py: a typed object with responses.parse of the OpenAI SDK\n#   uv run python w03/extract_openai.py                       # the local model: no key, no cost\n#   uv run python w03/extract_openai.py cut                   # a cap of 12 output tokens, to see a cut reply\n#   LLM_PROVIDER=openai uv run python w03/extract_openai.py   # the paid API: your choice\nimport sys\n\nfrom openai import OpenAI\nfrom pydantic import ValidationError\n\nimport llm\nfrom w03.payment_schema import MESSAGE, PaymentRequest  # the folder of the labs is on the import path\n\nSYSTEM = \"Extract the payment request from the customer message.\"\n\n\ndef extract(message, **limits):\n    \"\"\"Return a PaymentRequest, or None when the reply has no parsed object (a refusal, for example).\"\"\"\n    if llm.PROVIDER == \"openai\":\n        client, model, extras = OpenAI(api_key=llm.api_key(\"openai\")), llm.MODELS[\"openai\"], {}\n    else:  # the local server speaks the Responses API too; it ignores the key\n        client = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\n        model, extras = llm.MODELS[llm.local_runtime()], {\"reasoning\": {\"effort\": \"none\"}}  # no thinking step\n    resp = client.responses.parse(\n        model=model,\n        instructions=SYSTEM,\n        input=message,\n        text_format=PaymentRequest,  # the SDK sends this class as a JSON schema\n        **extras,\n        **limits,\n    )\n    return resp.output_parsed\n\n\nif __name__ == \"__main__\":\n    limits = {\"max_output_tokens\": 12} if \"cut\" in sys.argv else {}\n    try:\n        req = extract(MESSAGE, **limits)\n    except ValidationError as e:  # parse() validates at once, so a cut reply comes here\n        raise SystemExit(f\"Reply did not match the schema ({e.error_count()} error): {e.errors()[0]['msg']}\")\n    if req is None:\n        raise SystemExit(\"No parsed object in the reply\")\n    print(req)\n    print(f\"intent={req.intent} amount={req.amount} date={req.pay_date}\")\n",
    "run": "uv run python w03/extract_openai.py"
@@ -356,11 +374,11 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 to 4 sentences, how structured output works and what it does not guarantee. Name constrained decoding and one case that your code must handle.",
-  "answer": "With structured output, we send a JSON schema, and the server uses constrained decoding: at each step, it blocks each token that breaks the schema. We write the schema one time as a Pydantic class, and a `parse` helper of the SDK gives us a typed object. The schema guarantees only the shape, so a cut reply, a refusal or a wrong value can reach our code. So we catch the validation error, and we check the values with rules before an action uses the object."
+  "answer": "With structured output, we send a JSON schema, and the server uses constrained decoding: at each step, it blocks each token that breaks the schema. We write the schema one time as a Pydantic class, and a `parse` helper of the SDK gives us a typed object. The block only takes tokens away and adds no fact, so a cut reply, a refusal or a wrong value can reach our code. So we catch the validation error, and we check the values with rules before an action uses the object."
  },
  "recap": [
   "When code reads the reply, send a schema. With no schema, 16 of 20 replies parsed on the test Mac.",
-  "Constrained decoding blocks each token that breaks the schema. JSON mode does not fix the field names.",
+  "Constrained decoding blocks each token that breaks the schema, and shares the chances again. It adds no fact. JSON mode does not fix the field names.",
   "One Pydantic class: `messages.parse(output_format=...)` on Claude, `responses.parse(text_format=...)` on OpenAI.",
   "A server can ignore the schema field. The `parse` helper then raises a `ValidationError`. Send its text back, and ask again.",
   "With `chat()` only: the schema in the prompt, temperature 0, then validate and retry, 3 tries at most.",
@@ -399,11 +417,22 @@
    ],
    "answer": 3,
    "why": "A schema checks the shape. A wrong value needs a rule, such as \"the amount is in the message\", or a person."
+  },
+  {
+   "q": "The schema permits only a number for `amount`. The email has no amount. What does the model write, and why?",
+   "options": [
+    "A number, because the server blocks all other pieces",
+    "`null`, because the model finds no amount in the email",
+    "Nothing, because the server stops the reply with an error",
+    "A text such as \"not given\", because it has the best chance"
+   ],
+   "answer": 0,
+   "why": "The server takes out each piece that is not a number, also `null` and all words. So a number has 100% of the chances that are left, and nothing in the email supports it. Permit `null`, and check the value in your code."
   }
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Constrained decoding is exact. The model gives a score to each possible next token. The server then blocks each token that breaks the grammar of your schema. That is why the JSON parses each time. It is also why a value can be wrong: the block controls the form, and the scores control the content.\n\n[The Claude docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) give three practical effects:\n\n- The first call with a new schema has more latency, because Claude compiles the grammar. The grammar stays for 24 hours from its last use. One call at deploy time takes that delay away from users.\n- You cannot use JSON output together with a prefill. With citations on, the API returns a 400 error.\n- A change of the format makes the prompt cache of that conversation invalid. So keep one schema for each task.\n\nThe SDK helps with limits that the API rejects. The docs say that a helper moves each unsupported limit, such as `minimum`, into the description of the field. A helper that validates then checks the reply against your original class.\n\nTools get the same guarantee. With `strict: true` on a Claude tool, the input of the tool matches its schema. The docs give two limits for one request: 20 strict tools and 24 optional parameters. You use tools in w08d1.\n\nKeep sensitive data out of a schema. The docs say that protected health information must not be in schema definitions. They name these parts:\n\n- Property names.\n- `enum` and `const` values.\n- `pattern` expressions.\n\nThe same rule fits payment data. Keep card numbers and customer names out of a schema. Put them only in the message content, after a mask.\n\nFrameworks use different methods:\n\n- [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) puts the expected schema into the prompt.\n- [Spring AI 2.0](https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/) has a `StructuredOutputValidationAdvisor` that corrects the reply when validation fails. That is the loop of `extract_local.py`.\n\nThe Spring page also says that a model can return JSON that does not conform, with native structured output on. The measure of this lesson agrees: one local endpoint ignored the schema.\n\nInterview question: \"How do you make sure that the model returns valid JSON?\" A strong answer has these points:\n\n- Use schema-forced output, and parse the reply into a typed model.\n- Handle a refusal, a cut reply and a different letter case of an enum value.\n- Check the values with rules in code, and log the raw text.\n- Know which endpoint enforces the schema, and validate in your code in each case.\n- With `chat()` only, validate and retry with the error text, with a small limit."
+  "body": "To block the wrong tokens, the server needs a grammar, and it makes the grammar from your schema. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) give three practical effects:\n\n- The first call with a new schema has more latency, because Claude compiles the grammar. The grammar stays for 24 hours from its last use. One call at deploy time takes that delay away from users.\n- You cannot use JSON output together with a prefill. With citations on, the API returns a 400 error.\n- A change of the format makes the prompt cache of that conversation invalid. So keep one schema for each task.\n\nThe SDK helps with limits that the API rejects. The docs say that a helper moves each unsupported limit, such as `minimum`, into the description of the field. A helper that validates then checks the reply against your original class.\n\nTools get the same guarantee. With `strict: true` on a Claude tool, the input of the tool matches its schema. The docs give two limits for one request: 20 strict tools and 24 optional parameters. You use tools in w08d1.\n\nKeep sensitive data out of a schema. The docs say that protected health information must not be in schema definitions. They name these parts:\n\n- Property names.\n- `enum` and `const` values.\n- `pattern` expressions.\n\nThe same rule fits payment data. Keep card numbers and customer names out of a schema. Put them only in the message content, after a mask.\n\nFrameworks use different methods:\n\n- [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) puts the expected schema into the prompt.\n- [Spring AI 2.0](https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/) has a `StructuredOutputValidationAdvisor` that corrects the reply when validation fails. That is the loop of `extract_local.py`.\n\nThe Spring page also says that a model can return JSON that does not conform, with native structured output on. The measure of this lesson agrees: one local endpoint ignored the schema.\n\nInterview question: \"How do you make sure that the model returns valid JSON?\" A strong answer has these points:\n\n- Use schema-forced output, and parse the reply into a typed model.\n- Handle a refusal, a cut reply and a different letter case of an enum value.\n- Check the values with rules in code, and log the raw text.\n- Know which endpoint enforces the schema, and validate in your code in each case.\n- With `chat()` only, validate and retry with the error text, with a small limit."
  },
  "sources": [
   {
