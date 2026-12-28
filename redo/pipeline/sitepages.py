@@ -106,7 +106,7 @@ CSS = """
 .gl-in { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
 @media (max-width: 560px) { .sp p, .sp li, .gl dt, .gl dd { font-size: calc(17px * var(--tz, 1)); } .sp .lead { font-size: calc(18px * var(--tz, 1)); } }
 /* the result of a project review: a mark, then the words; the marks have words, so colour is not the only sign */
-.sp .code { margin: 10px 0 0; } .sp .code__run { margin-top: 10px; overflow-x: auto; } .sp :is(.code, .code__run) pre { margin: 0; overflow-x: auto; }
+.sp .code { margin: 10px 0 0; } .sp .code__run { margin-top: 10px; } .sp :is(.code, .code__run) pre { margin: 0; overflow-x: auto; } .sp :is(.code, .code__run) pre code { padding: 0; background: none; font: inherit; color: inherit; }
 .rv-steps li + li { margin-top: 14px; }
 .rv-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 18px 0 0; }
 .rv-go .ido-btn svg { flex: none; }
@@ -159,6 +159,7 @@ def shell(title, body, desc, extra_js=""):
 {PIECES["MAP_CSS"]}
 {(SITE / "origin.css").read_text()}
 {(SITE / "origin-site.css").read_text()}
+{CODE_CSS}
 {CSS}{roadmap.CSS}</style>
 </head>
 <body>
@@ -250,6 +251,8 @@ def block(r, i, b):
             f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"], route_link(r))}</p>{extra}</div>'
             f'<ol class="wk-list">{"".join(rows)}</ol></details>')
 
+# the colours of the words of the code: the rules of the lesson pages (lesson.css), because a site page does not load that file
+CODE_CSS = "\n".join(l for l in (SITE / "lesson.css").read_text().split("\n") if l.startswith(":is(.code, .cx)"))
 def pyq(q):
     return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
             f'{codebox.isle("python", q["code"])}</li>')
