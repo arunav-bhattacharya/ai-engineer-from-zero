@@ -32,9 +32,9 @@
     s += t.txt(96, 428, 'Training', { on: 8, now: ['8@training'], wait: '@training' }, B);
     for (i = 0; i < 21; i++) s += part(k.page(112 + (i % 7) * 43, 466 + Math.floor(i / 7) * 52, .78, CB), KP({ on: 7, wait: L(7, '@many') + i * 45 }));
     s += t.tag('Very many examples', 242, 624, { on: 7, now: ['7@examples'], wait: '@examples' }) + t.ar('M410,' + y + ' H506', [518, y], { on: 7, wait: '@examples' });
-    s += t.net(622, y - 8, .9, 'n2', { on: 7, now: ['7@changes'], wait: '@program' }, 'It changes a little') + t.ar('M720,' + y + ' H810', [822, y], { on: 7, wait: '@guesses' });
+    s += k.llm(622, y - 4, .98, 'n2', { on: 7, now: ['7@changes'], wait: '@program' }, 'It changes a little') + t.ar('M720,' + y + ' H810', [822, y], { on: 7, wait: '@guesses' });
     s += [['Early guesses', .2, RED], ['Later guesses', .55, CB], ['At the end', .92, GREEN]].map(function (q, j) { var yy = 462 + j * 58; return part(text(846, yy + 8, q[0]) + '<rect x="1016" y="' + (yy - 13) + '" width="168" height="26" rx="6" fill="#EEF0F4"/><rect x="1016" y="' + (yy - 13) + '" width="' + 168 * q[1] + '" height="26" rx="6" fill="' + q[2] + '"/>', KP({ on: 7, wait: L(7, '@guesses') + 150 + j * 260 })); }).join('') + t.note(1184, 636, 'A sketch, no measured values', { on: 7, wait: '@good' }, 'end');
-    return { s: s, go: { 7: function (mv) { if (mv) k.pulse('n2', mv, [L(7, '@examples'), L(7, '@changes')]); } } };
+    return { s: s };
   };
 
   S[4] = function () {
@@ -115,8 +115,8 @@
 
   S[9] = function () {
     var s = '', x = 660, v = k.studio, P = { x: 772, y: 420, rx: -10, ry: -15 }, KNOW = [['Retries', -79, '@retries'], ['Rate limits', 79, '@rate'], ['Logs', 116, '@logs']], none = { x: 0, y: 0, o: 0 };
-    s += t.fig(SAM, 150, 380, 1.6, { on: 0, now: ['1@sam', '5@sam'] }, { pose: 'type' }, 'Sam') + t.win(290, 230, 250, 150, 'His code', 'code', { on: 0, now: ['3@code'] }) + part('<path d="M314,312 h150 M314,334 h190 M314,356 h110" stroke="#C3CAD8" stroke-width="7" stroke-linecap="round"/>', KP({ on: 0 }));
-    s += [['Database', 'data', 132], ['Payment service', 'serve', 232]].map(function (q) { return t.sheet(x + 20, q[2], 300, 64, { on: 0 }) + part(k.icon(q[1], x + 56, q[2] + 32, 1.1) + text(x + 86, q[2] + 40, q[0]), KP({ on: 0 })); }).join('');
+    s += t.fig(SAM, 150, 380, 1.6, { on: 0, now: ['1@sam', '5@sam'] }, { pose: 'type' }, 'Sam') + t.win(290, 230, 250, 150, 'His code', 'source', { on: 0, now: ['3@code'] }) + part('<path d="M314,312 h150 M314,334 h190 M314,356 h110" stroke="#C3CAD8" stroke-width="7" stroke-linecap="round"/>', KP({ on: 0 }));
+    s += [['Database', 'database', 132], ['Payment service', 'node', 232]].map(function (q) { return t.sheet(x + 20, q[2], 300, 64, { on: 0 }) + part(k.known(q[1], x + 56, q[2] + 32, 35) + text(x + 86, q[2] + 40, q[0]), KP({ on: 0 })); }).join('');
     s += t.ar('M552,276 C600,276 600,164 656,164', [668, 164], { on: 0 }, '#8793AC') + t.ar('M552,300 C600,300 600,264 656,264', [668, 264], { on: 0 }, '#8793AC') + t.ar('M552,330 C600,330 600,420 656,420', [668, 420], { on: 3, wait: '@service' });
     s += v.scene(k.prod3('g9m', 176, 118) + KNOW.map(function (q, i) { return k.slab3('g9p' + i, q[0], 188); }).join(''), { on: 3, wait: '@model' }, 'g9c', [2600, '60% 56%']);
     s += [['Slow', '4@slow', 364], ['Costs money for each call', '4@costs', 420], ['Sometimes wrong', '4@wrong', 476]].map(function (q) { return t.ltag(q[0], 892, q[2], { on: 4, now: [q[1]], wait: '@' + q[1].split('@')[1] }); }).join('');
