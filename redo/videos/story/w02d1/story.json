@@ -2,9 +2,9 @@
  "slug": "w02d1-concept",
  "lesson": "w02d1",
  "title": "Tokens",
-  "style": 2,
+ "style": 2,
  "claim": "A model reads and bills pieces of text, not words. Count them with the model that you use, in each language that your users write.",
- "idea": "Alice must say what a new button costs. The price is for tokens, and she has only words. A party shop shows one time how a text is cut into pieces with numbers. Then she counts three tickets, reads the usage in the reply of her model, calculates the cost, and writes the answer into the issue.",
+ "idea": "Alice must say what a new button costs. The price is for tokens, and she has only words. A party shop shows one time how a text is cut into pieces with numbers. Then the film builds a tokenizer from the simplest try, with a text of nine words. A number for each word fails at a new word. A number for each letter needs 35 tokens. So the program counts pairs of neighbors, joins the most common one, and after five joins the text has 11 tokens. The viewer cuts a new word with these joins. Then Alice counts three tickets, reads the usage in the reply of her model, calculates the cost, and writes the answer into the issue.",
  "map": [
   [
    "The tokenizer",
@@ -26,16 +26,18 @@
  "limits": [
   "The shop is in steps 2 to 4, and step 5 gives each real part its place. All other steps show software.",
   "The app, the issue, the tickets, the prices and the number of clicks are examples. The counts are real: the tokenizers o200k_base and cl100k_base of OpenAI, and the model qwen3.5:4b on a laptop.",
-  "The joins of step 7 are a real run of byte pair encoding on a very small text. A real tokenizer learns from a very large amount of text.",
-  "The wrong answer in step 6 comes from qwen3.5:4b, and the three pieces from o200k_base. The small model cuts the word in its own way, also with no single letter for each letter."
+  "The text of steps 8 to 16 is made up: late 4 times, later 2 times, fee 3 times. The joins are a real run of byte pair encoding on it (labs/w02/tokenizer_steps.py). A real tokenizer learns from a very large amount of text and makes many thousands of joins. It also counts the space before a word as a part of the word.",
+  "The wrong answer in step 7 comes from qwen3.5:4b, and the three pieces from o200k_base. The small model cuts the word in its own way, also with no single letter for each letter.",
+  "The two pieces of chargeback in step 17 are from o200k_base. That charge and back seldom come together in its text is a conclusion from its list of pieces: OpenAI does not publish the text."
  ],
- "poster": "13.7",
+ "poster": "23.10",
  "say": {
   "Aparajita": "Aparajita"
  },
  "fine": [
   "packer",
-  "encoding"
+  "encoding",
+  "minus"
  ],
  "view": {
   "analogy": [
@@ -43,33 +45,53 @@
    5
   ],
   "job": [
-   11,
-   14
+   21,
+   24
   ],
   "when": [
-   15
+   25
   ],
   "dos": [
-   16
+   26
   ],
   "where": [
-   14,
-   15
+   24,
+   25
   ],
   "hard": {
    "a model gets numbers, not words": [
     6,
     7
    ],
+   "why not one number for each word or each letter": [
+    9,
+    11
+   ],
+   "how a program finds the pieces": [
+    12,
+    15
+   ],
+   "why the most common pair": [
+    13
+   ],
+   "how a new word is cut": [
+    16
+   ],
    "why a common word is one piece": [
-    8
+    17
+   ],
+   "why other languages need more tokens": [
+    18,
+    20
    ],
    "why each model counts differently": [
-    9,
-    10
+    19
    ],
    "why the model counts more than the library": [
-    12
+    22
+   ],
+   "from tokens to dollars": [
+    23
    ]
   },
   "open": [
@@ -175,18 +197,232 @@
    ]
   },
   {
-   "title": "How a tokenizer learns its pieces",
-   "picture": "A small text with four words and how often each one comes. The letters of late join, one pair at a time. At the right the list of the joins.",
+   "title": "A very small text",
+   "picture": "The two tokens of chargeback and the question who decides. Then a small table: late 4 times, later 2 times, fee 3 times, together 9 words. Note: example numbers.",
    "lines": [
     "Who decides that a common word is one token, and chargeback is two?",
+    "To find out, we build a very small tokenizer. It gets a very small text.",
+    "This text has only three different words.",
+    "Late comes four times.",
+    "Later comes two times.",
+    "And fee comes three times.",
+    "Together, the text has nine words.",
+    "This example is made up, so that you can count each step in your head."
+   ],
+   "more": {
+    "1": 0.4,
+    "4": 0.3,
+    "5": 0.3,
+    "6": 0.4,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "First try: a number for each word",
+   "picture": "The list of words gets the numbers 1, 2 and 3. Nine words become nine tokens. Then the new word latest comes, and its place for a number stays empty with a red sign.",
+   "lines": [
+    "A model calculates only with numbers. So each piece of text needs a number.",
+    "The simplest try is one number for each word.",
+    "Late is number one, later is number two, and fee is number three.",
+    "So nine words make nine tokens. This is short, and it looks good.",
+    "But now a user writes a new word: latest. Which number does it get?",
+    "It gets no number, because it is not in the list. So the model cannot read it.",
+    "And users write new words each day: names, products, and words with a mistake.",
+    "So a list of full words is never complete."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.6,
+    "5": 1.6,
+    "6": 0.9
+   }
+  },
+  {
+   "title": "Second try: a number for each letter",
+   "picture": "The word latest as six letter cards, each with a number and a green tick. Then the table: 4 x 4 = 16, 2 x 5 = 10, 3 x 3 = 9, together 35, with a red sign beside the 9 of the first try.",
+   "lines": [
+    "The second try is the opposite: one number for each letter.",
+    "Now latest is no problem. It has six letters, and each letter has a number.",
+    "So a short list of letters can write each new word.",
+    "But count the tokens of our small text.",
+    "Late has four letters, and it comes four times. That makes sixteen tokens.",
+    "Later has five letters, and it comes two times. That makes ten.",
+    "Fee has three letters, and it comes three times. That makes nine.",
+    "Together, that is thirty-five tokens. With full words, it was only nine.",
+    "You pay for each token, and each one is more work for the model. So this is too much."
+   ],
+   "more": {
+    "2": 0.6,
+    "5": 0.7,
+    "6": 0.6,
+    "7": 0.6,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "Long pieces, and letters for the rest",
+   "picture": "The two tries side by side: words 9 tokens but no new word, letters 35 tokens but each new word. Under them the third way, with pieces between the two. Then the large text goes into the tokenizer.",
+   "lines": [
+    "Full words make few tokens, but a new word has no number.",
+    "Letters can write each word, but they make many tokens.",
+    "So we take both: long pieces for common parts, and letters for the rest.",
+    "But which parts are common? For this, the program must count.",
     "Nobody writes this list by hand. The tokenizer learns it from a very large amount of text.",
-    "Start with single letters, and look for the two neighbors that come together most often.",
+    "Start with single letters, and look for the two neighbors that come together most often."
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "Count the pairs of neighbors",
+   "picture": "The words stand as letter cards. A frame goes over la, at, te in late, then in later. The table of pairs fills: la 4 then 6, at 6, te 6, er 2, fe 3, ee 3.",
+   "lines": [
+    "We count only inside a word. Start with late.",
+    "L and A, then A and T, and then T and E: these are its three pairs.",
+    "Late comes four times, so each of its pairs comes four times.",
+    "Later starts with the same three pairs, and it comes two times.",
+    "So each of these three pairs gets two more. Four plus two is six.",
+    "Later has one more pair, E and R. This pair comes only two times.",
+    "Fee has two pairs: F and E, and then the two letters E.",
+    "Each of them comes three times.",
+    "So now we have one number for each pair of neighbors."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "5": 1.0,
+    "6": 0.5,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "Why join the most common pair?",
+   "picture": "Two cards slide together and become one card: 2 tokens become 1. The join er saves 2 tokens, the join la saves 6. The counter goes from 35 to 29, and the list of joins gets its first row: l + a = la.",
+   "lines": [
+    "We join one pair in each round. Which pair helps most?",
+    "Look at one join: two tokens become one. So each place with this pair saves one token.",
+    "E and R come together two times. So this join saves only two tokens.",
+    "Each join has the same price: the list gets longer by one piece.",
+    "So the program takes the join that saves the most: the pair that comes most often.",
     "In this small text, L and A come together six times, so they become one piece.",
+    "Two other pairs also come six times. With equal counts, the program takes the first one.",
+    "This join saves six tokens. Thirty-five minus six is twenty-nine."
+   ],
+   "more": {
+    "1": 1.5,
+    "2": 0.7,
+    "3": 0.6,
+    "5": 0.6,
+    "6": 0.8,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "After three joins, one word is one piece",
+   "picture": "The card la joins the t, the counter goes from 29 to 23. Then lat joins the e, and the counter goes to 17. The list of joins has three rows. The word late is one card.",
+   "lines": [
     "Then look again, and join the next pair.",
+    "Why look again? Because the new piece is now a neighbor too. The letter T comes after it.",
+    "These two come together six times. So they become one piece with three letters.",
+    "Twenty-nine minus six is twenty-three.",
+    "The next pair is this piece and the E after it. It also comes six times.",
     "After three joins, late is one piece.",
-    "Chargeback comes only one time, so it stays in small pieces.",
+    "And twenty-three minus six is seventeen.",
+    "So a word becomes one piece when its parts come together often."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.7,
+    "5": 0.4,
+    "6": 0.9,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "Two more joins",
+   "picture": "The pairs that are left: late + r 2, fe 3, ee 3. The cards f and e join, 17 goes to 14. Then fe and e join, 14 goes to 11. At the end: late 1 token, fee 1 token, later 2 tokens. The bar of 35 beside the bar of 11.",
+   "lines": [
+    "Count again. The piece late and the R come two times, but the pairs in fee come three times.",
+    "So F and E become one piece. This saves three tokens, so seventeen become fourteen.",
+    "Next, this piece and the second E become one piece. How many tokens are left now?",
+    "This join also saves three. Fourteen minus three is eleven.",
+    "So after five joins, the text needs eleven tokens. With letters, it was thirty-five.",
+    "Late is one token, and fee is one token.",
+    "Later has two tokens: the piece late, and the letter R after it.",
+    "More joins are possible. But the model must learn what each piece in the list means.",
+    "So each tokenizer stops at a fixed size, and we stop here."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.7,
+    "4": 0.9,
+    "5": 0.9,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "Cut a new word",
+   "picture": "The list of the five joins at the right. The letters of latest at the left: join 1, 2 and 3 make late, the s and the t stay. A green tick: 3 tokens. Then fees, with an empty field for the answer, and then 2.",
+   "lines": [
+    "The list is ready. Now the user writes latest again, a word that was not in the text.",
+    "The tokenizer starts with its letters, and makes the same joins in the same order.",
+    "The order matters, because join two needs the piece that join one made.",
+    "The first three joins make the piece late.",
+    "No join fits the S and the T, so they stay single letters.",
+    "So latest has three tokens: one long piece and two letters.",
+    "The full word has no number, but each piece has one. So the model can read it.",
+    "Now you. How many tokens does the word fees have?",
+    "It has two. Fee is one piece, and the S stays alone."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.5,
+    "5": 0.5,
+    "6": 1.0,
+    "7": 0.6,
+    "8": 1.8,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Why chargeback is two tokens",
+   "picture": "The cards charge and back, each with its real number, and the place between them where no join is. Then the name: byte pair encoding, with byte and pair explained.",
+   "lines": [
+    "Now go back to chargeback. A real tokenizer works in the same way, with many more joins.",
+    "In its large text, charge and back come often. So each one is a piece.",
+    "But they seldom come together. So this pair never had the largest count.",
+    "That is why a common word is one token, and a rare word is two or more.",
     "This is byte pair encoding. A byte is one small unit of text, and a pair is two neighbors."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.7,
+    "4": 0.8
+   }
+  },
+  {
+   "title": "A language that is not in the text",
+   "picture": "The English word bill: 4 letters, 4 bytes. The Hindi word for bill: 3 signs, each one splits into 3 bytes, together 9. The list of our five joins stands beside it, and no join fits.",
+   "lines": [
+    "Why a byte, and not a letter? Because a computer stores all text as bytes.",
+    "An English letter is one byte. But a sign in Hindi is three bytes.",
+    "So before the first join, one sign in Hindi is already three tokens.",
+    "Only joins can make this smaller, and a join needs a pair that comes often.",
+    "Our small text had no Hindi. So not one of our five joins fits a Hindi word.",
+    "Take the Hindi word for bill. It has three signs, with three bytes each.",
+    "So in our small tokenizer, this short word has nine tokens."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.6,
+    "5": 0.6,
+    "6": 0.5,
+    "7": 1.0
+   }
   },
   {
    "title": "Each model has its own list",
@@ -194,7 +430,7 @@
    "lines": [
     "The full list of pieces is called the vocabulary.",
     "One real list has about two hundred thousand pieces.",
-    "It also has a piece for each single letter, so no word is unknown. A rare word needs more pieces.",
+    "It also has a piece for each single byte, so no word is unknown. A rare word needs more pieces.",
     "Each model family has a list of its own.",
     "So the same ticket gets one count in an older model, and a different count in a newer one."
    ]
@@ -239,16 +475,26 @@
   },
   {
    "title": "From tokens to dollars",
-   "picture": "A table: input and output, tokens for one ticket, price for one million tokens, cost for one million clicks. Under it the first guess.",
+   "picture": "A table: input and output, tokens for one click, tokens for one million clicks, price for one million tokens, cost. First the row of input: 219 million x 1 dollar = 219 dollars. Then the row of output: 52 million x 5 dollars = 260 dollars. Under it the sum 479 and the first guess 100.",
    "lines": [
     "Now Alice can calculate the cost of the button.",
     "The average of the three tickets is two hundred and nineteen tokens in, and fifty-two out.",
     "One million tokens in cost one dollar, and one million tokens out cost five.",
-    "So one million clicks cost two hundred and nineteen dollars in, and two hundred and sixty out.",
+    "Take the tokens in first. One million clicks send two hundred and nineteen million tokens.",
+    "Each million costs one dollar. So the tokens in cost two hundred and nineteen dollars.",
+    "Now the tokens out: fifty-two million, and each million costs five dollars.",
+    "Five times fifty-two is two hundred and sixty dollars.",
     "The tokens out are only one fifth, but they are more than half of the cost.",
     "Together that is four hundred and seventy-nine dollars.",
     "Her first guess was one hundred dollars, so it was much too low."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "5": 0.9,
+    "7": 0.9,
+    "9": 0.6
+   }
   },
   {
    "title": "The answer in the issue",
@@ -301,5 +547,6 @@
     "Send it to your model, read the usage, and write the cost of one million calls next to it."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

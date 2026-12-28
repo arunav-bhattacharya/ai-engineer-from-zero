@@ -132,197 +132,440 @@ Code sees each letter, and one line of Python gives the right answer.
 00:03:31.788 --> 00:03:34.601
 So let code do exact work with letters and digits.
 
-00:03:36.801 --> 00:03:40.670
+00:03:36.801 --> 00:03:41.473
 Who decides that a common word is one token, and chargeback is two?
 
-00:03:41.370 --> 00:03:47.018
+00:03:42.573 --> 00:03:47.111
+To find out, we build a very small tokenizer. It gets a very small text.
+
+00:03:47.811 --> 00:03:50.110
+This text has only three different words.
+
+00:03:50.810 --> 00:03:52.126
+Late comes four times.
+
+00:03:53.126 --> 00:03:54.384
+Later comes two times.
+
+00:03:55.384 --> 00:03:57.077
+And fee comes three times.
+
+00:03:58.177 --> 00:04:00.219
+Together, the text has nine words.
+
+00:04:01.519 --> 00:04:04.525
+This example is made up, so that you can count each step in your head.
+
+00:04:06.725 --> 00:04:10.705
+A model calculates only with numbers. So each piece of text needs a number.
+
+00:04:11.405 --> 00:04:13.998
+The simplest try is one number for each word.
+
+00:04:14.698 --> 00:04:19.177
+Late is number one, later is number two, and fee is number three.
+
+00:04:20.277 --> 00:04:24.816
+So nine words make nine tokens. This is short, and it looks good.
+
+00:04:26.116 --> 00:04:29.860
+But now a user writes a new word: latest. Which number does it get?
+
+00:04:32.160 --> 00:04:36.586
+It gets no number, because it is not in the list. So the model cannot read it.
+
+00:04:38.186 --> 00:04:42.757
+And users write new words each day: names, products, and words with a mistake.
+
+00:04:43.457 --> 00:04:46.056
+So a list of full words is never complete.
+
+00:04:48.256 --> 00:04:51.784
+The second try is the opposite: one number for each letter.
+
+00:04:52.484 --> 00:04:56.858
+Now latest is no problem. It has six letters, and each letter has a number.
+
+00:04:58.158 --> 00:05:01.012
+So a short list of letters can write each new word.
+
+00:05:01.712 --> 00:05:04.114
+But count the tokens of our small text.
+
+00:05:04.814 --> 00:05:09.586
+Late has four letters, and it comes four times. That makes sixteen tokens.
+
+00:05:10.986 --> 00:05:14.578
+Later has five letters, and it comes two times. That makes ten.
+
+00:05:15.878 --> 00:05:19.349
+Fee has three letters, and it comes three times. That makes nine.
+
+00:05:20.649 --> 00:05:24.752
+Together, that is thirty-five tokens. With full words, it was only nine.
+
+00:05:26.452 --> 00:05:31.302
+You pay for each token, and each one is more work for the model. So this is too much.
+
+00:05:33.502 --> 00:05:36.965
+Full words make few tokens, but a new word has no number.
+
+00:05:37.665 --> 00:05:41.183
+Letters can write each word, but they make many tokens.
+
+00:05:41.883 --> 00:05:46.626
+So we take both: long pieces for common parts, and letters for the rest.
+
+00:05:48.026 --> 00:05:51.414
+But which parts are common? For this, the program must count.
+
+00:05:52.514 --> 00:05:57.218
 Nobody writes this list by hand. The tokenizer learns it from a very large amount of text.
 
-00:03:47.718 --> 00:03:52.127
+00:05:57.918 --> 00:06:01.820
 Start with single letters, and look for the two neighbors that come together most often.
 
-00:03:52.827 --> 00:03:57.169
+00:06:04.020 --> 00:06:07.221
+We count only inside a word. Start with late.
+
+00:06:07.921 --> 00:06:14.125
+L and A, then A and T, and then T and E: these are its three pairs.
+
+00:06:15.325 --> 00:06:19.059
+Late comes four times, so each of its pairs comes four times.
+
+00:06:20.259 --> 00:06:23.458
+Later starts with the same three pairs, and it comes two times.
+
+00:06:24.158 --> 00:06:28.165
+So each of these three pairs gets two more. Four plus two is six.
+
+00:06:29.865 --> 00:06:34.033
+Later has one more pair, E and R. This pair comes only two times.
+
+00:06:35.233 --> 00:06:39.078
+Fee has two pairs: F and E, and then the two letters E.
+
+00:06:39.778 --> 00:06:41.363
+Each of them comes three times.
+
+00:06:42.663 --> 00:06:45.155
+So now we have one number for each pair of neighbors.
+
+00:06:47.355 --> 00:06:50.584
+We join one pair in each round. Which pair helps most?
+
+00:06:52.784 --> 00:06:58.890
+Look at one join: two tokens become one. So each place with this pair saves one token.
+
+00:07:00.290 --> 00:07:05.013
+E and R come together two times. So this join saves only two tokens.
+
+00:07:06.313 --> 00:07:10.173
+Each join has the same price: the list gets longer by one piece.
+
+00:07:10.873 --> 00:07:15.054
+So the program takes the join that saves the most: the pair that comes most often.
+
+00:07:16.354 --> 00:07:20.610
 In this small text, L and A come together six times, so they become one piece.
 
-00:03:57.869 --> 00:04:00.059
+00:07:22.110 --> 00:07:26.181
+Two other pairs also come six times. With equal counts, the program takes the first one.
+
+00:07:26.881 --> 00:07:30.627
+This join saves six tokens. Thirty-five minus six is twenty-nine.
+
+00:07:33.827 --> 00:07:36.201
 Then look again, and join the next pair.
 
-00:04:00.759 --> 00:04:03.202
+00:07:36.901 --> 00:07:42.086
+Why look again? Because the new piece is now a neighbor too. The letter T comes after it.
+
+00:07:43.186 --> 00:07:47.202
+These two come together six times. So they become one piece with three letters.
+
+00:07:48.402 --> 00:07:50.657
+Twenty-nine minus six is twenty-three.
+
+00:07:52.057 --> 00:07:56.902
+The next pair is this piece and the E after it. It also comes six times.
+
+00:07:58.002 --> 00:08:00.342
 After three joins, late is one piece.
 
-00:04:03.902 --> 00:04:07.287
-Chargeback comes only one time, so it stays in small pieces.
+00:08:01.942 --> 00:08:04.650
+And twenty-three minus six is seventeen.
 
-00:04:07.987 --> 00:04:13.510
+00:08:06.050 --> 00:08:09.096
+So a word becomes one piece when its parts come together often.
+
+00:08:11.296 --> 00:08:16.657
+Count again. The piece late and the R come two times, but the pairs in fee come three times.
+
+00:08:17.857 --> 00:08:23.385
+So F and E become one piece. This saves three tokens, so seventeen become fourteen.
+
+00:08:24.885 --> 00:08:29.627
+Next, this piece and the second E become one piece. How many tokens are left now?
+
+00:08:32.027 --> 00:08:36.090
+This join also saves three. Fourteen minus three is eleven.
+
+00:08:37.690 --> 00:08:42.324
+So after five joins, the text needs eleven tokens. With letters, it was thirty-five.
+
+00:08:43.924 --> 00:08:46.504
+Late is one token, and fee is one token.
+
+00:08:47.204 --> 00:08:50.873
+Later has two tokens: the piece late, and the letter R after it.
+
+00:08:52.073 --> 00:08:56.102
+More joins are possible. But the model must learn what each piece in the list means.
+
+00:08:56.802 --> 00:09:00.602
+So each tokenizer stops at a fixed size, and we stop here.
+
+00:09:02.802 --> 00:09:08.777
+The list is ready. Now the user writes latest again, a word that was not in the text.
+
+00:09:09.477 --> 00:09:13.934
+The tokenizer starts with its letters, and makes the same joins in the same order.
+
+00:09:14.634 --> 00:09:19.042
+The order matters, because join two needs the piece that join one made.
+
+00:09:20.142 --> 00:09:22.169
+The first three joins make the piece late.
+
+00:09:23.369 --> 00:09:27.139
+No join fits the S and the T, so they stay single letters.
+
+00:09:28.339 --> 00:09:32.202
+So latest has three tokens: one long piece and two letters.
+
+00:09:33.902 --> 00:09:38.304
+The full word has no number, but each piece has one. So the model can read it.
+
+00:09:39.604 --> 00:09:42.205
+Now you. How many tokens does the word fees have?
+
+00:09:44.705 --> 00:09:48.357
+It has two. Fee is one piece, and the S stays alone.
+
+00:09:51.357 --> 00:09:57.615
+Now go back to chargeback. A real tokenizer works in the same way, with many more joins.
+
+00:09:58.315 --> 00:10:02.913
+In its large text, charge and back come often. So each one is a piece.
+
+00:10:04.013 --> 00:10:08.197
+But they seldom come together. So this pair never had the largest count.
+
+00:10:09.597 --> 00:10:13.612
+That is why a common word is one token, and a rare word is two or more.
+
+00:10:15.112 --> 00:10:20.411
 This is byte pair encoding. A byte is one small unit of text, and a pair is two neighbors.
 
-00:04:15.710 --> 00:04:18.823
+00:10:22.611 --> 00:10:27.376
+Why a byte, and not a letter? Because a computer stores all text as bytes.
+
+00:10:28.076 --> 00:10:32.086
+An English letter is one byte. But a sign in Hindi is three bytes.
+
+00:10:33.486 --> 00:10:37.836
+So before the first join, one sign in Hindi is already three tokens.
+
+00:10:39.136 --> 00:10:43.395
+Only joins can make this smaller, and a join needs a pair that comes often.
+
+00:10:44.095 --> 00:10:48.894
+Our small text had no Hindi. So not one of our five joins fits a Hindi word.
+
+00:10:50.194 --> 00:10:54.410
+Take the Hindi word for bill. It has three signs, with three bytes each.
+
+00:10:55.610 --> 00:10:59.019
+So in our small tokenizer, this short word has nine tokens.
+
+00:11:02.219 --> 00:11:04.963
 The full list of pieces is called the vocabulary.
 
-00:04:19.523 --> 00:04:22.576
+00:11:05.663 --> 00:11:08.898
 One real list has about two hundred thousand pieces.
 
-00:04:23.276 --> 00:04:29.747
-It also has a piece for each single letter, so no word is unknown. A rare word needs more pieces.
+00:11:09.598 --> 00:11:16.170
+It also has a piece for each single byte, so no word is unknown. A rare word needs more pieces.
 
-00:04:30.447 --> 00:04:32.590
+00:11:16.870 --> 00:11:19.100
 Each model family has a list of its own.
 
-00:04:33.290 --> 00:04:38.304
+00:11:19.800 --> 00:11:24.839
 So the same ticket gets one count in an older model, and a different count in a newer one.
 
-00:04:40.504 --> 00:04:43.096
+00:11:27.039 --> 00:11:29.631
 Take one sentence: your bill is due on Friday.
 
-00:04:43.796 --> 00:04:47.184
+00:11:30.331 --> 00:11:33.719
 In English, an older tokenizer needs seven tokens for it.
 
-00:04:47.884 --> 00:04:52.280
+00:11:34.419 --> 00:11:38.815
 In Hindi, the same sentence needs twenty-nine, and in Bengali thirty-five.
 
-00:04:52.980 --> 00:04:57.885
+00:11:39.515 --> 00:11:44.419
 The reason is the old text: most of it was English, so other languages got only very small pieces.
 
-00:04:58.585 --> 00:05:02.855
+00:11:45.119 --> 00:11:49.390
 A newer tokenizer has twice as many pieces, and it needs seven, nine and seven.
 
-00:05:03.555 --> 00:05:05.649
+00:11:50.090 --> 00:11:52.184
 So measure each language that your users write.
 
-00:05:07.849 --> 00:05:11.190
+00:11:54.384 --> 00:11:57.725
 Now Alice can work on the question in the issue.
 
-00:05:11.890 --> 00:05:16.447
+00:11:58.425 --> 00:12:02.982
 Her customers write in three languages, so she takes one ticket in each language.
 
-00:05:17.147 --> 00:05:21.449
+00:12:03.682 --> 00:12:07.983
 A short program in Python counts the words, and a free tokenizer counts the tokens.
 
-00:05:22.149 --> 00:05:26.406
+00:12:08.683 --> 00:12:12.940
 The English ticket has one hundred and six words, and one hundred and twenty-four tokens.
 
-00:05:27.106 --> 00:05:31.390
+00:12:13.640 --> 00:12:17.924
 The Bengali ticket has only ninety-one words, but one hundred and eighty-two tokens.
 
-00:05:32.090 --> 00:05:34.811
+00:12:18.624 --> 00:12:21.346
 So the ticket with the fewest words has the most tokens.
 
-00:05:37.011 --> 00:05:40.929
+00:12:23.546 --> 00:12:27.464
 But this tokenizer belongs to another model, and each model has its own list.
 
-00:05:41.629 --> 00:05:46.477
+00:12:28.164 --> 00:12:33.012
 So Alice sends the English ticket to her own model, with the instruction to summarize it.
 
-00:05:47.177 --> 00:05:51.200
+00:12:33.712 --> 00:12:37.735
 The reply has the summary, and it also has a part with the name usage.
 
-00:05:51.900 --> 00:05:55.660
+00:12:38.435 --> 00:12:42.194
 One hundred and fifty-two tokens went in, and forty-two came out.
 
-00:05:56.360 --> 00:06:01.951
+00:12:42.894 --> 00:12:48.485
 Why more than in the first count? The instruction is text too, and the chat format adds marks.
 
-00:06:02.651 --> 00:06:07.545
+00:12:49.185 --> 00:12:54.080
 The tickets in Hindi and Bengali need even more: about two hundred and fifty tokens each.
 
-00:06:09.745 --> 00:06:12.603
+00:12:56.280 --> 00:12:58.906
 Now Alice can calculate the cost of the button.
 
-00:06:13.303 --> 00:06:18.434
+00:12:59.606 --> 00:13:04.317
 The average of the three tickets is two hundred and nineteen tokens in, and fifty-two out.
 
-00:06:19.134 --> 00:06:23.971
+00:13:05.417 --> 00:13:10.458
 One million tokens in cost one dollar, and one million tokens out cost five.
 
-00:06:24.671 --> 00:06:29.782
-So one million clicks cost two hundred and nineteen dollars in, and two hundred and sixty out.
+00:13:11.658 --> 00:13:16.084
+Take the tokens in first. One million clicks send two hundred and nineteen million tokens.
 
-00:06:30.482 --> 00:06:34.174
+00:13:16.784 --> 00:13:21.377
+Each million costs one dollar. So the tokens in cost two hundred and nineteen dollars.
+
+00:13:22.977 --> 00:13:27.378
+Now the tokens out: fifty-two million, and each million costs five dollars.
+
+00:13:28.078 --> 00:13:30.558
+Five times fifty-two is two hundred and sixty dollars.
+
+00:13:32.158 --> 00:13:35.695
 The tokens out are only one fifth, but they are more than half of the cost.
 
-00:06:34.874 --> 00:06:37.588
+00:13:36.395 --> 00:13:39.411
 Together that is four hundred and seventy-nine dollars.
 
-00:06:38.288 --> 00:06:41.868
+00:13:40.711 --> 00:13:43.984
 Her first guess was one hundred dollars, so it was much too low.
 
-00:06:44.068 --> 00:06:48.216
+00:13:46.184 --> 00:13:50.331
 Alice writes the answer into the issue: about four hundred and eighty dollars.
 
-00:06:48.916 --> 00:06:54.060
+00:13:51.031 --> 00:13:56.176
 She adds how she got it: three tickets, three languages, and the name of the model.
 
-00:06:54.760 --> 00:06:58.369
+00:13:56.876 --> 00:14:00.485
 The team lead can check each number, and says yes to the button.
 
-00:06:59.069 --> 00:07:04.399
+00:14:01.185 --> 00:14:06.515
 Alice adds one more line of code: the app writes the usage of each reply into its log.
 
-00:07:05.099 --> 00:07:08.815
+00:14:07.215 --> 00:14:10.931
 So after the release, she can compare her estimate with the real count.
 
-00:07:11.015 --> 00:07:14.949
+00:14:13.131 --> 00:14:17.065
 You do not need a real call each time, so ask three questions.
 
-00:07:15.649 --> 00:07:19.145
+00:14:17.765 --> 00:14:21.261
 Do you need only a rough idea, and is the text English?
 
-00:07:19.845 --> 00:07:22.201
+00:14:21.961 --> 00:14:24.317
 Then divide the number of characters by four.
 
-00:07:22.901 --> 00:07:27.218
+00:14:25.017 --> 00:14:29.334
 Does a model take only a certain length, and must your text fit?
 
-00:07:27.918 --> 00:07:32.963
+00:14:30.034 --> 00:14:35.079
 Then count in your code with a tokenizer library, because this is fast and costs nothing.
 
-00:07:33.663 --> 00:07:37.397
+00:14:35.779 --> 00:14:39.513
 Do you plan a budget, or do your users write in other languages?
 
-00:07:38.097 --> 00:07:41.911
+00:14:40.213 --> 00:14:44.027
 Then send real texts to the model, and read the usage in the reply.
 
-00:07:44.111 --> 00:07:46.211
+00:14:46.227 --> 00:14:48.326
 A few rules keep your numbers right.
 
-00:07:46.911 --> 00:07:51.335
+00:14:49.026 --> 00:14:53.451
 Count with the model that your users get, because each model has its own list.
 
-00:07:52.035 --> 00:07:54.375
+00:14:54.151 --> 00:14:56.491
 Test each language that your users write.
 
-00:07:55.075 --> 00:07:57.706
+00:14:57.191 --> 00:14:59.822
 Write the usage of each reply into a log.
 
-00:07:58.406 --> 00:08:03.069
+00:15:00.522 --> 00:15:05.184
 And count again when you change the model, because the same price can give a higher bill.
 
-00:08:03.769 --> 00:08:06.859
+00:15:05.884 --> 00:15:08.974
 Do not count words, because the price is for tokens.
 
-00:08:07.559 --> 00:08:11.508
+00:15:09.674 --> 00:15:13.624
 Do not forget the tokens that come out, because each one costs more.
 
-00:08:12.208 --> 00:08:16.832
+00:15:14.324 --> 00:15:18.948
 Do not let a model count letters or check digits, because it does not see them.
 
-00:08:17.532 --> 00:08:22.093
+00:15:19.648 --> 00:15:24.208
 And do not send a card number. It becomes tokens, but this hides nothing.
 
-00:08:24.293 --> 00:08:26.395
+00:15:26.408 --> 00:15:28.511
 Look at the whole way one more time.
 
-00:08:27.095 --> 00:08:32.223
+00:15:29.211 --> 00:15:34.339
 The tokenizer cuts your text into tokens, and each token has a number.
 
-00:08:32.923 --> 00:08:36.703
+00:15:35.039 --> 00:15:38.819
 The model reads these numbers, and it writes new ones for the reply.
 
-00:08:37.403 --> 00:08:41.831
+00:15:39.519 --> 00:15:43.947
 You pay for both, and the usage in the reply gives you the two counts.
 
-00:08:42.531 --> 00:08:45.127
+00:15:44.647 --> 00:15:47.243
 Now take one real text of your own users.
 
-00:08:45.827 --> 00:08:50.880
+00:15:47.943 --> 00:15:52.996
 Send it to your model, read the usage, and write the cost of one million calls next to it.

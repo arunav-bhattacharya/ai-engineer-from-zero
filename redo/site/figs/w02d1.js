@@ -13,16 +13,25 @@
     return { svg: O.svg(s.W, y - 2, 'Four texts cut into tokens. The texts bill, Payment and payment are one token each, with the IDs 6713, 26873 and 9277. The rare word idempotency is three tokens: id, empot and ency.', kids), legend: null };
   }
 
-  /* merges · flow. Claim: three merges make 11 tokens into 5. Reason: question 5, one string changes with each merge. One string after each merge. The accent is the token of the last merge. */
+  /* merges · flow. Claim: five joins make 35 tokens into 11. Reason: question 5, the pieces of three words change with each join. The three words after each join. The accent is the word that is one piece at the end of join 3 and join 5. */
   function merges(phone) {
-    var s = K.size(phone), kids = [], y = 12;
-    [['Start · 11 tokens', 'a a a b d a a a b a c', ''], ['Merge 1 joins a and a · 9 tokens', 'aa a b d aa a b a c', 'aa'], ['Merge 2 joins aa and a · 7 tokens', 'aaa b d aaa b a c', 'aaa'], ['Merge 3 joins aaa and b · 5 tokens', 'aaab d aaab a c', 'aaab']].forEach(function (r, i) {
-      kids.push(K.mid(s.C, y + 12, r[0], { strong: i === 3 }));
-      var st = K.strip(s.C, y + 20, r[1].split(' ').map(function (t) { return { t: t, m: t === r[2] ? (i === 3 ? 'accent' : 'mint') : 'lilac' }; }), { h: 28, min: 24 });
-      kids = kids.concat(st.kids); y += 74;
-      if (i < 3) kids.push(O.link([[s.C, y - 21], [s.C, y - 6]], 'call', true));
+    var s = K.size(phone), kids = [], y = 12, cw = phone ? 20 : 30, gap = phone ? 14 : 40, h = 28, x0 = s.C - (12 * cw + 2 * gap) / 2;
+    var rows = [['Start: letters · 35 tokens', 'l a t e|l a t e r|f e e', ''], ['Join 1: l and a · 29 tokens', 'la t e|la t e r|f e e', 'la'], ['Join 2: la and t · 23 tokens', 'lat e|lat e r|f e e', 'lat'],
+      ['Join 3: lat and e · 17 tokens', 'late|late r|f e e', 'late'], ['Join 4: f and e · 14 tokens', 'late|late r|fe e', 'fe'], ['Join 5: fe and e · 11 tokens', 'late|late r|fee', 'fee']];
+    rows.forEach(function (r, i) {
+      kids.push(K.mid(s.C, y + 12, r[0], { strong: i === 5 }));
+      var x = x0;
+      r[1].split('|').forEach(function (word) {
+        word.split(' ').forEach(function (t) {
+          var w = t.length * cw;
+          kids.push(K.cell(x + w / 2, y + 20 + h / 2, w - 3, h, t !== r[2] ? 'lilac' : t === 'late' || t === 'fee' ? 'accent' : 'mint', t, { code: true })); x += w;
+        });
+        x += gap;
+      });
+      y += 74;
+      if (i < 5) kids.push(O.link([[s.C, y - 21], [s.C, y - 6]], 'call', true));
     });
-    return { svg: O.svg(s.W, y - 12, 'The string aaabdaaabac starts as 11 tokens. Merge 1 joins a and a, and 9 tokens stay. Merge 2 joins aa and a, and 7 stay. Merge 3 joins aaa and b, and 5 stay: aaab, d, aaab, a, c.', kids), legend: null };
+    return { svg: O.svg(s.W, y - 12, 'The words late, later and fee start as single letters, and the text has 35 tokens. Join 1 makes la, and 29 tokens stay. Join 2 makes lat, and 23 stay. Join 3 makes late, and 17 stay. Join 4 makes fe, and 14 stay. Join 5 makes fee, and 11 stay. At the end, late is one piece, later is late and r, and fee is one piece.', kids), legend: null };
   }
 
   /* langs · chart. Claim: the same sentence takes 5 times the tokens in Bengali. Reason: question 1, the reader compares the token counts of three languages. One sentence in three languages on the older tokenizer. The accent is Bengali. */

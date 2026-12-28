@@ -1,7 +1,7 @@
 {
  "id": "w02d1",
  "title": "Tokens",
- "minutes": 40,
+ "minutes": 45,
  "form": "one-video",
  "video": "w02d1-concept",
  "lead": "You count the words of a text and plan 100 dollars, and the bill is 479. A model does not bill words. It bills tokens, small pieces of text. Alice must know the real cost of a new button before the release.",
@@ -36,7 +36,7 @@
   },
   {
    "term": "Byte pair encoding (BPE)",
-   "plain": "A way to build a vocabulary. Start from single bytes, and join the most common pair of neighbors again and again."
+   "plain": "A way to build a vocabulary. Start from single bytes, and join the pair of neighbors that comes most often, again and again."
   }
  ],
  "sections": [
@@ -125,16 +125,16 @@
    "next": "What happens to languages that are rare in the old text?",
    "steps": [
     8,
-    9
+    19
    ],
-   "still": "8.97",
-   "body": "Nobody writes the list of pieces by hand. A tokenizer learns it from a very large amount of old text, before the model trains. The most common method is byte pair encoding (BPE).\n\nWhy pieces of words? Each size of piece has a cost:\n\n| Size | Good | Bad |\n|---|---|---|\n| Single letters | A small vocabulary | Each text becomes long, so it is slow and expensive |\n| Full words | A short text | A very large vocabulary, and a new product name has no entry |\n| Pieces of words | Between the two | Between the two |\n\nA computer stores all text as bytes: small numbers from 0 to 255. In the UTF-8 format, an English letter is one byte, and a Hindi or Bengali letter is three bytes. BPE learns in a loop. Take the text `aaabdaaabac`, 11 bytes. The pair `a a` comes most often, so it becomes token 256. In the try below, you see the next merges.\n\n\n\n1. Start with the 256 byte values as the first vocabulary.\n2. Count each pair of neighbors in the training text.\n3. Join the most frequent pair into one new token, and add it to the vocabulary.\n4. Do steps 2 and 3 again, tens of thousands of times.\n\nAfter many merges, a frequent word is one token, and a rare word stays as some pieces. The base is bytes, so no word is \"unknown\". GPT-2, an early OpenAI model, has 50,257 tokens: 256 bytes, 50,000 merges and one special token for the end of the text.\n\nCan you add your product name as one token? No, for two reasons:\n\n- Each model family trains its own tokenizer. Open model families, such as Qwen and Llama, use BPE too. (An open model is a model that anyone can download.)\n- The tokenizer is fixed before the model trains. The model learns the meaning of each ID in training, so a new ID means nothing to it.",
+   "still": "19.97",
+   "body": "Nobody writes the list of pieces by hand. A program learns it from a very large amount of old text, before the model trains. It counts which neighbors come together most often, and joins them.\n\nYou can do the same on paper with a very small text. We made it up, and it has nine words: `late` comes 4 times, `later` 2 times and `fee` 3 times.\n\n**Try 1: a number for each word.** A model needs a number for each piece. So `late` is 1, `later` is 2 and `fee` is 3, and nine words make nine tokens. This is short. But then a user writes `latest`. It is not in the list, so it has no number, and the model cannot read it. Users write new names and words with mistakes each day, so a list of full words is never complete.\n\n**Try 2: a number for each letter.** Now a short list can write each new word. But count the tokens of the same text:\n\n```text\nlate    4 letters × 4 times = 16\nlater   5 letters × 2 times = 10\nfee     3 letters × 3 times =  9\nsum                           35\n```\n\nYou pay for 35 tokens in place of 9, and the model has more work.\n\n**Try 3: long pieces for common parts, and letters for the rest.** Which parts are common? Start with letters and count each pair of neighbors inside a word:\n\n```text\npair   late  later  fee   sum\nl a     4     2      0     6\na t     4     2      0     6\nt e     4     2      0     6\ne r     0     2      0     2\nf e     0     0      3     3\ne e     0     0      3     3\n```\n\n**Why join the pair that comes most often?** One join makes one token out of two, so each place with this pair saves one token. To join `e r` saves 2 tokens, and to join `l a` saves 6. Both make the list longer by one piece, so the program takes the join that saves the most. Three pairs have 6. With equal counts, this program takes the first one, `l a`.\n\nThen count again, because the new piece has neighbors too: `la` and `t` now come together 6 times. Five joins give this:\n\n| Join | New piece | Tokens left |\n|---|---|---|\n| 1 | `la` | 35 − 6 = 29 |\n| 2 | `lat` | 29 − 6 = 23 |\n| 3 | `late` | 23 − 6 = 17 |\n| 4 | `fe` | 17 − 3 = 14 |\n| 5 | `fee` | 14 − 3 = 11 |\n\nJoin 4 takes `f e` with 3, because `late r` comes only 2 times. Now `late` is one token, `fee` is one token, and `later` is two: `late` and `r`. So a word becomes one piece when its parts come together often.\n\n**Cut a word that was not in the text.** The tokenizer starts with letters, and makes the same joins in the same order. The order counts, because join 2 needs the piece from join 1. For `latest`, the first three joins make `late`. No join fits `s` and `t`, so `latest` has three tokens. The full word has no number, but each piece has one.\n\n**The name.** This method is byte pair encoding (BPE). A pair is two neighbors. A byte is a small number from 0 to 255, and a computer stores all text as bytes. An English letter is one byte, and a sign in Hindi or Bengali is three. So the Hindi word `बिल` (bill) has three signs and starts as 9 tokens. None of our five joins fits it, so it stays at 9.\n\n**What a real tokenizer does differently:**\n\n- It learns from a very large text, and makes tens of thousands of joins or more. `charge` and `back` are common pieces, but they seldom come together. So `chargeback` is two tokens.\n- It counts the space before a word as a part of the word.\n- It has a piece for each byte value, so no word is unknown. GPT-2, an early OpenAI model, has 50,257 tokens: 256 bytes, 50,000 joins and one special token for the end of the text.\n\nThe list stops at a fixed size, because the model must learn what each piece means. Can you add your product name as one token? No. The list is fixed before the model trains, so a new ID means nothing to the model.\n\nEach model family has its own list. Open model families, such as Qwen and Llama, use BPE too. (An open model is a model that anyone can download.)",
    "fig": {
     "id": "merges",
-    "title": "Three merges make 11 tokens into 5",
-    "lead": "The string aaabdaaabac after each merge. At the start, each letter is one token.",
-    "caption": "Each merge joins the most frequent pair of neighbors into one new token.",
-    "why": "each merge on one string, step by step"
+    "title": "Five joins make 35 tokens into 11",
+    "lead": "The three words after each join. `late` comes 4 times, `later` 2 times and `fee` 3 times.",
+    "caption": "The number counts all nine words of the text. The pieces come from `w02/tokenizer_steps.py`.",
+    "why": "the pieces of each word after each join, next to the count"
    },
    "refs": [
     {
@@ -154,14 +154,16 @@
     }
    ],
    "try": {
-    "title": "Watch the merges",
-    "minutes": 4,
+    "title": "Change one count, and predict the first join",
+    "minutes": 6,
     "steps": [
-     "Make the file `w02/tiny_bpe.py` from the Code section of this lesson. Then run `uv run python w02/tiny_bpe.py`.",
-     "Set `MERGES = 1`, and run the file again. Then set `MERGES = 4`.",
-     "Before each run, write the list that you expect on the last `now` line."
+     "Copy `tokenizer_steps.py` from the Code section, and save it as `w02/tokenizer_steps.py`.",
+     "Run `uv run python w02/tokenizer_steps.py`. Compare the five rounds with the table of the joins.",
+     "On paper, let `fee` come 7 times, not 3. How many tokens does the text have with letters? Which pair joins first, and how many tokens are left?",
+     "In the file, change `\"fee\": 3` to `\"fee\": 7`. Run it again, and compare round 1 with your paper.",
+     "Put the 3 back."
     ],
-    "expect": "With 3 merges, 11 bytes become 5 tokens, `[258, 100, 258, 97, 99]`, and the last line ends with `round trip ok: True`. With 4 merges, token 259 is `b'aaabd'`. The trainer joined a pair that it saw only one time, because no other pair was left."
+    "expect": "The first run ends each round with 29, 23, 17, 14 and 11 tokens. With 7 times `fee`, the letters make 16 + 10 + 21 = 47 tokens. The pairs `f e` and `e e` now come 7 times, and `l a` still comes 6 times. So `f e` joins first and saves 7, and 40 tokens are left. A different text gives a different list. In the last line, `बिल` has 9 tokens in both runs, one for each byte."
    }
   },
   {
@@ -169,11 +171,11 @@
    "q": "What happens to languages that are rare in the old text?",
    "next": "How many tokens does a real ticket have?",
    "steps": [
-    10,
-    10
+    20,
+    20
    ],
-   "still": "10.95",
-   "body": "Languages that are rare in the old text get very small pieces, so they need more tokens. Take one sentence: \"Your bill is due on Friday.\" An older OpenAI tokenizer needs 7 tokens in English, 29 in Hindi and 35 in Bengali. The meaning is the same.\n\nBPE joins the most frequent pairs, and most pairs come from English. So English gets long pieces, and other scripts get short ones. A newer OpenAI tokenizer gives 7, 9 and 7.\n\nResearch shows the same pattern:\n\n- [The rule of thumb of OpenAI](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English is about 4 characters for each token, or three quarters of a word.\n- A [2026 preprint](https://arxiv.org/abs/2607.24276), not peer reviewed, measured Indian languages on an older OpenAI tokenizer. On average, they had 8 times the tokens of English.\n- The same study found that newer multilingual tokenizers removed about three quarters of that extra cost.\n- Claude models from Opus 4.7 on use a newer tokenizer that makes about 30% more tokens, [says Anthropic](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).\n- [Simon Willison measured](https://simonwillison.net/2026/apr/20/claude-token-counts/) one long text at 1.46 times the old count, at the same list price.\n\nSo a newer tokenizer can help, or it can make more tokens. Measure each language that your users write, on your text, with your model.",
+   "still": "20.97",
+   "body": "Languages that are rare in the old text get very small pieces, so they need more tokens. Take one sentence: \"Your bill is due on Friday.\" An older OpenAI tokenizer needs 7 tokens in English, 29 in Hindi and 35 in Bengali. The meaning is the same.\n\nThe reason is the count of the pairs. A sign in Hindi or Bengali starts as three bytes, and only joins make it shorter. Most of the old text was English, so most joins went to English pairs. A newer OpenAI tokenizer has about twice as many pieces, and it gives 7, 9 and 7.\n\nResearch shows the same pattern:\n\n- [The rule of thumb of OpenAI](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English is about 4 characters for each token, or three quarters of a word.\n- A [2026 preprint](https://arxiv.org/abs/2607.24276), not peer reviewed, measured Indian languages on an older OpenAI tokenizer. On average, they had 8 times the tokens of English.\n- The same study found that newer multilingual tokenizers removed about three quarters of that extra cost.\n- Claude models from Opus 4.7 on use a newer tokenizer that makes about 30% more tokens, [says Anthropic](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).\n- [Simon Willison measured](https://simonwillison.net/2026/apr/20/claude-token-counts/) one long text at 1.46 times the old count, at the same list price.\n\nSo a newer tokenizer can help, or it can make more tokens. Measure each language that your users write, on your text, with your model.",
    "refs": [
     {
      "title": "Claude Token Counter, now with model comparisons (Simon Willison)",
@@ -207,11 +209,11 @@
    "q": "How many tokens does a real ticket have?",
    "next": "What does the button cost in dollars?",
    "steps": [
-    11,
-    12
+    21,
+    22
    ],
-   "still": "12.97",
-   "body": "Count first with a tokenizer library, and then with the model that your users get. Alice takes one ticket in each language that her customers write. Save them in a folder `tickets/`, and run this:\n\n```python\nimport pathlib, tiktoken\nenc = tiktoken.get_encoding(\"o200k_base\")\nfor file in sorted(pathlib.Path(\"tickets\").glob(\"*.txt\")):\n    text = file.read_text().strip()\n    words = len(text.split())\n    tokens = len(enc.encode(text))\n    print(file.name, words, \"words\", tokens, \"tokens\")\n```\n\nThen she sends each ticket to her own model with an instruction: \"Summarize this support ticket in two sentences, in English.\" This is the call in Python, with the model on her laptop:\n\n```python\nfrom openai import OpenAI\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\ntask = \"Summarize this support ticket in two sentences, in English.\"\nticket = open(\"tickets/101_en.txt\").read().strip()\nreply = client.chat.completions.create(\n    model=\"qwen3.5:4b\",\n    messages=[{\"role\": \"user\", \"content\": task + \"\\n\\n\" + ticket}],\n    reasoning_effort=\"none\")\nprint(reply.usage.prompt_tokens, reply.usage.completion_tokens)  # 152 42\n```\n\nEach reply has a part with the name `usage`. It says how many tokens went in (`prompt_tokens`) and how many came out (`completion_tokens`).\n\n| Ticket | Words, and tokens in tiktoken | `usage` of qwen3.5:4b |\n|---|---|---|\n| English | 106 words, 124 tokens | 152 in, 42 out |\n| Hindi | 114 words, 155 tokens | 251 in, 53 out |\n| Bengali | 91 words, 182 tokens | 254 in, 61 out |\n\nThese are real counts of three example tickets, on the test Mac. The Bengali ticket has the fewest words and the most tokens.\n\nThe model counts more than the library for three reasons:\n\n1. Each model family has its own tokenizer, so it cuts the ticket in its own way.\n2. The instruction is text too.\n3. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts `<|im_start|>user` before each user message. A prompt of one word, \"Hi\", is 13 tokens on the local model, and only one is your text.\n\nCompare only numbers from the same tool. This table says where the count of each model comes from:\n\n| Model | Where the count comes from |\n|---|---|\n| Local, with Ollama | The `usage` part of each response |\n| Claude | The `count_tokens` endpoint. It costs nothing, but it needs a key |\n| Older OpenAI models | `tiktoken`, the open-source tokenizer library of OpenAI. It counts on your Mac |\n| GPT-6 | It has no public tokenizer, so read `usage` after each call |\n\nThe name `usage` comes from the OpenAI library, which the labs use. The API of Ollama names the two counts `prompt_eval_count` and `eval_count`. An endpoint is a URL in an API, and the one of Claude uses the tokenizer of the model that you name.\n\nTo count before you ask the local model for a full answer, use `w02/claude_count.py` from the Code section. Ollama has no count endpoint, and it answers 404. So the file asks for an answer of 1 token, and reads the input count of that call. This is the output on the test Mac:\n\n```out\nmodel: qwen3.5:4b\nEnglish   44 chars   23 input tokens\nHindi     55 chars   38 input tokens\nBengali   39 chars   32 input tokens\n```\n\nA paid API is your choice, with your own key (w03d1). With `LLM_PROVIDER=claude`, the same file calls the count endpoint of Claude.",
+   "still": "22.97",
+   "body": "Count first with a tokenizer library, and then with the model that your users get. Alice takes one ticket in each language that her customers write. To do the same, save three texts of your own in a folder `tickets/`. Give the English one the name `101_en.txt`. Save this program as `w02/count_tickets.py`:\n\n```python w02/count_tickets.py\nimport pathlib, tiktoken\nenc = tiktoken.get_encoding(\"o200k_base\")\nfor file in sorted(pathlib.Path(\"tickets\").glob(\"*.txt\")):\n    text = file.read_text().strip()\n    words = len(text.split())\n    tokens = len(enc.encode(text))\n    print(file.name, words, \"words\", tokens, \"tokens\")\n```\n\nRun `uv run python w02/count_tickets.py`. It prints one line for each text.\n\nThen she sends each ticket to her own model with an instruction: \"Summarize this support ticket in two sentences, in English.\" This is the call in Python, with the model on her laptop. Save it as `w02/ticket_usage.py`:\n\n```python w02/ticket_usage.py\nfrom openai import OpenAI\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\ntask = \"Summarize this support ticket in two sentences, in English.\"\nticket = open(\"tickets/101_en.txt\").read().strip()\nreply = client.chat.completions.create(\n    model=\"qwen3.5:4b\",\n    messages=[{\"role\": \"user\", \"content\": task + \"\\n\\n\" + ticket}],\n    reasoning_effort=\"none\")\nprint(reply.usage.prompt_tokens, reply.usage.completion_tokens)  # 152 42\n```\n\nStart the Ollama app, and run `uv run python w02/ticket_usage.py`. Your text gives other numbers.\n\nEach reply has a part with the name `usage`. It says how many tokens went in (`prompt_tokens`) and how many came out (`completion_tokens`).\n\n| Ticket | Library: words, tokens | `usage`: in, out |\n|---|---|---|\n| English | 106, 124 | 152, 42 |\n| Hindi | 114, 155 | 251, 53 |\n| Bengali | 91, 182 | 254, 61 |\n\nThese are real counts of three example tickets, on the test Mac. The library is tiktoken, and the `usage` comes from qwen3.5:4b. The Bengali ticket has the fewest words and the most tokens.\n\nThe model counts more than the library for three reasons:\n\n1. Each model family has its own tokenizer, so it cuts the ticket in its own way.\n2. The instruction is text too.\n3. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts `<|im_start|>user` before each user message. A prompt of one word, \"Hi\", is 13 tokens on the local model, and only one is your text.\n\nCompare only numbers from the same tool. This table says where the count of each model comes from:\n\n| Model | Where the count comes from |\n|---|---|\n| Local, with Ollama | The `usage` part of each response |\n| Claude | The `count_tokens` endpoint. It costs nothing, but it needs a key |\n| Older OpenAI models | `tiktoken`, the open-source tokenizer library of OpenAI. It counts on your Mac |\n| GPT-6 | It has no public tokenizer, so read `usage` after each call |\n\nThe name `usage` comes from the OpenAI library, which the labs use. The API of Ollama names the two counts `prompt_eval_count` and `eval_count`. An endpoint is a URL in an API, and the one of Claude uses the tokenizer of the model that you name.\n\nTo count before you ask the local model for a full answer, use `w02/claude_count.py` from the Code section. Ollama has no count endpoint, and it answers 404. So the file asks for an answer of 1 token, and reads the input count of that call. This is the output on the test Mac:\n\n```out\nmodel: qwen3.5:4b\nEnglish   44 chars   23 input tokens\nHindi     55 chars   38 input tokens\nBengali   39 chars   32 input tokens\n```\n\nA paid API is your choice, with your own key (w03d1). With `LLM_PROVIDER=claude`, the same file calls the count endpoint of Claude.",
    "fig": {
     "id": "wrapper",
     "title": "A prompt of one word is 13 tokens, because the chat format adds markers",
@@ -247,11 +249,11 @@
    "q": "What does the button cost in dollars?",
    "next": "Do you need a real call each time you count?",
    "steps": [
-    13,
-    14
+    23,
+    24
    ],
-   "still": "13.97",
-   "body": "The cost of a request is tokens times price, for the tokens in and for the tokens out. Alice takes the average of her three tickets, and example prices of $1 and $5:\n\n| | Average ticket | One million clicks |\n|---|---|---|\n| Tokens in, $1 for one million | 219 | $219 |\n| Tokens out, $5 for one million | 52 | $260 |\n| Together | 271 | $479 |\n\nHer first guess was $100. It was too low, because it had no instruction, no chat format, no other languages, and no tokens out. \n\nIn the issue, write the sum with its parts: the texts that you counted, their languages, and the name of the model. A price without them is out of date after the next change.\n\nAfter the release, let the app show the real count. Two lines are enough:\n\n```python\nu = reply.usage\nlog.info(u)\n```\n\nDo the same math for a longer request, with the same example prices:\n\n1. Input: 2,000 tokens cost $0.0020.\n2. Output: 300 tokens cost $0.0015.\n3. Total: $0.0035 for one request.\n4. At 100,000 requests a day: $350 a day.\n\nTokens set four things on a paid API:\n\n| What | How tokens set it |\n|---|---|\n| Price | One price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much |\n| Context window (w02d3) | The maximum number of tokens that a model can read and write in one call |\n| `max_tokens` | A setting of each request: the cap on the tokens that the model can write |\n| Speed | The model writes one token at a time, so a long reply takes more time |\n\nThe count of `max_tokens` includes hidden thinking: the reasoning that some models write before the answer.\n\nA long system prompt goes out again on each call, so you pay for it again on each call. w02d6 uses real prices. A local model costs no money for each token. But its context window has a limit in tokens too, and a long reply still takes more time.",
+   "still": "24.97",
+   "body": "The cost of a request is tokens times price, for the tokens in and for the tokens out. Alice takes the average of her three tickets: (152 + 251 + 254) ÷ 3 = 219 tokens in, and (42 + 53 + 61) ÷ 3 = 52 tokens out. The prices are examples. One million tokens in cost $1, and one million tokens out cost $5:\n\n| | One click | One million clicks |\n|---|---|---|\n| Tokens in | 219 | 219 million × $1 = $219 |\n| Tokens out | 52 | 52 million × $5 = $260 |\n| Together | 271 | $479 |\n\nHer first guess was $100. It was too low, because it counted words and not tokens. It also had no instruction, no chat format, no other languages, and no tokens out. \n\nIn the issue, write the sum with its parts: the texts that you counted, their languages, and the name of the model. A price without them is out of date after the next change.\n\nAfter the release, let the app show the real count. Two lines are enough:\n\n```python\nu = reply.usage\nlog.info(u)\n```\n\nDo the same math for a longer request, with the same example prices:\n\n1. Input: 2,000 tokens cost $0.0020.\n2. Output: 300 tokens cost $0.0015.\n3. Total: $0.0035 for one request.\n4. At 100,000 requests a day: $350 a day.\n\nTokens set four things on a paid API:\n\n| What | How tokens set it |\n|---|---|\n| Price | One price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much |\n| Context window (w02d3) | The maximum number of tokens that a model can read and write in one call |\n| `max_tokens` | A setting of each request: the cap on the tokens that the model can write |\n| Speed | The model writes one token at a time, so a long reply takes more time |\n\nThe count of `max_tokens` includes hidden thinking: the reasoning that some models write before the answer.\n\nA long system prompt goes out again on each call, so you pay for it again on each call. w02d6 uses real prices. A local model costs no money for each token. But its context window has a limit in tokens too, and a long reply still takes more time.",
    "refs": [
     {
      "title": "Pricing (Claude docs)",
@@ -285,10 +287,10 @@
    "q": "Do you need a real call each time you count?",
    "next": "Which rules keep your numbers right?",
    "steps": [
-    15,
-    15
+    25,
+    25
    ],
-   "still": "15.97",
+   "still": "25.97",
    "body": "Choose the count by the price of a mistake:\n\n| Count | Good for | What it gave here |\n|---|---|---|\n| Characters divided by four | A first idea, in English only | English ticket: 135, and the library says 124. Bengali ticket: 136, and the library says 182 |\n| A tokenizer library | A length limit, or the parts of a long document | Exact for its own model. For a different model it is only close |\n| `usage` of a real reply | A budget, a price in a plan, a bill that went up | Exact for this model, this prompt and this text |\n\nYou meet this choice in four places of your work:\n\n- In an error message. A request that is longer than the context window fails, and the message gives the count.\n- In the settings of a document search, where you choose the size of each part.\n- In a pull request that makes the system prompt longer. Each call costs more after it.\n- On the bill of the provider, which shows tokens in and tokens out.\n\nYou need no count at all if only you use a local model, and the texts are short.",
    "refs": [
     {
@@ -308,10 +310,10 @@
    "q": "Which rules keep your numbers right?",
    "next": "Now you know what the model reads: numbers, one for each piece. But how does it choose the next piece? In w02d2, you see the pick.",
    "steps": [
-    16,
-    17
+    26,
+    27
    ],
-   "still": "16.97",
+   "still": "27.97",
    "body": "These settings keep the cost under control in a real app.\n\nDo this:\n\n1. Write three things into each log line: the name of the feature, the name of the model, and the `usage`. Then one query shows which feature costs the most.\n2. Set `max_tokens` on each request. One reply that does not stop can cost more than a hundred normal ones.\n3. Keep one example text for each language in the repo, next to the count script. Run the script again in the pull request that changes the model.\n4. Leave space for the answer. The tokens in and `max_tokens` together must fit into the context window.\n\nDo not do this:\n\n1. Do not take the number of words. 100 English words are about 130 tokens.\n2. Do not compare two models only by the price of one million tokens. The Bengali ticket is 647 tokens with the older list of OpenAI (`cl100k_base`), and 182 with the newer one (`o200k_base`).\n3. Do not trust one run for the tokens out. The same English ticket gave 42 tokens in one run and 58 in the next. Take the average of some runs."
   }
  ],
@@ -319,31 +321,36 @@
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A sentence is split into token pieces, each piece maps to an ID, and the IDs go to the model\"><text class=\"ts\" x=\"12\" y=\"34\" font-size=\"11\">text</text><rect class=\"bx\" x=\"160\" y=\"12\" width=\"200\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"35\" font-size=\"13\" text-anchor=\"middle\">Your bill is due</text><line class=\"ln\" x1=\"260\" y1=\"50\" x2=\"260\" y2=\"70\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"12\" y=\"96\" font-size=\"11\">tokens</text><rect class=\"bxo\" x=\"76\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"116\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">Your</text><rect class=\"bxo\" x=\"172\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">bill</text><rect class=\"bxo\" x=\"268\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">is</text><rect class=\"bxo\" x=\"364\" y=\"74\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"404\" y=\"97\" font-size=\"13\" text-anchor=\"middle\">due</text><line class=\"ln\" x1=\"260\" y1=\"112\" x2=\"260\" y2=\"132\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"12\" y=\"158\" font-size=\"11\">IDs</text><rect class=\"bxt\" x=\"76\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"116\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">7205</text><rect class=\"bxt\" x=\"172\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">4547</text><rect class=\"bxt\" x=\"268\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">382</text><rect class=\"bxt\" x=\"364\" y=\"136\" width=\"80\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"404\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">5765</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"194\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"200\" y=\"198\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"221\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"ts\" x=\"460\" y=\"221\" font-size=\"11\" text-anchor=\"middle\">sees only IDs</text></svg>",
  "diagram_caption": "Text splits into token pieces, and each piece maps to an ID number. The IDs here are made up.",
  "worked": {
-  "title": "Run byte pair encoding by hand",
+  "title": "Turn a new word into numbers, and back",
   "steps": [
    {
-    "say": "Take the toy string `aaabdaaabac` from minbpe, the small teaching code for BPE by Andrej Karpathy. Byte-level BPE starts with one token per byte, and each letter here is one byte. So the first IDs are just the byte values.",
-    "code": "text: a  a  a  b  d   a  a  a  b  a  c\nids:  97 97 97 98 100 97 97 97 98 97 99",
+    "say": "Start with the five joins that the small tokenizer learned. Each new piece needs a number. The byte values already use the numbers 0 to 255, so the first new piece gets 256. (The video has numbers for the 26 letters only, so `late` is 29 there. The joins are the same.)",
+    "code": "256 = l   + a  -> la\n257 = 256 + t  -> lat\n258 = 257 + e  -> late\n259 = f   + e  -> fe\n260 = 259 + e  -> fee",
     "lang": "text"
    },
    {
-    "say": "Count every pair of neighbors. The pair `a a` appears 4 times, more than any other pair. So it wins merge 1 and becomes token 256. Why 256? The bytes already use IDs 0 to 255.",
-    "code": "pair counts: (a,a) 4  (a,b) 2  (b,d) 1  (d,a) 1  (b,a) 1  (a,c) 1\nmerge 1: (97, 97) -> 256 'aa'\nnow: [256, 97, 98, 100, 256, 97, 98, 97, 99]",
+    "say": "Take the new word `latest`. Write each letter as its byte value. Now the word is a list of six numbers.",
+    "code": "l   a   t   e   s   t\n108 97  116 101 115 116",
     "lang": "text"
    },
    {
-    "say": "Count again on the new, shorter list. Now `(256, a)` and `(a, b)` tie, with 2 each. The trainer takes the pair that it saw first, so `aa` plus `a` becomes token 257. Other tokenizers can break ties another way, and that is fine.",
-    "code": "merge 2: (256, 97) -> 257 'aaa'\nnow: [257, 98, 100, 257, 98, 97, 99]",
+    "say": "Make the joins in their order. Join 1 changes 108 and 97 into 256. Join 2 needs this 256, and join 3 needs the 257.",
+    "code": "join 1: 256 116 101 115 116\njoin 2: 257 101 115 116\njoin 3: 258 115 116",
     "lang": "text"
    },
    {
-    "say": "One more round. The pair `(257, b)` appears twice and becomes token 258, the piece `aaab`. Eleven bytes are now five tokens, so this text is less than half as long.",
-    "code": "merge 3: (257, 98) -> 258 'aaab'\nnow: [258, 100, 258, 97, 99]",
+    "say": "Joins 4 and 5 need an f, so they do nothing here. Six numbers are now three. The model gets only these three numbers.",
+    "code": "latest -> 258 115 116",
     "lang": "text"
    },
    {
-    "say": "Decode to check that nothing is lost. Look up the bytes of each ID and join them. You get the original string back, exactly. Real tokenizers do the same with tens of thousands of merges from huge amounts of text, so whole common words end up as single tokens.",
-    "code": "$ uv run python w02/tiny_bpe.py\ndecoded: aaabdaaabac | round trip ok: True",
+    "say": "Now go back from numbers to text. Look up the piece of each number, and put the pieces side by side. The word is complete again, so nothing is lost. A tokenizer does this with each reply of the model.",
+    "code": "258 -> late\n115 -> s\n116 -> t\nlate + s + t = latest",
+    "lang": "text"
+   },
+   {
+    "say": "Check the pieces with your file `w02/tokenizer_steps.py`. The program shows the pieces as bytes, so each one has a b in front.",
+    "code": "$ uv run python -c \"from w02.tokenizer_steps import *; print(cut('latest', learn()[0]))\"\n[b'late', b's', b't']",
     "lang": "text"
    }
   ]
@@ -357,9 +364,9 @@
   },
   {
    "lang": "python",
-   "title": "w02/tiny_bpe.py",
-   "src": "# w02/tiny_bpe.py\n# A tiny byte pair encoding (BPE) trainer, to see how a tokenizer learns its pieces.\n# No model and no download needed.\nTEXT = \"aaabdaaabac\"\nMERGES = 3\n\n\ndef most_common_pair(ids):\n    \"\"\"Count every pair of neighbors and return the most frequent one.\"\"\"\n    counts = {}\n    for pair in zip(ids, ids[1:]):\n        counts[pair] = counts.get(pair, 0) + 1\n    return max(counts, key=counts.get)   # on a tie, the pair seen first wins\n\n\ndef merge(ids, pair, new_id):\n    \"\"\"Replace every place where `pair` appears with `new_id`.\"\"\"\n    out, i = [], 0\n    while i < len(ids):\n        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:\n            out.append(new_id)\n            i += 2\n        else:\n            out.append(ids[i])\n            i += 1\n    return out\n\n\nids = list(TEXT.encode(\"utf-8\"))           # start from raw bytes: IDs 0 to 255\nvocab = {i: bytes([i]) for i in range(256)}\nprint(\"start:\", ids)\n\nfor step in range(MERGES):\n    pair = most_common_pair(ids)\n    new_id = 256 + step                     # new tokens get the next free ID\n    ids = merge(ids, pair, new_id)\n    vocab[new_id] = vocab[pair[0]] + vocab[pair[1]]\n    print(f\"merge {step + 1}: {pair} -> {new_id} {vocab[new_id]!r}  now {ids}\")\n\ndecoded = b\"\".join(vocab[i] for i in ids).decode(\"utf-8\")\nprint(\"decoded:\", decoded, \"| round trip ok:\", decoded == TEXT)\n",
-   "run": "uv run python w02/tiny_bpe.py"
+   "title": "w02/tokenizer_steps.py",
+   "src": "# w02/tokenizer_steps.py\n# A tokenizer, built from the simplest try. The text is very small, so you can count each step in your head.\nTEXT = {\"late\": 4, \"later\": 2, \"fee\": 3}   # each word, and how many times it comes\nJOINS = 5\n\n\ndef letters(word):\n    \"\"\"The smallest pieces: the bytes of a word. An English letter is one byte, a Hindi sign is three.\"\"\"\n    return [bytes([b]) for b in word.encode(\"utf-8\")]\n\n\ndef count_tokens(cuts):\n    return sum(len(pieces) * TEXT[word] for word, pieces in cuts.items())\n\n\ndef count_pairs(cuts):\n    \"\"\"Count the neighbors inside each word, one time for each time that the word comes.\"\"\"\n    pairs = {}\n    for word, pieces in cuts.items():\n        for pair in zip(pieces, pieces[1:]):\n            pairs[pair] = pairs.get(pair, 0) + TEXT[word]\n    return pairs\n\n\ndef join(pieces, pair):\n    \"\"\"Two neighbors become one piece, at each place where this pair stands.\"\"\"\n    out = []\n    for piece in pieces:\n        if out and (out[-1], piece) == pair:\n            out[-1] += piece\n        else:\n            out.append(piece)\n    return out\n\n\ndef learn(rounds=JOINS, show=False):\n    \"\"\"In each round, join the pair that comes most often. With equal counts, the first pair wins.\"\"\"\n    cuts, joins = {word: letters(word) for word in TEXT}, []\n    for n in range(1, rounds + 1):\n        pairs = count_pairs(cuts)\n        best = max(pairs, key=pairs.get)\n        cuts = {word: join(pieces, best) for word, pieces in cuts.items()}\n        joins.append(best)\n        if show:\n            print(f\"  round {n}: \" + \", \".join(f\"{a.decode()}+{b.decode()} {c}\" for (a, b), c in pairs.items()))\n            print(f\"           join {best[0].decode()}+{best[1].decode()}, saves {pairs[best]}, {count_tokens(cuts)} tokens are left\")\n    return joins, cuts\n\n\ndef cut(word, joins):\n    \"\"\"Cut a word with the joins that were learned, in the same order.\"\"\"\n    pieces = letters(word)\n    for pair in joins:\n        pieces = join(pieces, pair)\n    return pieces\n\n\nif __name__ == \"__main__\":\n    print(\"First try, a number for each word:\", {word: n for n, word in enumerate(TEXT, 1)})\n    print(\"  tokens:\", sum(TEXT.values()), \"| latest is in the list:\", \"latest\" in TEXT)\n    print(\"Second try, a number for each letter:\")\n    print(\"  tokens:\", \" + \".join(str(len(w) * c) for w, c in TEXT.items()), \"=\", count_tokens({w: letters(w) for w in TEXT}))\n    print(\"Third try, join the pair that comes most often:\")\n    joins, cuts = learn(show=True)\n    for word in [*TEXT, \"latest\", \"fees\", \"latefees\", \"बिल\"]:\n        pieces = cut(word, joins)\n        print(f\"  {word}: {len(pieces)} tokens\", [p.decode(\"utf-8\", \"backslashreplace\") for p in pieces])\n",
+   "run": "uv run python w02/tokenizer_steps.py"
   },
   {
    "lang": "python",
@@ -382,13 +389,13 @@
   "steps": [
    "Run `uv run python w02/count_tokens.py`, then run it with `cl100k_base`. Write the token count and the characters for each token of each line.",
    "Start Ollama. Run `uv run python w02/ollama_usage.py`, then `uv run python w02/claude_count.py`. Compare the three prompt counts.",
-   "In `w02/tiny_bpe.py`, set `TEXT` to `pay paid payee payment pay` and `MERGES` to 5. Write the first merge that you expect, then run the file.",
-   "Write three lines in your notes: what merges 4 and 5 join, which language costs the most, and which count you trust for a bill.",
+   "In `w02/tokenizer_steps.py`, set `TEXT = {\"pay\": 2, \"paid\": 1, \"payee\": 1, \"payment\": 1}`. Write the first two joins that you expect, then run the file.",
+   "Write three lines in your notes: how many tokens joins 3, 4 and 5 save, which language costs the most, and which count you trust for a bill.",
    "Commit your work: `git add -A && git commit -m \"w02d1\"`."
   ],
   "hints": [
    "With `cl100k_base`, some Hindi and Bengali pieces print as a strange mark. A Bengali letter is 3 bytes in UTF-8, and a token can end in the middle of a letter.",
-   "For the first merge, count each pair of two characters in the full string. Count the spaces too.",
+   "For the first join, count each pair of neighbors inside a word. `p a` comes in all five words, and `a y` in four of them. After that, each pair comes only one time, so each join saves only one token.",
    "For the bill, ask which tokenizer the provider uses when it writes the invoice."
   ],
   "done_when": "You can predict which of two texts has more tokens on a given model, and you can check the guess with code."
@@ -399,7 +406,7 @@
  },
  "recap": [
   "A token is a piece of text with an ID number. Models read and write only IDs, so let code do exact work with letters and digits.",
-  "BPE builds a vocabulary from bytes. It merges the most frequent pair of neighbors, again and again.",
+  "BPE builds a vocabulary from bytes. In each round, it joins the pair of neighbors that comes most often, because this join saves the most tokens.",
   "Each model family has its own tokenizer, so counts differ for the same text.",
   "The language with the fewest words can have the most tokens. Measure each language that your users write.",
   "The cost is tokens times price, for the tokens in and for the tokens out. Read both counts in the usage of a reply.",
@@ -419,15 +426,15 @@
    "why": "Claude models from Opus 4.7 on use a tokenizer that makes about 30% more tokens for the same text. So the same price per token gives a bigger bill."
   },
   {
-   "q": "Your tiny BPE trainer sees the text `ab ab abc`. Which pair does it merge first?",
+   "q": "A tokenizer learned the pieces `late` and `fee` with the five joins of this lesson. Into how many tokens does it cut the new word `latefees`?",
    "options": [
-    "(a, b), because it appears most often",
-    "(b, c), because it comes last",
-    "(space, a), because spaces always merge first",
-    "None, because BPE merges only whole words"
+    "3 tokens: `late`, `fee` and `s`",
+    "1 token, because its parts are both common",
+    "8 tokens, because the word is not in the text",
+    "2 tokens: `late` and `fees`"
    ],
    "answer": 0,
-   "why": "BPE counts every pair of neighbors and merges the most frequent one. The letter `a` followed by `b` appears three times."
+   "why": "The joins make `late` and `fee`. No join puts these two pieces together, and no join fits the `s`, so it stays a single letter."
   },
   {
    "q": "A product manager says: \"Card numbers go to the model as tokens, so they are tokenized and safe.\" What is the best reply?",
@@ -443,7 +450,7 @@
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Interviewers reach for this material when they say \"explain BPE\" or \"why is the model bad at spelling?\". It also covers one security detail that backend engineers often miss.\n\nA strong answer to \"explain BPE\" has four parts:\n\n1. Start from the 256 byte values, so no text is ever unknown.\n2. Count the pairs of neighbors in a big training text, and merge the most frequent pair.\n3. Repeat until the vocabulary reaches its target size.\n4. Before you count, split the text with a pattern, so that merges never cross from letters into numbers or punctuation.\n\nThat last step comes from GPT-2, and the tokenizer of GPT-4 still uses it. You can see why it exists in the task. Your tiny trainer happily merges `pay ` with the space after it, across a word boundary. Real tokenizers block that.\n\nInterviewers sometimes ask about other methods. The [Hugging Face tokenizer summary](https://huggingface.co/docs/transformers/tokenizer_summary) covers them:\n\n- WordPiece (the BERT family) merges pairs that appear together more often than chance predicts.\n- Unigram (T5) starts with a large vocabulary and prunes it down.\n- SentencePiece is a library that treats the space as a normal character, shown as `▁`. That helps languages such as Chinese and Japanese.\n\nNow the security detail. Tokenizers have special tokens, such as `<|endoftext|>`, that mark boundaries. The [minbpe](https://github.com/karpathy/minbpe) notes of Karpathy warn that special tokens inside untrusted user input \"can be parsed unintentionally\", unless your code controls it. `tiktoken` guards against this: by default, it refuses such text. Try `enc.encode(\"<|endoftext|>\")`, and read the error. With `disallowed_special=()`, it encodes the text as plain text. In a service that tokenizes user input, keep that default strict.\n\nA common follow-up: \"Your tokenizer splits merchant names or category codes into meaningless pieces. What do you do?\" You cannot change the tokenizer of a hosted model. Strong answers include:\n\n- Format codes clearly, and give a few examples in the prompt.\n- Use exact-match or keyword search next to embeddings for IDs and codes (w06d1).\n- Do exact string and number work in plain code.\n\nLast, cost at scale. The [token count comparison](https://simonwillison.net/2026/apr/20/claude-token-counts/) by Willison shows why you count again after every model upgrade. His one text came out 1.46 times longer on the newer Claude tokenizer. A 30-page PDF was only 1.08 times longer. So the effect depends on the content. Measure your own prompts before you trust any ratio.\n\nIf you want to build a tokenizer yourself, take the [video lecture on the GPT tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) and the [minbpe repository](https://github.com/karpathy/minbpe) by Karpathy. Together, they take about two hours."
+  "body": "Interviewers reach for this material when they say \"explain BPE\" or \"why is the model bad at spelling?\". It also covers one security detail that backend engineers often miss.\n\nA strong answer to \"explain BPE\" has four parts:\n\n1. Start from the 256 byte values, so no text is ever unknown.\n2. Count the pairs of neighbors in a big training text, and merge the most frequent pair.\n3. Repeat until the vocabulary reaches its target size.\n4. Before you count, split the text with a pattern, so that merges never cross from letters into numbers or punctuation.\n\nThat last step comes from GPT-2, and the tokenizer of GPT-4 still uses it. Our small program has a simple form of it: it counts pairs only inside a word. Without this rule, the end of one word and the start of the next one can become one piece.\n\nInterviewers sometimes ask about other methods. The [Hugging Face tokenizer summary](https://huggingface.co/docs/transformers/tokenizer_summary) covers them:\n\n- WordPiece (the BERT family) merges pairs that appear together more often than chance predicts.\n- Unigram (T5) starts with a large vocabulary and prunes it down.\n- SentencePiece is a library that treats the space as a normal character, shown as `▁`. That helps languages such as Chinese and Japanese.\n\nNow the security detail. Tokenizers have special tokens, such as `<|endoftext|>`, that mark boundaries. The [minbpe](https://github.com/karpathy/minbpe) notes of Karpathy warn that special tokens inside untrusted user input \"can be parsed unintentionally\", unless your code controls it. `tiktoken` guards against this: by default, it refuses such text. Try `enc.encode(\"<|endoftext|>\")`, and read the error. With `disallowed_special=()`, it encodes the text as plain text. In a service that tokenizes user input, keep that default strict.\n\nA common follow-up: \"Your tokenizer splits merchant names or category codes into meaningless pieces. What do you do?\" You cannot change the tokenizer of a hosted model. Strong answers include:\n\n- Format codes clearly, and give a few examples in the prompt.\n- Use exact-match or keyword search next to embeddings for IDs and codes (w06d1).\n- Do exact string and number work in plain code.\n\nLast, cost at scale. The [token count comparison](https://simonwillison.net/2026/apr/20/claude-token-counts/) by Willison shows why you count again after every model upgrade. His one text came out 1.46 times longer on the newer Claude tokenizer. A 30-page PDF was only 1.08 times longer. So the effect depends on the content. Measure your own prompts before you trust any ratio.\n\nIf you want to build a tokenizer yourself, take the [video lecture on the GPT tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) and the [minbpe repository](https://github.com/karpathy/minbpe) by Karpathy. Together, they take about two hours."
  },
  "sources": [
   {
