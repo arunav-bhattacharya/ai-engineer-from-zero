@@ -10,7 +10,7 @@
     s += w.issue(X, 106, 480, 218, 'No answer about bills', 131, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / assistant', by: 'this morning' }) + w.comment(X + 16, 236, 448, 'support', [['It never finds the bill', 'error 400', { on: 1, now: [], wait: '@team' }, '#8E4636']], { on: 1, wait: '@tells' });
     s += t.duo(606, 120, 366, 'get_data(id, type)', '“Gets data.”', { on: 2, now: ['2@tool', '2@name'], wait: '@teammate' }, RED, 0, { on: 2, wait: '@name' }) + t.duo(606, 226, 366, 'id = the number of a bill', 'Nobody wrote that down', { on: 5, now: ['5@number', '5@nobody'], wait: '@tool' }, '#8DA3C4', 0, { on: 5, wait: '@nobody' });
     s += t.term(X, 344, 1088, 262, 'Terminal: calls.log', { on: 3, now: ['3@log'], wait: 0 });
-    [['20 questions, model qwen3.5:4b', 3, '@questions', []], ['get_data  id=City Power   type=payments   -> error 400', 4, '@city', ['4@city']], ['get_data  id=North Gas    type=amount     -> error 400', 4, '@north', ['4@north', '5@error']], ['get_data  id=Blue Phone   type=debt       -> error 400', 4, '@amount+500', ['5@error']], ['right answers: 0 of 20', 6, '@no', ['6@right']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) + 4, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, i === 4); });
+    [['20 questions, model qwen3.5:4b', 3, '@questions', []], ['get_data  id=City Power   type=payments   <tspan fill="#FFA39A">-> error 400</tspan>', 4, '@city', ['4@city']], ['get_data  id=North Gas    type=amount     <tspan fill="#FFA39A">-> error 400</tspan>', 4, '@north', ['4@north', '5@error']], ['get_data  id=Blue Phone   type=debt       <tspan fill="#FFA39A">-> error 400</tspan>', 4, '@amount+500', ['5@error']], ['<tspan fill="#FFA39A">right answers: 0 of 20</tspan>', 6, '@no', ['6@right']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) + 4, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, i === 4); });
     return { s: s, dy: 0 };
   };
 
@@ -87,8 +87,8 @@
     var T = { rx: -9 }, at = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, T); }, XA = 366, XB = 914, NF = { d: 50, r: 20, fs: 27 }, TF = { d: 40, r: 18, fs: 24 }, b = Math.max(L(4, '@places', -200), 20);
     var d = k.d3({ id: 'k9', g: 0, cam: [2400, '50% 34%'], more: { 4: function (mv) { if (!mv) return;      // one text goes over the other one, so that they do not touch
       v.move('k9c', true, [[0, at(XA, 280)], [b, at(XA, 280), v.IO], [b + 650, at(640, 250, 170), v.IO], [b + 1300, at(XB, 280)]]); v.move('k9d', true, [[0, at(XB, 280)], [b, at(XB, 280), v.IO], [b + 650, at(640, 300, -90), v.IO], [b + 1300, at(XA, 280)]]); } }, items: [
-      { k: 'a', t: 'find_bills', w: 440, h: 76, c: 'blue', f: NF, at: at(XA, 158), up: 30, path: [[2, 'drop', L(2, '@finds', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
-      { k: 'b', t: 'get_payment_status', w: 440, h: 76, c: 'violet', f: NF, at: at(XB, 158), up: 30, path: [[2, 'drop', L(2, '@checks', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
+      { k: 'a', t: k.signed('tool', 'find_bills', 30), w: 440, h: 76, c: 'blue', f: NF, at: at(XA, 158), up: 30, path: [[2, 'drop', L(2, '@finds', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
+      { k: 'b', t: k.signed('tool', 'get_payment_status', 30), w: 440, h: 76, c: 'violet', f: NF, at: at(XB, 158), up: 30, path: [[2, 'drop', L(2, '@checks', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
       { k: 'c', t: '“Search the bills of the user”', w: 440, h: 72, c: 'sky', f: TF, at: at(XA, 280), up: 30, path: [[2, 'drop', L(2, '@bills', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XB, 280)]] },
       { k: 'd', t: '“Get the status of a payment”', w: 440, h: 72, c: 'white', f: TF, at: at(XB, 280), up: 30, path: [[2, 'drop', L(2, '@payment', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XA, 280)]] }] });
     var s = d.s;

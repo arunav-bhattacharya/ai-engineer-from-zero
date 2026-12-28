@@ -12,7 +12,7 @@
     ['chunk', 'Chunk', '#6B7F9E', '<rect x="4.500" y="1.800" width="15" height="5" rx="1.500"/><rect x="4.500" y="9.500" width="15" height="5" rx="1.500" fill="#fff"/><rect x="4.500" y="17.200" width="15" height="5" rx="1.500"/>'],
     ['adapter', 'Adapter', '#5E7C46', p('M12 22v-5', 'M9 8V2', 'M15 8V2', 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z')],
     ['question', 'Question', '#3D6FC4', p('M7.900 20A9 9 0 1 0 4 16.100L2 22Z', 'M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3', 'M12 17h.010')],
-    ['answer', 'Answer', '#3C8A66', p('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'm8.300 10 2.600 2.600 5-5')],
+    ['answer', 'Answer', '#4A7F92', p('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'M13.500 8H7', 'M17 12H7')],
     ['message', 'Message', '#5676AE', p('M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z', 'M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1')],
     ['request', 'Request', '#3F6FA8', p('M14.536 21.686a.5.5 0 0 0 .937-.024l6.500-19a.496.496 0 0 0-.635-.635l-19 6.500a.5.5 0 0 0-.024.937l7.930 3.180a2 2 0 0 1 1.112 1.110z', 'm21.854 2.147-10.940 10.939')],
     ['worker', 'Worker', '#A66E35', p('M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5', 'M14 6a6 6 0 0 1 6 6v3', 'M4 15v-3a6 6 0 0 1 6-6') + '<rect x="2" y="15" width="20" height="4" rx="1"/>'],
@@ -25,5 +25,5 @@
   k.llm = function (x, y, z, id, o, tag) {
     var s = 104 * z, r = s / 2 + 8; return k.part('<rect class="hl" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" rx="' + r * .44 + '"/><g' + (id ? ' id="' + id + '"' : '') + '>' + k.known('llm', x, y, s) + '</g>' + (tag === 0 ? '' : k.label(x, y + s / 2 + 34, tag || 'Model')), k.work.KP(o));
   };
-  k.signed = function (name, text, size) { var z = size || 26; return '<span style="display:inline-flex;align-items:center;gap:8px"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(name, 0, 0, 24) + '</svg>' + text + '</span>'; };
+  k.signed = function (name, text, size) { var z = size || 26; return '<span style="vertical-align:top;display:inline-flex;align-items:center;gap:8px"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(name, 0, 0, 24) + '</svg>' + text + '</span>'; };
 })();

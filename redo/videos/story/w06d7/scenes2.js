@@ -16,12 +16,13 @@
 
   // step 11: the log of one answer, and a text search over the pages
   S[11] = function () {
+    k.dir = 'support-bot';
     var s = list([{ now: ['1@where'], q: [1, '@where'], a: [5, '@never'] }, {}, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); };
     s += w.term(PX, 106, PW, 278, 'Terminal', { on: 2, now: ['2@log'], wait: '@log' }) + l(180, 'question  What does the code R03 mean?', { on: 2, now: ['2@question'], wait: '@question' }) + [['chunk 1   R02 Account closed', 0], ['chunk 2   Return a payment', 1], ['chunk 3   Bank holidays', 2], ['chunk 4   Add a bank account', 3]].map(function (q, i) { return l(214 + i * 32, q[0], { on: 2, now: ['3@none'], wait: L(2, '@chunks', 0) + i * 160 }); }).join('') + l(350, 'answer    Your account is closed.', { on: 2, now: ['2@reply'], wait: '@reply' });
     s += part(label(0, 424, 'R03 is in none of the four', null, { left: PX }), { on: 3, off: 4, now: ['3@none'], wait: '@none' });
-    s += w.term(PX, 398, PW, 130, 'Terminal', { on: 4, now: ['4@looks'], wait: '@looks' }) + l(470, '$ grep -r "R03" pages/', { on: 4, now: ['4@search'], wait: '@looks+400' }) + l(504, 'pages/bank-codes.md: R03 No account found', { on: 4, now: ['4@one'], wait: '@one' });
+    s += w.term(PX, 398, PW, 130, 'Terminal', { on: 4, now: ['4@looks'], wait: '@looks+600' }) + w.typ('ty11', PX + 12, 470, PW - 24, '$ grep -r "R03" pages/', { on: 4, now: ['4@search'], wait: '@looks+600' }, L(4, '@looks', 0) + 950, 46) + l(504, 'pages/bank-codes.md:R03 No account found', { on: 4, now: ['4@one'], wait: '@one' });
     s += w.card(PX, 544, PW, ['The text exists, but it did not come', 'Broken stage: the search'], { on: 5, now: ['5@exists', '5@broken'], wait: '@exists' }, BAD) + w.note(LX, 586, 'Example log', { on: 2, wait: '@log' });
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 5);
   };
 
   // step 12: two lists become one. The right block is only in the list by words

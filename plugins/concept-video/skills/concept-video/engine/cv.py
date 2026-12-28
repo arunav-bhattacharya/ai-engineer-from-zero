@@ -34,7 +34,7 @@ parts*.js (drawings and layouts that only this video uses).
   doctor     what this computer has, and what is missing;   setup   install what is missing (it downloads: ask first)
 
 Settings: cv.json in FOLDER or in a folder above it, then ~/.config/concept-video/cv.json. See references/setup.md."""
-import fcntl, glob, hashlib, html, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import fcntl, glob, hashlib, html, itertools, json, math, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 E = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(E)); import zshcolor
@@ -478,7 +478,12 @@ def keep(only=None):
     src = next((p for p in (W / f"{SLUG}.mp4", target() / f"{SLUG}.mp4", W / "pub" / f"{SLUG}.mp4") if p.exists()), None) or sys.exit("no finished film here: render all steps")
     T = json.loads((W / "clip/timeline.json").read_text())["scenes"]; X = W / "part"; X.mkdir(exist_ok=True); todo = [int(x) - 1 for x in only.split(",")] if only else range(len(T))
     keys = [float(l.split(",")[0]) for l in sh("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "packet=pts_time,flags", "-of", "csv=p=0", src).splitlines() if ",K" in l]
-    cut = [min(keys, key=lambda k: abs(k - s["start"])) for s in T]; far = [(i + 1, round(k - s["start"], 2)) for i, (k, s) in enumerate(zip(cut, T)) if abs(k - s["start"]) > .1 + i / 30]
+    # A film has more key frames than steps, and one can stand shortly before a step: the nearest one is then the wrong one (28 December 2026: a kept step began with 0.6 seconds of the step before it). So each cut is
+    # looked for where the step before it ends: its own length in full frames after the cut before
+    cut = [keys[0]]; far = []
+    for i, s in enumerate(T[1:], 1):
+        want = cut[-1] + math.ceil((T[i]["start"] - T[i - 1]["start"]) * C["fps"] - .01) / C["fps"]; k = min(keys, key=lambda q: abs(q - want)); cut.append(k)
+        if abs(k - want) > 1.2 / C["fps"]: far.append((i + 1, round(k - want, 2)))
     if far or len(set(cut)) != len(T): sys.exit(f"{src} was not made from this timeline (step, seconds): {far}. Render all steps")
     with tempfile.TemporaryDirectory(dir=W) as d:
         sh("ffmpeg", "-v", "error", "-i", src, "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{k - .001:.4f}" for k in cut[1:]), "-reset_timestamps", "1", f"{d}/v%d.mp4")

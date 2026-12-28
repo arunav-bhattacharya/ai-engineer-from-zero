@@ -71,11 +71,11 @@
   S[15] = function () {
     var T = { rx: -11 }, at = function (x, y) { return Object.assign({ x: x, y: y || 190, z: 0 }, T); }, s = '', F = { d: 50, r: 18 };
     var d = k.d3({ id: 'k15', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'a', t: 'The model', sub: 'Asks for the payment', w: 236, h: 104, c: 'violet', f: F, at: at(214), path: [[0], [3, 'hop', L(3, '@model', 0)]] },
-      { k: 'b', t: 'The customer', sub: 'Says yes or no', w: 236, h: 104, c: 'sky', f: F, at: at(640), up: 30, path: [[2, 'drop', L(2, '@customer', 0), 760]] },
-      { k: 'c', t: 'Your code', sub: 'Pays one time', w: 236, h: 104, c: 'blue', f: F, at: at(1066), path: [[0], [4, 'hop', L(4, '@code', 0)]] },
-      { k: 'e', t: 'pay-7F3A', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 25 }, at: at(1066, 312), up: 30, path: [[4, 'drop', L(4, '@key', 0), 700], [5, 'hop', L(5, '@key', 0)]] },
-      { k: 'f', t: 'pay-7F3A', w: 190, h: 60, c: 'clay', f: { d: 30, r: 16, fs: 25 }, at: at(214, 312), dx: -200, path: [[5, 'slide', L(5, '@same', 0), 700]] }] });
+      { k: 'a', t: k.signed('llm', 'The model', 26), sub: 'Asks for the payment', w: 236, h: 104, c: 'violet', f: F, at: at(214), path: [[0], [3, 'hop', L(3, '@model', 0)]] },
+      { k: 'b', t: k.signed('person', 'The customer', 26), sub: 'Says yes or no', w: 236, h: 104, c: 'sky', f: F, at: at(640), up: 30, path: [[2, 'drop', L(2, '@customer', 0), 760]] },
+      { k: 'c', t: k.signed('source', 'Your code', 26), sub: 'Pays one time', w: 236, h: 104, c: 'blue', f: F, at: at(1066), path: [[0], [4, 'hop', L(4, '@code', 0)]] },
+      { k: 'e', t: k.signed('key', 'pay-7F3A', 26), w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 25 }, at: at(1066, 312), up: 30, path: [[4, 'drop', L(4, '@key', 0), 700], [5, 'hop', L(5, '@key', 0)]] },
+      { k: 'f', t: k.signed('key', 'pay-7F3A', 26), w: 190, h: 60, c: 'clay', f: { d: 30, r: 16, fs: 25 }, at: at(214, 312), dx: -200, path: [[5, 'slide', L(5, '@same', 0), 700]] }] });
     s += d.s + t.ar('M346,190 H496', [508, 190], { on: 2, wait: '@shows' }) + t.ar('M772,190 H922', [934, 190], { on: 2, wait: '@yes' }, GREEN) + t.mid(427, 172, '$20.25?', { on: 2, wait: '@amount' }, B) + t.mid(853, 172, 'Yes', { on: 2, wait: '@yes' }, t.G);
     s += t.ar('M324,312 H944', [956, 312], { on: 5, wait: '@again' }, RED) + t.mid(640, 296, 'The same key: nothing moves', { on: 5, now: ['5@no'], wait: '@no' }, t.G);
     s += t.duo(96, 402, 340, 'Pays, sends or deletes?', 'Then ask a person first', { on: 1, now: ['1@pays', '2@runs'], wait: '@care' }, NAVY, 0, { on: 1, wait: '@pays' }) + t.duo(470, 402, 340, 'The same call two times', 'A model can do that', { on: 3, now: ['3@two'], wait: '@same' }, RED, 0, { on: 3, wait: '@two' }) + t.duo(844, 402, 340, 'One key for one payment', 'Made before the question', { on: 4, now: ['4@key'], wait: '@key' }, '#7FA487', 0, { on: 4, wait: '@before' });
@@ -105,9 +105,9 @@
   S[18] = function () {
     var T = { rx: -11 }, at = function (x) { return Object.assign({ x: x, y: 196, z: 0 }, T); }, s = '', TY = 416, X = 96, F = { d: 50, r: 18 };
     var d = k.d3({ id: 'k18', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'p', t: 'Customer', sub: 'Asks', w: 212, h: 104, c: 'sky', f: F, at: at(206), path: [[0], [2, 'hop', L(2, '@customer', 0)]] },
-      { k: 'q', t: 'Model', sub: 'Reads the texts', w: 212, h: 104, c: 'violet', f: F, at: at(494), up: 30, path: [[2, 'drop', L(2, '@model', 0), 760]] },
-      { k: 'c', t: 'Your code', sub: 'Checks and works', w: 212, h: 104, c: 'blue', f: F, at: at(782), up: 30, path: [[3, 'drop', L(3, '@code', 0), 760]] },
+      { k: 'p', t: k.signed('person', 'Customer', 26), sub: 'Asks', w: 212, h: 104, c: 'sky', f: F, at: at(206), path: [[0], [2, 'hop', L(2, '@customer', 0)]] },
+      { k: 'q', t: k.signed('llm', 'Model', 26), sub: 'Reads the texts', w: 212, h: 104, c: 'violet', f: F, at: at(494), up: 30, path: [[2, 'drop', L(2, '@model', 0), 760]] },
+      { k: 'c', t: k.signed('source', 'Your code', 26), sub: 'Checks and works', w: 212, h: 104, c: 'blue', f: F, at: at(782), up: 30, path: [[3, 'drop', L(3, '@code', 0), 760]] },
       { k: 'r', t: 'Short result', sub: 'City Power: $20.25', w: 220, h: 104, c: 'mint', f: F, at: at(1070), up: 30, path: [[3, 'drop', L(3, '@sends', 0), 760]] }] });
     s += d.s + t.ar('M324,196 H364', [376, 196], { on: 2, wait: '@reads' }) + t.ar('M612,196 H652', [664, 196], { on: 3, wait: '@checks' }) + t.ar('M900,196 H936', [948, 196], { on: 3, wait: '@result' }, GREEN);
     s += t.paper(X, TY - 70, 1088, 224, 'Your turn: one tool of your own', NAVY, { on: 4, now: [], wait: 0 });

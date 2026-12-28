@@ -9,7 +9,7 @@
     s += w.phone(PX, 106, 250, { on: 0 }, { name: 'Support bot' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'Can I pay in euros?', o: { on: 1, now: ['1@euros'], wait: '@pay' } }, { t: 'I don’t have that information.', o: { on: 4, now: ['4@way'], wait: '@model' } }, { t: 'A person will help you.', o: { on: 5, now: ['5@person'], wait: '@person' } }]);
     s += w.card(M, 108, 380, ['The sources', 'late-fees, autopay'], { on: 1, wait: 0 }) + part(k.cross(M + 420, 134) + text(M + 446, 142, 'Nothing about euros', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@anything' })) + w.txt(M + 408, 182, 'The model can guess again', { on: 2, wait: '@guess' });
     s += w.ide(M, 232, MW, 164, 'prompt.txt', { on: 3, now: ['3@words'], wait: 0 }) + w.src(M + 12, 314, U, 5, 'If the sources do not answer the question, reply exactly:', { on: 3, wait: '@exact' }, 'add') + w.src(M + 12, 354, U, 6, C2.s('"I don’t have that information."'), { on: 3, now: ['3@information'], wait: '@have' }, 'add');
-    s += w.block(M, 452, 190, 70, 'Your code', '#DCE5F4', '#8DA3C4', { on: 5, now: ['5@code'], wait: '@code' }, 'code') + w.ar('M580,474 C640,474 640,450 704,450', [716, 450], { on: 5, wait: '@sends' }) + w.block(728, 418, 230, 64, 'A person', '#EDF3EC', '#7FA487', { on: 5, now: ['5@person'], wait: '@person' }) + w.ar('M580,502 C640,502 640,544 704,544', [716, 544], { on: 6, wait: '@writes' }) + w.block(728, 512, 230, 64, 'Log', '#EEF2FA', '#8DA3C4', { on: 6, now: ['6@log'], wait: '@log' }, 'doc');
+    s += w.block(M, 452, 190, 70, 'Your code', '#DCE5F4', '#8DA3C4', { on: 5, now: ['5@code'], wait: '@code' }, 'code') + w.ar('M580,474 C640,474 640,450 704,450', [716, 450], { on: 5, wait: '@sends' }) + w.block(728, 418, 230, 64, 'A person', '#EDF3EC', '#7FA487', { on: 5, now: ['5@person'], wait: '@person' }, 'person') + w.ar('M580,502 C640,502 640,544 704,544', [716, 544], { on: 6, wait: '@writes' }) + w.block(728, 512, 230, 64, 'Log', '#EEF2FA', '#8DA3C4', { on: 6, now: ['6@log'], wait: '@log' }, 'log');
     s += w.ltag('Missing page: euros', 728, 616, { on: 7, now: ['7@missing'], wait: '@shows' });
     return { s: s, dy: 2 };
   };
@@ -27,15 +27,15 @@
 
   // step 11: the check, and the test with three replies
   S[11] = function () {
-    var s = '', W = 560, U = W - 24, y = function (i) { return 188 + i * 38; }, R = 684, RW = 500, K = C2.k, f = C2.f;
+    k.dir = 'bill-app'; var s = '', W = 560, U = W - 24, y = function (i) { return 188 + i * 38; }, R = 684, RW = 500, K = C2.k, f = C2.f;
     s += w.ide(X, 108, W, 318, 'verify.py', { on: 0, now: ['1@code'] }, 'Python');
     [K('def') + ' ' + f('verify') + '(quotes, answer):', '    text = ' + f('small') + '(SOURCES)', '    ' + K('for') + ' quote ' + K('in') + ' quotes:', '        ' + K('if') + ' ' + f('small') + '(quote) ' + K('not in') + ' text:', '            ' + K('return') + ' WAY_OUT', '    ' + K('return') + ' answer'].forEach(function (q, i) { s += w.src(X + 12, y(i), U, i + 1, q, { on: 0, now: [['1@checks'], ['2@small'], ['2@looks'], ['2@quote', '4@missing'], ['4@blocks'], ['3@sees']][i] }); });
     s += w.note(X, 460, 'Short form of the code. The page has the full file.', { on: 1, wait: 0 });
-    s += w.block(X, 500, 270, 70, 'The customer', '#EDF3EC', '#7FA487', { on: 3, now: ['3@customer'], wait: '@there' }) + w.block(X + 290, 500, 270, 70, 'The way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@missing' }) + w.txt(X + 135, 606, 'each quote is there', { on: 3, wait: '@there' }, { a: 'middle', c: 'k' }) + w.txt(X + 425, 606, 'one is missing', { on: 4, wait: '@missing' }, { a: 'middle', c: 'k' });
-    s += w.term(R, 108, RW, 232, 'Terminal of Victor', { on: 5, now: ['5@tests'], wait: '@tests' }) + w.cmd(R + 12, 188, RW - 24, '$ python try_verify.py', { on: 5, wait: '@three' }) + w.cmd(R + 12, 226, RW - 24, 'real quote      -&gt; verified', { on: 6, now: ['6@real'], wait: '@real' }) + w.cmd(R + 12, 264, RW - 24, 'invented quote  -&gt; blocked', { on: 6, now: ['6@invented'], wait: '@invented' }) + w.cmd(R + 12, 302, RW - 24, 'reworded quote  -&gt; blocked', { on: 7, now: ['7@blocked'], wait: '@third' }, 1);
+    s += w.block(X, 500, 270, 70, 'The customer', '#EDF3EC', '#7FA487', { on: 3, now: ['3@customer'], wait: '@there' }, 'person') + w.block(X + 290, 500, 270, 70, 'The way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@missing' }) + w.txt(X + 135, 606, 'each quote is there', { on: 3, wait: '@there' }, { a: 'middle', c: 'k' }) + w.txt(X + 425, 606, 'one is missing', { on: 4, wait: '@missing' }, { a: 'middle', c: 'k' });
+    s += w.term(R, 108, RW, 232, 'Terminal of Victor', { on: 5, now: ['5@tests'], wait: '@tests' }) + w.typ('ty11', R + 12, 188, RW - 24, '$ python try_verify.py', { on: 5, wait: '@tests' }, L(5, '@tests', 500), 46) + w.cmd(R + 12, 226, RW - 24, 'real quote      -&gt; verified', { on: 6, now: ['6@real'], wait: '@real' }) + w.cmd(R + 12, 264, RW - 24, 'invented quote  -&gt; blocked', { on: 6, now: ['6@invented'], wait: '@invented' }) + w.cmd(R + 12, 302, RW - 24, '<tspan fill="#FFA39A">reworded quote  -&gt; blocked</tspan>', { on: 7, now: ['7@blocked'], wait: '@third' }, 1);
     s += w.paper(R, 372, RW, 198, 'Same meaning, other words', '#5B7195', { on: 7, now: ['7@words'], wait: '@other' }) + w.txt(R + 24, 470, 'A late fee of $30 applies …', { on: 7, wait: '@other' }) + w.ok(R + RW - 34, 462, { on: 7, wait: '@other' }) + w.txt(R + 24, 524, 'A $30 late fee applies when …', { on: 7, wait: '@meaning' }) + w.no(R + RW - 34, 516, { on: 7, wait: '@blocked' });
     s += w.ltag('Short, exact quotes', R, 610, { on: 8, now: ['8@exact'], wait: '@short' });
-    return { s: s };
+    return k.typed({ s: s }, 8);
   };
 
   // step 12: the lookup, and the setting that does not help
@@ -43,12 +43,12 @@
     var s = '', PX = 88;
     s += w.phone(PX, 106, 250, { on: 0 }, { name: 'Support bot' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'How much do I owe?', o: { on: 1, now: ['1@owe'], wait: '@how' } }, { t: 'You owe $84.20.', o: { on: 4, now: ['4@sentence'], wait: '@sentence' } }]);
     s += part(k.cross(414, 134) + text(440, 142, 'In no help page', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@help' })) + w.txt(700, 142, 'Different for each customer', { on: 2, wait: '@different' });
-    s += w.net(464, 268, .78, 'm12', { on: 3, now: ['3@model', '4@model'], wait: 0 }, 'Model') + w.ar('M540,250 H640', [652, 250], { on: 3, wait: '@ask' }) + w.ar('M652,292 H552', [540, 292], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(666, 236, 236, 74, 'get_balance', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@tool', '3@function'], wait: '@tool' }, 'code') + w.ar('M912,258 H960', [972, 258], { on: 4, wait: '@reads' }) + w.ar('M972,290 H924', [912, 290], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(984, 236, 200, 74, 'Database', '#F6E9E3', '#A06353', { on: 4, now: ['4@database'], wait: '@reads' }, 'data');
+    s += k.llm(464, 271, .9, 'm12', { on: 3, now: ['3@model', '4@model'], wait: 0 }) + w.ar('M540,250 H640', [652, 250], { on: 3, wait: '@ask' }) + w.ar('M652,292 H552', [540, 292], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(666, 236, 236, 74, 'get_balance', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@tool', '3@function'], wait: '@tool' }, 'code') + w.ar('M912,258 H960', [972, 258], { on: 4, wait: '@reads' }) + w.ar('M972,290 H924', [912, 290], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(984, 236, 200, 74, 'Database', '#F6E9E3', '#A06353', { on: 4, now: ['4@database'], wait: '@reads' }, 'database');
     s += w.tag('A tool: a function in your code', 784, 352, { on: 3, now: ['3@tool'], wait: '@function' }) + w.note(1184, 360, 'Example amount', { on: 4, wait: '@amount' }, 'end');
     s += w.paper(400, 408, 784, 200, 'The setting: temperature 0', '#C07F6E', { on: 5, now: ['5@temperature'], wait: '@setting' }) + w.txt(426, 506, 'Less random words', { on: 5, wait: '@less' });
     [0, 1, 2, 3].forEach(function (i) { s += w.block(426 + i * 136, 532, 122, 52, '$29', '#F6E9E3', '#C07F6E', { on: 6, now: [], wait: L(6, '@same') + i * 220 }); });
     s += w.no(996, 558, { on: 6, wait: '@wrong' }) + w.txt(1022, 566, 'Still wrong', { on: 6, wait: '@wrong' }, { s: bold + ';fill:' + BAD });
-    return { s: s, dy: 2, go: { 3: function (mv) { k.pulse('m12', mv, [L(3, '@model')]); } } };
+    return { s: s, dy: 2 };
   };
 
   // step 13: three boxes of glass for the replies, and the two models of the quiz
@@ -82,13 +82,13 @@
 
   // step 16: the whole picture
   S[16] = function () {
-    var s = '', Y = 214, G = { x: 296, y: Y, rx: -13, ry: -8 }, on = function (x) { return k.studio.on(G, { x: x, y: 2, z: -14 }); };
-    s += w.txt(X, 134, 'The prompt', { on: 0 }, B) + w.ar('M506,' + Y + ' H556', [568, Y], { on: 3, wait: 0 }) + w.net(638, Y - 6, .74, 'm16', { on: 0, now: ['3@model'] }, 'Model') + w.ar('M708,' + Y + ' H756', [768, Y], { on: 3, wait: '@answers' }) + w.block(780, Y - 37, 166, 74, 'The check', '#DCE5F4', '#8DA3C4', { on: 0, now: ['4@code', '4@looks'] }, 'code');
-    s += w.ar('M956,196 C990,196 970,160 996,160', [1008, 160], { on: 4, wait: '@answer' }, GREEN) + w.block(1020, 128, 164, 64, 'Answer', '#E3EFE3', '#7FA487', { on: 4, now: ['4@answer'], wait: '@answer' }) + w.ar('M956,232 C990,232 970,272 996,272', [1008, 272], { on: 4, wait: '@way' }) + w.block(1020, 240, 164, 64, 'Way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@way' });
+    var over = function (n, q) { return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:3px"><svg width="26" height="26" viewBox="-12 -12 24 24" style="overflow:visible">' + k.known(n, 0, 0, 24) + '</svg>' + q + '</span>'; }, s = '', Y = 214, G = { x: 296, y: Y, rx: -13, ry: -8 }, on = function (x) { return k.studio.on(G, { x: x, y: 2, z: -14 }); };
+    s += w.txt(X, 134, 'The prompt', { on: 0 }, B) + w.ar('M506,' + Y + ' H556', [568, Y], { on: 3, wait: 0 }) + k.llm(638, Y, .86, 'm16', { on: 0, now: ['3@model'] }) + w.ar('M708,' + Y + ' H756', [768, Y], { on: 3, wait: '@answers' }) + w.block(780, Y - 37, 166, 74, 'The check', '#DCE5F4', '#8DA3C4', { on: 0, now: ['4@code', '4@looks'] }, 'code');
+    s += w.ar('M956,196 C990,196 970,160 996,160', [1008, 160], { on: 4, wait: '@answer' }, GREEN) + w.block(1020, 128, 164, 64, 'Answer', '#E3EFE3', '#7FA487', { on: 4, now: ['4@answer'], wait: '@answer' }, 'answer') + w.ar('M956,232 C990,232 970,272 996,272', [1008, 272], { on: 4, wait: '@way' }) + w.block(1020, 240, 164, 64, 'Way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@way' });
     s += w.ltag('Not all wrong answers, but many of them', X, 356, { on: 5, now: ['5@stop'], wait: '@many' });
     s += w.paper(X, 420, 1088, 196, 'Your turn, with a bot of your own', NAVY, { on: 6, wait: 0 });
     [['Ask for a missing fact', 'One that you never gave', 6, '@ask', '@never'], ['Add one source', 'And the way out', 7, '@add', '@way'], ['Ask again', 'The same question', 7, '@ask', '@same']].forEach(function (q, i) { var x = 124 + i * 362; s += h.num(x + 14, 526, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, 534, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, 572, q[1], { on: q[2], wait: q[4] }, { c: 'k' }); });
-    var D = k.blocks('w16', [{ k: 'g', glass: 1, w: 384, h: 102, d: 60, p: G, b: 1, at: L(1, '@whole'), way: 'side', dx: 100 }, { k: 's', t: 'Sources', w: 114, h: 70, c: 'sand', p: on(-122), b: 2, at: L(2, '@sources'), hop: [[3, L(3, '@copies')]] }, { k: 'r', t: 'Rules', w: 92, h: 70, c: 'violet', p: on(-14), b: 2, at: L(2, '@rules') }, { k: 'q', t: 'Question', w: 124, h: 70, c: 'sky', p: on(100), b: 2, at: L(2, '@question'), hop: [[3, L(3, '@answers')]] }], { on: 0 }, [2600, '45% 30%']);
-    return { s: s + D.s, dy: 2, go: D.all(7, { 3: function (mv) { k.pulse('m16', mv, [L(3, '@copies')]); } }) };
+    var D = k.blocks('w16', [{ k: 'g', glass: 1, w: 384, h: 102, d: 60, p: G, b: 1, at: L(1, '@whole'), way: 'side', dx: 100 }, { k: 's', t: over('document', 'Sources'), w: 114, h: 70, c: 'sand', p: on(-122), b: 2, at: L(2, '@sources'), hop: [[3, L(3, '@copies')]] }, { k: 'r', t: over('prompt', 'Rules'), w: 92, h: 70, c: 'violet', p: on(-14), b: 2, at: L(2, '@rules') }, { k: 'q', t: over('question', 'Question'), w: 124, h: 70, c: 'sky', p: on(100), b: 2, at: L(2, '@question'), hop: [[3, L(3, '@answers')]] }], { on: 0 }, [2600, '45% 30%']);
+    return { s: s + D.s, dy: 2, go: D.all(7) };
   };
 })();

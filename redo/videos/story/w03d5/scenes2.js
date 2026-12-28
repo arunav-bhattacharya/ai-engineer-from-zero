@@ -8,15 +8,15 @@
 
   // step 11: the real run
   S[11] = function () {
-    var s = '', X = 96, W = 590, R = 716, RW = 468, ln = function (y, q, o, bad) { return w.cmd(X + 14, y, W - 28, q, o, bad); };
-    s += w.term(X, 112, W, 440, 'Terminal', { on: 0, now: [] }) + ln(186, '$ uv run python pay_twice.py', { on: 0, now: ['1@tests'] });
+    k.dir = 'bill-app'; var s = '', X = 96, W = 590, R = 716, RW = 468, ln = function (y, q, o, bad) { return w.cmd(X + 14, y, W - 28, q, o, bad); };
+    s += w.term(X, 112, W, 440, 'Terminal', { on: 0, now: [] }) + w.typ('ty11', X + 14, 186, W - 28, '$ uv run python pay_twice.py', { on: 1, now: [], wait: 0 }, L(1, '@tests') + 100, 45);
     [['no key', 2, '@without', '@second', 'pay_2, payments: 2'], ['a new key in each try', 3, '@new', '@payment', 'pay_2, payments: 2'], ['the same key', 4, '@same', '@one', 'pay_1, payments: 1']].forEach(function (q, i) { var y = 234 + i * 110, g = i === 2;
       s += ln(y, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }) + ln(y + 32, no('  try 1: ReadTimeout, no reply'), { on: q[1], wait: L(q[1], q[2]) + 350 }) + ln(y + 64, (g ? yes : no)('  try 2: 200 ' + q[4]), { on: q[1], now: [q[1] + q[3]], wait: q[3] }); });
     [['No key', 2, '@without', '@second'], ['A new key', 3, '@new', '@payment'], ['The same key', 4, '@same', '@one']].forEach(function (q, i) { var y = 112 + i * 104, g = i === 2;
       s += part('<rect class="hl" x="' + (R - 6) + '" y="' + (y - 6) + '" width="' + (RW + 12) + '" height="100" rx="13"/><rect class="sheet" x="' + R + '" y="' + y + '" width="' + RW + '" height="88" rx="12"/>' + text(R + 24, y + 53, q[0], B), KP({ on: q[1], now: [q[1] + q[2]], wait: q[2] })) + w.block(R + 196, y + 18, 120, 52, '$62.40', g ? OK[0] : BLUE[0], g ? OK[1] : BLUE[1], { on: q[1], wait: L(q[1], q[2]) + 350 }) + (g ? w.ok(R + RW - 50, y + 44, { on: q[1], wait: q[3] }) : w.block(R + 328, y + 18, 120, 52, '$62.40', BAD[0], BAD[1], { on: q[1], now: [q[1] + q[3]], wait: q[3] })); });
     s += part(k.note(X, 588, 'A real run on our computer. The money is not real'), KP({ on: 1, wait: '@small' }));
     s += k.duo(R, 432, RW, 'Make the key one time', 'Send this key with each try', { on: 5, now: [5], wait: '@makes' }) + k.duo(R, 540, RW, 'A question to the model', 'It moves no money: no key', { on: 6, now: [6], wait: '@question' }, '#5E9698');
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 6);
   };
 
   // step 12: three places in the code, each one tries three times
@@ -40,19 +40,19 @@
 
   // step 14: the fake server, the test, the pull request
   S[14] = function () {
-    var s = '', X = 96, W = 600, R = 724, RW = 460, T = [['It fails two times', [CLAY, CLAY, '#6FB08D'], 'An answer', 3, '@three', '@answer'], ['It fails all the time', [CLAY, CLAY, CLAY], 'Stop', 4, '@fail', '@stops'], ['The reply gets lost', ['#8DA3C4', '#6FB08D'], 'One payment', 5, '@two', '@one']];
-    s += w.term(X, 112, W, 150, 'Terminal', { on: 0, now: ['2@fake'] }) + w.cmd(X + 14, 186, W - 28, '$ uv run python fake_errors.py', { on: 2, now: ['2@starts'], wait: '@starts' }) + w.cmd(X + 14, 224, W - 28, yes('fake server at http://127.0.0.1:8099'), { on: 2, wait: '@server' });
-    s += w.cmd(X + 14, 186, W - 28, '<tspan fill="#9A9A96"># how do you test a bad evening?</tspan>', { on: 1, off: '2@starts', wait: '@test' });
-    T.forEach(function (q, i) { var y = 290 + i * 78; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="76" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="64" rx="12"/>' + text(X + 24, y + 41, q[0], B), KP({ on: i ? q[3] : 2, now: [q[3] + q[4]], wait: i ? 0 : '@fails' }));
+    k.dir = 'bill-app'; var s = '', X = 96, W = 600, R = 724, RW = 460, T = [['It fails two times', [CLAY, CLAY, '#6FB08D'], 'An answer', 3, '@three', '@answer'], ['It fails all the time', [CLAY, CLAY, CLAY], 'Stop', 4, '@fail', '@stops'], ['The reply gets lost', ['#8DA3C4', '#6FB08D'], 'One payment', 5, '@two', '@one']];
+    s += w.term(X, 112, W, 150, 'Terminal', { on: 0, now: ['2@fake'] }) + w.typ('ty14', X + 14, 186, W - 28, '$ uv run python fake_errors.py', { on: 2, now: [], wait: 440 }, 530, 42) + w.cmd(X + 14, 224, W - 28, yes('fake server at http://127.0.0.1:8099'), { on: 2, wait: L(2, '@server') + 220 });
+    s += w.cmd(X + 14, 186, W - 28, '<tspan fill="#9A9A96"># how do you test a bad evening?</tspan>', { on: 1, off: 2, wait: '@test' });
+    T.forEach(function (q, i) { var y = 286 + i * 72; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="76" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="64" rx="12"/>' + text(X + 24, y + 41, q[0], B), KP({ on: i ? q[3] : 2, now: [q[3] + q[4]], wait: i ? 0 : '@fails' }));
       s += q[1].map(function (c, j) { return part('<rect x="' + (X + 290 + j * 40) + '" y="' + (y + 16) + '" width="32" height="32" rx="8" fill="' + c + '"/>', KP({ on: q[3], wait: L(q[3], q[4]) + j * 260 })); }).join('') + w.txt(X + W - 24, y + 41, q[2], { on: q[3], wait: q[5] }, { a: 'end', s: 'font-weight:650' }); });
-    s += w.term(X, 532, W, 104, 'Terminal', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 610, W - 28, '$ pytest -q test_retries.py   ' + yes('3 passed'), { on: 5, now: ['5@passes'], wait: '@passes' });
+    s += w.term(X, 508, W, 134, 'Terminal', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 580, W - 28, '$ uv run pytest -q test_retries.py', { on: 5, now: [], wait: 100 }) + w.cmd(X + 14, 616, W - 28, yes('3 passed'), { on: 5, now: ['5@passes'], wait: '@passes' });
     // the pull request: Open, then Merged
     var pr = w.pr(R, 112, RW, 330, 'Retry in one layer', 59, { on: 6, now: ['6@pull'], wait: 0 }), a = pr.indexOf('<rect x="' + (R + RW - 116) + '"'), b = pr.indexOf('<path d="M' + R + ',167', a); if (a > 0 && b > 0) pr = pr.slice(0, a) + pr.slice(b);
     var pill = function (q, c, n, o) { var x = R + RW - 16 - n; return part('<g class="own"><rect x="' + x + '" y="124" width="' + n + '" height="32" rx="16" fill="' + c + '"/>' + k.real.pull(x + 20, 140, '#fff') + '<text x="' + (x + 36) + '" y="147" style="font-size:20px;font-weight:600;fill:#fff">' + q + '</text></g>', KP(o)); };
     s += pr + pill('Open', '#1F883D', 100, { on: 6, off: '6@merges', wait: 0 }) + pill('Merged', '#8250DF', 122, { on: 6, wait: '@merges' });
     s += w.txt(R + 24, 210, 'Fixes #58: paid two times', { on: 6, wait: 100 }) + w.approved(R + 24, 262, 'All checks have passed', { on: 6, wait: '@checks' }) + w.approved(R + 24, 316, 'A colleague approved', { on: 6, wait: '@colleague' }) + part(k.note(R + 24, 414, 'Example pull request'), KP({ on: 6, wait: 100 }));
     s += w.who('Victor', R + 230, 380, 1.7, { on: 0, off: 6, now: ['2@victor', '3@he'] });
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 15: three questions in order

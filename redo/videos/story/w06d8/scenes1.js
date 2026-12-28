@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.w, h = k.h, w = k.work, o = t.o, L = t.L, part = k.part, draw = k.draw, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#F5ECDB', '#CDB88E'], VIO = ['#EDE6F6', '#BBA7DB'];
-  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  var no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
   t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes, kw: kw, st: st };
 
   S[2] = function () {
@@ -43,10 +43,10 @@
 
   // step 5: the five stages, and the names in both frameworks
   S[5] = function () {
-    var s = '', X = 96, W = 1088, C = [X + 210, X + 544, X + 878], H = 76, Q = [['Load the pages', 'loader', 'reader', 2, '@loads'], ['Cut them into pieces', 'text splitter', 'node parser', 2, '@cuts'], ['Turn pieces into numbers', 'embeddings', 'embedding', 2, '@numbers'], ['Search the best pieces', 'vector store', 'retriever', 3, '@searches'], ['Write the answer', 'chat model', 'query engine', 3, '@writes']];
+    var s = '', X = 96, W = 1088, C = [X + 210, X + 544, X + 878], H = 76, Q = [['Load the pages', 'loader', 'reader', 2, '@loads', 'document'], ['Cut them into pieces', 'text splitter', 'node parser', 2, '@cuts', 'chunk'], ['Turn pieces into numbers', 'embeddings', 'embedding', 2, '@numbers', 'embedding'], ['Search the best pieces', 'vector store', 'retriever', 3, '@searches', 'find'], ['Write the answer', 'chat model', 'query engine', 3, '@writes', 'llm']];
     s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="462" rx="12"/>' + text(C[1], 154, 'The bot of Grace', { a: 'middle', s: w.bold }) + '<path d="M' + (X + 24) + ',174 H' + (X + W - 24) + '" stroke="#DCE4F1" stroke-width="2"/>', KP({ on: 0, now: [] })) + w.txt(C[0], 154, 'LangChain', { on: 4, now: ['4@framework'], wait: 0 }, { a: 'middle', s: w.bold }) + w.txt(C[2], 154, 'LlamaIndex', { on: 4, now: ['4@framework'], wait: 200 }, { a: 'middle', s: w.bold });
     Q.forEach(function (q, i) { var y = 184 + i * H, g = function (j) { return { on: 4, now: i === 1 ? ['5' + (j ? '@parser' : '@splitter')] : [], wait: L(4, '@part') + i * 180 + j * 90 }; };
-      s += w.block(C[1] - 175, y + 4, 350, 60, q[0], BLUE[0], BLUE[1], { on: q[3], now: [q[3] + q[4]], wait: q[4] }) + w.block(C[0] - 128, y + 4, 268, 60, q[1], OK[0], OK[1], g(0)) + w.block(C[2] - 140, y + 4, 280, 60, q[2], VIO[0], VIO[1], g(1)); });
+      s += w.block(C[1] - 175, y + 4, 350, 60, q[0], BLUE[0], BLUE[1], { on: q[3], now: [q[3] + q[4]], wait: q[4] }, q[5]) + w.block(C[0] - 128, y + 4, 268, 60, q[1], OK[0], OK[1], g(0)) + w.block(C[2] - 140, y + 4, 280, 60, q[2], VIO[0], VIO[1], g(1)); });
     Q.forEach(function (q, i) { s += k.num(X + 48, 184 + i * H + 34, i + 1, { on: 1, wait: L(1, '@five') + i * 180 }); });
     s += w.txt(X, 618, 'The same way to an answer.', { on: 6, now: ['6@same'], wait: '@way' }, B) + w.txt(X + 340, 618, 'You save the code between the parts.', { on: 6, now: ['6@code'], wait: '@saves' });
     return { s: s, dy: 2 };
@@ -57,7 +57,7 @@
     var s = '', X = 96, W = 690, R = 806, RW = 378, src = function (i, q, op) { return w.src(X + 12, 194 + i * 40, W - 24, i + 1, q, op); };
     s += w.ide(X, 112, W, 246, 'fw/lc_rag.py', { on: 0, now: ['1@langchain'] });
     [['langchain.chat_models', 'init_chat_model'], ['langchain_core...', 'InMemoryVectorStore'], ['langchain_ollama', 'OllamaEmbeddings'], ['langchain_text_splitters', '...']].forEach(function (q, i) { s += src(i, kw('from') + ' ' + q[0] + ' ' + kw('import') + ' ' + q[1], { on: 1, now: ['1@four'].concat(i === 2 ? ['4@embedding', '6@part'] : []), wait: L(1, '@family') + i * 260 }); });
-    s += k.duo(R, 112, RW, 'An agent', 'It chooses its next step', { on: 2, now: ['2@agent'], wait: '@agent' }, '#84749B', 0, { on: 2, wait: '@chooses' }) + k.duo(R, 234, RW, 'Her bot', 'Always: search, then answer', { on: 3, now: ['3@always'], wait: 0 }, '#7FA487') + w.no(R + RW - 34, 144, { on: 3, wait: '@no' });
+    s += k.duoI('agent', R, 112, RW, 'An agent', 'It chooses its next step', { on: 2, now: ['2@agent'], wait: '@agent' }, 0, { on: 2, wait: '@chooses' }) + k.duo(R, 234, RW, 'Her bot', 'Always: search, then answer', { on: 3, now: ['3@always'], wait: 0 }, '#7FA487') + w.no(R + RW - 34, 144, { on: 3, wait: '@no' });
     s += part('<rect class="sheet" x="' + X + '" y="386" width="1088" height="116" rx="12"/>', KP({ on: 4, wait: '@prefix' })) + w.txt(X + 26, 430, 'A question:', { on: 4, wait: '@prefix' }, B) + w.chip(X + 180, 422, 560, 'search_query: How much is the late fee?', { on: 4, now: ['4@prefix', '5@question'], wait: L(4, '@prefix') + 200 }) + w.txt(X + 26, 478, 'A page:', { on: 5, wait: '@page' }, B) + w.chip(X + 180, 470, 560, 'search_document: The late fee is $30.', { on: 5, now: ['5@page'], wait: '@page' }) + w.txt(X + 770, 454, 'The prefix comes first', { on: 5, now: ['5@prefix'], wait: '@prefix' });
     s += w.block(X, 530, 532, 78, 'LangChain adds no prefix, and says nothing', BAD[0], BAD[1], { on: 6, now: ['6@error'], wait: 0 }) + w.block(652, 530, 532, 78, 'Grace adds it in a small class', OK[0], OK[1], { on: 6, now: ['6@herself'], wait: '@adds' });
     return { s: s, dy: 2 };

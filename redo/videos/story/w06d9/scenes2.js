@@ -8,7 +8,7 @@
     s += w.term(X, 112, W, 366, 'psql', { on: 0, now: ['1@database'] });
     s += ln(188, 'CREATE ROLE report_bot LOGIN;', { on: 1, now: ['2@user'], wait: '@place' }) + ln(226, 'GRANT SELECT ON v_payments TO report_bot;', { on: 2, now: ['2@right', '2@read'], wait: '@gives' });
     s += ln(280, 'bill=&gt; SELECT sum(amount_usd) FROM v_payments;     ' + yes('(1 row)'), { on: 3, now: ['3@works'], wait: '@tries' }) + ln(332, 'bill=&gt; SELECT card_last4 FROM payment_methods;', { on: 4, now: ['4@card'], wait: '@asks' }) + ln(368, no('ERROR:  permission denied for table payment_methods'), { on: 4, now: ['4@permission'], wait: '@postgres' }, 1) + ln(414, 'bill=&gt; DELETE FROM v_payments;', { on: 5, now: ['5@delete'], wait: '@tries' }) + ln(450, no('ERROR:  permission denied for view v_payments'), { on: 5, now: ['5@same'], wait: '@gets' }, 1);
-    s += k.duo(X, 506, 532, 'A rule in the prompt', 'A request: the model can miss it', { on: 6, now: ['6@prompt'], wait: 0 }, CLAY, 0, { on: 6, wait: '@request' }) + k.duo(652, 506, 532, 'A right in the database', 'The model cannot change it', { on: 6, now: ['6@model'], wait: '@model' }, '#7FA487', 0, { on: 6, wait: '@cannot' });
+    s += k.duoI('prompt', X, 506, 532, 'A rule in the prompt', 'A request: the model can miss it', { on: 6, now: ['6@prompt'], wait: 0 }, 0, { on: 6, wait: '@request' }) + k.duoI('database', 652, 506, 532, 'A right in the database', 'The model cannot change it', { on: 6, now: ['6@model'], wait: '@model' }, 0, { on: 6, wait: '@cannot' });
     return { s: s, dy: 0 };
   };
 
@@ -63,10 +63,10 @@
     s += part('<rect class="hl" x="' + (X - 6) + '" y="106" width="' + (W + 12) + '" height="342" rx="16"/><rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="330" rx="12"/>' + text(X + 24, 152, 'Water in each month (m³)', B) + '<path d="M' + (X + 24) + ',396 H' + (X + W - 24) + '" stroke="#C3CAD8" stroke-width="1.4"/>', KP({ on: 0, now: ['1@bill'] }));
     s += U.map(function (u, i) { var x = X + 28 + i * 41; return part('<rect x="' + x + '" y="' + (396 - u * 9.4) + '" width="29" height="' + u * 9.4 + '" rx="6" fill="' + (i === 6 ? '#4680DB' : '#A9C3F0') + '"/>' + text(x + 14.5, 424, M[i], { a: 'middle' }), KP({ on: 1, now: [], wait: L(1, '@chart') + i * 90 })); }).join('');
     s += w.ar('M608,170 H696', [708, 170], { on: 2, wait: '@takes' }, CLAY) + k.duo(X2, 122, W2, 'The text of this page', '0 characters', { on: 2, now: ['2@text'], wait: '@takes' }, CLAY, 0, { on: 2, wait: '@zero' });
-    s += w.ar('M608,316 H652', [664, 316], { on: 3, wait: '@model' }) + w.net(726, 306, .6, 'n14', { on: 3, now: ['3@model'], wait: '@model' }, 'Reads images') + w.ar('M790,306 H818', [830, 306], { on: 4, wait: '@writes' }, GREEN) + k.duo(844, 262, 340, 'Its description', 'July: the highest use', { on: 4, now: ['4@writes', '4@sentence'], wait: '@writes' }, '#7FA487', 0, { on: 4, wait: '@july' });
+    s += w.ar('M608,316 H652', [664, 316], { on: 3, wait: '@model' }) + k.llm(726, 306, .84, 'n14', { on: 3, now: ['3@model'], wait: '@model' }, 'Reads images') + w.ar('M790,306 H818', [830, 306], { on: 4, wait: '@writes' }, GREEN) + k.duo(844, 262, 340, 'Its description', 'July: the highest use', { on: 4, now: ['4@writes', '4@sentence'], wait: '@writes' }, '#7FA487', 0, { on: 4, wait: '@july' });
     s += t.msg(X, 502, ['In which month did I use the most water?'], { on: 5, now: ['5@question'], wait: '@question' }) + w.ar('M' + (X + 560) + ',526 H1012 V384', [1012, 372], { on: 5, wait: '@finds' }, GREEN, { a: -90 }) + w.block(X, 570, 532, 60, 'You used the most water in July', OK[0], OK[1], { on: 5, now: ['5@chart'], wait: '@chart' });
     s += part(k.small(1184, 612, 'qwen3.5:4b, a real run on an example chart', 'end'), KP({ on: 4, wait: '@writes' }));
-    return { s: s, dy: 0, go: { 3: function (mv) { k.pulse('n14', mv, [L(3, '@model')]); } } };
+    return { s: s, dy: 0 };
   };
 
   S[15] = function () {

@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.w, q9 = k.q9, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#F5ECDB', '#CDB88E'], VIO = ['#EDE6F6', '#BBA7DB'];
-  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  var no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
   t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes, kw: kw, st: st };
 
   S[2] = function () {
@@ -34,19 +34,19 @@
   };
 
   S[4] = function () {
-    var s = '', Q = [['The four letters', 'Only some houses', 'The texts of a search', 'Only some rows', 1, '@letters', '@search'], ['The street book', 'Every house', 'The database', 'Every row', 1, '@street', '@database'], ['The request slip', 'It asks for one book', 'The query', 'It asks for some rows', 2, '@slip', '@query'], ['The archivist', 'She reads the slip first', 'The check in the code', 'It reads the query first', 2, '@archivist', '@code']];
-    Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duo(726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]], wait: q[6] }, '#8DA3C4'); });
+    var s = '', Q = [['The four letters', 'Only some houses', 'The texts of a search', 'Only some rows', 1, '@letters', '@search', 'find'], ['The street book', 'Every house', 'The database', 'Every row', 1, '@street', '@database', 'database'], ['The request slip', 'It asks for one book', 'The query', 'It asks for some rows', 2, '@slip', '@query', 'request'], ['The archivist', 'She reads the slip first', 'The check in the code', 'It reads the query first', 2, '@archivist', '@code', 'source']];
+    Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duoI(q[7], 726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]], wait: q[6] }); });
     s += w.block(150, 556, 490, 66, 'Daniel counts the houses himself', SAND[0], SAND[1], { on: 3, now: ['3@counted'], wait: '@daniel' }) + w.block(656, 556, 490, 66, 'The database counts and adds for you', OK[0], OK[1], { on: 4, now: ['4@adds'], wait: '@database' });
     return { s: s, dy: 0 };
   };
 
   // step 5: write, check and run, answer
   S[5] = function () {
-    var s = '', X = [96, 480, 864], W = 320, C = ['#84749B', '#7FA487', '#84749B'], Q = [['Write', 'The model', 1, '@model', '@writes'], ['Check and run', 'Your code', 3, '@code', '@checks'], ['Answer', 'The model', 4, '@model', '@writes']];
-    Q.forEach(function (q, i) { s += k.num(X[i] + 16, 126, i + 1, { on: 1, wait: L(1, '@three') + i * 220 }) + k.duo(X[i], 158, W, q[0], q[1], { on: q[2], now: [q[2] + q[3]].concat(i === 1 ? ['5@code'] : ['5@model']), wait: i ? 0 : '@first' }, C[i]) + (i ? w.ar('M' + (X[i] - 54) + ',205 H' + (X[i] - 24), [X[i] - 12, 205], { on: q[2], wait: 0 }) : ''); });
+    var s = '', X = [96, 480, 864], W = 320, Q = [['Write', 'The model', 1, '@model', '@writes'], ['Check and run', 'Your code', 3, '@code', '@checks'], ['Answer', 'The model', 4, '@model', '@writes']];
+    Q.forEach(function (q, i) { s += k.num(X[i] + 16, 126, i + 1, { on: 1, wait: L(1, '@three') + i * 220 }) + k.duoI(i === 1 ? 'source' : 'llm', X[i], 158, W, q[0], q[1], { on: q[2], now: [q[2] + q[3]].concat(i === 1 ? ['5@code'] : ['5@model']), wait: i ? 0 : '@first' }) + (i ? w.ar('M' + (X[i] - 54) + ',205 H' + (X[i] - 24), [X[i] - 12, 205], { on: q[2], wait: 0 }) : ''); });
     s += t.msg(X[0], 284, ['How much for water?'], { on: 1, now: ['1@question'], wait: '@question' }) + w.chip(X[0], 372, W, 'SELECT SUM(...) ...', { on: 1, now: ['1@query', '2@sql'], wait: '@query' }) + w.txt(X[0], 430, 'Text to SQL', { on: 2, now: ['2@text'], wait: '@called' }, B);
-    s += w.ok(X[1] + 16, 302, { on: 3, wait: '@checks' }) + w.txt(X[1] + 44, 310, 'One read request?', { on: 3, wait: '@checks' }) + w.ar('M640,332 V392', [640, 404], { on: 3, wait: '@runs' }, NAVY, { a: 90 }) + q9.db(640, 494, { on: 3, now: ['2@database', '4@database'], wait: '@runs' });
-    s += w.ar('M708,494 C790,494 800,360 852,330', [862, 324], { on: 4, wait: '@number' }, GREEN, { a: -30 }) + w.block(X[2], 284, 130, 66, '466', OK[0], OK[1], { on: 4, now: ['4@number'], wait: '@number' }) + t.msg(X[2], 384, ['$466 for water.'], { on: 4, now: ['4@sentence'], wait: '@sentence' }, { fill: '#fff' });
+    s += w.ok(X[1] + 16, 302, { on: 3, wait: '@checks' }) + w.txt(X[1] + 44, 310, 'One read request?', { on: 3, wait: '@checks' }) + w.ar('M640,332 V392', [640, 404], { on: 3, wait: '@runs' }, NAVY, { a: 90 }) + part('<rect class="hl" x="580" y="418" width="120" height="120" rx="27"/>' + k.known('database', 640, 478, 104) + label(640, 566, 'Database'), KP({ on: 3, now: ['2@database', '4@database'], wait: '@runs' }));
+    s += w.ar('M710,478 C790,478 800,360 852,330', [862, 324], { on: 4, wait: '@number' }, GREEN, { a: -30 }) + w.block(X[2], 284, 130, 66, '466', OK[0], OK[1], { on: 4, now: ['4@number'], wait: '@number' }) + t.msg(X[2], 384, ['$466 for water.'], { on: 4, now: ['4@sentence'], wait: '@sentence' }, { fill: '#fff' });
     s += w.ok(X[0] + 14, 520, { on: 5, wait: '@never' }) + w.txt(X[0] + 42, 528, 'The model never', { on: 5, now: ['5@never'], wait: '@never' }, B) + w.txt(X[0] + 42, 562, 'touches the database', { on: 5, wait: '@database' }, B) + k.duo(X[2], 474, W, 'It only writes a text', 'Your code decides', { on: 5, now: ['5@text'], wait: '@writes' }, '#8DA3C4', 0, { on: 5, wait: '@decides' });
     return { s: s, dy: 2 };
   };

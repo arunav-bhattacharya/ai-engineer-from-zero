@@ -18,8 +18,8 @@
   S[3] = function () {
     var s = '', V = 532, X = [96, 652];
     s += w.chip(96, 122, 1088, 'search  how much is it?', { on: 0, now: ['1@bot'] });
-    s += t.win(X[0], 172, V, 230, 'Search by words', 'data', { on: 2, now: ['2@words'], wait: 0 }) + t.txt(X[0] + 24, 272, 'how, much, is, it: too common', { on: 2, wait: '@help' }) + t.txt(X[0] + 24, 322, 'Found: nothing', { on: 2, now: [], wait: '@common+500' }, t.BAD);
-    s += t.win(X[1], 172, V, 230, 'Search by meaning', 'model', { on: 3, now: ['3@meaning'], wait: 0 });
+    s += t.win(X[0], 172, V, 230, 'Search by words', 'find', { on: 2, now: ['2@words'], wait: 0 }) + t.txt(X[0] + 24, 272, 'how, much, is, it: too common', { on: 2, wait: '@help' }) + t.txt(X[0] + 24, 322, 'Found: nothing', { on: 2, now: [], wait: '@common+500' }, t.BAD);
+    s += t.win(X[1], 172, V, 230, 'Search by meaning', 'find', { on: 3, now: ['3@meaning'], wait: 0 });
     [['Late fee', '$30', '@prices'], ['Returned payment', '$25', '@prices+300'], ['Limits', '$1 to $10,000', '@prices+600']].forEach(function (r, i) { s += t.row(X[1], 268 + i * 46, V, r[0], r[1], { on: 3, now: ['3@other'], wait: r[2] }, t.BAD); });
     s += t.duo(96, 424, 1088, 'The search is fine. The question is not', 'No subject, so there is nothing to look for', { on: 4, now: ['4@search', '4@bad'], wait: 0 }, NAVY, 0, { on: 4, wait: '@bad' });
     var items = []; for (var i = 0; i < 10; i++) { var bad = [3, 4, 7, 8].indexOf(i) >= 0; items.push({ k: 'q' + i, t: i + 1, w: 46, h: 40, c: 'white', c2: bad ? 'clay' : 'mint', f: { d: 22, r: 10, fs: 22 }, at: { x: 124 + i * 58, y: 578, rx: -13 }, up: 70, path: [[5, 'drop', L(5, '@ten', 0) + i * 70, 520]] }); }
@@ -59,7 +59,7 @@
       { k: 'a', t: 'Can I pay with a debit card?', w: 456, h: 48, c: 'sky', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: -36, path: [[0], [2, 'hop', L(2, '@last', 0)]] },
       { k: 'b', t: 'Yes. Debit card payments also post faster.', w: 456, h: 48, c: 'white', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: 23, path: [[0], [2, 'hop', L(2, '@last', -250)]] },
       { k: 'c', t: 'how much is it?', w: 456, h: 48, c: 'blue', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: 82, path: [[0], [1, 'hop', L(1, '@four', 0)], [2, 'hop', L(2, '@question', 100)]] },
-      { k: 'm', t: 'Small model', w: 176, h: 140, c: 'violet', f: { d: 60, r: 26, fs: 25 }, at: at(736, 232), path: [[0], [3, 'hop', L(3, '@model', 0)]] },
+      { k: 'm', t: k.over('llm', 'Small model', 54), w: 176, h: 140, c: 'violet', f: { d: 60, r: 26, fs: 25 }, at: at(736, 232), path: [[0], [3, 'hop', L(3, '@model', 0)]] },
       { k: 'q', t: 'How much does it cost to use a debit card?', w: 560, h: 64, c: 'mint', f: { d: 40, r: 20, fs: 25 }, at: at(640, 420, 30), up: 150, path: [[4, 'drop', L(4, '@how', -150), 900], [5, 'hop', L(5, '@standalone', 0)]] }] });
     var s = d.s, X = 96;
     s += t.ar('M606,232 H628', [640, 232], { on: 3, now: ['3@gets'], wait: '@gets' }) + t.duo(850, 186, 334, 'The task', 'Make it clear alone', { on: 3, now: ['3@task'], wait: '@task' }, '#84749B', 0, { on: 3, wait: '@sense' });

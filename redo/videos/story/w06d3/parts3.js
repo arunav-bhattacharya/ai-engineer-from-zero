@@ -36,6 +36,8 @@
     for (n = 0; n <= (q.n || 8); n++) go[n] = run(n);
     return { s: s, go: go };
   };
+  // a known sign over its word, for the front of a solid block. st: 'dead' or 'new'
+  k.over = function (name, s, z, st) { return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:5px;line-height:1.15"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(name, 0, 0, 24, { state: st }) + '</svg>' + s + '</span>'; };
   // two sets of go in one step
   k.both = function (a, b) { var r = {}, n; for (n in a) r[n] = a[n]; for (n in b) (function (n) { var f = r[n], h = b[n]; r[n] = f ? function (mv) { f(mv); h(mv); } : h; })(n); return r; };
 })();

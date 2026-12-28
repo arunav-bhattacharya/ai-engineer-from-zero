@@ -5,13 +5,13 @@
 
   // step 10: three tests, then a fault on purpose
   S[10] = function () {
-    var s = '', X = 96, W = 1088, y = function (i) { return 182 + i * 36; };
+    k.dir = 'bill-app'; var s = '', X = 96, W = 1088, y = function (i) { return 182 + i * 36; };
     s += t.duo(X, 176, 532, 'A check is code', 'It can have a fault too', { on: 1, off: 2, now: ['1@code'], wait: 0 }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@fault' }) + t.duo(652, 176, 532, 'A fault in the check', 'The same wrong result each time', { on: 1, off: 2, now: ['1@wrong'], wait: '@gives' }, RED, t.BAD, { on: 1, off: 2, wait: '@wrong' });
     s += t.ide(X, 106, W, 262, 'evals/test_checks.py', { on: 2, now: ['2@tests'], wait: 0 });
     [[C.k('def') + ' ' + C.f('test_fact') + '():', 2, '@tests', ['2@tests']], ['    ' + C.k('assert') + ' check(must=' + C.s('"$30"') + ', answer=' + C.s('"The fee is $30."') + ')', 3, '@good', ['3@good']], ['    ' + C.k('assert not') + ' check(must=' + C.s('"$30"') + ', answer=' + C.s('"There is no fee."') + ')', 3, '@bad', ['3@bad']], ['    ' + C.k('assert not') + ' check(must=' + C.s('"$3"') + ', answer=' + C.s('"The fee is $30."') + ')', 3, '@difficult', ['3@difficult']]].forEach(function (l, i) { s += t.src(X + 12, y(i) + 10, W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
-    s += t.term(X, 382, W, 152, 'Terminal: pytest', { on: 4, now: ['4@tests'], wait: 0 }) + t.cmd(X + 12, 460, W - 24, '7 passed in 0.22s', { on: 4, now: ['4@second'], wait: '@run' }) + t.cmd(X + 12, 500, W - 24, 'after a fault on purpose:  1 failed, 6 passed', { on: 5, now: ['5@fails'], wait: '@fails' }, 1);
-    s += part(label(640, 570, 'A check can be wrong too. So test it'), { on: 1, now: ['1@fault', '5@work'], wait: '@fault' }) + t.note(1184, 610, 'Shortened. The full file is on the page', { on: 2, wait: '@tests' }, 'end');
-    return { s: s, dy: 4 };
+    s += t.term(X, 382, W, 160, 'Terminal: pytest', { on: 4, now: ['4@tests'], wait: 0 }) + w.typ('ty10', X + 12, 446, W - 24, '$ uv run pytest evals -q', { on: 4, now: [], wait: 0 }, 480, 44) + t.cmd(X + 12, 483, W - 24, '7 passed in 0.22s', { on: 4, now: ['4@second'], wait: '@run' }) + t.cmd(X + 12, 520, W - 24, '<tspan fill="#FFA39A">after a fault on purpose:  1 failed, 6 passed</tspan>', { on: 5, now: ['5@fails'], wait: '@fails' }, 1);
+    s += part(label(640, 578, 'A check can be wrong too. So test it'), { on: 1, now: ['1@fault', '5@work'], wait: '@fault' }) + t.note(1184, 618, 'Shortened. The full file is on the page', { on: 2, wait: '@tests' }, 'end');
+    return k.typed({ s: s, dy: 4 }, 5);
   };
 
   // step 11: $3 in $30, as blocks
@@ -35,7 +35,7 @@
   // step 12: a right answer that fails
   S[12] = function () {
     var s = '', X = 96, W = 1088, CC = [X + 30, X + 330, X + 684];
-    s += t.duo(X, 176, 532, 'The answer of the bot', 'It is right', { on: 1, off: 2, now: ['1@answer'], wait: '@other' }, '#7FA487', t.G, { on: 1, off: 2, wait: '@right' }) + t.duo(652, 176, 532, 'The check', 'It says: fail', { on: 1, off: 2, now: ['1@check'], wait: '@check' }, RED, t.BAD, { on: 1, off: 2, wait: '@fail' });
+    s += k.duoI('message', X, 176, 532, 'The answer of the bot', 'It is right', { on: 1, off: 2, now: ['1@answer'], wait: '@other' }, t.G, { on: 1, off: 2, wait: '@right' }) + k.duoI('source', 652, 176, 532, 'The check', 'It says: fail', { on: 1, off: 2, now: ['1@check'], wait: '@check' }, t.BAD, { on: 1, off: 2, wait: '@fail' });
     s += t.grid(X, 110, W, 54, 96, CC, [['The check wants', { on: 2, wait: 0 }], ['The bot writes', { on: 2, wait: 0 }], ['Repair', { on: 2, wait: '@allow' }]], [
       [['2 days', { on: 2, now: ['2@digit'], wait: '@digit' }, B, 270], ['two days', { on: 2, now: ['2@word'], wait: '@word' }, 0, 300], ['Allow both: 2 days|two days', { on: 2, now: ['2@both'], wait: '@both' }, B, 400]],
       [['$30', { on: 3, now: ['3@amount'], wait: '@thirty' }, B, 270], ['The fee is not $30', { on: 3, now: ['3@not'], wait: '@says' }, 0, 300], ['Look for no, not, never', { on: 4, now: ['4@looks'], wait: '@looks' }, B, 400]],
@@ -47,7 +47,7 @@
   // step 13: the score that counts shared words
   S[13] = function () {
     var s = '', X = 96, W = 1088, CC = [X + 30, X + 620, X + 760], bar = function (f, c, b, wd) { return function (y) { return part('<rect x="' + (CC[2]) + '" y="' + (y - 14) + '" width="290" height="28" rx="14" fill="#EEF2F9"/><rect x="' + CC[2] + '" y="' + (y - 14) + '" width="' + 290 * f + '" height="28" rx="14" fill="' + c + '"/>', KP({ on: b, wait: wd })); }; };
-    s += t.duo(X, 112, W, 'The good answer', 'The late fee is $30.', { on: 1, now: ['1@good', '3@good'], wait: '@good' }, NAVY, B, { on: 1, wait: '@good+400' });
+    s += k.duoI('message', X, 112, W, 'The good answer', 'The late fee is $30.', { on: 1, now: ['1@good', '3@good'], wait: '@good' }, B, { on: 1, wait: '@good+400' });
     s += t.grid(X, 226, W, 54, 88, CC, [['Another answer', { on: 3, wait: 0 }], ['Score', { on: 3, wait: 0 }], ['Shared words', { on: 3, wait: 0 }]], [
       [['Right, with new words', { on: 4, now: ['4@right'], wait: '@right' }, B, 540], ['0.12', { on: 4, now: ['4@zero'], wait: '@zero' }, B, 110], bar(.12, '#9CC7AE', 4, '@zero')],
       [['Wrong: “The late fee is $300.”', { on: 5, now: ['5@wrong'], wait: '@wrong' }, B, 540], ['0.80', { on: 5, now: ['5@zero'], wait: '@zero' }, t.BAD, 110], bar(.8, '#DDA08F', 5, '@zero')]], { on: 3, now: [], wait: 0 });
@@ -61,13 +61,13 @@
   S[14] = function () {
     var T = { rx: -11 }, at = function (x) { return Object.assign({ x: x, y: 190, z: 0 }, T); }, s = '', F = { d: 50, r: 18 };
     var d = k.d3({ id: 'k14', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'a', t: 'Bot', sub: 'Writes the answer', w: 212, h: 104, c: 'sky', f: F, at: at(206), path: [[0]] },
-      { k: 'b', t: 'Guardrail', sub: 'Can block', w: 212, h: 104, c: 'violet', f: F, at: at(494), up: 30, path: [[2, 'drop', L(2, '@guardrail', 0), 760], [3, 'hop', L(3, '@card', 0)]] },
-      { k: 'c', t: 'Customer', sub: 'Reads it', w: 212, h: 104, c: 'white', f: F, at: at(782), path: [[0], [2, 'hop', L(2, '@customer', 0)]] },
-      { k: 'd', t: 'Evaluator', sub: 'Only counts', w: 212, h: 104, c: 'mint', f: F, at: at(1070), up: 30, path: [[5, 'drop', L(5, '@evaluator', 0), 760]] }] });
+      { k: 'a', t: k.signed('agent', 'Bot', 26), sub: 'Writes the answer', w: 212, h: 104, c: 'sky', f: F, at: at(206), path: [[0]] },
+      { k: 'b', t: k.signed('guardrail', 'Guardrail', 26), sub: 'Can block', w: 212, h: 104, c: 'violet', f: F, at: at(494), up: 30, path: [[2, 'drop', L(2, '@guardrail', 0), 760], [3, 'hop', L(3, '@card', 0)]] },
+      { k: 'c', t: k.signed('person', 'Customer', 26), sub: 'Reads it', w: 212, h: 104, c: 'white', f: F, at: at(782), path: [[0], [2, 'hop', L(2, '@customer', 0)]] },
+      { k: 'd', t: k.signed('test', 'Evaluator', 26), sub: 'Only counts', w: 212, h: 104, c: 'mint', f: F, at: at(1070), up: 30, path: [[5, 'drop', L(5, '@evaluator', 0), 760]] }] });
     s += d.s + t.ar('M324,190 H364', [376, 190], { on: 2, wait: '@before' }) + t.ar('M612,190 H652', [664, 190], { on: 2, wait: '@block' }) + t.ar('M900,190 H940', [952, 190], { on: 5, wait: '@after' }, GREEN);
     s += t.duo(96, 302, 532, 'In front of the customer', 'Fast rules only, for example a card number', { on: 2, now: ['2@before', '3@card'], wait: '@before' }, '#84749B', 0, { on: 3, wait: '@card' }) + t.duo(652, 302, 532, 'After it, or in your tests', 'For example a missing fact', { on: 5, now: ['5@after', '6@fact'], wait: '@after' }, '#7FA487', 0, { on: 6, wait: '@fact' });
-    s += t.term(96, 416, 1088, 104, 'Guardrail', { on: 4, now: [], wait: 0 }) + t.cmd(108, 498, 1064, 'blocked: card-like number 1234567890123   (an order number)', { on: 4, now: ['4@alarm', '4@order'], wait: '@alarm' }, 1);
+    s += t.term(96, 416, 1088, 104, 'Guardrail', { on: 4, now: [], wait: 0 }) + t.cmd(108, 498, 1064, '<tspan fill="#FFA39A">blocked: card-like number 1234567890123   (an order number)</tspan>', { on: 4, now: ['4@alarm', '4@order'], wait: '@alarm' }, 1);
     s += part(label(640, 566, 'Decide for each check: block, or count'), { on: 7, now: ['7@decide'], wait: '@decide' });
     return { s: s, dy: 2, go: d.go };
   };
@@ -95,9 +95,9 @@
   S[17] = function () {
     var T = { rx: -11 }, at = function (x) { return Object.assign({ x: x, y: 196, z: 0 }, T); }, s = '', TY = 416, X = 96, F = { d: 50, r: 18 };
     var d = k.d3({ id: 'k17', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'p', t: 'Pull request', sub: 'A change to the bot', w: 226, h: 104, c: 'sky', f: F, at: at(209), path: [[0], [2, 'hop', L(2, '@pull', 0)]] },
-      { k: 'q', t: '21 answers', sub: 'Test questions', w: 212, h: 104, c: 'white', f: F, at: at(500), up: 30, path: [[2, 'drop', L(2, '@answers', 0), 760]] },
-      { k: 'c', t: 'Checks', sub: 'One for each rule', w: 212, h: 104, c: 'blue', f: F, at: at(784), up: 30, path: [[2, 'drop', L(2, '@checks', 0), 760]] },
+      { k: 'p', t: k.signed('pull-request', 'Pull request', 26), sub: 'A change to the bot', w: 226, h: 104, c: 'sky', f: F, at: at(209), path: [[0], [2, 'hop', L(2, '@pull', 0)]] },
+      { k: 'q', t: k.signed('message', '21 answers', 26), sub: 'Test questions', w: 212, h: 104, c: 'white', f: F, at: at(500), up: 30, path: [[2, 'drop', L(2, '@answers', 0), 760]] },
+      { k: 'c', t: k.signed('source', 'Checks', 26), sub: 'One for each rule', w: 212, h: 104, c: 'blue', f: F, at: at(784), up: 30, path: [[2, 'drop', L(2, '@checks', 0), 760]] },
       { k: 'r', t: 'Fail', sub: 'With a reason', w: 212, h: 104, c: 'clay', f: F, at: at(1070), up: 30, path: [[3, 'drop', L(3, '@fail', 0), 760]] }] });
     s += d.s + t.ar('M334,196 H370', [382, 196], { on: 2, wait: '@answers' }) + t.ar('M618,196 H654', [666, 196], { on: 2, wait: '@checks' }) + t.ar('M902,196 H940', [952, 196], { on: 3, wait: '@stops' }, RED);
     s += t.txt(960, 300, 'Stops the change', { on: 3, now: [], wait: '@stops' }, t.GREY);

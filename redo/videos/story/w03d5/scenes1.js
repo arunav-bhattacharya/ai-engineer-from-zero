@@ -2,17 +2,17 @@
 (function () {
   var k = KIT, S = k.S, t = k.v5, w = k.work, part = k.part, label = k.label, arrow = k.arrow, text = k.text, draw = k.draw, L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP;
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], CLAY = '#C07F6E';
-  var tag = function (s, x, o) { return part(label(x, 568, s), o); }, no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; };
+  var tag = function (s, x, o) { return part(label(x, 568, s), o); }, no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; };
   k.v5.cols = { BLUE: BLUE, OK: OK, BAD: BAD, CLAY: CLAY, no: no, yes: yes };
 
   // step 2: the issue, the log, the 27 requests
   S[2] = function () {
-    var s = '', X = 270, TX = 700, TW = 484;
+    k.dir = 'bill-app'; var s = '', X = 270, TX = 700, TW = 484;
     s += w.who('Victor', 166, 420, 1.6, { on: 0, now: ['1@victor', '7@victor'] });
     s += w.issue(X, 112, 406, 150, 'I paid two times', 58, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / web', by: 'this evening' });
     s += w.term(TX, 112, TW, 214, 'app.log', { on: 2, now: ['2@log'], wait: 0 }) + w.cmd(TX + 12, 190, TW - 24, '19:02:11 POST /payments $62.40', { on: 2, now: ['2@requests'], wait: '@two' }) + w.cmd(TX + 12, 264, TW - 24, '19:02:21 POST /payments $62.40', { on: 2, now: ['2@requests'], wait: '@two' });
     s += w.cmd(TX + 12, 227, TW - 24, no('19:02:21 timeout, no reply'), { on: 3, now: ['3@timeout'], wait: '@timeout' }, 1) + w.cmd(TX + 12, 300, TW - 24, yes('19:02:22 200 OK'), { on: 3, wait: '@waited' });
-    s += w.term(X, 356, 914, 124, 'app.log', { on: 4, now: ['4@assistant'], wait: 0 }) + w.cmd(X + 12, 424, 890, 'grep -c "question 731 .* 529 overloaded_error" app.log'.replace('grep', '$ grep'), { on: 4, now: ['5@log'], wait: '@assistant' }) + w.cmd(X + 12, 458, 890, no('27'), { on: 5, now: ['5@requests'], wait: '@requests' }, 1);
+    s += w.term(X, 356, 914, 124, 'app.log', { on: 4, now: ['4@assistant'], wait: 0 }) + w.cmd(X + 12, 424, 890, '$ grep -c "question 731 .* 529 overloaded_error" app.log', { on: 4, now: ['5@log'], wait: '@assistant' }) + w.cmd(X + 12, 458, 890, no('27'), { on: 5, now: ['5@requests'], wait: '@requests' }, 1);
     s += k.squares(X, 508, 27, 27, 27.8, '#C07F6E', { on: 5 }, 45, L(5, '@requests')) + w.txt(X, 584, '27 requests, 27 errors', { on: 5, wait: '@failed' }, w.BAD);
     s += part(k.note(X, 628, 'Example log. The count of 27 comes from a real run'), KP({ on: 5, wait: '@failed' })) + w.txt(X + 914, 584, 'Too many tries', { on: 6, wait: '@worse' }, { a: 'end', s: 'font-weight:650' });
     return { s: s, dy: 4 };
@@ -60,7 +60,7 @@
 
   // step 6: two replies with the same status
   S[6] = function () {
-    var s = '', X = [96, 652], W = 532, src = function (j, i, q, o) { return w.src(X[j] + 12, 194 + i * 38, W - 24, i + 1, q, o); }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+    var s = '', X = [96, 652], W = 532, no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, src = function (j, i, q, o) { return w.src(X[j] + 12, 194 + i * 38, W - 24, i + 1, q, o); }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
     s += w.ide(X[0], 112, W, 246, 'Reply 1', { on: 0, now: [] }) + src(0, 0, 'HTTP/1.1 ' + no('429'), { on: 1, now: ['1@429'], wait: 0 }) + src(0, 1, 'retry-after: 2', { on: 2, now: ['2@seconds'], wait: '@passes' }) + src(0, 2, '"type": ' + st('"rate_limit_error"'), { on: 2, now: ['2@limit'], wait: '@rate' });
     s += w.block(X[0], 382, W, 56, 'Time: wait some seconds', BLUE[0], BLUE[1], { on: 2, now: ['2@seconds'], wait: '@seconds' });
     s += w.ide(X[1], 112, W, 246, 'Reply 2', { on: 3, now: ['3@account'], wait: 0 }) + src(1, 0, 'HTTP/1.1 ' + no('429'), { on: 3, now: ['3@status'], wait: '@same' }) + src(1, 1, '"type": ' + st('"rate_limit_error"'), { on: 3, wait: '@status' }) + src(1, 2, '"details": {"error_code":', { on: 4, now: ['4@line'], wait: '@line' }) + src(1, 3, st('  "enforced_spend_limit_reached"') + '}', { on: 4, now: ['4@enforced'], wait: '@line' });

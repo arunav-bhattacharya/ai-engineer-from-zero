@@ -29,7 +29,7 @@
   // step 8: nine files, each in one piece; two of them go to the model
   S[8] = function () {
     var s = '', P = pages('j8', 1), HIT = [3, 2], to = [v.on(P.M, { x: -94, y: 0, z: -16 }), v.on(P.M, { x: 94, y: 0, z: -16 })];
-    s += w.txt(96, 122, 'Her files', { on: 0, now: ['3@files'] }, B) + w.txt(770, 170, 'The model reads', { on: 1, now: ['4@model'], wait: '@works' }, B);
+    s += part(k.known('document', 112, 114, 32) + text(138, 122, 'Her files', B), KP({ on: 0, now: ['3@files'] })) + part(k.known('llm', 786, 154, 32) + text(812, 162, 'The model reads', B), KP({ on: 1, now: ['4@model'], wait: '@works' }));
     s += v.scene(P.html + FILES.map(function (q, i) { return v.solid('j8' + i, q, 152, 92, 'sand', { fs: 23, d: 50 }); }).join('') + v.solid('j8x', FILES[7], 152, 92, 'clay', { fs: 23, d: 50 }), { on: 0 }, 'j8cam', CAM);
     s += k.duo(740, 406, 444, 'Cut after 1024 tokens', 'Each file is shorter', { on: 2, now: ['2@cuts'], wait: '@cuts' }, '#8793AC', 0, { on: 2, wait: '@thousand' }) + k.duo(740, 520, 444, 'Read 2 pieces', 'An answer from 3 pages: too few', { on: 4, now: ['4@two'], wait: '@two' }, '#8793AC', 0, { on: 4, wait: '@pages' });
     s += w.txt(96, 604, '9 files, 9 pieces', { on: 3, now: ['3@one'], wait: '@stays' }, B);
@@ -45,7 +45,7 @@
   // step 9: the same files cut at each heading; four small pieces go to the model
   S[9] = function () {
     var s = '', P = pages('j9'), HIT = [12, 17, 9, 25], to = [0, 1, 2, 3].map(function (i) { return v.on(P.M, { x: -138 + i * 92, y: 0, z: -16 }); });
-    s += w.txt(96, 122, 'Her files', { on: 0, now: ['2@files'] }, B) + w.txt(770, 160, 'The model reads', { on: 0, now: ['3@model'] }, B);
+    s += part(k.known('document', 112, 114, 32) + text(138, 122, 'Her files', B), KP({ on: 0, now: ['2@files'] })) + part(k.known('llm', 786, 144, 32) + text(812, 152, 'The model reads', B), KP({ on: 0, now: ['3@model'] }));
     s += v.scene(P.html + FILES.map(function (q, i) { return v.solid('j9f' + i, q, 152, 92, 'sand', { fs: 23, d: 50 }); }).join('') + P.Z.map(function (q, i) { return v.solid('j9' + i, '', 58, 46, HIT.indexOf(i) < 0 ? 'sand' : 'mint', { d: 32, r: 9 }); }).join(''), { on: 0 }, 'j9cam', CAM);
     s += w.txt(96, 604, '9 files, 34 pieces', { on: 2, now: ['2@pieces'], wait: '@thirty' }, B) + w.txt(330, 604, 'One topic in each', { on: 1, wait: '@topic' });
     s += part('<rect class="sheet" x="740" y="406" width="444" height="196" rx="12"/>' + text(766, 448, 'Words for the model', B), KP({ on: 4, now: [], wait: 0 }));

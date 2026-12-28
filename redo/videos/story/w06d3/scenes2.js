@@ -78,10 +78,10 @@
   S[16] = function () {
     var T = { rx: -11 }, at = function (x, m) { return Object.assign({ x: x, y: 196, z: 0 }, T, m); }, s = '', TY = 416, X = 96;
     var d = k.d3({ id: 'k16', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'c', t: 'Chat', sub: 'how much is it?', w: 212, h: 104, c: 'sky', f: { d: 50, r: 18 }, at: at(206), path: [[0], [2, 'hop', L(2, '@types', 0)]] },
-      { k: 'n', t: 'New step', sub: 'Full question', w: 212, h: 104, c: 'violet', f: { d: 50, r: 18 }, at: at(494), up: 120, path: [[2, 'drop', L(2, '@step', 0), 760]] },
-      { k: 's', t: 'Search', sub: 'Debit card: $3', w: 212, h: 104, c: 'blue', f: { d: 50, r: 18 }, at: at(782), path: [[0], [3, 'hop', L(3, '@search', 0)]] },
-      { k: 'm', t: 'Answer', sub: '$3 per payment', w: 212, h: 104, c: 'mint', f: { d: 50, r: 18 }, at: at(1070), up: 120, path: [[3, 'drop', L(3, '@answers', 0), 760]] }] });
+      { k: 'c', t: k.signed('message', 'Chat', 30), sub: 'how much is it?', w: 212, h: 104, c: 'sky', f: { d: 50, r: 18 }, at: at(206), path: [[0], [2, 'hop', L(2, '@types', 0)]] },
+      { k: 'n', t: k.signed('llm', 'New step', 30), sub: 'Full question', w: 212, h: 104, c: 'violet', f: { d: 50, r: 18 }, at: at(494), up: 120, path: [[2, 'drop', L(2, '@step', 0), 760]] },
+      { k: 's', t: k.signed('find', 'Search', 30), sub: 'Debit card: $3', w: 212, h: 104, c: 'blue', f: { d: 50, r: 18 }, at: at(782), path: [[0], [3, 'hop', L(3, '@search', 0)]] },
+      { k: 'm', t: k.signed('answer', 'Answer', 30), sub: '$3 per payment', w: 212, h: 104, c: 'mint', f: { d: 50, r: 18 }, at: at(1070), up: 120, path: [[3, 'drop', L(3, '@answers', 0), 760]] }] });
     s += d.s + t.ar('M324,196 H364', [376, 196], { on: 2, wait: '@reads' }) + t.ar('M612,196 H652', [664, 196], { on: 2, wait: '@full' }) + t.ar('M900,196 H940', [952, 196], { on: 3, wait: '@model' }, GREEN);
     s += t.txt(388, 300, 'Reads the last messages', { on: 2, now: [], wait: '@reads' }, t.GREY) + t.txt(690, 300, 'Sees only this line', { on: 3, now: [], wait: '@finds' }, t.GREY);
     s += t.paper(X, TY - 70, 1088, 224, 'Your turn: ten short questions from your log', NAVY, { on: 4, now: [], wait: 0 });

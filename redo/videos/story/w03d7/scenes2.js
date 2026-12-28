@@ -13,14 +13,14 @@
 
   // step 10: the fake server, a real run, the tests
   S[10] = function () {
-    var s = '', X = 96, W = 560, R = 680, RW = 504, ln = function (x, ww, y, q, op, bad) { return w.cmd(x + 14, y, ww - 28, q, op, bad); };
-    s += w.term(X, 112, W, 190, 'Terminal 1: the fake server', { on: 1, now: ['2@server'], wait: '@breaks' }) + ln(X, W, 188, '$ uv run python fake_overload.py', { on: 2, now: ['2@fake'], wait: '@fake' }) + ln(X, W, 226, 'fake server at http://127.0.0.1:8099', { on: 2, wait: '@laptop' }) + ln(X, W, 264, yes('request 1: answer with HTTP 200'), { on: 5, now: ['5@one'], wait: '@counted' });
+    k.dir = 'card-app'; var PR = '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">card-app</tspan> ', s = '', X = 96, W = 560, R = 680, RW = 504, ln = function (x, ww, y, q, op, bad) { return w.cmd(x + 14, y, ww - 28, q, op, bad); };
+    s += w.term(X, 112, W, 190, 'Terminal 1: the fake server', { on: 1, now: ['2@server'], wait: '@breaks' }) + ln(X, W, 188, PR, { on: 1, now: [], wait: '@breaks' }) + w.typ('ty10', X + 14, 188, W - 28, '$ uv run python fake_overload.py', { on: 2, now: [], wait: 0 }, 120, 42).replace(PR, '') + ln(X, W, 226, 'fake server at http://127.0.0.1:8099', { on: 2, wait: '@laptop' }) + ln(X, W, 264, yes('request 1: answer with HTTP 200'), { on: 5, now: ['5@one'], wait: '@counted' });
     s += w.who('Sam', 930, 214, 1.15, { on: 0, off: 3, now: ['1@sam', '1@he'] });
     s += k.squares(X + 24, 330, 2, 2, 34, '#8DA3C4', { on: 2 }, 260, L(2, '@two')) + w.txt(X + 118, 356, '2 pieces of text', { on: 2, wait: '@pieces' }) + k.squares(X + 330, 330, 1, 1, 34, CLAY, { on: 2 }, 0, L(2, '@error')) + w.txt(X + 384, 356, 'an error', { on: 2, wait: '@error' }, w.BAD);
     s += w.term(R, 112, RW, 262, 'Terminal 2: the app', { on: 3, now: ['3@app'], wait: 0 }) + ln(R, RW, 188, 'you&gt; Hello', { on: 3, now: ['3@question'], wait: '@asks' }) + ln(R, RW, 226, 'bot&gt; An idempotency key lets a server', { on: 4, now: ['4@pieces'], wait: '@prints' }) + ln(R, RW, 264, no('[the reply was cut'), { on: 4, now: ['4@cut'], wait: '@reply' }, 1) + ln(R, RW, 302, no(' and is not saved; ask again]'), { on: 4, now: ['4@saved'], wait: '@not' }, 1) + ln(R, RW, 340, 'you&gt;', { on: 4, wait: '@saved' });
     s += w.block(X, 398, W, 60, '1 request: no second try', OK[0], OK[1], { on: 5, now: ['5@one'], wait: '@one' }) + w.block(R, 398, RW, 60, 'The history is empty again', OK[0], OK[1], { on: 4, wait: '@saved' });
-    s += w.term(X, 484, 1088, 132, 'Terminal', { on: 6, now: ['6@tests'], wait: 0 }) + ln(X, 1088, 556, '$ uv run pytest tests/test_chat_loop.py -q', { on: 6, now: ['6@tests'], wait: '@wrote' }) + ln(X, 1088, 592, yes('6 passed'), { on: 6, now: ['6@pass'], wait: '@pass' });
-    return { s: s, dy: 2 };
+    s += w.term(X, 484, 1088, 132, 'Terminal', { on: 6, now: ['6@tests'], wait: 0 }) + w.typ('ty10b', X + 14, 556, 1060, '$ uv run pytest tests/test_chat_loop.py -q', { on: 6, now: [], wait: 0 }, L(6, '@wrote') + 100, 45) + ln(X, 1088, 592, yes('6 passed'), { on: 6, now: ['6@pass'], wait: '@pass' });
+    return k.typed({ s: s, dy: 2 }, 6);
   };
 
   // step 11: the oldest question and its answer go out together; the date is gone
@@ -28,14 +28,14 @@
 
   // step 12: the trace file, a search, and what not to save in git
   S[12] = function () {
-    var s = '', X = 96, W = 1088, J = function (a, b, c) { return '{"user": ' + st('"' + a + '"') + ', "reply": ' + st('"' + b + '"') + ', "in": ' + c[0] + ', "out": ' + c[1] + ', "usd": 0}'; }, src = function (i, q, op) { return w.src(X + 12, 194 + i * 40, W - 24, i + 1, q, op); };
+    k.dir = 'card-app'; var s = '', X = 96, W = 1088, J = function (a, b, c) { return '{"user": ' + st('"' + a + '"') + ', "reply": ' + st('"' + b + '"') + ', "in": ' + c[0] + ', "out": ' + c[1] + ', "usd": 0}'; }, src = function (i, q, op) { return w.src(X + 12, 194 + i * 40, W - 24, i + 1, q, op); };
     s += w.issue(X, 112, 560, 150, 'One answer was strange', 71, { on: 0, off: 2, now: ['1@strange'] }, { repo: 'card-app / chat', by: 'a colleague' }) + w.who('Sam', 900, 260, 1.5, { on: 0, off: 2, now: [1] });
     s += w.ide(X, 112, W, 206, 'traces/turns.jsonl', { on: 2, now: ['2@trace'], wait: 450 }) + src(0, J('Can I pay by card?', 'Yes.', [31, 5]), { on: 2, now: ['2@line', '3@line'], wait: '@line' }) + src(1, J('Is there a late fee?', 'No, never.', [29, 6]), { on: 2, now: ['4@finds'], wait: '@line+300' }) + src(2, J('How do I pay?', 'In the app.', [33, 9]), { on: 2, wait: '@line+600' });
-    s += [['The question', '@question', 0], ['The answer', '@answer', 1], ['The tokens', '@tokens', 2], ['The cost', '@cost', 3]].map(function (q) { return w.block(X + q[2] * 276, 342, 260, 54, q[0], BLUE[0], BLUE[1], { on: 3, now: ['3' + q[1]], wait: q[1] }); }).join('');
-    s += w.term(X, 414, W, 132, 'Terminal', { on: 4, now: ['4@searches'], wait: 0 }) + w.cmd(X + 14, 486, W - 28, '$ grep "late fee" traces/turns.jsonl', { on: 4, now: ['4@word'], wait: '@file' }) + w.cmd(X + 14, 522, W - 28, '{"user": "Is there a late fee?", "reply": ' + no('"No, never."') + ', "in": 29, "out": 6, "usd": 0}', { on: 4, now: ['4@turn'], wait: '@finds' });
+    s += [['The question', '@question', 0, 'question'], ['The answer', '@answer', 1, 'answer'], ['The tokens', '@tokens', 2, 'tokenizer'], ['The cost', '@cost', 3, 'cost']].map(function (q) { return w.block(X + q[2] * 276, 342, 260, 54, q[0], BLUE[0], BLUE[1], { on: 3, now: ['3' + q[1]], wait: q[1] }, q[3]); }).join('');
+    s += w.term(X, 414, W, 132, 'Terminal', { on: 4, now: ['4@searches'], wait: 0 }) + w.typ('ty12', X + 14, 486, W - 28, '$ grep "late fee" traces/turns.jsonl', { on: 4, now: [], wait: 0 }, L(4, '@searches') + 200, 45) + w.cmd(X + 14, 522, W - 28, '{"user": "Is there a late fee?", "reply": ' + no('"No, never."') + ', "in": 29, "out": 6, "usd": 0}', { on: 4, now: ['4@turn'], wait: '@finds' });
     s += w.txt(X, 588, 'In the file .gitignore:', { on: 5, wait: '@out' }) + w.chip(X + 254, 580, 150, 'traces/', { on: 5, now: ['5@git'], wait: '@out' }) + w.ok(X + 470, 580, { on: 5, wait: '@words' }) + w.txt(X + 494, 588, 'No private words in git', { on: 5, wait: '@stores' }) + w.ok(X + 810, 580, { on: 6, wait: '@deletes' }) + w.txt(X + 834, 588, 'Delete old lines', { on: 6, wait: '@deletes' }, B);
     s += part(k.small(X, 628, 'Example lines'), KP({ on: 2, wait: '@line' }));
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 13: three questions

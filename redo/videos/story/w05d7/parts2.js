@@ -18,11 +18,13 @@
   // one block becomes another one at `a` ms: the first goes, the second comes at the same place and then takes its way (keys)
   t.goes = function (P, a) { return [[0, P], [a + 90, P], [a + 220, mix(P, { o: 0 })]]; };
   t.comes = function (P, a, keys) { return [[0, mix(P, { o: 0 })], [a, mix(P, { o: 0 })], [a + 120, P]].concat(keys || []); };
+  // a known sign over its word, for the front of a solid block. st: 'dead' or 'new'
+  t.over = function (name, s, z, st) { return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:5px;line-height:1.15"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(name, 0, 0, 24, { state: st }) + '</svg>' + s + '</span>'; };
   // the track: Search on the left, the AI model on the right. p: the ids start with it; C: { x, y, s, rx, ry }, its middle and size
   t.ICE = ['#FFFFFF', '#F3F7FE', '#E3ECFA', '#A9BBDA', '#1B2438'];      // a white block that stands clear of the white page
   t.track = function (p, o) {
     var v = k.studio; o = o || {};
-    return v.solid(p + 'l', '', 120, 22, 'slate', { d: 70, r: 9 }) + v.solid(p + 'r', '', 120, 22, 'slate', { d: 70, r: 9 }) + v.solid(p + 'm', o.mid || '', 190, 22, 'blue', { d: 70, r: 9 }) + v.solid(p + 's', 'Search', 170, 126, t.ICE, { d: 76, fs: 31, r: 22 }) + v.solid(p + 'a', o.model || 'AI model', 176, 126, t.ICE, { d: 76, fs: 31, r: 22 });
+    return v.solid(p + 'l', '', 120, 22, 'slate', { d: 70, r: 9 }) + v.solid(p + 'r', '', 120, 22, 'slate', { d: 70, r: 9 }) + v.solid(p + 'm', o.mid || '', 190, 22, 'blue', { d: 70, r: 9 }) + v.solid(p + 's', t.over('find', 'Search', 44), 170, 126, t.ICE, { d: 76, fs: 31, r: 22 }) + v.solid(p + 'a', t.over('llm', o.model || 'AI model', 44), 176, 126, t.ICE, { d: 76, fs: 31, r: 22 });
   };
   t.trackAt = function (C, x, y, z) { return k.studio.on(C, { x: x, y: y, z: z === undefined ? -20 : z }); };
   // the places of its parts for act(). mid(n): is the middle piece there?
