@@ -33,11 +33,12 @@
   ]
  ],
  "limits": [
-  "The grandfather knows that he made up the name. A model has no such check. Step 11 says it.",
-  "The chances, the token numbers, the 100 picks, the ten programs and the ten questions back are from real runs with the small model qwen3.5:4b on our computer. The screens of Claude Code are drawings: a larger model can ask back, and then no guess goes live.",
-  "In the picture the model is on a server, as for Claude Code. For the runs, it was on our own computer."
+  "The grandfather knows that he made up the name. A model has no such check. Step 14 says it.",
+  "The chances, the token numbers, the 100 picks, the ten programs of step 16 and the ten questions back are from real runs with the small model qwen3.5:4b on our computer. The screens of Claude Code are drawings: a larger model can ask back, and then no guess goes live.",
+  "In the picture the model is on a server, as for Claude Code. For the runs, it was on our own computer.",
+  "The ten old programs of steps 8 and 9 are made up (labs/w01/next_number.py). They show what a chance is. A real model does not count lines: step 10 says it."
  ],
- "poster": "8.6",
+ "poster": "11.6",
  "say": {
   "LLM": "L L M"
  },
@@ -53,22 +54,22 @@
   ],
   "back": [
    5,
-   11
-  ],
-  "job": [
-   12,
-   13
-  ],
-  "when": [
    14
   ],
+  "job": [
+   15,
+   16
+  ],
+  "when": [
+   17
+  ],
   "dos": [
-   15
+   18
   ],
   "where": [
    2,
-   12,
-   14
+   15,
+   17
   ],
   "hard": {
    "why a token is a piece with a number": [
@@ -78,16 +79,23 @@
     7,
     8
    ],
-   "what luck and temperature change": [
+   "why a list of old lines is not enough": [
     9,
     10
    ],
-   "why a wrong number looks right": [
+   "how one token follows the other": [
     11
    ],
-   "why the rule in the prompt repairs it": [
+   "what luck and temperature change": [
     12,
     13
+   ],
+   "why a wrong number looks right": [
+    14
+   ],
+   "why the rule in the prompt repairs it": [
+    15,
+    16
    ]
   },
   "open": [
@@ -187,6 +195,66 @@
     "All of them look good in this place, because much code has small numbers like these.",
     "And the model does not know the rule of this company."
    ]
+  },
+  {
+   "title": "Ten old programs, counted by hand",
+   "picture": "Ten small sheets, one for each old program, each with the line FREE_DAYS. Eight sheets show 3 and move to one pile, two show 5 and move to another. An empty line waits for its number. Then two bars: 80 percent and 20 percent. Small note: example numbers.",
+   "lines": [
+    "Where does such a percentage come from? Take a small example: ten old programs.",
+    "Each program gives some free days before its late fee.",
+    "Eight of the ten programs give three days.",
+    "The other two give five days.",
+    "Now a new program stops just before this number. What is your best guess?",
+    "Three, because eight of ten is eighty percent.",
+    "And five gets two of ten: twenty percent.",
+    "So a chance says how often a number came in this place before.",
+    "It does not say which number is right for Tom’s company."
+   ],
+   "more": {
+    "4": 0.6,
+    "5": 1.7,
+    "6": 0.8,
+    "7": 0.7,
+    "8": 0.5
+   }
+  },
+  {
+   "title": "First try: a list of old lines",
+   "picture": "A list with the ten old lines: FREE_DAYS = 3 and FREE_DAYS = 5. The line of Tom, GRACE_DAYS =, goes along the list from top to bottom and finds nothing: 0 lines, red sign. Then a thin line joins the two names, because they mean nearly the same.",
+   "lines": [
+    "So can a model keep a list of all old lines, and count? That is the first try.",
+    "In our ten programs, the number has the name free days.",
+    "In Tom’s code, it has the name grace days.",
+    "The list looks for exactly this line, and it finds it zero times.",
+    "With nothing to count, the list cannot give a chance.",
+    "And this happens often, because almost every request has some new words.",
+    "But you can still guess. The two names mean nearly the same, so three is likely again.",
+    "So the model must also learn from lines that are only similar."
+   ],
+   "more": {
+    "4": 0.8,
+    "5": 0.7,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "Training changes the weights",
+   "picture": "Training as a round: an old line with its last number covered, the guess of the model, the real token, and a small turn of the weights. The bar of the real token grows a little. Then the line of Tom, which is in no old program, goes through the same weights, and bars come out. At the end the real bars of step 7: 74, 21, 3.",
+   "lines": [
+    "That is why a model keeps no list. It has only its weights, and training sets them.",
+    "In training, the model reads a text up to one place, and gives chances for the next token.",
+    "Then it sees the real next token.",
+    "The weights change a little, so that this token gets a higher chance the next time.",
+    "All texts use the same weights. So now three is also a little more likely after grace days.",
+    "This happens again and again, with very many texts.",
+    "Then the weights can give chances for a new line too, such as the one with grace days.",
+    "The seventy-four percent for three came in this way, from a real model."
+   ],
+   "more": {
+    "4": 0.6,
+    "5": 0.7,
+    "7": 0.6
+   }
   },
   {
    "title": "Pick one, add it, start again",
@@ -311,5 +379,6 @@
     "Look up the rule for it, put the rule into the chat, and ask again."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

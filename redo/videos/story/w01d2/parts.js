@@ -22,7 +22,7 @@
     nMan: function (s, o) { return part(label(0, 566, s, [chair[0] + 28, chair[1] - 4], { left: 716, from: [716, 566] }), o); }
   };
   // the network of the model, with its name
-  k.model = function (x, y, z, id, o, s) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>' + (s === 0 ? '' : label(x, y + 92 * z + 14, s || 'Model')), o); };
+  k.model = function (x, y, z, id, o, s) { return k.llm(x, y, z * 1.12, id, o, s); };
   k.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
   // a sheet with a name and one line under it
   k.duo = function (x, y, w, a, b, o, c, f, o2) {

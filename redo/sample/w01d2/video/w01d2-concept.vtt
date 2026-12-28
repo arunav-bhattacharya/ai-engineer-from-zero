@@ -102,245 +102,320 @@ The rule with the seven days is on a page in the company wiki, so the model neve
 00:02:54.429 --> 00:02:56.713
 It has no book, so it must write from memory.
 
-00:02:59.013 --> 00:03:04.517
+00:02:58.913 --> 00:03:04.417
 A model does not write a whole answer at once. It writes small pieces, called tokens.
 
-00:03:05.217 --> 00:03:09.408
+00:03:05.117 --> 00:03:09.308
 A token is often a short word, or a part of a long word or name.
 
-00:03:10.108 --> 00:03:15.961
+00:03:10.008 --> 00:03:15.861
 This line of code has six tokens: three for the name, then the equal sign, a space, and the three.
 
-00:03:16.661 --> 00:03:22.018
+00:03:16.561 --> 00:03:21.918
 Each token has its own code number, because a model is math, and math needs numbers.
 
-00:03:22.718 --> 00:03:26.765
+00:03:22.618 --> 00:03:26.665
 The model sees only these code numbers, so it counts the letters in a word badly.
 
-00:03:28.965 --> 00:03:33.054
+00:03:28.865 --> 00:03:32.954
 Now stop the answer in the middle, just before the number of days.
 
-00:03:33.754 --> 00:03:38.783
+00:03:33.654 --> 00:03:38.683
 The model reads all the text so far: Tom’s request, and the start of the code.
 
-00:03:39.483 --> 00:03:41.967
+00:03:39.383 --> 00:03:41.867
 Then it gives a chance to every token that it knows.
 
-00:03:42.667 --> 00:03:46.432
+00:03:42.567 --> 00:03:46.332
 The token three gets seventy-four percent, and five gets twenty-one.
 
-00:03:47.132 --> 00:03:50.239
+00:03:47.032 --> 00:03:50.139
 Seven is the right number, and it gets only three percent.
 
-00:03:50.939 --> 00:03:55.561
+00:03:50.839 --> 00:03:55.461
 All of them look good in this place, because much code has small numbers like these.
 
-00:03:56.261 --> 00:03:59.281
+00:03:56.161 --> 00:03:59.181
 And the model does not know the rule of this company.
 
-00:04:01.481 --> 00:04:04.931
+00:04:01.381 --> 00:04:06.818
+Where does such a percentage come from? Take a small example: ten old programs.
+
+00:04:07.518 --> 00:04:10.536
+Each program gives some free days before its late fee.
+
+00:04:11.236 --> 00:04:13.402
+Eight of the ten programs give three days.
+
+00:04:14.102 --> 00:04:15.660
+The other two give five days.
+
+00:04:16.960 --> 00:04:21.538
+Now a new program stops just before this number. What is your best guess?
+
+00:04:23.938 --> 00:04:26.163
+Three, because eight of ten is eighty percent.
+
+00:04:27.663 --> 00:04:30.281
+And five gets two of ten: twenty percent.
+
+00:04:31.681 --> 00:04:34.793
+So a chance says how often a number came in this place before.
+
+00:04:35.993 --> 00:04:38.588
+It does not say which number is right for Tom’s company.
+
+00:04:40.788 --> 00:04:46.945
+So can a model keep a list of all old lines, and count? That is the first try.
+
+00:04:47.645 --> 00:04:50.599
+In our ten programs, the number has the name free days.
+
+00:04:51.299 --> 00:04:53.948
+In Tom’s code, it has the name grace days.
+
+00:04:54.648 --> 00:04:58.252
+The list looks for exactly this line, and it finds it zero times.
+
+00:04:59.752 --> 00:05:02.494
+With nothing to count, the list cannot give a chance.
+
+00:05:03.894 --> 00:05:07.900
+And this happens often, because almost every request has some new words.
+
+00:05:08.600 --> 00:05:13.402
+But you can still guess. The two names mean nearly the same, so three is likely again.
+
+00:05:14.702 --> 00:05:18.233
+So the model must also learn from lines that are only similar.
+
+00:05:20.433 --> 00:05:25.738
+That is why a model keeps no list. It has only its weights, and training sets them.
+
+00:05:26.438 --> 00:05:32.212
+In training, the model reads a text up to one place, and gives chances for the next token.
+
+00:05:32.912 --> 00:05:34.990
+Then it sees the real next token.
+
+00:05:35.690 --> 00:05:39.915
+The weights change a little, so that this token gets a higher chance the next time.
+
+00:05:41.215 --> 00:05:46.757
+All texts use the same weights. So now three is also a little more likely after grace days.
+
+00:05:48.157 --> 00:05:51.243
+This happens again and again, with very many texts.
+
+00:05:51.943 --> 00:05:56.477
+Then the weights can give chances for a new line too, such as the one with grace days.
+
+00:05:57.777 --> 00:06:01.676
+The seventy-four percent for three came in this way, from a real model.
+
+00:06:03.876 --> 00:06:07.326
 Then one token is picked, and this time it is three.
 
-00:04:05.631 --> 00:04:09.126
+00:06:08.026 --> 00:06:11.521
 It goes to the end of the text, and the model reads the longer text.
 
-00:04:09.826 --> 00:04:13.769
+00:06:12.221 --> 00:06:16.164
 It gives new chances, and now a new line gets ninety-nine percent.
 
-00:04:14.469 --> 00:04:19.908
+00:06:16.864 --> 00:06:22.303
 The loop goes on, and for the fee it writes twenty-five. This is right, because Tom gave it.
 
-00:04:20.608 --> 00:04:24.778
+00:06:23.003 --> 00:06:27.173
 It stops at a special end token, or at a length limit that the app sets.
 
-00:04:25.478 --> 00:04:29.655
+00:06:27.873 --> 00:06:32.050
 So an answer appears piece by piece, and a long answer takes more time.
 
-00:04:30.355 --> 00:04:33.317
+00:06:32.750 --> 00:06:35.713
 This work has a name: next-token prediction.
 
-00:04:35.517 --> 00:04:39.185
+00:06:37.913 --> 00:06:41.581
 But why did Tom get three in one chat and five in the next?
 
-00:04:39.885 --> 00:04:42.832
+00:06:42.281 --> 00:06:45.227
 The app does not always take the token with the best chance.
 
-00:04:43.532 --> 00:04:47.472
+00:06:45.927 --> 00:06:49.867
 It picks by luck, and a token with a better chance wins more often.
 
-00:04:48.172 --> 00:04:54.093
+00:06:50.567 --> 00:06:56.488
 We let a small model pick this number one hundred times: mostly it took three, and sometimes five.
 
-00:04:54.793 --> 00:04:57.650
+00:06:57.188 --> 00:07:00.045
 Seven, the right number, never came.
 
-00:04:58.350 --> 00:05:02.461
+00:07:00.745 --> 00:07:04.857
 A setting says how much luck is in the pick, and its name is temperature.
 
-00:05:03.161 --> 00:05:07.050
+00:07:05.557 --> 00:07:09.445
 At temperature zero, the token with the best chance always wins.
 
-00:05:07.750 --> 00:05:11.396
+00:07:10.145 --> 00:07:13.791
 We asked three times at zero, and each time the answer was three.
 
-00:05:12.096 --> 00:05:15.875
+00:07:14.491 --> 00:07:18.270
 But three is wrong too, because the model still does not know the rule.
 
-00:05:18.075 --> 00:05:21.943
+00:07:20.470 --> 00:07:24.339
 On your own computer, temperature zero usually gives the same answer each time.
 
-00:05:22.643 --> 00:05:27.301
+00:07:25.039 --> 00:07:29.697
 But in a test on a large model, one thousand runs gave eighty different answers.
 
-00:05:28.001 --> 00:05:32.710
+00:07:30.397 --> 00:07:35.105
 A busy server works for many people together, and that shifts the chances very slightly.
 
-00:05:33.410 --> 00:05:37.246
+00:07:35.805 --> 00:07:39.641
 When two tokens are almost equal, a tiny shift can change the pick.
 
-00:05:37.946 --> 00:05:41.039
+00:07:40.341 --> 00:07:43.434
 Some new models do not let you change the temperature at all.
 
-00:05:41.739 --> 00:05:45.611
+00:07:44.134 --> 00:07:48.007
 So never write a test that expects one exact answer from a model.
 
-00:05:47.811 --> 00:05:50.637
+00:07:50.207 --> 00:07:53.032
 Now you can say where the wrong numbers come from.
 
-00:05:51.337 --> 00:05:56.175
+00:07:53.732 --> 00:07:58.571
 In training, the model read very much public text, and code is a part of it.
 
-00:05:56.875 --> 00:06:02.622
+00:07:59.271 --> 00:08:05.018
 So it learned which token usually comes next, and for free days, that is a small number.
 
-00:06:03.322 --> 00:06:07.129
+00:08:05.718 --> 00:08:09.525
 But the rule of Tom’s company is private, so the model never read it.
 
-00:06:07.829 --> 00:06:10.917
+00:08:10.225 --> 00:08:13.313
 The model does not look the number up, and it gives you no warning.
 
-00:06:11.617 --> 00:06:16.992
+00:08:14.013 --> 00:08:19.388
 Python gives no warning either, because the code runs. And the tests have the same wrong three.
 
-00:06:17.692 --> 00:06:22.074
+00:08:20.088 --> 00:08:24.469
 An answer that sounds sure and is false has a name: hallucination.
 
-00:06:22.774 --> 00:06:27.170
+00:08:25.169 --> 00:08:29.565
 The grandfather knows that he made up the name, but a model has no such check.
 
-00:06:29.370 --> 00:06:33.155
+00:08:31.765 --> 00:08:35.550
 The full job has four questions, and the first is: what is the right number?
 
-00:06:33.855 --> 00:06:40.119
+00:08:36.250 --> 00:08:42.515
 Tom finds it in the wiki of his company: seven free days, and from day eight, the fee.
 
-00:06:40.819 --> 00:06:43.566
+00:08:43.215 --> 00:08:45.961
 Question two: can the model use this rule?
 
-00:06:44.266 --> 00:06:48.821
+00:08:46.661 --> 00:08:51.217
 Tom saves the page as a file in the project, and he names the file in his request.
 
-00:06:49.521 --> 00:06:54.860
+00:08:51.917 --> 00:08:57.255
 Claude Code opens the file, so the model reads the rule and the request together.
 
-00:06:55.560 --> 00:07:00.009
+00:08:57.955 --> 00:09:02.405
 Now seven gets almost one hundred percent, because the number is in the text.
 
-00:07:00.709 --> 00:07:04.851
+00:09:03.105 --> 00:09:07.246
 And he adds one more sentence: if I did not give you a number, ask me.
 
-00:07:05.551 --> 00:07:10.489
+00:09:07.946 --> 00:09:12.884
 We tried this sentence ten times with the small model, and each time it asked for the number.
 
-00:07:12.689 --> 00:07:15.894
+00:09:15.084 --> 00:09:18.289
 Question three: does the code do what the rule says?
 
-00:07:16.594 --> 00:07:22.216
+00:09:18.989 --> 00:09:24.611
 Tom writes one test by hand, from the rule: day seven is free, and day eight costs the fee.
 
-00:07:22.916 --> 00:07:26.915
+00:09:25.311 --> 00:09:29.310
 With the old code, this test fails. With the new code, it passes.
 
-00:07:27.615 --> 00:07:30.784
+00:09:30.010 --> 00:09:33.179
 Question four: can Tom trust each answer now?
 
-00:07:31.484 --> 00:07:35.770
+00:09:33.879 --> 00:09:38.165
 We gave the rule to the small model ten times, and it wrote seven each time.
 
-00:07:36.470 --> 00:07:41.605
+00:09:38.865 --> 00:09:44.001
 But four of the ten programs stopped with an error, because their other lines are likely text too.
 
-00:07:42.305 --> 00:07:46.889
+00:09:44.701 --> 00:09:49.284
 So Tom reads the code, runs his test, and only then sends the change to his team.
 
-00:07:49.089 --> 00:07:53.276
+00:09:51.484 --> 00:09:55.671
 Not every question needs a file, so ask three questions first.
 
-00:07:53.976 --> 00:07:58.771
+00:09:56.371 --> 00:10:01.166
 Do very many public texts have the answer, such as how to write a loop in Python?
 
-00:07:59.471 --> 00:08:03.492
+00:10:01.866 --> 00:10:05.887
 Then ask directly, because the model saw this often in training.
 
-00:08:04.192 --> 00:08:09.140
+00:10:06.587 --> 00:10:11.536
 Is the answer private, new or exact, such as a rule of your company or a price?
 
-00:08:09.840 --> 00:08:12.155
+00:10:12.236 --> 00:10:14.550
 Then put that text into the prompt.
 
-00:08:12.855 --> 00:08:17.794
+00:10:15.250 --> 00:10:20.189
 A coding assistant works inside your project, so it can open the file. Tell it which one.
 
-00:08:18.494 --> 00:08:21.927
+00:10:20.889 --> 00:10:24.322
 Do you need a count or a sum? The model is weak at this.
 
-00:08:22.627 --> 00:08:25.168
+00:10:25.022 --> 00:10:27.563
 Then ask for code that does the math, and run it.
 
-00:08:27.368 --> 00:08:32.191
+00:10:29.763 --> 00:10:34.586
 The model writes likely text, true or not, so a few rules help you.
 
-00:08:32.891 --> 00:08:37.512
+00:10:35.286 --> 00:10:39.907
 Put the file or the rule before your question, because then the model can read the fact.
 
-00:08:38.212 --> 00:08:42.299
+00:10:40.607 --> 00:10:44.694
 For a library, give it the docs of your version, because names change.
 
-00:08:42.999 --> 00:08:47.054
+00:10:45.394 --> 00:10:49.449
 Tell the model to ask you, because without this sentence it often guesses.
 
-00:08:47.754 --> 00:08:53.172
+00:10:50.149 --> 00:10:55.567
 Write one test by hand, from the rule, because the tests of the model can have the same mistake.
 
-00:08:53.872 --> 00:08:58.041
+00:10:56.267 --> 00:11:00.436
 Do not trust an answer because it sounds sure. A wrong answer sounds the same.
 
-00:08:58.741 --> 00:09:02.369
+00:11:01.136 --> 00:11:04.765
 Do not only ask again, because you get one more guess.
 
-00:09:03.069 --> 00:09:07.327
+00:11:05.465 --> 00:11:09.722
 Do not use temperature zero to get the truth, because it only removes the luck.
 
-00:09:08.027 --> 00:09:11.561
+00:11:10.422 --> 00:11:13.956
 And do not test for one exact text. Test what the code does.
 
-00:09:13.761 --> 00:09:15.731
+00:11:16.156 --> 00:11:18.126
 Look at the whole picture one more time.
 
-00:09:16.431 --> 00:09:20.332
+00:11:18.826 --> 00:11:22.728
 The app sends the prompt, and the model reads it as tokens.
 
-00:09:21.032 --> 00:09:26.186
+00:11:23.428 --> 00:11:28.582
 Each token gets a chance, one is picked and added, and the loop starts again.
 
-00:09:27.386 --> 00:09:30.584
+00:11:29.282 --> 00:11:32.479
 If the fact is in the prompt, the model can use it.
 
-00:09:31.284 --> 00:09:36.974
+00:11:33.179 --> 00:11:38.869
 If the fact is not in the prompt, the model writes likely text, and that can be false.
 
-00:09:37.674 --> 00:09:43.466
+00:11:39.569 --> 00:11:45.361
 Now open the last code that a model wrote for you, and find one number that you did not give.
 
-00:09:44.166 --> 00:09:48.126
+00:11:46.061 --> 00:11:50.021
 Look up the rule for it, put the rule into the chat, and ask again.

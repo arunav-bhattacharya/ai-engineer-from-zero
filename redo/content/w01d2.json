@@ -1,7 +1,7 @@
 {
  "id": "w01d2",
  "title": "How an LLM writes text",
- "minutes": 35,
+ "minutes": 40,
  "goal": "By the end, you can explain how a model writes token by token, why two answers differ, and why it can make up a number.",
  "guess": {
   "q": "A team sends the same prompt to a large model 1,000 times, with the temperature at 0 (the least random setting). How many different replies come back?",
@@ -113,7 +113,7 @@
   {
    "h": "One token at a time",
    "q": "How does the model choose the next token?",
-   "body": "It reads all the tokens so far, and it gives a chance to every possible next token. One token is picked and added to the end. Then the model runs again. The name for this is next-token prediction.\n\nSay the answer so far is `GRACE_DAYS = `. We measured the chances of the next token on `qwen3.5:4b`:\n\n| Next token | Chance |\n|---|---|\n| `3` | 74% |\n| `5` | 21% |\n| `7` | 3% |\n| All others | 2% |\n\n1. The model scores every token in its vocabulary, the fixed list of all tokens that its tokenizer can make. The vocabulary of GPT-4, an OpenAI model, has about 100,000 tokens.\n2. The three numbers in the table fit here, because much code has small numbers like these. A token such as ` banana` gets a tiny chance.\n3. One token is picked, for example `3`.\n4. The text is now `GRACE_DAYS = 3`, and the loop runs again. The next pick is a new line, with 99%.\n5. The loop stops when the model picks a special end token, or when the reply reaches your `max_tokens` limit. You set this cap on the number of tokens in the reply.\n\nThe right number is 7, and it gets only 3%, because the rule is not in the prompt. The fee is different. Tom gave $25 in his request, so after `LATE_FEE = ` the `2` of 25 gets 99%.\n\nSo the word-by-word display is the loop itself. Each new token is one more pass through the model. This is also why a long reply takes longer and costs more.",
+   "body": "The model reads all the tokens so far, and it gives a chance to every possible next token. One token is picked and added to the end. Then the model runs again. The name for this is next-token prediction.\n\nSay the answer so far is `GRACE_DAYS = `. We measured the chances of the next token on `qwen3.5:4b`:\n\n| Next token | Chance |\n|---|---|\n| `3` | 74% |\n| `5` | 21% |\n| `7` | 3% |\n| All others | 2% |\n\n**Where does a chance come from?** In the simplest case, from a count. Take ten old programs, made up for this example. Each one gives some free days before its late fee:\n\n```text\n8 programs:  FREE_DAYS = 3\n2 programs:  FREE_DAYS = 5\n```\n\nA new program stops after `FREE_DAYS = `. Count what came next in the old ones:\n\n| Next | Count | Chance |\n|---|---|---|\n| `3` | 8 of 10 | 80% |\n| `5` | 2 of 10 | 20% |\n| `7` | 0 of 10 | 0% |\n\nA chance says how often a number came in this place before. It does not say which number is right for the company of Tom.\n\n**First try: a list of old lines.** Can a model keep all old lines, and count? In Tom's code, the name is `GRACE_DAYS`, and no old line starts with it. The count is 0 of 0, so the list gives no chance at all. This happens often, because almost every request has some new words.\n\nBut you can still guess. The two names mean nearly the same, so 3 is likely again. The model must do this too: it must learn from lines that are only similar.\n\n**The change: training.** A model keeps no list. It has its weights, and all texts use the same weights. Training sets them with three steps, again and again:\n\n1. The model reads a text up to one place, and gives chances for the next token.\n2. It sees the real next token.\n3. The weights change a little, so that this token gets a higher chance the next time. For example, the chance of `3` goes from 40% to 46% (made-up numbers).\n\nSo a text with `FREE_DAYS = 3` also changes the chances after `GRACE_DAYS = `. The 74% came from very many texts in this way.\n\n**The loop.** Now the model writes:\n\n1. The model scores every token in its vocabulary, the fixed list of all tokens that its tokenizer can make. The vocabulary of GPT-4, an OpenAI model, has about 100,000 tokens. A token such as ` banana` gets a tiny chance here.\n2. One token is picked, for example `3`.\n3. The text is now `GRACE_DAYS = 3`, and the loop runs again. The next pick is a new line, with 99%.\n4. The loop stops when the model picks a special end token, or when the reply reaches your `max_tokens` limit. You set this cap on the number of tokens in the reply.\n\nThe right number is 7, and it gets only 3%, because the rule is not in the prompt. The fee is different. Tom gave $25 in his request, so after `LATE_FEE = ` the `2` of 25 gets 99%.\n\nSo the word-by-word display is the loop itself. Each new token is one more pass through the model. This is also why a long reply takes longer and costs more.",
    "refs": [
     {
      "title": "Large Language Models explained briefly",
@@ -129,9 +129,9 @@
    "next": "Why do two runs of one question differ?",
    "steps": [
     7,
-    8
+    11
    ],
-   "still": "8.97",
+   "still": "11.97",
    "try": {
     "title": "Time a short and a long reply",
     "minutes": 4,
@@ -161,10 +161,10 @@
    ],
    "next": "Where does the wrong number come from?",
    "steps": [
-    9,
-    10
+    12,
+    13
    ],
-   "still": "10.97",
+   "still": "13.97",
    "try": {
     "title": "Ask the same thing three times",
     "minutes": 4,
@@ -186,7 +186,7 @@
   {
    "h": "Why the wrong number looks right",
    "q": "Where does the wrong number come from?",
-   "body": "No record is behind the number 3. The rule of the company is private, so it is not in the training data. At answer time, the model looks nothing up. Small numbers are common in public code, so 3 got a good chance.\n\nPython gives no warning, because the code runs. The tests give no warning either, because the model wrote them with the same 3.\n\nEverything that the model knows sits in its weights: billions of numbers inside the model, set during training. Training has two phases:\n\n| Phase | What happens | Result |\n|---|---|---|\n| Pre-training, long and costly | The model guesses the next token, checks the real one, and moves its weights a tiny bit toward it | A base model, a text predictor |\n| Post-training, shorter | People write example prompts with good answers, and they pick the better of two answers. The model trains on both | An assistant |\n\nPre-training runs over trillions of tokens. Ask a base model \"What is a late fee?\", and it can continue with more questions. On a web page, a list of questions often goes on that way. w02d8 covers the two phases in depth, and w02d9 follows one block of the model, shape by shape.\n\nWhat this means for facts:\n\n- Facts get in as a side effect of good guesses. To guess what follows \"The capital of France is\", it helps to store \"Paris\".\n- The memory is blurry. AI researcher Andrej Karpathy calls it [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). So the model rebuilds likely text, and it does not fetch records.\n- The knowledge cutoff is the date when the training data stops. The model knows nothing about later events.\n- The weights do not change while you chat. A conversation teaches the model nothing.\n\nWhen the facts are not there, the loop still writes likely tokens. A confident answer that is false is a hallucination. The model has no built-in \"I am not sure\" check.",
+   "body": "No record is behind the number 3. The rule of the company is private, so it is not in the training data. At answer time, the model looks nothing up. Small numbers are common in public code, so 3 got a good chance, as in the count of part 3.\n\nPython gives no warning, because the code runs. The tests give no warning either, because the model wrote them with the same 3.\n\nEverything that the model knows sits in its weights. Training sets them in two phases:\n\n| Phase | What happens | Result |\n|---|---|---|\n| Pre-training, long and costly | The three steps of part 3, over trillions of tokens | A base model, a text predictor |\n| Post-training, shorter | People write example prompts with good answers, and they pick the better of two answers. The model trains on both | An assistant |\n\nAsk a base model \"What is a late fee?\", and it can continue with more questions. On a web page, a list of questions often goes on that way. w02d8 covers the two phases in depth, and w02d9 follows one block of the model, shape by shape.\n\nWhat this means for facts:\n\n- Facts get in as a side effect of good guesses. To guess what follows \"The capital of France is\", it helps to store \"Paris\".\n- The memory is blurry. AI researcher Andrej Karpathy calls it [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). So the model rebuilds likely text, and it does not fetch records.\n- The knowledge cutoff is the date when the training data stops. The model knows nothing about later events.\n- The weights do not change while you chat. A conversation teaches the model nothing.\n\nWhen the facts are not there, the loop still writes likely tokens. A confident answer that is false is a hallucination. The model has no built-in \"I am not sure\" check.",
    "refs": [
     {
      "title": "[1hr Talk] Intro to Large Language Models",
@@ -201,10 +201,21 @@
    ],
    "next": "How does Tom get the right number?",
    "steps": [
-    11,
-    11
+    14,
+    14
    ],
-   "still": "11.97"
+   "still": "14.97",
+   "try": {
+    "title": "Make a different number likely",
+    "minutes": 4,
+    "steps": [
+     "On paper: eight of ten old programs now write 5 free days, and two write 3. The rule of your company says 7. What chance does each of the three numbers get?",
+     "Save `w01/next_number.py` from the Code section, and run `uv run python w01/next_number.py`. Read the first line.",
+     "In `OLD_LINES`, change the 3 to 5 and the 5 to 3. Run the program again, and compare the first line with your paper.",
+     "Read the second line. Why is there no chance for `GRACE_DAYS`?"
+    ],
+    "expect": "The first run gives 80% to 3 and 20% to 5. After the change, 5 gets 80%, 3 gets 20%, and 7 gets nothing. Your rule is the same as before, but the count does not know it. For `GRACE_DAYS`, the program prints `none, nothing to count`, because no old line starts with this name."
+   }
   },
   {
    "h": "Give it the rule",
@@ -213,10 +224,10 @@
    "refs": [],
    "next": "When do you need to give the model a text, and when not?",
    "steps": [
-    12,
-    13
+    15,
+    16
    ],
-   "still": "13.97",
+   "still": "16.97",
    "try": {
     "title": "Find the edge of its knowledge",
     "minutes": 4,
@@ -241,10 +252,10 @@
    "refs": [],
    "next": "Which habits keep made-up numbers out of your code?",
    "steps": [
-    14,
-    14
+    17,
+    17
    ],
-   "still": "14.97"
+   "still": "17.97"
   },
   {
    "h": "Dos and don’ts",
@@ -253,10 +264,10 @@
    "refs": [],
    "next": "Now Tom has the rule in his prompt. In w01d3, you send a prompt from your own code, and you find out how much text fits in one call.",
    "steps": [
-    15,
-    16
+    18,
+    19
    ],
-   "still": "16.97"
+   "still": "19.97"
   }
  ],
  "analogy": "A child wants a story about a bear in the evening. Her grandfather has no book, so he tells the story from memory. He says one word at a time, and each word must fit all the words before it.\n\nThen she asks for the name of the bear. He does not know it, so he says a name that sounds right: Bruno. She gives him the book, and he reads the real name: Otto.\n\nThe parts fit like this: the grandfather is the model, and his memory of old stories is the weights. The story so far is the text so far, and each word is a token. The name Bruno is the made-up number, and the book is the rule in the prompt.\n\nThe picture breaks at one point. The grandfather knows that he made up the name. A model has no built-in check for that.",
@@ -295,6 +306,12 @@
    "title": "w01/toy_writer.py",
    "src": "# w01/toy_writer.py\n# A pretend model that writes one token at a time, the way an LLM does.\n# Its \"knowledge\" is a tiny table of made-up chances. A real model reads ALL\n# the text so far and scores about 100,000 possible tokens on every pass.\nimport random\n\n# Config\nSTART = [\"Your\", \" bill\"]\nTEMPERATURE = 1.0   # 0 = always take the top token; higher = more random\nMAX_TOKENS = 8      # stop here even if the sentence is not finished\nRUNS = 5\nEND = \"<end>\"\nNEXT = {  # last token -> {next token: chance}\n    \" bill\": {\" is\": 0.8, \" was\": 0.2},\n    \" is\": {\" due\": 0.7, \" paid\": 0.2, \" late\": 0.1},\n    \" was\": {\" paid\": 0.7, \" declined\": 0.3},\n    \" due\": {\" on\": 0.5, \" tomorrow\": 0.3, \" soon\": 0.2},\n    \" on\": {\" Friday\": 0.6, \" the\": 0.4},\n    \" the\": {\" 15th\": 1.0},\n    \" Friday\": {\".\": 1.0}, \" 15th\": {\".\": 1.0}, \" tomorrow\": {\".\": 1.0}, \" soon\": {\".\": 1.0},\n    \" paid\": {\".\": 1.0}, \" late\": {\".\": 1.0}, \" declined\": {\".\": 1.0},\n    \".\": {END: 1.0},\n}\n\n\ndef pick(chances):\n    if TEMPERATURE == 0:\n        return max(chances, key=chances.get)  # always the top token\n    # Raise each chance to the power 1/T. T below 1 widens the gaps, above 1 shrinks them.\n    weights = [p ** (1 / TEMPERATURE) for p in chances.values()]\n    return random.choices(list(chances), weights=weights)[0]\n\n\nfor run in range(1, RUNS + 1):\n    tokens = list(START)\n    reason = \"MAX_TOKENS\"  # unless the end token comes first\n    while len(tokens) - len(START) < MAX_TOKENS:\n        nxt = pick(NEXT.get(tokens[-1], {END: 1.0}))  # unknown token: just stop\n        if nxt == END:\n            reason = \"end token\"\n            break\n        tokens.append(nxt)\n    print(f\"run {run}: {''.join(tokens)!r:34} stopped by {reason}\")\n",
    "run": "uv run python w01/toy_writer.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/next_number.py",
+   "src": "# w01/next_number.py\n# Where does the chance of the next number come from? Ten made-up old programs, counted by hand.\n# Run: uv run python w01/next_number.py\nfrom collections import Counter\n\nOLD_LINES = [\"FREE_DAYS = 3\"] * 8 + [\"FREE_DAYS = 5\"] * 2\n\n\ndef chances(start, lines=OLD_LINES):\n    \"\"\"Find the lines with exactly this start, and count what comes next, in percent.\"\"\"\n    found = Counter(line.removeprefix(start) for line in lines if line.startswith(start))\n    return {number: 100 * n / found.total() for number, n in found.most_common()}\n\n\nif __name__ == \"__main__\":\n    for start in (\"FREE_DAYS = \", \"GRACE_DAYS = \"):\n        lines = sum(line.startswith(start) for line in OLD_LINES)\n        print(f\"{start!r}: {lines} old lines, chances in percent: {chances(start) or 'none, nothing to count'}\")\n",
+   "run": "uv run python w01/next_number.py"
   }
  ],
  "kotlin": "This lesson is about the model itself, so nothing here depends on the JVM. If you want to port the toy, the weighted pick is a few lines of plain Kotlin:\n\n```kotlin\nimport kotlin.math.pow\nimport kotlin.random.Random\n\nfun pick(chances: Map<String, Double>, temperature: Double): String {\n    if (temperature == 0.0) return chances.maxByOrNull { it.value }!!.key\n    val weights = chances.mapValues { it.value.pow(1 / temperature) }\n    var r = Random.nextDouble() * weights.values.sum()\n    for ((token, w) in weights) {\n        r -= w\n        if (r <= 0) return token\n    }\n    return weights.keys.last()\n}\n```",
@@ -323,7 +340,7 @@
  },
  "recap": [
   "Text becomes tokens, and tokens become numbers. In English, 100 tokens is about 75 words.",
-  "The model scores every possible next token. One token is picked and added to the end, and the loop repeats.",
+  "The model gives a chance to every possible next token. A chance says what was common in training, and not what is true. One token is picked and added to the end, and the loop repeats.",
   "The loop stops at an end token or at your max_tokens limit.",
   "Temperature sets how random the pick is. Temperature 0 is still not fully repeatable on hosted models.",
   "Knowledge lives in frozen weights. It is blurry, and it stops at a cutoff date.",
@@ -362,6 +379,17 @@
    ],
    "answer": 2,
    "why": "The rule is newer than its training data and is not in the prompt. So the confident answer is a guess that sounds likely."
+  },
+  {
+   "q": "Eight of ten old programs write 5 free days, and two write 3. Your company gives 7, and your prompt does not say it. Which number does the model probably write?",
+   "options": [
+    "7, because that is the rule of your company",
+    "3, because the smallest number is the safest",
+    "4, because it is between the other two numbers",
+    "5, because it came most often in this place"
+   ],
+   "answer": 3,
+   "why": "A chance comes from what was common in training: 5 came in 8 of 10 programs. The model cannot know the 7, because it is not in the prompt."
   }
  ],
  "deeper": {
