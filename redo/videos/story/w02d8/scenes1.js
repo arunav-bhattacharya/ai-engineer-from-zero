@@ -1,4 +1,4 @@
-/* Steps 1 to 9: the old name, the guide with the old books (one time), pre-training, old code, the cutoff, the base model, good answers.
+/* Steps 2 to 6, 9, 12 and 13: the old name, the guide with the old books (one time), pre-training, old code, the cutoff, the base model, good answers.
    The answers, chances and errors come from real runs of qwen3.5:4b and qwen3.5:9b, and of NumPy 2.5.4. */
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, draw = k.draw, label = k.label, arrow = k.arrow, text = k.text, w8 = k.town, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, C = k.tokd, BLUE = k.COL.BLUE, OK = k.COL.OK, RED = k.COL.RED;
@@ -7,6 +7,7 @@
 
   // step 2: the line of the assistant and the failed test
   S[2] = function () {
+    k.dir = 'load-report';
     var s = '', X = 232, W = 516, RX = 776, RW = 408, gx = function (i) { return RX + 62 + i * 96; }, gy = function (v) { return 306 - v * 34; }, V = [2, 3, 3, 1];
     var pts = V.map(function (v, i) { return gx(i) + ',' + gy(v); });
     s += t.who('Victor', 146, 470, 1.6, { on: 0, now: [1, '2@he', '3@he'] });
@@ -14,9 +15,9 @@
     s += part('<path d="M' + gx(0) + ',306 L' + pts.join(' L') + ' V306 Z" fill="' + NAVY + '" fill-opacity=".16"/>' + text(gx(1) + 48, 272, 'Energy', { a: 'middle', s: t.bold }), KP({ on: 2, now: ['2@energy', '4@area'], wait: '@energy' })) + part('<path d="M' + pts.join(' L') + '" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-linejoin="round"/>' + V.map(function (v, i) { return '<circle cx="' + gx(i) + '" cy="' + gy(v) + '" r="5" fill="' + NAVY + '"/>'; }).join(''), KP({ on: 1, wait: 400 }));
     s += t.term(X, 112, W, 166, 'ollama run qwen3.5:4b', { on: 3, now: ['3@asks'], wait: 0 }) + t.cmd(X + 12, 186, W - 24, '&gt;&gt;&gt; Compute the energy of', { on: 3, now: ['3@line'], wait: 200 }) + t.cmd(X + 12, 222, W - 24, '    one server with NumPy.', { on: 3, now: ['3@line'], wait: 200 });
     s += t.ide(X, 302, W, 112, 'energy.py', { on: 4, now: [], wait: 0 }) + t.src(X + 12, 386, W - 24, 1, 'energy = np.' + C.f('trapz') + '(load_kw, dx=' + C.n('0.5') + ')', { on: 4, now: ['4@trapz'], wait: 0 });
-    s += t.term(X, 440, RX + RW - X, 150, 'Terminal', { on: 5, now: [], wait: 0 }) + t.cmd(X + 12, 508, RX + RW - X - 24, '$ uv run pytest', { on: 5, wait: 0 }) + t.cmd(X + 12, 548, RX + RW - X - 24, red('AttributeError: module \'numpy\' has no attribute \'trapz\''), { on: 5, now: ['5@no'], wait: '@no' }, 1);
+    s += t.term(X, 440, RX + RW - X, 150, 'Terminal', { on: 5, now: [], wait: 0 }) + t.typ('ty2', X + 12, 508, RX + RW - X - 24, '$ uv run pytest', { on: 5, wait: 0 }, 150, 42) + t.cmd(X + 12, 548, RX + RW - X - 24, red('AttributeError: module \'numpy\' has no attribute \'trapz\''), { on: 5, now: ['5@no'], wait: '@no' }, 1);
     s += part(k.note(X, 622, 'Real answer of a small model, and the real error'), KP({ on: 5, wait: '@no' }));
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 5);
   };
 
   // step 3: the lock file, the docs, and twenty answers
@@ -57,34 +58,32 @@
   // step 6: one guess of the next token
   S[6] = function () {
     var s = '', X = 96, W = 600, MX = 990, MY = 250;
-    [['data', 'Books', '@books'], ['web', 'Web pages', '@web'], ['code', 'Public code', '@public']].forEach(function (q, i) { s += t.block(X + i * 204, 116, 192, 62, q[1], '#fff', '#AEB8CB', { on: i ? 1 : 0, now: ['1' + q[2]], wait: i ? q[2] : 0 }, q[0]); });
+    [['document', 'Books', '@books'], ['web', 'Web pages', '@web'], ['code', 'Public code', '@public']].forEach(function (q, i) { s += t.block(X + i * 204, 116, 192, 62, q[1], '#fff', '#AEB8CB', { on: i ? 1 : 0, now: ['1' + q[2]], wait: i ? q[2] : 0 }, q[0]); });
     s += k.model(MX, MY, 1.15, 'm5', { on: 0, now: ['1@model', '2@model'] });
     s += t.ide(X, 214, W, 112, 'One line of public code', { on: 2, now: ['2@line'], wait: 0 }) + t.src(X + 12, 298, W - 24, 1, C.k('with') + ' ' + C.f('open') + '(path) ' + C.k('as') + ' ', { on: 2, now: ['2@start'], wait: 0 }) + part('<rect x="' + (X + 304) + '" y="280" width="92" height="36" rx="7" fill="none" stroke="#C9D3E6" stroke-width="2" stroke-dasharray="6 5"/><text x="' + (X + 350) + '" y="304" text-anchor="middle" style="font-size:22px;font-weight:650;fill:#fff">?</text>', KP({ on: 2, off: '3@right', wait: 300 })) + part('<rect x="' + (X + 304) + '" y="280" width="92" height="36" rx="7" fill="#2E5B45" stroke="#8FE3A0" stroke-width="2"/><text x="' + (X + 350) + '" y="304" text-anchor="middle" style="font-size:22px;font-weight:650;fill:#fff">f</text>', KP({ on: 3, wait: '@right' }));
     s += t.ar('M706,270 H866', [878, 270], { on: 2, now: ['2@sees'], wait: '@sees' }) + t.txt(746, 254, 'Read', { on: 2, wait: '@sees' });
-    s += t.ar('M' + MX + ',384 V402', [MX, 414], { on: 2, wait: '@guesses' }, NAVY, { a: 90 }) + t.block(MX - 150, 420, 300, 60, 'Its guess: file', RED[0], RED[1], { on: 2, now: ['2@guesses'], wait: '@guesses' });
+    s += t.ar('M' + MX + ',392 V402', [MX, 414], { on: 2, wait: '@guesses' }, NAVY, { a: 90 }) + t.block(MX - 150, 420, 300, 60, 'Its guess: file', RED[0], RED[1], { on: 2, now: ['2@guesses'], wait: '@guesses' });
     s += t.ar('M396,336 V402', [396, 414], { on: 3, wait: '@text#2' }, GREEN, { a: 90 }) + t.block(246, 420, 300, 60, 'The right token: f', OK[0], OK[1], { on: 3, now: ['3@right'], wait: '@text#2' });
     s += t.ar('M556,450 C700,450 760,400 868,318', [878, 310], { on: 4, now: ['4@moves'], wait: '@moves' }, GREEN, { a: -37 }) + t.txt(596, 498, 'a little toward it', { on: 4, wait: '@little' });
     s += t.tag('Parameters: the numbers in the model', X + 210, 554, { on: 5, now: ['5@parameters'], wait: '@parameters' }) + t.tag('Again, for trillions of tokens', 960, 554, { on: 5, now: ['5@trillions'], wait: '@repeats' }) + t.tag('Pre-training', 640, 612, { on: 6, now: [6], wait: '@called' });
-    return { s: s, go: { 2: function (mv) { k.pulse('m5', mv, [L(2, '@guesses')]); }, 4: function (mv) { k.pulse('m5', mv, [L(4, '@numbers')]); }, 5: function (mv) { k.pulse('m5', mv, [0, L(5, '@repeats'), L(5, '@trillions')]); } } };
+    return { s: s, go: { 2: function (mv) { }, 4: function (mv) { }, 5: function (mv) { } } };
   };
 
-  // step 7: two names on one time line, and two chances
-  S[7] = function () {
+  // step 9: two names on one time line, and two chances
+  S[9] = function () {
     var s = '', X0 = 270, X1 = 1160, XN = 890;
-    s += t.txt(96, 164, 'np.trapz', { on: 0 }, B) + part('<rect x="' + X0 + '" y="138" width="' + (X1 - X0) + '" height="38" rx="8" fill="#C79C8C"/>' + text(X0 + 20, 165, 'the old name, in code for many years', { s: 'fill:#fff;font-weight:650' }), KP({ on: 2, now: ['2@old'], wait: '@old' }));
+    s += t.txt(96, 164, 'np.trapz', { on: 0 }, B) + part('<rect x="' + X0 + '" y="138" width="' + (X1 - X0) + '" height="38" rx="8" fill="#A9803F"/>' + text(X0 + 20, 165, 'the old name, in code for many years', { s: 'fill:#fff;font-weight:650' }), KP({ on: 2, now: ['2@old'], wait: '@old' }));
     s += t.txt(96, 224, 'np.trapezoid', { on: 0 }, B) + part('<rect x="' + XN + '" y="198" width="' + (X1 - XN) + '" height="38" rx="8" fill="#5E9698"/>' + text(XN + 20, 225, 'the new name', { s: 'fill:#fff;font-weight:650' }), KP({ on: 2, now: ['2@new'], wait: '@new' }));
     s += part('<path d="M' + X0 + ',258 H' + X1 + '" stroke="#8793AC" stroke-width="2.4"/><path d="M' + XN + ',250 v16" stroke="#8793AC" stroke-width="2.4"/>' + text(XN, 294, 'June 2024', { a: 'middle' }) + text(X1, 294, 'Today', { a: 'end' }), KP({ on: 1, wait: 600 }));
     s += t.tag('Much more old code', 480, 288, { on: 3, now: ['3@much', '3@old'], wait: '@old' });
     s += part('<rect class="sheet" x="96" y="338" width="1088" height="236" rx="12"/>', KP({ on: 4, wait: 0 })) + t.txt(124, 384, 'The model wrote', { on: 4, wait: 0 }) + t.chip(318, 376, 214, 'energy = np.tr', { on: 4, now: ['4@first'], wait: 0 }) + t.txt(562, 384, 'What comes next?', { on: 4, wait: '@chances' }, B);
-    s += k.odd(124, 446, 560, 'trapz', 86.6, '87%', { on: 5, now: ['5@old', '6@old'], wait: '@old' }, '#C79C8C') + k.odd(124, 510, 560, 'trapezoid', 13.3, '13%', { on: 5, now: ['5@new', '6@new'], wait: '@new' }, '#5E9698');
+    s += k.odd(124, 446, 560, 'trapz', 86.6, '87%', { on: 5, now: ['5@old', '6@old'], wait: '@old' }, '#A9803F') + k.odd(124, 510, 560, 'trapezoid', 13.3, '13%', { on: 5, now: ['5@new', '6@new'], wait: '@new' }, '#5E9698');
     s += t.tag('The name in more code wins', 640, 612, { on: 6, now: ['6@wins'], wait: '@wins' }) + part(k.note(1184, 324, 'Real chances of a small model', 'end'), KP({ on: 4, wait: 200 }));
     return { s: s, dy: 2 };
   };
 
-  // step 8: the cutoff, and two real answers about it
-
-  // step 9: a text that goes on
-  S[9] = function () {
+  // step 12: a text that goes on
+  S[12] = function () {
     var s = '', X = 440, W = 744;
     s += k.model(246, 222, 1.15, 'm8', { on: 0, now: ['1@model', '5@gave'] }, 'Base model') + t.tag('It continues a text', 246, 390, { on: 2, now: ['2@continues'], wait: '@continues' });
     s += k.duo(X, 112, W, 'Not an assistant yet', 'It only continues a text', { on: 1, off: 3, now: ['1@assistant'], wait: '@not' }, '#8DA3C4', 0, { on: 2, off: 3, wait: '@only' });
@@ -94,19 +93,20 @@
     s += t.txt(X + 20, 478, 'It did not stop: it wrote a new question', { on: 5, wait: '@itself' }, { c: 'badt' });
     s += t.win(96, 506, 1088, 118, 'A web page: questions and answers', 'web', { on: 6, now: ['6@web'], wait: '@many' }) + part(['Question', 'Answer', 'Question', 'Answer', 'Question'].map(function (q, i) { return (i % 2 ? '<rect x="' + (120 + i * 208) + '" y="564" width="190" height="42" rx="8" fill="#E3EFE3"/>' : '<rect x="' + (120 + i * 208) + '" y="564" width="190" height="42" rx="8" fill="#DCE5F4"/>') + text(215 + i * 208, 593, q, { a: 'middle' }); }).join(''), KP({ on: 6, now: [], wait: '@lists' }));
     s += part(k.note(96, 470, 'Real text, 1 of 3 tries'), KP({ on: 5, wait: '@gave' }));
-    return { s: s, dy: 2, go: { 5: function (mv) { k.pulse('m8', mv, [0, L(5, '@next')]); } } };
+    return { s: s, dy: 2, go: { 5: function (mv) { } } };
   };
 
-  // step 10: examples with good answers
-  S[10] = function () {
+  // step 13: examples with good answers
+  S[13] = function () {
     var s = '', X = 96, W = 560, MX = 940;
     [['How do I sort a list in Python?', 'Use sorted(items).'], ['What does status 404 mean?', 'The server did not find the page.']].forEach(function (q, i) { var y = 116 + i * 116; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="108" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="96" rx="10"/>' + k.icon('chat', X + 32, y + 32) + text(X + 62, y + 40, q[0], B), KP({ on: i ? 1 : 0, now: ['1@questions', '2@pairs'], wait: i ? '@example' : 0 })) + part(k.tick(X + 32, y + 68) + text(X + 62, y + 76, q[1]), KP({ on: 1, now: [], wait: L(1, '@good', 0) + i * 200 })); });
-    s += t.tag('People write them', X + W / 2, 366, { on: 1, now: ['1@people', '4@people'], wait: '@answer' });
-    s += t.ar('M668,196 H830', [842, 196], { on: 2, now: ['2@trains'], wait: '@trains' }) + t.txt(728, 180, 'Train', { on: 2, wait: '@trains' }) + k.model(MX, 196, .92, 'm9', { on: 0, now: ['2@model', '5@model'] });
-    s += t.txt(X, 432, 'After it:', { on: 2, wait: '@learns' }, B) + t.block(212, 398, 372, 56, 'How do I sort a list in Python?', BLUE[0], BLUE[1], { on: 2, now: [], wait: '@learns' }) + t.ar('M594,426 H626', [638, 426], { on: 2, wait: '@helpful' }) + t.block(646, 398, 268, 56, 'Use sorted(items).', OK[0], OK[1], { on: 2, now: ['2@helpful'], wait: '@helpful' }) + t.ar('M924,426 H956', [968, 426], { on: 3, wait: '@stop' }) + t.block(976, 398, 208, 56, 'Stop', OK[0], OK[1], { on: 3, now: ['3@stop'], wait: '@stop' });
-    s += t.tag('Supervised fine-tuning', 940, 366, { on: 4, now: ['4@supervised', 5], wait: '@supervised' });
-    s += t.txt(X, 522, 'The name of a model:', { on: 6, wait: 0 }) + t.chip(342, 514, 330, 'Llama-3.1-8B-' + '<tspan fill="#8FE3A0">Instruct</tspan>', { on: 6, now: ['6@instruct'], wait: '@name' });
-    s += part('<rect class="sheet" x="' + X + '" y="554" width="1088" height="70" rx="12"/>' + text(X + 26, 597, 'For your app', B), KP({ on: 7, wait: 0 })) + part(k.tick(330, 589) + text(354, 597, 'an instruct model'), KP({ on: 7, now: [], wait: '@take' })) + part(k.xmark(660, 589) + text(684, 597, 'a base model'), KP({ on: 7, wait: '@base' }));
-    return { s: s, dy: 4, go: { 2: function (mv) { k.pulse('m9', mv, [L(2, '@trains'), L(2, '@learns')]); } } };
+    s += t.tag('People write them', X + W / 2, 366, { on: 1, now: ['1@people', '5@people'], wait: '@answer' });
+    s += t.ar('M668,196 H812', [824, 196], { on: 2, now: ['2@trains'], wait: '@trains' }) + t.txt(728, 180, 'Train', { on: 2, wait: '@trains' }) + k.model(MX - 20, 196, .92, 'm9', { on: 0, now: ['2@model', '6@model'] });
+    s += [['1. Guess', '@guess'], ['2. Compare', '@compare'], ['3. Move', '@move']].map(function (q, i) { return t.block(1030, 116 + i * 58, 154, 46, q[0], BLUE[0], BLUE[1], { on: 3, now: ['3' + q[1]], wait: q[1] }); }).join('') + t.txt(1184, 316, 'The same step', { on: 3, wait: '@same' }, { a: 'end', s: t.bold });
+    s += t.txt(X, 432, 'After it:', { on: 2, wait: '@learns' }, B) + t.block(212, 398, 372, 56, 'How do I sort a list in Python?', BLUE[0], BLUE[1], { on: 2, now: [], wait: '@learns' }) + t.ar('M594,426 H626', [638, 426], { on: 2, wait: '@helpful' }) + t.block(646, 398, 268, 56, 'Use sorted(items).', OK[0], OK[1], { on: 2, now: ['2@helpful'], wait: '@helpful' }) + t.ar('M924,426 H956', [968, 426], { on: 4, wait: '@stop' }) + t.block(976, 398, 208, 56, 'Stop', OK[0], OK[1], { on: 4, now: ['4@stop'], wait: '@stop' });
+    s += t.tag('Supervised fine-tuning', 1040, 366, { on: 5, now: ['5@supervised', '5@people'], wait: '@supervised' });
+    s += t.txt(X, 522, 'The name of a model:', { on: 7, wait: 0 }) + t.chip(342, 514, 330, 'Llama-3.1-8B-' + '<tspan fill="#8FE3A0">Instruct</tspan>', { on: 7, now: ['7@instruct'], wait: '@name' });
+    s += part('<rect class="sheet" x="' + X + '" y="554" width="1088" height="70" rx="12"/>' + text(X + 26, 597, 'For your app', B), KP({ on: 8, wait: 0 })) + part(k.tick(330, 589) + text(354, 597, 'an instruct model'), KP({ on: 8, now: [], wait: '@take' })) + part(k.xmark(660, 589) + text(684, 597, 'a base model'), KP({ on: 8, wait: '@base' }));
+    return { s: s, dy: 4, go: { 2: function (mv) { } } };
   };
 })();

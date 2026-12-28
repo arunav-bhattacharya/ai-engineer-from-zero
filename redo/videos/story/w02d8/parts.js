@@ -17,8 +17,8 @@
   };
   // a street sign: a blue plate with a white edge
   k.plate = function (x, y, w, s, o, c) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="78" rx="14"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="64" rx="9" fill="' + (c || '#3E5F92') + '"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="' + (w - 10) + '" height="54" rx="6" fill="none" stroke="#fff" stroke-width="2"/><text x="' + (x + w / 2) + '" y="' + (y + 41) + '" text-anchor="middle" style="font-size:26px;font-weight:650;fill:#fff">' + s + '</text>', KP(o)); };
-  // the network of the model, with its name
-  k.model = function (x, y, z, id, o, s) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>' + (s === 0 ? '' : label(x, y + 92 * z + 14, s || 'Model')), o); };
+  // the model: its known sign, with its name
+  k.model = function (x, y, z, id, o, s) { var w = 150 * z, r = w / 2 + 8; return part('<rect class="hl" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" rx="' + r * .44 + '"/>' + k.known('llm', x, y, w) + (s === 0 ? '' : label(x, y + 92 * z + 14, s || 'Model')), KP(o)); };
   k.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
   // a sheet with a name and one line under it
   k.duo = function (x, y, w, a, b, o, c, f, o2) {

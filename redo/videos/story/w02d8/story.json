@@ -4,7 +4,7 @@
  "title": "How models are trained",
  "style": 2,
  "claim": "A model first learns from old text, and then from examples and rewards. So it knows nothing after its data cutoff, and your prompt must bring the new page.",
- "idea": "Victor, a developer, gets a line of code with an old function name, and the test stops. A city guide who learned from old books shows why, one time, in steps 4 and 5. After that, the story is only the work of Victor: how the model learned the old name, the docs in the prompt, the test, the rules file and the model card.",
+ "idea": "Victor, a developer, gets a line of code with an old function name, and the test stops. A city guide who learned from old books shows why, one time, in steps 4 and 5. After that, the story is only the work of Victor, and one small step that the viewer calculates by hand: how the model learned the old name, the docs in the prompt, the test, the rules file and the model card.",
  "map": [
   [
    "The model",
@@ -31,9 +31,11 @@
   "The guide keeps the new name. A model forgets it after the chat. Step 5 says it.",
   "The answers, the chances and the errors are from real runs with qwen3.5:4b and qwen3.5:9b and NumPy 2.5.4 on our computers.",
   "The chat models of step 9 are not true base models: we sent the question without the chat marks, and that shows the same habit.",
-  "The pull request and the example load are made up."
+  "The pull request and the example load are made up.",
+  "The two names with the scores zero and zero, the seven old names and one new name, and the choices between two answers are made up. labs/w02/training_steps.py prints each result. The measured 87 and 13 percent do not prove a share of seven to one in the real texts.",
+  "In the example, the step is the full error, and it moves the scores. In a real training, the parameters move, each step is much smaller, and a step uses many texts at the same time."
  ],
- "poster": "13.6",
+ "poster": "18.6",
  "say": {
   "NumPy": "Num pie",
   "trapz": "trap z",
@@ -61,33 +63,38 @@
   ],
   "where": [
    2,
-   8,
-   14,
-   15
+   11,
+   19,
+   20
   ],
   "job": [
-   13,
-   14
+   18,
+   19
   ],
-  "when": 16,
-  "dos": 17,
+  "when": 21,
+  "dos": 22,
   "hard": {
    "how a model learns from text": [
-    6
-   ],
-   "why old code wins": [
-    7
-   ],
-   "what the data cutoff does": [
+    6,
+    7,
     8
    ],
-   "why a base model does not stop": [
+   "why old code wins": [
     9,
     10
    ],
+   "what the data cutoff does": [
+    11
+   ],
+   "why a base model does not stop": [
+    12,
+    13
+   ],
    "what a reward changes": [
-    11,
-    12
+    14,
+    15,
+    16,
+    17
    ]
   },
   "open": [
@@ -169,6 +176,56 @@
    ]
   },
   {
+   "title": "One guess and its error",
+   "picture": "A line of code with a gap for the name of the function. Two names with a score each, 0 and 0, and two bars of 50%. The text shows the old name. The missing half and the half too much light up, and the scores move to 0.5 and -0.5.",
+   "lines": [
+    "How large is such a step? Calculate one by hand.",
+    "Take one place in a text, where the name of our function must come.",
+    "In our example, the model knows only two names: the old one and the new one.",
+    "It gives a score to each name. At the start, both scores are zero.",
+    "The scores are equal, so the chances are equal too: fifty percent for each name.",
+    "Now look at the text. It has the old name. So the right chance for it was one hundred percent.",
+    "It had only fifty, so one half is missing. Its score goes up by one half.",
+    "The new name had fifty percent, and the right chance was zero. That is one half too much.",
+    "So its score goes down by one half.",
+    "The step is as large as the error, because a guess that is nearly right needs only a small step."
+   ],
+   "more": {
+    "4": 0.4,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 0.9,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "The next step is smaller",
+   "picture": "The two scores 0.5 and -0.5, the difference 1. Then 2.7 parts against 1 part, together 3.7: 73% and 27%. The text shows the old name again, 27% is missing, the step is smaller, and the bar goes to 82%.",
+   "lines": [
+    "The old name now has zero point five, and the new one has minus zero point five.",
+    "So the old name is one point higher.",
+    "A function called softmax turns scores into chances.",
+    "Its rule: one point more makes a name about two point seven times as likely.",
+    "So the new name gets one part, and the old name gets two point seven parts.",
+    "Together, these are three point seven parts.",
+    "Two point seven of three point seven is seventy-three percent.",
+    "The text says the old name one more time. Is the next step larger or smaller?",
+    "Smaller, because now only twenty-seven percent is missing.",
+    "Both scores move by this much. Now the old name is about one and a half points higher, and that gives it eighty-two percent.",
+    "In a real model, the scores come from the parameters. So each parameter moves a little.",
+    "It moves in the direction that makes the right score higher."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6,
+    "6": 0.4,
+    "7": 1.0,
+    "8": 1.6,
+    "9": 0.7,
+    "10": 0.9
+   }
+  },
+  {
    "title": "Old code wins",
    "picture": "The time line of the two names, and two bars: 87% for the old name, 13% for the new one.",
    "lines": [
@@ -179,6 +236,36 @@
     "The old name gets eighty-seven percent, and the new name gets thirteen.",
     "So the new name has a chance, but the old one wins most of the time."
    ]
+  },
+  {
+   "title": "Why it stops at such a number",
+   "picture": "Eight small pages: seven with the old name, one with the new one. A balance: at 50%, seven steps up of one half against one step down of one half. At seven eighths: seven small steps up against one large step down, both seven eighths, and the balance stands still.",
+   "lines": [
+    "The old name wins, but it does not get one hundred percent. Why does it stop before?",
+    "Take our example again. Now the text has the old name seven times, and the new name one time.",
+    "The model reads this text again and again.",
+    "At fifty percent, the old name gets seven steps up and one step down, all of one half.",
+    "So it goes up.",
+    "But when its chance grows, the steps up get smaller, and the step down gets larger.",
+    "Look at a chance of seven eighths. Now only one eighth is missing.",
+    "So each step up is one eighth. Seven of them are seven eighths.",
+    "Then the new name comes one time. Now the old name has seven eighths too much.",
+    "So the one step down is seven eighths too. Up and down are equal, and the chance stays there.",
+    "Seven of eight: this is exactly the share of the old name in the text.",
+    "So a model learns how often a name comes. It does not learn which name is right today.",
+    "We made up this seven and one. The real share in the texts of the small model is not known."
+   ],
+   "more": {
+    "2": 0.4,
+    "5": 0.5,
+    "6": 0.6,
+    "7": 0.5,
+    "8": 0.9,
+    "9": 0.6,
+    "10": 1.1,
+    "11": 0.8,
+    "12": 0.6
+   }
   },
   {
    "title": "The last day of its texts",
@@ -206,28 +293,61 @@
   },
   {
    "title": "People show good answers",
-   "picture": "Example pairs of question and answer go into the model. At the right the same question, one answer, and a stop.",
+   "picture": "Example pairs of question and answer go into the model. At the right the same question, one answer, and a stop. Under it the same small step: guess, compare, move.",
    "lines": [
     "So people write example questions, each with a good answer.",
     "The model trains on these pairs, and it learns how a helpful answer looks.",
+    "The step is the same as before: guess the next token, compare, and move the numbers a little.",
     "It also learns to stop after the answer.",
     "This stage is called supervised fine-tuning: people show the right answer.",
     "The model keeps what it knows, and only its answers change.",
     "In the name of a model, the word instruct tells you that this stage is done.",
     "For your app, take such a model, and not a base model."
-   ]
+   ],
+   "more": {
+    "5": 0.6
+   }
   },
   {
-   "title": "Two kinds of reward",
-   "picture": "Left: two answers and a person who picks one. Right: code, the tests that pass, and the reward.",
+   "title": "Two answers, one choice",
+   "picture": "The question of Victor and two answers side by side: “Yes, you are right.” and “No. Use trapezoid.” Two bars of 50%. A person picks the second one, and the bars move to 27% and 73%.",
    "lines": [
+    "But for many questions, nobody can write the one best answer. To choose between two is easier.",
     "Next, the model gets rewards for its own answers.",
     "It writes two answers to one question, and people choose the better one.",
-    "Then the training makes such an answer more likely. This is called preference tuning.",
+    "For example, the question is: does NumPy two point five have trapz?",
+    "One answer says yes. The other one says: no, use trapezoid.",
+    "At the start, both have a chance of fifty percent.",
+    "People choose the second one. So its score goes up by one half, and the other one goes down.",
+    "You know this step. The better answer now has seventy-three percent.",
+    "So the training makes the chosen answer more likely. This is called preference tuning."
+   ],
+   "more": {
+    "5": 0.5,
+    "6": 0.4,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "A test as the judge",
+   "picture": "The model writes the line two times. With trapz the test is red and no reward comes. With trapezoid the test is green, and a reward goes back to the model. Then the three stages and their judges: the text, a person, a test.",
+   "lines": [
     "A program can be the judge too: the model writes code, and the tests run.",
+    "For example, it writes the line of Victor two times.",
+    "The line with the old name stops, so it gets no reward.",
+    "The line with the new name passes the test.",
     "If the tests pass, the model gets a reward. This is reinforcement learning.",
-    "All these stages after the first one are called post-training."
-   ]
+    "So the second line gets more likely, and no person must choose.",
+    "All these stages after the first one are called post-training.",
+    "The idea stays the same in each stage: compare, then move the numbers a little.",
+    "Only the judge changes: first the text, then a person, then a test."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.5,
+    "5": 0.8,
+    "7": 0.7
+   }
   },
   {
    "title": "The yes that pleases you",
@@ -240,6 +360,27 @@
     "This habit is called sycophancy: the model agrees with you to please you.",
     "So in a review, do not ask: is this right? Ask: what is wrong with this line?"
    ]
+  },
+  {
+   "title": "The step does not know the truth",
+   "picture": "The two answers of the choice step again. This time the person picks the friendly yes. The same bars: 50% to 73%, then 82%. A field “is it true?” stays empty beside the calculation.",
+   "lines": [
+    "Where can such a yes come from? Go back to the two answers with fifty percent each.",
+    "This time, people like the friendly answer: yes, you are right.",
+    "They do not look into the docs, so they do not see that it is wrong.",
+    "What does the program do now?",
+    "The same step. The yes goes up by one half, and it gets seventy-three percent.",
+    "People choose a yes one more time, and it gets eighty-two.",
+    "The calculation has no place for the question: is this true?",
+    "It has only the choice. So a model becomes what its judges choose."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.9,
+    "6": 0.8,
+    "7": 0.6
+   }
   },
   {
    "title": "Give it the new page",
@@ -267,15 +408,23 @@
   },
   {
    "title": "Read the page of a model",
-   "picture": "The model card on Hugging Face with four marked places, and two bars: total and active parameters.",
+   "picture": "The model card on Hugging Face with four marked places, and two bars: total and active parameters. Between them a grid of 128 small groups, four of them lit for one token.",
    "lines": [
     "The team also wants a model on its own server, so Victor opens a model card on Hugging Face.",
     "He looks for the license, the data cutoff and the kind: base or instruct.",
     "Then he reads the size. This model has one hundred seventeen billion parameters in total.",
-    "All of them must fit into the memory.",
-    "But only five billion are active for each token, so each token needs much less work.",
+    "Most of them stand in many small groups, called experts.",
+    "For each token, the model uses only a few experts, and the others rest.",
+    "But the next token can need other experts.",
+    "So all of them must fit into the memory.",
+    "Only five billion parameters are active for each token, so each token needs much less work.",
     "A larger model is not always better, so he tests two models with his own questions."
-   ]
+   ],
+   "more": {
+    "4": 0.5,
+    "5": 0.4,
+    "7": 0.5
+   }
   },
   {
    "title": "Prompt, examples or training?",
@@ -319,5 +468,6 @@
     "Ask your assistant for a line with it, and compare the answer with the docs."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

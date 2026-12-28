@@ -24,6 +24,7 @@
       + ask('s1', 'Assistant: 1 line added') + ask('s2', 'Assistant: now it works')
       + T.cmd('er1', x, TY + 48, '$ uv run pytest') + T.g('er2', ['AttributeError: module', "'numpy' has no attribute", "'trapz'"].map(function (q, i) { return T.cmd('er2' + i, x, TY + 80 + i * 32, q, { c: D.bad }); }).join('')) + T.cmd('er3', x, TY + 192, '$ uv run pytest') + T.cmd('er4', x, TY + 224, '1 failed: the same error', { c: D.bad });
   };
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'h1', open: 1, pair: 'victor-cafe', clean: 1, dark: 1, title: 'energy.py', tag: 'Victor, developer', sad: [2, '@stops'], three: [0], off: [6, '@how'], cue: { want: ['A name that exists', [2, '@new']], got: ['A removed name', [2, '@old']] }, ray: [1, '@coding'], x: 500, wide: 354, panelWidth: 350, shift: { x: -96 }, fade: 540, end: { x: -60, y: 0, s: 1 }, panel: panel, body: body });
   sc.play('enew', { o: 0 }, [[1, '@writes', { o: 1 }, 300], [5, '@assistant', { o: 0 }, 200], [5, '@old', { o: 1 }, 260]]); sc.play('ehot', { o: 0 }, [[1, '@writes', { o: 1 }, 300], [2, '@function', { o: 0 }, 300], [5, '@old', { o: 1 }, 260], [5, '@again', { o: 0 }, 260]]); sc.play('ebad', { o: 0 }, [[2, '@function', { o: 1 }, 300], [5, '@assistant', { o: 0 }, 200], [5, '@again', { o: 1 }, 260]]);
   sc.play('es1', { in: 1 }, [[1, '@line#2'], [5, '@assistant', { o: 0 }, 200]]); sc.play('es2', { in: 1 }, [[5, '@old', {}, 300, -300]]);

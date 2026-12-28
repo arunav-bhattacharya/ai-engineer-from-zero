@@ -1,4 +1,4 @@
-/* The 3D diagrams: the glass of the opening comes back. Step 8 (the texts end at the cutoff, a new page finds no place), step 13 (the prompt is a tray, and the docs go in), step 18 (the whole picture) */
+/* The 3D diagrams: the glass of the opening comes back. Step 11 (the texts end at the cutoff, a new page finds no place), step 18 (the prompt is a tray, and the docs go in), step 23 (the whole picture) */
 (function () {
   var k = KIT, S = k.S, t = k.work, v = k.studio, part = k.part, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, CAM = [2600, '40% 30%'], GONE = { x: 0, y: 0, o: 0 }, RED = k.COL.RED;
   var lift = function (id, mv, q, a) { v.move(id, mv, [[0, q], [a, q, v.IO], [a + 260, Object.assign({}, q, { y: q.y - 16, z: (q.z || 0) + 30 }), v.IO], [a + 640, q]]); };
@@ -6,8 +6,8 @@
   var swap = function (a, b, way, n) { var t0 = way[n][0], tiny = Object.assign({}, way[n][1], { s: .001 }); v.move(a, true, way.slice(0, n + 1).concat([[t0 + 1, tiny]])); v.move(b, true, [[0, tiny], [t0 - 1, tiny]].concat(way.slice(n))); };
   var sway = function (id, mv) { if (mv) v.sway(id, 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: 2.5 }, 'ease-in-out'], [1, { ry: -1 }]]); };
 
-  // step 8: the texts of the model stand in the glass; the page of June 2026 comes too late, turns to clay and falls
-  S[8] = function () {
+  // step 11: the texts of the model stand in the glass; the page of June 2026 comes too late, turns to clay and falls
+  S[11] = function () {
     var s = '', X = 96, W = 700, H = 78, P = { x: X + W / 2 + 10, y: 206, rx: -15, ry: -8 }, N = ['Books', 'Web pages', 'Code', 'Old docs'], bw = 158, at = function (i) { return v.on(P, { x: -W / 2 + 24 + bw / 2 + i * (bw + 7), y: 1, z: -16 }); };
     var WAIT = { x: 1060, y: 200, z: 20, rx: -10, ry: 0 }, LAND = { x: 926, y: 246, z: 0, rx: -10, ry: 0, rz: 0, s: .94 }, WX = 96, WW = 620, RX = 748, RW = 436;
     s += t.txt(X, 126, 'Texts that the model read', { on: 0, now: ['1@texts'] }, B) + v.scene(v.shade('g8s', W, 46, .12) + v.glass('g8w', W + 22, H + 26, '', { d: 74, r: 22, e: 7 }) + N.map(function (q, i) { return v.solid('g8' + i, q, bw, H, 'sand', { fs: 24, d: 46 }); }).join('') + v.solid('g8n', 'NumPy 2.5', 168, H, 'mint', { fs: 24, d: 46 }) + v.solid('g8x', 'NumPy 2.5', 168, H, 'clay', { fs: 24, d: 46 }), { on: 0 }, 'g8cam', CAM);
@@ -26,8 +26,8 @@
     return { s: s, dy: 2, go: go };
   };
 
-  // step 13: the prompt is a tray. The version goes in and is not enough; the page of the docs takes its place
-  S[13] = function () {
+  // step 18: the prompt is a tray. The version goes in and is not enough; the page of the docs takes its place
+  S[18] = function () {
     var s = '', X = 96, W = 548, H = 110, RX = 688, RW = 496, P = { x: X + W / 2 + 10, y: 240, rx: -15, ry: -8 }, at = function (x) { return v.on(P, { x: x, y: 2, z: -18 }); }, Q = at(132), D = at(-140), OUT = { x: 236, y: 372, z: 0, rx: -15, ry: -8, rz: -5, s: .82 };
     var bar = function (i, name, n, o, c) { var y = 172 + i * 92; return part('<rect class="hl" x="' + (RX + 10) + '" y="' + (y - 34) + '" width="' + (RW - 20) + '" height="82" rx="10"/>' + text(RX + 24, y, name) + text(RX + RW - 24, y, n + ' of 20', { a: 'end', s: t.bold }) + '<rect x="' + (RX + 24) + '" y="' + (y + 14) + '" width="' + (RW - 48) + '" height="22" rx="6" fill="#EEF0F4"/><rect x="' + (RX + 24) + '" y="' + (y + 14) + '" width="' + ((RW - 48) * n / 20) + '" height="22" rx="6" fill="' + c + '"/>', KP(o)); };
     s += t.txt(X, 128, 'The prompt of Victor', { on: 0, now: ['1@line'] }, B);
@@ -45,8 +45,8 @@
     } };
   };
 
-  // step 18: three stages before the first word; the prompt is the tray that brings the new page
-  S[18] = function () {
+  // step 23: three stages before the first word; the prompt is the tray that brings the new page
+  S[23] = function () {
     var s = '', X = 96, H = 80, ST = [['a', 'Old text', 'Pre-training', 'sand', 206], ['b', 'Good answers', 'Fine-tuning', 'sky', 466], ['c', 'Rewards', 'People and tests', 'violet', 726]], sp = function (q) { return { x: q[4], y: 164, rx: -15, ry: -8 }; };
     var W = 560, P = { x: X + W / 2 + 10, y: 412, rx: -15, ry: -8 }, D = v.on(P, { x: -138, y: 1, z: -16 }), Q = v.on(P, { x: 138, y: 1, z: -16 });
     s += v.scene(ST.map(function (q) { return v.solid('gh' + q[0], q[1], 216, H, q[3], { fs: 24, d: 46, sub: q[2] }); }).join('') + v.shade('ghs', W, 46, .12) + v.glass('ghw', W + 22, H + 26, '', { d: 74, r: 22, e: 7 }) + v.solid('ghd', 'The new docs', 262, H, 'mint', { fs: 24, d: 46 }) + v.solid('ghq', 'Your question', 262, H, 'sky', { fs: 24, d: 46 }), { on: 0 }, 'ghcam', CAM);
@@ -57,7 +57,7 @@
     function rest(n) { ST.forEach(function (q, i) { v.move('gh' + q[0], false, [[0, n > i + (i ? 1 : 1) || n > 2 ? sp(q) : GONE]]); }); if (n === 2) v.move('gha', false, [[0, sp(ST[0])]]); v.move('ghw', false, [[0, P]]); v.move('ghs', false, [[0, { x: P.x, y: P.y + H / 2 + 34, z: -160 }]]); v.move('ghq', false, [[0, Q]]); v.move('ghd', false, [[0, n > 4 ? D : GONE]]); }
     var go = { 0: function () { rest(0); }, 1: function (mv) { rest(1); sway('ghcam', mv); lift('ghq', mv, Q, 900); }, 2: function (mv) { rest(2); v.move('gha', mv, v.drop(sp(ST[0]), L(2, '@reads', 200), 620, 36)); },
       3: function (mv) { rest(3); v.move('ghb', mv, v.drop(sp(ST[1]), L(3, '@answers', 200), 620, 36)); v.move('ghc', mv, v.drop(sp(ST[2]), L(3, '@rewards', 200), 620, 36)); }, 4: function () { rest(4); },
-      5: function (mv) { rest(5); v.move('ghd', mv, v.drop(D, L(5, '@bring', 100))); k.pulse('m17', mv, [L(5, '@bring') + 900]); } };
+      5: function (mv) { rest(5); v.move('ghd', mv, v.drop(D, L(5, '@bring', 100))); } };
     [6, 7].forEach(function (n) { go[n] = function () { rest(n); }; });
     return { s: s, dy: 6, go: go };
   };
