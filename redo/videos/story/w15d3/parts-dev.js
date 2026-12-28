@@ -31,7 +31,7 @@
     when: function (P, o) {
       o = o || {}; var X = 146, W = o.w || 474, RX = o.rx || 752, RW = 1184 - RX, G = o.g || 130, Y0 = o.y || 108, s = '';
       P.forEach(function (r, i) { var y = Y0 + i * G, g = { on: r[6], now: [r[6]], wait: r[8] };
-        s += d.num(112, y + 47, i + 1, { on: o.n || 0, now: [r[5]], wait: o.n ? (o.nw || 0) : 0 }) + d.duo(X, y, W, r[0], r[1], { on: r[5], now: [r[5]], wait: 0 }, '#8DA3C4', 0, { on: r[5], wait: r[7] });
+        s += d.num(112, y + 47, i + 1, { on: o.n || 0, now: [r[5]], wait: o.n ? (o.nw || 0) : 0 }) + d.duo(X, y, W, r[0], r[1], { on: o.early ? 1 : r[5], now: [r[5]], wait: o.early ? i * 200 : 0 }, '#8DA3C4', 0, { on: o.early ? 1 : r[5], wait: o.early ? i * 200 : r[7] });
         s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, GREEN) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + d.duo(RX, y, RW, r[3], r[4], g, '#7FA487', {}, { on: r[6], wait: r[9] });
         if (r[10]) { var z = { on: P[i + 1] ? P[i + 1][5] : r[11], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 100) + ' V' + (y + G - 18), [X + 60, y + G - 6], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + G - 8, r[10], { c: 'k' }), KP(z)); } });
       return s;

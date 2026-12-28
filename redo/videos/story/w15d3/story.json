@@ -29,7 +29,8 @@
  ],
  "limits": [
   "A smoke alarm only says that something is wrong. The checker also says which field. Step 5 says it.",
-  "The counts are real runs of the lab with a small local model. One author wrote the rules, the labels and the cases."
+  "The counts are real runs of the lab with a small local model. One author wrote the rules, the labels and the cases.",
+  "The checkers that always say yes or no, and the three runs in step 13, are examples. The program labs/w15/by_hand.py follows the runs with the real rule of the lab."
  ],
  "poster": "6.4",
  "say": {},
@@ -109,9 +110,30 @@
    ]
   },
   {
-   "title": "Read each miss",
-   "picture": "The terminal with the misses, and three groups: the words of good letters, the wish, the wrong sentence.",
+   "title": "Why is one count not enough?",
+   "picture": "The two trays with twenty good and twenty bad tiles. A checker with one big NO: all twenty bad ones stop, green, and all twenty good ones stop too, red. Then a checker with one big YES: all forty pass. A small table keeps the counts: always no 20 and 0, always yes 0 and 20.",
    "lines": [
+    "Can Mia count only the bad reports? Try it with a checker that always says no.",
+    "It reads nothing. How many of the twenty bad reports does it stop?",
+    "All twenty. This count looks perfect.",
+    "But how many good reports does it accept? None. So no customer ever gets a letter.",
+    "Now take a checker that always says yes. It accepts all twenty good ones, and this is perfect too.",
+    "But it stops none of the bad ones.",
+    "Each one is perfect in one count. Only both counts together show that it is useless."
+   ],
+   "more": {
+    "2": 1.5,
+    "3": 0.6,
+    "4": 0.8,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Read each miss",
+   "picture": "The terminal with the misses, and three groups: the words of good letters, the wish, the wrong sentence. The terminal shows the real command: uv run python -m w15.d3_repair --grid.",
+   "lines": [
+    "This command runs the test with the forty reports. It prints both counts, and then each miss.",
+    "A miss is a report where the checker was wrong.",
     "The counts say how often the checker fails. The misses say why.",
     "So Mia reads all twelve of them.",
     "Four good reports failed because of their words. One letter has the date in words, not in numbers.",
@@ -167,11 +189,28 @@
   },
   {
    "title": "Know when it is stuck",
-   "picture": "The number of open defects round by round, and the rule in code that stops the loop.",
+   "picture": "Three rows, one for each run, with the open defects as small blocks after each check: 3, 1, 0, green tick. 2, 2, 0, green tick. 2, 2, 2, the row stops and goes to a person. Under the rows stands the rule: no drop for 2 rounds.",
    "lines": [
     "Why do seven runs stop? More rounds did not help them.",
     "After each round, code counts the open defects.",
-    "If the number does not drop for two rounds, the loop is stuck.",
+    "Look at three made-up runs. The first one has three defects, then one, then zero. It is done.",
+    "The second one has two defects. After one repair, it still has two. Is it stuck?",
+    "Not yet. The next repair works, and zero are open. A stop after one bad round loses this run.",
+    "The third one has two, then two, and again two. Two repairs in a row brought nothing.",
+    "One more round costs a call, and nothing shows that it helps. So the code stops.",
+    "If two rounds bring no new lowest number, the loop is stuck."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.7,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Then a person gets the case",
+   "picture": "The rule in code with its three lines: no drop for 2 rounds, an old defect comes back, 3 repairs. Then the case with its open defects goes to the desk of a person.",
+   "lines": [
     "If an old defect comes back, it is stuck too. And three repairs are the limit.",
     "Then code stops the loop, and a person gets the case with the list of open defects.",
     "This is a good end. The customer gets a late letter, and not a wrong one."
@@ -232,32 +271,35 @@
    2,
    3,
    6,
-   7,
-   10
+   8,
+   11
   ],
   "when": [
-   13
+   15
   ],
   "dos": [
-   14
+   16
   ],
   "where": [
    3,
-   8,
-   10
+   9,
+   11
   ],
   "hard": {
    "two kinds of mistakes": [
     6,
     7,
-    9
+    8,
+    10
    ],
    "a wish in free text": [
-    8
+    9
    ],
    "when a loop is stuck": [
-    12
+    13,
+    14
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }

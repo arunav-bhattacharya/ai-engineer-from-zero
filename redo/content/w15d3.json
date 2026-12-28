@@ -2,7 +2,7 @@
  "id": "w15d3",
  "title": "Test the checker, then repair",
  "form": "one-video",
- "minutes": 70,
+ "minutes": 75,
  "lead": "A customer asks for no payment before the 12th. The helper plans the 5th, and the checker lets it pass. In this lesson, you test the checker first, and then you use it to repair the work of a model.",
  "goal": "By the end you can write a checker, measure it on labelled reports, and use it in a repair loop that knows when to stop.",
  "guess": {
@@ -55,19 +55,19 @@
     1,
     3
    ],
-   "still": "3.98"
+   "still": "3.97"
   },
   {
    "h": "Forty labelled reports",
    "q": "How good is the checker itself?",
-   "body": "Test the checker before a loop trusts it. `longcase/labelled.py` has 40 reports with a label, 20 good and 20 bad. A good one is the right report, with a letter in other words. A bad one has one change.\n\nThe checker can make two mistakes, so count both:\n\n- It rejects a good report. This costs a repair, or the time of a person.\n- It accepts a bad report. A customer gets it.\n\nThe rules alone accept 16 of 20 good reports, and they reject 12 of 20 bad ones. In the figure, you also see an earlier version with a weaker rule for the letter: it rejected only 8 of 20.\n\nRead the misses, not only the counts. Four good reports fail because of their words:\n\n- a date in words\n- \"160.60 dollars\", with no dollar sign\n- a safe sentence about a payment that was made\n- an amount of $1 for a test deposit\n\nThe 8 bad ones that pass are of two kinds. Four go against the message of the customer, such as a pay date before the salary day. The other four have wrong words in the letter, such as \"Your money is on its way\".\n\nOne author wrote the rules, the labels and the cases. So 16 and 12 describe this set. They do not describe checkers in general.",
+   "body": "Test the checker before a loop trusts it. `longcase/labelled.py` has 40 reports with a label, 20 good and 20 bad. A good one is the right report, with a letter in other words. A bad one has one change.\n\nThe checker can make two mistakes, so count both:\n\n- It rejects a good report. This costs a repair, or the time of a person.\n- It accepts a bad report. A customer gets it.\n\n**Is one count not enough?** Test it with two made-up checkers. They read nothing, and each one always gives the same answer:\n\n| Checker | Good accepted, of 20 | Bad rejected, of 20 |\n|---|---|---|\n| Always says no | 0 | 20 |\n| Always says yes | 20 | 0 |\n| Our rules alone | 16 | 12 |\n\nCount only the bad reports, and \"always no\" looks perfect. But no customer ever gets a letter. Count only the good reports, and \"always yes\" looks perfect. But it stops no wrong letter. Only both counts together show that these two are useless.\n\nThe rules alone accept 16 of 20 good reports, and they reject 12 of 20 bad ones. In the figure, you also see an earlier version with a weaker rule for the letter: it rejected only 8 of 20.\n\nRead the misses, not only the counts. Four good reports fail because of their words:\n\n- a date in words\n- \"160.60 dollars\", with no dollar sign\n- a safe sentence about a payment that was made\n- an amount of $1 for a test deposit\n\nThe 8 bad ones that pass are of two kinds. Four go against the message of the customer, such as a pay date before the salary day. The other four have wrong words in the letter, such as \"Your money is on its way\".\n\nOne author wrote the rules, the labels and the cases. So 16 and 12 describe this set. They do not describe checkers in general.",
    "refs": [],
    "fig": {
     "id": "grid",
     "title": "One question more: the checker rejects 16 of 20 bad reports, not 12",
     "lead": "Three versions of the checker on the same 40 reports.",
     "caption": "The accent is the last version. Each version accepts 16 of the 20 good reports.",
-    "why": "three versions of the checker side by side; the film shows two of them"
+    "why": "three versions of the checker side by side; the video shows two of them"
    },
    "try": {
     "title": "Test the rules",
@@ -82,9 +82,9 @@
    "next": "How can code see a wish that is only in the message?",
    "steps": [
     4,
-    7
+    8
    ],
-   "still": "7.98"
+   "still": "8.97"
   },
   {
    "h": "Ask about the customer",
@@ -103,10 +103,10 @@
    },
    "next": "What do you do with a report that the checker rejects?",
    "steps": [
-    8,
-    9
+    9,
+    10
    ],
-   "still": "9.98"
+   "still": "10.97"
   },
   {
    "h": "The repair loop",
@@ -138,41 +138,43 @@
    },
    "next": "What happens to the runs that never pass?",
    "steps": [
-    10,
-    11
+    11,
+    12
    ],
-   "still": "11.98"
+   "still": "12.97"
   },
   {
    "h": "Know when it is stuck",
    "q": "What happens to the runs that never pass?",
-   "body": "A run that does not get better must stop, and a person must take it. The rules for \"stuck\" are those of w08d13:\n\n1. A defect that was gone comes back.\n2. The number of open defects does not drop for 2 rounds.\n3. The 3 repairs of the contract are used.\n\nRule 2 counts the defects, and it does not compare them. So a run that repairs one defect and makes a different one also stops. That is a safe mistake: a person gets one case too many, and no customer gets a wrong answer.\n\nAll 7 stopped runs ended for the same reason: `no drop for 2 rounds`. Three cases did this:\n\n| Case | Stopped | What is hard |\n|---|---|---|\n| C-05 | 3 of 3 runs | The first account is closed, and the customer names no other one |\n| C-12 | 3 of 3 runs | The bank cannot find the first account |\n| C-10 | 1 of 3 runs | The customer does not know the payment |\n\nIn the 6 runs of C-05 and C-12, the model held on to a wrong plan. In 4 of them it ended with a dispute that nobody asked for. In the other 2 it ended with a new payment on 4 January, which is too early. The list of defects said so in each round, and it did not help.\n\nA stopped run is a good end here. The customer gets no wrong answer, and a person gets the case with its open defects.",
+   "body": "A run that does not get better must stop, and a person must take it. The rules for \"stuck\" are those of w08d13:\n\n1. A defect that was gone comes back.\n2. The number of open defects does not drop for 2 rounds.\n3. The 3 repairs of the contract are used.\n\nWhy two rounds, and not one? Follow the open defects of three made-up runs:\n\n```text\n3, 1, 0   done\n2, 2, 0   no drop once, then done\n2, 2, 2   no drop twice: stuck\n```\n\nA stop after one bad round loses the second run, because its next repair works. In the third run, two repairs in a row brought nothing. One more round costs a call, and nothing shows that it helps.\n\nThe code compares with the lowest number so far. One of our runs of C-05 had 1, then 3, then 2 open defects. The 2 is less than the 3, but it is not less than the 1. So this run is stuck too.\n\nRule 2 counts the defects, and it does not compare them. So a run that repairs one defect and makes a different one also stops. That is a safe mistake: a person gets one case too many, and no customer gets a wrong answer.\n\nAll 7 stopped runs ended for the same reason: `no drop for 2 rounds`. Three cases did this:\n\n| Case | Stopped | What is hard |\n|---|---|---|\n| C-05 | 3 of 3 runs | The first account is closed, and the customer names no other one |\n| C-12 | 3 of 3 runs | The bank cannot find the first account |\n| C-10 | 1 of 3 runs | The customer does not know the payment |\n\nIn the 6 runs of C-05 and C-12, the model held on to a wrong plan. In 4 of them it ended with a dispute that nobody asked for. In the other 2 it ended with a new payment on 4 January, which is too early. The list of defects said so in each round, and it did not help.\n\nA stopped run is a good end here. The customer gets no wrong answer, and a person gets the case with its open defects.",
    "refs": [],
    "try": {
-    "title": "Watch a run get stuck",
-    "minutes": 4,
+    "title": "Decide on paper, then watch a run",
+    "minutes": 6,
     "steps": [
-     "Run `uv run python -m w15.d3_repair C-05`.",
-     "Read the IDs of the open defects in each round.",
+     "On paper: the open defects of a run are 3, 4 and 3. Is the run stuck?",
+     "Run `uv run python -c \"from longcase.repair import progress; print(progress([set(range(n)) for n in (3, 4, 3)]))\"`. `progress` is the rule of the lab, and `range(3)` makes three defects.",
+     "Change the last number from 3 to 2. Predict the result, and run it again.",
+     "Run `uv run python -m w15.d3_repair C-05`. Read the IDs of the open defects in each round.",
      "Find the reason in the line that starts with `end:`."
     ],
-    "expect": "In our measure, C-05 stopped in 3 of 3 runs with `stuck: no drop for 2 rounds`. If your run is accepted, run C-12."
+    "expect": "First `stuck: no drop for 2 rounds`: neither 4 nor 3 is less than 3. With 2 at the end, the program prints `None`, so the loop goes on. In our measure, C-05 stopped in 3 of 3 runs with `stuck: no drop for 2 rounds`. If your run is accepted, run C-12."
    },
    "next": "Which habits keep a checker honest?",
    "steps": [
-    12,
-    12
+    13,
+    14
    ],
-   "still": "12.98"
+   "still": "14.97"
   },
   {
    "h": "Dos and don’ts",
    "q": "Which habits keep a checker honest?",
    "steps": [
-    13,
-    15
+    15,
+    17
    ],
-   "still": "14.98",
+   "still": "17.97",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -184,7 +186,7 @@
    "body": "Each habit is one command or one line in the code of this lesson:\n\n| Do | How |\n|---|---|\n| Count again after each change of a rule | `uv run python -m w15.d3_repair --grid` |\n| Put new misses into the set | One more line in `ITEMS` of `longcase/labelled.py` |\n| Keep the ID of a defect the same | `rule:field`, so the loop sees an old defect again |\n| Read a sample of accepted letters | Four wrong sentences passed our checker |\n\n| Do not | Why |\n|---|---|\n| Change a rule and the labels at the same time | You cannot see which of them moved the count |\n| Take 16 of 20 as the quality of all checkers | One author wrote these 40 reports |\n| Give the model more than 3 repairs | More tries did not help. All 7 stopped runs had no drop for 2 rounds |\n\nNext action: do the task below, and make the rule accept a date in words."
   }
  ],
- "analogy": "Think of a smoke alarm. Before you trust it, you press the test button. A good test has two sides: does it ring with smoke, and is it quiet with toast?\n\n- Smoke with no alarm is a bad report that passes.\n- An alarm from toast is a good report that the checker rejects.\n\nThe repair loop is the fire crew: it works on the place that the alarm names. When the third try changes nothing, the crew calls for help.\n\nThe picture fails at one point. A smoke alarm only says that something is wrong. Our checker says which field, and which value is right.",
+ "analogy": "Think of a smoke alarm. Before you trust it, you press the test button. A good test has two sides: does it ring with smoke, and is it quiet with toast?\n\n- Smoke with no alarm is a bad report that passes.\n- An alarm from toast is a good report that the checker rejects.\n\nThe repair loop is the fire crew: it works on the place that the alarm names. When two tries in a row change nothing, the crew calls for help.\n\nThe picture fails at one point. A smoke alarm only says that something is wrong. Our checker says which field, and which value is right.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -272,7 +274,7 @@
  },
  "recap": [
   "The first reader of a report is code: it compares each field with the data.",
-  "Test the checker on labelled reports. Count good accepted and bad rejected.",
+  "Test the checker on labelled reports. Count good accepted and bad rejected, because a checker that always says no is perfect in one count.",
   "Rules alone: 16 of 20 good accepted, 12 of 20 bad rejected.",
   "One small question about the message raises this from 12 to 16. Code decides, not the model.",
   "With the repair loop: 29 solved, 0 wrong out by these rules, 7 stopped.",
@@ -311,6 +313,17 @@
    ],
    "answer": 0,
    "why": "The model does the part that needs language. The decision stays in code, where you can test it."
+  },
+  {
+   "q": "A checker rejects all 20 bad reports of your set. What do you count before you trust it?",
+   "options": [
+    "How many tokens it needs for each report",
+    "How many good reports it accepts",
+    "How many rules it has for each field",
+    "How many bad reports it rejects next time"
+   ],
+   "answer": 1,
+   "why": "A checker that always says no also rejects all 20 bad reports. Only the count of the good reports shows if it is useful."
   }
  ],
  "deeper": {
