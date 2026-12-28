@@ -66,209 +66,440 @@ The clerk understands the problem, and this is a search by meaning.
 00:01:51.606 --> 00:01:55.343
 And the merge is your choice: you take what is good on both lists.
 
-00:01:57.543 --> 00:02:02.771
+00:01:57.543 --> 00:02:03.281
 First look at the search by meaning. A small model turns each text into a list of numbers.
 
-00:02:03.471 --> 00:02:09.275
+00:02:03.981 --> 00:02:09.205
 Two texts with a similar meaning get similar numbers, and the search takes the nearest ones.
 
-00:02:09.975 --> 00:02:12.095
+00:02:09.905 --> 00:02:15.520
+For this, it multiplies the two lists in pairs, and adds the points. The result is a score.
+
+00:02:16.720 --> 00:02:20.828
+The best possible score is one: then the two lists point the same way.
+
+00:02:22.128 --> 00:02:24.343
 This is good for a question in everyday words.
 
-00:02:12.795 --> 00:02:17.537
+00:02:25.043 --> 00:02:29.618
 But all twenty texts of Sam say almost the same: a payment came back.
 
-00:02:18.237 --> 00:02:22.757
+00:02:30.318 --> 00:02:34.378
 The code is a very small part of each text, so it changes the numbers only a little.
 
-00:02:23.457 --> 00:02:26.934
+00:02:35.078 --> 00:02:38.972
 That is why this search loses codes, names and order numbers.
 
-00:02:29.134 --> 00:02:34.285
+00:02:41.172 --> 00:02:46.292
 The other search is older. It takes each word of the question, and looks for it in each text.
 
-00:02:34.985 --> 00:02:40.800
+00:02:46.992 --> 00:02:50.214
+The simplest try gives one point for each word that it finds.
+
+00:02:51.414 --> 00:02:55.529
+Take a small example with three words: payment, bank and R03.
+
+00:02:56.729 --> 00:03:01.288
+The right text has the words bank and R03. So it gets two points.
+
+00:03:02.588 --> 00:03:06.841
+Another text has the words payment and bank. It gets two points too.
+
+00:03:08.241 --> 00:03:11.900
+So both texts are equal. But only the first one is about R03.
+
+00:03:13.600 --> 00:03:16.679
+Something is wrong with this try: each word counts the same.
+
+00:03:18.879 --> 00:03:23.334
+Look at the twenty texts of Sam, and ask: which word helps to find the right one?
+
+00:03:24.034 --> 00:03:29.163
+The word bank is in all twenty. So all twenty are still possible, and this word does not help.
+
+00:03:30.563 --> 00:03:34.138
+The word payment is in eight texts. So eight are still possible.
+
+00:03:35.238 --> 00:03:39.959
+The code R03 is in only one text. This word alone finds it.
+
+00:03:41.459 --> 00:03:44.670
+So a word must weigh more if fewer texts have it.
+
+00:03:45.970 --> 00:03:49.760
+A division does this: twenty, divided by the number of texts with the word.
+
+00:03:51.060 --> 00:03:53.569
+Two times as many texts then give half the weight.
+
+00:03:54.869 --> 00:03:58.457
+For R03, twenty divided by one is twenty.
+
+00:03:59.657 --> 00:04:03.086
+For payment, twenty divided by eight is two point five.
+
+00:04:04.286 --> 00:04:06.934
+And for bank, twenty divided by twenty is one.
+
+00:04:10.034 --> 00:04:14.545
+Now add the weights. The right text gets twenty and one. This is twenty-one.
+
+00:04:15.845 --> 00:04:19.467
+The other text gets two point five and one. This is three point five.
+
+00:04:20.867 --> 00:04:24.488
+The right text wins. But two things are still wrong.
+
+00:04:25.788 --> 00:04:31.165
+First, the word bank still gives one point, and it does not help at all. It must give zero.
+
+00:04:32.565 --> 00:04:38.869
+Second, think of one million texts. A word that is in only one of them gets one million points.
+
+00:04:40.369 --> 00:04:44.558
+Then this one word decides alone, and all other words do not count.
+
+00:04:45.858 --> 00:04:50.078
+So the common word must go to zero, and the rare word must not get so large.
+
+00:04:53.078 --> 00:04:58.291
+One change repairs both. Do not take the number itself, but count its divisions.
+
+00:04:59.391 --> 00:05:03.716
+How many times can you divide it by two point seven, until one is left?
+
+00:05:05.216 --> 00:05:10.171
+Start with R03. Twenty divided by two point seven is about seven point four.
+
+00:05:11.571 --> 00:05:16.339
+Divide again, and you get about two point seven. Divide a third time, and one is left.
+
+00:05:17.839 --> 00:05:21.650
+You divided three times. So the weight of R03 is three.
+
+00:05:23.250 --> 00:05:27.007
+For the word bank, the number is already one. How many times do you divide?
+
+00:05:29.307 --> 00:05:32.024
+Zero times. So its weight is zero, as it must be.
+
+00:05:33.624 --> 00:05:38.770
+Payment has two point five. This is almost one full division, so its weight is zero point nine.
+
+00:05:40.270 --> 00:05:45.262
+And the word in one of a million texts? It gets about fourteen, and not one million.
+
+00:05:46.862 --> 00:05:48.779
+This count has the name logarithm.
+
+00:05:50.179 --> 00:05:54.525
+Another number than two point seven changes all weights, but their order stays the same.
+
+00:05:56.725 --> 00:05:59.447
+The real formula calculates almost the same.
+
+00:06:00.147 --> 00:06:06.212
 A rare word weighs more. R03 is in only one text, so it gets two point six.
 
-00:02:41.500 --> 00:02:45.064
+00:06:07.412 --> 00:06:11.052
 Payment is in eight texts, so it gets only zero point nine.
 
-00:02:45.764 --> 00:02:48.545
+00:06:12.152 --> 00:06:15.135
 Bank is in all twenty, so it gets almost nothing.
 
-00:02:49.245 --> 00:02:54.943
+00:06:16.435 --> 00:06:18.952
+The score of a text is the sum of these weights.
+
+00:06:20.152 --> 00:06:24.462
+So the right text gets two point six, and the other one gets zero point nine.
+
+00:06:26.062 --> 00:06:30.218
+The formula also corrects the score for repeated words and for long texts.
+
+00:06:31.318 --> 00:06:36.924
 The name of this formula is BM25. It only counts words, so it needs no model.
 
-00:02:55.643 --> 00:02:59.073
+00:06:38.124 --> 00:06:41.579
 For the question of the customer, the right text is now at place two.
 
-00:03:01.273 --> 00:03:03.840
+00:06:42.279 --> 00:06:47.172
+One text is still before it. It has other words of the question, and their sum is higher.
+
+00:06:49.372 --> 00:06:51.939
 But many customers do not write a code.
 
-00:03:04.540 --> 00:03:08.975
+00:06:52.639 --> 00:06:57.075
 After a payment came back, one of them asks: did you cancel it yourselves?
 
-00:03:09.675 --> 00:03:13.483
+00:06:57.775 --> 00:07:01.582
 The right text says: we asked the bank to send the payment back.
 
-00:03:14.183 --> 00:03:18.670
+00:07:02.282 --> 00:07:06.770
 The two have no word in common, so the search for words does not find this text.
 
-00:03:19.370 --> 00:03:22.568
+00:07:07.470 --> 00:07:10.667
 The search by meaning finds it, at place four.
 
-00:03:23.268 --> 00:03:27.272
+00:07:11.367 --> 00:07:15.371
 Each search is blind where the other one can see, so Sam runs both.
 
-00:03:29.472 --> 00:03:33.860
+00:07:17.571 --> 00:07:22.206
 Each search also gives a score to each text, and the first idea is to add them.
 
-00:03:34.560 --> 00:03:39.923
+00:07:22.906 --> 00:07:27.853
 The right text gets two point five from the words, and zero point seven from the meaning.
 
-00:03:40.623 --> 00:03:43.913
+00:07:28.553 --> 00:07:32.048
 But these are two different scales, like meters and kilograms.
 
-00:03:44.613 --> 00:03:48.161
+00:07:32.748 --> 00:07:35.882
 If you add them, the larger scale decides almost alone.
 
-00:03:48.861 --> 00:03:52.744
+00:07:38.082 --> 00:07:41.971
+See this with two other texts. We choose their scores for this example.
+
+00:07:43.071 --> 00:07:47.594
+The first text gets four points from the words, and zero point five from the meaning.
+
+00:07:48.794 --> 00:07:50.685
+Together, this is four point five.
+
+00:07:51.985 --> 00:07:56.390
+The second text gets three points from the words, and zero point nine from the meaning.
+
+00:07:57.590 --> 00:07:58.823
+Which text wins?
+
+00:08:01.123 --> 00:08:06.459
+It is the first one. The second has only three point nine, but its meaning is much closer.
+
+00:08:08.059 --> 00:08:13.748
+The meaning can give one point at most. But one rare word already gives two point six.
+
+00:08:15.248 --> 00:08:20.353
+So the meaning can almost never change the order. Then the second search does not help.
+
+00:08:21.853 --> 00:08:27.110
+You can stretch both scales to the same length, but then you must do it again for each question.
+
+00:08:28.310 --> 00:08:32.413
+A place is simpler: the first place means the same in both lists.
+
+00:08:33.713 --> 00:08:37.738
 So the merge forgets the scores, and uses only the place in each list.
 
-00:03:54.944 --> 00:04:00.319
+00:08:39.938 --> 00:08:43.680
+How does a place become points? The first place must give the most.
+
+00:08:44.380 --> 00:08:47.631
+And a text that is not on a list must get nothing from it.
+
+00:08:48.831 --> 00:08:53.738
+The simplest try is one divided by the place. So the first place gives one.
+
+00:08:55.038 --> 00:09:00.284
+The right text has place two in one list. One divided by two is zero point five.
+
+00:09:01.484 --> 00:09:07.181
+In the other list, it has place six. One divided by six is about zero point one seven.
+
+00:09:08.381 --> 00:09:11.148
+Together, this is zero point six seven.
+
+00:09:12.648 --> 00:09:17.860
+Another text is first on one list, and it is not on the other one. It gets one.
+
+00:09:19.260 --> 00:09:21.789
+So this text wins, and the right text loses.
+
+00:09:23.389 --> 00:09:28.501
+But one search alone can be blind. A text that both searches find is the better choice.
+
+00:09:31.501 --> 00:09:36.442
+Why did this go wrong? The first place gives one point, and the second place only a half.
+
+00:09:37.742 --> 00:09:40.488
+So the first place is worth two times as much.
+
+00:09:41.888 --> 00:09:45.233
+But a text in second place is often nearly as good.
+
+00:09:46.533 --> 00:09:51.620
+The steps between the places must be smaller. For this, add a fixed number to each place.
+
+00:09:53.120 --> 00:09:56.990
+Take sixty. Now the first place gives one divided by sixty-one.
+
+00:09:58.190 --> 00:10:03.209
+The second place gives one divided by sixty-two. The two results are almost the same.
+
+00:10:04.809 --> 00:10:08.989
+So one first place is not enough to win. A second list counts much more.
+
+00:10:11.989 --> 00:10:17.364
 The rule is short: for each list, a text gets one divided by sixty plus its place.
 
-00:04:01.019 --> 00:04:06.903
+00:10:18.064 --> 00:10:23.948
 So place two gives one divided by sixty-two, and place six gives one divided by sixty-six.
 
-00:04:07.603 --> 00:04:10.307
+00:10:24.648 --> 00:10:27.352
 Together this is zero point zero three one.
 
-00:04:11.007 --> 00:04:14.813
+00:10:28.052 --> 00:10:31.858
 A text that is first, but only on one list, gets about half of this.
 
-00:04:15.513 --> 00:04:19.082
+00:10:32.558 --> 00:10:36.127
 So a good place on both lists wins against a first place on one.
 
-00:04:19.782 --> 00:04:25.705
+00:10:36.827 --> 00:10:42.750
 The name is RRF, reciprocal rank fusion. Rank means place, and fusion means merge.
 
-00:04:27.905 --> 00:04:31.164
+00:10:44.950 --> 00:10:46.982
+Why sixty, and not another number?
+
+00:10:48.282 --> 00:10:54.638
+With one, the right text gets zero point four eight, and the other text gets zero point five.
+
+00:10:56.038 --> 00:11:00.437
+So one is too small, because the first place on one list still wins.
+
+00:11:01.837 --> 00:11:07.083
+With one million, all places give nearly the same. Then a good place does not count.
+
+00:11:08.583 --> 00:11:13.206
+Sixty is between them. Researchers tested it, and the exact number is not critical.
+
+00:11:14.706 --> 00:11:20.072
+But the rule has a price. Take a text that has only place twenty, but on both lists.
+
+00:11:21.372 --> 00:11:25.159
+One divided by eighty, two times, is zero point zero two five.
+
+00:11:26.559 --> 00:11:31.038
+This is more than a first place on one list. So a weak text can pass a good one.
+
+00:11:32.638 --> 00:11:35.443
+That is why Sam must test the merge with many questions.
+
+00:11:37.643 --> 00:11:40.994
 Sam runs the question again, now with both searches.
 
-00:04:32.164 --> 00:04:35.590
+00:11:41.694 --> 00:11:44.773
 The right text moves from place six to place three.
 
-00:04:36.290 --> 00:04:39.352
+00:11:45.473 --> 00:11:49.724
+Two texts are still before it, because they have good places on both lists too.
+
+00:11:50.424 --> 00:11:53.543
 So it is one of the four texts that the model reads.
 
-00:04:40.052 --> 00:04:45.304
+00:11:54.243 --> 00:11:59.956
 The model is the same, but now it knows the reason: the bank found no account with that number.
 
-00:04:47.504 --> 00:04:52.167
+00:12:02.156 --> 00:12:06.819
 Sam needs no new server, because his texts are already in a Postgres database.
 
-00:04:52.867 --> 00:04:56.654
+00:12:07.519 --> 00:12:11.307
 Their numbers are there too, in a column of the extension pgvector.
 
-00:04:57.354 --> 00:05:03.418
+00:12:12.007 --> 00:12:18.071
 One SQL query makes two lists: one with the text search of Postgres, and one with pgvector.
 
-00:05:04.118 --> 00:05:07.208
+00:12:18.771 --> 00:12:21.860
 Then it joins the lists, and adds the two place values of each text.
 
-00:05:07.908 --> 00:05:12.420
+00:12:22.560 --> 00:12:27.073
 But look out: the text search of Postgres does not give a rare word more weight.
 
-00:05:13.120 --> 00:05:15.980
+00:12:27.773 --> 00:12:30.633
 For the real BM25, you add one more extension.
 
-00:05:18.180 --> 00:05:20.910
+00:12:32.833 --> 00:12:35.562
 One question proves little, so we tried forty.
 
-00:05:21.610 --> 00:05:26.723
+00:12:36.262 --> 00:12:41.375
 Twenty had a code. Here the words were right twenty times, and the meaning only twelve times.
 
-00:05:27.423 --> 00:05:33.265
+00:12:42.075 --> 00:12:47.917
 Twenty had everyday words. Here the words were right eleven times, the meaning fourteen times.
 
-00:05:33.965 --> 00:05:37.868
+00:12:48.617 --> 00:12:52.520
 The merge was right thirty-three times of forty, and that is the best total.
 
-00:05:38.568 --> 00:05:42.144
+00:12:53.220 --> 00:12:56.796
 But it does not win each time, so you must count with your own questions.
 
-00:05:44.344 --> 00:05:49.581
+00:12:58.996 --> 00:13:04.233
 So Sam puts his questions into a test, each one with the text that must come.
 
-00:05:50.281 --> 00:05:53.209
+00:13:04.933 --> 00:13:07.861
 The test counts how often this text is in the first four.
 
-00:05:53.909 --> 00:05:57.180
+00:13:08.561 --> 00:13:11.832
 With only the search by meaning, the count was twenty-six.
 
-00:05:57.880 --> 00:06:02.847
+00:13:12.532 --> 00:13:17.500
 With the merge, it is thirty-three. If a later change makes it lower, the test fails.
 
-00:06:03.547 --> 00:06:07.649
+00:13:18.200 --> 00:13:22.301
 A teammate reads the pull request and says yes, and Sam closes the issue.
 
-00:06:09.849 --> 00:06:11.804
+00:13:24.501 --> 00:13:26.457
 When do you need hybrid search?
 
-00:06:12.504 --> 00:06:17.928
+00:13:27.157 --> 00:13:32.581
 Your users write codes or names, and also everyday words? Then run both searches.
 
-00:06:18.628 --> 00:06:23.411
+00:13:33.281 --> 00:13:38.063
 They only describe a problem in everyday words? Then search by meaning can be enough.
 
-00:06:24.111 --> 00:06:28.263
+00:13:38.763 --> 00:13:42.916
 You look for one exact order in a table? Then use a normal database query.
 
-00:06:28.963 --> 00:06:32.184
+00:13:43.616 --> 00:13:46.837
 And if all your texts fit into one prompt, you need no search at all.
 
-00:06:34.384 --> 00:06:40.069
+00:13:49.037 --> 00:13:54.722
 Do cut the question and the texts into words in the same way, or the words do not match.
 
-00:06:40.769 --> 00:06:45.076
+00:13:55.422 --> 00:13:59.728
 Do take more than four texts from each list before the merge, for example twenty.
 
-00:06:45.776 --> 00:06:47.277
+00:14:00.428 --> 00:14:01.930
 Do merge by place.
 
-00:06:47.977 --> 00:06:52.001
+00:14:02.630 --> 00:14:06.654
 Do count again after each change, with real questions of your users.
 
-00:06:52.701 --> 00:06:55.694
+00:14:07.354 --> 00:14:10.347
 Do not add the two scores, because their scales are different.
 
-00:06:56.394 --> 00:06:59.601
+00:14:11.047 --> 00:14:14.254
 Do not change the number sixty first. Look at the two lists.
 
-00:07:00.301 --> 00:07:03.993
+00:14:14.954 --> 00:14:18.645
 Do not think that the text search of Postgres is BM25.
 
-00:07:04.693 --> 00:07:06.562
+00:14:19.345 --> 00:14:21.215
 And do not trust one good question.
 
-00:07:08.762 --> 00:07:10.595
+00:14:23.415 --> 00:14:25.247
 Look at the whole path one more time.
 
-00:07:11.295 --> 00:07:16.836
+00:14:25.947 --> 00:14:31.488
 The question goes to two searches: one for the words, and one for the meaning.
 
-00:07:17.536 --> 00:07:20.756
+00:14:32.188 --> 00:14:35.408
 The merge looks only at the places, and makes one list.
 
-00:07:21.456 --> 00:07:23.667
+00:14:36.108 --> 00:14:38.320
 The first four texts go to the model.
 
-00:07:24.367 --> 00:07:29.182
+00:14:39.020 --> 00:14:43.834
 Now write ten questions of your own users, five of them with a code or a name.
 
-00:07:29.882 --> 00:07:33.872
+00:14:44.534 --> 00:14:48.524
 Run both searches, and note the place of the right text in each list.
 
-00:07:34.572 --> 00:07:36.936
+00:14:49.224 --> 00:14:51.589
 Then merge the lists, and count again.

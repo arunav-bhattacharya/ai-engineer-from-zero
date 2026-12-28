@@ -4,7 +4,7 @@
  "title": "Hybrid search",
  "style": 2,
  "claim": "Search for words and search by meaning fail at different questions, so run both and merge the two lists by place.",
- "idea": "Sam is the developer of a support bot. The bot does not know the code R03, although a help page explains it: the search by meaning puts the right text at place six, and the model reads four. The comparison comes one time: a part for a tap, with half a number for the computer of the store and a drip for the clerk. After it, only the work of Sam: the two searches, the merge, one query in Postgres, the test with forty questions and the pull request.",
+ "idea": "Sam is the developer of a support bot. The bot does not know the code R03, although a help page explains it: the search by meaning puts the right text at place six, and the model reads four. The comparison comes one time: a part for a tap, with half a number for the computer of the store and a drip for the clerk. Then the film builds two calculations from the simplest try. One point for each word gives a draw, so a rare word must weigh more: divide, and then count the divisions. One divided by the place lets one list win alone, so add sixty. After that, only the work of Sam: one query in Postgres, the test with forty questions and the pull request.",
  "map": [
   [
    "Search for words (BM25)",
@@ -21,10 +21,13 @@
  ],
  "limits": [
   "The formula 1 / (60 + place) has no partner in the store. It is shown flat.",
-  "All counts come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b).",
-  "The merge sees only the place. A weak text on both lists can pass a good text on one list. The page says it."
+  "All counts and places of R03 come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b). The words R03, payment and bank are in 1, 8 and 20 of these texts.",
+  "Made up: the two small texts in steps 6, 8 and 10, the two scores in step 13, the text that is first on only one list in steps 14 to 17, and the text with place twenty. labs/w06/hybrid_steps.py calculates all of them.",
+  "The real formula of BM25 is ln(1 + (N - n + 0.5) / (n + 0.5)), and not ln(N / n). The film says that it is almost the same. The two corrections, for repeats and for long texts, are only named.",
+  "A cosine can also be below zero. The film says only that one is the best score.",
+  "The merge sees only the place. A weak text on both lists can pass a good text on one list. The film and the page say it."
  ],
- "poster": "9.5",
+ "poster": "16.5",
  "fine": [
   "meaning",
   "morning"
@@ -41,33 +44,42 @@
    4
   ],
   "job": [
-   13
+   21
   ],
   "when": [
-   14
+   22
   ],
   "dos": [
-   15
+   23
   ],
   "where": [
    2,
-   11,
-   13
+   19,
+   21
   ],
   "hard": {
    "why a search by meaning loses a code": [
     1,
     5
    ],
-   "why a rare word weighs more": [
-    6
-   ],
-   "the two searches fail at different questions": [
+   "why each word must not count the same": [
+    6,
     7
    ],
-   "why you merge by place and not by score": [
+   "where the weight of a rare word comes from": [
     8,
-    9
+    10
+   ],
+   "the two searches fail at different questions": [
+    11
+   ],
+   "why you do not add the scores": [
+    12,
+    13
+   ],
+   "why you merge by place, and why with sixty": [
+    14,
+    17
    ]
   },
   "open": [
@@ -128,27 +140,144 @@
   },
   {
    "title": "Search by meaning",
-   "picture": "Texts and their numbers. The dots of all return codes stand close together, and the question stands between them.",
+   "picture": "Texts and their numbers. The dots of all return codes stand close together, and the question stands between them. Under the question: multiply in pairs, add, score. A small scale from 0 to 1.",
    "lines": [
     "First look at the search by meaning. A small model turns each text into a list of numbers.",
     "Two texts with a similar meaning get similar numbers, and the search takes the nearest ones.",
+    "For this, it multiplies the two lists in pairs, and adds the points. The result is a score.",
+    "The best possible score is one: then the two lists point the same way.",
     "This is good for a question in everyday words.",
     "But all twenty texts of Sam say almost the same: a payment came back.",
     "The code is a very small part of each text, so it changes the numbers only a little.",
     "That is why this search loses codes, names and order numbers."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6
+   }
   },
   {
    "title": "Search for words",
-   "picture": "Three weights: R03 is heavy, payment is light, bank weighs almost nothing. The right text goes to place two.",
+   "picture": "The words of the question. Then a table with two small texts: the right text has bank and R03, the other text has payment and bank. Each word gives 1 point. Both sums are 2, red sign: equal.",
    "lines": [
     "The other search is older. It takes each word of the question, and looks for it in each text.",
+    "The simplest try gives one point for each word that it finds.",
+    "Take a small example with three words: payment, bank and R03.",
+    "The right text has the words bank and R03. So it gets two points.",
+    "Another text has the words payment and bank. It gets two points too.",
+    "So both texts are equal. But only the first one is about R03.",
+    "Something is wrong with this try: each word counts the same."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.7,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "Which word helps most?",
+   "picture": "Twenty small cards, one for each text. For bank all 20 light up, for payment 8, for R03 only 1. Then a table row by row: 20 / 1 = 20, 20 / 8 = 2.5, 20 / 20 = 1.",
+   "lines": [
+    "Look at the twenty texts of Sam, and ask: which word helps to find the right one?",
+    "The word bank is in all twenty. So all twenty are still possible, and this word does not help.",
+    "The word payment is in eight texts. So eight are still possible.",
+    "The code R03 is in only one text. This word alone finds it.",
+    "So a word must weigh more if fewer texts have it.",
+    "A division does this: twenty, divided by the number of texts with the word.",
+    "Two times as many texts then give half the weight.",
+    "For R03, twenty divided by one is twenty.",
+    "For payment, twenty divided by eight is two point five.",
+    "And for bank, twenty divided by twenty is one."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.6,
+    "7": 0.6,
+    "8": 0.5,
+    "9": 0.5,
+    "10": 0.9
+   }
+  },
+  {
+   "title": "A rare word gets too much",
+   "picture": "The two texts again with the new weights: 20 + 1 = 21 and 2.5 + 1 = 3.5, green sign on the right text. Then two red signs: bank still has 1, and a word in 1 of 1,000,000 texts has a bar that leaves the frame.",
+   "lines": [
+    "Now add the weights. The right text gets twenty and one. This is twenty-one.",
+    "The other text gets two point five and one. This is three point five.",
+    "The right text wins. But two things are still wrong.",
+    "First, the word bank still gives one point, and it does not help at all. It must give zero.",
+    "Second, think of one million texts. A word that is in only one of them gets one million points.",
+    "Then this one word decides alone, and all other words do not count.",
+    "So the common word must go to zero, and the rare word must not get so large."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Count the divisions",
+   "picture": "A chain from left to right: 20, 7.4, 2.7, 1, with an arrow : 2.7 between them, and a counter 1, 2, 3. Then three rows: R03 3 divisions, payment 0.9, bank 0. At the end 1,000,000 with about 14.",
+   "lines": [
+    "One change repairs both. Do not take the number itself, but count its divisions.",
+    "How many times can you divide it by two point seven, until one is left?",
+    "Start with R03. Twenty divided by two point seven is about seven point four.",
+    "Divide again, and you get about two point seven. Divide a third time, and one is left.",
+    "You divided three times. So the weight of R03 is three.",
+    "For the word bank, the number is already one. How many times do you divide?",
+    "Zero times. So its weight is zero, as it must be.",
+    "Payment has two point five. This is almost one full division, so its weight is zero point nine.",
+    "And the word in one of a million texts? It gets about fourteen, and not one million.",
+    "This count has the name logarithm.",
+    "Another number than two point seven changes all weights, but their order stays the same."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "3": 0.7,
+    "4": 0.8,
+    "5": 0.9,
+    "6": 1.6,
+    "7": 0.9,
+    "8": 0.8,
+    "9": 0.9,
+    "10": 0.7
+   }
+  },
+  {
+   "title": "The weights of a real search",
+   "picture": "Three weights as blocks: R03 2.6, payment 0.9, bank almost nothing. The two small texts get their sums: 2.6 and 0.9. Then the name BM25, and the right text goes to place two.",
+   "lines": [
+    "The real formula calculates almost the same.",
     "A rare word weighs more. R03 is in only one text, so it gets two point six.",
     "Payment is in eight texts, so it gets only zero point nine.",
     "Bank is in all twenty, so it gets almost nothing.",
+    "The score of a text is the sum of these weights.",
+    "So the right text gets two point six, and the other one gets zero point nine.",
+    "The formula also corrects the score for repeated words and for long texts.",
     "The name of this formula is BM25. It only counts words, so it needs no model.",
-    "For the question of the customer, the right text is now at place two."
-   ]
+    "For the question of the customer, the right text is now at place two.",
+    "One text is still before it. It has other words of the question, and their sum is higher."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.4,
+    "8": 0.5
+   }
   },
   {
    "title": "Where each search is blind",
@@ -164,14 +293,89 @@
   },
   {
    "title": "Why not add the scores?",
-   "picture": "Two scores as blocks on two different rulers. The large one decides almost alone. Then the scores go away, and the places stay.",
+   "picture": "Two scores as blocks on two different rulers. Then the blocks stand on each other, and the large one is almost the full height.",
    "lines": [
     "Each search also gives a score to each text, and the first idea is to add them.",
     "The right text gets two point five from the words, and zero point seven from the meaning.",
     "But these are two different scales, like meters and kilograms.",
-    "If you add them, the larger scale decides almost alone.",
-    "So the merge forgets the scores, and uses only the place in each list."
+    "If you add them, the larger scale decides almost alone."
    ]
+  },
+  {
+   "title": "The larger scale decides",
+   "picture": "A table with two texts. First text: words 4.0, meaning 0.5, sum 4.5. Second text: words 3.0, meaning 0.9, sum 3.9. The first one wins, red sign. Beside it two bars: meaning at most 1, one rare word 2.6. At the end the scores go away, and the places stay.",
+   "lines": [
+    "See this with two other texts. We choose their scores for this example.",
+    "The first text gets four points from the words, and zero point five from the meaning.",
+    "Together, this is four point five.",
+    "The second text gets three points from the words, and zero point nine from the meaning.",
+    "Which text wins?",
+    "It is the first one. The second has only three point nine, but its meaning is much closer.",
+    "The meaning can give one point at most. But one rare word already gives two point six.",
+    "So the meaning can almost never change the order. Then the second search does not help.",
+    "You can stretch both scales to the same length, but then you must do it again for each question.",
+    "A place is simpler: the first place means the same in both lists.",
+    "So the merge forgets the scores, and uses only the place in each list."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 1.6,
+    "6": 0.9,
+    "7": 0.8,
+    "8": 0.8,
+    "9": 0.5,
+    "10": 0.6
+   }
+  },
+  {
+   "title": "First try: one divided by the place",
+   "picture": "A list with places and points: 1 gives 1, 2 gives 0.5, 6 gives 0.17, not on the list gives 0. Then two sums as blocks: the right text 0.5 + 0.17 = 0.67, the other text 1. The other one is higher, red sign.",
+   "lines": [
+    "How does a place become points? The first place must give the most.",
+    "And a text that is not on a list must get nothing from it.",
+    "The simplest try is one divided by the place. So the first place gives one.",
+    "The right text has place two in one list. One divided by two is zero point five.",
+    "In the other list, it has place six. One divided by six is about zero point one seven.",
+    "Together, this is zero point six seven.",
+    "Another text is first on one list, and it is not on the other one. It gets one.",
+    "So this text wins, and the right text loses.",
+    "But one search alone can be blind. A text that both searches find is the better choice."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.5,
+    "6": 0.8,
+    "7": 0.7,
+    "8": 0.9,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Why add sixty?",
+   "picture": "Two stairs side by side. Left: one divided by the place, a large step from 1 to 0.5. Right: one divided by 60 plus the place, very small steps, 0.0164 and 0.0161. The right stairs get the green sign.",
+   "lines": [
+    "Why did this go wrong? The first place gives one point, and the second place only a half.",
+    "So the first place is worth two times as much.",
+    "But a text in second place is often nearly as good.",
+    "The steps between the places must be smaller. For this, add a fixed number to each place.",
+    "Take sixty. Now the first place gives one divided by sixty-one.",
+    "The second place gives one divided by sixty-two. The two results are almost the same.",
+    "So one first place is not enough to win. A second list counts much more."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.8,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.8
+   }
   },
   {
    "title": "Merge by place",
@@ -186,11 +390,37 @@
    ]
   },
   {
+   "title": "Why not one, or one million?",
+   "picture": "Three rows for the fixed number: 1, 60, 1,000,000. For each one the two sums: 0.48 and 0.50, 0.031 and 0.016, and for one million all places are equal. Then the limit: place 20 on both lists, 0.025, against a first place on one list, 0.016.",
+   "lines": [
+    "Why sixty, and not another number?",
+    "With one, the right text gets zero point four eight, and the other text gets zero point five.",
+    "So one is too small, because the first place on one list still wins.",
+    "With one million, all places give nearly the same. Then a good place does not count.",
+    "Sixty is between them. Researchers tested it, and the exact number is not critical.",
+    "But the rule has a price. Take a text that has only place twenty, but on both lists.",
+    "One divided by eighty, two times, is zero point zero two five.",
+    "This is more than a first place on one list. So a weak text can pass a good one.",
+    "That is why Sam must test the merge with many questions."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.7,
+    "3": 0.7,
+    "4": 0.8,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 0.7,
+    "8": 0.9
+   }
+  },
+  {
    "title": "The right text gets in",
-   "picture": "The two tracks of the opening. The merge makes one track, the right text is at place three, and it goes through the gate.",
+   "picture": "The two tracks of the opening. The merge makes one track, the right text is at place three behind two others, and it goes through the gate.",
    "lines": [
     "Sam runs the question again, now with both searches.",
     "The right text moves from place six to place three.",
+    "Two texts are still before it, because they have good places on both lists too.",
     "So it is one of the four texts that the model reads.",
     "The model is the same, but now it knows the reason: the bank found no account with that number."
    ]
@@ -267,5 +497,6 @@
     "Then merge the lists, and count again."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
