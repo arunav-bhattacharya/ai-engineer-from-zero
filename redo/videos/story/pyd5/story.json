@@ -26,7 +26,8 @@
  "limits": [
   "The breakfast is in step 3, and step 4 gives each part its place. All other steps show software.",
   "Each thing at breakfast takes four minutes, so the numbers are easy. Real calls take different times.",
-  "The partner is a small fake service on your own Mac (pya/fake_api.py)."
+  "The partner is a small fake service on your own Mac (pya/fake_api.py).",
+  "The time lines are examples with one second for each call. The totals of 1 and 3 seconds for the two kinds of sleep are a real run of labs/pya/sleep_steps.py. The first wait of one second in step 11 is an example; the lab waits 0.2 seconds first, and a try can take longer than 2 seconds, because the limit counts for each step of the connection."
  ],
  "sources": {
   "total 144.19": "pya/errors_demo.py",
@@ -38,7 +39,7 @@
   "empty screen, three rows, about half a second": ".work/story/pyd5/lab/screen.py",
   "five seconds by default": "HTTPX docs, Timeouts"
  },
- "poster": "12.6",
+ "poster": "14.5",
  "say": {},
  "fine": [
   "during",
@@ -168,6 +169,24 @@
    ]
   },
   {
+   "title": "How long can the customer wait?",
+   "picture": "A time line with four tries and three waits between them. Each try up to 2 seconds, the waits 1, 2 and 4 seconds. Two sums: 7 seconds of waits, 8 seconds of tries, together 15.",
+   "lines": [
+    "All these waits come together. So calculate the longest time that the customer can wait.",
+    "Say that the first wait takes one second. Then the next one takes two, and the last one four.",
+    "Four tries have only three waits between them. One plus two plus four is seven seconds.",
+    "And each try can wait two seconds for an answer. Four times two is eight.",
+    "So the worst case is seven plus eight, and that is fifteen seconds.",
+    "Is this too long for a person on the phone? Then take fewer tries, or shorter waits.",
+    "In the code of Victor, the first wait is only zero point two seconds."
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.7,
+    "5": 0.9
+   }
+  },
+  {
    "title": "Some errors never get better",
    "picture": "A row of solid answers before a gate: timeout, 429 and 503 go through to a retry, 404 and 422 stop. A second row for a payment with a key.",
    "lines": [
@@ -180,28 +199,86 @@
    ]
   },
   {
-   "title": "Three calls wait together",
-   "picture": "Two groups of solid bars: one by one, together. The real output: 3.2 seconds, 1.0 second.",
+   "title": "Three calls, one after the other",
+   "picture": "A time line from 0 to 3 seconds. Call 1 from 0 to 1, call 2 from 1 to 2, call 3 from 2 to 3. The thread stands beside each one and waits.",
    "lines": [
     "Now the time: three calls, one after the other, took more than three seconds in our test.",
     "But the computer does almost nothing in this time, it only waits.",
+    "Look at a time line, with one second for each call.",
+    "The first call goes out at zero, and its answer comes at second one.",
+    "Only then the second call goes out, and its answer comes at second two.",
+    "The third answer comes at second three. So the times add up."
+   ],
+   "more": {
+    "2": 0.4,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Three calls wait together",
+   "picture": "The same time line. All three calls start near 0, and their bars lie one below the other. All three answers come near second 1. The real output: 3.2 seconds, 1.0 second.",
+   "lines": [
     "With async, one thread starts all three calls, and then it waits for all of them.",
+    "How can one thread do this? It sends the first call, but it does not wait for the answer.",
+    "It sends the second call at once, and then the third one, all near second zero.",
+    "The partner works on all three. So all three answers come near second one.",
+    "The same three calls took one second.",
+    "And how long do ten such calls take?",
+    "Also about one second, because all ten wait at the same time."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 1.5,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Async, await and gather",
+   "picture": "Three lines of code. async def in front of the function, await in front of the slow call, and gather with three calls. At the word await, an arrow leads the thread from one call to the next one.",
+   "lines": [
+    "A function that can wait in this way needs a special word.",
     "In Kotlin, this is a suspend function, and in Python, you write async def.",
-    "The function gather starts them together, and the answers come in the same order.",
-    "The same three calls took one second."
-   ]
+    "In front of each slow call, you write the word await.",
+    "It means: wait here for the answer, and give the thread to other work until then.",
+    "The function gather starts them together, and the answers come in the same order."
+   ],
+   "more": {
+    "4": 0.8
+   }
   },
   {
    "title": "The word that you must not forget",
-   "picture": "Two solid blocks: with await, without await. Three calls behind a blocked thread. The real warning.",
+   "picture": "Two solid blocks: with await, without await. The real warning.",
    "lines": [
     "Async code in Python has two traps.",
     "What happens if Victor calls an async function, and he forgets the word await? Make a guess.",
     "The call never goes out, and Python only prints a warning.",
-    "So read the warnings, because the script goes on as if all were well.",
+    "So read the warnings, because the script goes on as if all were well."
+   ],
+   "more": {
+    "2": 1.6,
+    "3": 0.6
+   }
+  },
+  {
+   "title": "A sleep that stops all",
+   "picture": "Two time lines. With the async sleep, three bars lie one below the other: 1 second. With the normal sleep, the bars stand one after the other: 3 seconds (red sign).",
+   "lines": [
     "The second trap is a normal sleep in async code.",
+    "Take three functions, and each one must wait one second before its next try.",
+    "With the sleep of async, each one gives the thread back. So all three are ready after one second.",
+    "With the normal sleep, the first function keeps the thread until second one.",
+    "Then the second one keeps it until second two. When is the last one ready?",
+    "At second three. So this code is as slow as one after the other.",
     "It stops the one thread, so all the other calls stop too."
-   ]
+   ],
+   "more": {
+    "3": 0.7,
+    "5": 1.5,
+    "6": 0.9
+   }
   },
   {
    "title": "The full job",
@@ -267,17 +344,17 @@
   ],
   "job": [
    5,
-   14
+   18
   ],
   "where": [
    2,
-   15
+   19
   ],
   "when": [
-   15
+   19
   ],
   "dos": [
-   16
+   20
   ],
   "hard": {
    "errors have names": [
@@ -287,12 +364,20 @@
    ],
    "which errors to repeat": [
     10,
+    12
+   ],
+   "the worst case": [
     11
    ],
    "one thread waits for three calls": [
-    12,
-    13
+    13,
+    15
+   ],
+   "two traps": [
+    16,
+    17
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }

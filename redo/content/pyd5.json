@@ -1,7 +1,7 @@
 {
  "id": "pyd5",
  "title": "Errors, HTTP and async",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can handle and raise errors, write a context manager, call an API with timeouts and retries, and run calls together.",
  "guess": {
   "q": "`fetch` is an `async def` function. Inside another async function, you write `fetch(client, 1)`, and you forget `await`. What happens?",
@@ -68,7 +68,7 @@
     1,
     4
    ],
-   "still": "2.98"
+   "still": "4.97"
   },
   {
    "h": "Errors with names",
@@ -101,7 +101,7 @@
     5,
     6
    ],
-   "still": "5.98"
+   "still": "6.97"
   },
   {
    "h": "Clean-up that always runs",
@@ -129,7 +129,7 @@
     7,
     7
    ],
-   "still": "7.98"
+   "still": "7.97"
   },
   {
    "h": "A call with a timeout",
@@ -162,12 +162,12 @@
     8,
     9
    ],
-   "still": "8.98"
+   "still": "9.97"
   },
   {
    "h": "Try again, with a limit",
    "q": "The API answers `503` on a busy day. When do you try again?",
-   "body": "Try again when the problem can clear with time. A good retry loop makes three decisions, and you already make them in payment code:\n\n1. What to retry: timeouts, connection errors, `429` and `5xx`.\n2. What never to retry: every other `4xx` answer. A bad request stays bad. Two rare ones are different: `408` and `425` ask for a later try.\n3. How long to wait: back off, with double the wait each time, and stop after a few attempts.\n\n`retry_http.py` follows those rules in about 15 lines. It catches `httpx.TransportError` for the network side, and checks the status code for the server side.\n\nhttpx has a built-in option, `httpx.HTTPTransport(retries=2)`. It retries only failed connections, and never a `503` or a read timeout. So lab code writes its own loop, or uses a library such as tenacity.\n\nA retry of a `POST` can do the work twice. Send an idempotency key with every try: one unique id for the action, in a header. The server then spots the repeat, and returns the first result. The `/summaries` endpoint of the fake API honors `Idempotency-Key`, and pyd7 uses it.",
+   "body": "Try again when the problem can clear with time. A good retry loop makes three decisions, and you already make them in payment code:\n\n1. What to retry: timeouts, connection errors, `429` and `5xx`.\n2. What never to retry: every other `4xx` answer. A bad request stays bad. Two rare ones are different: `408` and `425` ask for a later try.\n3. How long to wait: back off, with double the wait each time, and stop after a few attempts.\n\n`retry_http.py` follows those rules in about 15 lines. It catches `httpx.TransportError` for the network side, and checks the status code for the server side.\n\n**How long can the user wait?** Add it up before you choose the limits. Say that the first wait is 1 second, each try can take 2 seconds, and you allow four tries:\n\n```text\nthree waits   1 + 2 + 4 =  7 s\nfour tries    4 × 2     =  8 s\nworst case                15 s\n```\n\nFour tries have only three waits, because after the last try nothing comes. Are 15 seconds too long for a customer on the phone? Then take fewer tries or shorter waits. `retry_http.py` starts with 0.2 seconds, so its waits are 0.2 + 0.4 + 0.8 = 1.4 seconds, and its worst case is about 9.4 seconds. The limit of httpx counts for each step of a call, so one try can take a little longer.\n\nhttpx has a built-in option, `httpx.HTTPTransport(retries=2)`. It retries only failed connections, and never a `503` or a read timeout. So lab code writes its own loop, or uses a library such as tenacity.\n\nA retry of a `POST` can do the work twice. Send an idempotency key with every try: one unique id for the action, in a header. The server then spots the repeat, and returns the first result. The `/summaries` endpoint of the fake API honors `Idempotency-Key`, and pyd7 uses it.",
    "refs": [
     {
      "title": "Transports, including MockTransport (HTTPX docs)",
@@ -179,23 +179,24 @@
     "title": "Watch retries succeed, then fail",
     "minutes": 5,
     "steps": [
+     "On paper: two tries, 2 seconds for each, and a first wait of 0.2 seconds. What is the worst case?",
      "With the fake API still on, run `uv run python pya/retry_http.py` twice.",
      "Stop the fake API with Ctrl+C in its tab, and run `uv run python pya/retry_http.py` once more.",
      "Pass `attempts=2` in the call at the bottom of the file, restart the fake API, and run the script. Remove the argument again after."
     ],
-    "expect": "Each run prints `attempt 1: HTTP 503`, `attempt 2: HTTP 503`, then `success: {'ok': True, 'call': 3}`. The second run shows `'call': 6`. With the server stopped: four `ConnectError` lines, then `RuntimeError: gave up after 4 attempts: /flaky`. With 2 attempts against a fresh server, both tries get 503, and the run ends with `RuntimeError: gave up after 2 attempts: /flaky`."
+    "expect": "On paper: 2 × 2 + 0.2 = 4.2 seconds, because two tries have one wait. Each run prints `attempt 1: HTTP 503`, `attempt 2: HTTP 503`, then `success: {'ok': True, 'call': 3}`. The second run shows `'call': 6`. With the server stopped: four `ConnectError` lines, then `RuntimeError: gave up after 4 attempts: /flaky`. With 2 attempts against a fresh server, both tries get 503, and the run ends with `RuntimeError: gave up after 2 attempts: /flaky`."
    },
    "next": "Three calls take about three seconds. How do they fit into one?",
    "steps": [
     10,
-    11
+    12
    ],
-   "still": "11.98"
+   "still": "12.97"
   },
   {
    "h": "Three calls at once",
    "q": "Three calls take about three seconds. How do they fit into one?",
-   "body": "Async code needs three things: an `async def` function, an `await` in front of each slow call, and one `asyncio.run(...)` that starts it all.\n\nThe tools live in `asyncio`, a module of the standard library. They map almost one to one to Kotlin coroutines:\n\n| Python | Kotlin |\n|---|---|\n| `async def fetch(...)` | `suspend fun fetch(...)` |\n| `await fetch(...)` | a suspend call: it pauses this coroutine, and lets others run |\n| `asyncio.run(main())` | `runBlocking { }`: it starts the event loop, and waits for `main` |\n| `await asyncio.gather(a(), b(), c())` | `awaitAll` over three `async { }` blocks |\n\n`httpx.AsyncClient` is the async twin of `httpx.Client`, used with `async with`.\n\nThe event loop is the scheduler. On one thread, it runs a coroutine until that coroutine reaches an `await` that must wait. Then it runs another coroutine that is ready, like a Kotlin dispatcher with a single thread.\n\nTwo differences trip people up:\n\n- A call to an `async def` function without `await` does nothing. It only creates a coroutine, and Python warns that nobody awaited it. Kotlin has no such trap: a suspend call runs when you call it.\n- One blocking call stalls the whole loop. `time.sleep(1)` inside async code freezes every coroutine, like `Thread.sleep` inside a Kotlin coroutine. Use `await asyncio.sleep(1)`.",
+   "body": "They wait together. Most of the three seconds is not work: the computer only waits for the partner. Draw the time, with one second for each call.\n\n**One after the other.** The second call goes out only after the first answer:\n\n```text\n         sent at   answer at\ncall 1   0 s       1 s\ncall 2   1 s       2 s\ncall 3   2 s       3 s\n```\n\nThe times add up, so the last answer comes at 3 seconds.\n\n**All together.** To send a call takes almost no time. So one thread sends the first call and does not wait for the answer. It sends the next two at once:\n\n```text\n         sent at   answer at\ncall 1   0 s       1 s\ncall 2   0 s       1 s\ncall 3   0 s       1 s\n```\n\nThe partner works on all three, and all answers come near second 1. Ten calls also need about one second, if the partner can serve ten at the same time.\n\n**The code for it** needs three things: an `async def` function, an `await` in front of each slow call, and one `asyncio.run(...)` that starts it all. The word `await` means: wait here for the answer, and give the thread to other work until then.\n\nThe tools live in `asyncio`, a module of the standard library. They map almost one to one to Kotlin coroutines:\n\n| Python | Kotlin |\n|---|---|\n| `async def fetch(...)` | `suspend fun fetch(...)` |\n| `await fetch(...)` | a suspend call: it pauses this coroutine, and lets others run |\n| `asyncio.run(main())` | `runBlocking { }`: it starts the event loop, and waits for `main` |\n| `await asyncio.gather(a(), b(), c())` | `awaitAll` over three `async { }` blocks |\n\n`httpx.AsyncClient` is the async twin of `httpx.Client`, used with `async with`.\n\nThe event loop is the scheduler. On one thread, it runs a coroutine until that coroutine reaches an `await` that must wait. Then it runs another coroutine that is ready, like a Kotlin dispatcher with a single thread.\n\n**Trap 1: a missing word.** A call to an `async def` function without `await` does nothing. It only creates a coroutine, and Python warns that nobody awaited it. Kotlin has no such trap: a suspend call runs when you call it.\n\n**Trap 2: a sleep that keeps the thread.** Three functions each wait one second. `await asyncio.sleep(1)` gives the thread back, so the next function can start its wait. `time.sleep(1)` keeps the thread, so the next one cannot start:\n\n| Function | Ready with `asyncio.sleep` | Ready with `time.sleep` |\n|---|---|---|\n| 1 | 1 s | 1 s |\n| 2 | 1 s | 2 s |\n| 3 | 1 s | 3 s |\n\nSo the code on the right is async, and as slow as one after the other. The same is true for each call that keeps the thread, such as `Thread.sleep` inside a Kotlin coroutine.",
    "refs": [
     {
      "title": "Async support (HTTPX docs)",
@@ -214,26 +215,28 @@
     }
    ],
    "try": {
-    "title": "One by one, then all at once",
-    "minutes": 5,
+    "title": "Five waits, then three calls",
+    "minutes": 8,
     "steps": [
-     "With the fake API on, run `uv run python pya/async_demo.py`.",
-     "In the loop, delete `await` before `fetch(client, s)`. Run it, and read the warning.",
-     "Put `await` back. Change `gather` to fetch five calls of 1 second each, and run it."
+     "On paper: five functions each wait one second under `gather`. How long do they take with `asyncio.sleep`, and how long with `time.sleep`?",
+     "Save `pya/sleep_steps.py` from The code. It needs no server. Run `uv run python pya/sleep_steps.py`, and compare the first two lines with the table above.",
+     "At the end of the file, add `print(\"five, normal sleep:\", round(asyncio.run(total(bad, 5)), 1))`. Run it again, and compare it with your paper.",
+     "Now the real calls. With the fake API on, run `uv run python pya/async_demo.py`.",
+     "In its loop, delete `await` before `fetch(client, s)`. Run it, and read the warning. Then put `await` back."
     ],
-    "expect": "`one by one: 3.0 s` (or 3.1 s), then `gather: 1.0 s, results [1.0, 1.0, 1.0]`. Without `await`: `RuntimeWarning: coroutine 'fetch' was never awaited` and `one by one: 0.0 s`, because no request went out. Five calls with gather still take about 1 second."
+    "expect": "Five functions take 1 second with `asyncio.sleep`, and 5 seconds with `time.sleep`. The first program prints `async sleep, 3 calls:  1.0 s` and `normal sleep, 3 calls: 3.0 s`, and your line prints `five, normal sleep: 5.0`. Its line `four tries` is the worst case of the part before, 15 seconds. `async_demo.py` prints `one by one: 3.2 s` (or 3.1 s), then `gather: 1.0 s, results [1.0, 1.0, 1.0]`. Without `await`, you see `RuntimeWarning: coroutine 'fetch' was never awaited` and `one by one: 0.0 s`, because no request went out."
    },
    "next": "You have all the parts. How do they fit into one screen?",
    "steps": [
-    12,
-    13
+    13,
+    17
    ],
-   "still": "12.98"
+   "still": "17.97"
   },
   {
    "h": "The full job",
    "q": "You have all the parts. How do they fit into one screen?",
-   "body": "Put the try, the retry and the 404 into one small function for one payment. Then `gather` runs this function three times.\n\nOne rule makes the screen safe: the function `one` returns a text for each case, and it raises only for a real mistake of yours, such as a `400`. This matters, because `gather` raises the first error at once. The other calls go on, but you do not get their results. An `asyncio.TaskGroup` is stricter: it cancels the others, as `coroutineScope` does in Kotlin. Do you want each error as a value in the list? Then pass `return_exceptions=True`, as the worked example below does.\n\nThis is the output on the test Mac:\n\n```out\nsimple screen: empty, HTTPStatusError 503\nP-1001: settled\nP-1002: ok\nP-9999: unknown\n0.5 s\n```\n\nThe row `P-1002` uses the `/flaky` address of the fake API, so it says `ok` and no real status. This address answers 503, 503 and then 200. The simple screen got the first 503, so the new screen met one more, and waited 0.2 seconds. The other two rows did not wait for it.",
+   "body": "Put the try, the retry and the 404 into one small function for one payment. Then `gather` runs this function three times.\n\nOne rule makes the screen safe. The function `one` returns a text for each case, and it raises only for a real mistake of yours, such as a `400`. This matters, because `gather` raises the first error at once. The other calls go on, but you do not get their results. An `asyncio.TaskGroup` is stricter: it cancels the others, as `coroutineScope` does in Kotlin. Do you want each error as a value in the list? Then pass `return_exceptions=True`, as the worked example below does.\n\nThis is the output on the test Mac:\n\n```out\nsimple screen: empty, HTTPStatusError 503\nP-1001: settled\nP-1002: ok\nP-9999: unknown\n0.5 s\n```\n\nThe row `P-1002` uses the `/flaky` address of the fake API, so it says `ok` and no real status. This address answers 503, 503 and then 200. The simple screen got the first 503, so the new screen met one more, and waited 0.2 seconds. The other two rows did not wait for it.",
    "try": {
     "title": "Repair the empty screen",
     "minutes": 6,
@@ -246,7 +249,7 @@
     "code": {
      "lang": "python",
      "title": "pya/screen.py",
-     "src": "# pya/screen.py: the support screen, first with no plan for errors, then with all the tools of pyd5.\n# Start pya/fake_api.py first. The second call goes to /flaky: it answers 503, 503, then 200.\nimport asyncio\nimport time\n\nimport httpx\n\nBASE = \"http://127.0.0.1:8765\"\nCALLS = {\"P-1001\": \"/status/P-1001\", \"P-1002\": \"/flaky\", \"P-9999\": \"/status/P-9999\"}\nRETRY_STATUS = {429, 500, 502, 503, 504}\n\n\ndef simple_screen() -> dict:\n    rows = {}\n    for pid, url in CALLS.items():\n        resp = httpx.get(BASE + url)\n        resp.raise_for_status()\n        rows[pid] = resp.json()\n    return rows                                    # one bad answer, and nothing comes back\n\n\nasync def one(client: httpx.AsyncClient, url: str, attempts: int = 4) -> str:\n    for attempt in range(attempts):\n        try:\n            resp = await client.get(url)\n        except httpx.TransportError as e:\n            last = type(e).__name__\n        else:\n            if resp.status_code == 404:\n                return \"unknown\"\n            if resp.status_code not in RETRY_STATUS:\n                resp.raise_for_status()\n                return resp.json().get(\"status\", \"ok\")\n            last = f\"HTTP {resp.status_code}\"\n        await asyncio.sleep(0.2 * 2 ** attempt)\n    return f\"no answer ({last})\"\n\n\nasync def screen() -> dict:\n    async with httpx.AsyncClient(base_url=BASE, timeout=2.0) as client:\n        rows = await asyncio.gather(*(one(client, url) for url in CALLS.values()))\n    return dict(zip(CALLS, rows, strict=True))\n\n\nif __name__ == \"__main__\":\n    try:\n        print(simple_screen())\n    except httpx.HTTPStatusError as e:\n        print(\"simple screen: empty,\", type(e).__name__, e.response.status_code)\n    start = time.perf_counter()\n    for pid, row in asyncio.run(screen()).items():\n        print(f\"{pid}: {row}\")\n    print(f\"{time.perf_counter() - start:.1f} s\")\n"
+     "src": "# pya/screen.py: the support screen, first with no plan for errors, then with all the tools of pyd5.\n# Start pya/fake_api.py first. The second call goes to /flaky: it answers 503, 503, then 200.\nimport asyncio\nimport time\n\nimport httpx\n\nBASE = \"http://127.0.0.1:8765\"\nCALLS = {\"P-1001\": \"/status/P-1001\", \"P-1002\": \"/flaky\", \"P-9999\": \"/status/P-9999\"}\nRETRY_STATUS = {429, 500, 502, 503, 504}\n\n\ndef simple_screen() -> dict:\n    rows = {}\n    for pid, url in CALLS.items():\n        resp = httpx.get(BASE + url)\n        resp.raise_for_status()\n        rows[pid] = resp.json()\n    return rows                                    # one bad answer, and nothing comes back\n\n\nasync def one(client: httpx.AsyncClient, url: str, attempts: int = 4) -> str:\n    for attempt in range(attempts):\n        try:\n            resp = await client.get(url)\n        except httpx.TransportError as e:\n            last = type(e).__name__\n        else:\n            if resp.status_code == 404:\n                return \"unknown\"\n            if resp.status_code not in RETRY_STATUS:\n                resp.raise_for_status()\n                return resp.json().get(\"status\", \"ok\")\n            last = f\"HTTP {resp.status_code}\"\n        if attempt < attempts - 1:                  # no wait after the last try\n            await asyncio.sleep(0.2 * 2 ** attempt)\n    return f\"no answer ({last})\"\n\n\nasync def screen() -> dict:\n    async with httpx.AsyncClient(base_url=BASE, timeout=2.0) as client:\n        rows = await asyncio.gather(*(one(client, url) for url in CALLS.values()))\n    return dict(zip(CALLS, rows, strict=True))\n\n\nif __name__ == \"__main__\":\n    try:\n        print(simple_screen())\n    except httpx.HTTPStatusError as e:\n        print(\"simple screen: empty,\", type(e).__name__, e.response.status_code)\n    start = time.perf_counter()\n    for pid, row in asyncio.run(screen()).items():\n        print(f\"{pid}: {row}\")\n    print(f\"{time.perf_counter() - start:.1f} s\")\n"
     }
    },
    "refs": [
@@ -258,22 +261,22 @@
    ],
    "next": "Does each script need async code?",
    "steps": [
-    14,
-    14
+    18,
+    18
    ],
-   "still": "14.98"
+   "still": "18.97"
   },
   {
    "h": "When to use which, dos and don’ts",
    "q": "Does each script need async code?",
    "body": "Look at what makes your script slow, and pick the tool:\n\n| Your script | Use |\n|---|---|\n| One call, or one after the other | Sync code with `httpx.Client` |\n| Many calls to a model or an API | `asyncio` with `httpx.AsyncClient` |\n| A long calculation | `ProcessPoolExecutor`, so that several cores work |\n| A library with no async version | `asyncio.to_thread(...)`, so that it does not block the loop |\n\nDo this in your project:\n\n1. Put the client, the timeout and the retry rules into one module. Then each call has the same rules.\n2. Write one test for a `503`, one for a timeout and one for a `404`, with `httpx.MockTransport`.\n3. Log each retry, with the name of the error and the number of the try.\n\nDo not do this:\n\n- Do not start 500 calls in one `gather`. The \"Go deeper\" part shows a limit with `asyncio.Semaphore`.\n- Do not mix `requests` or another sync library into async code. It blocks the loop.\n- Do not return `None` for an error without a log line. Nobody finds the reason later.",
    "refs": [],
-   "next": "The screen now gets its three answers in about one second. You understand each line of this code, but can you type it into a blank file? pyd6 gives you 30 short drills and a clock.",
+   "next": "The screen now gets its three answers in about half a second. You understand each line of this code, but can you type it into a blank file? pyd6 gives you 30 short drills and a clock.",
    "steps": [
-    15,
-    17
+    19,
+    21
    ],
-   "still": "17.98"
+   "still": "21.97"
   }
  ],
  "analogy": "Three slow calls are like a breakfast with water, toast and eggs, four minutes for each:\n\n- One after the other, you wait twelve minutes. This is sync code.\n- You start all three and wait for them together: four minutes. This is `asyncio.gather`.\n- A slice burns, so you put in a new slice, and not a new breakfast. This is a retry.\n- The kettle stays cold, so you stop the wait after ten minutes. This is a timeout.\n- You stare at the kettle and see nothing else. This is a blocking call, such as `time.sleep` in async code.\n\nThe picture breaks at one point. You can look at two things in one moment. The event loop of Python runs only one coroutine at a time, and it changes to another one only at an `await`.",
@@ -330,6 +333,12 @@
   },
   {
    "lang": "python",
+   "title": "pya/sleep_steps.py",
+   "src": "# pya/sleep_steps.py: three functions that each wait one second, with the async sleep and with the normal one (pyd5).\n# No server and no key.   uv run python pya/sleep_steps.py\nimport asyncio\nimport time\n\n\nasync def good(seconds: float) -> None:\n    await asyncio.sleep(seconds)       # gives the thread back\n\n\nasync def bad(seconds: float) -> None:\n    time.sleep(seconds)                # holds the thread\n\n\nasync def total(wait, calls: int = 3, seconds: float = 1.0) -> float:\n    start = time.perf_counter()\n    await asyncio.gather(*(wait(seconds) for _ in range(calls)))\n    return time.perf_counter() - start\n\n\nif __name__ == \"__main__\":\n    print(f\"async sleep, 3 calls:  {asyncio.run(total(good)):.1f} s\")\n    print(f\"normal sleep, 3 calls: {asyncio.run(total(bad)):.1f} s\")\n    print(f\"async sleep, 10 calls: {asyncio.run(total(good, 10)):.1f} s\")\n    waits = [2 ** n for n in range(3)]\n    print(f\"four tries: waits {waits}, together {sum(waits)} s, and 4 x 2 s for the answers: {sum(waits) + 4 * 2} s\")\n",
+   "run": "uv run python pya/sleep_steps.py"
+  },
+  {
+   "lang": "python",
    "title": "pya/async_demo.py",
    "src": "# pya/async_demo.py: three slow calls one by one, then all at once (pyd5). Start pya/fake_api.py first.\nimport asyncio\nimport time\n\nimport httpx\n\nURL = \"http://127.0.0.1:8765/slow\"\n\n\nasync def fetch(client: httpx.AsyncClient, seconds: float) -> float:\n    resp = await client.get(URL, params={\"seconds\": seconds})    # waits without blocking the thread\n    return resp.json()[\"slept\"]\n\n\nasync def main() -> None:\n    async with httpx.AsyncClient(timeout=5.0) as client:\n        start = time.perf_counter()\n        for s in (1, 1, 1):\n            await fetch(client, s)\n        print(f\"one by one: {time.perf_counter() - start:.1f} s\")\n\n        start = time.perf_counter()\n        results = await asyncio.gather(fetch(client, 1), fetch(client, 1), fetch(client, 1))\n        print(f\"gather: {time.perf_counter() - start:.1f} s, results {results}\")\n\n\nasyncio.run(main())                # like runBlocking { } in Kotlin: start the loop, wait for main\n",
    "run": "uv run python pya/async_demo.py"
@@ -365,8 +374,8 @@
   "Define your own exception classes, and chain them with `raise ... from e`.",
   "`with` runs the clean-up even on errors. `@contextmanager`, with `try`, `yield` and `finally`, makes your own.",
   "httpx: set a timeout, call `raise_for_status()`, and reuse one `Client` with `with`.",
-  "Retry timeouts, connection errors, 429 and 5xx with backoff. Never retry any other 4xx.",
-  "`async def` is a suspend fun, `asyncio.gather` is `awaitAll`, and a missing `await` runs nothing."
+  "Retry timeouts, connection errors, 429 and 5xx with backoff. Add up the worst case: all tries and all waits. Never retry any other 4xx.",
+  "`async def` is a suspend fun, and `asyncio.gather` is `awaitAll`. Waits overlap only when each one gives the thread back with `await`."
  ],
  "check": [
   {
