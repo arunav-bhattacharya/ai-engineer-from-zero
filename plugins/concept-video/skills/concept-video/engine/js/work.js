@@ -22,6 +22,8 @@
     term: function (x, y, w, h, title, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="18"/>' + k.term(x, y, w, h, title), KP(o)); },
     ide: function (x, y, w, h, title, o, note) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="18"/>' + k.ide(x, y, w, h, title, note), KP(o)); },
     cmd: function (x, y, w, s, o, bad) { return part(k.cmd(x, y, w, s, bad), Object.assign({ cls: 'code dark' }, o)); },
+    // a command that is typed: engine/js/term.js draws the typing with "terminal": "zsh". With the old green look the line comes at once
+    typ: function (id, x, y, w, s, o) { return t.cmd(x, y, w, s, o); },
     src: function (x, y, w, n, s, o, kind) { return part(k.src(x, y, w, n, s, kind), Object.assign({ cls: 'code dark' }, o)); },
     // one command on a light page: a black strip
     chip: function (x, y, w, s, o) { return part('<rect x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="34" rx="8" fill="#000"/>' + k.cmd(x + 2, y, w - 4, s), Object.assign({ cls: 'code dark' }, o)); },
@@ -48,4 +50,5 @@
   t.tool = function (kind, x, y, s) { if (!TOOL[kind]) return k.dev(kind, x, y, s); return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')" filter="url(#lift)"><rect x="-54" y="-42" width="108" height="84" rx="9" fill="#fff" stroke="#AEB8CB" stroke-width="1.4"/><path d="M-54,-24 V-33 a9,9 0 0 1 9,-9 H45 a9,9 0 0 1 9,9 V-24 Z" fill="' + TOOL[kind][0] + '" stroke="#AEB8CB" stroke-width="1.4"/><g fill="#fff"><circle cx="-44" cy="-33" r="2.6"/><circle cx="-36" cy="-33" r="2.6"/><circle cx="-28" cy="-33" r="2.6"/></g>' + TOOL[kind][1] + '</g>'; };
   k.SIGN.web = '<rect x="-9" y="-8" width="18" height="16" rx="2.6" fill="#fff" stroke="#72824E" stroke-width="1.6"/><path d="M-9,-3 H9" stroke="#72824E" stroke-width="1.6"/><path d="M-5,2.6 H3" stroke="#72824E" stroke-width="1.6" stroke-linecap="round"/>';
   k.work = t;
+  k.typed = function (d) { return d; };      // see typ
 })();

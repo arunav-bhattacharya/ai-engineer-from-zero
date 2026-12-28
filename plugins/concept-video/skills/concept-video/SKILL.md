@@ -1,6 +1,6 @@
 ---
 name: concept-video
-description: Make, redo or check a concept video (a narrated MP4 of 5 to 10 minutes that explains one idea to a developer who is new to it) in Arunav's approved style. The story is a developer's daily work with real tools (terminal, editor, GitHub, logs), a real-life analogy comes one time near the start in soft 3D, and the film ends with when to use the thing, dos and don'ts. White page, Google Sans Flex, soft cards in a calm Apple look, black terminal, each object appears at its word, and red and green signs show what is wrong and right. Use this skill whenever he asks for a concept video, a lesson video, an explainer, a story video, an analogy, an opening scene, a thumbnail, a storyboard or a check of slides, or says that a video is too vague, too long, childish or hard to follow, or that the picture does not show what the voice says, also when he names no style. For a video it wins over explainer-video, isometric-lesson-diagrams, venkat-style-video and the video chapter of learning-site.
+description: Make, redo or check a concept video (a narrated MP4 of 5 to 10 minutes that explains one idea to a developer who is new to it) in Arunav's approved style. The story is a developer's daily work with real tools (terminal, editor, GitHub, logs), a real-life analogy comes one time near the start in soft 3D, and the film ends with when to use the thing, dos and don'ts. White page, Google Sans Flex, soft cards in a calm Apple look, terminals as in oh-my-zsh, each object appears at its word, and red and green signs show what is wrong and right. Use this skill whenever he asks for a concept video, a lesson video, an explainer, a story video, an analogy, an opening scene, a thumbnail, a storyboard or a check of slides, or says that a video is too vague, too long, childish or hard to follow, or that the picture does not show what the voice says, also when he names no style. For a video it wins over explainer-video, isometric-lesson-diagrams, venkat-style-video and the video chapter of learning-site.
 ---
 
 # Concept video
@@ -24,10 +24,12 @@ Look at the pictures in `assets/frames/` first: `0-the-opening.jpg`, `panels.jpg
 - **Two worlds, two looks.** The real software is flat: windows, cards, code, tables. The analogy is soft 3D: a room, people, round corners, a thick base, a soft shadow (`assets/objects.jpg`).
 - **The picture shows what the voice says,** at that word: who, what, where, how many.
 - **Signs say what is wrong and what is right:** red with a cross, green with a tick, blue for the thing that is explained (`references/signs.md`).
-- **Professional and calm.** White page with a breath of blue, wide margins, near-black text, muted deep colours, a soft shadow for each card, straight lines. A terminal is black, code stands in a dark editor. An arrow that turns is one smooth curve. Yellow only sparingly.
+- **Known things have their known sign.** A Pod, a node, etcd, a container, a database or an agent looks as the industry knows it, each kind with its own Apple-style tile (`assets/frames/known-things.jpg`). "Use appropriate images and not one size fits all" (`references/style.md`).
+- **Professional and calm.** White page with a breath of blue, wide margins, near-black text, muted deep colours, a soft shadow for each card, straight lines. A terminal looks like oh-my-zsh: near-black, light text, a green arrow, the folder in cyan, and commands in the colours of fast-syntax-highlighting. Code stands in a dark editor. An arrow that turns is one smooth curve. Yellow only sparingly.
 - **Three fonts:** Google Sans Flex for all text, Hanken Grotesk only in the panel of the opening, Maple Mono Normal with joined signs (`->` and `!=` are one sign) for code and terminals. The font file is in the engine.
 - **People are drawings from a fixed set** of about 50: large in the opening, a round portrait next to cards and code, standing in the analogy (`references/people.md`).
 - **Titles** have the colour of the hero title, 36 units. The corner says "4 of 16", without the word Step.
+- **One big picture, with a camera.** The picture of the full system stays the same; for each new word the camera goes in, explains, and comes back out. Each new word has its own step (`references/style.md`, `references/story.md`).
 - **It grows.** The first sentence shows one or two objects, each new one comes at its word, and the last picture of a step tells the whole step without the voice.
 
 Older videos on his sites are isometric from the first frame to the last, or off-white with light code panels. Do not copy them. A site can also hold an old copy of this engine: use the engine of this skill. `references/style.md` has the exact values.
@@ -48,7 +50,7 @@ A wrong story costs a full film, a wrong sentence costs a minute.
 
 ## Commands
 
-`CV` is `engine/cv.py` in this skill; `DIR` is the folder of the film (`story.json`, `scenes*.js`, `signs.txt`).
+`CV` is `engine/cv.py` in this skill; `DIR` is the folder of the film (`story.json`, `scenes*.js`, `signs.txt`, `commands.txt`).
 
 ```bash
 python3 $CV DIR doctor          # what this computer has and what is missing (references/setup.md)
@@ -56,6 +58,7 @@ python3 $CV DIR new             # a folder with a story.json and a scenes.js to 
 python3 $CV DIR text            # check the words, write STORYBOARD.md for the reader and for him
 python3 $CV DIR pdf             # the storyboard as a PDF with pictures, before any voice
 python3 $CV DIR voice time      # record the voice, set the pace, find the time of each word
+python3 $CV DIR build           # the page again; it stops when a command of the scenes is not in commands.txt
 python3 $CV DIR people          # who of the fixed set plays each person without a name
 python3 $CV DIR look 3          # stills of step 3 -> look.png; after each step that you draw
 python3 $CV DIR motion 1,12,15  # frames of a movement in step 1, second 12 to 15
@@ -85,6 +88,10 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - Build a hard idea in small steps: the need, the smallest example with real input and output, one change, then the name.
 - Say each part in one plain sentence first: what it is, where it runs, what it does.
 - Show the full job as questions: the question, who answers it, what comes back, a tick. Compare two things one question at a time.
+- For a system with five parts or more, show one map of all parts after each part has its name: three fields, three words. "Maps all the components in one picture" (`references/story.md`).
+- Let one example go through the full film. What one step makes, a later step uses.
+- Give each command on the screen its words in the voice, and show each command that the job needs.
+- Type a command letter by letter at a few good places, about four in a film of 13 minutes. "Don't do it everywhere." "Don't make the animation slow because of this." "Not too fast, do it in a way so that it is easy on human eyes to follow it" (`references/build.md`, "Terminals").
 - End with when to use it, dos and don'ts with a reason, and one thing to do today.
 - If another lesson has a topic, name that lesson and leave the topic out.
 - Speak at about 200 words a minute ("~200 (+/- 2%) words per min is good. Keep it that way"), with pauses of 0.7 seconds and short sentences. The player shows this speed as 1x.
@@ -101,6 +108,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - Put a cross on a question, a name, a title or a right thing. A wrong sign is worse than none.
 - Show a thing before the voice tells it, or leave it there after the voice says that it is gone.
 - Let a card stand empty for more than 6 seconds, or show the finished drawing at the first sentence.
+- Use one generic block for different things, or the same picture again and again.
 - Tilt a thing, draw a crooked line, use much yellow, heavy fonts, thick outlines or very large objects: he called that childish. No tiny text, no strong shadow, no bright red.
 - Say or show a week, a day of the course or a lesson number, also not as a folder in a command (`w08/run.py`).
 - Write a number that can be read in two ways (`$700.000`).
@@ -109,6 +117,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 ## When something is different
 
 - **An old film** without `"style": 2` stays as it was. Each new film has `"style": 2` in `cv.json` or `story.json`.
+- **An old film** without `"terminal": "zsh"` keeps its black terminal with green text. Each new film has the key: "It replaces the film in the lesson, and all later films get this terminal look" (27 December 2026).
 - **No voice on this computer** (no Apple Silicon): do all steps except `voice`, and say so. The takes can come from another Mac: copy the folder `voice/`.
 - **The words changed:** `takes` finds each old take whose words are the same, also when the step moved. Only the others are recorded.
 - **The story is false and the voice exists:** first try to make it true with the picture. New words only if the words themselves are false.

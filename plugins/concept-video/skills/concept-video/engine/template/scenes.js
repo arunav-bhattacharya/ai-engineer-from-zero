@@ -6,6 +6,7 @@
 
   // step 2: the developer meets the same case, on real screens
   S[2] = function () {
+    k.dir = 'bill-app';      // the folder in the prompt of the terminal. Each command of the film also stands in commands.txt
     var s = w.who('Nina', 170, 430, 1.6, { on: 1, now: [1], wait: 0 });
     s += w.issue(330, 104, 860, 190, 'A customer paid two times', 58, { on: 2, now: ['2@issue'], wait: '@issue' }, { repo: 'acme / bill-app', by: 'Support' });
     s += w.term(330, 330, 860, 220, 'Terminal', { on: 3, now: ['3@log'], wait: '@opens' }) + w.cmd(344, 402, 832, '$ grep payment app.log', { on: 3, wait: '@opens' });

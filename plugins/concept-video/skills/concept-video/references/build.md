@@ -71,9 +71,10 @@ Traps of these diagrams, each one seen in a film:
 | Function | Draws |
 |---|---|
 | `win(x, y, w, h, title, icon, o)`, `paper(...)`, `row(x, y, w, a, b, o)` | A window with a sign or a logo, a sheet, a row in it |
-| `term(x, y, w, h, title, o)`, `cmd(x, y, w, html, o, bad)` | The black terminal and one line in it |
+| `term(x, y, w, h, title, o)`, `cmd(x, y, w, html, o, bad)` | The terminal and one line in it (see "Terminals") |
+| `typ(id, x, y, w, html, o, at, ms)` | A command that is typed, only with `"terminal": "zsh"` (see "Terminals") |
 | `ide(x, y, w, h, title, o, note)`, `src(x, y, w, n, html, o, kind)` | The dark editor and one line with its number; kind marks a new or a removed line |
-| `chip(x, y, w, html, o)` | One command on the page, as a black strip |
+| `chip(x, y, w, html, o)` | One command on the page, as a dark strip |
 | `phone(x, y, w, o, {h, name, input})`, `chat(x, y, w, [{me: 1, t: 'words', o}, ...], {at, gap})` | An iPhone and the messages in it. A small `h` shows only the upper part, open at the bottom. `name` is the app, `input` the line at the bottom |
 | `issue(x, y, w, h, title, number, o, {repo, state, by})`, `comment(x, y, w, who, rows, o)`, `pr(x, y, w, h, title, number, o)`, `approved(x, y, text, o)` | The issue page of GitHub, one comment in it, a pull request, its green line |
 | `claude(x, y, w, h, o, {cwd})`, then `you`, `did`, `out`, `says`, `ask` for the lines | The screen of Claude Code: what the person asks, what it did, the output, its answer, its question |
@@ -82,11 +83,72 @@ Traps of these diagrams, each one seen in a film:
 | `who(name, x, y, z, o, f, tag)`, `laptop(x, y, w, o, inner)`, `tool(kind, x, y, s)` | A person of the cast, a laptop, a small picture of a tool |
 | `ar(path, tip, o, colour, f)`, `ok`, `no`, `tag`, `txt`, `note` | An arrow, a tick, a cross, a label, plain text, a small note |
 
+**Known things: `engine/js/known.js`.** One tile for each kind of thing. `k.known.names` lists them; the rules are in `references/style.md`.
+
+| Function | Draws |
+|---|---|
+| `k.known(name, x, y, size, {state, c})` | The tile alone, (x, y) is its middle. `state`: `'dead'` clay, `'new'` green |
+| `win(..., 'api')`, `block(..., 'restart')`, `k.label(..., { icon: 'cluster' })` | The same names work as the sign of a window, a block, a label |
+| `k.duoI(name, x, y, w, head, line, o, f, o2)` | The card with two lines and its tile at the left. It stops with the width that it needs when `w` is too small. `name` can be `'whale'` |
+| `k.crate(x, y, w, h, text, {sign, sub, state, fs})` | A container: ribs, corner blocks, a name plate. `sign`: `'whale'` or a name of the set |
+| `k.rack(w, h, state, name)` | The front of a server with an open bay, its corner at 0, 0 |
+| `st.tile3(id, name, size, {d, text, state})`, `st.crate3(id, text, w, h, {d, state, fs})`, `st.rack3(id, w, h, {d, name, state})` | The same three with a body, for a scene with depth. `st.move`, `st.drop` move them; `id + 'r'` of a server is its blue rim for `st.glow` |
+| `k.known.sign(name, x, y, size, colour)` | The sign alone, for the panel of the opening, which is drawn in ink |
+| `k.known.add(name, label, colour, svg)` | One more kind, from `parts.js` or a shared file. `svg`: white lines or shapes on a grid of 24 with the middle at 0, 0, for example a sign of Lucide |
+
+A thing that changes its state (blue Pod to clay, to green): `st.swap(id, id2, moving, pose, at)`. The new one comes over the old one, and only then the old one goes. Two fades at the same moment make the thing pale for two frames.
+
+A server that dies: lay `st.rack3(id + 'x', w, h, { state: 'dead' })` two units in front of the good one and let only this front come in. A Pod in a server: `st.on(pose of the server, { x, y, z: 28 })`.
+
+**The camera and moving things: `engine/js/camera.js`.** `k.cam`, `k.pose`, `k.ring`, `k.see`, `k.fade`, `k.dot`, `k.along`; the top of the file explains each one, and `example/big-picture.js` is a full picture with its views. The `check` stage says "outside the frame" for a picture that is larger than the screen while the camera is near: that is right when it is clipped.
+
 `k.logo(name, x, y, size)` draws a product logo, and a window takes the same name as its sign.
 
 The last four rows are in `engine/js/real.js`. Use a real screen when the viewer knows it from his work: he said that chats "would look good on an iphone half or full", an issue "can look like Github style" and the terminal "can look like Claude code style". In one step use one or two of them, not all.
 
 `python3 $CV DIR objects` makes a sheet of all 3D objects with their names. Look at it before you draw something new.
+
+## Terminals
+
+With `"terminal": "zsh"` in `cv.json` or `story.json`, each terminal of the film looks like oh-my-zsh (`references/style.md`, "Values"). `cv.py DIR new` sets the key. Without it the film keeps the old green text. `CV_TERMINAL=zsh` or `homebrew` changes it for one try. The code is in `engine/js/term.js`; `engine/zshcolor.py` finds the parts of a command.
+
+1. **Write `commands.txt`** in the folder of the film: each command, with an empty line between two commands, without `$ `. A long command has a `\` at the end of a line, and the same line breaks as in the scene:
+
+```text
+docker ps
+
+docker tag bookshop:1.1 \
+    localhost:5001/bookshop:1.1
+```
+
+`build` finds the colours. No second tool is necessary. It stops and names each command that a scene draws and the file does not have. A line after a `\` that you draw with `cmd` and that is different from the file stops nothing: it stays without colours, so look at it. The file is part of the fingerprint of `record`.
+
+2. **Draw it** in the scene:
+
+```js
+S[8] = function () {
+  k.dir = 'bookshop';      // the folder in the prompt. Set it at the start of each step with a terminal
+  var s = t.term(96, 262, 600, 374, 'Terminal', { on: 5 });
+  s += t.typ('tyb', 108, 328, 576, '$ docker build -t bookshop:1.0 .', { on: 5, now: ['5@build'], wait: 0 }, k.when(5, '@command', 0) + 60, 48);
+  s += t.cmd(108, 362, 576, 'naming to docker.io/library/bookshop:1.0', { on: 5, wait: '@image' });
+  return k.typed({ s: s, dy: 0, go: go }, 10);      // 10 = the number of sentences of this step
+};
+```
+
+- A command begins with `$ `, and the engine draws the prompt in its place. Output has no `$ `. A second line of a command has its spaces and no `$ `.
+- The prompt is longer than `$ `: 4 letters and the name of the folder, 12 units each. If the line does not fit, break it with a `\`, in the scene and in `commands.txt`. Do not make the letters smaller.
+- Write `&`, `<` and `>` as `&amp;`, `&lt;` and `&gt;` in the scene, and as plain signs in `commands.txt`. Give a command no colours of its own.
+- `chip` shows the arrow alone, because the strip has no room for a folder. Make it one letter wider than before.
+- **The opening:** `T.cmd` and the dark window with the title "Terminal" or "Log" get the same prompt, colours and field; Claude Code (`T.cc`, `T.you`, `T.did`) keeps its lines. This window is narrow (about 23 letters): set `k.dir` to a short name, or to `''` for the arrow alone, before the call of `k.scr`.
+- A command on a white label or in the bar of a window keeps its text, also its `$ `. The engine does not change it, because `$ ` can also be a price and `signs.txt` finds a label by its words. Write a new label without `$ `.
+
+**A typed command.** `t.typ(id, x, y, w, html, o, at, ms)`: `id` is a name that no other line has, `at` is the start in ms in its sentence (`o.on`), `ms` is the time for one letter. The step gives its drawing through `k.typed(drawing, number of its sentences)`, or nothing is typed. A command with two lines is two calls; the second one starts when the first one is ready.
+
+- Only at a few good places, where the voice introduces an important command: about four in a film of 13 minutes. "Don't do it everywhere" (27 December 2026).
+- 42 to 48 ms for a letter, one to two seconds for a line. "Not too fast, do it in a way so that it is easy on human eyes to follow it."
+- The typing goes on while the voice speaks, and it ends before the voice speaks about the result. The film does not get longer or slower for it: "Don't make the animation slow because of this." If `time` asks for a pause because of a typed line, start it earlier or type another line.
+- One cursor at a time.
+- `motion 8,20,24,4` shows the typing without a render.
 
 ## Signs
 

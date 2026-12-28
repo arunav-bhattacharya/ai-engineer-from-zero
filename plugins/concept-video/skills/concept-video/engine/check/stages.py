@@ -112,12 +112,12 @@ def make(c):
         with c["eyes"](): code, o = node(K.parent / "motion.cjs", W, 1, f"{15 / (z - a):.3f}", f"{a:.1f}", f"{z:.1f}", W / "panel.png", 4)
         print(o); code2, o = node(K / "panel.cjs", f"{name}={W}"); print("  texts: " + o); return int(code != 0 or code2 != 0)
 
-    def source(): return hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in [F / "story.json", *sorted(F.glob("scenes*.js")), *sorted(F.glob("parts*.js"))])).hexdigest()[:16]
+    def source(): return hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in [F / "story.json", *sorted(F.glob("scenes*.js")), *sorted(F.glob("parts*.js")), *F.glob("commands.txt")]) + (b"zsh" if c["terminal"](S, C) == "zsh" else b"")).hexdigest()[:16]
     def path(): return pathlib.Path(os.path.normpath(pathlib.Path(C["_at"]) / C["records"])) / f"{name}.txt" if C["records"] else F / "record.txt"
 
     def record():
         """closes the check: seven lines that the checker wrote, and the fingerprint of the film that was checked"""
-        p = path(); newest = max(f.stat().st_mtime for f in [F / "story.json", *F.glob("*.js")]); L = [x for x in p.read_text().splitlines() if x.strip() and not x.startswith("film:")] if p.exists() else []; miss = [k for k, x in zip(RECORD, L + [""] * 7) if not x.startswith(k + ":") or not x.split(":", 1)[1].strip()]
+        p = path(); newest = max(f.stat().st_mtime for f in [F / "story.json", *F.glob("*.js"), *F.glob("commands.txt")]); L = [x for x in p.read_text().splitlines() if x.strip() and not x.startswith("film:")] if p.exists() else []; miss = [k for k, x in zip(RECORD, L + [""] * 7) if not x.startswith(k + ":") or not x.split(":", 1)[1].strip()]
         if miss or len(L) != 7: sys.exit(f"{p} needs seven lines, in this order: {', '.join(k + ':' for k in RECORD)} (missing or wrong: {', '.join(miss) or 'too many lines'}). See references/check.md")
         if "NEW WORDS" in L[0]: sys.exit("the story needs new words first")
         if not [f for f in W.glob("slides-*.jpg") if f.stat().st_mtime > newest]: sys.exit("the film changed after its last slides: run slides (all, or the changed steps), look at them, then record")

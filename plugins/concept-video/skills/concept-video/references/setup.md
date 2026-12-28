@@ -27,6 +27,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "publish": "../web/video/{lesson}",
   "limit_mb": 48,
   "style": 2,
+  "terminal": "zsh",
   "records": "checks",
   "python": {"voice": "~/.cache/concept-video/venv/bin/python"},
   "say": {"SQL": "sequel"},
@@ -41,6 +42,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 ```
 
 - `style`: 2 is the look of all new films: drawn people, drawn openings, titles in the hero colour, the counter without "Step". Without this key a film keeps its old look. Never mix both in one film: after a change of `style`, run `time`, and film all steps again.
+- `terminal`: `"zsh"` is the look of all new films: oh-my-zsh, with the colours of fast-syntax-highlighting for the commands. `"homebrew"`, or no key, is the old green on black, so an old film does not change when it is made again. The key can also stand in `story.json`. A film with `"zsh"` needs a `commands.txt` (`references/build.md`, "Terminals"). A site that has its own `term.js` in `shared`: take it out there, and delete the file `parts-lines.js` of each film.
 - `records`: the folder with the record of each checked film. With it, no film is made before its check is closed (`references/check.md`). Always set it.
 - `course`: a pattern for the numbers of this course that must not be in a picture, for example `"\\bw\\d\\dd\\d+\\b"`. `scan` looks for it, and for the id of the lesson, "week 8" and "lesson 3".
 - `people`: a folder with drawn people of this site only (`references/people.md`).

@@ -30,7 +30,7 @@ The same thing looks the same in all films, also in the later steps. [Owner] "Ch
 |---|---|---|
 | Talks to a bot | A chat in the phone. The sender has the name of the app, never "AI model" | `chat` |
 | Lets an AI write or change code | Claude Code in the dark terminal. If the measured run used another tool: the same look, title "Coding agent", no brand | `T.cc`, `T.you`, `T.did`, `T.card2`; later steps: `w.claude(..., { plain: 1 })` |
-| Starts a script or a test, reads a log | A dark terminal with the real command | `T.cmd` |
+| Starts a script or a test, reads a log | A dark terminal with the real command. With `"terminal": "zsh"` it has the prompt and the colours of oh-my-zsh, and the command stands in `commands.txt` (`build.md`, "Terminals") | `T.cmd` |
 | Reads or writes code | A dark editor | `T.ed` |
 | Pays, reads a bill, uploads, searches | A page of that app: rows, an amount, a button, a search field. No line "Message" at the bottom | `T.line`, `T.sum`, `T.btn`, `T.note`, `T.input`, `T.load` |
 | Writes or gets an email | A mail app: from, subject, text | `T.mail` |

@@ -35,20 +35,36 @@ Run `slides` and read ALL sheets (4 to 5 for a film). Each picture is the END of
 
 **3. A sign on each problem and on each explanation,** in every step from 2 to the end, also in "dos and don'ts" and "your turn". Ask for each sentence: does the voice state a problem (wrong, lost, missing, too slow, too expensive, dangerous, a limit)? Does it explain a thing (what it is, how it works, which part, a comparison, a number)? Then the picture shows it at that word: `references/signs.md`. If there is nothing to mark, draw a small label and mark it. `read open` names the sentences to look at first; the picture decides.
 
-**4. The slides in general.** No text cut off or on another text. No empty picture while the voice explains. Code and terminal text fits its window. A failed line in a terminal is red and not green. No thing without a reason. A step does not start with an empty terminal or with three lone numbers: show the command or the pale questions. A developer beside cards is a round portrait, not a very small standing person. One file has one name in the whole film.
+**4. The slides in general.** No text cut off or on another text. No empty picture while the voice explains. Code and terminal text fits its window. A failed line in a terminal is red and not green. The terminals: see "The terminals" below. No thing without a reason. A step does not start with an empty terminal or with three lone numbers: show the command or the pale questions. A developer beside cards is a round portrait, not a very small standing person. One file has one name in the whole film.
 
 **5. The faults of the check before.** Look at each one again in the new sheets. "A helper said so" does not count.
 
 **6. The signs that are there.** Each one on the right thing, at the right word, with the right meaning? Often wrong: a cross on a question, on a name or on good advice; a red mark on the cure ("the model never touches the database" is green); a frame that comes before its label; a sign that stays into the next sentence; a tick beside a word that is still red.
 
 **7. The wishes of the owner.** Tick each one:
-- a customer has a phone or a page; a developer with an AI has Claude Code in a dark terminal, or an editor; commands and logs stand in a black terminal; issues and pull requests look like GitHub;
+- a customer has a phone or a page; a developer with an AI has Claude Code in a dark terminal, or an editor; commands and logs stand in a terminal with the look of oh-my-zsh (an old film: black with green text); issues and pull requests look like GitHub;
 - the person in the picture is the one to whom it happens, with the same face and the same name in every step;
 - each told action is seen; a problem is red, the cure is green, the explained thing is marked;
 - no week, no course day, no lesson number, no course folder in a command. A day in a story is right;
+- each new word of the topic has its own step, and no word is used before it is explained; the camera stands still until its word, and nothing jumps when it comes back;
+- each known thing has its known sign (Pod, node, etcd, container, database, queue ...): no two kinds share a picture, no plain block stands for a thing that has a sign, and no icon is there without a reason;
 - nothing stands tilted, also not a rejected block or a page that fell; no crooked line, yellow only sparingly, nothing childish, no tiny text, no number with two meanings;
 - the film goes from the problem to the topic; the everyday story comes one time; it ends with when to use it, dos and don'ts, and one thing to do today;
 - the last picture of the opening shows the cure in green, and its large line is not red any more.
+
+- a system with five parts or more has one map of all parts, after each part has its name; the example that starts the work goes through to the end.
+
+## The terminals
+
+Look at ALL terminals of the film, also the small strips (`chip`) and the terminal in the opening. Search the scenes for `term(`, `cmd(`, `typ(`, `chip(` and `T.cmd(`.
+
+- **The old green.** In a film with `"terminal": "zsh"` no line and no strip is green on black. A `$` in a terminal means that a line was drawn by hand.
+- **A command without its words.** The voice says what each command does, in the sentence in which it comes. No command that the job needs is missing.
+- **A typed line that ends too late.** It is complete before the voice speaks about its result, and before the output comes. Look with `motion`.
+- **Two cursors.** Only one line is typed at a time, and the cursor goes away after it.
+- **Too much typing.** About four typed commands in a film of 13 minutes, 42 to 48 ms for a letter. No sentence got a pause because of one.
+- **A line that is too long.** The prompt makes each command longer. The line ends inside the window, also in the opening.
+- **A line without colours.** The second line of a command must be the same as in `commands.txt`.
 
 ## The faults that makers make most
 

@@ -58,6 +58,42 @@ Before you write, list the one to five ideas of the topic that a new developer f
 
 A step that needs "and also" is two steps. If the film has no room, take a side topic out, never a rung of this ladder. Example, "a cut has no error": the app answers with a wrong date (need); the log says sent=6080 read=2051 (example); with five notes in place of twelve the two numbers are equal (change); this limit is the context window (name).
 
+## Each new word gets its own step
+
+[Owner, 27 December 2026] "You can do better in explaining what is a node, what is a cluster, what is a pod, what is a kubelet." For each word that carries the topic, one step with the word in its title ("What is a Pod?"), always in this order:
+
+1. Why you need it (each server stands alone, so Sam must choose by hand).
+2. What it is, in one short sentence (a thin box around your container, with a name and an address).
+3. A small example that moves (three Pods, one node dies, new Pods come with new names).
+4. What happens without it, or where it stops (without a kubelet, a server is only a server).
+
+Say the everyday words too: server, container, image. After a new word the voice waits: `"more": {"1": 0.8}` adds 0.8 seconds after sentence 1. The speed of the voice stays. The film may get longer for this ("Its ok if the size of the video grows", 27 December 2026): a new word never comes in passing for reasons of length.
+
+The film as a whole may also get longer: the first film with this rule has 22 steps and 13 minutes ("Its ok if the size of the video grows"). The limit of 12 to 18 steps is for a topic with few new words.
+
+## One map of all parts
+
+[Owner, 27 December 2026] "Maps all the components in one picture that can help internalize the concept", in the lesson and in the film.
+
+For a system with five parts or more, one step shows all parts in one picture. It comes after each part has its own step and its name, near the end of the explanation and before the full job. It brings no new part.
+
+- Three fields, and one word for each field that says what its parts do. For Kubernetes: ask (your command, the API server), decide (controller, scheduler), work (nodes, kubelets, containers).
+- Each part has its known sign and the name from its step.
+- The voice goes through the fields in the order of the work, one sentence for each field, and the field lights up.
+- The map of the lesson page has the same three fields and the same words.
+
+## One example goes through the full film
+
+[Owner, 27 December 2026] "Explain further how an image is created with an example as well, how Docker fits in here."
+
+What one step makes, a later step uses. Sam makes the image `bookshop:1.1` and stores it in step 8, and the same image runs in the cluster in step 17. Write the chain before the sentences: thing, step that makes it, steps that use it. A thing that comes from nowhere needs a step that makes it. A thing that nobody uses later goes out.
+
+## The commands
+
+- Each command on the screen has its words in the voice, in the same sentence: what it does, and why Sam needs it now.
+- No command that the job needs is missing. Do the job one time from an empty folder and compare. On 27 December 2026 `docker tag` was missing, and `kind load` had no words. He asked to "close the small gaps".
+- In the storyboard, mark the few commands that are typed letter by letter (`build.md`, "Terminals"). The voice introduces each of them, and it has enough words for one to two seconds of typing.
+
 ## Film, page and diagram do not repeat each other
 
 If the video belongs to a lesson, the learner sees the film, then the diagram, then the text: the same person, the same job, the same names, but not the same sentences. The film tells the story: the problem, how it works, the solved job, the choice. Long lists, all options, prices and exceptions stay on the page. (`one-lesson.md` of the skill learning-site has the full table.)

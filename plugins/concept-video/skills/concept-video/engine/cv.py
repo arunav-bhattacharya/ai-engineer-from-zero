@@ -4,7 +4,7 @@
 FOLDER holds the source of one video: story.json (the storyboard and the words), scenes*.js (the pictures), and maybe
 parts*.js (drawings and layouts that only this video uses).
 
-  new        make FOLDER with a story.json, scenes and signs to fill in: a small example that runs
+  new        make FOLDER with a story.json, scenes, signs and commands.txt to fill in: a small example that runs
   text       check the words and write STORYBOARD.md (length, long sentences, words that the voice reads badly)
   takes      give each step the old take that has its words, also when the step moved (voice does this first)
   voice      record the voice, one take for each step, and cut it into sentences
@@ -33,15 +33,15 @@ parts*.js (drawings and layouts that only this video uses).
   doctor     what this computer has, and what is missing;   setup   install what is missing (it downloads: ask first)
 
 Settings: cv.json in FOLDER or in a folder above it, then ~/.config/concept-video/cv.json. See references/setup.md."""
-import fcntl, glob, hashlib, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import fcntl, glob, hashlib, html, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
-E = pathlib.Path(__file__).resolve().parent
+E = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(E)); import zshcolor
 LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a step, between sentences, after the last one. The same as in video/render.mjs
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 199.2, "slowest": .789, "fastest": 1.053, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "records": "", "course": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "Maple Mono Normal", "score": "soft marimba", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "records": "", "course": "", "shared": [], "avoid": "", "say": {}, "font": "Google Sans Flex", "weight": "mix", "hand": "Hanken Grotesk", "mono": "Maple Mono Normal", "score": "soft marimba", "straight": True, "style": 1, "terminal": "homebrew", "people": "", "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -99,6 +99,8 @@ BRIGHT_CSS = """
 .part{filter:invert(1) brightness(1) invert(1) saturate(1.12)}.part.rest{filter:invert(1) brightness(.76) invert(1) saturate(1.12)}.part.rest.keep{filter:invert(1) brightness(1) invert(1) saturate(1.12)}.part.rest.code{filter:invert(1) brightness(.84) invert(1) saturate(1.1)}
 .part .part{filter:invert(1) brightness(1) invert(1) saturate(1)}.part.dark,.part.dark.rest.keep{filter:brightness(1)}.part.dark.rest,.part.dark.rest.code{filter:brightness(.9)}.part.lk,.part.lk.rest,.part.lk.rest.keep{filter:none}
 """
+# the commands of a film with "terminal": "zsh": the colours of the plugin fast-syntax-highlighting on a dark field. zshcolor.py finds the parts of a command. The other colours of this terminal are in js/term.js
+ZSH = {"arg0": "#3FD36B", "precommand": "#3FD36B", "subcommand": "#E9CF5E", "reserved": "#E9CF5E", "quoted": "#E9CF5E", "dollar": "#3CCFE0", "option": "#3CCFE0", "variable": "#87D75F", "globbing": "#5C9DFF", "substitution": "#D392F0", "path": "#D392F0", "dir": '#D392F0" text-decoration="underline', "comment": "#808792"}
 SAY = {"AI": "A I", "API": "A P I", "APIs": "A P I s", "LLM": "L L M", "LLMs": "L L Ms", "HTTP": "H T T P", "JSON-RPC": "JSON R P C", "GPU": "G P U", "CPU": "C P U", "URL": "U R L", "SDK": "S D K", "RAG": "rag", "KV": "K V"}
 NM = os.environ.get("CV_WORK")     # another work folder, to try something beside the real one
 
@@ -283,17 +285,54 @@ def font_file(f):
     return p.as_uri()
 
 
+def full_room(p, own):
+    """The copy of this plugin on claude.ai has small room pictures, because a save there has a limit. people/full.json beside them gives the address of the full
+    ones: a room that this film uses is fetched one time and kept on this computer. In the repository there is no full.json, so nothing is fetched."""
+    f = p.parent.parent / "full.json"
+    if not f.exists() or p.stem.rsplit("-", 1)[0] not in own: return p.as_uri()
+    try: return font_file(json.loads(f.read_text())["from"] + p.name)
+    except OSError as e: print(f"  {p.name}: only the small picture, the full one did not come ({e})", flush=True); return p.as_uri()
+
+
 def people():
     """The drawings of the people: assets/people of the plugin, and the folder "people" of cv.json for the people of one site. The addresses are made on the computer that builds the page, so a story works on each Mac."""
-    fig, files = {}, {}
+    fig, files = {}, {}; own = "".join(p.read_text() for p in [*F.glob("scenes*.js"), *F.glob("parts*.js")])
     for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])]:
         if (d / "list.json").exists():
             for k, v in json.loads((d / "list.json").read_text()).items(): fig[k] = [{**q, "src": (d / f"{k}-{i + 1}.webp").as_uri()} for i, q in enumerate(v)]
-        for p in sorted((d / "places").glob("*.webp")): files[p.stem] = p.as_uri()
+        for p in sorted((d / "places").glob("*.webp")): files[p.stem] = full_room(p, own)
     about = {k: v for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])] if (d / "about.json").exists() for k, v in json.loads((d / "about.json").read_text()).items()}
     words = json.dumps(STEPS, ensure_ascii=False); used = [k for k in fig if re.search(rf"\b{k}\b", words)]      # who has a part of its own in this film does not play a second person
     places = {k: {q: v[q] for q in ("side", "hand", "device", "screen") if q in v} for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])] if (d / "places.json").exists() for k, v in json.loads((d / "places.json").read_text()).items()}      # where the phone or the laptop is, for KIT.scr
     return json.dumps({"figures": fig, "files": files, "about": about, "used": used, "places": places})
+
+
+def terminal(s, c):
+    """"zsh" = oh-my-zsh, the look of all new films. "homebrew" = green on black, the look of the films before 27 December 2026. The key stands in story.json or cv.json; CV_TERMINAL for one try"""
+    t = os.environ.get("CV_TERMINAL") or s.get("terminal") or c["terminal"]
+    return t if t in ("zsh", "homebrew") else sys.exit(f'"terminal" is "{t}": it must be "zsh" or "homebrew" (references/setup.md)')
+
+
+def lines():
+    """commands.txt of the film -> the coloured lines of the terminal (KIT.LINES in js/term.js). One command after the other, an empty line between two of them"""
+    f = F / "commands.txt"; M = {}; esc = lambda x: html.escape(x, quote=False)
+    for c in re.split(r"\n\s*\n", f.read_text().strip("\n")) if f.exists() else []:
+        c = re.sub(r"^\$ ", "", c); m, i = zshcolor.marks(c), 0
+        for n, l in enumerate(c.split("\n")):
+            z = m[i:i + len(l)]; i += len(l) + 1; runs = ((k, esc("".join(x for _, x in g))) for k, g in itertools.groupby(zip(z, l), key=lambda q: q[0]))
+            if l.strip(): M[("$ " if n == 0 else "") + esc(l)] = "".join(f'<tspan fill="{ZSH[k]}">{t}</tspan>' if k in ZSH else t for k, t in runs)
+    return M
+
+
+def commands():
+    """A film with "zsh": each command of the scenes must be in commands.txt. The page itself knows it best, so the browser opens the page one time after each change (about a second)"""
+    now = hashlib.sha256((W / "deck.html").read_bytes()).hexdigest(); seen = W / "commands.ok"
+    if seen.exists() and seen.read_text() == now: return
+    with eyes(): code, out = node(E / "tools.cjs", "err", W)
+    miss = re.findall(r"no colours for the command: (.*)", out)
+    if miss: sys.exit(f"STOP: {F / 'commands.txt'} " + ("does not have" if (F / "commands.txt").exists() else "is not there, and the scenes use") + " these commands:\n" + "\n".join("  " + html.unescape(x)[2 if x.startswith("$ ") else 0:] for x in miss) + '\nWrite each command into the file, without "$ ", with an empty line between two commands and the same line breaks as in the scene. Then build again (references/build.md, "Terminals")')
+    if code and "Error" in out and "Cannot find module" in out: print("  the commands are not checked: " + out.splitlines()[0], flush=True); return
+    seen.write_text(now)
 
 
 def build():
@@ -303,6 +342,8 @@ def build():
     font, page = os.environ.get("CV_FONT") or S.get("font") or C["font"], os.environ.get("CV_PAGE") or S.get("page") or C["page"]
     own_js = {p.resolve() for p in own}; cast = {(C["_at"] / p).resolve() for p in C["shared"]}; tone = os.environ.get("CV_TONE") or S.get("tone") or C["tone"]; bright = TONES.get(tone)
     style = int(os.environ.get("CV_STYLE") or S.get("style") or C["style"])      # 2 = the drawn people, the drawn openings and the titles in the hero colour (references/people.md)
+    zsh = terminal(S, C) == "zsh"
+    if zsh and (two := [p.name for p in own if p.name == "term.js"]): sys.exit('STOP: the engine has term.js now. Take "term.js" out of "shared" in cv.json')
     cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"]), "tone": tone, **({"style": style} if style > 1 else {})}, ensure_ascii=False)
     left = [p.name for p in F.glob('*.js') if p.resolve() not in own_js]
     if left: print(f"  not loaded, only scenes*.js and parts*.js are: {' '.join(left)}", flush=True)
@@ -335,7 +376,8 @@ def build():
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 {'' if mono in MONO and not web else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}{"" if mono in MONO else "family=JetBrains+Mono:wght@500;700&"}display=swap">'}
 <style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}{heads}</style></head><body><div id="stage"></div>{sec}
-<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{f'<script>window.PEOPLE={people()}</script>' + js(E / 'js/ink.js') + js(E / 'js/screen.js') if style > 1 else ''}{''.join(map(js2, own))}<script>START()</script></body></html>""")
+<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{js(E / 'js/known.js')}{js(E / 'js/camera.js')}{f'<script>window.PEOPLE={people()}</script>' + js(E / 'js/ink.js') + js(E / 'js/screen.js') if style > 1 else ''}{js(E / 'js/term.js') + '<script>Object.assign(KIT.LINES,' + json.dumps(lines(), ensure_ascii=False).replace('</', '<' + chr(92) + '/') + ')</script>' if zsh else ''}{''.join(map(js2, own))}<script>START()</script></body></html>""")
+    if zsh: commands()
 
 
 def timing():
@@ -499,7 +541,7 @@ def publish():
 def new():
     F.mkdir(parents=True, exist_ok=True)
     if (F / "story.json").exists(): sys.exit(f"{F} has a story.json already")
-    for n in ("story.json", "scenes0.js", "scenes.js", "signs.txt"): shutil.copy(E / "template" / n, F / n)
+    for n in ("story.json", "scenes0.js", "scenes.js", "signs.txt", "commands.txt"): shutil.copy(E / "template" / n, F / n)
     s = json.loads((F / "story.json").read_text()); s["slug"] = F.name + "-concept"; s["lesson"] = F.name; (F / "story.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n"); print(f"{F}: fill in story.json first, and let the person agree on it before any picture. The three steps are an example that runs"); C["records"] or print("cv.json has no key \"records\": without it nothing stops a film that nobody checked (references/setup.md)")
 
 
@@ -512,7 +554,10 @@ def doctor():
     def has(py, mod): return os.path.exists(py) and subprocess.run([py, "-c", f"import {mod}"], capture_output=True).returncode == 0
     row("score (numpy, scipy)", has(C["python"]["score"], "numpy, scipy"), "cv.py . setup"); row("speech check (faster_whisper, soundfile)", has(C["python"]["hear"], "faster_whisper, soundfile"), "cv.py . setup")
     row("voice model (mlx_audio, soundfile)", has(C["python"]["voice"], "mlx_audio, soundfile"), "cv.py . setup (an Apple Silicon Mac only; on another computer record the voice on such a Mac and copy the folder voice/)")
-    row(f"reference clip of the voice {C['voice']}", bool(refs()), "install the my-clone-voices skill, or set refs in cv.json"); print("ready" if ok else "not ready"); return 0 if ok else 1
+    row(f"reference clip of the voice {C['voice']}", bool(refs()), "install the my-clone-voices skill, or set refs in cv.json")
+    s = json.loads((F / "story.json").read_text()) if (F / "story.json").exists() else {}
+    if s and terminal(s, C) == "zsh" and any(re.search(r"\.(cmd|typ|chip)\([^;\n]*?['\"]\$ ", p.read_text()) for p in [*F.glob("scenes*.js"), *F.glob("parts*.js")]): row("commands.txt, the commands of this film", (F / "commands.txt").exists(), "write each command of the scenes into it (references/build.md, \"Terminals\")")
+    print("ready" if ok else "not ready"); return 0 if ok else 1
 
 
 def setup():
