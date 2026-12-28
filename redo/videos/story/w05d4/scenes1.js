@@ -1,37 +1,21 @@
-/* Steps 2 to 9: the slow query, distance in numbers, the old press (one time), one search in the index, the layers, the miss, the candidates.
-   The plan is from a real run: 300,000 rows with 384 numbers, Postgres 18, pgvector 1.0. The small numbers of step 3 are an example. */
+/* Steps 2, 6 to 8, 11 and 12: the slow query, the old press (one time), one search in the index, the layers, the miss.
+   The plan is from a real run: 300,000 rows with 384 numbers, Postgres 18, pgvector 1.0. The distances of step 8: labs/w05/graph_steps.py. */
 (function () {
   var k = KIT, S = k.S, t = k.g, h = k.so, v = k.studio, w = k.work, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd, PETER = Object.assign({}, k.CAST.Peter, { hat: undefined });
 
   // step 2: the issue, and the plan of the query
   S[2] = function () {
-    var s = '', X = 96, IW = 520, y = function (i) { return 408 + i * 36; };
+    var s = '', X = 96, IW = 520, y = function (i) { return 443 + i * 33; }; k.dir = 'farm-market';
     s += part(k.halo(1010, 284, 42, 18) + k.draw('Figure', 1010, 284, 1.7, PETER) + label(1010, 316, 'Peter'), { on: 0, now: ['1@peter', '3@peter'] });
     s += w.issue(X, 106, IW, 218, 'Search gets slower each month', 214, { on: 0, now: ['2@issue'] }, { repo: 'farm-market / search', by: 'this morning' }) + w.comment(X + 16, 236, IW - 32, 'support', [['Customers say', 'the list comes late', { on: 2, now: [], wait: '@slower' }, '#8E4636']], { on: 2, wait: '@issue' });
-    s += t.term(X, 344, 1088, 258, 'Terminal: psql', { on: 3, now: ['3@terminal'], wait: 0 });
-    [['market=# EXPLAIN ANALYZE SELECT id FROM offers ORDER BY embedding &lt;=&gt; $1 LIMIT 10;', 3, '@plan', []], ['Limit (actual time=140.645..143.006 rows=10)', 4, '@list', ['4@time']], ['  -&gt; Sort: top-N heapsort', 4, '@steps', ['4@steps']], ['     -&gt; Parallel Seq Scan on offers (rows=100000 loops=3)', 4, '@steps+300', ['5@sequential', '5@full']], ['Execution Time: 143.033 ms', 4, '@time', ['4@time']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) + 12, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, 0); });
+    s += t.term(X, 344, 1088, 260, 'Terminal', { on: 3, now: ['3@terminal'], wait: 0 }) + w.typ('ty2', X + 12, 410, 1064, '$ psql market', { on: 3, wait: 0 }, 120, 46);
+    [['market=# EXPLAIN ANALYZE SELECT id FROM offers ORDER BY embedding &lt;=&gt; $1 LIMIT 10;', 3, '@plan', []], ['Limit (actual time=140.645..143.006 rows=10)', 4, '@list', ['4@time']], ['  -&gt; Sort: top-N heapsort', 4, '@steps', ['4@steps']], ['     -&gt; Parallel Seq Scan on offers (rows=100000 loops=3)', 4, '@steps+300', ['5@sequential', '5@full']], ['Execution Time: 143.033 ms', 4, '@time', ['4@time']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i), 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, 0); });
     s += part(label(0, 246, 'It reads the full table', null, { left: 640 }), { on: 5, now: ['5@full'], wait: '@full' }) + t.note(1184, 632, 'Our test: 300,000 rows. The plan is shortened', { on: 4, wait: '@steps' }, 'end');
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 5);
   };
 
-  // step 3: distance in numbers
-  S[3] = function () {
-    var s = '', X = 96, W = 1088, CC = [X + 28, X + 420, X + 800];
-    s += t.grid(X, 104, W, 54, 66, CC, [['The text', { on: 0 }], ['Its vector', { on: 2, wait: '@vector' }], ['Distance to the question', { on: 4, wait: '@distance' }]], [
-      [['“Light wooden ladder”', { on: 0, now: ['1@question', '4@question'] }, B, 360], ['[0.8, 0.3, 0.0]', { on: 3, now: ['4@question'], wait: '@three' }, {}, 220], ['the question', { on: 1, now: [], wait: '@question' }, t.GREY, 220]],
-      [['Wooden ladder', { on: 0, now: ['1@offers', '4@ladder'] }, B, 360], ['[0.9, 0.1, 0.0]', { on: 3, now: ['4@numbers'], wait: '@three+250' }, {}, 220], ['0.031', { on: 4, now: ['4@small'], wait: '@small' }, t.G, 90]],
-      [['Apple press', { on: 0, now: ['1@offers', '5@press'] }, B, 360], ['[0.1, 0.9, 0.1]', { on: 3, now: ['5@numbers'], wait: '@three+500' }, {}, 220], ['0.550', { on: 5, now: ['5@large'], wait: '@large' }, t.BAD, 90]]], { on: 0 });
-    s += part('<rect class="bar" x="' + (X + 912) + '" y="247" width="8" height="24" rx="4"/>', KP({ on: 4, wait: '@small' })) + part('<rect class="bar" x="' + (X + 912) + '" y="313" width="138" height="24" rx="4"/>', KP({ on: 5, wait: '@large' }));
-    s += [193, 259, 325].map(function (y, i) { return part(text(CC[1], y + 8, '[ …, …, … ]'), KP({ on: 2, off: '3@three', wait: L(2, '@list', 0) + i * 200 })); }).join('') + t.duo(X, 384, 470, 'A model', 'Text in, a list of numbers out', { on: 2, off: 6, now: ['2@model'], wait: '@model' }, NAVY, 0, { on: 2, off: 6, wait: '@list' });
-    s += t.ide(X, 384, 640, 224, 'search.sql', { on: 6, now: ['6@query'], wait: 0 });
-    [[C.k('SELECT') + ' id ' + C.k('FROM') + ' offers', '@query', []], [C.k('ORDER BY') + ' embedding &lt;=&gt; question', '@sorts', ['6@sorts', '7@sort']], [C.k('LIMIT') + ' ' + C.n('10'), '@ten', ['6@ten']]].forEach(function (l, i) { s += t.src(X + 12, 468 + i * 44, 616, i + 1, l[0], { on: 6, now: l[2], wait: l[1] }); });
-    s += t.duo(760, 384, 424, 'To sort all rows', 'It must read all rows', { on: 7, now: ['7@read'], wait: 0 }, NAVY, 0, { on: 7, wait: '@read' }) + t.duo(760, 502, 424, 'Exact search', 'Slow, and it never misses', { on: 8, now: ['8@exact'], wait: '@exact' }, '#7FA487', 0, { on: 8, wait: '@slow' });
-    s += t.note(1184, 634, 'Example numbers. Real vectors have hundreds', { on: 3, wait: '@example' }, 'end');
-    return { s: s, dy: 2 };
-  };
-
-  // step 4: four calls from person to person, each one closer to the press
-  S[4] = function () {
+  // step 6: four calls from person to person, each one closer to the press
+  S[6] = function () {
     var s = h.barn({ on: 0, off: 4 }) + h.bpress({ on: 0, off: 4, now: ['2@press'] }) + h.bpeter(PETER, { on: 0, off: '3@phone', now: ['1@peter'] }) + h.bpeter(PETER, { on: 3, off: 4, now: ['3@he'], wait: '@phone' }, 'phone') + part(label(716, 616, 'Peter'), { on: 0, off: 4, now: ['1@peter', '3@he'] }) + part(label(0, 150, 'It does not turn', [h.bat(60, 8, 84)[0], h.bat(60, 8, 84)[1]], { right: 1184, from: [1100, 170] }), { on: 2, off: 4, now: ['2@turn'], wait: '@turn' });
     s += h.press({ on: 4, now: ['6@closer'] }) + h.yard({ on: 4, wait: 0 }) + h.tractor({ on: 4, wait: '@woman' }) + h.winep({ on: 5, wait: '@wine' }), WHO = { peter: PETER, dealer: h.DEALER, woman: h.WOMAN, wine: h.WINE, apple: h.APPLE };
     [['peter', 4, 0, ['4@he']], ['dealer', 4, 0, ['4@dealer']], ['woman', 4, '@woman', ['4@woman']], ['wine', 5, '@man', ['5@man']], ['apple', 5, '@man#2', ['5@apple']]].forEach(function (q) { var o = { on: q[1], now: q[3], wait: q[2] }; s += h.who(q[0], WHO[q[0]], o) + h.name(q[0], o); });
@@ -41,8 +25,8 @@
     return { s: s };
   };
 
-  // step 5: the parts of the story get their place in the database
-  S[5] = function () {
+  // step 7: the parts of the story get their place in the database
+  S[7] = function () {
     var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 68, CC = [X + 110, X + 430, X + 700], y = function (i) { return Y + HD + 2 + i * H + H / 2; }, fig = function (i, look, o) { return part(k.ink.portrait(X + 60, y(i) + 26, .6, look.who, 1, {}), KP(o)); };
     s += t.grid(X, Y, W, HD, H, CC, [['In his story', { on: 4 }], ['In the database', { on: 4, wait: '@database' }], ['What it does', { on: 4, wait: '@database+200' }]], [
       [['A person', { on: 4, wait: 0, now: ['4@person'] }], ['One offer', { on: 4, now: ['4@offer'], wait: '@offer' }, B, 230], ['Knows only a few others', { on: 5, wait: '@few' }]],
@@ -71,24 +55,26 @@
     items.push({ k: 'ask', t: 'Question', w: 124, h: 48, c: 'violet', f: { d: 20, r: 24, fs: 22 }, x: 176, y: -148, z: 30, path: [[0]] });
     if (best) items.push(best);
     var grey = '<path d="' + LINK.map(function (l) { var a = N[l[0]], b = N[l[1]]; return 'M' + a[0] + ',' + a[1] + ' L' + b[0] + ',' + b[1]; }).join(' ') + '" stroke="#9FB2D3" stroke-width="3" fill="none"/>';
-    var d = k.d3({ id: id, g: 0, P: P, W: 660, H: 440, items: items, cam: [2400, '34% 42%'], o: o, pre: v.shade(id + 'F', 700, 54, .13) + svg(id + 'L', grey) });
+    var d = k.d3({ id: id, g: 0, n: 11 /* step 8 has eleven sentences: the neighbors of the wooden ladder light up in the ninth */, P: P, W: 660, H: 440, items: items, cam: [2400, '34% 42%'], o: o, pre: v.shade(id + 'F', 700, 54, .13) + svg(id + 'L', grey) });
     d.extra = function () { v.move(id + 'F', false, [[0, { x: P.x + 8, y: P.y + 262, z: -200 }]]); v.move(id + 'L', false, [[0, v.on(P, { x: 0, y: 0, z: 2 })]]); };
     return d;
   };
   var withL = function (d) { var g = {}, n; for (n in d.go) (function (n) { g[n] = function (mv) { d.go[n](mv); d.extra(); }; })(n); return g; };
 
-  // step 6: one search, from neighbor to neighbor
-  S[6] = function () {
-    var P = { x: 442, y: 330, rx: 8, ry: 15 }, T = { chair: [2, L(2, '@garden', 100)], a: [2, L(2, '@neighbors', 0)], b: [2, L(2, '@neighbors', -200)], steel: [3, L(3, '@steel', 100)], c: [4, L(4, '@neighbors', 0)], d: [4, L(4, '@neighbors', -200)], wood: [4, L(4, '@wooden', 100)], e: [5, L(5, '@neighbor', 0)], f: [5, L(5, '@neighbor', -250)] };
-    var d = net('k6', P, { on: 0 }, T), s = d.s, X = 824, W = 360;
-    s += t.duo(X, 108, W, '1. Garden chair', 'Compare its neighbors', { on: 2, now: ['2@garden'], wait: '@garden' }, '#8DA3C4', 0, { on: 2, wait: '@compares' }) + t.duo(X, 220, W, '2. Steel ladder', 'Closer, so go there', { on: 3, now: ['3@steel'], wait: '@steel' }, '#8DA3C4', 0, { on: 3, wait: '@goes' });
-    s += t.duo(X, 332, W, '3. Wooden ladder', 'Closer again', { on: 4, now: ['4@wooden'], wait: '@wooden' }, '#8DA3C4', 0, { on: 4, wait: '@closer' }) + t.duo(X, 444, W, 'Stop', 'No neighbor is closer', { on: 5, now: ['5@stops'], wait: '@stops' }, NAVY, 0, { on: 5, wait: '@stops+200' });
-    s += part(label(0, 592, '9 offers compared, all others skipped', null, { right: 1184 }), { on: 6, now: ['6@nine'], wait: '@nine' });
+  // step 8: one search, from neighbor to neighbor, with the distance of each stop and the count of the work
+  S[8] = function () {
+    var P = { x: 442, y: 330, rx: 8, ry: 15 }, T = { chair: [3, L(3, '@garden', 100)], a: [3, L(3, '@neighbors', 0)], b: [3, L(3, '@neighbors', -200)], steel: [5, L(5, '@steel', 100)], c: [7, L(7, '@neighbors', 0)], d: [7, L(7, '@neighbors', -200)], wood: [7, L(7, '@wooden', 100)], e: [9, L(9, '@neighbor', 0)], f: [9, L(9, '@neighbor', -250)] };
+    var d = net('k6', P, { on: 0 }, T), s = d.s, X = 824, W = 360, V = k.v5, N0 = k.nums, C0 = '#4B7BD0';
+    s += t.duo(X, 108, W, 'The links are stored', 'Before the first search', { on: 1, off: '3@garden', now: ['1@links'], wait: 0 }, '#8DA3C4', 0, { on: 1, off: '3@garden', wait: '@stores' });
+    [['1. Garden chair', '0.92', '3@garden', '4@nine', 0, 3], ['2. Steel ladder', '0.10', '5@steel', '6@point', 1, 5], ['3. Wooden ladder', '0.03', '7@wooden', '8@three', 1, 7]].forEach(function (q, i) { var y = 108 + i * 88, b = +q[2][0], c = +q[3][0]; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="84" rx="15"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="72" rx="12"/>' + text(X + 24, y + 44.4, q[0], B), KP({ on: b, now: [q[2], q[3]], wait: q[2].slice(1) })) + V.open(X + 302, y + 36, { on: b, off: q[3], wait: q[2].slice(1) }, 84) + part(N0.chip(X + 260, y + 36, 84, q[1], V.DIS, 40), KP({ on: c, wait: q[3].slice(1) })); });
+    s += t.duo(X, 376, W, 'Stop', 'No neighbor is closer', { on: 9, now: ['9@stops'], wait: '@stops' }, NAVY, 0, { on: 9, wait: '@stops+200' });
+    s += t.txt(X, 520, 'Compared:', { on: 10, now: [], wait: '@count' }, B) + [['4', '@chair', 0], ['3', '@three#2', 1], ['2', '@two', 2]].map(function (q, i) { var x = X + 130 + i * 84; return part((i ? text(x - 16, 520, '+', { a: 'middle', s: 'font-weight:650' }) : '') + N0.chip(x, 512, 52, q[0], C0, 40), KP({ on: 10, wait: q[1] })); }).join('') + part(text(X, 578, 'Together:', B) + N0.chip(X + 130, 569, 60, 9, C0, 44) + text(X + 204, 578, 'offers', B), KP({ on: 11, wait: '@nine' }));
+    s += t.ltag('It skipped all the others', X, 624, { on: 11, now: ['11@skipped'], wait: '@skipped' });
     return { s: s, go: withL(d) };
   };
 
-  // step 7: three plates of glass that lie, one over the other, and one search that goes down
-  S[7] = function () {
+  // step 11: three plates of glass that lie, one over the other, and one search that goes down
+  S[11] = function () {
     var X = 398, Yl = [176, 330, 492], WP = 600, HP = 268, cam = [2200, '32% 40%'], P = function (l) { return { x: X, y: Yl[l], z: -l * 6, rx: 63, rz: 0 }; }, items = [], pre = '', i, l;
     var D = [[[-200, 40], [-20, -60], [170, 50]], [[-230, -70], [-200, 40], [-90, 70], [-20, -60], [90, 60], [170, 50], [120, -80]], [[-250, 80], [-230, -70], [-200, 40], [-150, -100], [-90, 70], [-70, -10], [-20, -60], [20, 90], [90, 60], [60, -20], [120, -80], [170, 50], [200, -40], [240, 90], [250, -100], [150, 105]]];
     var LK = [[[0, 1], [1, 2]], [[0, 1], [1, 2], [1, 3], [2, 4], [4, 5], [3, 6], [5, 6]], [[0, 2], [1, 2], [1, 3], [2, 4], [4, 5], [5, 6], [3, 6], [4, 7], [7, 8], [8, 9], [9, 10], [8, 11], [11, 12], [12, 10], [11, 13], [12, 14], [13, 15], [6, 9]]];
@@ -107,12 +93,12 @@
     }; })(n);
     s += t.duo(R, 108, W, 'Top layer: a few offers', 'Long links: from chairs to tools', { on: 2, now: ['2@top', '3@step'], wait: '@top' }, '#8DA3C4', 0, { on: 3, wait: '@chairs' }) + t.duo(R, 262, W, 'Middle layer: more offers', 'Shorter: from tools to ladders', { on: 4, now: ['4@down'], wait: '@down' }, '#8DA3C4', 0, { on: 4, wait: '@tools' });
     s += t.duo(R, 416, W, 'Bottom layer: all offers', 'Short links: the closest ladder', { on: 5, now: ['5@bottom'], wait: '@bottom' }, '#8DA3C4', 0, { on: 5, wait: '@finds' }) + t.duo(R, 526, W, 'HNSW', 'hierarchical navigable small world', { on: 6, now: ['6@name'], wait: '@name' }, '#7FA487', 0, { on: 7, wait: '@full' });
-    s += t.duo(R, 416, W, 'Only small steps', 'Too slow with many offers', { on: 1, off: 2, now: ['1@small'], wait: '@small' }, RED, 0, { on: 1, off: 2, wait: '@take' });
+    s += t.duo(R, 108, W, 'A net, and not a line', 'The same idea: large steps first', { on: 1, off: 2, now: ['1@net'], wait: '@net' }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@idea' });
     return { s: s, go: go, dy: 2 };
   };
 
-  // step 8: the best ladder has no link to the place where the search stops
-  S[8] = function () {
+  // step 12: the best ladder has no link to the place where the search stops
+  S[12] = function () {
     var P = { x: 442, y: 330, rx: 8, ry: 15 }, Z = [0, 0], bp = v.on(P, { x: -216, y: -28, z: 24 });
     N.p[0] = -262; var d = net('k8', P, { on: 0 }, { chair: Z, a: Z, b: Z, steel: Z, c: Z, d: Z, wood: Z, e: Z, f: Z }, { k: 'best', t: 'Best ladder', w: 152, h: 52, c: 'white', c2: 'clay', f: { d: 20, r: 12, fs: 23 }, at: v.on(P, { x: 2, y: -176, z: 24 }), path: [[0], [1, 'hop', L(1, '@best', 0)], [3, 'hop', L(3, '@best', 0), 760, 0, 1]] }), s = d.s, X = 824, W = 360;
     s += t.duo(X, 108, W, 'No link leads to it', 'The best ladder is alone', { on: 1, now: ['1@link'], wait: '@best' }, RED, 0, { on: 1, wait: '@link' }) + t.duo(X, 220, W, 'The search stops', 'Wooden ladder: a good one', { on: 2, now: ['2@stops'], wait: 0 }, NAVY, 0, { on: 2, wait: '@stops' });
@@ -120,14 +106,4 @@
     return { s: s, go: withL(d) };
   };
 
-  // step 9: the list of candidates as a tray of glass: forty places, then one hundred
-  S[9] = function () {
-    var items = [], i, X = 96;
-    for (i = 0; i < 100; i++) { var c = i % 20, r = Math.floor(i / 20), first = i < 40; items.push({ k: 'c' + i, t: '', w: 24, h: 32, c: first ? 'sky' : 'violet', f: { d: 12, r: 7 }, x: -318 + c * 33.5, y: -64 + r * 40 + (r > 1 ? 8 : 0), z: -6, up: 90, path: [first ? [i < 10 ? 2 : 3, 'drop', i < 10 ? L(2, '@list', 0) + i * 90 : L(3, '@forty', -300) + (i - 10) * 35, 560] : [4, 'drop', L(4, '@more', 0) + (i - 40) * 28, 520]] }); }
-    var d = k.d3({ id: 'k9', P: { x: 462, y: 262, rx: -12, ry: 8 }, W: 724, H: 292, g: { d: 58 }, title: 'The best offers so far: the candidates', items: items, cam: [2600, '36% 38%'] }), s = d.s, R = 868, W = 316;
-    s += t.duo(R, 124, W, '40 places', 'The value of Postgres', { on: 3, now: ['3@forty'], wait: '@forty' }, '#8DA3C4', 0, { on: 3, wait: '@postgres' }) + t.duo(R, 242, W, '100 places', 'If you set more', { on: 4, now: ['4@places'], wait: '@more' }, '#84749B', 0, { on: 4, wait: '@more+300' });
-    s += t.duo(X, 448, 532, 'It looks at more neighbors', 'So it finds more of the best offers', { on: 4, now: ['4@finds'], wait: '@neighbors' }, '#7FA487', t.G, { on: 4, wait: '@finds' }) + t.duo(652, 448, 532, 'It compares more', 'So it takes more time', { on: 4, now: ['4@time'], wait: '@takes' }, RED, t.BAD, { on: 4, wait: '@time' });
-    s += part(label(640, 586, 'Is forty enough? Count it'), { on: 5, now: ['5@enough', '5@count'], wait: '@enough' });
-    return { s: s, go: d.go };
-  };
 })();

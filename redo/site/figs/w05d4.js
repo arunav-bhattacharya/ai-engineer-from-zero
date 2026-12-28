@@ -41,5 +41,19 @@
     return { svg: O.svg(s.W, Y(2) + 52, 'An HNSW index in three layers. Layer 2 holds a few vectors, layer 1 more, and layer 0 all of them. The search starts at the top, steps to whichever neighbor is closer to the question, and drops a layer when no step helps. In layer 0 it ends at the vector nearest to the question.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { filter: filter, layers: layers };
+  /* net · nodes and links. Claim: only the stool has a link to the best ladder. Reason: who knows whom is a set of links, and a table does not show it.
+     The numbers come from labs/w05/graph_steps.py (LINKS and DISTANCE). The accent is the best ladder, which one place misses and two places find. */
+  function net(phone) {
+    var s = K.size(phone), w = phone ? 140 : 150, h = 56, kids = [];
+    var N = phone ? { chair: [170, 40], steel: [84, 152], stool: [256, 152], roof: [84, 264], best: [256, 264] }
+      : { chair: [100, 106], steel: [350, 44], stool: [350, 168], roof: [600, 44], best: [600, 168] };
+    [['chair', 'Chair', 'start: 9', 'sky'], ['steel', 'Steel ladder', 'distance 4', 'stone'], ['stool', 'Wooden stool', 'distance 5', 'stone'], ['roof', 'Roof ladder', 'distance 6', 'stone'], ['best', 'Best ladder', 'distance 1', 'accent']]
+      .forEach(function (n) { kids.push(K.cell(N[n[0]][0], N[n[0]][1], w, h, n[3], n[1], { s: n[2], r: 7 })); });
+    var g = 10, e = h / 2 + g;
+    if (phone) kids.push(O.link([[130, 40 + e], [100, 152 - e]], 'call', false), O.link([[210, 40 + e], [240, 152 - e]], 'call', false), O.link([[84, 152 + e], [84, 264 - e]], 'call', false), O.link([[256, 152 + e], [256, 264 - e]], 'call', false));
+    else kids.push(O.link([[175 + g, 92], [275 - g, 56]], 'call', false), O.link([[175 + g, 120], [275 - g, 156]], 'call', false), O.link([[425 + g, 44], [525 - g, 44]], 'call', false), O.link([[425 + g, 168], [525 - g, 168]], 'call', false));
+    return { svg: O.svg(s.W, phone ? 306 : 210, 'A net of five offers with their distances to the question. The search starts at the chair, with the distance 9. The chair has links to a steel ladder with 4 and to a wooden stool with 5. The steel ladder has a link to a roof ladder with 6. Only the stool has a link to the best ladder, with 1.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { filter: filter, layers: layers, net: net };
 })();

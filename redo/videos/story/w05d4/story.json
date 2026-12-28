@@ -4,7 +4,7 @@
  "title": "Vector databases",
  "style": 2,
  "claim": "An index goes from neighbor to neighbor and skips most rows, so the search is fast. But it can miss the best row with no error, so you count what it misses.",
- "idea": "Peter builds a market for used farm tools. The search by meaning reads all rows. He makes an HNSW index, reads the plan, and counts the true results.",
+ "idea": "Peter builds a market for used farm tools. The search by meaning reads all rows. Small nets show why links save work, and why a list of candidates finds more. Then he makes an HNSW index, reads the plan, and counts the true results.",
  "map": [
   [
    "Each person knows only a few others",
@@ -20,48 +20,64 @@
   ]
  ],
  "limits": [
-  "A person can say who is better in general. An index knows only distances between numbers."
+  "A person can say who is better in general. An index knows only distances between numbers.",
+  "The three numbers of the question, the ladder, the press and the chair are made up. They are the numbers of labs/w05/pgvector_toy.sql, and labs/w05/graph_steps.py prints each result of the film.",
+  "The line of 64 offers, the net of five offers with whole distances and the two offers with two numbers are made up. A real HNSW index picks the layers of each row by chance, and a step compares several neighbors.",
+  "The times and the 176, 190 and 200 of 200 are measured with pgvector on 300,000 made-up vectors.",
+  "If all vectors have the length one, the cosine distance and the straight distance give the same order. Postgres still cannot use an index for the other sign."
  ],
- "poster": "11.6",
+ "poster": "17.7",
  "view": {
   "open": [
    1
   ],
   "analogy": [
-   4,
-   5
+   6,
+   7
   ],
   "where": [
    2,
-   14
+   21
   ],
   "job": [
-   10,
-   11
+   16,
+   17
   ],
   "when": [
-   15
+   22
   ],
   "dos": [
-   16
+   23
   ],
   "hard": {
    "why the search reads each row": [
-    3
+    3,
+    4,
+    5
    ],
    "how an index skips rows": [
-    6,
-    7
-   ],
-   "why it misses with no error": [
     8,
-    9
-   ],
-   "how to count the misses": [
+    9,
+    10,
     11
    ],
-   "why a filter leaves too few rows": [
+   "why it misses with no error": [
+    12,
     13
+   ],
+   "why a longer list finds more": [
+    14,
+    15
+   ],
+   "how to count the misses": [
+    17
+   ],
+   "why the distance must be the same": [
+    18,
+    19
+   ],
+   "why a filter leaves too few rows": [
+    20
    ]
   }
  },
@@ -96,17 +112,70 @@
   },
   {
    "title": "Close in meaning, close in numbers",
-   "picture": "A small table: two offers with three numbers each, the numbers of the question, and the distance of each offer. Then the query that sorts by this distance.",
+   "picture": "A small table: the question and two offers as texts. Each text becomes a list, first with dots, then with three numbers. Below, the known way in three signs: multiply at each place, add, divide by both lengths.",
    "lines": [
     "Why does it read each row? Look at two offers and one question.",
     "A model turned each text into a list of numbers, and such a list is a vector.",
     "Real ones have hundreds of numbers. In this small example, each one has three.",
-    "The numbers of the question and the wooden ladder are nearly the same, so the distance is small.",
+    "You know the score of two such lists from the lesson Embeddings.",
+    "Multiply at each place: many points come only if both texts have a high number there.",
+    "Add the points. Then divide by both lengths, so that a long text does not win only by its length."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.5,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "The distance of the ladder",
+   "picture": "The question 0.8 0.3 0 stands above the wooden ladder 0.9 0.1 0. The products come: 0.72, 0.03, 0. Sum 0.75. Divided by both lengths: 0.97. Then 1 - 0.97 = 0.03, with a very short bar and a green sign.",
+   "lines": [
+    "The question has zero point eight, zero point three, and zero.",
+    "The wooden ladder has zero point nine, zero point one, and zero.",
+    "The first place: zero point eight times zero point nine is zero point seven two.",
+    "The second place: zero point three times zero point one is zero point zero three.",
+    "The third place gives zero. Add the points, and the sum is zero point seven five.",
+    "The program divides this by both lengths, and gets about zero point nine seven.",
+    "This is a high score. But a distance must be small if two texts are close.",
+    "So the database takes one minus the score. This gives zero point zero three.",
+    "The numbers of the question and the wooden ladder are nearly the same, so the distance is small."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.7,
+    "6": 0.8,
+    "7": 0.4,
+    "8": 0.9
+   }
+  },
+  {
+   "title": "To sort all, it must read all",
+   "picture": "The question 0.8 0.3 0 above the apple press 0.1 0.9 0.1. Products 0.08, 0.27, 0. Sum 0.35, score 0.45, distance 0.55, with a long bar. Then the query that sorts by this distance, and a long table that is read row by row.",
+   "lines": [
+    "Now the apple press. It has zero point one, zero point nine, and zero point one.",
+    "Zero point eight times zero point one is zero point zero eight.",
+    "Zero point three times zero point nine is zero point two seven.",
+    "The question has a zero at the third place. So the sum is only zero point three five.",
+    "After the division, the score is zero point four five. So the distance is zero point five five.",
     "The apple press has very different numbers, so its distance is large.",
     "The query sorts the rows by this distance and keeps the best ten.",
+    "But the database knows the distance of a row only after it reads this row.",
     "To sort them all, it must read them all.",
     "This way is exact search. It is slow, and it never misses."
-   ]
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.7,
+    "5": 0.8,
+    "6": 0.5,
+    "8": 0.6
+   }
   },
   {
    "title": "Somebody who knows the press",
@@ -134,28 +203,83 @@
   },
   {
    "title": "From neighbor to neighbor",
-   "picture": "A plate of glass with offers as small blocks and links between them. The search starts at one, goes to a closer one, and stops.",
+   "picture": "A plate of glass with offers as small blocks and links between them. The search starts at the garden chair (0.92), goes to the steel ladder (0.10), then to the wooden ladder (0.03), and stops. A counter grows: 1, 4, 7, 9.",
    "lines": [
+    "Postgres makes these links before the first search, and it stores them.",
     "Now follow one search in the index.",
     "It starts at one offer, a garden chair, and compares only the neighbors of this offer.",
+    "The chair has the distance zero point nine two, so it is far away.",
     "The ladder of steel is closer to the question, so the search goes there.",
+    "Its distance is only about zero point one.",
     "Its neighbors come next, and the wooden ladder is closer again.",
+    "It has the distance zero point zero three, as before.",
     "No neighbor of the wooden ladder is closer, so the search stops.",
+    "Count the work: the chair and its three neighbors, then three new offers, then two.",
     "It compared only nine offers, and it skipped all the others."
-   ]
+   ],
+   "more": {
+    "4": 0.4,
+    "6": 0.4,
+    "8": 0.4,
+    "9": 0.7,
+    "10": 0.6
+   }
+  },
+  {
+   "title": "Small steps take too long",
+   "picture": "A line of 64 small blocks. A ball goes from block to block: 63 steps, red sign. Then only long links of 16: 1, 17, 33, 49, and the next jump lands behind the end of the line, red sign.",
+   "lines": [
+    "With many offers, small steps from neighbor to neighbor take too long.",
+    "Count the steps. Put sixty-four offers in one line, and each offer knows only the next one.",
+    "The search starts at the first offer, and the best one is the last. How many steps does it need?",
+    "It needs sixty-three steps. With a million offers in such a line, it needs almost a million.",
+    "So try long links only: each link goes over sixteen places.",
+    "Three of these steps go from offer one to offer forty-nine.",
+    "But the next step goes too far, past the end of the line.",
+    "So long links alone do not reach the best offer. The search needs both kinds."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 1.8,
+    "4": 1.0,
+    "6": 0.5,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Nine steps, and not sixty-three",
+   "picture": "The same line, with three rows of links over it: 16, 4 and 1. The ball goes 1, 17, 33, 49, then 53, 57, 61, then 62, 63, 64. A counter shows 3, 6, 9. At the end only 4 blocks stay lit in the top row, 16 in the middle row and 64 in the bottom row.",
+   "lines": [
+    "Give the line three kinds of links: over sixteen places, over four places, and over one place.",
+    "First the long steps. Three of them go to offer forty-nine, and fifteen places are left.",
+    "Sixteen is too far now, so take steps of four. Three of them make twelve.",
+    "Now three places are left. So take three steps of one, and the search is at the last offer.",
+    "Three and three and three is nine. So nine steps do the work of sixty-three.",
+    "And only a few offers need the long links: here, only four of the sixty-four."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.7,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 1.0
+   }
   },
   {
    "title": "Large steps first, then small ones",
    "picture": "Three plates of glass, one over the other: few offers at the top, all offers at the bottom. The search goes down from plate to plate.",
    "lines": [
-    "With many offers, small steps from neighbor to neighbor take too long.",
+    "Real offers do not stand in a line. They make a net, but the idea is the same.",
     "So the index has layers. The top layer has only a few offers, and its links are long.",
     "There, one step goes from chairs to tools.",
     "Then the search goes down one layer, and the steps get smaller: from tools to ladders.",
     "The bottom layer has all offers, and here the search finds the closest one.",
     "This index has the name HNSW.",
     "In full: hierarchical navigable small world. So it is a net of neighbors, in layers."
-   ]
+   ],
+   "more": {
+    "1": 0.4
+   }
   },
   {
    "title": "Why it can miss the best one",
@@ -169,15 +293,68 @@
    ]
   },
   {
-   "title": "Look at more candidates",
-   "picture": "A tray of glass with forty candidates, then one hundred. Beside it the number of true results for twenty questions.",
+   "title": "A miss, followed by hand",
+   "picture": "A small net of five blocks with whole numbers: chair 9, steel ladder 4, wooden stool 5, roof ladder 6, best ladder 1. Links: chair to steel ladder and stool, steel ladder to roof ladder, stool to best ladder. A tray with one place. The steel ladder takes the place, the stool turns grey, the search stops at 4. The best ladder turns clay.",
+   "lines": [
+    "Follow such a miss by hand, in a net of only five offers. The distances here are whole numbers.",
+    "The search starts at a chair with the distance nine. The chair has links to two offers.",
+    "A steel ladder has the distance four, and a wooden stool has the distance five.",
+    "Four is smaller. So the search goes to the steel ladder, and it forgets the stool.",
+    "The steel ladder has one more link, to a roof ladder with the distance six.",
+    "Six is more than four. So the search stops, and its answer is the steel ladder.",
+    "But the stool has a link too. It goes to the best ladder, with the distance one.",
+    "The search never saw this ladder, because it forgot the stool."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.9
+   }
+  },
+  {
+   "title": "Two places find the best ladder",
+   "picture": "The same net, and now a tray with two places. Chair 9 goes out, steel ladder 4 and stool 5 stay. Roof ladder 6 gets no place. The search follows the link of the stool: best ladder 1, green sign. A counter: 4 offers compared before, 5 now.",
    "lines": [
     "The real index does one more thing, and it makes this risk smaller.",
     "It does not follow only one offer. It keeps a list of the best ones so far, the candidates.",
+    "Give this list two places, and start at the chair again.",
+    "Now the steel ladder and the stool both get a place, and the chair goes out.",
+    "First the search follows the link of the steel ladder, and it finds the roof ladder.",
+    "The roof ladder has the distance six. Four and five are smaller, so it gets no place.",
+    "Next, it follows the link of the stool. What does it find?",
+    "It finds the best ladder, with the distance one. The way to it goes over the weaker offer.",
+    "This has a price. The search compared five offers, and with one place it was four."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "6": 0.6,
+    "7": 1.6,
+    "8": 1.1
+   }
+  },
+  {
+   "title": "Look at more candidates",
+   "picture": "The same net one more time: the stool changes from 5 to 7. The roof ladder 6 pushes it out of the tray, and the best ladder turns clay. Then a tray of glass with forty candidates, then one hundred.",
+   "lines": [
+    "Are two places always enough? Give the stool the distance seven, and not five.",
+    "The roof ladder has six, so it is closer, and it takes the place of the stool.",
+    "So the search does not follow the link of the stool, and it misses the best ladder again.",
+    "A longer list makes this risk smaller, but it does not take it away.",
     "In Postgres, this list has forty places, if you do not change it.",
     "With more places, the search looks at more neighbors, so it finds more, and it takes more time.",
     "But how do you know if forty is enough? You must count."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.9,
+    "4": 0.5
+   }
   },
   {
    "title": "The index in the terminal",
@@ -193,16 +370,20 @@
   },
   {
    "title": "Count what it misses",
-   "picture": "A table with twenty questions as tiles: ten true results for each. With forty candidates one question finds nothing. With one hundred all are green.",
+   "picture": "A table with twenty questions as tiles: ten true results for each. With forty candidates one question finds nothing: 190 of 200, 95%. With one hundred all are green.",
    "lines": [
     "Peter takes twenty questions and runs each one two times.",
     "First with exact search, and this gives him the true best ten. Then with the index.",
     "He counts how many of the true results the index also found. This share has the name recall.",
     "With forty candidates, it found one hundred ninety of two hundred.",
+    "One hundred ninety of two hundred is ninety-five percent.",
     "That looks good, but all ten misses are in one question. This customer got none of the best ten.",
     "With one hundred candidates, it found all two hundred, and it was still fast.",
     "So Peter sets one hundred with one line of code, and he writes both results into the pull request."
-   ]
+   ],
+   "more": {
+    "5": 0.5
+   }
   },
   {
    "title": "The index that nobody uses",
@@ -216,6 +397,30 @@
     "Postgres cannot use the index for it, so it reads the full table again, and tells nobody.",
     "So look at the plan after each change of the query."
    ]
+  },
+  {
+   "title": "One question, two closest offers",
+   "picture": "Two axes with three dots: the question at 1, 1, one offer at 3, 3, another offer at 1, 0. First the arrows: 1, 1 and 3, 3 lie in one direction, cosine distance 0, green sign. Then the gaps: one step down to 1, 0, and two right and two up to 3, 3. The green sign moves to the other offer.",
+   "lines": [
+    "Why do the links not fit another distance? Take a question with the numbers one and one.",
+    "One offer has three and three. Another offer has one and zero.",
+    "Cosine looks only at the direction. The first offer points the same way as the question.",
+    "So its distance is zero, and it is the closest one.",
+    "The straight distance measures the gap between two dots.",
+    "The second offer is only one step away from the question.",
+    "To the first offer, it is two steps to the right and two steps up.",
+    "So now the second offer is the closest one.",
+    "The links of an index join the neighbors of one distance. For another one, they can lead wrong."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.9,
+    "6": 0.5,
+    "7": 0.6,
+    "8": 0.9
+   }
   },
   {
    "title": "The filter that eats results",
@@ -276,5 +481,9 @@
     "If the share is too low, raise the number of candidates, and measure again."
    ]
   }
- ]
+ ],
+ "fine": [
+  "embeddings"
+ ],
+ "terminal": "zsh"
 }

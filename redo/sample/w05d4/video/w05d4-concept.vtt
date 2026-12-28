@@ -33,278 +33,473 @@ A plan is a list of the steps that the database takes, with the time of each one
 00:00:59.307 --> 00:01:04.851
 The slow step has the name sequential scan: Postgres reads the full table, row by row.
 
-00:01:07.051 --> 00:01:11.372
+00:01:07.051 --> 00:01:10.987
 Why does it read each row? Look at two offers and one question.
 
-00:01:12.072 --> 00:01:16.587
+00:01:11.687 --> 00:01:16.622
 A model turned each text into a list of numbers, and such a list is a vector.
 
-00:01:17.287 --> 00:01:21.873
+00:01:17.322 --> 00:01:21.922
 Real ones have hundreds of numbers. In this small example, each one has three.
 
-00:01:22.573 --> 00:01:27.719
+00:01:23.022 --> 00:01:25.995
+You know the score of two such lists from the lesson Embeddings.
+
+00:01:26.695 --> 00:01:32.265
+Multiply at each place: many points come only if both texts have a high number there.
+
+00:01:33.465 --> 00:01:39.120
+Add the points. Then divide by both lengths, so that a long text does not win only by its length.
+
+00:01:41.820 --> 00:01:45.885
+The question has zero point eight, zero point three, and zero.
+
+00:01:47.085 --> 00:01:50.961
+The wooden ladder has zero point nine, zero point one, and zero.
+
+00:01:52.261 --> 00:01:56.917
+The first place: zero point eight times zero point nine is zero point seven two.
+
+00:01:58.117 --> 00:02:02.508
+The second place: zero point three times zero point one is zero point zero three.
+
+00:02:03.708 --> 00:02:08.930
+The third place gives zero. Add the points, and the sum is zero point seven five.
+
+00:02:10.330 --> 00:02:14.614
+The program divides this by both lengths, and gets about zero point nine seven.
+
+00:02:16.114 --> 00:02:20.208
+This is a high score. But a distance must be small if two texts are close.
+
+00:02:21.308 --> 00:02:25.882
+So the database takes one minus the score. This gives zero point zero three.
+
+00:02:27.482 --> 00:02:32.149
 The numbers of the question and the wooden ladder are nearly the same, so the distance is small.
 
-00:01:28.419 --> 00:01:32.620
+00:02:34.350 --> 00:02:40.722
+Now the apple press. It has zero point one, zero point nine, and zero point one.
+
+00:02:42.022 --> 00:02:45.883
+Zero point eight times zero point one is zero point zero eight.
+
+00:02:46.983 --> 00:02:50.503
+Zero point three times zero point nine is zero point two seven.
+
+00:02:51.603 --> 00:02:56.603
+The question has a zero at the third place. So the sum is only zero point three five.
+
+00:02:58.003 --> 00:03:04.237
+After the division, the score is zero point four five. So the distance is zero point five five.
+
+00:03:05.737 --> 00:03:08.976
 The apple press has very different numbers, so its distance is large.
 
-00:01:33.320 --> 00:01:37.328
+00:03:10.176 --> 00:03:13.279
 The query sorts the rows by this distance and keeps the best ten.
 
-00:01:38.028 --> 00:01:40.177
+00:03:13.979 --> 00:03:17.897
+But the database knows the distance of a row only after it reads this row.
+
+00:03:19.197 --> 00:03:21.303
 To sort them all, it must read them all.
 
-00:01:40.877 --> 00:01:44.423
+00:03:22.003 --> 00:03:25.878
 This way is exact search. It is slow, and it never misses.
 
-00:01:46.623 --> 00:01:49.176
+00:03:28.078 --> 00:03:30.631
 Peter knows a faster way from his own life.
 
-00:01:49.876 --> 00:01:54.444
+00:03:31.331 --> 00:03:35.900
 In the barn of his family stands an old apple press, and it does not turn any more.
 
-00:01:55.144 --> 00:02:00.514
+00:03:36.600 --> 00:03:41.969
 He can phone every workshop in the country. This finds the best person, but it takes months.
 
-00:02:01.214 --> 00:02:06.147
+00:03:42.669 --> 00:03:47.602
 So he asks one dealer, and the dealer names a woman who repairs old tractors.
 
-00:02:06.847 --> 00:02:11.552
+00:03:48.302 --> 00:03:53.007
 She names a man who repairs wine presses, and he names a man for apple presses.
 
-00:02:12.252 --> 00:02:16.533
+00:03:53.707 --> 00:03:57.988
 Each person knows only a few others, but each call brings Peter closer.
 
-00:02:18.733 --> 00:02:21.304
+00:04:00.188 --> 00:04:02.759
 After these four calls, his press turns again.
 
-00:02:22.004 --> 00:02:27.312
+00:04:03.459 --> 00:04:08.768
 Later, he meets an old man from the next village, who built such presses for thirty years.
 
-00:02:28.012 --> 00:02:31.793
+00:04:09.468 --> 00:04:13.248
 This man knows more than all the others, but nobody in the chain knew him.
 
-00:02:32.493 --> 00:02:38.753
+00:04:13.948 --> 00:04:20.208
 A database can search in the same way. Each offer is a person, and the question is the press.
 
-00:02:39.453 --> 00:02:45.518
+00:04:20.908 --> 00:04:26.973
 An index is the address book: it stores for each offer a few other offers that are close to it.
 
-00:02:46.218 --> 00:02:49.553
+00:04:27.673 --> 00:04:31.009
 And it has the same risk: the best one can stay out.
 
-00:02:51.753 --> 00:02:54.430
+00:04:33.209 --> 00:04:37.162
+Postgres makes these links before the first search, and it stores them.
+
+00:04:37.862 --> 00:04:40.074
 Now follow one search in the index.
 
-00:02:55.130 --> 00:02:59.883
+00:04:40.774 --> 00:04:45.455
 It starts at one offer, a garden chair, and compares only the neighbors of this offer.
 
-00:03:00.583 --> 00:03:04.385
+00:04:46.155 --> 00:04:50.187
+The chair has the distance zero point nine two, so it is far away.
+
+00:04:51.287 --> 00:04:55.267
 The ladder of steel is closer to the question, so the search goes there.
 
-00:03:05.085 --> 00:03:08.689
+00:04:55.967 --> 00:04:58.792
+Its distance is only about zero point one.
+
+00:04:59.892 --> 00:05:02.858
 Its neighbors come next, and the wooden ladder is closer again.
 
-00:03:09.389 --> 00:03:12.796
+00:05:03.558 --> 00:05:06.981
+It has the distance zero point zero three, as before.
+
+00:05:08.081 --> 00:05:11.228
 No neighbor of the wooden ladder is closer, so the search stops.
 
-00:03:13.496 --> 00:03:16.568
+00:05:12.628 --> 00:05:17.163
+Count the work: the chair and its three neighbors, then three new offers, then two.
+
+00:05:18.463 --> 00:05:21.712
 It compared only nine offers, and it skipped all the others.
 
-00:03:18.768 --> 00:03:22.743
+00:05:23.912 --> 00:05:28.020
 With many offers, small steps from neighbor to neighbor take too long.
 
-00:03:23.443 --> 00:03:28.429
+00:05:28.720 --> 00:05:34.342
+Count the steps. Put sixty-four offers in one line, and each offer knows only the next one.
+
+00:05:35.442 --> 00:05:40.454
+The search starts at the first offer, and the best one is the last. How many steps does it need?
+
+00:05:42.954 --> 00:05:48.285
+It needs sixty-three steps. With a million offers in such a line, it needs almost a million.
+
+00:05:49.985 --> 00:05:53.620
+So try long links only: each link goes over sixteen places.
+
+00:05:54.320 --> 00:05:57.618
+Three of these steps go from offer one to offer forty-nine.
+
+00:05:58.818 --> 00:06:01.854
+But the next step goes too far, past the end of the line.
+
+00:06:03.354 --> 00:06:08.130
+So long links alone do not reach the best offer. The search needs both kinds.
+
+00:06:10.330 --> 00:06:16.284
+Give the line three kinds of links: over sixteen places, over four places, and over one place.
+
+00:06:17.384 --> 00:06:22.775
+First the long steps. Three of them go to offer forty-nine, and fifteen places are left.
+
+00:06:24.175 --> 00:06:28.304
+Sixteen is too far now, so take steps of four. Three of them make twelve.
+
+00:06:29.704 --> 00:06:35.009
+Now three places are left. So take three steps of one, and the search is at the last offer.
+
+00:06:36.309 --> 00:06:40.956
+Three and three and three is nine. So nine steps do the work of sixty-three.
+
+00:06:42.656 --> 00:06:46.422
+And only a few offers need the long links: here, only four of the sixty-four.
+
+00:06:48.622 --> 00:06:53.525
+Real offers do not stand in a line. They make a net, but the idea is the same.
+
+00:06:54.625 --> 00:06:59.848
 So the index has layers. The top layer has only a few offers, and its links are long.
 
-00:03:29.129 --> 00:03:31.459
+00:07:00.548 --> 00:07:03.107
 There, one step goes from chairs to tools.
 
-00:03:32.159 --> 00:03:36.767
+00:07:03.807 --> 00:07:08.632
 Then the search goes down one layer, and the steps get smaller: from tools to ladders.
 
-00:03:37.467 --> 00:03:40.921
+00:07:09.332 --> 00:07:12.858
 The bottom layer has all offers, and here the search finds the closest one.
 
-00:03:41.621 --> 00:03:44.179
+00:07:13.558 --> 00:07:16.097
 This index has the name HNSW.
 
-00:03:44.879 --> 00:03:49.812
+00:07:16.797 --> 00:07:21.855
 In full: hierarchical navigable small world. So it is a net of neighbors, in layers.
 
-00:03:52.012 --> 00:03:56.022
+00:07:24.055 --> 00:07:28.066
 What happens if the best ladder has no link to the place where the search stops?
 
-00:03:56.722 --> 00:04:01.702
+00:07:28.766 --> 00:07:33.745
 The search sees only neighbors, and none of them is closer. So it stops, and it is sure.
 
-00:04:02.402 --> 00:04:06.214
+00:07:34.445 --> 00:07:38.257
 The best ladder stands at another place, and nobody looked there.
 
-00:04:06.914 --> 00:04:10.383
+00:07:38.957 --> 00:07:42.427
 The answer has ten good offers, and it looks complete.
 
-00:04:11.083 --> 00:04:16.435
+00:07:43.127 --> 00:07:48.479
 So this search is approximate: it comes near the exact answer, and often it is the same.
 
-00:04:18.635 --> 00:04:22.778
+00:07:50.679 --> 00:07:57.709
+Follow such a miss by hand, in a net of only five offers. The distances here are whole numbers.
+
+00:07:58.809 --> 00:08:03.943
+The search starts at a chair with the distance nine. The chair has links to two offers.
+
+00:08:05.143 --> 00:08:09.680
+A steel ladder has the distance four, and a wooden stool has the distance five.
+
+00:08:10.980 --> 00:08:15.298
+Four is smaller. So the search goes to the steel ladder, and it forgets the stool.
+
+00:08:16.698 --> 00:08:21.002
+The steel ladder has one more link, to a roof ladder with the distance six.
+
+00:08:22.202 --> 00:08:27.020
+Six is more than four. So the search stops, and its answer is the steel ladder.
+
+00:08:28.620 --> 00:08:32.885
+But the stool has a link too. It goes to the best ladder, with the distance one.
+
+00:08:34.485 --> 00:08:37.923
+The search never saw this ladder, because it forgot the stool.
+
+00:08:40.122 --> 00:08:44.702
 The real index does one more thing, and it makes this risk smaller.
 
-00:04:23.478 --> 00:04:28.973
+00:08:45.402 --> 00:08:50.846
 It does not follow only one offer. It keeps a list of the best ones so far, the candidates.
 
-00:04:29.673 --> 00:04:33.958
+00:08:52.046 --> 00:08:55.320
+Give this list two places, and start at the chair again.
+
+00:08:56.020 --> 00:09:00.388
+Now the steel ladder and the stool both get a place, and the chair goes out.
+
+00:09:01.688 --> 00:09:05.935
+First the search follows the link of the steel ladder, and it finds the roof ladder.
+
+00:09:06.635 --> 00:09:12.213
+The roof ladder has the distance six. Four and five are smaller, so it gets no place.
+
+00:09:13.513 --> 00:09:17.002
+Next, it follows the link of the stool. What does it find?
+
+00:09:19.302 --> 00:09:24.902
+It finds the best ladder, with the distance one. The way to it goes over the weaker offer.
+
+00:09:26.702 --> 00:09:31.551
+This has a price. The search compared five offers, and with one place it was four.
+
+00:09:33.751 --> 00:09:39.040
+Are two places always enough? Give the stool the distance seven, and not five.
+
+00:09:40.240 --> 00:09:45.109
+The roof ladder has six, so it is closer, and it takes the place of the stool.
+
+00:09:46.309 --> 00:09:51.099
+So the search does not follow the link of the stool, and it misses the best ladder again.
+
+00:09:52.699 --> 00:09:56.579
+A longer list makes this risk smaller, but it does not take it away.
+
+00:09:57.779 --> 00:10:01.920
 In Postgres, this list has forty places, if you do not change it.
 
-00:04:34.658 --> 00:04:39.665
+00:10:02.620 --> 00:10:08.323
 With more places, the search looks at more neighbors, so it finds more, and it takes more time.
 
-00:04:40.365 --> 00:04:43.940
+00:10:09.023 --> 00:10:12.185
 But how do you know if forty is enough? You must count.
 
-00:04:46.140 --> 00:04:51.786
+00:10:14.385 --> 00:10:20.031
 Now Peter repairs the search. He writes one command: create index, with the type HNSW.
 
-00:04:52.486 --> 00:04:55.924
+00:10:20.731 --> 00:10:24.169
 Postgres works for one minute, and then the index is ready.
 
-00:04:56.624 --> 00:04:59.156
+00:10:24.869 --> 00:10:27.401
 He runs the same query again and reads the plan.
 
-00:04:59.856 --> 00:05:03.366
+00:10:28.101 --> 00:10:31.611
 The slow step is gone. The plan now says index scan.
 
-00:05:04.066 --> 00:05:09.063
+00:10:32.311 --> 00:10:37.308
 Before, one question took about a tenth of a second. Now it is about fifty times faster.
 
-00:05:09.763 --> 00:05:11.620
+00:10:38.008 --> 00:10:39.865
 But fast is only one half of the job.
 
-00:05:13.820 --> 00:05:17.145
+00:10:42.065 --> 00:10:45.412
 Peter takes twenty questions and runs each one two times.
 
-00:05:17.845 --> 00:05:23.450
+00:10:46.112 --> 00:10:51.342
 First with exact search, and this gives him the true best ten. Then with the index.
 
-00:05:24.150 --> 00:05:29.536
+00:10:52.042 --> 00:10:57.548
 He counts how many of the true results the index also found. This share has the name recall.
 
-00:05:30.236 --> 00:05:33.270
+00:10:58.248 --> 00:11:01.525
 With forty candidates, it found one hundred ninety of two hundred.
 
-00:05:33.970 --> 00:05:39.248
+00:11:02.225 --> 00:11:05.430
+One hundred ninety of two hundred is ninety-five percent.
+
+00:11:06.630 --> 00:11:12.225
 That looks good, but all ten misses are in one question. This customer got none of the best ten.
 
-00:05:39.948 --> 00:05:43.873
+00:11:12.925 --> 00:11:16.992
 With one hundred candidates, it found all two hundred, and it was still fast.
 
-00:05:44.573 --> 00:05:50.151
+00:11:17.692 --> 00:11:22.392
 So Peter sets one hundred with one line of code, and he writes both results into the pull request.
 
-00:05:52.351 --> 00:05:55.252
+00:11:24.592 --> 00:11:27.493
 Two mistakes make no error, so you must know them.
 
-00:05:55.952 --> 00:05:59.900
+00:11:28.193 --> 00:11:32.141
 The first one is the distance. Postgres can measure it in different ways.
 
-00:06:00.600 --> 00:06:03.315
+00:11:32.841 --> 00:11:35.556
 An index is made for one of these ways only.
 
-00:06:04.015 --> 00:06:08.450
+00:11:36.256 --> 00:11:40.692
 Peter made his for the cosine distance. In the query, it has the first sign here.
 
-00:06:09.150 --> 00:06:14.128
+00:11:41.392 --> 00:11:46.369
 A teammate writes another query with the second sign, for the straight distance.
 
-00:06:14.828 --> 00:06:20.165
+00:11:47.069 --> 00:11:52.406
 Postgres cannot use the index for it, so it reads the full table again, and tells nobody.
 
-00:06:20.865 --> 00:06:23.560
+00:11:53.106 --> 00:11:55.801
 So look at the plan after each change of the query.
 
-00:06:25.760 --> 00:06:27.277
+00:11:58.001 --> 00:12:03.561
+Why do the links not fit another distance? Take a question with the numbers one and one.
+
+00:12:04.761 --> 00:12:08.932
+One offer has three and three. Another offer has one and zero.
+
+00:12:10.232 --> 00:12:14.981
+Cosine looks only at the direction. The first offer points the same way as the question.
+
+00:12:16.081 --> 00:12:20.021
+So its distance is zero, and it is the closest one.
+
+00:12:21.621 --> 00:12:24.688
+The straight distance measures the gap between two dots.
+
+00:12:25.388 --> 00:12:28.066
+The second offer is only one step away from the question.
+
+00:12:29.266 --> 00:12:33.222
+To the first offer, it is two steps to the right and two steps up.
+
+00:12:34.522 --> 00:12:37.172
+So now the second offer is the closest one.
+
+00:12:38.772 --> 00:12:43.394
+The links of an index join the neighbors of one distance. For another one, they can lead wrong.
+
+00:12:45.594 --> 00:12:47.110
 The second mistake is a filter.
 
-00:06:27.977 --> 00:06:33.808
+00:12:47.810 --> 00:12:53.642
 A customer wants only offers from one region. Only one offer in ten is from there.
 
-00:06:34.508 --> 00:06:39.653
+00:12:54.342 --> 00:12:59.487
 The index brings its forty candidates first, and then the filter takes out all other regions.
 
-00:06:40.353 --> 00:06:46.273
+00:13:00.187 --> 00:13:06.106
 About four offers are left, but the page has ten places. When we tested it, two to nine came back.
 
-00:06:46.973 --> 00:06:50.974
+00:13:06.806 --> 00:13:10.808
 A new version of the add-on goes on with the search until it has ten.
 
-00:06:51.674 --> 00:06:54.496
+00:13:11.508 --> 00:13:14.329
 So check your version, and count the rows that come back.
 
-00:06:56.696 --> 00:06:58.951
+00:13:16.529 --> 00:13:18.784
 You meet this search in many programs.
 
-00:06:59.651 --> 00:07:03.906
+00:13:19.484 --> 00:13:23.740
 A help bot uses it to find the right document, before the model writes an answer.
 
-00:07:04.606 --> 00:07:09.993
+00:13:24.440 --> 00:13:29.827
 A shop uses it for similar products, and a team uses it to find old tickets about the same bug.
 
-00:07:10.693 --> 00:07:14.126
+00:13:30.527 --> 00:13:33.959
 The vectors often stay in the database that the company already runs.
 
-00:07:14.826 --> 00:07:20.531
+00:13:34.659 --> 00:13:40.364
 Postgres needs a free add-on for it, with the name P G vector. Oracle has it built in.
 
-00:07:21.231 --> 00:07:26.742
+00:13:41.064 --> 00:13:46.576
 Other databases do only this job. The lesson Inside a vector database looks into one.
 
-00:07:28.942 --> 00:07:31.461
+00:13:48.776 --> 00:13:51.295
 Before you make an index, ask three questions.
 
-00:07:32.161 --> 00:07:37.716
+00:13:51.995 --> 00:13:57.549
 Do you have only some thousand texts? Exact search is fast enough, and it misses nothing.
 
-00:07:38.416 --> 00:07:43.836
+00:13:58.249 --> 00:14:03.670
 Does a filter leave only a few rows? Make a normal index on this filter, and search them exactly.
 
-00:07:44.536 --> 00:07:49.743
+00:14:04.370 --> 00:14:09.577
 Do you have many rows, and is the query slow? Then make the index, and count what it misses.
 
-00:07:51.943 --> 00:07:56.568
+00:14:11.777 --> 00:14:16.402
 Read the plan before and after, because no error tells you that the index is not used.
 
-00:07:57.268 --> 00:08:02.879
+00:14:17.102 --> 00:14:22.712
 Count the true results with your own questions, because a good number can hide a bad question.
 
-00:08:03.579 --> 00:08:09.021
+00:14:23.412 --> 00:14:28.855
 Use the same distance in the index and in the query, or the index does not help.
 
-00:08:09.721 --> 00:08:14.281
+00:14:29.555 --> 00:14:34.115
 Do not look only at the time, because a fast wrong answer is still wrong.
 
-00:08:14.981 --> 00:08:18.814
+00:14:34.815 --> 00:14:38.647
 Do not trust a short list. Count the rows after each filter.
 
-00:08:19.514 --> 00:08:23.998
+00:14:39.347 --> 00:14:43.831
 Do not move to a new database only for this. First try the one that you run.
 
-00:08:26.198 --> 00:08:28.158
+00:14:46.031 --> 00:14:47.992
 Look at the full trip one more time.
 
-00:08:28.858 --> 00:08:33.559
+00:14:48.692 --> 00:14:53.392
 A model turns the question into numbers, and the database looks for the closest ones.
 
-00:08:34.259 --> 00:08:39.804
+00:14:54.092 --> 00:14:59.638
 Exact search reads all rows. The index goes from neighbor to neighbor, and it can miss some.
 
-00:08:40.504 --> 00:08:43.131
+00:15:00.338 --> 00:15:02.965
 Now take five real questions of your own project.
 
-00:08:43.831 --> 00:08:46.879
+00:15:03.665 --> 00:15:06.713
 Run each one with exact search and with the index.
 
-00:08:47.579 --> 00:08:51.643
+00:15:07.413 --> 00:15:11.477
 Write down two numbers: the time, and the share that the index found.
 
-00:08:52.343 --> 00:08:56.191
+00:15:12.177 --> 00:15:16.024
 If the share is too low, raise the number of candidates, and measure again.
