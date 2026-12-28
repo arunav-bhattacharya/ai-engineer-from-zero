@@ -1,4 +1,4 @@
-/* Steps 2 to 5 and 8: the size of the index in Postgres, the flats (one time), the same for an index, and the recall. */
+/* Steps 2 to 5: the size of the index in Postgres, the flats (one time), the same for an index, and the recall. */
 (function () {
   var k = KIT, S = k.S, t = k.h, w = k.work, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, SAM = k.CAST.Sam, L = k.L, SAND = '#5E9698', TEAL = '#5E9698';
   var R = t.R = { x: 340, y: 400, f: 1.62, n: 'Study', U: 92, V: 60, o: { tone: 'sage' } }, TONE = ['brick', 'teal', 'blue', 'olive', 'plum', 'sage'];
@@ -8,14 +8,14 @@
 
   // step 2: from a question to the size of the index
   S[2] = function () {
-    var s = '', X = 548, TY = 408, P = [['I see two payments', '0.03  -0.09   0.11 ...'], ['for the same bill.', '0.07   0.02  -0.05 ...'], ['Please send one back.', '-0.04  0.10   0.01 ...']];
+    var s = '', X = 548, TY = 408, P = [['I see two payments', '0.03  -0.09   0.11 ...'], ['for the same bill.', '0.07   0.02  -0.05 ...'], ['Please send one back.', '-0.04  0.10   0.01 ...']]; k.dir = 'bot';
     s += w.phone(96, 106, 236, { on: 0, now: ['1@bot'] }, { name: 'Help bot', h: 292 }) + w.chat(96, 106, 236, [{ me: 1, t: 'Why did I pay two times?', o: { on: 1, wait: '@questions' } }]) + w.who('Sam', 432, 296, 1.7, { on: 0, now: ['1@sam', '4@sam'] });
     s += w.win(X, 108, 300, 238, 'Old ticket', 'chat', { on: 2, now: ['2@tickets'], wait: '@tickets' });
     P.forEach(function (p, i) { var y = 196 + i * 52; s += part('<rect x="' + (X + 14) + '" y="' + (y - 24) + '" width="272" height="42" rx="8" fill="#E6ECF6"/>', KP({ on: 3, wait: L(3, '@cut', i * 120) })) + t.txt(X + 26, y + 6, p[0], { on: 2, wait: '@tickets' }) + t.ar('M' + (X + 304) + ',' + (y - 3) + ' H' + (X + 330), [X + 342, y - 3], { on: 3, wait: L(3, '@vector', i * 150) }) + w.chip(X + 350, y - 4, 286, p[1], { on: 3, now: ['3@numbers'], wait: L(3, '@vector', i * 150) }); });
     s += t.note(X + 350, 336, 'Example numbers', { on: 3, wait: '@vector' });
-    s += w.term(96, TY, 690, 180, 'psql: the test database', { on: 4, now: ['4@postgres'], wait: '@loads' }) + [["select count(*) from tickets;", 4, '@twenty'], [' 20000', 4, L(4, '@pieces', 0)], ["select pg_size_pretty(pg_relation_size('tickets_idx'));", 4, '@size'], [' 78 MB', 5, '@seventy']].map(function (l, i) { return w.cmd(108, TY + 62 + i * 32, 666, l[0], { on: l[1], now: i === 3 ? ['5@seventy'] : [], wait: l[2] }); }).join('');
+    s += w.term(96, TY, 690, 226, 'Terminal: the test database', { on: 4, now: ['4@postgres'], wait: '@loads' }) + w.typ('ty2', 108, TY + 62, 666, '$ psql help -tc "select count(*) from tickets;"', { on: 4, wait: '@loads' }, L(4, '@loads', 60), 42) + [[' 20000', 4, L(4, '@test', 0)], ['$ psql help -tc "select pg_size_pretty( \\', 4, '@asks'], ['    pg_relation_size(\'tickets_idx\'))"', 4, '@size'], [' 78 MB', 5, '@seventy']].map(function (l, i) { return w.cmd(108, TY + 94 + i * 32, 666, l[0], { on: l[1], now: i === 3 ? ['5@seventy'] : [], wait: l[2] }); }).join('');
     s += t.sheet(804, TY, 380, 180, { on: 5, wait: '@index' }) + [['20,000 pieces', '78 MB', 5, '@seventy'], ['10,000,000 pieces', '39 GB', 6, '@five'], ['Memory of the server', '16 GB', 6, '@needs']].map(function (r, i) { return t.row(804, TY + 48 + i * 52, 380, r[0], r[1], { on: r[2], now: i ? [r[2] + (i === 1 ? '@thirty' : '@gigabytes')] : [], wait: r[3] }, i === 1 ? t.BADT : {}); }).join('');
-    return { s: s, dy: 6 };
+    return k.typed({ s: s, dy: 6 }, 6);
   };
 
   // steps 3 and 4: the flats, one time

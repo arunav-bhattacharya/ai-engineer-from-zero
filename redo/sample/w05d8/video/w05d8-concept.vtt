@@ -99,212 +99,425 @@ The search follows these links to the best results. Smaller numbers do not make 
 00:02:54.439 --> 00:02:57.876
 So two things fill the memory: the numbers and the links.
 
-00:03:00.076 --> 00:03:05.715
+00:03:00.076 --> 00:03:05.314
 The first way to save memory is gentle: store each number in one byte, not in four.
 
-00:03:06.415 --> 00:03:11.457
+00:03:06.014 --> 00:03:10.996
 One byte holds two hundred fifty-six different values, so think of a ruler with that many marks.
 
-00:03:12.157 --> 00:03:17.571
+00:03:11.696 --> 00:03:17.917
 Look at the third number: it is always between minus zero point one two and zero point one two.
 
-00:03:18.271 --> 00:03:22.535
+00:03:18.617 --> 00:03:23.105
 So the ruler covers only this range, and each number moves to the nearest mark.
 
-00:03:23.235 --> 00:03:27.064
+00:03:23.805 --> 00:03:28.121
+But how does a number find its mark? Try it first with a very small ruler.
+
+00:03:30.321 --> 00:03:35.769
+Take the same range, but only four marks. Their numbers are zero, one, two and three.
+
+00:03:36.869 --> 00:03:41.906
+The range is zero point two four long, and between four marks are three steps.
+
+00:03:43.306 --> 00:03:46.740
+So divide by three. One step is zero point zero eight.
+
+00:03:48.240 --> 00:03:53.561
+Now put the number zero point zero three one on this ruler. How far is it from the start?
+
+00:03:55.261 --> 00:04:00.363
+The start is minus zero point one two. So the distance is zero point one five one.
+
+00:04:01.863 --> 00:04:06.881
+Then divide the distance by one step. The result says how many steps fit: about one point nine.
+
+00:04:08.481 --> 00:04:11.781
+The nearest mark is two, so the computer stores only a two.
+
+00:04:13.281 --> 00:04:18.482
+To read the number again, it goes two steps from the start. Two steps are zero point one six.
+
+00:04:19.682 --> 00:04:24.701
+Minus zero point one two plus zero point one six is zero point zero four.
+
+00:04:26.301 --> 00:04:30.582
+The true number was zero point zero three one. So a small part is lost.
+
+00:04:32.782 --> 00:04:37.702
+One byte gives two hundred fifty-six marks, so the steps are much smaller now.
+
+00:04:38.402 --> 00:04:42.661
+The calculation is the same: the distance from the start, divided by one step.
+
+00:04:43.861 --> 00:04:47.996
 For example, zero point zero three one goes to mark one hundred sixty.
 
-00:03:27.764 --> 00:03:31.840
+00:04:49.496 --> 00:04:53.592
 The computer stores only this mark, and the vector is four times smaller.
 
-00:03:34.040 --> 00:03:37.150
+00:04:54.792 --> 00:04:58.459
+Go back from this mark, and you get zero point zero three zero six.
+
+00:04:59.859 --> 00:05:03.773
+So the number moved by only zero point zero zero zero four.
+
+00:05:05.373 --> 00:05:09.255
+The database keeps the start and the step one time for each place in the vector.
+
+00:05:11.455 --> 00:05:14.670
 Each number moved a little, so is the search still good?
 
-00:03:37.850 --> 00:03:43.244
+00:05:15.370 --> 00:05:19.733
+If two results have almost the same score, a small move can change their order.
+
+00:05:20.433 --> 00:05:25.835
 Sam asks two hundred test questions, and for each one he knows the true best ten results.
 
-00:03:43.944 --> 00:03:49.170
+00:05:26.535 --> 00:05:32.257
 He counts how many of these ten the smaller index still finds. This share is called recall.
 
-00:03:49.870 --> 00:03:53.444
+00:05:32.957 --> 00:05:36.484
 With one byte for each number, the recall is about ninety-two percent.
 
-00:03:54.144 --> 00:03:56.735
+00:05:37.184 --> 00:05:39.859
 So about one good result in twelve is gone.
 
-00:03:57.435 --> 00:04:01.539
+00:05:40.559 --> 00:05:44.172
 That is a small loss, and for many projects this first step is enough.
 
-00:04:03.739 --> 00:04:06.881
+00:05:46.372 --> 00:05:49.733
 Now the hard way: store only one bit for each number.
 
-00:04:07.581 --> 00:04:12.674
+00:05:50.433 --> 00:05:52.399
+This is a ruler with only two marks.
+
+00:05:53.499 --> 00:05:57.505
 The bit is one if the number is above zero, and it is zero if not.
 
-00:04:13.374 --> 00:04:18.095
+00:05:58.805 --> 00:06:04.340
 Take eight numbers of a vector: they become eight bits, and that is only one byte.
 
-00:04:18.795 --> 00:04:24.010
+00:06:05.640 --> 00:06:08.566
+With full numbers, these eight need thirty-two bytes.
+
+00:06:10.766 --> 00:06:14.119
+But how can a program compare two texts with only bits?
+
+00:06:15.219 --> 00:06:20.526
+With full numbers, the search multiplies the two lists in pairs, and adds the points.
+
+00:06:21.626 --> 00:06:27.019
+Two numbers on the same side of zero give points. Two numbers on different sides take points away.
+
+00:06:28.519 --> 00:06:33.644
+A bit keeps only the side. So each different bit is a sign that points go away.
+
+00:06:35.044 --> 00:06:40.050
 To compare two vectors, the computer counts the bits that are different. Here, two are different.
 
-00:04:24.710 --> 00:04:28.286
+00:06:40.750 --> 00:06:42.697
+Fewer different bits mean a better match.
+
+00:06:44.097 --> 00:06:47.338
 This is very fast, and the vector is thirty-two times smaller.
 
-00:04:28.986 --> 00:04:34.298
+00:06:48.038 --> 00:06:53.223
 But a large and a tiny number get the same bit. Pause, and make a guess: what is the recall?
 
-00:04:36.498 --> 00:04:42.086
+00:06:56.923 --> 00:07:02.595
 With the bits alone, the recall is only forty-two percent: more than half of the results are lost.
 
-00:04:42.786 --> 00:04:45.607
+00:07:04.195 --> 00:07:08.645
+Why so many? Take a small example, with only two numbers for each text.
+
+00:07:09.845 --> 00:07:12.965
+The question has zero point nine and zero point one.
+
+00:07:14.065 --> 00:07:17.662
+The right text has zero point eight and minus zero point one.
+
+00:07:18.862 --> 00:07:23.345
+The first numbers: zero point nine times zero point eight is zero point seven two.
+
+00:07:24.645 --> 00:07:29.366
+The second numbers: zero point one times minus zero point one is minus zero point zero one.
+
+00:07:30.666 --> 00:07:33.570
+Together, the right text gets zero point seven one.
+
+00:07:35.170 --> 00:07:40.012
+The wrong text has zero point one and zero point nine. Both products are zero point zero nine.
+
+00:07:41.412 --> 00:07:45.427
+Together, it gets zero point one eight. So the right text wins clearly.
+
+00:07:47.627 --> 00:07:50.404
+Now store the same three lists as bits.
+
+00:07:51.104 --> 00:07:55.652
+The question has two numbers above zero. So its bits are one and one.
+
+00:07:56.752 --> 00:08:02.520
+The right text has a number below zero in the second place. So its bits are one and zero.
+
+00:08:03.820 --> 00:08:06.541
+The wrong text has the bits one and one.
+
+00:08:07.741 --> 00:08:10.690
+Count the different bits. Which text wins now?
+
+00:08:13.090 --> 00:08:18.351
+The right text has one different bit, and the wrong text has none. So the wrong text wins.
+
+00:08:20.051 --> 00:08:24.691
+Why? Minus zero point one is almost zero. But its bit counts as much as each other bit.
+
+00:08:26.191 --> 00:08:30.099
+And zero point one gets the same bit as zero point nine.
+
+00:08:31.399 --> 00:08:35.122
+A bit knows the side of zero, but not how far away the number is.
+
+00:08:37.322 --> 00:08:40.083
 Now comes the second look, as with the flats.
 
-00:04:46.307 --> 00:04:51.408
+00:08:41.183 --> 00:08:44.839
+Keep both texts, and read their full numbers again.
+
+00:08:45.939 --> 00:08:52.351
+The scores are zero point one eight and zero point seven one. So the right text is first again.
+
+00:08:53.951 --> 00:08:56.510
+But what happens if the list has only one place?
+
+00:08:58.810 --> 00:09:02.566
+Then only the wrong text is on it, and the right text is out.
+
+00:09:03.966 --> 00:09:09.270
+The second look can sort the list again. But it cannot bring back a text that is not on it.
+
+00:09:10.770 --> 00:09:13.334
+So this list must be longer than the result.
+
+00:09:15.534 --> 00:09:21.270
 The search uses the bits to find thirty results, not only ten. They are called candidates.
 
-00:04:52.108 --> 00:04:56.667
+00:09:21.970 --> 00:09:26.488
 Then it reads the full vectors of these thirty from the disk, and it ranks them again.
 
-00:04:57.367 --> 00:05:01.297
+00:09:27.188 --> 00:09:31.616
 This second step has the name rescore, and only the best ten stay.
 
-00:05:01.997 --> 00:05:07.021
+00:09:32.316 --> 00:09:37.542
 Now the recall is eighty-eight percent, and only the small codes and the links stay in memory.
 
-00:05:09.221 --> 00:05:12.244
+00:09:38.242 --> 00:09:42.965
+What is still lost? These are good results that the bits did not put on the list of thirty.
+
+00:09:45.165 --> 00:09:48.188
 Sam does this in his own database, with two changes.
 
-00:05:12.944 --> 00:05:18.201
+00:09:48.888 --> 00:09:54.145
 First, he creates a new index, and the function binary quantize turns each vector into bits.
 
-00:05:18.901 --> 00:05:23.467
+00:09:54.845 --> 00:09:59.410
 This index has eight megabytes, not seventy-eight, and most of it is links now.
 
-00:05:24.167 --> 00:05:28.351
+00:10:00.110 --> 00:10:04.295
 Then he changes the search: the inner part takes the thirty best by their bits.
 
-00:05:29.051 --> 00:05:32.901
+00:10:04.995 --> 00:10:08.845
 The outer part ranks these thirty with the full vectors, and it returns ten.
 
-00:05:33.601 --> 00:05:38.654
+00:10:09.545 --> 00:10:14.597
 For ten million pieces, the new index needs about four gigabytes, so it fits on his server.
 
-00:05:40.854 --> 00:05:44.486
+00:10:16.797 --> 00:10:20.533
 Sam is careful, so he loads more tickets and runs the same test again.
 
-00:05:45.186 --> 00:05:48.698
+00:10:21.233 --> 00:10:24.636
 Now the index has fifty thousand pieces, and he changed nothing else.
 
-00:05:49.398 --> 00:05:53.108
+00:10:25.336 --> 00:10:29.308
 The recall falls from eighty-eight to fifty-five percent. Why?
 
-00:05:53.808 --> 00:05:58.617
+00:10:30.008 --> 00:10:34.680
 More pieces mean more near neighbors, so a good result is often not in the best thirty.
 
-00:05:59.317 --> 00:06:03.663
+00:10:36.880 --> 00:10:42.924
+Look at a small example again. Two numbers give two bits, so only four codes exist.
+
+00:10:44.224 --> 00:10:49.884
+Take forty texts, ten for each code. The right text is in the group with the best code.
+
+00:10:51.084 --> 00:10:55.276
+A list of thirty has room for all ten. So the right text is on it.
+
+00:10:56.676 --> 00:11:01.746
+Now take four hundred texts. Then one hundred texts share the best code.
+
+00:11:03.046 --> 00:11:06.825
+They have the same bits. So for the search, they are all equal.
+
+00:11:08.225 --> 00:11:11.912
+Only thirty of them get a place. What is the chance for the right text?
+
+00:11:14.312 --> 00:11:18.653
+Thirty of one hundred. So in most cases, it is out before the second look.
+
+00:11:20.353 --> 00:11:24.782
+Only the full vectors can tell them apart, but the search reads them only for the list.
+
+00:11:26.182 --> 00:11:31.571
+With one hundred places, all of them are on the list, and the second look finds the right text.
+
+00:11:33.171 --> 00:11:38.007
+A real vector has many more bits. But there too, more texts come near the question.
+
+00:11:40.207 --> 00:11:44.351
 So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.
 
-00:06:04.363 --> 00:06:09.232
+00:11:45.851 --> 00:11:50.997
 With an older pgvector, the search stops at forty results, so raise this limit there.
 
-00:06:09.932 --> 00:06:13.712
+00:11:51.697 --> 00:11:55.336
 And for ten million pieces, he must measure again and find the right number.
 
-00:06:15.912 --> 00:06:19.139
+00:11:57.536 --> 00:12:01.082
 Two more ways exist, and you meet them in other search databases.
 
-00:06:19.839 --> 00:06:22.720
+00:12:01.782 --> 00:12:05.241
 The first one cuts a vector into ninety-six small pieces.
 
-00:06:23.420 --> 00:06:28.657
+00:12:05.941 --> 00:12:11.497
 For each place in the vector, it learns a list of typical pieces. These lists are the codebook.
 
-00:06:29.357 --> 00:06:33.938
+00:12:12.197 --> 00:12:17.048
 Then it stores one byte for each piece: the number of the most similar piece in its list.
 
-00:06:34.638 --> 00:06:41.318
+00:12:19.248 --> 00:12:24.256
+Take one small piece with two numbers: zero point four eight and zero point two five.
+
+00:12:25.456 --> 00:12:28.924
+Its list has four typical pieces, with the numbers zero to three.
+
+00:12:30.024 --> 00:12:34.793
+The most similar piece is zero point five and zero point two. It has the number one.
+
+00:12:36.293 --> 00:12:41.470
+So the computer stores only this number. For four different numbers, two bits are enough.
+
+00:12:42.870 --> 00:12:47.762
+Now store the same piece with one bit for each number. This takes two bits too.
+
+00:12:48.962 --> 00:12:52.468
+Both numbers are above zero, so the bits are one and one.
+
+00:12:53.668 --> 00:12:58.758
+But all four typical pieces have these bits. So the bits cannot tell them apart.
+
+00:13:00.358 --> 00:13:05.547
+The number from the list gives back zero point five and zero point two, near the true piece.
+
+00:13:07.047 --> 00:13:10.793
+The code has the same size, but it also knows how large the numbers are.
+
+00:13:12.993 --> 00:13:19.272
+A real list has two hundred fifty-six typical pieces, because one byte has so many values.
+
+00:13:20.372 --> 00:13:22.662
+A program makes them from your own vectors.
+
+00:13:23.362 --> 00:13:27.199
+It puts similar pieces into groups, and the middle of each group is a typical piece.
+
+00:13:28.499 --> 00:13:32.794
+Here, a piece has eight numbers and takes one byte. Eight bits take one byte too.
+
+00:13:33.994 --> 00:13:39.290
 It is as small as the bits, but on this test it finds more: ninety-seven percent with a rescore.
 
-00:06:42.018 --> 00:06:47.264
+00:13:40.790 --> 00:13:45.797
 Its name is product quantization. Use it when your database has it, for example Qdrant.
 
-00:06:49.464 --> 00:06:51.467
+00:13:47.997 --> 00:13:50.000
 The second way keeps fewer numbers.
 
-00:06:52.167 --> 00:06:56.957
+00:13:50.700 --> 00:13:55.490
 Some models put the most important part of the meaning into the first numbers of a vector.
 
-00:06:57.657 --> 00:07:03.250
+00:13:56.190 --> 00:14:01.783
 With such a model, Sam can keep the first two hundred fifty-six numbers and drop the rest.
 
-00:07:03.950 --> 00:07:08.629
+00:14:02.483 --> 00:14:07.162
 After the cut, bring all vectors back to the same length, so that you can compare them.
 
-00:07:09.329 --> 00:07:13.808
+00:14:07.862 --> 00:14:12.341
 Do this only with a model that was trained for it, or the search loses too much.
 
-00:07:14.508 --> 00:07:19.405
+00:14:13.041 --> 00:14:17.938
 In our test, this cut had a recall of seventy-seven percent, with no rescore.
 
-00:07:21.605 --> 00:07:25.396
+00:14:20.138 --> 00:14:23.929
 Many indexes do not need this, so ask three questions.
 
-00:07:26.096 --> 00:07:28.973
+00:14:24.629 --> 00:14:27.506
 Does your index fit into memory, with room for more?
 
-00:07:29.673 --> 00:07:32.931
+00:14:28.206 --> 00:14:31.464
 Then change nothing, because full numbers give the best recall.
 
-00:07:33.631 --> 00:07:36.595
+00:14:32.164 --> 00:14:35.128
 Is half of the memory enough? For Sam, it is not.
 
-00:07:37.295 --> 00:07:41.978
+00:14:35.828 --> 00:14:40.511
 Then take two bytes for each number. In our test in Postgres, almost nothing was lost.
 
-00:07:42.678 --> 00:07:44.241
+00:14:41.211 --> 00:14:42.774
 Do you need much less memory?
 
-00:07:44.941 --> 00:07:47.747
+00:14:43.474 --> 00:14:46.280
 Then use bits with a rescore, and measure the recall.
 
-00:07:49.947 --> 00:07:52.766
+00:14:48.480 --> 00:14:51.299
 Follow a few rules when you shrink an index.
 
-00:07:53.466 --> 00:07:57.745
+00:14:51.999 --> 00:14:56.278
 Measure the recall before and after, with questions from your own users.
 
-00:07:58.445 --> 00:08:01.807
+00:14:56.978 --> 00:15:00.340
 Keep the full vectors, because the rescore needs them.
 
-00:08:02.507 --> 00:08:05.677
+00:15:01.040 --> 00:15:04.210
 Take more candidates when the index grows, and measure again.
 
-00:08:06.377 --> 00:08:10.234
+00:15:04.910 --> 00:15:08.767
 Count the links too, because small codes do not make them smaller.
 
-00:08:10.934 --> 00:08:15.524
+00:15:09.467 --> 00:15:14.057
 Do not use bits without a rescore, because more than half of the good results can be lost.
 
-00:08:16.224 --> 00:08:19.447
+00:15:14.757 --> 00:15:17.980
 Do not wait for an error, because a lost result gives none.
 
-00:08:20.147 --> 00:08:24.540
+00:15:18.680 --> 00:15:23.073
 And do not trust the numbers from the test of another team, because your vectors are different.
 
-00:08:26.740 --> 00:08:28.868
+00:15:25.273 --> 00:15:27.401
 Look at the whole way one more time.
 
-00:08:29.568 --> 00:08:33.336
+00:15:28.101 --> 00:15:31.869
 A question comes in, and the bot turns it into a vector.
 
-00:08:34.036 --> 00:08:39.386
+00:15:32.569 --> 00:15:37.919
 The search compares its bits with the small codes in memory, and it takes the best candidates.
 
-00:08:40.086 --> 00:08:44.708
+00:15:38.619 --> 00:15:43.241
 Then it reads their full vectors from the disk, ranks them again, and returns ten.
 
-00:08:45.408 --> 00:08:48.957
+00:15:43.941 --> 00:15:47.490
 The index now fits on the server, and the right ticket is back.
 
-00:08:49.657 --> 00:08:55.454
+00:15:48.190 --> 00:15:53.987
 Now ask your own database for the size of its index, and calculate it for ten times more data.

@@ -1,0 +1,8 @@
+psql help -tc "select count(*) from tickets;"
+
+psql help -tc "select pg_size_pretty( \
+    pg_relation_size('tickets_idx'))"
+
+psql help < index.sql
+
+uv run python shrink_index.py

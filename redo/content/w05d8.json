@@ -1,7 +1,7 @@
 {
  "id": "w05d8",
  "title": "Shrinking vectors",
- "minutes": 40,
+ "minutes": 55,
  "goal": "By the end, you can shrink a vector index, measure the recall that it loses, and get most of it back with a rescore.",
  "guess": {
   "q": "You store 768-number embeddings as 1 bit per number instead of 4 bytes. The index is 32 times smaller. What happens to search if you add no other step?",
@@ -21,15 +21,19 @@
   },
   {
    "term": "Scalar quantization (int8)",
-   "plain": "A method that maps each number to one of 256 levels, so each number fits in 1 byte."
+   "plain": "A method that moves each number to the nearest of 256 marks, so each number fits in 1 byte."
   },
   {
    "term": "Binary quantization",
    "plain": "A method that keeps 1 bit per number: 1 for a positive number, 0 for all other numbers."
   },
   {
+   "term": "Hamming distance",
+   "plain": "The number of bits that are different between two codes. Fewer means a better match."
+  },
+  {
    "term": "Product quantization (PQ)",
-   "plain": "A method that cuts a vector into pieces. For each piece, it stores the number of the nearest center from a learned list."
+   "plain": "A method that cuts a vector into pieces. For each piece, it stores the number of the most similar piece in a learned list."
   },
   {
    "term": "Rescore",
@@ -79,7 +83,7 @@
   {
    "h": "One byte for each number",
    "q": "How small can one number get before the search suffers?",
-   "body": "One byte for each number costs little recall, so try it first when your database has it. The method is scalar quantization, or int8. For each of the 768 positions, it does this:\n\n1. Measure the range of the numbers at this position, on a sample of vectors. This sample is the calibration set.\n2. Cut the range into 255 equal steps.\n3. Store the step for each value, from 0 to 255.\n\nCalculate one value yourself. The range is -0.12 to 0.12, and the value is 0.031:\n\n```text\none step   0.24 / 255                 = 0.0009412\nencode     (0.031 + 0.12) / 0.0009412 = 160.4, so step 160\ndecode     -0.12 + 160 × 0.0009412    = 0.0306\n```\n\nThe error is less than half a step. But small errors add up over 768 numbers, and close neighbors change places. The numbers of the test index shrink from 61.4 MB to 15.4 MB, and its recall@10 is 0.915. With a rescore, it is 1.000.\n\n[Hugging Face](https://huggingface.co/blog/embedding-quantization) says that the calibration set has a large effect. A range from too few vectors clips the values outside it. [The Qdrant docs](https://qdrant.tech/documentation/guides/quantization/) call int8 a 4x compression with minimal accuracy loss.\n\nYour database decides what you can use (w05d4). The `VECTOR` type of Oracle has an `INT8` format, 1 byte for each number. pgvector has no int8, but its `halfvec` type stores 2 bytes for each number.",
+   "body": "One byte for each number costs little recall, so try it first when your database has it. A byte has 256 different values. Think of a ruler with 256 marks: each number moves to the nearest mark, and the index stores only the number of this mark.\n\n**First a ruler with four marks.** All numbers at one place of the vectors are between −0.12 and 0.12. The marks have the numbers 0, 1, 2 and 3. Between four marks are three steps. Put the number 0.031 on this ruler. The distance is its way from the start, −0.12:\n\n```text\nrange     0.12 + 0.12  = 0.24\none step  0.24 ÷ 3     = 0.08\ndistance  0.031 + 0.12 = 0.151\nin steps  0.151 ÷ 0.08 = 1.9\nmark      2\n```\n\nThe index stores only the 2. To read the number again, go two steps from the start:\n\n```text\ntwo steps  2 × 0.08     = 0.16\nnumber     −0.12 + 0.16 = 0.04\n```\n\nThe true number is 0.031, so the error is 0.009. The number can be between two marks, so the largest error is half a step.\n\n**The same with 256 marks.** Now there are 255 steps, so each step is much smaller:\n\n```text\none step  0.24 ÷ 255\n          = 0.0009412\nin steps  0.151 ÷ 0.0009412\n          = 160.4\nmark      160\nback      −0.12 + 160 × 0.0009412\n          = 0.0306\n```\n\nThe error is only 0.0004. This method is scalar quantization, or int8. For each of the 768 places in the vector, the database does this:\n\n1. Measure the range of the numbers at this place, on a sample of vectors. This sample is the calibration set.\n2. Store the start and the step one time. All vectors use them.\n3. Store the mark of each number, from 0 to 255.\n\n**What you lose.** Each number moves a little. If two results have almost the same score, a small move can change their order. The numbers of the test index shrink from 61.4 MB to 15.4 MB, and its recall@10 is 0.915. So about 1 true neighbor in 12 is lost. With a rescore (the next part), the recall is 1.000.\n\n[Hugging Face](https://huggingface.co/blog/embedding-quantization) says that the calibration set has a large effect. If you take too few vectors, the range is too short. Then a number outside it gets the first or the last mark, and its error is large. [The Qdrant docs](https://qdrant.tech/documentation/guides/quantization/) call int8 a 4x compression with minimal accuracy loss.\n\nYour database decides what you can use (w05d4). The `VECTOR` type of Oracle has an `INT8` format with 1 byte for each number. The pgvector extension has no int8, but its `halfvec` type stores 2 bytes for each number.",
    "refs": [
     {
      "title": "Binary and Scalar Embedding Quantization, Hugging Face",
@@ -93,26 +97,28 @@
     }
    ],
    "try": {
-    "title": "Measure int8 on 20,000 vectors",
-    "minutes": 4,
+    "title": "Put one number on a ruler with 16 marks",
+    "minutes": 6,
     "steps": [
-     "Create `w05/shrink_index.py` from the Code section.",
-     "Run `uv run python w05/shrink_index.py`. It runs in a few seconds, and it needs no model.",
-     "Read the `int8` and `int8 + rescore` rows."
+     "Take 16 marks for the same range. On paper, calculate one step, the nearest mark for 0.031, and the number that you read back.",
+     "Save `w05/shrink_steps.py` from the Code section, and run `uv run python w05/shrink_steps.py`. Compare its first lines with the calculations above.",
+     "In the last part of the file, change `for marks in (4, 256)` to `for marks in (16, 256)`. Run the program again, and compare it with your paper. Then put the 4 back.",
+     "Save `w05/shrink_index.py` from the Code section, and run `uv run python w05/shrink_index.py`. It needs no model.",
+     "Read the rows `int8` and `int8 + rescore`."
     ],
-    "expect": "The index shrinks from 61.4 MB to 15.4 MB. Plain int8 has recall@10 of 0.915, so about 1 true neighbor in 12 drops out. With a rescore, recall is 1.000. The vectors are synthetic, so your real index gives other numbers."
+    "expect": "One step is 0.24 ÷ 15 = 0.016, and 0.151 ÷ 0.016 = 9.4, so the mark is 9. Back, it is −0.12 + 0.144 = 0.024. The error is 0.007. The program prints `mark 9, back 0.0240, moved 0.0070`. In the test index, the size goes from 61.4 MB to 15.4 MB, and `int8` has a recall of 0.915. With the rescore, it is 1.000. The vectors are synthetic, so your real index gives other numbers."
    },
    "next": "Is one bit for each number enough?",
    "steps": [
     7,
-    8
+    10
    ],
-   "still": "7.97"
+   "still": "10.97"
   },
   {
    "h": "One bit, then a second look",
    "q": "Is one bit for each number enough?",
-   "body": "One bit for each number is enough to find candidates, but not to rank them. Binary quantization keeps only the sign, so a vector of 768 numbers becomes 96 bytes.\n\nThe number of different bits between two vectors is the Hamming distance. Few different bits mean near vectors: in the test below, 2 of 8 bits are different, and the cosine is 0.862. A CPU computes it with an XOR and then a bit count. [Qdrant reports](https://qdrant.tech/documentation/guides/quantization/) up to a 40x speedup over the original vectors.\n\nA search with a rescore has three settings that you choose:\n\n- k: how many results you want, for example 10.\n- The oversample factor: how many times k the bits must find. 3 times k gives 30 candidates.\n- The place of the full vectors: a disk is enough, because only the candidates are read.\n\nThis is what the rescore brings back. The two rows use different data and different measures, so compare only inside a row:\n\n| Test | Bits alone | With a rescore |\n|---|---|---|\n| The test index of this lesson, recall@10 | 0.422 | 0.881 |\n| [Hugging Face](https://huggingface.co/blog/embedding-quantization), share of retrieval performance | about 92.5% | about 96% |\n\nLong vectors help. In a test of Qdrant without a rescore, codes kept 76 to 77% of the exact top results at 3,072 numbers. At 512 numbers, they kept only 53 to 55%.\n\n**Use small codes to find candidates, and full vectors to rank them.**",
+   "body": "One bit for each number is enough to find candidates, but not to rank them. Binary quantization is a ruler with only two marks: the bit is 1 if the number is above zero, and 0 if not. Eight numbers take 32 bytes as float32, and only one byte as bits. So a vector of 768 numbers becomes 96 bytes.\n\n**How do you compare bits?** With full numbers, the score comes from pairs: multiply, and add the points (w05d5). Two numbers on the same side of zero give points. Two numbers on different sides take points away. A bit keeps only the side. So count the bits that are different: fewer is better. This count is the Hamming distance. A CPU needs only an XOR and a bit count for it, and [Qdrant reports](https://qdrant.tech/documentation/guides/quantization/) up to a 40x speedup over the original vectors.\n\n**An example where the bits are wrong.** Take two numbers for each text. First the full numbers:\n\n```text\n         question  right text\nplace 1    0.9  ×   0.8  =  0.72\nplace 2    0.1  ×  −0.1  = −0.01\nscore                       0.71\n\n         question  wrong text\nplace 1    0.9  ×   0.1  =  0.09\nplace 2    0.1  ×   0.9  =  0.09\nscore                       0.18\n```\n\nThe right text wins clearly. The cosine divides by the lengths too, and it gives the same order: 0.97 and 0.22. Now store the same lists as bits:\n\n```text\n            numbers    bits\nquestion    0.9  0.1   1 1\nright text  0.8 −0.1   1 0\nwrong text  0.1  0.9   1 1\n\ndifferent bits\nright text  1\nwrong text  0\n```\n\nThe wrong text wins, because it has no different bit. −0.1 is almost zero, but its bit counts as much as each other bit. And 0.1 gets the same bit as 0.9. A bit knows the side of zero, and not how far away the number is.\n\n**The second look.** Keep both texts as candidates, and read their full numbers again. The scores are 0.71 and 0.18, so the right text is first. This second ranking is the rescore. It has one limit. If the list has only one place, only the wrong text is on it. The rescore sorts the list again, but it cannot bring back a text that is not there. So the list must be longer than the result.\n\nYou choose three settings:\n\n- k: how many results you want, for example 10.\n- The oversample factor: how many times k the bits must find. 3 times k gives 30 candidates.\n- The place of the full vectors: a disk is enough, because the search reads only the candidates.\n\nThis is what the rescore brings back. The two rows use different data and different measures, so compare only inside a row:\n\n| Test | Bits alone | With a rescore |\n|---|---|---|\n| The test index of this lesson, recall@10 | 0.422 | 0.881 |\n| [Hugging Face](https://huggingface.co/blog/embedding-quantization), share of retrieval performance | about 92.5% | about 96% |\n\nLong vectors help. In a test of Qdrant without a rescore, codes kept 76 to 77% of the exact top results at 3,072 numbers. At 512 numbers, they kept only 53 to 55%.\n\n**Use small codes to find candidates, and full vectors to rank them.**",
    "refs": [
     {
      "title": "Binary and Scalar Embedding Quantization, Hugging Face",
@@ -126,14 +132,16 @@
     }
    ],
    "try": {
-    "title": "Count Hamming distance by hand",
-    "minutes": 4,
+    "title": "Two texts with the same bits",
+    "minutes": 6,
     "steps": [
-     "Run the line below from the repo root. It turns two vectors into bits, and it compares them.",
-     "Change the sixth number of `b` from -0.3 to 0.01, and run it again.",
-     "Run `uv run python w05/shrink_index.py`, and read the `binary` and `binary + rescore` rows."
+     "Change the right text to 0.8 and 0.1. On paper, write its bits, and count the bits that are different from the question.",
+     "Now both texts have the same bits. Can the search tell them apart? What must it read then? Write your answer.",
+     "In `TEXTS` of `w05/shrink_steps.py`, change `[0.8, -0.1]` to `[0.8, 0.1]`. Run the program, and read the lines `right` and `wrong`. Then put `-0.1` back.",
+     "Run the line below. It compares two vectors with eight numbers. Count the different bits by hand.",
+     "Run `uv run python w05/shrink_index.py`, and read the rows `binary` and `binary + rescore`."
     ],
-    "expect": "`[1 0 1 0 1 1 0 1] [1 0 0 0 1 0 0 1] Hamming: 2 cosine: 0.862`. After the change, the Hamming distance is 1, but the cosine moves only to 0.919. A small change near 0 flips a bit. In the index table, binary alone has recall 0.422, and binary plus a rescore has 0.881.",
+    "expect": "Both texts have the bits 1 1 and no different bit. The bits cannot tell them apart, so the search must read the full numbers: 0.73 for the right text, and 0.18 for the wrong one. The program prints `right` as the first by bits only because this text is first in the file. The line with eight numbers prints `[1 0 1 0 1 1 0 1] [1 0 0 0 1 0 0 1] Hamming: 2 cosine: 0.862`. In the index table, the bits alone have a recall of 0.422, and 0.881 with a rescore.",
     "code": {
      "lang": "bash",
      "title": "Hamming distance of two bit vectors",
@@ -143,10 +151,10 @@
    },
    "next": "Which lines change in a real database?",
    "steps": [
-    9,
-    10
+    11,
+    16
    ],
-   "still": "10.97"
+   "still": "16.97"
   },
   {
    "h": "Change it in Postgres",
@@ -160,11 +168,11 @@
    ],
    "next": "Does the recall stay the same when the index grows?",
    "steps": [
-    11,
-    11
+    17,
+    17
    ],
-   "still": "11.97",
-   "body": "Two changes are enough in pgvector: a second index on the bits, and a search in two parts. The table keeps the full vectors, so you lose nothing if you go back.\n\n```sql\nCREATE INDEX tickets_bits ON tickets\n  USING hnsw ((binary_quantize(embedding)::bit(768)) bit_hamming_ops);\n\nSELECT id FROM (\n  SELECT id, embedding FROM tickets\n  ORDER BY binary_quantize(embedding)::bit(768) <~> binary_quantize(:question)\n  LIMIT 30) best                     -- the candidates, by their bits\nORDER BY embedding <=> :question     -- the rescore, with the full vectors\nLIMIT 10;\n```\n\nIn your app, build the new index with `CREATE INDEX CONCURRENTLY`, so that the app can write at the same time. Test the new search. Only then drop the old index.\n\nWe ran both searches on the same vectors, with 200 questions, and compared them with exact search:\n\n| Index | 20,000 vectors | Recall@10 |\n|---|---|---|\n| `vector`, the normal index | 78 MB | 1.000 |\n| `halfvec`, 2 bytes for each number | 39 MB | 0.999 |\n| Bits alone | 7.6 MB | 0.42 |\n| Bits and 30 candidates | 7.6 MB | 0.88 |\n| Bits and 100 candidates | 7.6 MB | 1.000 |\n\nThe bit index is 10 times smaller, and not 32 times. A bit vector has only 96 bytes, and the links and the page data need about 300 bytes more.\n\nTwo details cost time if you do not know them:\n\n- The search must use the same expression as the index, with the cast `::bit(768)`. If not, Postgres reads the full table.\n- Before pgvector 1.0, an HNSW search stops at `hnsw.ef_search` rows, and this is 40. For 100 candidates, run `SET hnsw.ef_search = 100;` first. From 1.0 on, [iterative index scans are on by default for HNSW](https://github.com/pgvector/pgvector), so the search goes on until it has enough rows.",
+   "still": "17.97",
+   "body": "Two changes are enough in pgvector: a second index on the bits, and a search in two parts. The table keeps the full vectors, so you lose nothing if you go back.\n\n```sql\nCREATE INDEX tickets_bits ON tickets\n  USING hnsw ((binary_quantize(embedding)::bit(768)) bit_hamming_ops);\n\nSELECT id FROM (\n  SELECT id, embedding FROM tickets\n  ORDER BY binary_quantize(embedding)::bit(768) <~> binary_quantize(:question)\n  LIMIT 30) best                     -- the candidates, by their bits\nORDER BY embedding <=> :question     -- the rescore, with the full vectors\nLIMIT 10;\n```\n\nIn your app, build the new index with `CREATE INDEX CONCURRENTLY`, so that the app can write at the same time. Test the new search. Only then drop the old index.\n\nWe ran both searches on the same vectors, with 200 questions, and compared them with exact search:\n\n| Index | 20,000 vectors | Recall@10 |\n|---|---|---|\n| `vector`, the normal index | 78 MB | 1.000 |\n| `halfvec`, 2 bytes for each number | 39 MB | 0.999 |\n| Bits alone | 7.6 MB | 0.42 |\n| Bits and 30 candidates | 7.6 MB | 0.88 |\n| Bits and 100 candidates | 7.6 MB | 1.000 |\n\nThe bit index is 10 times smaller, and not 32 times. A bit vector has only 96 bytes, and the links and the page data need about 300 bytes more. For ten million pieces, multiply by 500 again: 500 × 7.6 MB is about 4 GB, so the index fits on the server of Sam.\n\nTwo details cost time if you do not know them:\n\n- The search must use the same expression as the index, with the cast `::bit(768)`. If not, Postgres reads the full table.\n- Before pgvector 1.0, an HNSW search stops at `hnsw.ef_search` rows, and this is 40. For 100 candidates, run `SET hnsw.ef_search = 100;` first. From 1.0 on, [iterative index scans are on by default for HNSW](https://github.com/pgvector/pgvector), so the search goes on until it has enough rows.",
    "try": {
     "title": "Build three indexes in Postgres",
     "minutes": 6,
@@ -185,29 +193,30 @@
   {
    "h": "Measure again when it grows",
    "q": "Does the recall stay the same when the index grows?",
-   "body": "Recall falls when the index grows and the short list does not. Take one good ticket that is number 25 by its bits. After the next load, 40 new tickets have nearer bits, so it is number 65, and a list of 30 misses it. So the oversample factor is a number that you tune, and not a number that you set one time. This is binary plus a rescore on the test index:\n\n| Rows | Short list | Recall@10 |\n|---|---|---|\n| 20,000 | 3 times k | 0.881 |\n| 50,000 | 3 times k | 0.549 |\n| 50,000 | 10 times k | 0.994 |\n\nOur run in Postgres gave the same three numbers, with a difference of less than 0.01. The longer list costs little time there: a search took 4.0 ms with 100 candidates, and 2.7 ms with 30.\n\nTo find your factor:\n\n1. Save 100 to 200 real questions of your users.\n2. Run exact search one time for them, and keep the ten results of each question. This is the answer key.\n3. Run the new search with a factor of 3, 5 and 10, and calculate recall@10 (w05d5).\n4. Take the smallest factor that reaches your target, for example 0.95.\n5. Do this again each time the index doubles, and after each change of the embedding model.",
+   "body": "Recall falls when the index grows and the list of candidates does not.\n\n**Why are 30 places not enough?** Take two numbers for each text again. Two bits give only four codes: 1 1, 1 0, 0 1 and 0 0. Suppose that each code has the same number of texts, and that the right text has the best code:\n\n| All texts | With the best code | Chance for 30 places |\n|---|---|---|\n| 40 | 40 ÷ 4 = 10 | 100% |\n| 400 | 400 ÷ 4 = 100 | 30 ÷ 100 = 30% |\n\nIn the second row, 100 texts have the same bits. For the search they are all equal, and only 30 of them get a place. The full vectors can tell them apart, but the search reads them only for the list. So in 70 of 100 cases, the right text is out before the rescore. A list with 100 places holds all of them, and the chance is 100% again.\n\n**In a real index**, a vector has 768 bits, so few texts have exactly the same code. But the effect is the same. Take one good ticket that is number 25 by its bits. After the next load, 40 new tickets have nearer bits. Now it is number 65, and a list of 30 misses it. This is binary plus a rescore on the test index:\n\n| Rows | Short list | Recall@10 |\n|---|---|---|\n| 20,000 | 3 times k | 0.881 |\n| 50,000 | 3 times k | 0.549 |\n| 50,000 | 10 times k | 0.994 |\n\nOur run in Postgres gave the same three numbers, with a difference of less than 0.01. The longer list costs little time there: a search took 4.0 ms with 100 candidates, and 2.7 ms with 30.\n\nSo the oversample factor is not a number that you set one time. To find yours:\n\n1. Save 100 to 200 real questions of your users.\n2. Run exact search one time for them, and keep the ten results of each question. This is the answer key.\n3. Run the new search with a factor of 3, 5 and 10, and calculate recall@10 (w05d5).\n4. Take the smallest factor that reaches your target, for example 0.95.\n5. Do this again each time the index doubles, and after each change of the embedding model.",
    "refs": [],
    "try": {
     "title": "Find the oversample that you need",
-    "minutes": 5,
+    "minutes": 6,
     "steps": [
-     "Run `uv run python w05/shrink_index.py --rows 50000`.",
-     "Compare the rescore rows with your run on 20,000 rows.",
+     "Take 1,000 texts, four codes and a list of 100. On paper, calculate the chance of the right text.",
+     "In `w05/shrink_steps.py`, change the last pair `(400, 100)` to `(1000, 100)`. Run the program, and compare it with your paper.",
+     "Run `uv run python w05/shrink_index.py --rows 50000`. Compare the rescore rows with your run on 20,000 rows.",
      "Run `uv run python w05/shrink_index.py --rows 50000 --oversample 10`."
     ],
-    "expect": "At 50,000 rows, binary plus a rescore falls to 0.549, and PQ plus a rescore to 0.738. With an oversample of 10, they rise to 0.994 and 0.998. More rows put more close neighbors in competition, so the short list must be longer."
+    "expect": "1,000 ÷ 4 = 250 texts have the best code, and 100 ÷ 250 = 40%. The program prints `1000 texts, 250 with the best code, 100 candidates: chance 40%`. In the test index with 50,000 rows, binary plus a rescore falls to 0.549, and PQ plus a rescore to 0.738. With an oversample of 10, they rise to 0.994 and 0.998."
    },
    "next": "Which other ways exist?",
    "steps": [
-    12,
-    12
+    18,
+    20
    ],
-   "still": "12.97"
+   "still": "20.97"
   },
   {
    "h": "Two more ways",
    "q": "Which other ways exist?",
-   "body": "Product quantization (PQ) and shorter vectors save memory too, but your database or your model must support them.\n\nPQ learns its codes from your data. One common setup for 768 numbers uses 96 pieces of 8 numbers:\n\n- For each piece position, k-means learns 256 centers from a sample. These 96 lists together are the codebook.\n- Each piece is stored as the number of its nearest center, in one byte.\n- A vector becomes 96 bytes, and the whole index shares one codebook.\n\nIn database terms, the codebook is a lookup table, and each code is a foreign key into it.\n\nSearch does not decode the vectors. For a question, the system builds one table for each piece: the distance from that piece of the question to each of the 256 centers. The distance to a stored vector is the sum of 96 table values. `w05/pq_toy.py` shows this sum with 4 pieces and 4 lookups.\n\nOn the test index, PQ alone reaches 0.551, and 0.965 with a rescore. [Qdrant says](https://qdrant.tech/documentation/guides/quantization/) that PQ can compress up to 64x, but its distance math is slower than int8.\n\nA Matryoshka model puts the most useful meaning first, so you can cut its vectors (w05d3). [The Matryoshka paper](https://arxiv.org/abs/2205.13147) trains a model for this cut. Do two things in your code: keep the first numbers, and normalize the vector again.\n\n| Test | What stays |\n|---|---|\n| The model of nomic at 3x compression, [Hugging Face](https://huggingface.co/blog/embedding-quantization) | 95.8% of its performance |\n| The same model at 6x compression | 90% of its performance |\n| The test index, first 256 numbers | recall@10 of 0.770 |\n\nThe test vectors copy the shape of a Matryoshka model only weakly, so they lose more. You can combine both ways: 256 numbers in int8 take 256 bytes, 12 times smaller than the original.",
+   "body": "Product quantization (PQ) and shorter vectors save memory too, but your database or your model must support them.\n\n**One piece by hand.** A bit loses the size of a number. Product quantization keeps it better. It cuts the vector into small pieces, and compares each piece with a list of typical pieces. Take a piece with the numbers 0.48 and 0.25, and a list of four:\n\n| Number | Typical piece | Distance |\n|---|---|---|\n| 0 | 0.1, 0.1 | 0.167 |\n| 1 | 0.5, 0.2 | 0.003 |\n| 2 | 0.2, 0.6 | 0.201 |\n| 3 | 0.7, 0.7 | 0.251 |\n\nThe distance here is the squared one: subtract at each place, multiply each result by itself, and add. For number 1, this is 0.02 × 0.02 + 0.05 × 0.05 = 0.0029. This is the smallest one, so the index stores only the 1. Four different numbers need two bits.\n\nOne bit for each number takes two bits too. But 0.48 and 0.25 are both above zero, so the bits are 1 1. All four typical pieces have these bits, so the bits cannot tell them apart. The number 1 gives back 0.5 and 0.2, close to the true piece.\n\n**In a real index.** One common setup cuts 768 numbers into 96 pieces of 8 numbers:\n\n- Each piece has a list of 256 typical pieces, because one byte has 256 values.\n- A program makes the lists from a sample of your vectors. It puts similar pieces into groups, and the middle of each group is a typical piece, or center. This method is k-means.\n- The 96 lists together are the codebook, and all vectors share it.\n- A vector becomes 96 bytes, the same size as its bits.\n\nIn database terms, the codebook is a lookup table, and each code is a foreign key into it.\n\nSearch does not decode the vectors. For a question, the system builds one table for each piece: the distance from that piece of the question to each of the 256 centers. The distance to a stored vector is the sum of 96 table values. `w05/pq_toy.py` shows this sum with 4 pieces and 4 lookups.\n\nOn the test index, PQ alone reaches 0.551, and 0.965 with a rescore. The bits have 0.422 and 0.881, with the same 96 bytes. [Qdrant says](https://qdrant.tech/documentation/guides/quantization/) that PQ can compress up to 64x, but its distance math is slower than int8.\n\nA Matryoshka model puts the most useful meaning first, so you can cut its vectors (w05d3). [The Matryoshka paper](https://arxiv.org/abs/2205.13147) trains a model for this cut. Do two things in your code: keep the first numbers, and normalize the vector again.\n\n| Test | What stays |\n|---|---|\n| The model of nomic at 3x compression, [Hugging Face](https://huggingface.co/blog/embedding-quantization) | 95.8% of its performance |\n| The same model at 6x compression | 90% of its performance |\n| The test index, first 256 numbers | recall@10 of 0.770 |\n\nThe test vectors copy the shape of a Matryoshka model only weakly, so they lose more. You can combine both ways: 256 numbers in int8 take 256 bytes, 12 times smaller than the original.",
    "refs": [
     {
      "title": "Product Quantization: Compressing high-dimensional vectors by 97%, Pinecone",
@@ -227,20 +236,20 @@
    ],
    "try": {
     "title": "Encode one vector by hand",
-    "minutes": 4,
+    "minutes": 5,
     "steps": [
-     "Create `w05/pq_toy.py` from the Code section, and run `uv run python w05/pq_toy.py`.",
-     "Read the 4 codes and the byte that holds them.",
-     "Change the fifth number of `v` from 0.75 to 0.35. Predict which code changes, and then run it again."
+     "Save `w05/pq_toy.py` from the Code section, and run `uv run python w05/pq_toy.py`. Read the 4 codes and the byte that holds them.",
+     "The third piece is 0.75, 0.12. Change it to 0.35, 0.12. On paper, calculate its distance to the four typical pieces of the third list in `BOOKS`.",
+     "In `v`, change the fifth number from 0.75 to 0.35. Run the program again, and compare the third code with your paper."
     ],
-    "expect": "Codes `[1, 0, 3, 1]`, one byte `01110001`, and an error of 0.110. The squared distance to `q` is 0.012 exactly, and 0.020 from 4 lookups. After the change, the third code becomes 0, and the error grows to 0.215."
+    "expect": "First, the codes are `[1, 0, 3, 1]`, the byte is `01110001`, and the error is 0.110. The squared distance to `q` is 0.012 with the full numbers, and 0.020 from 4 lookups. On paper, the four distances are 0.037, 0.141, 0.167 and 0.203. The smallest one is number 0, so the third code changes from 3 to 0. The error grows to 0.215, because no typical piece is close to the new piece."
    },
    "next": "When is all this worth the work?",
    "steps": [
-    13,
-    14
+    21,
+    24
    ],
-   "still": "13.97"
+   "still": "24.97"
   },
   {
    "h": "When to shrink an index",
@@ -248,10 +257,10 @@
    "refs": [],
    "next": "The codes are now small, but the links between the neighbors keep their size. In w05d9, you look inside a vector database, and you see how this graph can live on a disk.",
    "steps": [
-    15,
-    17
+    25,
+    27
    ],
-   "still": "17.97",
+   "still": "27.97",
    "body": "Start with the memory that you have, and stop at the first line that fits:\n\n| Your index | Take |\n|---|---|\n| Fits into RAM, with room to grow | float32, no change |\n| Up to 2 times too large | `halfvec` |\n| 2 to 4 times too large | int8, or bits with a rescore if your database has no int8 |\n| More than 4 times too large | Bits or PQ, and always a rescore |\n\nThe index of Sam is 2.4 times too large, and pgvector has no int8. So he takes bits with a rescore.\n\nA larger server is an honest answer too. If 32 GB of RAM cost less than two days of your work, buy the RAM.\n\nAt one billion vectors, there is no choice. The numbers need 3,072 GB, and binary codes need only 96 GB. The links at M = 32 still need 256 GB, more than the codes.\n\nCheck these points before you ship:\n\n1. **Recall@10 is measured against exact search, on your own vectors.**\n2. The full vectors are still in the table or on a disk.\n3. The oversample factor is in the config, and not in the SQL text.\n4. A log line or a dashboard shows the size of the index and the time of a search.\n5. The old index still exists until the new one has worked for some days."
   }
  ],
@@ -276,7 +285,7 @@
     "say": "Check recall before you commit. Take 200 sample questions. Run exact search, and then int8 with and without a rescore. Accept int8 only if recall@10 meets your target, for example 0.95."
    },
    {
-    "say": "Binary needs only 2.2 GB. Hold it in reserve for growth, because it needs a rescore and a tuned oversample factor."
+    "say": "Binary needs only 2.2 GB by this sum. In Postgres, we measured about 4 GB, because of the page data. Hold it in reserve for growth, because it needs a rescore and a tuned oversample factor."
    },
    {
     "say": "Write the decision down with its numbers: the format, the memory, the recall and the oversample factor. Run the check again when the embedding model changes."
@@ -284,6 +293,12 @@
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w05/shrink_steps.py",
+   "src": "# w05/shrink_steps.py\n# How a small code stands for a vector, with numbers that you can check by hand. All vectors here are made up.\n# w05/shrink_index.py measures the same ways on 20,000 vectors of 768 numbers.\nLOW, HIGH = -0.12, 0.12                                       # the range of one number in the vector\nQUESTION = [0.9, 0.1]\nTEXTS = {\"right\": [0.8, -0.1], \"wrong\": [0.1, 0.9]}\nPIECE = [0.48, 0.25]                                          # one piece, and its list of typical pieces (as in pq_toy.py)\nTYPICAL = [[0.1, 0.1], [0.5, 0.2], [0.2, 0.6], [0.7, 0.7]]\n\n\ndef nearest_mark(number, marks):\n    \"\"\"How many steps from the start of the ruler? Returns the exact number of steps, the mark, and the number read back.\"\"\"\n    step = (HIGH - LOW) / (marks - 1)\n    steps = (number - LOW) / step\n    mark = round(steps)\n    return steps, mark, LOW + mark * step\n\n\ndef match(a, b):\n    \"\"\"The score with full numbers: multiply in pairs, and add the points.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef bits(vector):\n    \"\"\"One bit for each number: 1 if it is above zero, 0 if not.\"\"\"\n    return [int(x > 0) for x in vector]\n\n\ndef different(a, b):\n    \"\"\"The score with bits: how many are different? Fewer is better.\"\"\"\n    return sum(x != y for x, y in zip(bits(a), bits(b)))\n\n\ndef chance(texts, candidates, codes=4):\n    \"\"\"The right text has the best code. How likely does it get one of the places on the list?\"\"\"\n    return min(1, candidates / (texts / codes))\n\n\ndef most_similar(piece):\n    \"\"\"The number of the typical piece with the smallest distance.\"\"\"\n    return min(range(len(TYPICAL)), key=lambda i: sum((x - y) ** 2 for x, y in zip(piece, TYPICAL[i])))\n\n\nif __name__ == \"__main__\":\n    print(\"One number on a ruler: 0.031\")\n    for marks in (4, 256):\n        steps, mark, back = nearest_mark(0.031, marks)\n        print(f\"  {marks:3} marks: step {(HIGH - LOW) / (marks - 1):.5f}, {steps:.1f} steps, mark {mark}, \"\n              f\"back {back:.4f}, moved {abs(back - 0.031):.4f}\")\n\n    print(\"\\nThe question\", QUESTION, \"bits\", bits(QUESTION))\n    for name, text in TEXTS.items():\n        points = \" + \".join(f\"{x * y:.2f}\" for x, y in zip(QUESTION, text))\n        print(f\"  {name}: {points} = {match(QUESTION, text):.2f}   bits {bits(text)}, different {different(QUESTION, text)}\")\n    by_bits = sorted(TEXTS, key=lambda t: different(QUESTION, TEXTS[t]))\n    print(\"  first by bits:\", by_bits[0], \"  after the second look:\", max(by_bits, key=lambda t: match(QUESTION, TEXTS[t])))\n\n    print(\"\\nTwo bits, four codes\")\n    for texts, candidates in ((40, 30), (400, 30), (400, 100)):\n        print(f\"  {texts} texts, {texts // 4} with the best code, {candidates} candidates: chance {chance(texts, candidates):.0%}\")\n\n    i = most_similar(PIECE)\n    print(f\"\\nThe piece {PIECE}: number {i} in the list, back {TYPICAL[i]}\")\n    print(\"  bits of the piece\", bits(PIECE), \"  bits of the typical pieces\", [bits(t) for t in TYPICAL])\n",
+   "run": "uv run python w05/shrink_steps.py"
+  },
   {
    "lang": "python",
    "title": "w05/shrink_index.py",
@@ -320,14 +335,14 @@
  },
  "explain_back": {
   "prompt": "In 3 or 4 sentences, tell a teammate how to cut the memory of a vector index by 32 times. The search must still find the right chunks. Mention the rescore.",
-  "answer": "I keep binary or PQ codes in RAM, which are 32 times smaller than float32. A search with the codes finds a short list, 3 to 10 times longer than the number of results that I need. Then I rescore that list with the full vectors, which stay on disk. I measure recall@10 against exact search, and I raise the oversample factor until recall meets our target."
+  "answer": "I keep binary or PQ codes in RAM, which are 32 times smaller than float32. A bit knows only the side of zero, so the codes can put a wrong chunk first. So a search with the codes finds a list of candidates, 3 to 10 times longer than the number of results that I need. Then I rescore this list with the full vectors, which stay on disk. The rescore cannot bring back a chunk that is not on the list, so I measure recall@10 against exact search and raise the oversample factor."
  },
  "recap": [
   "The memory of an index is the numbers plus the links: 3,072 plus 128 bytes for each vector at 768 numbers and M = 16.",
   "int8 is 4 times smaller and loses little. Binary and PQ are 32 times smaller and lose more.",
-  "A rescore with the full vectors gets most of the loss back, so keep them on disk.",
+  "A bit knows only the side of zero, so bits can rank a wrong text first. A rescore with the full vectors repairs the order.",
   "In pgvector, you need a second index on `binary_quantize` and a search in two parts.",
-  "More rows need a longer list of candidates to keep the same recall.",
+  "A rescore cannot bring back a text that is not on the list. So more rows need a longer list.",
   "Measure recall@10 against exact search on your own vectors before you choose."
  ],
  "check": [

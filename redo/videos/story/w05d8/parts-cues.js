@@ -1,16 +1,2 @@
-// signs on the things that the voice explains, made by .work/audit/mark.py
-KIT.cues = {"2": [[6, "thirty", "bad", "39 GB", 1]],
- "3": [[3, "nobody", "bad", "400 full pages: too many", 1]],
- "4": [[1, "same", "bad", "But two flats can look the same", 1], [4, "misses", "bad", "Photos alone miss some", 1]],
- "5": [[6, "no", "bad", "A small code gives no sign", 1]],
- "7": [[6, "smaller", "good", "4 times smaller", 1]],
- "8": [[6, "enough", "good", "Often this is enough", 1]],
- "9": [[5, "smaller", "good", "Bits: 96 bytes", 1], [6, "same", "bad", "Both become the bit 1", 1]],
- "10": [[1, "lost", "bad", "42 %", 1], [6, "eighty", "good", "88 %", 1]],
- "11": [[3, "eight", "good", "tickets_bits 8 MB", 1], [6, "fits", "good", "10 million: 4 GB", 1]],
- "12": [[3, "fifty", "bad", "55 %", 1], [5, "ninety", "good", "99 %", 1]],
- "15": [[5, "lost", "good", "Recall in our test: 99.9 %", 1]],
- "14": [[6, "seventy", "bad", "Recall 77 %", 1]],
- "6": [[5, "not", "bad", "The links do not get smaller", 0]],
- "13": [[5, "ninety", "good", "=97 %", 0], [6, "product", "look", "Product quantization", 0]],
- "17": [[5, "right", "good", "The right ticket is back", 0]]};
+// signs on the things that the voice explains
+KIT.cues = {"2": [[6, "thirty", "bad", "39 GB", 1]], "3": [[3, "nobody", "bad", "400 full pages: too many", 1]], "4": [[1, "same", "bad", "But two flats can look the same", 1], [4, "misses", "bad", "Photos alone miss some", 1]], "5": [[6, "no", "bad", "A small code gives no sign", 1]], "6": [[5, "not", "bad", "The links do not get smaller", 0]], "8": [[10, "lost", "bad", "A small part is lost", 1]], "9": [[4, "smaller", "good", "4 times smaller", 1], [6, "only", "good", "=0.0004", 0]], "10": [[2, "change", "bad", "The order changed", 0], [7, "enough", "good", "Often this is enough", 1]], "12": [[8, "same", "bad", "0.05 and 0.4", 1]], "13": [[1, "lost", "bad", "42 %", 0], [9, "wins", "good", "The right text wins clearly", 0]], "14": [[6, "wins#1", "bad", "The bits choose the wrong text", 0], [7, "counts", "bad", "Almost zero, but a full bit", 0], [9, "not", "bad", "A bit does not know how far", 0]], "15": [[3, "first", "good", "=The right text##3", 0], [5, "out", "bad", "=Out", 0], [6, "cannot", "bad", "It cannot bring a text back", 0], [7, "longer", "good", "The list must be longer", 0]], "16": [[4, "eighty", "good", "88 %", 1], [5, "not", "bad", "Not on the list of 30", 0]], "17": [[3, "eight", "good", "8 MB", 1], [6, "fits", "good", "10 million: 4 GB", 1]], "18": [[3, "fifty", "bad", "55 %", 1]], "19": [[3, "on", "good", "The right text is on it", 0], [7, "out", "bad", "Out before the second look", 0], [9, "finds", "good", "100 places: the right text", 0]], "20": [[1, "ninety", "good", "99 %", 1]], "22": [[7, "cannot", "bad", "The same bits for all four", 0], [9, "large", "good", "The same size, but it knows", 0]], "23": [[5, "ninety", "good", "=97 %", 0]], "24": [[6, "seventy", "bad", "Recall 77 %", 1]], "25": [[4, "not", "bad", "Sam: 19.5 GB, but he has 16 GB", 0], [5, "lost", "good", "Recall in our test: 99.9 %", 1]], "27": [[5, "right", "good", "The right ticket is back", 0]]};

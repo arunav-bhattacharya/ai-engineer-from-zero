@@ -4,7 +4,7 @@
  "title": "Shrinking vectors",
  "style": 2,
  "claim": "Use small codes to find candidates, and full vectors to rank them. Then measure the recall.",
- "idea": "Sam is the developer of a help bot. Its search index is too large for the memory of the server. He makes it smaller, good results are lost, and a second look with the full vectors brings them back. The comparison comes one time, near the start: small photos and full pages of flats. After it, the story is only his work: one byte, one bit, the rescore in Postgres, and the test again when the index grows.",
+ "idea": "Sam is the developer of a help bot. Its search index is too large for the memory of the server. He makes it smaller, good results are lost, and a second look with the full vectors brings them back. The comparison comes one time, near the start: small photos and full pages of flats. Then the film builds each code by hand: a number finds its mark on a ruler, two tiny vectors show how bits choose the wrong text and how the second look repairs it, four codes show why a list of thirty gets too short, and one piece finds its number in a list. The rest is the work of Sam: the rescore in Postgres, and the test again when the index grows.",
  "map": [
   [
    "The small codes in memory",
@@ -21,10 +21,13 @@
  ],
  "limits": [
   "Sam sees that a photo is not clear. A small code gives no sign of its loss. Step 5 says it.",
-  "All recall numbers are real runs on the synthetic test index of the lesson (labs/w05/shrink_index.py). Steps 11 and 12 are a real run of the same vectors in Postgres 18.7 with pgvector 1.0.0. Real vectors give other numbers.",
-  "The range of the third number in step 7 is an example. The number of flats is an example."
+  "All recall numbers are real runs on the synthetic test index of the lesson (labs/w05/shrink_index.py). Steps 17, 18 and 20 are a real run of the same vectors in Postgres 18.7 with pgvector 1.0.0. Real vectors give other numbers.",
+  "The range of the third number in steps 7 to 9 is an example, the same as on the page. The number of flats is an example.",
+  "Made up: the two texts in steps 13 to 15, the four codes in step 19 and the piece in step 22 (its list is the first list of labs/w05/pq_toy.py). labs/w05/shrink_steps.py calculates all of them.",
+  "The two small vectors do not have the length one. With a division by the lengths, the order is the same.",
+  "In the example with four codes, the texts are the same number for each code. Real codes are not so equal, and exact draws are rare. The effect is the same: more texts have few different bits."
  ],
- "poster": "10.5",
+ "poster": "16.3",
  "fine": [
   "string",
   "meaning",
@@ -54,19 +57,19 @@
    5
   ],
   "job": [
-   8,
-   12
+   10,
+   20
   ],
   "where": [
    2,
-   11,
-   13
+   17,
+   23
   ],
   "when": [
-   15
+   25
   ],
   "dos": [
-   16
+   26
   ],
   "open": [
    1
@@ -77,17 +80,31 @@
     6
    ],
    "how one byte can hold a number": [
-    7
-   ],
-   "what recall is": [
-    8
-   ],
-   "one bit, and how two vectors are compared": [
+    7,
     9
    ],
-   "small codes first, then full vectors": [
-    10,
+   "what recall is": [
+    10
+   ],
+   "one bit, and how two vectors are compared": [
+    11,
     12
+   ],
+   "why bits choose the wrong text": [
+    13,
+    14
+   ],
+   "why a second look repairs it, and when it cannot": [
+    15,
+    16
+   ],
+   "why more pieces need a longer list": [
+    18,
+    20
+   ],
+   "why a number from a list keeps more than bits": [
+    21,
+    23
    ]
   }
  },
@@ -168,21 +185,68 @@
   },
   {
    "title": "One byte for each number",
-   "picture": "A ruler with 256 marks. One number moves to the nearest mark, and only the mark is stored.",
+   "picture": "One number as four bytes, then as one byte. A ruler with 256 marks from -0.12 to 0.12, and one number that moves to the nearest mark. At the end the ruler becomes short: only four marks stay.",
    "lines": [
     "The first way to save memory is gentle: store each number in one byte, not in four.",
     "One byte holds two hundred fifty-six different values, so think of a ruler with that many marks.",
     "Look at the third number: it is always between minus zero point one two and zero point one two.",
     "So the ruler covers only this range, and each number moves to the nearest mark.",
-    "For example, zero point zero three one goes to mark one hundred sixty.",
-    "The computer stores only this mark, and the vector is four times smaller."
+    "But how does a number find its mark? Try it first with a very small ruler."
    ]
   },
   {
+   "title": "A small ruler with four marks",
+   "picture": "A ruler from -0.12 to 0.12 with the marks 0, 1, 2, 3 and three equal steps of 0.08. The number 0.031 stands on it as a dot. A bracket from the start to the dot: 0.151. Then 1.9 steps, the dot moves to mark 2. Going back: two steps, 0.04. The gap to 0.031 is small and red.",
+   "lines": [
+    "Take the same range, but only four marks. Their numbers are zero, one, two and three.",
+    "The range is zero point two four long, and between four marks are three steps.",
+    "So divide by three. One step is zero point zero eight.",
+    "Now put the number zero point zero three one on this ruler. How far is it from the start?",
+    "The start is minus zero point one two. So the distance is zero point one five one.",
+    "Then divide the distance by one step. The result says how many steps fit: about one point nine.",
+    "The nearest mark is two, so the computer stores only a two.",
+    "To read the number again, it goes two steps from the start. Two steps are zero point one six.",
+    "Minus zero point one two plus zero point one six is zero point zero four.",
+    "The true number was zero point zero three one. So a small part is lost."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.7,
+    "3": 0.8,
+    "4": 1.0,
+    "5": 0.8,
+    "6": 0.9,
+    "7": 0.8,
+    "8": 0.5,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "The same with one byte",
+   "picture": "The long ruler again with 256 marks. The dot 0.031 goes to mark 160. Going back: 0.0306. Two gaps side by side: 0.009 with four marks, 0.0004 with 256 marks. Then the row of 768 numbers, each one a byte.",
+   "lines": [
+    "One byte gives two hundred fifty-six marks, so the steps are much smaller now.",
+    "The calculation is the same: the distance from the start, divided by one step.",
+    "For example, zero point zero three one goes to mark one hundred sixty.",
+    "The computer stores only this mark, and the vector is four times smaller.",
+    "Go back from this mark, and you get zero point zero three zero six.",
+    "So the number moved by only zero point zero zero zero four.",
+    "The database keeps the start and the step one time for each place in the vector."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "4": 0.5,
+    "5": 0.7,
+    "6": 0.9
+   }
+  },
+  {
    "title": "What does it cost?",
-   "picture": "Twelve results as blocks, one of them falls out. The recall as a number.",
+   "picture": "Twelve results as blocks, one of them falls out. The recall as a number. Two results with almost the same score change places.",
    "lines": [
     "Each number moved a little, so is the search still good?",
+    "If two results have almost the same score, a small move can change their order.",
     "Sam asks two hundred test questions, and for each one he knows the true best ten results.",
     "He counts how many of these ten the smaller index still finds. This share is called recall.",
     "With one byte for each number, the recall is about ninety-two percent.",
@@ -192,26 +256,121 @@
   },
   {
    "title": "One bit for each number",
-   "picture": "Eight numbers turn into eight bits. Two vectors stand one above the other, and two bits are different.",
+   "picture": "A ruler with only two marks: above zero, and not. Eight numbers fall on it one after the other and turn into eight bits. Below them: 32 bytes before, 1 byte now.",
    "lines": [
     "Now the hard way: store only one bit for each number.",
+    "This is a ruler with only two marks.",
     "The bit is one if the number is above zero, and it is zero if not.",
     "Take eight numbers of a vector: they become eight bits, and that is only one byte.",
+    "With full numbers, these eight need thirty-two bytes."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "Compare by counting",
+   "picture": "At the top two full vectors, number by number: same sign gives a plus, different sign gives a minus. Below them the bits of the two vectors, one above the other, and two bits are different.",
+   "lines": [
+    "But how can a program compare two texts with only bits?",
+    "With full numbers, the search multiplies the two lists in pairs, and adds the points.",
+    "Two numbers on the same side of zero give points. Two numbers on different sides take points away.",
+    "A bit keeps only the side. So each different bit is a sign that points go away.",
     "To compare two vectors, the computer counts the bits that are different. Here, two are different.",
+    "Fewer different bits mean a better match.",
     "This is very fast, and the vector is thirty-two times smaller.",
     "But a large and a tiny number get the same bit. Pause, and make a guess: what is the recall?"
-   ]
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "3": 0.8,
+    "4": 0.7,
+    "6": 0.7,
+    "8": 1.5
+   }
+  },
+  {
+   "title": "A small example with full numbers",
+   "picture": "The number 42 percent. Then a table with two columns: the question 0.9 and 0.1, the right text 0.8 and -0.1, the wrong text 0.1 and 0.9. Row by row the products and the sum: 0.72 - 0.01 = 0.71 and 0.09 + 0.09 = 0.18. The right text gets the green sign.",
+   "lines": [
+    "With the bits alone, the recall is only forty-two percent: more than half of the results are lost.",
+    "Why so many? Take a small example, with only two numbers for each text.",
+    "The question has zero point nine and zero point one.",
+    "The right text has zero point eight and minus zero point one.",
+    "The first numbers: zero point nine times zero point eight is zero point seven two.",
+    "The second numbers: zero point one times minus zero point one is minus zero point zero one.",
+    "Together, the right text gets zero point seven one.",
+    "The wrong text has zero point one and zero point nine. Both products are zero point zero nine.",
+    "Together, it gets zero point one eight. So the right text wins clearly."
+   ],
+   "more": {
+    "1": 0.9,
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 0.6,
+    "7": 0.9,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "The bits choose the wrong text",
+   "picture": "The same table, and each number turns into a bit: question 1 1, right text 1 0, wrong text 1 1. The count of different bits: 1 and 0. The wrong text moves to the first place, red sign. Then -0.1 and its bit from near: almost zero, but a full bit.",
+   "lines": [
+    "Now store the same three lists as bits.",
+    "The question has two numbers above zero. So its bits are one and one.",
+    "The right text has a number below zero in the second place. So its bits are one and zero.",
+    "The wrong text has the bits one and one.",
+    "Count the different bits. Which text wins now?",
+    "The right text has one different bit, and the wrong text has none. So the wrong text wins.",
+    "Why? Minus zero point one is almost zero. But its bit counts as much as each other bit.",
+    "And zero point one gets the same bit as zero point nine.",
+    "A bit knows the side of zero, but not how far away the number is."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 1.7,
+    "6": 1.0,
+    "7": 0.8,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "The second look repairs it",
+   "picture": "The two texts on a short list, sorted by bits: wrong, right. The full numbers come back, the scores 0.18 and 0.71 appear, and the two texts change places, green sign. Then the list gets only one place: the right text falls out and turns to clay.",
+   "lines": [
+    "Now comes the second look, as with the flats.",
+    "Keep both texts, and read their full numbers again.",
+    "The scores are zero point one eight and zero point seven one. So the right text is first again.",
+    "But what happens if the list has only one place?",
+    "Then only the wrong text is on it, and the right text is out.",
+    "The second look can sort the list again. But it cannot bring back a text that is not on it.",
+    "So this list must be longer than the result."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "3": 0.9,
+    "4": 1.6,
+    "5": 0.7,
+    "6": 0.8
+   }
   },
   {
    "title": "First the bits, then the full vectors",
    "picture": "The small codes in a tray of glass, the disk with the full vectors, thirty candidates and ten results.",
    "lines": [
-    "With the bits alone, the recall is only forty-two percent: more than half of the results are lost.",
-    "Now comes the second look, as with the flats.",
     "The search uses the bits to find thirty results, not only ten. They are called candidates.",
     "Then it reads the full vectors of these thirty from the disk, and it ranks them again.",
     "This second step has the name rescore, and only the best ten stay.",
-    "Now the recall is eighty-eight percent, and only the small codes and the links stay in memory."
+    "Now the recall is eighty-eight percent, and only the small codes and the links stay in memory.",
+    "What is still lost? These are good results that the bits did not put on the list of thirty."
    ]
   },
   {
@@ -228,28 +387,105 @@
   },
   {
    "title": "The index grows",
-   "picture": "The tray gets longer, the good result lies outside of the first thirty. With one hundred candidates it is inside.",
+   "picture": "The tray gets longer, and the good result lies outside of the first thirty.",
    "lines": [
     "Sam is careful, so he loads more tickets and runs the same test again.",
     "Now the index has fifty thousand pieces, and he changed nothing else.",
     "The recall falls from eighty-eight to fifty-five percent. Why?",
-    "More pieces mean more near neighbors, so a good result is often not in the best thirty.",
-    "So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.",
-    "With an older pgvector, the search stops at forty results, so raise this limit there.",
-    "And for ten million pieces, he must measure again and find the right number."
+    "More pieces mean more near neighbors, so a good result is often not in the best thirty."
    ]
   },
   {
+   "title": "Why are thirty not enough?",
+   "picture": "Four boxes, one for each code: 1 1, 1 0, 0 1, 0 0. First 10 dots in each box, and a frame with 30 places holds the full box 1 1. Then 100 dots in each box: only 30 of them fit, and the right one is outside, in clay. With a frame of 100 it is inside, green sign.",
+   "lines": [
+    "Look at a small example again. Two numbers give two bits, so only four codes exist.",
+    "Take forty texts, ten for each code. The right text is in the group with the best code.",
+    "A list of thirty has room for all ten. So the right text is on it.",
+    "Now take four hundred texts. Then one hundred texts share the best code.",
+    "They have the same bits. So for the search, they are all equal.",
+    "Only thirty of them get a place. What is the chance for the right text?",
+    "Thirty of one hundred. So in most cases, it is out before the second look.",
+    "Only the full vectors can tell them apart, but the search reads them only for the list.",
+    "With one hundred places, all of them are on the list, and the second look finds the right text.",
+    "A real vector has many more bits. But there too, more texts come near the question."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.7,
+    "6": 1.7,
+    "7": 1.0,
+    "8": 0.7,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "A longer list",
+   "picture": "The tray with the long index. The frame grows from 30 to 100 places, and the good result is inside. The recall goes from 55 to 99 percent. Then the setting ef_search for an older pgvector, and the index of ten million pieces with a question mark.",
+   "lines": [
+    "So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.",
+    "With an older pgvector, the search stops at forty results, so raise this limit there.",
+    "And for ten million pieces, he must measure again and find the right number."
+   ],
+   "more": {
+    "1": 0.8
+   }
+  },
+  {
    "title": "Numbers from a list",
-   "picture": "A vector is cut into pieces. Each piece finds the most similar one in the codebook, and only its place is stored.",
+   "picture": "A vector is cut into 96 pieces. Each piece finds the most similar one in its list, and only the number of this one is stored.",
    "lines": [
     "Two more ways exist, and you meet them in other search databases.",
     "The first one cuts a vector into ninety-six small pieces.",
     "For each place in the vector, it learns a list of typical pieces. These lists are the codebook.",
-    "Then it stores one byte for each piece: the number of the most similar piece in its list.",
+    "Then it stores one byte for each piece: the number of the most similar piece in its list."
+   ]
+  },
+  {
+   "title": "One piece by hand",
+   "picture": "A piece with 0.48 and 0.25, and its list with four typical pieces, numbers 0 to 3: 0.1 0.1, 0.5 0.2, 0.2 0.6, 0.7 0.7. Number 1 lights up. Then two columns: the number gives back 0.5 and 0.2, the bits 1 1 give back only above zero, and all four typical pieces have the bits 1 1.",
+   "lines": [
+    "Take one small piece with two numbers: zero point four eight and zero point two five.",
+    "Its list has four typical pieces, with the numbers zero to three.",
+    "The most similar piece is zero point five and zero point two. It has the number one.",
+    "So the computer stores only this number. For four different numbers, two bits are enough.",
+    "Now store the same piece with one bit for each number. This takes two bits too.",
+    "Both numbers are above zero, so the bits are one and one.",
+    "But all four typical pieces have these bits. So the bits cannot tell them apart.",
+    "The number from the list gives back zero point five and zero point two, near the true piece.",
+    "The code has the same size, but it also knows how large the numbers are."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.8,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.5,
+    "7": 0.9,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "Where the lists come from",
+   "picture": "Many pieces as dots in groups, and the middle of each group becomes a typical piece. Then 96 bytes for a vector, the same as the bits, and the recall 97 percent. The name product quantization, and the settings of Qdrant.",
+   "lines": [
+    "A real list has two hundred fifty-six typical pieces, because one byte has so many values.",
+    "A program makes them from your own vectors.",
+    "It puts similar pieces into groups, and the middle of each group is a typical piece.",
+    "Here, a piece has eight numbers and takes one byte. Eight bits take one byte too.",
     "It is as small as the bits, but on this test it finds more: ninety-seven percent with a rescore.",
     "Its name is product quantization. Use it when your database has it, for example Qdrant."
-   ]
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.8
+   }
   },
   {
    "title": "Fewer numbers",
@@ -302,5 +538,6 @@
     "Now ask your own database for the size of its index, and calculate it for ten times more data."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
