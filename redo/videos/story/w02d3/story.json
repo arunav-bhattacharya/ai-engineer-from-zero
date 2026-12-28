@@ -26,9 +26,10 @@
  "limits": [
   "A cook can ask about a gap. A model answers from what is left, and it sounds sure.",
   "The two answers come from a small model on a laptop (qwen3.5:4b, temperature 0). It got the last four notes, and then the five notes that a small embedding model put first. The notes in that run are shorter than the 450 tokens of the example.",
-  "The cut is a measured run: a prompt of 6,032 tokens, a window of 4,096, and 2,051 tokens kept. The sizes of the call, the log lines and the picture of /context are examples."
+  "The cut is a measured run: a prompt of 6,032 tokens, a window of 4,096, and 2,051 tokens kept. The sizes of the call, the log lines and the picture of /context are examples. The chat of steps 9 to 12 is an example too: 500 tokens of instructions, 60 for a question, 250 for an answer (labs/w02/window_steps.py). Call 13 is the first one with a text that is longer than the window. The answer needs room too, so call 12 is already tight.",
+  "The memory in step 15 is calculated for Llama 3.1 8B with 16-bit numbers: 128 KB for each token, 0.5 GB for 4,096 tokens, 16 GB for 131,072. One GB is 1,024 MB here. The model of Grace has other sizes, and some servers store these numbers in a smaller form."
  ],
- "poster": "13.7",
+ "poster": "18.7",
  "fine": [
   "volunteer",
   "whiteboard",
@@ -45,19 +46,19 @@
    5
   ],
   "job": [
-   12,
-   14
+   17,
+   19
   ],
   "when": [
-   15
+   20
   ],
   "dos": [
-   16
+   21
   ],
   "where": [
    2,
-   10,
-   12
+   13,
+   17
   ],
   "hard": {
    "what one call holds": [
@@ -69,13 +70,17 @@
    ],
    "why a cut has no error": [
     8,
-    12
+    17
    ],
    "a chat sends everything again": [
-    9
+    9,
+    12
+   ],
+   "why a bigger window needs memory": [
+    15
    ],
    "plan what goes in": [
-    13
+    18
    ]
   },
   "open": [
@@ -191,15 +196,77 @@
   },
   {
    "title": "A chat sends everything again",
-   "picture": "Bars for the questions of one chat. Each bar is longer, because the old text goes along.",
+   "picture": "The app saves the chat, and all of it goes to the model again. Then the example: instructions 500, one question 60, one answer 250. Note: example numbers.",
    "lines": [
     "Twelve notes can fill a window, and a long chat can fill it too.",
     "You know the reason: the model keeps nothing from the last call.",
     "So the app saves the chat, and it sends all of it again with each new question.",
-    "In our example, question one sends six hundred tokens, and question twenty over six thousand.",
+    "Look at an example chat. Its instructions have five hundred tokens.",
+    "Each question has sixty tokens.",
+    "And each answer has two hundred and fifty."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.3,
+    "5": 0.3,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Four calls, by hand",
+   "picture": "Four rows grow from top to bottom. Call 1: 500 + 60 = 560. Call 2: the 560 again, plus 250 and 60 = 870. Call 3: 1,180. Call 4: 1,490. The old part of each row is grey, the new part is blue.",
+   "lines": [
+    "Call one sends the instructions and the first question.",
+    "Five hundred plus sixty is five hundred and sixty tokens.",
+    "Call two sends all of this again. It also sends the first answer and the second question.",
+    "Two hundred and fifty plus sixty is three hundred and ten more.",
+    "So call two sends eight hundred and seventy tokens.",
+    "Each next call adds the same three hundred and ten. How much does call three send?",
+    "Eight hundred and seventy plus three hundred and ten is one thousand one hundred and eighty.",
+    "And call four sends one thousand four hundred and ninety."
+   ],
+   "more": {
+    "2": 0.7,
+    "4": 0.6,
+    "5": 0.9,
+    "6": 1.8,
+    "7": 0.9,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "Why the sum grows so fast",
+   "picture": "The four rows together: 4,100 tokens sent, but the full chat has only 1,490. The first question lights up in all four rows. The part that is new in each row is small.",
+   "lines": [
+    "Together, the four calls send four thousand one hundred tokens.",
+    "But the chat is short. Call four has all text so far, less than one thousand five hundred tokens.",
+    "Why is the sum so much larger? Each of the four calls sends the first question.",
+    "Three of them send the second question, and only one sends the last question.",
+    "So most of the tokens are old text that you send again."
+   ],
+   "more": {
+    "1": 0.7,
+    "2": 0.8,
+    "4": 0.5,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "The call that does not fit",
+   "picture": "The rows go on, each one 310 longer. Row 13 has 4,280 and goes over the edge of the window of 4,096, with a red sign. Then row 20 with 6,450, and the sum of all twenty: 70,100.",
+   "lines": [
+    "Now let the chat go on, with three hundred and ten more tokens in each call.",
+    "Call thirteen sends more than four thousand two hundred tokens.",
+    "The window of Grace is smaller than that, so this call does not fit.",
+    "And call twenty sends over six thousand.",
     "All twenty together send seventy thousand tokens, and a paid service counts each one.",
     "So a chat that worked in the morning can lose its first lines in the afternoon."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.9,
+    "5": 0.7
+   }
   },
   {
    "title": "Your coding assistant has a window too",
@@ -216,11 +283,44 @@
   },
   {
    "title": "Is a bigger window the answer?",
-   "picture": "Three window sizes as bars. Under them the study: a few right pages against a pile of pages.",
+   "picture": "Three window sizes as bars: 4,096, 32,768 and 262,144. The setting num_ctx, and the label: needs more memory.",
    "lines": [
     "Can Grace take a bigger window for her app? Sometimes that is the right step.",
     "In Ollama, the window is a setting, and a small computer starts with four thousand tokens.",
-    "Her model allows over two hundred thousand, but a bigger window needs more memory.",
+    "Her model allows over two hundred thousand, but a bigger window needs more memory."
+   ],
+   "more": {
+    "3": 0.3
+   }
+  },
+  {
+   "title": "Why a window needs memory",
+   "picture": "One token gets a small list of saved numbers: 128 KB. Eight of them fill one megabyte. Then the window of 4,096 tokens: half a gigabyte. A second bar, 32 times as long: 16 GB. Note: one open model with eight billion numbers.",
+   "lines": [
+    "Why does it need more memory? The model writes its answer token by token.",
+    "For each new token, it looks at all tokens in the window again.",
+    "So for each token in the window, it keeps a list of numbers in memory.",
+    "Take one open model as an example. One token needs one hundred and twenty-eight kilobytes.",
+    "Eight tokens need eight times as much. That is one megabyte.",
+    "Four thousand tokens are five hundred times eight tokens.",
+    "So this window needs about five hundred megabytes. That is half a gigabyte.",
+    "Now make this window thirty-two times larger. How much memory does it need?",
+    "It needs thirty-two times as much. Thirty-two halves are sixteen gigabytes.",
+    "The model itself needs memory too. So a small computer starts with a small window."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.8,
+    "7": 0.9,
+    "8": 1.7,
+    "9": 1.0
+   }
+  },
+  {
+   "title": "More text, better answers?",
+   "picture": "The study: a few right pages against a pile of pages. Then the name context rot.",
+   "lines": [
     "And more text does not always give a better answer.",
     "One study tested eighteen models with questions about old chats.",
     "Three hundred tokens of the right text gave better answers than a hundred thousand of everything.",
@@ -309,5 +409,6 @@
     "Write down the size of its window, the tokens that you send, and the tokens that the model reads."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

@@ -1,19 +1,21 @@
-/* Steps 1 to 8: the wrong date, the call, the kitchen (one time), the window, what must fit, the cut, the long chat */
+/* Steps 2 to 8: the wrong date, the call, the kitchen (one time), the window, what must fit, the cut */
 (function () {
   var k = KIT, S = k.S, t = k.t3, w = k.work, u = k.dv, KP = w.KP, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, C3 = t.C;
   var badt = { c: 'badt', s: w.bold };
 
   // step 2: the issue, the notes of the case, the log
   S[2] = function () {
+    k.dir = 'support-app';
     var s = '', PX = 88, X = 356, W = 420, DX = 804, DW = 384, Y = function (i) { return 196 + i * 35; };
     s += w.phone(PX, 106, 238, { on: 0, now: ['1@app'] }) + w.chat(PX, 106, 238, [{ me: 1, t: 'When does my refund come?', o: { on: 1, wait: '@app' } }, { t: ['7–10', 'business days'], o: { on: 1, now: ['3@answer'], wait: '@card' } }]);
     s += w.who('Grace', 930, 470, 2.4, { on: 0, off: '4@opens', now: ['1@grace'] });
     s += w.issue(X, 106, W, 266, 'Wrong refund date', 31, { on: 2, now: ['2@issue'], wait: '@waits' }, { by: 'this morning' }) + w.comment(X + 16, 236, W - 32, 'support', [['App', '7–10 business days', { on: 3, now: ['3@answer'], wait: '@answer' }, '#8E4636'], ['Agent', 'June 12', { on: 3, now: ['3@agent'], wait: '@agent' }, '#4C7A57']], { on: 2, wait: '@github' });
     s += w.win(DX, 106, DW, 508, 'Database: 12 notes', 'data', { on: 4, now: ['4@database'], wait: '@opens+350' });
     t.NOTES.forEach(function (n, i) { s += part('<rect class="hl" x="' + (DX + 10) + '" y="' + (Y(i) - 17) + '" width="' + (DW - 20) + '" height="34" rx="6"/>' + text(DX + 52, Y(i) + 8, i + 1, { a: 'end', c: 'k' }) + text(DX + 70, Y(i) + 8, n, i === 2 ? B : {}), KP({ on: 4, now: i === 2 ? ['4@three', '6@three'] : [], wait: L(4, '@case', 0) + i * 70 })); });
-    s += w.term(X, 388, W, 226, 'app.log', { on: 5, now: ['5@log'], wait: '@log' });
-    ['$ tail -4 app.log', 'issue 31: case opened', 'notes sent: 12', 'answer: 200 OK', 'errors: 0'].forEach(function (l, i) { s += w.cmd(X + 12, 453 + i * 34, W - 24, l, { on: 5, now: i === 4 ? ['5@no'] : i === 2 ? ['6@twelve'] : [], wait: L(5, '@log', 0) + 250 + i * 200 }); });
-    return { s: s, dy: 4 };
+    s += w.term(X, 388, W, 226, 'Terminal', { on: 5, now: ['5@log'], wait: 0 });
+    s += w.typ('ty2', X + 12, 453, W - 24, '$ tail -4 app.log', { on: 5, wait: 0 }, 260, 44);
+    ['', 'issue 31: case opened', 'notes sent: 12', 'answer: 200 OK', 'errors: 0'].forEach(function (l, i) { if (i) s += w.cmd(X + 12, 453 + i * 34, W - 24, l, { on: 5, now: i === 4 ? ['5@no'] : i === 2 ? ['6@twelve'] : [], wait: L(5, '@log', 0) + 250 + i * 200 }); });
+    return k.typed({ s: s, dy: 4 }, 6);
   };
 
   // step 3: one call, the model, the answer; and then the next call
@@ -23,11 +25,11 @@
     [['Instructions', '“Use the notes. Be short.”', 176, C3.ins, 3, '@instructions', '@use'], ['12 notes of the case', '“Refund by June 12”, and 11 more', 270, C3.note, 4, '@twelve', '@case'], ['The question', '“When does my refund come?”', 364, C3.q, 4, '@question', '@customer']].forEach(function (r) {
       s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (r[2] - 5) + '" width="' + (W - 20) + '" height="90" rx="13"/><rect x="' + (X + 16) + '" y="' + r[2] + '" width="' + (W - 32) + '" height="80" rx="10" fill="' + r[3] + '"/>' + text(X + 34, r[2] + 34, r[0], B), KP({ on: 1, now: [r[4] + r[5]], wait: L(1, '@text', 0) + (r[2] - 176) * 4 })) + w.txt(X + 34, r[2] + 65, r[1], { on: 1, wait: L(1, '@text', 0) + (r[2] - 176) * 4 });
     });
-    s += w.net(NX, CY - 30, 1, 'n2', { on: 1, now: ['1@model', '5@model', '7@nothing'], wait: '@model' }, 'Model');
+    s += k.llm(NX, CY - 26, 1.1, 'n2', { on: 1, now: ['1@model', '5@model', '7@nothing'], wait: '@model' });
     s += w.ar('M524,' + CY + ' H566', [578, CY], { on: 5, now: ['5@reads'], wait: '@reads' }) + w.ar('M758,' + CY + ' H860', [872, CY], { on: 5, now: ['5@writes'], wait: '@writes' }, GREEN);
     s += w.phone(884, 106, 264, { on: 1, wait: '@app' }, { h: 390 }) + w.chat(884, 106, 264, [{ me: 1, t: 'When does my refund come?', o: { on: 1, now: ['4@question'], wait: '@app+400' } }, { t: ['7–10', 'business days'], o: { on: 5, now: ['5@answer'], wait: '@answer' } }]) + part(label(1016, 416, 'This is in no note', null, { cls: 'badt' }), { on: 6, now: ['6@only'], wait: '@only' });
     s += u.duo(X, 516, 420, 'All that the model knows', 'Only the text of this call', { on: 6, now: ['6@text'], wait: '@knows' }) + u.duo(540, 516, 288, 'After the answer', 'It keeps nothing', { on: 7, now: ['7@nothing'], wait: '@after' }) + u.duo(852, 516, 332, 'The next call', 'All the text again', { on: 7, now: ['7@next'], wait: '@next' });
-    return { s: s, dy: 6, go: { 5: function (mv) { k.pulse('n2', mv, [L(5, '@reads', 0)]); } } };
+    return { s: s, dy: 6 };
   };
 
   // step 4: the kitchen
@@ -149,17 +151,5 @@
       },
       7: function (mv) { rest(7); v.glow('g8wr', mv, L(7, '@answers', 100), 1700); var p = off(note(2), 2), a = L(7, '@note', 100); v.move('g8x2', mv, [[0, p], [a, p, v.IO], [a + 280, Object.assign({}, p, { y: p.y - 12, z: 50 }), v.IO], [a + 700, p]]); }
     } };
-  };
-
-  // step 9: a chat sends everything again
-  S[9] = function () {
-    var s = '', X = 96, CW = 396, BX = 540, T = [[1, 560], [5, 1800], [10, 3350], [15, 4900], [20, 6450]], w5 = L(4, '@one', 0), w6 = L(4, '@twenty', 0), M = [['Question 1', C3.q, 0], ['Answer 1', C3.ans, 0], ['Question 2', C3.q, 0], ['Answer 2', C3.ans, 0], ['Question 3', NAVY, 1]];
-    s += w.phone(X + 28, 106, 340, { on: 0 }, { h: 420 }) + w.chat(X + 28, 106, 340, M.map(function (m, i) { return { me: i % 2 === 0, t: m[0], o: { on: m[2] ? 3 : 1, now: m[2] ? ['3@new'] : ['3@all'], wait: m[2] ? '@new' : 300 + i * 200 } }; }), { at: 100, gap: 11 });
-    s += w.card(X, 546, CW, ['The model keeps nothing', 'So question 3 sends all five'], { on: 2, now: ['2@nothing', '3@again'], wait: '@model' });
-    s += part('<rect class="sheet" x="' + BX + '" y="112" width="644" height="406" rx="12"/>' + text(BX + 28, 152, 'Question', B) + text(BX + 616, 152, 'Tokens sent', { a: 'end', s: w.bold }) + '<path d="M' + BX + ',172 H' + (BX + 644) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 3, now: [], wait: '@sends' }));
-    s += T.map(function (r, i) { var y = 216 + i * 62, W = 450 * r[1] / 6450; return part(text(BX + 62, y + 8.2, r[0], { a: 'end' }) + '<rect class="bar" x="' + (BX + 84) + '" y="' + (y - 19) + '" width="' + W + '" height="38" rx="6"/>' + text(BX + 84 + W + 12, y + 8.2, r[1].toLocaleString('en-US')), KP({ on: 4, now: i === 0 ? ['4@one'] : i === 4 ? ['4@twenty'] : [], wait: i === 0 ? 200 : w5 + (w6 - w5) * i / 4 })); }).join('');
-    s += w.card(BX, 546, 310, ['All 20 together', '70,100 tokens'], { on: 5, now: ['5@seventy'], wait: '@together' }) + w.card(BX + 334, 546, 310, ['In a full window', 'the first lines go'], { on: 6, now: ['6@lose'], wait: '@lose' }, BAD);
-    s += w.note(BX + 616, 506, 'Example numbers', { on: 4, wait: '@example' }, 'end');
-    return { s: s, dy: 0 };
   };
 })();
