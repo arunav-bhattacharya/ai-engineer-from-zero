@@ -4,18 +4,20 @@
   var P0 = function (x, y) { return { x: x, y: y, z: 0, rx: -10, ry: 0 }; };
 
   S[2] = function () {
+    k.dir = 'bill-app'; var T4 = k.when(4, '@plays', 0) - 700;
     var s = w.who('Kate', 176, 240, 1.5, { on: 0, now: ['1@kate'] });
     s += u.duo(300, 108, 430, 'The voice agent', 'It pays bills by phone', { on: 1, now: ['1@agent'], wait: '@agent' }, NAVY) + u.duo(754, 108, 430, '48 payment requests', 'Spoken by six computer voices', { on: 2, now: ['2@requests'], wait: '@eight' }, TEAL, { on: 2, wait: '@spoken' });
     s += [['Quiet room', '@quiet'], ['Phone line', '@phone'], ['Loud street', '@loud']].map(function (q, i) { return t.box(300 + i * 298, 256, 288, ['chat', 'serve', 'web'][i], q[0], { on: 3, now: ['3' + q[1]], wait: q[1] }); }).join('');
-    s += u.shell(X, 356, W, 5, 'Terminal: pay at once, 48 calls on each line', [['$ uv run python voice_errors.py', { on: 4, now: ['4@these'], wait: '@these' }], ['line          paid right  paid wrong  no clear number', { on: 4, wait: '@pays' }], ['quiet room            37           2                9', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad'], ['phone line            30           1               17', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad'], ['loud street           24           3               21', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad']], { on: 4, wait: 0 });
-    s += t.tag('6 wrong payments, and no error message', 640, 618, { on: 5, now: ['5@error'], wait: '@error' });
-    return { s: s, dy: 0 };
+    s += w.term(X, 356, W, 58 + 5 * 35, 'Terminal of Kate: 48 calls on each line', { on: 4, now: [], wait: 0 }) + w.typ('t2', X + 12, 424, W - 24, '$ uv run python voice_errors.py', { on: 4, now: ['4@plays'], wait: 0 }, T4, 46) + [['line          paid right  paid wrong  no clear number', { on: 5, now: ['5@these'], wait: '@these' }], ['quiet room            37           2                9', { on: 5, now: ['5@wrong'], wait: '@six' }, 1], ['phone line            30           1               17', { on: 5, now: ['5@wrong'], wait: '@six' }, 1], ['loud street           24           3               21', { on: 5, now: ['5@wrong'], wait: '@six' }, 1]].map(function (q, i) { return w.cmd(X + 12, 459 + i * 35, W - 24, q[2] ? '<tspan fill="#FFA39A">' + q[0] + '</tspan>' : q[0], q[1], q[2]); }).join('');
+    s += t.tag('The texts are in a file', 640, 618, { on: 4, off: 5, now: ['4@file'], wait: '@texts' }) + t.tag('6 wrong payments, and no error message', 640, 618, { on: 6, now: ['6@error'], wait: '@error' });
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   S[3] = function () {
     var s = '', PX = 776, PW = 408;
     s += h.kitchen(h.KIT, { on: 0 }, { room: ['1@kitchen'], rosa: ['2@rosa', '4@she'], cook: ['4@cook'], noteOn: { on: 2, wait: '@writes' } }, { on: 4, wait: '@yes' });
     s += h.who(1100, 612, 1.7, { top: '#F1EEE8', topD: '#C9CEDA', hair: '#6B4A35', pose: 'phone', flip: 1, wears: 'shirt' }, { on: 1, now: ['1@waiter', '3@waiter', '4@says'], wait: '@waiter' }) + t.tag('Waiter, in the garden', 910, 626, { on: 1, now: ['1@waiter', '1@garden'], wait: '@waiter' }) + part(k.draw('FarmTree', 910, 596, 1), { on: 1, wait: '@garden', now: [] }) + t.tag('Loud kitchen', 560, 140, { on: 1, off: 4, now: ['1@loud'], wait: '@loud' }) + h.bub(PX + 40, 384, 330, ['Table nine.'], 'r', h.USER, { on: 3, off: 4, now: ['3@nine'], wait: '@said' });
+    var ro = h.at(h.KIT, -64, 12), co = h.at(h.KIT, 20, 30); s += h.tag(170, 132, 'Rosa', { on: 0, now: ['2@rosa', '4@she'] }, { to: [ro[0] - 14, ro[1] - 96] }) + h.tag(610, 592, 'Cook', { on: 0, now: ['4@cook'] }, { to: [co[0] + 12, co[1] - 44] });
     s += t.paper(PX, 112, PW, 170, 'Note', '#C07F6E', { on: 2, now: ['2@writes'], wait: '@writes' }) + t.row(PX, 212, PW, 'Soups', '2', { on: 2, now: ['2@soups'], wait: '@two' }) + t.row(PX, 258, PW, 'Table', '', { on: 2, now: ['2@table', '3@table'], wait: '@table' }) + t.txt(PX + PW - 24, 258, '5', { on: 2, off: '4@nine', wait: '@five' }, { a: 'end', s: BAD }) + t.txt(PX + PW - 24, 258, '9', { on: 4, wait: '@nine' }, { a: 'end', s: OKK });
     s += t.tag('Table 5 is a real table', 980, 318, { on: 3, off: 4, now: ['3@real'], wait: '@real' }) + h.bub(PX, 304, PW, ['Two soups, table five?'], 'l', h.BOT, { on: 4, off: '4@cook', now: ['4@reads'], wait: '@reads' }) + h.bub(PX + 40, 384, 330, ['No, table nine.'], 'r', h.USER, { on: 4, off: '4@cook', now: ['4@no'], wait: '@no' }) + h.bub(PX, 304, PW, ['Two soups, table nine?'], 'l', h.BOT, { on: 4, now: [], wait: '@cook' }) + h.bub(PX + 40, 384, 330, ['Yes.'], 'r', h.USER, { on: 4, now: [], wait: '@yes' });
     return { s: s };
@@ -31,8 +33,8 @@
   };
 
   S[11] = function () {
-    var s = '', R = [['Pay at once', 91, 6, 47, 2, '@pay'], ['Check the records', 91, 0, 53, 3, '@check'], ['Check and read back', 126, 0, 18, 4, '@check']], X0 = 372, U = 5.6, Y = function (i) { return 356 + i * 72; }, seg = function (i, j) { var r = R[i], a = j === 0 ? 0 : j === 1 ? r[1] : r[1] + r[2]; return P0(X0 + (a + r[1 + j] / 2) * U, Y(i)); };
-    s += u.shell(X, 104, W, 4, 'Terminal: 144 calls with each rule', [['policy                 paid right  paid wrong  to a person', { on: 1, now: ['1@runs'], wait: '@runs' }], ['pay what you heard             91           6           47', { on: 2, now: ['2@pay'], wait: '@pay' }], ['check the records              91           0           53', { on: 3, now: ['3@check'], wait: '@check' }], ['check and read back           126           0           18', { on: 4, now: ['4@check'], wait: '@check' }]], { on: 1, wait: 0 });
+    var s = '', R = [['Pay at once', 91, 6, 47, 2, '@pay'], ['Check the records', 91, 0, 53, 3, '@check'], ['Check and read back', 126, 0, 18, 4, '@check']], X0 = 372, U = 5.6, Y = function (i) { return 382 + i * 62; }, seg = function (i, j) { var r = R[i], a = j === 0 ? 0 : j === 1 ? r[1] : r[1] + r[2]; return P0(X0 + (a + r[1 + j] / 2) * U, Y(i)); };
+    k.dir = 'bill-app'; s += u.shell(X, 104, W, 5, 'Terminal of Kate: 144 calls with each rule', [['$ uv run python voice_errors.py', { on: 1, now: [], wait: 0 }], ['policy                 paid right  paid wrong  to a person', { on: 1, now: ['1@runs'], wait: '@runs' }], ['pay what you heard             91           6           47', { on: 2, now: ['2@pay'], wait: '@pay' }], ['check the records              91           0           53', { on: 3, now: ['3@check'], wait: '@check' }], ['check and read back           126           0           18', { on: 4, now: ['4@check'], wait: '@check' }]], { on: 1, wait: 0 });
     s += R.map(function (r, i) { return t.txt(X, Y(i) + 8, r[0], { on: r[4], wait: r[5] }, B); }).join('') + v.scene(R.map(function (r, i) { return v.solid('e1a' + i, String(r[1]), r[1] * U, 52, 'mint', { d: 32, r: 10, fs: 25 }) + (r[2] ? v.solid('e1b' + i, '', r[2] * U, 52, 'clay', { d: 32, r: 6 }) : '') + v.solid('e1c' + i, String(r[3]), r[3] * U, 52, 'slate', { d: 32, r: 10, fs: 25 }); }).join(''), { on: 1 }, 'e1cam', [2600, '50% 60%']);
     s += t.tag('paid right', X0 + 200, 560, { on: 2, now: ['2@right', '4@right'], wait: '@right' }) + t.tag('6 paid wrong', X0 + 420, 560, { on: 2, off: 3, now: ['2@wrong'], wait: '@wrong' }) + t.tag('0 paid wrong', X0 + 420, 560, { on: 3, now: ['3@none', '4@none'], wait: '@none' }) + t.tag('to a person', X0 + 690, 560, { on: 2, now: ['3@person'], wait: '@others' });
     s += t.tag('The price: 2 or 3 turns, and not 1', 640, 612, { on: 5, now: ['5@price', '5@turns'], wait: '@price' });
@@ -40,10 +42,10 @@
     return { s: s, dy: 0, go: u.stage(th, ac, 5) };
   };
 
-  S[14] = function () {
+  S[16] = function () {
     return { s: u.qa([['Can the caller see a screen?', 'A phone or a laptop', 'A normal page', 'Safer and faster', 2, '@screen', 2, '@page'], ['Must they give a long number?', 'For example a card number', 'Let them press the keys', 'No speech model hears it', 3, '@number', 3, '@press'], ['Are the hands or eyes busy?', 'Or no screen at all', 'A voice agent', 'First questions, then payments', 4, '@hands', 4, '@helps']]), dy: 6 };
   };
-  S[15] = function () {
+  S[17] = function () {
     return { s: u.dd([['Ask for the long form', '“Dollars and cents”', 2, '@long'], ['Give the words for the yes', '“Yes, that is right”', 3, '@words'], ['Give the call to a person', 'After a few tries', 4, '@person']], [['Let the model write the amount', 'It can say one and send another', 5, '@model'], ['Take a strange word as a yes', 'Not clear means no', 6, '@silence'], ['Keep an old yes', 'A new value needs a new one', 7, '@old']]), dy: 24 };
   };
 })();

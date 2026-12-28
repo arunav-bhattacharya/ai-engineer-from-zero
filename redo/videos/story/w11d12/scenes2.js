@@ -22,9 +22,9 @@
   S[6] = function () {
     var s = '', YA = 210, YB = 410, Q = [P(210, YA), P(560, YA), P(930, YA), P(210, YB), P(560, YB), P(930, YB)];
     s += u.duo(X, 150, W, 'The text of the call: an amount and a bill', 'Who takes the amount out of it?', { on: 1, off: 2, now: ['1@amount'], wait: 200 }, '#8DA3C4') + t.tag('The model?', 420, 320, { on: 1, off: 2, now: ['1@model'], wait: '@model' }) + t.tag('Your code?', 860, 320, { on: 1, off: 2, now: ['1@code'], wait: '@code' });
-    s += t.txt(X, 134, 'Through the model', { on: 2, wait: '@model' }, B) + t.txt(X, 334, 'From the text into the code', { on: 4, wait: '@code' }, B);
+    s += t.txt(X, 134, 'Through the model', { on: 2, wait: '@model' }, B) + t.txt(X, 343, 'From the text into the code', { on: 4, wait: '@code' }, B);
     s += v.scene(v.solid('g6a', 'bill 911', 200, 82, 'sky', { d: 40, fs: 28 }) + v.solid('g6m', 'Model', 220, 116, 'violet', { d: 70, fs: 30, r: 22 }) + v.solid('g6x', 'bill 9111', 210, 82, 'clay', { d: 40, fs: 28 }) + v.solid('g6b', 'bill 911', 200, 82, 'sky', { d: 40, fs: 28 }) + v.solid('g6c', 'Your code', 220, 116, 'mint', { d: 70, fs: 30, r: 22 }) + v.solid('g6q', 'Ask again', 210, 82, 'mint', { d: 40, fs: 28 }), { on: 0 }, 'g6cam', [2600, '50% 40%']);
-    s += t.right(328, 424, YA, { on: 2, wait: '@model' }) + t.right(694, 800, YA, { on: 2, wait: '@added' }) + t.right(328, 424, YB, { on: 4, wait: '@code' }) + t.right(694, 800, YB, { on: 6, wait: '@question' }) + t.tag('A guess, and no fact', 930, 288, { on: 2, now: ['2@added'], wait: '@added' }) + t.tag('It says only what she wants', 560, 308, { on: 3, now: ['3@only', '3@wants'], wait: '@wants' });
+    s += t.right(328, 424, YA, { on: 2, wait: '@model' }) + t.right(694, 800, YA, { on: 2, wait: '@added' }) + t.right(328, 424, YB, { on: 4, wait: '@code' }) + t.right(694, 800, YB, { on: 6, wait: '@question' }) + t.tag('A guess, and no fact', 930, 288, { on: 2, now: ['2@added'], wait: '@added' }) + t.tag('It says only what she wants', 560, 298, { on: 3, now: ['3@only', '3@wants'], wait: '@wants' });
     s += u.file(X, 508, W, 'voice_values.py: a bill is four digits, and nothing else', [['found = re.findall(r' + k.tokd.s('"\\b\\d{4}\\b"') + ', text)', { on: 5, now: ['5@four', '5@nothing'], wait: '@strict' }]], { on: 5, wait: '@strict' }, 'shorter here');
     return { s: s, dy: 0, go: u.stage([['g6a', up(2, Q[0])], ['g6m', up(2, Q[1])], ['g6x', up(2, Q[2])], ['g6b', up(4, Q[3])], ['g6c', up(4, Q[4])], ['g6q', up(6, Q[5])]], {
       2: function () { v.move('g6m', true, v.drop(Q[1], T(2, '@model', -200), 640, 150)); v.move('g6a', true, v.slide(Q[0], T(2, '@test', 0), 600, -160)); v.move('g6x', true, v.slide(Q[2], T(2, '@added', 200), 640, -260)); }, 3: function () { u.lift('g6m', Q[1], T(3, '@model', -100)); },
@@ -58,6 +58,7 @@
     var s = '', G = P(590, 318, 0, { ry: -26 }), YA = 230, YB = 412, A0 = P(230, YA, 14), A1 = P(432, YA, 14), B0 = P(230, YB, 14), B1 = P(880, YB, 14);
     s += v.scene(v.solid('r9g', '', 64, 330, 'mint', { d: 130, r: 16 }) + v.glass('r9h', 64, 330, '', { d: 130, r: 16, e: 6 }) + v.solid('r9a', 'Nora: $8,033', 250, 76, 'clay', { d: 34, fs: 27, r: 22 }) + v.solid('r9b', 'Sam: $14.97', 250, 76, 'clay', { d: 34, fs: 27, r: 22 }), { on: 0 }, 'r9cam', [2600, '50% 40%']);
     s += t.tag('Your own records', 590, 520, { on: 1, now: ['1@records', '5@records'], wait: '@records' }) + t.txt(740, 206, 'Open bill of Nora: $80.33', { on: 2, wait: '@open' }, B) + t.txt(740, 242, '8,033 is more: stop', { on: 2, wait: '@cannot' }, { s: OKK }) + t.tag('“How much do you want to pay?”', 906, 296, { on: 3, now: ['3@asks'], wait: '@how' });
+    s += t.txt(740, 352, 'Open bill of Sam: $40.97', { on: 5, wait: '@his' }, B);
     s += t.txt(230, 348, 'He says: $40.97', { on: 4, wait: '@says' }, { a: 'middle', s: 'font-weight:650' }) + t.tag('Less than his bill: it goes through', 906, 492, { on: 5, now: ['5@less', '5@fault'], wait: '@less' });
     s += u.duo(X, 552, W, 'The records find a value that is not possible', 'They do not find a value that is only wrong', { on: 5, now: ['5@no'], wait: '@find' }, NAVY);
     return { s: s, dy: -4, go: u.stage([['r9g', function (n) { return n >= 1 && n < 5 ? G : 0; }], ['r9h', up(5, G)], ['r9a', function (n) { return n >= 2 ? A1 : 0; }], ['r9b', function (n) { return n >= 5 ? B1 : n >= 4 ? B0 : 0; }]], {
@@ -83,22 +84,8 @@
     }, 5) };
   };
 
-  // step 12: the four waits, to scale
-  S[12] = function () {
-    var s = '', X0 = 96, U = 268, YA = 230, YB = 432, R1 = [['silence', .8, 'slate', 2, '@silence'], ['text', .28, 'sky', 3, '@writes'], ['model', 1.41, 'violet', 3, '@model'], ['voice', 1.47, 'mint', 3, '@voice']], R2 = [['silence', .8, 'slate'], ['text', .29, 'sky'], ['', .39, 'violet'], ['voice', 1.15, 'mint']], at = function (R, i, y) { var a = 0, j; for (j = 0; j < i; j++) a += R[j][1]; return F0(X0 + (a + R[i][1] / 2) * U, y); };
-    s += t.txt(X, 156, 'The full answer first', { on: 2, wait: 0 }, B) + t.txt(X, 358, 'Sentence by sentence', { on: 4, wait: '@first' }, B);
-    // 12.1: Nora asks, and then second after second passes in silence. The stages fill the same bar from 12.2
-    s += part(k.ink.portrait(186, 494, 2, 'cu11', 1, {}), KP({ on: 1, off: 2, wait: '@nora' })) + t.tag('Nora', 186, 540, { on: 1, off: 2, now: ['1@nora'], wait: '@nora' }) + t.txt(312, 410, 'Nora asks for a longer answer', { on: 1, off: 2, wait: '@asks' }, B) + t.txt(312, 450, 'Then she hears nothing', { on: 1, off: 2, wait: '@nothing' });
-    s += t.rect2(X0, YA - 37, 3.96 * U, 74, { on: 1, wait: '@asks' }) + ['1 s', '2 s', '3 s', 'almost 4 s'].map(function (q, i) { return h.block(X0 + i * .99 * U + 3, YA - 34, .99 * U - 6, 68, q, h.EMPTY, { on: 1, off: 2, wait: '@nothing+' + i * 420 }); }).join('');
-    s += v.scene(R1.map(function (r, i) { return v.solid('w2a' + i, r[0], r[1] * U - 4, 74, r[2], { d: 44, r: 12, fs: 24 }); }).join('') + R2.map(function (r, i) { return v.solid('w2b' + i, r[0], r[1] * U - 4, 74, r[2], { d: 44, r: 12, fs: 24 }); }).join(''), { on: 1 }, 'w2cam', [2600, '50% 46%']);
-    s += t.tag('She hears the first sound after 3.95 s', 930, 302, { on: 3, now: ['3@voice'], wait: '@voice' }) + t.tag('after 2.62 s', X0 + 2.62 * U, 504, { on: 5, now: ['5@two'], wait: '@two' });
-    s += u.duo(X, 546, W, 'Speak the first sentence at once', 'The model writes the next one in this time', { on: 4, now: ['4@speak', '4@next'], wait: '@speak' }, GREEN, { on: 4, wait: '@while' });
-    var th = [], ac = {}, add = function (n, f) { var g = ac[n]; ac[n] = function () { if (g) g(); f(); }; }; R1.forEach(function (r, i) { var p = at(R1, i, YA); th.push(['w2a' + i, up(r[3], p)]); add(r[3], function () { v.move('w2a' + i, true, v.slide(p, T(r[3], r[4], 0), 600, -140)); }); }); R2.forEach(function (r, i) { var p = at(R2, i, YB); th.push(['w2b' + i, up(4, p)]); add(4, function () { v.move('w2b' + i, true, v.slide(p, T(4, '@first', i * 260), 600, -140)); }); });
-    return { s: s, dy: -2, go: u.stage(th, ac, 5) };
-  };
-
-  // step 13: the phrases that Nora heard
-  S[13] = function () {
+  // step 15: the phrases that Nora heard
+  S[15] = function () {
     var s = '', Q = [P(270, 208), P(640, 208), P(1010, 208)], N = ['eighty dollars …', 'bill four, nine …', 'Is this right?'], YS = P(456, 352, 30);
     s += t.txt(X, 134, 'The read-back in three phrases', { on: 1, wait: '@sentence' }, B) + v.scene(N.map(function (q, i) { return v.solid('p3s' + i, q, 330, 96, 'slate', { d: 50, fs: 27, r: 22 }) + v.solid('p3m' + i, q, 330, 96, 'mint', { d: 50, fs: 27, r: 22 }); }).join('') + v.solid('p3y', 'Yes!', 150, 72, 'clay', { d: 34, fs: 29, r: 24 }) + v.solid('p3z', 'Yes!', 150, 72, 'mint', { d: 34, fs: 29, r: 24 }), { on: 0 }, 'p3cam', [2600, '50% 40%']);
     s += t.tag('She did not hear the bill', 760, 352, { on: 2, off: 4, now: ['2@hear'], wait: '@hear' }) + t.tag('heard', 270, 290, { on: 3, now: ['3@heard'], wait: '@parts' }) + [1, 2].map(function (i) { return t.tag('not heard', Q[i].x, 290, { on: 3, off: 4, now: ['3@heard'], wait: '@parts' }) + t.tag('heard', Q[i].x, 290, { on: 4, now: ['4@again'], wait: '@again' }); }).join('');
@@ -110,8 +97,8 @@
     }, 5) };
   };
 
-  // step 16: the whole picture
-  S[16] = function () {
+  // step 18: the whole picture
+  S[18] = function () {
     var s = '', Q = [P(190, 214), P(415, 214), P(640, 214), P(865, 214), P(1090, 214)], N = [['Sound', 'sky', 2, '@sound'], ['Text', 'violet', 2, '@text'], ['Records', 'sand', 3, '@records'], ['Read-back', 'mint', 3, '@caller'], ['Payment', 'mint', 4, '@payment']], U = ['She speaks', 'Code reads it', 'Is it possible?', 'Is it right?', 'A clear yes'];
     s += N.map(function (q, i) { return h.block(Q[i].x - 78, 166, 156, 96, q[0], h.EMPTY, { on: 0, off: q[2] + q[3] }); }).join('');
     s += v.scene(N.map(function (q, i) { return v.solid('u6a' + i, q[0], 166, 106, q[1], { d: 66, fs: 26, r: 22 }); }).join(''), { on: 1 }, 'u6cam', [2600, '50% 34%']);

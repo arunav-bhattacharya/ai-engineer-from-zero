@@ -1,7 +1,7 @@
 {
  "id": "w11d12",
  "title": "A voice agent loop",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can build a voice agent on your computer, and stop a wrong amount with a read-back and a spoken yes.",
  "guess": {
   "q": "A synthetic caller says \"eighty thirty-three\" and means $80.33. The room is quiet. What did a small Whisper model write?",
@@ -59,7 +59,7 @@
     1,
     6
    ],
-   "still": "5.97",
+   "still": "6.97",
    "refs": [
     {
      "title": "faster-whisper (GitHub, MIT license)",
@@ -93,7 +93,7 @@
     7,
     8
    ],
-   "still": "7.97",
+   "still": "8.97",
    "refs": [
     {
      "title": "faster-whisper (GitHub, MIT license)",
@@ -101,7 +101,7 @@
      "kind": "docs"
     }
    ],
-   "body": "No, and the error has a different cause for each value. Here are the 48 requests, with `base.en`. This is a small speech model of Whisper for English:\n\n| Line | Amount right | Bill right | Both right |\n|---|---|---|---|\n| Quiet room | 39 | 46 | 37 |\n| Phone line, with some noise | 37 | 40 | 30 |\n| Loud street | 39 | 30 | 24 |\n\nThe amount is nearly the same on each line, so noise does not break it. The bill number falls from 46 to 30.\n\nThese are real errors from the test:\n\n| The caller said | The text says | What your code does |\n|---|---|---|\n| eighty thirty-three | `$8033` | It looks good: dangerous |\n| fifty fifty-six | `50-56` | No clear amount: it asks again |\n| bill nine one one one | `bill 911` | Three digits: it asks again |\n| bill one eight six one | `bill 1A61` | A letter: it asks again |\n\nWith the rule of four digits, no wrong bill number came through. We tested the 144 calls with two speech models, so in 288 texts. But 12 wrong amounts did.\n\nDoes a larger speech model help? The second one, `small.en`, had both values right in 39, 41 and 33 requests. It is better with noise, and it has the same problem with the short form. Real callers have other accents and other noise, so measure with your own recordings.",
+   "body": "No, and the error has a different cause for each value. Here are the 48 requests, with `base.en`. This is a small speech model of Whisper for English:\n\n```text\nright:       amount  bill  both\nquiet room     39     46    37\nphone line     37     40    30\nloud street    39     30    24\n```\n\nThe phone line has some noise.\n\nThe amount is nearly the same on each line, so noise does not break it. The bill number falls from 46 to 30.\n\nThese are real errors from the test:\n\n| The caller said | The text says | What your code does |\n|---|---|---|\n| eighty thirty-three | `$8033` | It looks good: dangerous |\n| fifty fifty-six | `50-56` | No clear amount: it asks again |\n| bill nine one one one | `bill 911` | Three digits: it asks again |\n| bill one eight six one | `bill 1A61` | A letter: it asks again |\n\nWe tested the 144 calls with two speech models, so we have 288 texts. With the rule of four digits, no wrong bill number came through, but 12 wrong amounts did.\n\nDoes a larger speech model help? The second one, `small.en`, had both values right in 39, 41 and 33 requests. It is better with noise, and it has the same problem with the short form. Real callers have other accents and other noise, so measure with your own recordings.",
    "try": {
     "title": "Read the errors",
     "minutes": 5,
@@ -111,7 +111,7 @@
      "Find a wrong amount that is 100 times too large.",
      "Find one that is too small. No limit on the amount stops that one."
     ],
-    "expect": "First the names of the columns, then a line for each model and each kind of line. For `base.en` on the loud street: 48 calls, 3 wrong amounts, 6 with no amount, 0 wrong bills, 18 with no bill, and 24 with both values right. Under it are the wrong values, such as `said 80.33 on 4999, heard: I want to pay $8033 on bill 4999.`",
+    "expect": "First the names of the columns, then a line for each model and each kind of line. Look at `base.en` on the loud street, with 48 calls. It has 3 wrong amounts and 6 with no amount, 0 wrong bills and 18 with no bill. In 24 calls, both values are right. Under it are the wrong values, such as `said 80.33 on 4999, heard: I want to pay $8033 on bill 4999.`",
     "code": {
      "title": "w11/voice_errors.py",
      "lang": "python",
@@ -136,7 +136,7 @@
      "kind": "docs"
     }
    ],
-   "body": "The records find some wrong amounts, and only the caller finds the rest. A bill can be paid in parts, so the rule for the records is: refuse an amount above the open bill, and a bill that is not a bill of the caller. This is the result of the three rules. A turn is one time that the caller speaks:\n\n| Rule | Paid right | Paid wrong | To a person | Turns |\n|---|---|---|---|---|\n| Pay what you heard | 91 | 6 | 47 | 1.0 |\n| Check the records first | 91 | 0 | 53 | 1.0 |\n| Check, ask again, read back | 126 | 0 | 18 | 2.6 |\n\nIn this test, the records stopped all six wrong payments. Is the read-back then too much? No. With `small.en`, two wrong amounts passed the records, because they were lower than the bill.\n\nThe third rule also completes more payments. It asks again, and the first two rules give the call to a person at once.\n\nWrite the read-back in this way:\n\n- Say each digit of the bill alone, and the amount with \"dollars\" and \"cents\".\n- Tell the caller the words for the yes: \"If so, say: yes, that is right.\"\n- Clear the waiting payment before you pay. Then a second yes finds no payment.\n\nWhy these words? On the three lines, `base.en` gave a clear yes for \"Correct\" in 14 of 30 tests. For \"Yes, that is right\", it was 28 of 30.\n\nOur test caller finds each error in a read-back. A real caller can miss one, so keep both checks. And stop after one correction that does not help: then a person takes the call.",
+   "body": "The records find some wrong amounts, and only the caller finds the rest. A caller can pay a bill in parts. So the records refuse only two things: an amount above the open bill, and a bill that is not a bill of the caller. This is the result of the three rules. A turn is one time that the caller speaks:\n\n```text\n         paid  paid   to a  turns\n         right wrong person\nrule 1     91    6     47    1.0\nrule 2     91    0     53    1.0\nrule 3    126    0     18    2.6\n```\n\n1. Pay what you heard.\n2. Check the records first.\n3. Check, ask again, and read back.\n\nIn this test, the records stopped all six wrong payments. Is the read-back then too much? No. With `small.en`, two wrong amounts passed the records, because they were lower than the bill.\n\nThe third rule also completes more payments. It asks again, and the first two rules give the call to a person at once.\n\nWrite the read-back in this way:\n\n- Say each digit of the bill alone, and the amount with \"dollars\" and \"cents\".\n- Tell the caller the words for the yes: \"If so, say: yes, that is right.\"\n- Clear the waiting payment before you pay. Then a second yes finds no payment.\n\nWhy these words? On the three lines, `base.en` gave a clear yes for \"Correct\" in 14 of 30 tests. For \"Yes, that is right\", it was 28 of 30.\n\nOur test caller finds each error in a read-back. A real caller can miss one, so keep both checks. And set a limit. In our test, a person takes the call after one correction that does not help. In `w11/voice_loop.py`, it is after three tries.",
    "try": {
     "title": "Try to pay without a clear yes",
     "minutes": 5,
@@ -155,9 +155,9 @@
    "next": "Nora says yes too early. Does that yes count?",
    "steps": [
     12,
-    12
+    14
    ],
-   "still": "12.97",
+   "still": "14.97",
    "refs": [
     {
      "title": "Universals and cultural variation in turn-taking in conversation (Stivers and others, PNAS)",
@@ -170,17 +170,23 @@
      "kind": "read"
     }
    ],
-   "body": "Because four waits come before the first sound. A caller notices this fast: [a study of ten languages](https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608) measured a gap of about 208 milliseconds between a question and its answer.\n\nThese are the seconds on the test Mac, with `base.en` and `qwen3.5:4b`. Each number is the median of three runs. The pause of 0.8 seconds is a setting, and it is a part of the wait.\n\n| Turn | Hear | Model | Speak | Wait |\n|---|---|---|---|---|\n| A question about a bill | 0.28 | 0.74 | 1.12 | 2.98 |\n| A payment request | 0.29 | 0.69 | 1.17 | 2.95 |\n| A long answer, all of it first | 0.28 | 1.41 | 1.47 | 3.95 |\n| A long answer, sentence by sentence | 0.29 | 0.39 | 1.15 | 2.62 |\n\nCan you make the pause shorter? Yes, but it has a price. In our test, the caller stops for 700 ms to think. With a pause of 500 ms, the agent hears only \"I want to pay\".\n\n[LiveKit](https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained), a vendor, gives 2 to 4 seconds for stages that run one after another. When each stage sends its result in small pieces, it says that less than 1 second is possible.",
+   "body": "Because four waits come before the first sound, one after the other. First, the agent waits for silence, to know that Nora is done. Then it writes her words down, the model answers, and the voice makes the sound. For a long answer, the lab measured these seconds:\n\n```text\nsilence         0.8         0.8\nspeech to text  0.8 + 0.3 = 1.1\nmodel           1.1 + 1.4 = 2.5\nvoice           2.5 + 1.5 = 4.0\n```\n\nA caller notices this fast: [a study of ten languages](https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608) measured a gap of about 208 milliseconds between a question and its answer.\n\n**Cut the wait: speak the first sentence at once.** Nora does not need the full answer before the voice begins. The model needs only 0.4 seconds for its first sentence. The voice makes only this sentence, in about 1.1 seconds. It speaks while the model writes the next one:\n\n```text\nsilence         0.8         0.8\nspeech to text  0.8 + 0.3 = 1.1\nfirst sentence  1.1 + 0.4 = 1.5\nits voice       1.5 + 1.1 = 2.6\n```\n\nThe first two waits stay the same, and the last two get shorter. Nora waits 2.6 seconds and not 4.0.\n\nThese are the measured seconds on the test Mac, with `base.en` and `qwen3.5:4b`. Each number is the median of three runs. The sums above use rounded numbers, so 1.15 seconds for the voice stands there as 1.1. The pause of 0.8 seconds is a setting, so it is in the wait but not in a column.\n\n```text\n          hear model speak   wait\nquestion  0.28  0.74  1.12   2.94\npayment   0.29  0.69  1.17   2.95\nlong 1    0.28  1.41  1.47   3.95\nlong 2    0.29  0.39  1.15   2.62\n```\n\n\"Long 1\" is the long answer, all of it first. \"Long 2\" is the same answer, sentence by sentence.\n\nTo measure your own Mac, make `w11/voice_speech.py` from the Code section, and run this command. The first run downloads the package and a model of 148 MB:\n\n```bash\nuv run --with faster-whisper==1.2.1 python w11/voice_loop.py --times\n```\n\nThe largest number in a line, without the pause, is the stage to make faster first.\n\n**Why not simply wait less?** The silence is a number that you choose. But a caller also stops to think. Nora says \"I want to pay\", thinks for 0.7 seconds, and then says the amount. Compare two limits:\n\n| Limit | What the agent hears | Answer starts |\n|---|---|---|\n| 0.5 s | \"I want to pay\", and no amount | too early |\n| 0.8 s | the full sentence | 0.8 s after her last word |\n\nWith 0.5, the limit is over after 0.5 of the 0.7 seconds, so the agent cuts her off. With 0.8, it does not. The price is 0.8 − 0.5 = 0.3 seconds more for each answer, also when nobody thinks. If she thinks for a full second, 0.8 is too short as well. So no limit is right for everybody: a longer one is safer, and a shorter one is faster.\n\n[LiveKit](https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained), a vendor, gives 2 to 4 seconds for stages that run one after another. When each stage sends its result in small pieces, it says that less than 1 second is possible.",
    "try": {
-    "title": "Time each stage",
-    "minutes": 6,
+    "title": "Choose the silence",
+    "minutes": 7,
     "steps": [
-     "Make `w11/voice_speech.py` from the Code section.",
-     "Run `uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --times`. The first run downloads the package and a model of 148 MB.",
-     "Find the largest number in each line, without the pause. This is the stage to make faster first.",
-     "Subtract the last `wait` from the one above it. This is the time that the first sentence saves."
+     "On paper, calculate the wait for the first sentence with a silence of 1.2 seconds in place of 0.8.",
+     "Make `w11/voice_speech.py` from the Code section, and `w11/voice_interrupt.py` with the code of the box. Run `uv run python w11/voice_interrupt.py`, and read the first table.",
+     "Now the caller thinks for a full second. On paper, mark which of the four limits hear the full command.",
+     "In the line that starts with `said =`, change `silence(700)` to `silence(1000)`. Run it again, and then put the 700 back."
     ],
-    "expect": "A table with four turns, and the seconds for each stage. On the test Mac, the long answer started after 3.95 seconds in full, and after 2.62 seconds sentence by sentence. Your times can be different."
+    "expect": "The wait is 1.2 + 0.3 + 0.4 + 1.1 = 3.0 seconds. In the first run, the limits 300 and 500 ms are `cut off after 'I want to pay'`, and 800 and 1200 ms hear the `full command`. With a pause of one second, 800 ms is cut off too, and only 1200 ms is long enough. The first line of the output still says 700 ms, because this number stands in the text of the program.",
+    "code": {
+     "title": "w11/voice_interrupt.py",
+     "lang": "python",
+     "src": "# w11/voice_interrupt.py: when did the caller stop, and when did the caller interrupt? Two rules on 20 ms pieces of sound.\n# The times come from the sound and not from your computer, so a slow computer gives the same table.\n#   uv run python w11/voice_interrupt.py\nimport numpy as np\n\nfrom w11.voice_speech import FRAME, speak\n\nLOUD = 0.01          # the sound level of a frame with a voice. Set it above the noise of the room.\n\n\ndef loud_frames(sound, level=LOUD):\n    \"\"\"One True or False for each 20 ms.\"\"\"\n    frames = sound[:len(sound) // FRAME * FRAME].reshape(-1, FRAME)\n    return np.sqrt(np.mean(frames ** 2, axis=1)) > level\n\n\ndef end_of_turn(loud, pause_ms):\n    \"\"\"The time in ms when the agent decides that the caller is done: the first pause of this length after speech.\"\"\"\n    quiet = started = 0\n    for i, voice in enumerate(loud):\n        started, quiet = started or voice, 0 if voice else quiet + 20\n        if started and quiet >= pause_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef interruption(loud, min_ms):\n    \"\"\"The time in ms when the agent stops its own voice: a sound that goes on for min_ms. A short cough does not stop it.\"\"\"\n    run = 0\n    for i, voice in enumerate(loud):\n        run = run + 20 if voice else 0\n        if run >= min_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef played(phrases, stop_ms):\n    \"\"\"How many phrases the caller heard to the end. The history keeps these, and no other.\"\"\"\n    end, count = 0, 0\n    for sound in phrases:\n        end += len(sound) / FRAME * 20\n        if stop_ms is not None and end > stop_ms:\n            break\n        count += 1\n    return count\n\n\ndef silence(ms):\n    return np.zeros(FRAME * ms // 20, np.float32)\n\n\ndef trim(sound):\n    loud = np.flatnonzero(loud_frames(sound))\n    return sound[loud[0] * FRAME:(loud[-1] + 1) * FRAME]\n\n\nif __name__ == \"__main__\":\n    start = trim(speak(\"I want to pay\"))\n    rest = trim(speak(\"forty-one dollars on bill one zero zero two.\"))\n    said = np.concatenate([start, silence(700), rest, silence(1500)])\n    full = len(said) / FRAME * 20 - 1500\n    print(\"The caller stops for 700 ms to think, in the middle of the command.\")\n    for pause in (300, 500, 800, 1200):\n        end = end_of_turn(loud_frames(said), pause)\n        print(f\"  wait {pause:4} ms: \" + (\"cut off after 'I want to pay'\" if end < full else f\"full command, answer starts {end - full:.0f} ms after the last word\"))\n\n    cough = (np.random.default_rng(1).standard_normal(FRAME * 8) * 0.1).astype(np.float32)        # 160 ms of noise\n    word = trim(speak(\"No, wait.\"))\n    print(\"\\nThe agent speaks. The caller makes a sound after 1000 ms.\")\n    for least in (40, 200, 600):\n        stops = [interruption(loud_frames(np.concatenate([silence(1000), s, silence(500)])), least) for s in (cough, word)]\n        text = [\"goes on\" if s is None else f\"stops after {s - 1000} ms\" for s in stops]\n        print(f\"  needs {least:3} ms of sound: on a cough it {text[0]}, on 'No, wait' it {text[1]}\")\n\n    reply = [\"You want to pay forty-one dollars and seventy-five cents,\", \"on bill one, zero, zero, two, to Metro Water.\", \"If so, say: yes, that is right.\"]\n    sounds = [speak(p) for p in reply]\n    stop = 1000 + len(sounds[0]) // FRAME * 20\n    print(f\"\\nThe reply has {len(reply)} phrases and the caller stops it after {stop} ms. History: {reply[:played(sounds, stop)]}\")\n",
+     "run": "uv run python w11/voice_interrupt.py"
+    }
    }
   },
   {
@@ -188,10 +194,10 @@
    "q": "Nora says yes too early. Does that yes count?",
    "next": "When is a voice agent the right choice?",
    "steps": [
-    13,
-    13
+    15,
+    15
    ],
-   "still": "13.97",
+   "still": "15.97",
    "refs": [
     {
      "title": "Realtime conversations: interruption and truncation (OpenAI API docs)",
@@ -202,20 +208,14 @@
    "body": "It does not, because she did not hear all the values. So your code needs three small rules.\n\n**1. Stop when the caller speaks.** A cough is a sound too, so the rule needs a number. `w11/voice_interrupt.py` tests a cough of 160 ms and the words \"No, wait\":\n\n| Sound that stops the agent | On the cough | On \"No, wait\" |\n|---|---|---|\n| 40 ms | stops | stops after 40 ms |\n| 200 ms | goes on | stops after 200 ms |\n| 600 ms | goes on | goes on |\n\nSo 200 ms is a good first value.\n\n**2. Count the phrases that played to the end.** Speak the reply in phrases, and mark each one when it is done.\n\n**3. Put only these phrases into the history**, the list of messages that the model reads at each turn. If not, the model thinks that the caller knows the rest. The [Realtime API of OpenAI](https://developers.openai.com/api/docs/guides/realtime-conversations) has the same rule: it removes the part of the last answer that did not play. If your code plays the sound itself, it must tell the API how much the caller heard.\n\nThe lab has one limit: it looks only at how loud the sound is. Without headphones, a microphone also hears the agent, and the agent can interrupt itself. A product needs echo cancellation, which takes its own voice out of the sound.",
    "try": {
     "title": "Interrupt the agent",
-    "minutes": 6,
+    "minutes": 5,
     "steps": [
-     "Make `w11/voice_interrupt.py` with the code of the box, and run it.",
+     "Run `uv run python w11/voice_interrupt.py` again. Read the second table, and the last line with the history.",
      "Run `uv run python w11/voice_loop.py`, and type `I want to pay $41.75 on bill 1002.!` The `!` cuts the reply off after one phrase.",
      "Type `Yes, that is right.` Look: is the bill paid?",
      "Type `Yes, that is right.` again."
     ],
-    "expect": "The first file prints the two tables: with a wait of 300 or 500 ms, the command is `cut off after 'I want to pay'`. In the loop, the first reply ends with `[cut off]`. The first yes gets the read-back again. The second yes pays.",
-    "code": {
-     "title": "w11/voice_interrupt.py",
-     "lang": "python",
-     "src": "# w11/voice_interrupt.py: when did the caller stop, and when did the caller interrupt? Two rules on 20 ms pieces of sound.\n# The times come from the sound and not from your computer, so a slow computer gives the same table.\n#   uv run python w11/voice_interrupt.py\nimport numpy as np\n\nfrom w11.voice_speech import FRAME, speak\n\nLOUD = 0.01          # the sound level of a frame with a voice. Set it above the noise of the room.\n\n\ndef loud_frames(sound, level=LOUD):\n    \"\"\"One True or False for each 20 ms.\"\"\"\n    frames = sound[:len(sound) // FRAME * FRAME].reshape(-1, FRAME)\n    return np.sqrt(np.mean(frames ** 2, axis=1)) > level\n\n\ndef end_of_turn(loud, pause_ms):\n    \"\"\"The time in ms when the agent decides that the caller is done: the first pause of this length after speech.\"\"\"\n    quiet = started = 0\n    for i, voice in enumerate(loud):\n        started, quiet = started or voice, 0 if voice else quiet + 20\n        if started and quiet >= pause_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef interruption(loud, min_ms):\n    \"\"\"The time in ms when the agent stops its own voice: a sound that goes on for min_ms. A short cough does not stop it.\"\"\"\n    run = 0\n    for i, voice in enumerate(loud):\n        run = run + 20 if voice else 0\n        if run >= min_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef played(phrases, stop_ms):\n    \"\"\"How many phrases the caller heard to the end. The history keeps these, and no other.\"\"\"\n    end, count = 0, 0\n    for sound in phrases:\n        end += len(sound) / FRAME * 20\n        if stop_ms is not None and end > stop_ms:\n            break\n        count += 1\n    return count\n\n\ndef silence(ms):\n    return np.zeros(FRAME * ms // 20, np.float32)\n\n\ndef trim(sound):\n    loud = np.flatnonzero(loud_frames(sound))\n    return sound[loud[0] * FRAME:(loud[-1] + 1) * FRAME]\n\n\nif __name__ == \"__main__\":\n    start = trim(speak(\"I want to pay\"))\n    rest = trim(speak(\"forty-one dollars on bill one zero zero two.\"))\n    said = np.concatenate([start, silence(700), rest, silence(1500)])\n    full = len(said) / FRAME * 20 - 1500\n    print(\"The caller stops for 700 ms to think, in the middle of the command.\")\n    for pause in (300, 500, 800, 1200):\n        end = end_of_turn(loud_frames(said), pause)\n        print(f\"  wait {pause:4} ms: \" + (\"cut off after 'I want to pay'\" if end < full else f\"full command, answer starts {end - full:.0f} ms after the last word\"))\n\n    cough = (np.random.default_rng(1).standard_normal(FRAME * 8) * 0.1).astype(np.float32)        # 160 ms of noise\n    word = trim(speak(\"No, wait.\"))\n    print(\"\\nThe agent speaks. The caller makes a sound after 1000 ms.\")\n    for least in (40, 200, 600):\n        stops = [interruption(loud_frames(np.concatenate([silence(1000), s, silence(500)])), least) for s in (cough, word)]\n        text = [\"goes on\" if s is None else f\"stops after {s - 1000} ms\" for s in stops]\n        print(f\"  needs {least:3} ms of sound: on a cough it {text[0]}, on 'No, wait' it {text[1]}\")\n\n    reply = [\"You want to pay forty-one dollars and seventy-five cents,\", \"on bill one, zero, zero, two, to Metro Water.\", \"If so, say: yes, that is right.\"]\n    sounds = [speak(p) for p in reply]\n    stop = 1000 + len(sounds[0]) // FRAME * 20\n    print(f\"\\nThe reply has {len(reply)} phrases and the caller stops it after {stop} ms. History: {reply[:played(sounds, stop)]}\")\n",
-     "run": "uv run python w11/voice_interrupt.py"
-    }
+    "expect": "The second table is the table of this part. The last line shows a history with one phrase, because the caller stopped the agent after it. In the loop, the first reply ends with `[cut off]`. The first yes gets the read-back again. The second yes pays."
    }
   },
   {
@@ -223,10 +223,10 @@
    "q": "When is a voice agent the right choice?",
    "next": "A caller can also say a card number, and then it is in your transcript. In w10d4, you mask such numbers before they reach a log.",
    "steps": [
-    14,
-    16
+    16,
+    18
    ],
-   "still": "15.97",
+   "still": "18.97",
    "refs": [],
    "body": "Use it when a screen does not work for the caller, for example in a car. For each task, choose the safest way that is still easy:\n\n| Task by phone | How to do it |\n|---|---|\n| \"When is my bill due?\" | The agent answers. An error costs little |\n| \"Pay my water bill\" | Two checks and a clear yes |\n| A card number | The caller presses the keys |\n| \"I do not agree with this bill\" | A person takes the call |\n\nStart with the first line. Collect real errors there, and add payments when your numbers are good.\n\nAfter the start, look at three numbers each week:\n\n- How many calls go to a person?\n- In how many calls does the caller say no to a read-back?\n- How long is the wait before the first sound?\n\nIf the second number grows, look at the texts of these calls. A new accent or a new form of an amount is often the reason."
   }
@@ -315,7 +315,8 @@
   "Speech is at the two ends, and text is in the middle. Test the tools and the checks with a keyboard.",
   "The short form breaks amounts, and noise breaks bill numbers. A strict form turns many errors into a question.",
   "Check the records, read the values back, and wait for a clear yes.",
-  "The wait is the pause, speech to text, the model and the voice. Speak the first sentence at once.",
+  "The wait is a sum: the silence, speech to text, the model and the voice. Speak the first sentence at once, and the last two get shorter.",
+  "A short silence cuts off a caller who thinks. A long one makes each answer later.",
   "Count only what the caller heard: for the yes, and for the history."
  ],
  "check": [
@@ -340,6 +341,17 @@
    ],
    "answer": 3,
    "why": "A yes belongs to the values that the caller heard. Here the caller did not hear the bill, so the yes does not cover it."
+  },
+  {
+   "q": "The agent takes 0.8 seconds of silence as the end of a turn. A caller says \"I want to pay\", thinks for one second, and then says the amount. What happens?",
+   "options": [
+    "The agent hears the full sentence, because the caller goes on to speak",
+    "The agent answers after \"I want to pay\", and never hears the amount",
+    "The agent waits for one second, because the sentence is not complete",
+    "The agent hears only the amount, because the first part is too old"
+   ],
+   "answer": 1,
+   "why": "The limit is over after 0.8 seconds, and the caller needs 1.0. The rule looks only at the silence, and not at the words. A limit of 1.2 seconds repairs this call, but each answer then starts 0.4 seconds later."
   },
   {
    "q": "Callers say that the agent cuts them off when they look for a bill number. What do you change first?",
