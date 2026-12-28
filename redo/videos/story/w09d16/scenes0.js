@@ -1,7 +1,7 @@
 /* Step 1, the opening in three parts: a customer at the bus stop, the phone with an old rule, and behind the scene the six steps of the answer as a tree: the trunk is the plan, three branches, and the crown is the memo and the check. One branch used an old page. After the repair, the code runs all six again.
    At the title, only the three parts that the fault can reach grow again, and the other three keep their result. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, NAME = { plan: 'Plan', yes: 'Source 1', no: 'Source 2', fee: 'Fees', memo: 'Memo', check: 'Check' }, ORD = ['plan', 'yes', 'no', 'fee', 'memo', 'check'], RUN = ['yes', 'memo', 'check'], sc;
+  var k = KIT, S = k.S, t = k.studio, NAME = { plan: 'Plan', yes: 'Source', no: 'Source', fee: 'Fees', memo: 'Memo', check: 'Check' }, ORD = ['plan', 'yes', 'no', 'fee', 'memo', 'check'], RUN = ['yes', 'memo', 'check'], sc;
   // the panel is a tree in a tub: the trunk is the plan, three branches grow from it, and the crown above them is the memo and the check. A step that runs again is a part of the tree that grows again. The tub counts what you pay for
   var panel = function (B, T) {
     var d = T.d, C = d.c, x = B.x, w = B.w, y = B.y, cx = x + w / 2, X = [cx - 153, cx, cx + 153], u = y + 574;

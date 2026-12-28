@@ -93,158 +93,161 @@ The app keeps each result under its key. Such a store is a cache.
 00:02:51.648 --> 00:02:57.168
 Before a step runs, code makes the key again. The key is there? Then no model call is necessary.
 
-00:02:59.368 --> 00:03:03.751
-You know this from your build. Alice changes one file, and starts Gradle.
+00:02:59.368 --> 00:03:04.663
+You know this from your build. Gradle, for example, is a tool that builds and tests a program.
 
-00:03:04.451 --> 00:03:09.488
+00:03:05.363 --> 00:03:08.057
+Alice changes one file, and starts Gradle.
+
+00:03:08.757 --> 00:03:13.548
 Two tasks did not run. Gradle says: up to date, because their files are the same.
 
-00:03:10.188 --> 00:03:13.629
+00:03:14.248 --> 00:03:18.239
 The task for the changed file runs, then the app, and then the check.
 
-00:03:14.329 --> 00:03:17.983
+00:03:18.939 --> 00:03:21.994
 It is the same rule: same input, same result, no work.
 
-00:03:20.183 --> 00:03:26.363
+00:03:24.194 --> 00:03:30.375
 Now Alice does this for the answer. Step two gets a new instruction: use a source from this year.
 
-00:03:27.063 --> 00:03:31.133
+00:03:31.075 --> 00:03:35.145
 A new instruction gives a new key, so this step runs.
 
-00:03:31.833 --> 00:03:36.503
+00:03:35.845 --> 00:03:40.515
 Its result is new, so the memo and the check get new keys too, and they run.
 
-00:03:37.203 --> 00:03:40.799
+00:03:41.215 --> 00:03:44.811
 The other three keys are the same, and their results come from the cache.
 
-00:03:41.499 --> 00:03:46.938
+00:03:45.511 --> 00:03:50.949
 This is a real run on our computer. The repair needs three calls, and a full run needs six.
 
-00:03:47.638 --> 00:03:52.799
+00:03:51.649 --> 00:03:56.811
 It saves about forty percent of the tokens, the small pieces of text that you pay for.
 
-00:03:54.999 --> 00:03:58.679
+00:03:59.011 --> 00:04:02.690
 Many teams use a library for such a graph, for example LangGraph.
 
-00:03:59.379 --> 00:04:03.973
+00:04:03.390 --> 00:04:07.985
 It saves the state after each step, so you can go back to the point after the plan.
 
-00:04:04.673 --> 00:04:09.807
+00:04:08.685 --> 00:04:13.819
 Alice does this, and counts. Five steps run again, also the two good branches.
 
-00:04:10.507 --> 00:04:16.253
+00:04:14.519 --> 00:04:20.265
 The cache of LangGraph does not help yet. Its key holds the full state, and the repair changes it.
 
-00:04:16.953 --> 00:04:21.881
+00:04:20.965 --> 00:04:25.893
 So Alice writes a key with only the fields that a step reads. Now three steps run.
 
-00:04:24.081 --> 00:04:27.798
+00:04:28.093 --> 00:04:31.810
 How much do you save? This depends on the place of the fault.
 
-00:04:28.498 --> 00:04:31.381
+00:04:32.510 --> 00:04:35.393
 If only the check is wrong, one step runs again.
 
-00:04:32.081 --> 00:04:35.215
+00:04:36.093 --> 00:04:39.227
 If one branch is wrong, three of six steps run.
 
-00:04:35.915 --> 00:04:41.781
+00:04:39.927 --> 00:04:45.793
 And if the plan is wrong, all six run, because each step reads the plan. Then you save nothing.
 
-00:04:43.981 --> 00:04:50.677
+00:04:47.993 --> 00:04:54.689
 The memo is good now, and the check says: passed. Then somebody adds one more line to the memo.
 
-00:04:51.377 --> 00:04:56.785
+00:04:55.389 --> 00:05:00.797
 If the code keeps only a yes, the app still sends the memo, with a line that nobody checked.
 
-00:04:57.485 --> 00:05:02.299
+00:05:01.497 --> 00:05:06.311
 On GitHub, you know the better way: a new commit can make an old approval invalid.
 
-00:05:02.999 --> 00:05:08.207
+00:05:07.011 --> 00:05:12.219
 So the pass keeps the hash of the memo, the hash of each source, and the version of the check.
 
-00:05:08.907 --> 00:05:13.809
+00:05:12.919 --> 00:05:17.821
 Before the app sends the memo, code compares these hashes. So a late change stops here.
 
-00:05:16.009 --> 00:05:19.564
+00:05:20.021 --> 00:05:23.576
 One more fault comes from steps that run at the same time.
 
-00:05:20.264 --> 00:05:26.218
+00:05:24.276 --> 00:05:30.230
 Say that Alice adds two steps after the memo. One makes the start shorter, and one adds a risk.
 
-00:05:26.918 --> 00:05:31.973
+00:05:30.930 --> 00:05:35.985
 Each one writes the full memo back. The last one wins, and the first change is lost.
 
-00:05:32.673 --> 00:05:36.869
+00:05:36.685 --> 00:05:40.881
 So each step sends only its own part, and one merge step writes the memo.
 
-00:05:37.569 --> 00:05:42.232
+00:05:41.581 --> 00:05:46.243
 If both change the same part, the merge step reports a conflict, as Git does.
 
-00:05:44.432 --> 00:05:49.247
+00:05:48.443 --> 00:05:53.259
 Alice writes one test for the repair. It breaks one branch, and counts the calls.
 
-00:05:49.947 --> 00:05:53.040
+00:05:53.959 --> 00:05:57.052
 The test wants three new calls, and three old keys.
 
-00:05:53.740 --> 00:05:57.676
+00:05:57.752 --> 00:06:01.688
 A second test changes the memo after the check, and wants an error.
 
-00:05:58.376 --> 00:06:03.163
+00:06:02.388 --> 00:06:07.174
 The tests pass. A teammate reads the pull request, says yes, and the issue is closed.
 
-00:06:05.363 --> 00:06:10.605
+00:06:09.374 --> 00:06:14.616
 A graph with many branches and slow steps? Then a cache with keys saves a lot.
 
-00:06:11.305 --> 00:06:15.764
+00:06:15.316 --> 00:06:19.776
 Three short steps that you repair two times in a year? Run all of them again.
 
-00:06:16.464 --> 00:06:22.562
+00:06:20.476 --> 00:06:26.574
 A step that sends money or an email? Before you run it again, check that it is not done yet.
 
-00:06:23.262 --> 00:06:27.583
+00:06:27.274 --> 00:06:31.595
 A chat with one model call has no graph, so it needs none of this.
 
-00:06:29.783 --> 00:06:33.064
+00:06:33.795 --> 00:06:37.076
 Do show each thing that a step reads as an arrow.
 
-00:06:33.764 --> 00:06:36.909
+00:06:37.776 --> 00:06:40.921
 Do put the model and the instruction into the key.
 
-00:06:37.609 --> 00:06:39.810
+00:06:41.621 --> 00:06:43.821
 Do count what your framework runs again.
 
-00:06:40.510 --> 00:06:44.074
+00:06:44.521 --> 00:06:48.085
 Do compare the hashes in the last moment, before you send.
 
-00:06:44.774 --> 00:06:47.913
+00:06:48.785 --> 00:06:51.925
 Do not keep only a yes as the result of a check.
 
-00:06:48.613 --> 00:06:51.577
+00:06:52.625 --> 00:06:55.589
 Do not let two steps write the full memo.
 
-00:06:52.277 --> 00:06:55.568
+00:06:56.289 --> 00:06:59.580
 Do not trust the cache for facts that change each day.
 
-00:06:56.268 --> 00:06:59.559
+00:07:00.280 --> 00:07:03.571
 And do not build this for a graph that you never repair.
 
-00:07:01.759 --> 00:07:04.034
+00:07:05.771 --> 00:07:08.046
 Look at the whole path one more time.
 
-00:07:04.734 --> 00:07:06.889
+00:07:08.746 --> 00:07:10.901
 A check finds a fault in one step.
 
-00:07:07.589 --> 00:07:11.895
+00:07:11.601 --> 00:07:15.907
 The arrows show each result that is stale, and the keys keep the good ones.
 
-00:07:12.595 --> 00:07:17.544
+00:07:16.607 --> 00:07:21.556
 The new memo gets a new check, and the pass counts only for this memo.
 
-00:07:18.244 --> 00:07:24.193
+00:07:22.256 --> 00:07:28.205
 Now draw the steps of one of your own agents, with an arrow for each result that a step reads.
 
-00:07:24.893 --> 00:07:28.151
+00:07:28.905 --> 00:07:32.163
 Mark one step as wrong, and follow the arrows.
 
-00:07:28.851 --> 00:07:33.833
+00:07:32.863 --> 00:07:37.845
 Count the steps that you can keep. These are the calls that you do not pay for again.
