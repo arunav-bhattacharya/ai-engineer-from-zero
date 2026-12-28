@@ -6,7 +6,7 @@
     var x = b.x, w = b.w, y = b.y;
     return T.t(x, y, 'Price of each answer', 22, { b: 2, c: '#fff' }) + T.t(x, y + 36, 'Large model', 21, { c: T.dark.dim }) + T.svg(T.box(x, y + 66, w, 24, 6, '#C6D9F6', 0))
       + T.g('c1', T.t(x, y + 100, 'Small model', 21, { c: T.dark.dim }) + T.svg(T.box(x, y + 130, 14, 24, 6, '#8FD6A6', 0)) + T.row(x + 28, y + 126, 32, '20 times less', 22, { b: 2, c: T.dark.ok }))
-      + T.cmd('a0', x, y + 190, '$ python3 ask.py small') + T.you('a1', x, y + 230, w, ['Did my water payment', 'go through?']) + T.did('a2', x, y + 312, 'Yes, it went through.') + T.did('a3', x, y + 348, 'Check: status = failed', { bad: 1 })
+      + T.cmd('a0', x, y + 190, '$ python3 ask.py small') + T.g('sm', T.svg(T.box(x + 206, y + 188, 68, 36, 8, 'none', 3.2, '#76A7F0'))) + T.you('a1', x, y + 230, w, ['Did my water payment', 'go through?']) + T.did('a2', x, y + 312, 'Yes, it went through.') + T.did('a3', x, y + 348, 'Check: status = failed', { bad: 1 })
       + T.cmd('a4', x, y + 398, '$ python3 ask.py small') + T.did('a5', x, y + 434, 'Yes, it went through.') + T.did('a6', x, y + 470, 'Check: status = failed', { bad: 1 });
   };
   // the panel has the shape of its topic: a coin machine. Each try costs a coin, also the wrong one. The coins stand in the glass tube, the right answers come out into the tray
@@ -25,15 +25,16 @@
       + T.g('r1', T.svg(T.box(x + 38, ty + 30, tw - 44, 58, 3, C.green, 1.5) + T.tick(x + 62, ty + 59, 13)) + T.row(x + 86, ty + 30, 58, '1 right', 24, { b: 2, c: '#23614A' }), x + 16 + tw / 2, ty + 59)
       + T.svg(d.disc(kx, ky, 33, '#fff', 1.7) + d.many(12, function (n) { var u = n * Math.PI / 6; return d.disc(kx + 26.5 * Math.sin(u), ky - 26.5 * Math.cos(u), 1.6, C.ink, 0); })) + T.g('kn', T.svg(T.box(kx - 6, ky - 20, 12, 40, 6, C.ink, 0)), kx, ky);
   };
-  sc = k.scr({ id: 'f1', open: 1, pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Olivia, developer', sad: [3, '@failed'], three: [0], off: [6, '@cost'], cue: { want: ['No, it failed', [3, '@failed']], got: ['Yes, it went through', [3, '@but']] }, ray: [1, '@app'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
+  k.dir = '';      // the window is narrow: only the arrow of the prompt
+  sc = k.scr({ id: 'f1', open: 1, pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Olivia, developer', sad: [4, '@failed'], three: [0], off: [7, '@cost'], cue: { want: ['No, it failed', [4, '@failed']], got: ['Yes, it went through', [4, '@but']] }, ray: [1, '@app'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
   var NO = { o: 0 }, ON = { o: 1 }, drop = function (i, n, w, d) { sc.play('co' + i, { y: -150 + i * 48, o: 0 }, [[n, w, { o: 1 }, 80, d], [n, w, { y: 0 }, 380, d - 80]]); sc.play('t' + i, NO, [[n, w, ON, 240, d - 300]]); sc.play('n' + i, NO, [[n, w, ON, 240, d - 300]]); sc.play('d' + i, {}, [[n, w, NO, 140, d - 300]]); };
-  [['c1', 1, '@finds'], ['a0', 2, '@asks'], ['a1', 2, '@did'], ['a2', 3, '@yes'], ['a3', 3, '@failed'], ['a4', 4, '@asks'], ['a5', 4, '@answer'], ['a6', 4, '@wrong']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
-  drop(0, 3, '@model', 0); drop(1, 4, '@asks', -300); drop(2, 6, '@count', 0);
-  sc.fade('x0', 0, [[3, '@failed', 1]]); sc.play('w0', NO, [[3, '@failed', ON]]); sc.fade('x1', 0, [[4, '@wrong', 1]]); sc.play('w1', NO, [[4, '@wrong', ON]]); sc.fade('x2', 0, [[6, '@tries', 1]]); sc.play('w2', NO, [[6, '@tries', ON]]);
-  sc.play('kn', {}, [[3, '@model', { rz: 90 }, 400], [4, '@asks', { rz: 180 }, 400, -300], [6, '@count', { rz: 270 }, 400]]); sc.play('r1', { y: -16, o: 0 }, [[6, '@divide', { y: 0, o: 1 }, 320]]); sc.play('r0', {}, [[6, '@divide', NO, 140, 100]]);
-  sc.play('q', {}, [[5, '@much', NO, 140]]); sc.play('q1', NO, [[5, '@much', { s: 1.25, o: 1 }, 240], [5, '@much', { s: 1 }, 300, -240], [6, '@right', NO, 140]]); sc.play('q3', NO, [[6, '@right', ON, 280, -160]]);
-  sc.play('h1', {}, [[4, '@wrong', NO, 140]]); sc.play('h2', NO, [[4, '@wrong', ON, 280, -160], [6, '@cost', NO, 140]]); sc.play('h3', NO, [[6, '@tries', ON, 280, 0]]);
+  [['c1', 1, '@finds'], ['a0', 2, '@tests'], ['sm', 2, '@small'], ['a1', 3, '@did'], ['a2', 4, '@yes'], ['a3', 4, '@failed'], ['a4', 5, '@asks'], ['a5', 5, '@answer'], ['a6', 5, '@wrong']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  drop(0, 4, '@model', 0); drop(1, 5, '@asks', -300); drop(2, 7, '@count', 0);
+  sc.fade('x0', 0, [[4, '@failed', 1]]); sc.play('w0', NO, [[4, '@failed', ON]]); sc.fade('x1', 0, [[5, '@wrong', 1]]); sc.play('w1', NO, [[5, '@wrong', ON]]); sc.fade('x2', 0, [[7, '@tries', 1]]); sc.play('w2', NO, [[7, '@tries', ON]]);
+  sc.play('kn', {}, [[4, '@model', { rz: 90 }, 400], [5, '@asks', { rz: 180 }, 400, -300], [7, '@count', { rz: 270 }, 400]]); sc.play('r1', { y: -16, o: 0 }, [[7, '@divide', { y: 0, o: 1 }, 320]]); sc.play('r0', {}, [[7, '@divide', NO, 140, 100]]);
+  sc.play('q', {}, [[6, '@much', NO, 140]]); sc.play('q1', NO, [[6, '@much', { s: 1.25, o: 1 }, 240], [6, '@much', { s: 1 }, 300, -240], [7, '@right', NO, 140]]); sc.play('q3', NO, [[7, '@right', ON, 280, -160]]);
+  sc.play('h1', {}, [[5, '@wrong', NO, 140]]); sc.play('h2', NO, [[5, '@wrong', ON, 280, -160], [7, '@cost', NO, 140]]); sc.play('h3', NO, [[7, '@tries', ON, 280, 0]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Cost per', 'successful', 'task'], ['All tries,', 'divided by the right ones'], { on: 6, wait: '@cost+800' }, '@count', 92) + t.promise(92, 510, [['Measure it', '@measure'], ['Two numbers that mislead', '@two'], ['Choose the model', '@choose']], 7) };
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['Cost per', 'successful', 'task'], ['All tries,', 'divided by the right ones'], { on: 7, wait: '@cost+800' }, '@count', 92) + t.promise(92, 510, [['Measure it', '@measure'], ['Two numbers that mislead', '@two'], ['Choose the model', '@choose']], 8) };
   };
 })();
