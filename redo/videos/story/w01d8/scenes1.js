@@ -6,14 +6,14 @@
 
   // step 2
   S[2] = function () {
-    var s = '', X = 96, IX = 366, IW = 470, w = k.work;
+    var s = '', X = 96, IX = 366, IW = 470, w = k.work; k.dir = 'support-bot';
     s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Pay River' }) + w.chat(X, 106, 238, [{ me: 1, t: ['Why was I', 'charged a late', 'fee?'], o: { on: 1, wait: '@company' } }, { t: ['Which company', 'or service are', 'you asking', 'about?'], o: { on: 1, now: ['2@problem'], wait: '@bills' } }]);
     s += t.who('Kate', 1010, 306, 1.75, { on: 0, now: ['1@kate', '3@kate'] });
     s += w.issue(IX, 106, IW, 266, 'The bot does not know us', 58, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'pay-river / support-bot', by: 'this morning' }) + w.comment(IX + 16, 236, IW - 32, 'support', [['The customer uses', 'our own app', { on: 2, now: [], wait: '@waits' }, '#4C7A57'], ['The bot asks', 'which company?', { on: 2, now: [], wait: '@github' }, '#8E4636']], { on: 2, wait: '@problem' });
     s += t.term(IX, 396, 818, 146, 'Terminal: log of the app', { on: 3, now: ['3@log'], wait: 0 });
-    [['$ grep -c ERROR app.log', '@log'], ['0', '@no']].forEach(function (l, i) { s += t.cmd(IX + 12, 470 + i * 38, 794, l[0], { on: 3, now: i ? ['3@error'] : [], wait: l[1] }); });
+    s += t.typ('ty2', IX + 12, 470, 794, '$ grep -c ERROR app.log', { on: 3, now: [], wait: 0 }, when(3, '@looks', 0), 46) + t.cmd(IX + 12, 508, 794, '0', { on: 3, now: ['3@error'], wait: '@no' });
     s += part(label(0, 590, 'Which words does the app send?', null, { left: IX }), KP({ on: 4, now: ['4@words'], wait: '@which' })) + t.note(1184, 580, 'Example', { on: 3, wait: '@log' }, 'end');
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 4);
   };
 
   // step 3: one line in the editor, and twenty answers
@@ -97,10 +97,10 @@ s += k.work.pr(828, 396, 356, 214, 'New prompt', 59, { on: 6, now: ['6@pull'], w
 
   // step 9: the context window fills from top to bottom
   S[9] = function () {
-    var s = '', X = 640, W = 544, Y = [178, 284, 390, 496], M = [['System prompt', 'The four parts', 4, '@system', '#8DA3C4'], ['Policy', 'The section about late fees', 4, '@policy', '#84749B'], ['The chat so far', 'The last messages', 5, '@chat', '#8E9F66'], ['The question', 'Why was I charged a late fee?', 5, '@question', NAVY]];
+    var s = '', X = 640, W = 544, Y = [178, 284, 390, 496], SG = ['prompt', 'document', 'message', 'question'], M = [['System prompt', 'The four parts', 4, '@system', '#8DA3C4'], ['Policy', 'The section about late fees', 4, '@policy', '#84749B'], ['The chat so far', 'The last messages', 5, '@chat', '#8E9F66'], ['The question', 'Why was I charged a late fee?', 5, '@question', NAVY]];
     // what the model sees is a box of glass that your code fills in each call
     var L = when, d = k.d3({ id: 'k9', P: { x: X + W / 2 - 2, y: 360, rx: -7, ry: -13 }, W: W - 16, H: 496, g: { d: 96 }, cam: [2400, '60% 40%'], title: 'Context window: one call', items: M.map(function (m, i) {
-      return { k: 'm' + i, t: m[0], sub: m[1], w: W - 82, h: 86, c: ['violet', 'sand', 'mint', 'sky'][i], f: { d: 56, r: 16 }, x: 0, y: -150 + i * 101, z: -14, up: 200, path: [[m[2], 'drop', L(m[2], m[3], 200), 760]] }; }).concat([{ k: 'only', t: 'Only the text of this call', w: W - 82, h: 64, c: k.PALE, f: { d: 40, r: 16 }, x: 0, y: 0, z: -14, path: [[1, 'slide', L(1, '@text', 200), 700], [4, 'out', 0]], dx: -260 }]),
+      return { k: 'm' + i, t: k.signed(SG[i], m[0]), sub: m[1], w: W - 82, h: 86, c: ['violet', 'sand', 'mint', 'sky'][i], f: { d: 56, r: 16 }, x: 0, y: -150 + i * 101, z: -14, up: 200, path: [[m[2], 'drop', L(m[2], m[3], 200), 760]] }; }).concat([{ k: 'only', t: 'Only the text of this call', w: W - 82, h: 64, c: k.PALE, f: { d: 40, r: 16 }, x: 0, y: 0, z: -14, path: [[1, 'slide', L(1, '@text', 200), 700], [4, 'out', 0]], dx: -260 }]),
       more: { 6: function (mv) { if (mv) k.studio.glow('k9Gr', true, L(6, '@text', 0), 1700); } } });
     s += d.s;
     s += t.block(300, 250, 190, 120, 'Your code', t.SKY[0], t.SKY[1], { on: 1, now: ['1@code', '3@code'], wait: '@code' }, 'code') + t.ar('M502,310 H608', [620, 310], { on: 1, now: ['3@puts'], wait: '@sends' }) + t.mid(560, 294, 'sends', { on: 1, wait: '@sends' });
@@ -124,8 +124,8 @@ s += k.work.pr(828, 396, 356, 214, 'New prompt', 59, { on: 6, now: ['6@pull'], w
   // step 11: the sizes on one scale
   S[11] = function () {
     // one call as a tray of glass: the length of each block is its number of tokens, so the question is only a thin slice
-    var s = '', X = 96, L = when, u = .376, P = [['System prompt', 600, 'violet', '@system', '600'], ['Policy, three sections', 1500, 'sand', '@policy', '1,500'], ['The chat so far', 600, 'mint', '@chat', '600']], at = -1040 / 2 + 6, H = 138;
-    var items = P.map(function (q, i) { var w = q[1] * u; at += w; return { k: 'b' + i, t: q[0], sub: q[4], w: w - 6, h: H, c: q[2], f: { d: 60, r: 14 }, x: at - w / 2, y: 24, z: -12, up: 190, path: [[2, 'drop', L(2, q[3], 150), 760]] }; });
+    var s = '', X = 96, L = when, u = .376, P = [['System prompt', 600, 'violet', '@system', '600', 'prompt'], ['Policy, three sections', 1500, 'sand', '@policy', '1,500', 'document'], ['The chat so far', 600, 'mint', '@chat', '600', 'message']], at = -1040 / 2 + 6, H = 138;
+    var items = P.map(function (q, i) { var w = q[1] * u; at += w; return { k: 'b' + i, t: '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:7px"><svg width="32" height="32" viewBox="-12 -12 24 24" style="overflow:visible">' + k.known(q[5], 0, 0, 24) + '</svg>' + q[0] + '</span>', sub: q[4], w: w - 6, h: H, c: q[2], f: { d: 60, r: 14 }, x: at - w / 2, y: 24, z: -12, up: 190, path: [[2, 'drop', L(2, q[3], 150), 760]] }; });
     items.push({ k: 'q', t: '', w: 7, h: H, c: 'blue', f: { d: 60, r: 3 }, x: at + 5, y: 24, z: -12, path: [[4, 'drop', L(4, '@ten', 200), 700]] });
     var d = k.d3({ id: 'k11', P: { x: 640, y: 236, rx: -13, ry: 0 }, W: 1064, H: 232, g: { d: 78 }, items: items, title: 'One call: example sizes, in tokens', cam: [2600, '50% 30%'] }); s += d.s;
     s += t.duo(652, 388, 532, 'The question', 'About 10, less than 1%', { on: 3, now: ['3@question', '4@ten'], wait: '@guess' }, NAVY, B, { on: 4, wait: '@ten' }) + part(label(0, 412, '?', null, { left: 1130 }), { on: 3, off: '4@ten', now: ['3@question'], wait: '@many' }) + t.ar('M1146,384 V372', [1146, 362], { on: 4, wait: '@ten' }, NAVY, { a: -90 });

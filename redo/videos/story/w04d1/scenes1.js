@@ -25,7 +25,7 @@
     s += w4.claude(96, 164, 330, 176, { on: 0, off: 2, now: ['1@line'] }, { cwd: '~/bill-app' }) + w4.you(108, 302, 306, 'fix the date bug', { on: 0, off: 2 });
     for (i = 0; i < 5; i++) s += part('<rect class="hl" x="' + (114 + (i % 3) * 104) + '" y="' + (356 + (i > 2 ? 84 : 0)) + '" width="0" height="0"/>' + k.page(150 + i * 60, 400, .9), KP({ on: 1, off: 2, wait: L(1, '@files') + i * 90 }));
     s += part(text(270, 466, 'Five files of the app', { a: 'middle' }), KP({ on: 1, off: 2, wait: '@files' }));
-    s += w4.ar('M432,256 C480,256 480,320 524,320', [536, 320], { on: 1, off: 2, wait: L(1, '@model') }) + w4.ar('M444,400 C490,400 490,350 524,350', [536, 350], { on: 1, off: 2, wait: '@files' }) + k.brain(640, 330, 1.1, 'n2', { on: 1, off: 2, now: ['1@model'], wait: '@model' }, 'Model') + w4.ar('M752,330 H846', [858, 330], { on: 1, off: 2, wait: '@writes' }, GREEN) + w4.ide(876, 260, 290, 140, 'bank.py', { on: 1, off: 2, now: ['1@change'], wait: '@writes' }) + w4.src(888, 340, 266, ' ', 'day &gt; 4', { on: 1, off: 2, wait: '@change' }, 'del') + w4.src(888, 376, 266, ' ', 'day &gt; 5', { on: 1, off: 2, wait: '@change' }, 'add');
+    s += w4.ar('M432,256 C480,256 480,320 544,320', [556, 320], { on: 1, off: 2, wait: L(1, '@model') }) + w4.ar('M444,400 C490,400 490,350 544,350', [556, 350], { on: 1, off: 2, wait: '@files' }) + k.llm(640, 330, 1.2, 'n2', { on: 1, off: 2, now: ['1@model'], wait: '@model' }) + w4.ar('M724,330 H846', [858, 330], { on: 1, off: 2, wait: '@writes' }, GREEN) + w4.ide(876, 260, 290, 140, 'bank.py', { on: 1, off: 2, now: ['1@change'], wait: '@writes' }) + w4.src(888, 340, 266, ' ', 'day &gt; 4', { on: 1, off: 2, wait: '@change' }, 'del') + w4.src(888, 376, 266, ' ', 'day &gt; 5', { on: 1, off: 2, wait: '@change' }, 'add');
     // the table of the tries
     var M = [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [4, 3], [5, 4], [7, 3], [8, 3], [9, 3]], bad = { '1,2': 1, '5,4': 1, '8,3': 1 };
     s += k.tries(X, Y, { on: 2, wait: 0 });
@@ -35,10 +35,10 @@
     [['on', 'The try changed this file', 2, '@ten'], ['ok', 'Right date', 3, '@corrected'], ['bad', 'This part broke', 5, '@broke']].forEach(function (g, i) { var gx = X + [0, 312, 500][i], y = 480; s += part({ on: '<rect x="' + gx + '" y="464" width="32" height="32" rx="7" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.8"/><circle cx="' + (gx + 16) + '" cy="480" r="5" fill="#5B77A8"/>', ok: '<rect x="' + gx + '" y="464" width="32" height="32" rx="7" fill="#EAF1E8" stroke="' + GREEN + '" stroke-width="1.8"/>' + k.tick(gx + 15, 480), bad: '<rect x="' + gx + '" y="464" width="32" height="32" rx="7" fill="#F4E2DD" stroke="' + BAD + '" stroke-width="1.8"/>' + k.xmark(gx + 16, 480) }[g[0]] + text(gx + 42, 488, g[1]), KP({ on: g[2], wait: g[3] })); });
     s += w4.ltag('1 good try of 10', X, 552, { on: 3, now: ['3@one'], wait: '@one' }) + w4.ltag('3 tries broke a part', X + 224, 552, { on: 5, now: ['5@three'], wait: '@three' }) + t.note(X, 610, t.REAL, { on: 2, wait: '@small' });
     // the prompt and its gaps
-    s += w4.card(R, Y, W, ['Request', 'Fix the date bug.'], { on: 2, off: '6@prompt', wait: '@line' }) + w4.card(R, Y, W, ['Prompt', 'Fix the date bug.'], { on: 6, now: ['6@prompt', '7@prompt'], wait: '@prompt' });
+    s += k.duoI('request', R, Y, W, 'Request', 'Fix the date bug.', { on: 2, off: '6@prompt', wait: '@line' }) + k.duoI('prompt', R, Y, W, 'Prompt', 'Fix the date bug.', { on: 6, now: ['6@prompt', '7@prompt'], wait: '@prompt' });
     s += q('Which date is wrong?', '@which', 280) + q('What is the right date?', '@what', 346) + q('What must not change?', '@must', 412);
     s += w4.tag('Each gap becomes a guess', R + W / 2, 488, { on: 8, now: ['8@guess'], wait: '@fills' });
-    return { s: s, go: { 1: function (mv) { k.pulse('n2', mv, [L(1, '@model'), L(1, '@writes')]); } } };
+    return { s: s };
   };
 
   // step 4: the note and the watering can
@@ -74,7 +74,7 @@
     s += t.mark(p[0] - 44, p[1] + 16, 1, { on: 1, wait: '@fine' }) + t.mark(c[0] + 48, c[1] + 4, 0, { on: 2, wait: '@brown' });
     s += t.card(X, 118, 440, ['Large plant: fine'], { on: 1, wait: '@large' }, { c: GREEN }) + t.card(X, 192, 440, ['Cactus: wet roots, brown and soft'], { on: 2, now: ['2@cactus'], wait: '@cactus' }, { c: BAD });
     s += t.card(X, 266, 440, ['Note: not a word about the cactus'], { on: 3, now: ['3@note'], wait: '@note' }, { c: '#C9B08F' });
-    [['Neighbor', 'Model', 4, '@neighbor', '@model', 'model'], ['Note', 'Prompt', 5, '@note', '@prompt', 'chat'], ['Cactus', 'Gap', 5, '@cactus', '@gap', 'data']].forEach(function (q, i) {
+    [['Neighbor', 'Model', 4, '@neighbor', '@model', 'llm'], ['Note', 'Prompt', 5, '@note', '@prompt', 'prompt'], ['Cactus', 'Gap', 5, '@cactus', '@gap', 'data']].forEach(function (q, i) {
       var y = 416 + i * 76, w = 150; s += part(label(0, y, q[0], null, { left: X }), { on: q[2], now: [q[2] + q[3]], wait: q[3] });
       s += part('<path d="M' + (X + 160) + ',' + (y - 5) + ' h34 m-34,10 h34" stroke="' + NAVY + '" stroke-width="2.6" stroke-linecap="round"/>', KP({ on: q[2], wait: Math.max(L(q[2], q[3]), L(q[2], q[4])) }));
       s += part(i < 2 ? label(0, y, q[1], null, { left: X + 222, icon: q[5] }) : label(0, y, 'Gap in the prompt', null, { left: X + 222 }), { on: q[2], now: [q[2] + q[4]], wait: q[4] });

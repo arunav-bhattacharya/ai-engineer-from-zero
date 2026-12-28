@@ -6,4 +6,4 @@ KIT.cues = {"3": [[6, "forget", "bad", "He can forget to count", 1], [6, "each",
  "10": [[3, "price", "good", "The price is known before", 1], [4, "number", "bad", "#g10h", 1], [6, "three", "bad", "$11.25", 1], [5, "larger", "bad", "Each call is larger", 0]],
  "11": [[2, "nobody", "bad", "Nobody knows why", 1], [5, "missing", "bad", "One case is always missing", 1], [6, "right", "good", "An agent follows the trail", 1]],
  "12": [[2, "cannot", "good", "It cannot move money", 1], [3, "stops", "good", "Eight steps", 1], [4, "approve", "good", "A person must approve", 1]],
- "9": [[5, "same", "good", "1 passed", 0]]};
+ "9": [[5, "result", "good", "1 passed", 1]]};

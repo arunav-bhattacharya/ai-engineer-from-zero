@@ -52,7 +52,7 @@
   S[15] = function () {
     var s = '', X = 96, V = 532, L = k.when, go = {}, stack = function (id, x, title, order, b, w, res, rw, ok) {
       // the same three blocks in two orders: what comes first can stay on the server
-      var H = { rules: [140, 'The rules', 'violet'], data: [52, 'The balance: $84.20', 'sand'], ask: [52, 'The question', 'sky'] }, y = -132, d = k.d3({ id: id, P: { x: x + V / 2, y: 304, rx: -7, ry: ok ? -9 : 9 }, W: V - 16, H: 394, g: { d: 76 }, title: title, o: { on: b, wait: 0 }, cam: [2600, '50% 36%'],
+      var H = { rules: [140, k.signed('prompt', 'The rules', 28), 'violet'], data: [52, 'The balance: $84.20', 'sand'], ask: [52, k.signed('question', 'The question', 28), 'sky'] }, y = -132, d = k.d3({ id: id, P: { x: x + V / 2, y: 304, rx: -7, ry: ok ? -9 : 9 }, W: V - 16, H: 394, g: { d: 76 }, title: title, o: { on: b, wait: 0 }, cam: [2600, '50% 36%'],
         items: order.map(function (q, n) { var z = H[q], r = { k: q, t: z[1], w: V - 74, h: z[0], c: z[2], f: { d: 48, r: 14 }, x: 0, y: y + z[0] / 2, z: -12, up: 160, dx: ok ? 300 : -300, path: q === 'data' ? [[b, 'slide', L(b, w, 200), 760]] : [[b, 'drop', 120 + n * 160, 700]].concat(ok && q === 'rules' ? [[4, 'hop', L(4, '@start', 100)]] : []) }; y += z[0] + 12; return r; }) });
       go = k.both(go, d.go); return d.s + part(text(x + V / 2, 473, res, { a: 'middle', s: 'font-weight:650;fill:' + (ok ? '#4C7A57' : '#8E4636') }), KP({ on: b, wait: rw }));
     };
@@ -64,15 +64,19 @@
   };
 
   S[16] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 1088, y = function (i) { return 176 + i * 38; };
     s += t.ide(X, 100, W, 254, 'test_two_turns.py', { on: 0, now: ['1@test'] });
     [[C.k('def') + ' ' + C.f('test_turn_two_sends_the_full_list') + '():', 1, '@test', []], ['    ask(' + C.s('"My name is Sam."') + ')', 2, '@name', ['2@name']], ['    ask(' + C.s('"What is my name?"') + ')', 2, '@question', ['2@question']], ['    roles = [m[' + C.s('"role"') + '] ' + C.k('for') + ' m ' + C.k('in') + ' sent[' + C.n('1') + ']]', 3, '@looks', ['3@list']], ['    ' + C.k('assert') + ' roles == [' + C.s('"user"') + ', ' + C.s('"assistant"') + ', ' + C.s('"user"') + ']', 3, '@wants', ['5@user']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }, 'add'); });
     s += t.term(X, 376, 700, 236, 'Terminal: pytest', { on: 4, now: [], wait: 0 });
-    [['old code:', 4, '@old', 0, []], ["assert ['user'] ==", 4, '@one', 0, []], ["  ['user', 'assistant', 'user']     1 failed", 4, '@red', 1, ['4@red']], ['new code:', 5, '@new', 0, []], ['1 passed', 6, '@green', 0, ['6@green']]].forEach(function (l, i) { s += t.cmd(X + 12, 448 + i * 36, 676, l[0], { on: l[1], now: l[4], wait: l[2] }, l[3]); });
+    var run = '$ uv run pytest tests/test_two_turns.py -q', bad = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; };
+    s += t.typ('ty16', X + 12, 444, 676, run, { on: 4, now: ['4@old'], wait: 0 }, 160, 43);
+    [[bad("assert ['user'] == ['user', 'assistant', 'user']"), 4, '@one', 0, []], [bad('1 failed'), 4, '@red', 1, ['4@red']], [run, 5, '@new', 0, ['5@new']], ['1 passed', 6, '@green', 0, ['6@green']]].forEach(function (l, i) { s += t.cmd(X + 12, 480 + i * 36, 676, l[0], { on: l[1], now: l[4], wait: l[2] }, l[3]); });
+    s += part(label(0, 516, 'Old code', null, { right: 780 }), KP({ on: 4, wait: '@old' })) + part(label(0, 588, 'New code', null, { right: 780 }), KP({ on: 5, wait: '@new' }));
     s += t.duo(820, 376, 364, 'A test with one question', 'It cannot find this mistake', { on: 1, off: '3@model', now: ['1@cannot'], wait: '@one' }, RED, 0, { on: 1, off: '3@model', wait: '@cannot' });
     s += t.duo(820, 376, 364, 'No model runs', 'So it is fast and free', { on: 3, now: ['3@model'], wait: '@model' }, '#8DA3C4') + k.work.pr(820, 494, 364, 118, 'Send all', 72, { on: 6, now: ['6@pull'], wait: '@opens' }) + t.ok(846, 582, { on: 6, wait: '@closes' }) + t.txt(870, 590, 'Closes issue 71', { on: 6, wait: '@closes' }, B);
     s += t.note(X, 638, 'The test and its output are from the page, shortened', { on: 4, wait: '@old' });
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 6);
   };
 
   S[17] = function () {
@@ -95,13 +99,13 @@
 
   S[19] = function () {
     var s = '', X = 96, M = [['system', 'The rules', 2, '@rules'], ['user', 'My name is Sam ...', 2, '@saved'], ['assistant', 'Thank you, Sam.', 2, '@saved+200'], ['user', 'What is my name?', 2, '@question']];
-    s += t.duo(X, 200, 230, 'Database', 'All messages', { on: 0, now: ['2@reads', '4@saves'] }, NAVY) + t.ar('M336,247 H366', [378, 247], { on: 2, wait: '@reads' });
+    s += t.win(X, 184, 230, 108, 'Database', 'postgres', { on: 0, now: ['2@reads', '4@saves'] }) + t.txt(X + 24, 268, 'All messages', { on: 0 }) + t.ar('M336,247 H366', [378, 247], { on: 2, wait: '@reads' });
     s += t.paper(392, 104, 404, 310, 'One list', '#5E86B0', { on: 0, now: ['2@messages', '3@list'] });
     M.forEach(function (m, i) { s += line(410, 198 + i * 56, 368, m[0], m[1], { on: m[2], now: ['2' + m[3].split('+')[0]], wait: m[3] }); });
-    s += t.ar('M806,220 H834', [846, 220], { on: 3, wait: '@reads' }) + t.net(930, 180, .6, 'n18', { on: 0, now: ['3@model'] }, 'Model') + t.ar('M1004,190 C1050,190 1068,210 1068,294', [1068, 306], { on: 3, wait: '@writes' }, GREEN, { a: 90 }) + t.duo(888, 322, 296, 'The reply', 'end_turn: use it', { on: 3, now: ['3@reply', '4@reason'], wait: '@reply' }, '#7FA287', 0, { on: 4, wait: '@stop' });
+    s += t.ar('M806,176 H862', [874, 176], { on: 3, wait: '@reads' }) + k.llm(930, 176, .8, 'n18', { on: 0, now: ['3@model'] }) + t.ar('M988,176 C1050,176 1068,200 1068,294', [1068, 306], { on: 3, wait: '@writes' }, GREEN, { a: 90 }) + t.duo(888, 322, 296, 'The reply', 'end_turn: use it', { on: 3, now: ['3@reply', '4@reason'], wait: '@reply' }, '#7FA287', 0, { on: 4, wait: '@stop' });
     s += t.ar('M1036,424 C1036,452 1000,452 940,452 H300 C230,452 211,436 211,320', [211, 306], { on: 4, now: ['4@saves'], wait: '@saves' }, NAVY, { a: -90 });
-    s += t.term(X, 480, 700, 140, 'Your turn: print the second request', { on: 5, now: [], wait: 0 }) + t.cmd(X + 12, 552, 676, C.f('print') + '(len(messages))', { on: 5, now: ['5@print'], wait: '@print' }) + t.cmd(X + 12, 590, 676, '3', { on: 6, now: ['6@count'], wait: '@count' });
+    s += t.ide(X, 480, 440, 140, 'Your turn: print the second request', { on: 5, now: [], wait: 0 }) + t.src(X + 12, 566, 416, 1, C.f('print') + '(' + C.f('len') + '(messages))', { on: 5, now: ['5@print'], wait: '@print' }) + t.term(X + 456, 480, 244, 140, 'Terminal', { on: 6, now: [], wait: 0 }) + t.cmd(X + 468, 566, 220, '3', { on: 6, now: ['6@count'], wait: '@count' });
     s += t.duo(820, 496, 364, 'Is the first message in it?', 'If not, your chat forgets', { on: 6, now: ['6@first'], wait: '@see' }, RED);
-    return { s: s, dy: 4, go: { 3: function (mv) { if (mv) k.pulse('n18', mv, [L(3, '@reads', 0)]); } } };
+    return { s: s, dy: 4 };
   };
 })();

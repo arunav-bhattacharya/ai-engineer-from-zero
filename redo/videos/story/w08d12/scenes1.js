@@ -4,12 +4,13 @@
 
   // step 2: the chat of the customer, and the trace in the terminal of Kate
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', PX = 920, PW = 264;
     s += w.who('Kate', 164, 252, 1.5, { on: 0, now: ['1@kate', '4@kate'] }) + w.card(262, 122, 470, ['On call today', 'The app breaks: Kate repairs it'], { on: 1, now: ['1@call'], wait: '@call' });
     s += w.phone(PX, 106, PW, { on: 0, now: ['2@app'] }, { name: 'Bill app' }) + w.chat(PX, 106, PW, [{ t: 'Ask me about your payments', o: { on: 2, now: ['2@chat'], wait: '@assistant' } }, { me: 1, t: 'Did both payments go through? How much do I owe?', o: { on: 3, now: ['3@did'], wait: '@asks' } }, { t: '•  •  •', o: { on: 3, wait: '@owe' } }]);
-    s += t.shell(96, 330, 800, 3, 'Terminal: the trace of one run', [['$ uv run python harness.py', { on: 4, wait: '@laptop' }], ['call 1: 495 tokens, stop_reason tool_use', { on: 5, now: ['5@one'], wait: '@shows' }], ['_', { on: 5, now: ['5@nothing'], wait: '@nothing' }]], { on: 4, now: ['4@trace'], wait: '@runs' });
+    s += t.shell(96, 330, 800, 3, 'Terminal: the trace of one run', [['', { on: 4, wait: 0 }], ['call 1: 495 tokens, stop_reason tool_use', { on: 5, now: ['5@one'], wait: '@shows' }], ['█', { on: 5, now: ['5@nothing'], wait: '@nothing' }]], { on: 4, now: ['4@trace'], wait: '@runs' }) + w.typ('ty2', 108, 400, 776, '$ uv run python harness.py', { on: 4, now: [], wait: '@runs' }, L(4, '@same', 0), 46);
     s += t.duo(492, 522, 404, 'Payment service', 'No answer', { on: 6, now: ['6@service'], wait: '@payment' }, RED, w.BAD, { on: 6, wait: '@never' });
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 6);
   };
 
   // step 3: the loop in code, and the time line of the run; one second is 8 units
@@ -65,7 +66,7 @@
   S[7] = function () {
     var s = '', f = .74, sheet = '<rect x="-19" y="-24" width="38" height="48" rx="4" fill="#fff" stroke="#46536E" stroke-width="1.8"/>', ln = function (n, y) { for (var i = 0, a = ''; i < n; i++) a += '<path d="M-11,' + (y + i * 9) + ' h' + (i % 2 ? 15 : 22) + '" stroke="#8793AC" stroke-width="2.2" stroke-linecap="round"/>'; return a; };
     var I = [k.ink.portrait(0, 36, .84, 'Leo', 1, {}), k.ink.portrait(0, 36, .84, 'Mia', 1, {}), k.dev('bank', 0, 0, .56), t.clock(0, 0, 25), t.red(1.4), sheet + '<rect x="-19" y="-24" width="38" height="10" rx="3" fill="#8DA3C4"/>' + ln(3, -6), sheet + '<rect x="-19" y="-24" width="38" height="10" rx="3" fill="#93AB90"/>' + ln(3, -6)];
-    var J = ['<g transform="scale(.33)">' + k.net('n7') + '</g>', k.icon('code', 0, 0, 1.45), k.icon('serve', 0, 0, 1.45), '<rect x="-27" y="-17" width="54" height="34" rx="7" fill="#fff" stroke="' + NAVY + '" stroke-width="1.8"/>' + text(0, 7.4, '5 s', { a: 'middle', s: 'font-size:21px' }), '<rect x="-27" y="-17" width="54" height="34" rx="7" fill="#F6E9E4" stroke="' + RED + '" stroke-width="1.8"/>' + k.xmark(0, 0), k.icon('data', 0, 0, 1.45), sheet + ln(4, -12)];
+    var J = [k.known('llm', 0, 0, 46), k.known('source', 0, 0, 46), k.known('tool', 0, 0, 46), '<rect x="-27" y="-17" width="54" height="34" rx="7" fill="#fff" stroke="' + NAVY + '" stroke-width="1.8"/>' + text(0, 7.4, '5 s', { a: 'middle', s: 'font-size:21px' }), '<rect x="-27" y="-17" width="54" height="34" rx="7" fill="#F6E9E4" stroke="' + RED + '" stroke-width="1.8"/>' + k.xmark(0, 0), k.icon('data', 0, 0, 1.45), sheet + ln(4, -12)];
     var M = ['Lawyer', 'Secretary', 'Bank', 'Five minutes', 'Red note', 'File of Kate', 'Call book'], N = ['Model', 'Code around the model', 'Tool', 'Time limit for one call', 'FAILED', 'Saved state', 'Trace'], H = ['says what to ask next', '', 'a payment service', '', 'the first word of the result', '', ''];
     var ON = [[2, '@lawyer', '@model'], [3, '@secretary', '@code'], [4, '@bank', '@tool'], [5, '@five', '@limit'], [6, '@red', '@failed']];
     s += part(text(236, 122, 'Office', B), KP({ on: 0, now: ['1@office'] })) + part(text(700, 122, 'App', B), KP({ on: 0, now: ['1@app'] }));

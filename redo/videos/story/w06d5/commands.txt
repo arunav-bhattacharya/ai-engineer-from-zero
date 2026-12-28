@@ -1,0 +1,9 @@
+uv run python -m rag.hybrid "What is the cutoff time today?"
+
+grep -l "cutoff" rag/docs/*.md
+
+uv run python -m pytest -q tests/test_cutoff.py
+
+git rm -q rag/docs/cutoff-times.md
+
+uv run python -m rag.ingest

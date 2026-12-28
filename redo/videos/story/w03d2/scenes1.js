@@ -7,6 +7,7 @@
   var line = k.line3 = function (x, y, w, role, s, o, c) { return part('<rect class="hl" x="' + (x - 5) + '" y="' + (y - 27) + '" width="' + (w + 10) + '" height="54" rx="11"/><rect x="' + x + '" y="' + (y - 22) + '" width="' + w + '" height="44" rx="8" fill="' + ({ user: '#DCE5F4', assistant: '#E6EFE6', system: '#E9E1EF' }[role] || '#F6F8FC') + '" stroke="' + ({ user: USER, assistant: BOT, system: '#84749B' }[role] || '#B9C1D0') + '" stroke-width="1.6"/>' + text(x + 16, y + 8, role, B) + text(x + 142, y + 8, s), KP(o)); };
 
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, IX = 366, IW = 470, w = k.work;
     s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Bill app', input: 0 }) + w.chat(X, 106, 238, [{ t: 'Hello!', o: { on: 0 } }, { me: 1, t: ['My name is Sam.', 'My bill is due', 'on the 20th.'], o: { on: 3, wait: '@gives' } }, { t: 'Thank you!', o: { on: 3, wait: '@name' } }, { me: 1, t: ['What is my', 'name?'], o: { on: 3, wait: '@asks' } }, { t: ['I do not know', 'your name.'], o: { on: 3, wait: '@know' } }], { at: 97, gap: 6 });
     s += t.who('Nina', 1010, 306, 1.75, { on: 0, now: ['1@nina', '3@nina'] });
@@ -19,9 +20,10 @@
   S[3] = function () {
     var s = '', X = 96, W = 1088, a = [['request 1', 0, 0], ['  user: My name is Sam, and my card bill is due on the 20th.', 2, '@name']], b = [['request 2', 3, '@second'], ['  user: What is my name?', 3, '@question']];
     s += t.ide(X, 104, W, 112, 'chat.py', { on: 0, now: ['1@line'] }) + t.src(X + 12, 184, W - 24, 31, C.f('print') + '(messages)   ', { on: 1, wait: '@prints' }, 'add');
-    s += t.term(X, 246, W, 254, 'Terminal: what goes to the model', { on: 0, now: ['1@request'] });
+    s += t.term(X, 246, W, 242, 'Terminal: what goes to the model', { on: 0, now: ['1@request'] });
     a.concat(b).forEach(function (l, i) { s += t.cmd(X + 12, 322 + i * 42, W - 24, l[0], { on: l[1] || 1, now: i === 1 ? ['2@message'] : i === 3 ? ['3@only', '4@one'] : [], wait: l[1] ? l[2] : '@sends' }); });
-    s += t.duo(X, 526, 532, 'The name is not there', 'So the model cannot know it', { on: 4, now: ['4@name'], wait: '@one' }, RED) + t.duo(652, 526, 532, 'Nina thought: the model remembers', 'It does not', { on: 5, now: ['5@remembers'], wait: '@thought' }, '#8DA3C4', t.BAD, { on: 5, wait: '@not' });
+    s += t.duo(X, 504, 532, 'The name is not there', 'So the model cannot know it', { on: 4, now: ['4@name'], wait: '@one' }, RED) + t.duo(652, 504, 532, 'Nina thought: the model remembers', 'It does not', { on: 5, now: ['5@remembers'], wait: '@thought' }, '#8DA3C4', t.BAD, { on: 5, wait: '@not' });
+    s += t.note(X, 633, 'The terminal shows each message in a short form', { on: 2, wait: '@message' });
     return { s: s, dy: 4 };
   };
 
@@ -50,7 +52,7 @@
       r(function (y) { return k.ink.portrait(X + 60, y + 27, .62, 'cu13', 1, {}); }, 'The doctor on duty', 'The model', 'Reads and answers', 2, '@doctor', '@model', '@model+300'),
       r(sheet('#5E86B0', 3), 'The file', 'The list', 'Goes with each call', 3, '@file', '@list', '@sends'),
       r(sheet('#6F87AB', 1), 'One note', 'One message', 'A question or a reply', 4, '@note', '@message', '@chat'),
-      r(function (y) { return k.icon ? '<g transform="translate(' + (X + 62) + ' ' + y + ') scale(1.6)">' + k.icon('data', 0, 0) + '</g>' : ''; }, 'The clinic', 'Your code', 'Keeps the list', 5, '@clinic', '@code', '@keeps'),
+      r(function (y) { return '<g transform="translate(' + (X + 60) + ' ' + y + ')" fill="none" stroke="#47787B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-21" width="40" height="42" rx="4" fill="#fff"/><path d="M-5.500,21 V9 H5.500 V21 M0,-14 V-2 M-6,-8 H6 M-13.500,3 V7 M13.500,3 V7"/></g>'; }, 'The clinic', 'Your code', 'Keeps the list', 5, '@clinic', '@code', '@keeps'),
       r(sheet('#84749B', 1), 'The page with the rules', 'System prompt', 'Stands at the front', 6, '@page', '@system', '@front')]);
     s += part('<rect x="' + (CC[1] - 24) + '" y="' + (Y - 6) + '" width="262" height="' + (58 + 5 * H + 16) + '" rx="14" fill="none" stroke="' + NAVY + '" stroke-width="3"/>', KP({ on: 7, wait: '@app' }));
     return { s: s, dy: 4 };
@@ -61,12 +63,12 @@
     var s = '', Y = [122, 330], X = 96, d = [['Call 1', ['My name is Sam.'], ['Thank you, Sam.'], 2, '@first', '@text', '@reply', 'n5a'], ['Call 2', ['What is my name?'], ['I do not know', 'your name.'], 3, '@second', '@second', '@never', 'n5b']];
     d.forEach(function (c, i) {
       var y = Y[i]; s += part('<rect class="sheet" x="' + X + '" y="' + y + '" width="1088" height="156" rx="14" style="fill:#F6F8FC"/>' + text(X + 26, y + 42, c[0], B), KP({ on: 0, now: [] })) + msg(X + 26, y + 64, c[1], { on: c[3], wait: c[5] }, { fill: '#DCE5F4' });
-      s += t.ar('M' + (X + 330) + ',' + (y + 86) + ' H' + (X + 424), [X + 436, y + 86], { on: c[3], wait: c[5] }) + part('<g transform="translate(' + (X + 530) + ' ' + (y + 78) + ') scale(.78)"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(c[7]) + '</g>', KP({ on: 0, now: ['1@model', '5@model'] }));
-      s += t.ar('M' + (X + 622) + ',' + (y + 86) + ' H' + (X + 716), [X + 728, y + 86], { on: c[3], wait: c[6] }, GREEN) + msg(X + 748, y + (c[2].length > 1 ? 44 : 64), c[2], { on: c[3], wait: c[6] }, i ? { fill: '#F6E9E3' } : {});
+      s += t.ar('M' + (X + 330) + ',' + (y + 86) + ' H' + (X + 444), [X + 456, y + 86], { on: c[3], wait: c[5] }) + k.llm(X + 530, y + 86, .88, c[7], { on: 0, now: ['1@model', '5@model'] }, 0);
+      s += t.ar('M' + (X + 600) + ',' + (y + 86) + ' H' + (X + 716), [X + 728, y + 86], { on: c[3], wait: c[6] }, GREEN) + msg(X + 748, y + (c[2].length > 1 ? 44 : 64), c[2], { on: c[3], wait: c[6] }, i ? { fill: '#F6E9E3' } : {});
     });
     s += part(label(626, 304, 'Nothing stays in the model'), { on: 2, now: ['2@nothing', '3@zero'], wait: '@nothing' });
     s += t.duo(X, 512, 440, 'Stateless', 'No state between two calls', { on: 4, now: ['4@stateless'], wait: '@name' }, NAVY, 0, { on: 4, wait: '@state' }) + t.duo(560, 512, 300, 'Its training', 'The same for all', { on: 5, now: ['5@training'], wait: '@training' }, '#8DA3C4') + t.duo(884, 512, 300, 'This one call', 'The text that you send', { on: 5, now: ['5@text'], wait: '@text' }, '#7FA287');
-    return { s: s, dy: 4, go: { 2: function (mv) { if (mv) k.pulse('n5a', mv, [L(2, '@text', 700)]); }, 3: function (mv) { if (mv) k.pulse('n5b', mv, [L(3, '@second', 700)]); } } };
+    return { s: s, dy: 4 };
   };
 
   // step 7: the list in the code
@@ -81,32 +83,32 @@
       { k: 'a', t: 'Thank you, Sam.', sub: 'assistant', w: 330, h: 74, c: 'mint', f: { d: 46, r: 14 }, x: 0, y: 60, up: 170, path: [[5, 'drop', L(5, '@reply', 100), 740]] }],
       more: { 4: function (mv) { if (mv) k.studio.glow('k7Gr', true, L(4, '@full', 0), 1600); } } });
     s += d.s + t.ar('M' + (Z + V / 2) + ',362 V372', [Z + V / 2, 384], { on: 4, wait: '@sends' }, NAVY, { a: 90 });
-    s += t.net(Z + V / 2, 430, .56, 'n6', { on: 4, now: ['4@model'], wait: '@model' }, 'Model');
+    s += k.llm(Z + V / 2, 432, .62, 'n6', { on: 4, now: ['4@model'], wait: '@model' });
     [['1. Add the question', 3, '@first', 96], ['2. Send the full list', 4, '@sends', 468], ['3. Add the reply', 5, '@last', 840]].forEach(function (q) { s += part('<rect class="hl" x="' + (q[3] - 6) + '" y="532" width="356" height="72" rx="13"/><rect class="sheet" x="' + q[3] + '" y="538" width="344" height="60" rx="10"/>' + text(q[3] + 24, 576, q[0], B), KP({ on: q[1], now: [q[1]], wait: q[2] })); });
-    return { s: s, dy: 4, go: k.both(d.go, { 4: function (mv) { if (mv) k.pulse('n6', mv, [L(4, '@model', 0)]); } }) };
+    return { s: s, dy: 4, go: d.go };
   };
 
   // step 8: three messages, and the runs
   S[8] = function () {
     var s = '', X = 96, W = 640, Z = 772, V = 412;
     s += t.paper(X, 108, W, 268, 'Request 2: the full list', '#5E86B0', { on: 1, wait: '@reads', now: ['1@request'] }) + line(X + 24, 206, W - 48, 'user', 'My name is Sam, and my card ...', { on: 2, wait: '@first' }) + line(X + 24, 264, W - 48, 'assistant', 'Thank you, Sam.', { on: 2, wait: '@reply' }) + line(X + 24, 322, W - 48, 'user', 'What is my name?', { on: 2, wait: '@new' });
-    s += t.ar('M748,242 H824', [836, 242], { on: 3, wait: 0 }) + t.net(930, 206, .72, 'n7', { on: 0, now: ['3@model'] }, 'Model') + msg(Z, 318, ['You are Sam, and your bill', 'is due on the 20th.'], { on: 3, now: ['3@answers'], wait: '@answers' }, { fill: '#E1ECE2' });
+    s += t.ar('M748,200 H850', [862, 200], { on: 3, wait: 0 }) + k.llm(930, 200, .92, 'n7', { on: 0, now: ['3@model'] }) + msg(Z, 318, ['You are Sam, and your bill', 'is due on the 20th.'], { on: 3, now: ['3@answers'], wait: '@answers' }, { fill: '#E1ECE2' });
     s += t.paper(X, 412, 1088, 196, 'Six runs for each request', NAVY, { on: 4, now: [], wait: 0 });
     [['The full list', 'vvvvvv', 4, '@right', '6 of 6'], ['Only the new question', 'xxxxxx', 5, '@never', '0 of 6']].forEach(function (r, j) { var y = 506 + j * 60; s += part(text(X + 26, y + 8, r[0]), KP({ on: r[2], now: [r[2]] })) + r[1].split('').map(function (z, i) { return part(t.sq(X + 300 + i * 50, y, z), KP({ on: r[2], wait: L(r[2], r[3], 0) + i * 100 })); }).join('') + t.txt(X + 624, y + 8, r[4], { on: r[2], wait: r[3] }, B); });
     s += t.duo(X + 740, 494, 324, '3 times: a false name', 'Such as Alex Johnson', { on: 6, now: ['6@invented'], wait: '@three' }, RED, 0, { on: 6, wait: '@alex' });
-    return { s: s, dy: 4, go: { 3: function (mv) { if (mv) k.pulse('n7', mv, [L(3, '@reads', 0)]); } } };
+    return { s: s, dy: 4 };
   };
 
   // step 9: the table
   S[9] = function () {
     var s = '', X = 96, W = 700, CC = [X + 26, X + 140, X + 300], Z = 830, V = 354, rows = [['7', 'user', 'My name is Sam, and my ...'], ['7', 'assistant', 'Thank you, Sam.'], ['8', 'user', 'Can I pay half now?'], ['7', 'user', 'What is my name?']];
-    s += t.term(X, 104, 440, 116, 'Terminal', { on: 0, now: ['1@app'] }) + t.cmd(X + 12, 186, 416, 'app: started again', { on: 1, wait: '@starts' }) + t.paper(560, 104, 236, 116, 'The list', '#5E86B0', { on: 0, now: ['1@list'] }) + part(k.slot(584, 190, 188, 'empty'), KP({ on: 1, wait: '@empty' }));
+    s += t.term(X, 104, 440, 116, 'Terminal: log of the app', { on: 0, now: ['1@app'] }) + t.cmd(X + 12, 186, 416, 'app: started again', { on: 1, wait: '@starts' }) + t.paper(560, 104, 236, 116, 'The list', '#5E86B0', { on: 0, now: ['1@list'] }) + part(k.slot(584, 190, 188, 'empty'), KP({ on: 1, wait: '@empty' }));
     s += t.win(X, 254, W, 354, 'Database: messages', 'postgres', { on: 2, now: ['2@table'], wait: 0 });
     [['chat', '@number'], ['role', '@role'], ['text', '@text']].forEach(function (q, i) { s += t.txt(CC[i], 350, q[0], { on: 3, now: ['3' + q[1]], wait: q[1] }, B); });
     s += part('<path d="M' + (X + 20) + ',366 H' + (X + W - 20) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 3, wait: '@number' }));
     rows.forEach(function (r, j) { var y = 402 + j * 54, mine = r[0] === '7', o = { on: 3, now: mine ? ['4@rows'] : ['5@another'], wait: L(3, '@role', 0) + j * 250 }; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 28) + '" width="' + (W - 24) + '" height="46" rx="8"/>' + text(CC[0] + 12, y + 3, r[0], B) + text(CC[1], y + 3, r[1]) + text(CC[2], y + 3, r[2]), KP(o)); });
-    s += t.term(Z, 104, V, 194, 'SQL', { on: 4, now: ['4@reads'], wait: 0 });
-    [[C.k('SELECT') + ' role, text', 'reads'], [C.k('FROM') + ' messages', 'rows'], [C.k('WHERE') + ' chat = ' + C.n('7'), 'one']].forEach(function (l, i) { s += t.cmd(Z + 12, 180 + i * 38, V - 24, l[0], { on: 4, now: i === 2 ? ['5@number'] : [], wait: L(4, '@reads', 0) + i * 350 }); });
+    s += t.ide(Z, 104, V, 194, 'SQL', { on: 4, now: ['4@reads'], wait: 0 });
+    [[C.k('SELECT') + ' role, text', 'reads'], [C.k('FROM') + ' messages', 'rows'], [C.k('WHERE') + ' chat = ' + C.n('7'), 'one']].forEach(function (l, i) { s += t.src(Z + 12, 180 + i * 40, V - 24, i + 1, l[0], { on: 4, now: i === 2 ? ['5@number'] : [], wait: L(4, '@reads', 0) + i * 350 }); });
     s += t.ar('M1007,310 V344', [1007, 356], { on: 4, wait: '@sends' }, NAVY, { a: 90 }) + t.duo(Z, 370, V, 'The list of chat 7', 'Goes to the model', { on: 4, now: ['4@sends'], wait: '@sends' }, '#5E86B0') + t.duo(Z, 508, V, 'Chat 8: a different person', 'Never in the same list', { on: 5, now: ['5@never'], wait: '@customer' }, RED, 0, { on: 5, wait: '@never' });
     return { s: s, dy: 4 };
   };

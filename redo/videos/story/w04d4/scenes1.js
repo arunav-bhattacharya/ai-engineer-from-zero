@@ -19,12 +19,12 @@
     s += w.src(I + 12, ln(1), IW - 24, 2, '    pages = ' + C2.f('search') + '(manual, question)', { on: 0, off: '5@line' }) + w.src(I + 12, ln(2), IW - 24, 3, '    ' + C2.k('return') + ' [RULES, pages, chat, question]', { on: 0, off: '5@line' });
     s += w.src(I + 12, ln(1), IW - 24, 2, '    pages = ' + C2.f('search') + '(manual, question)', { on: 5, now: ['6@before'], wait: '@line' }, 'del') + w.src(I + 12, ln(2), IW - 24, 2, '    pages = manual', { on: 5, now: ['5@changed', '7@adds'], wait: '@line' }, 'add') + w.src(I + 12, ln(3), IW - 24, 3, '    ' + C2.k('return') + ' [RULES, pages, chat, question]', { on: 5, wait: '@line' });
     s += part(k.note(I, 388, 'Example code'), KP({ on: 1 }));
-    s += w.net(250, 500, .84, 'm2', { on: 2, now: ['2@model', '3@model'], wait: '@model' }, 'Model') + w.tag('Does not know the rules', 512, 456, { on: 2, now: ['2@not'], wait: '@not' });
-    s += part('<rect x="' + (X - 14) + '" y="146" width="' + (W + 28) + '" height="450" rx="14" fill="#F5F7FB" stroke="#C9D3E6" stroke-width="1.4"/>' + text(X, 134, 'The text of one call', B), KP({ on: 3, wait: '@text' })) + w.ar('M708,212 H758', [770, 212], { on: 3, wait: '@builds' }) + w.ar('M768,520 H352', [340, 520], { on: 3, now: ['3@sends'], wait: '@sends' }, NAVY, { a: 180 }) + w.txt(560, 556, 'One call', { on: 3, wait: '@call' }, { a: 'middle' });
-    s += t.block(X, 156, W, 52, 'Instructions', C.ins, { on: 4, now: ['4@instructions'], wait: '@instructions' }) + t.block(X, 222, W, 52, 'Some help pages', C.pages, { on: 4, off: '7@manual', now: ['4@help', '6@help'], wait: '@help' });
-    s += '<g id="b3">' + t.block(X, 288, W, 52, 'The chat until now', C.chat, { on: 4, now: ['4@chat'], wait: '@chat' }) + '</g><g id="b4">' + t.block(X, 354, W, 52, 'The question', C.q, { on: 4, now: ['4@question'], wait: '@question' }, { b: 1 }) + '</g>';
+    s += k.llm(250, 496, .95, 'm2', { on: 2, now: ['2@model', '3@model'], wait: '@model' }) + w.tag('Does not know the rules', 512, 456, { on: 2, now: ['2@not'], wait: '@not' });
+    s += part('<rect x="' + (X - 14) + '" y="146" width="' + (W + 28) + '" height="450" rx="14" fill="#F5F7FB" stroke="#C9D3E6" stroke-width="1.4"/>' + text(X, 134, 'The text of one call', B), KP({ on: 3, wait: '@text' })) + w.ar('M708,212 H758', [770, 212], { on: 3, wait: '@builds' }) + w.ar('M768,496 H332', [320, 496], { on: 3, now: ['3@sends'], wait: '@sends' }, NAVY, { a: 180 }) + w.txt(548, 532, 'One call', { on: 3, wait: '@call' }, { a: 'middle' });
+    s += t.block(X, 156, W, 52, 'Instructions', C.ins, { on: 4, now: ['4@instructions'], wait: '@instructions' }, { k: 'prompt' }) + t.block(X, 222, W, 52, 'Some help pages', C.pages, { on: 4, off: '7@manual', now: ['4@help', '6@help'], wait: '@help' }, { k: 'document' });
+    s += '<g id="b3">' + t.block(X, 288, W, 52, 'The chat until now', C.chat, { on: 4, now: ['4@chat'], wait: '@chat' }, { k: 'message' }) + '</g><g id="b4">' + t.block(X, 354, W, 52, 'The question', C.q, { on: 4, now: ['4@question'], wait: '@question' }, { b: 1, k: 'question' }) + '</g>';
     s += part(t.lines(X, 164, W, 11, 22, '#DDE2EB'), KP({ on: 3, off: '4@instructions', wait: '@text' }));
-    s += t.block(X, 222, W, 228, 'The full manual', C.pages, { on: 7, now: ['7@manual'], wait: '@manual' }, { b: 1, top: 1, in: t.lines(X + 26, 276, W - 60, 8, 20, '#C9D3E6') });
+    s += t.block(X, 222, W, 228, 'The full manual', C.pages, { on: 7, now: ['7@manual'], wait: '@manual' }, { b: 1, top: 1, k: 'document', in: t.lines(X + 26, 276, W - 60, 8, 20, '#C9D3E6') });
     return { s: s, go: { 7: function (mv) { ['b3', 'b4'].forEach(function (i) { k.fly(i, mv, [[0, [0, 0], 1], [m, [0, 0], 1, IO], [m + 900, [0, DY], 1]]); }); } } };
   };
 
@@ -97,11 +97,11 @@
   S[8] = function () {
     var s = '', X = 330, W = 300, N = [['Instructions', C.ins], ['Help pages', C.pages], ['Summary', C.sum], ['Last messages', C.chat], ['The question', C.q]], RX = 730, y = function (i) { return 126 + i * 126; };
     s += part(label(0, 134, 'Context engineering', null, { left: 96 }), { on: 1, now: ['1@context'], wait: '@context' }) + w.txt(X, 202, 'The context', { on: 2, wait: '@context' }, B);
-    s += w.txt(X, 598, 'All the text of one call', { on: 2, wait: '@call' }, { c: 'k' }) + w.block(96, 356, 150, 80, 'Your code', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }) + w.ar('M254,396 H306', [318, 396], { on: 3, now: ['3@fills'], wait: '@fills' });
+    s += w.txt(X, 598, 'All the text of one call', { on: 2, wait: '@call' }, { c: 'k' }) + w.block(96, 356, 168, 80, 'Your code', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }, 'source') + w.ar('M274,396 H306', [318, 396], { on: 3, now: ['3@fills'], wait: '@fills' });
     [['Choose', 'The pages that it needs', 4, '@choose', '@pages'], ['Shorten', 'The old part of the chat', 5, '@shorten', '@old'], ['Order', 'The question goes last', 6, '@put', '@order'], ['Count', 'The size of each part', 7, '@count', '@each']].forEach(function (q, i) { s += h.num(RX, y(i) + 47, i + 1, { on: 3, wait: k.when(3, '@four', 0) + i * 200 }) + h.duo(RX + 36, y(i), 418, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, NAVY, {}, { on: q[2], wait: q[4] }); });
     // the pile of the opening: each part of the text is one solid block
-    var K = ['violet', 'sand', 'mint', 'sky', 'blue'], H8 = [[], [[4, L(4, '@pages', 0)]], [[5, L(5, '@old', 0)]], [[5, L(5, '@shorten', 0)]], []];
-    var D = k.blocks('c8', N.map(function (q, i) { return { k: i, t: q[0], w: W, h: 56, c: K[i], d: 60, p: { x: X + W / 2, y: 261 + i * 66 }, b: i ? 1 : 0, at: 200 + i * 330, way: 'side', dx: -160, hop: [[2, L(2, '@text', 0) + i * 110], [3, L(3, '@fills', 0) + i * 110]].concat(H8[i], [[6, L(6, '@order', 0) + i * 110], [7, L(7, '@count', 0) + i * 160]]) }; }), { on: 0 }, [2200, '36% 45%']);
+    var K = ['violet', 'sand', 'mint', 'sky', 'blue'], SG = ['prompt', 'document', 0, 'message', 'question'], H8 = [[], [[4, L(4, '@pages', 0)]], [[5, L(5, '@old', 0)]], [[5, L(5, '@shorten', 0)]], []];
+    var D = k.blocks('c8', N.map(function (q, i) { return { k: i, t: SG[i] ? k.signed(SG[i], q[0], 28) : q[0], w: W, h: 56, c: K[i], d: 60, p: { x: X + W / 2, y: 261 + i * 66 }, b: i ? 1 : 0, at: 200 + i * 330, way: 'side', dx: -160, hop: [[2, L(2, '@text', 0) + i * 110], [3, L(3, '@fills', 0) + i * 110]].concat(H8[i], [[6, L(6, '@order', 0) + i * 110], [7, L(7, '@count', 0) + i * 160]]) }; }), { on: 0 }, [2200, '36% 45%']);
     return { s: s + D.s, dy: 4, go: D.all(7) };
   };
 })();

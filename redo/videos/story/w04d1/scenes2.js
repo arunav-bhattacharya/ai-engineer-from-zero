@@ -9,8 +9,8 @@
     s += part(k.halo(150, 250, 34, 16) + k.draw('Figure', 150, 250, 1.2, Object.assign({ pose: 'phone' }, CU)) + label(150, 288, 'Customer'), { on: 2, now: ['2@customers'], wait: 0 });
     s += part(k.dev('mail', 298, y, .86) + text(298, y + 62, 'Message', { a: 'middle' }), KP({ on: 2, wait: '@write' })) + w4.ar('M192,' + y + ' H226', [240, y], { on: 2, wait: '@write' });
     s += w4.ar('M354,' + y + ' H402', [416, y], { on: 2, wait: '@support' }) + pr(424, 164, 'code', 'Program', { on: 0, now: ['1@program', '2@program'] });
-    s += w4.ar('M598,' + y + ' H646', [660, y], { on: 2, wait: '@sends' }) + k.brain(738, y - 8, .74, 'n8', { on: 2, now: ['2@model', '3@model'], wait: '@sends' }, 'Model');
-    s += w4.ar('M816,' + y + ' H864', [878, y], { on: 3, wait: '@writes' }, GREEN) + part(t.hl(881, y - 47, 150, 94) + '<rect class="sheet" x="888" y="' + (y - 40) + '" width="136" height="80" rx="12"/>' + text(956, y + 8, 'Summary', { a: 'middle', s: t.bold }), KP({ on: 3, now: ['3@summary'], wait: '@writes' }));
+    s += w4.ar('M598,' + y + ' H664', [676, y], { on: 2, wait: '@sends' }) + k.llm(738, y, .8, 'n8', { on: 2, now: ['2@model', '3@model'], wait: '@sends' });
+    s += w4.ar('M798,' + y + ' H864', [878, y], { on: 3, wait: '@writes' }, GREEN) + part(t.hl(881, y - 47, 150, 94) + '<rect class="sheet" x="888" y="' + (y - 40) + '" width="136" height="80" rx="12"/>' + text(956, y + 8, 'Summary', { a: 'middle', s: t.bold }), KP({ on: 3, now: ['3@summary'], wait: '@writes' }));
     s += w4.ar('M1032,' + y + ' H1068', [1082, y], { on: 3, wait: '@summary' }, GREEN) + w4.who('Helen', 1146, 250, 1.2, { on: 0, now: ['1@helen', '3@helen'] }, { flip: 1 });
     s += t.paper(92, 352, 500, 190, 'Message of a customer', '#C07F6E', { on: 2, off: '4@request', wait: '@write' }) + part(text(120, 450, 'Hi, I paid my electric bill of $142.50') + text(120, 484, 'on Monday through your app. …'), KP({ on: 2, off: '4@request', wait: '@write' }));
     s += t.paper(684, 352, 500, 238, 'Summary for Helen', GREEN, { on: 3, off: '4@request', wait: '@summary' }) + part(['Issue: …', 'Amount: $142.50', 'Reference: BP-20931', 'Deadline: Friday'].map(function (l, i) { return text(712, 450 + i * 36, l); }).join(''), KP({ on: 3, off: '4@request', wait: '@summary' }));
@@ -21,7 +21,6 @@
     s += part(text(92, 606, 'Format: Issue, Amount, Reference, Deadline', { c: 'k' }), KP({ on: 6, wait: '@four' })) + part(label(0, 370, 'The same each time', null, { left: 276 }), { on: 7, now: ['7@same'], wait: '@same' }) + part(label(0, 370, 'New each time', null, { left: 868 }), { on: 8, now: ['8@new'], wait: '@new' });
     var go = k.d3(8, [['p9a', [[4, G1, 'drop', L(4, '@two'), 700]]], ['p9b', [[4, G2, 'drop', L(4, '@two') + 180, 700]]], ['p9t', [[5, in1(-180), 'drop', t5], [7, in1(-180), 'hop', L(7, '@same')]]], ['p9r', [[5, in1(-10), 'drop', L(5, '@rules')], [7, in1(-10), 'hop', L(7, '@same') + 120]]], ['p9f', [[5, in1(168), 'drop', L(5, '@format')], [6, in1(168), 'hop', L(6, '@format')], [7, in1(168), 'hop', L(7, '@same') + 240]]],
       ['p9m', [[4, M, 'drop', L(4, '@text'), 620], [8, 0, 'cut', Math.max(t8 + 700, t9) + 160]]], ['p9n', [[8, M, 'slide', Math.max(t8 + 700, t9), 620, 0, 330]]]]);
-    [2, 3].forEach(function (n) { var g = go[n]; go[n] = function (mv) { g(mv); k.pulse('n8', mv, [L(n, n === 2 ? '@model' : '@writes')]); }; });
     return { s: s, go: go };
   };
 

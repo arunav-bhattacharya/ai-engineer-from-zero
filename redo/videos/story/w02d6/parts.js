@@ -45,7 +45,8 @@
 (function () {
   var k = KIT, h = k.h, w = k.work, part = k.part, text = k.text, KP = h.KP, B = h.B;
   h.file = function (x, y, W, name, lines, o, note) { return w.ide(x, y, W, 74 + lines.length * 38, name, o, note) + lines.map(function (l, i) { return w.src(x + 12, y + 78 + i * 38, W - 24, l[3] === undefined ? i + 1 : l[3], l[0], Object.assign({ on: o.on, off: o.off, wait: o.wait }, l[1]), l[2]); }).join(''); };
-  h.shell = function (x, y, W, n, title, lines, o) { return w.term(x, y, W, 60 + n * 38, title, o) + lines.map(function (l, i) { return w.cmd(x + 12, y + 70 + i * 38, W - 24, l[0], l[1], l[2]); }).join(''); };
+  // a line [html, options, bad, [id, start in ms, ms for a letter]] with the last list is typed
+  h.shell = function (x, y, W, n, title, lines, o) { return w.term(x, y, W, 60 + n * 38, title, o) + lines.map(function (l, i) { var q = l[3]; return q ? w.typ(q[0], x + 12, y + 70 + i * 38, W - 24, l[0], l[1], q[1], q[2]) : w.cmd(x + 12, y + 70 + i * 38, W - 24, l[0], l[1], l[2]); }).join(''); };
   h.duo = function (x, y, W, a, b, o, c, f, o2) {
     [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > W) throw new Error('card too narrow: ' + q); });
     return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || k.NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));

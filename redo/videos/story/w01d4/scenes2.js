@@ -4,10 +4,11 @@
   var L = function (b, w, d) { return k.when(b, w, 0) + (d || 0); };
   // step 10: real scores of nomic-embed-text for this question
   S[10] = function () {
+    k.dir = 'payriver';
     var s = '', M = k.msg(96, 118, [Q1, Q2], { fill: '#DCE5F4' }), R = [['Refunds', .724, '0.72'], ['Autopay', .606, '0.61'], ['Late fee', .586, '0.59'], ['Cutoff', .572, '0.57'], ['Statements', .531, '0.53']], BX = 80, BY = 288, i;
     s += part('<rect class="ring" x="91" y="113" width="' + (M.w + 10) + '" height="86" rx="17"/>' + M.s, KP({ on: 0, now: ['1@question', '2@question'] }));
-    s += w4.term(96, 300, 760, 150, 'Terminal', { on: 0, off: 3, now: ['1@program'] }) + w4.cmd(108, 374, 736, '$ python ask.py "I was charged twice.', { on: 0, off: 3 }) + w4.cmd(108, 412, 736, '  When do I get my money back?"', { on: 0, off: 3 });
-    s += k.brain(610, 150, .72, 'm8', { on: 2, now: ['2@model'], wait: '@turns' }, 'Small model') + w4.ar('M' + (M.w + 110) + ',156 H520', [532, 156], { on: 2, wait: '@turns' }) + w4.ar('M692,156 H768', [780, 156], { on: 2, wait: '@list' });
+    s += w4.term(96, 300, 760, 150, 'Terminal', { on: 0, off: 3, now: ['1@program'] }) + w4.cmd(108, 374, 736, '$ python ask.py \\', { on: 0, off: 3 }) + w4.cmd(108, 412, 736, '    "I was charged twice. When do I get my money back?"', { on: 0, off: 3 });
+    s += k.llm(610, 156, .84, 'm8', { on: 2, now: ['2@model'], wait: '@turns' }, 'Small model') + w4.ar('M' + (M.w + 110) + ',156 H520', [532, 156], { on: 2, wait: '@turns' }) + w4.ar('M692,156 H768', [780, 156], { on: 2, wait: '@list' });
     s += part('<rect class="sheet" x="796" y="124" width="388" height="64" rx="10"/><rect class="ring" x="793" y="121" width="394" height="70" rx="12"/><text class="mono" x="816" y="164">768 numbers [ … ]</text>', KP({ on: 2, now: ['2@numbers', '3@list'], wait: '@list' }));
     s += [['4@refund', 0], ['5@autopay', 1]].map(function (q) { return part(k.hi(BX, BY + q[1] * 58, 780), KP({ on: 3, now: [q[0]] })); }).join('') + part(label(0, 288, 'First', null, { left: 920 }), { on: 4, off: 6, now: ['4@first'], wait: '@first' }) + part(label(0, 346, 'Only second', null, { left: 920 }), { on: 5, off: 6, now: ['5@second'], wait: '@second' });
     R.forEach(function (r, i) {
@@ -16,7 +17,7 @@
     });
     s += part(k.note(BX + 190, BY + 5 * 58 - 2, 'Real scores of the small model.'), KP({ on: 3, wait: '@score' }));
     s += part('<path d="M886,270 h16 v92 h-16" fill="none" stroke="' + NAVY + '" stroke-width="2.4" stroke-linejoin="round"/>' + label(0, 316, 'Best two: keep', null, { left: 920 }), { on: 6, now: ['6@two'], wait: '@two' }) + part(text(920, 468, 'Stay in the store', { c: 'k' }), KP({ on: 6, wait: '@leaves' }));
-    return { s: s, dy: 10, go: { 2: function (mv) { k.pulse('m8', mv, [L(2, '@turns'), L(2, '@list')]); } } };
+    return { s: s, dy: 10 };
   };
 
   // step 11: the search in ask.py
@@ -46,19 +47,20 @@
     s += part(blk(252, 164, ln(280, 'Context:', 1) + ln(310, '- Refunds: a duplicate payment is refunded to your') + ln(340, '&#160;&#160;bank account within 5 business days.') + ln(370, '- Autopay: you can turn on autopay to pay the') + ln(400, '&#160;&#160;statement balance on the due date.')), KP({ on: 3, now: ['3@two', '5@reads', '6@first'], wait: '@two' }));
     s += part(blk(426, 72, ln(455, 'Question: I was charged twice. When do I get') + ln(485, 'my money back?')), KP({ on: 4, now: [4, '5@reads'], wait: '@question' }));
     [['1 · The rule', 1, '@rule', 207], ['2 · The two chunks', 3, '@two', 334], ['3 · The question', 4, '@question', 462]].forEach(function (q) { });
-    s += k.brain(240, 378, 1, 'm10', { on: 5, now: ['5@model', '7@model'], wait: '@model' }, 'Model') + w4.ar('M526,370 H368', [356, 370], { on: 5, wait: '@reads' }, NAVY, { a: 180 }) + w4.ar('M352,430 C450,430 430,588 514,588', [526, 588], { on: 5, wait: '@answer' }, GREEN);
+    s += k.llm(240, 384, 1.3, 'm10', { on: 5, now: ['5@model', '7@model'], wait: '@model' }, 'Model') + w4.ar('M526,370 H368', [356, 370], { on: 5, wait: '@reads' }, NAVY, { a: 180 }) + w4.ar('M352,430 C450,430 430,588 514,588', [526, 588], { on: 5, wait: '@answer' }, GREEN);
     s += part('<rect class="ring" x="' + (X - 4) + '" y="559" width="592" height="54" rx="16"/>' + k.msg(X, 563, 'You will get your money back within 5 business days.', { fill: '#DDE9DF' }).s, KP({ on: 5, now: ['5@within', 6], wait: '@within' })) + part(k.note(X, 638, 'Real prompt and real reply: qwen3.5:9b'), KP({ on: 5, wait: '@within' }));
     s += w4.tag('Same model, new prompt', 240, 566, { on: 7, now: ['7@same', '7@prompt'], wait: '@same' });
-    return { s: s, go: { 5: function (mv) { k.pulse('m10', mv, [L(5, '@reads'), L(5, '@answer')]); } } };
+    return { s: s };
   };
 
   // step 13: both programs in one terminal. Every line is real output, long lines are cut
   S[13] = function () {
+    k.dir = 'payriver';
     var s = '', X = 96, W = 770, y = 172, R = 896, RW = 288, cm = function (i, t, o) { s += w4.cmd(X + 12, y + i * 34.6, W - 24, t, o); };
-    s += w4.term(X, 108, W, 510, 'Terminal: payriver', { on: 0 });
+    s += w4.term(X, 108, W, 510, 'Terminal', { on: 0 });
     cm(0, '$ ls', { on: 0 }); cm(1, 'ask.py  docs  index.py  rag.py', { on: 0 });
-    cm(2, '$ python index.py', { on: 3, now: ['3@starts'], wait: '@starts' }); cm(3, '5 chunks, 768 numbers each', { on: 3, now: ['3@five'], wait: '@five' });
-    cm(4, '$ python ask.py "I was charged twice.', { on: 4, now: [4], wait: '@starts' }); cm(5, '  When do I get my money back?"', { on: 4, now: [4], wait: '@starts' });
+    s += w4.typ('ty13a', X + 12, y + 2 * 34.6, W - 24, '$ python index.py', { on: 3, now: ['3@starts'], wait: 0 }, L(3, '@starts', 0), 46); cm(3, '5 chunks, 768 numbers each', { on: 3, now: ['3@five'], wait: '@five' });
+    s += w4.typ('ty13b', X + 12, y + 4 * 34.6, W - 24, '$ python ask.py \\', { on: 4, now: [4], wait: 0 }, 60, 42) + w4.typ('ty13c', X + 12, y + 5 * 34.6, W - 24, '    "I was charged twice. When do I get my money back?"', { on: 4, now: [4], wait: 60 + 15 * 42 }, 60 + 15 * 42 + 40, 42);
     cm(6, '0.72  Refunds: a duplicate payment is refunded to your ...', { on: 5, now: ['5@chunks'], wait: '@shows' }); cm(7, '0.61  Autopay: you can turn on autopay to pay the ...', { on: 5, now: ['5@chunks'], wait: '@two' });
     cm(8, 'Answer: You will get your money back within 5 business days.', { on: 5, now: ['5@answer'], wait: '@answer' });
     cm(9, '$ python ask.py "Can I pay my bill with bitcoin?"', { on: 6, now: ['6@asks'], wait: '@asks' });
@@ -66,7 +68,7 @@
     s += w4.laptop(R + 20, 120, 248, { on: 0, now: ['1@laptop'] }) + part(k.halo(R + 144, 196, 30, 14) + text(R + 144, 190, 'Files, code', { a: 'middle' }) + text(R + 144, 222, 'and models', { a: 'middle' }), KP({ on: 0 })) + w4.tag('No text leaves it', R + 144, 336, { on: 1, now: ['1@no'], wait: '@no' });
     s += w4.win(R, 376, RW, 170, 'Ollama', 'ollama', { on: 2, now: ['2@ollama'], wait: '@ollama' }) + w4.row(R, 466, RW, 'Small', 'nomic', { on: 2, now: ['2@small'], wait: '@both' }) + w4.row(R, 518, RW, 'Answers', 'qwen3.5:9b', { on: 2, now: ['2@answers'], wait: '@both' });
     s += w4.tag('An honest answer', R + 144, 592, { on: 8, now: ['8@honest'], wait: '@good' });
-    return { s: s };
+    return k.typed({ s: s }, 8);
   };
 
   // step 14: the right chunk is third. One changed line in the file, and it is first. All scores and replies are real
@@ -130,13 +132,13 @@
     s += node(160, Y2, k.dev('chat', 160, Y2, .85), 'Question', { on: 3, now: ['3@question'], wait: '@question' }) + ar(222, 330, Y2, { on: 3, wait: '@finds' }) + node(410, Y2, '', 'Closest chunks', { on: 3, now: ['3@closest', '4@chunk'], wait: '@closest' });
     s += w4.ar('M920,254 C920,300 410,268 410,302', [410, 314], { on: 3, wait: '@finds' }, NAVY, { a: 90 });
     s += ar(488, 580, Y2, { on: 3, wait: '@puts' }) + node(640, Y2, '', 'Prompt', { on: 3, now: ['3@prompt'], wait: '@prompt' });
-    s += ar(700, 776, Y2, { on: 4, wait: '@model' }) + node(860, Y2, '<g transform="translate(860 ' + (Y2 - 4) + ') scale(.68)">' + k.net('m15') + '</g>', 'Model', { on: 4, now: ['4@model'], wait: '@model' }) + ar(934, 1030, Y2, { on: 4, wait: '@answers' }) + node(1100, Y2, k.dev('chat', 1100, Y2, .85), 'Answer', { on: 4, now: ['4@answers', '4@answer'], wait: '@answers' });
+    s += ar(700, 776, Y2, { on: 4, wait: '@model' }) + node(860, Y2, k.known('llm', 860, Y2, 76), 'Model', { on: 4, now: ['4@model'], wait: '@model' }) + ar(934, 1030, Y2, { on: 4, wait: '@answers' }) + node(1100, Y2, k.dev('chat', 1100, Y2, .85), 'Answer', { on: 4, now: ['4@answers', '4@answer'], wait: '@answers' });
     // the store and the prompt are of glass. The two closest chunks go from one to the other
     var v = k.studio, doc = function (c) { return v.icon('doc', 24, c).replace('margin-left:auto', ''); }, GA = { x: 920, y: Y1 - 2, rx: -12, ry: -12 }, GB = { x: 636, y: Y2 - 2, rx: -12, ry: -12 }, ia = function (i) { return v.on(GA, { x: -57 + i * 38, y: 0, z: -12 }); }, ib = function (i) { return v.on(GB, { x: [-36, -8, 14, 38][i], y: 0, z: -12 }); }, cl = function (i) { return { x: 388 + i * 46, y: Y2 - 2, rx: -12, ry: -12 }; }, q3 = L(3, '@closest') - 300, p3 = Math.max(q3 + 1000, L(3, '@puts'));
     s += v.scene(v.glass('s7a', 176, 78, '', { d: 44, r: 18, e: 5 }) + v.glass('s7b', 116, 78, '', { d: 44, r: 18, e: 5 }) + [0, 1, 2, 3].map(function (i) { return v.solid('s7c' + i, doc(i === 1 ? '#fff' : '#6B5A38'), 34, 54, i === 1 ? 'blue' : 'sand', { d: 28, r: 8 }); }).join('') + [1, 2].map(function (i) { return v.solid('s7d' + i, doc(i === 1 ? '#fff' : '#6B5A38'), 34, 54, i === 1 ? 'blue' : 'sand', { d: 28, r: 8 }); }).join('') + v.solid('s7r', '', 18, 54, 'violet', { d: 28, r: 6 }) + v.solid('s7e', '', 18, 54, 'blue', { d: 28, r: 6 }) + v.solid('s7f', '', 18, 54, 'sand', { d: 28, r: 6 }) + v.solid('s7q', '', 18, 54, 'sky', { d: 28, r: 6 }), { on: 0 }, 's7z', k.cam3);
     s += part(text(96, 494, 'Your turn', { s: bold }), KP({ on: 5, wait: '@now' }));
     [['Take one text file', 'With some rules or notes', 5, '@take', '@rules'], ['Write one question', 'With words that it lacks', 6, '@write', '@words'], ['Run the program', 'Look at the best chunks', 7, '@run', '@look']].forEach(function (q, i) { var x = 96 + i * 372; s += k.duo(x, 512, 344, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, NAVY, 0, { on: q[2], wait: q[4] }); if (i) s += w4.ar('M' + (x - 24) + ',559 H' + (x - 18), [x - 5, 559], { on: q[2], wait: q[3] }); });
     var n2 = L(2, '@gives'), g3 = p3;
-    return { s: s, dy: 6, go: k.d3(7, [['s7a', [[2, GA, 'drop', n2]]], ['s7b', [[3, GB, 'drop', g3 - 500]]]].concat([0, 1, 2, 3].map(function (i) { return ['s7c' + i, [[2, ia(i), 'drop', n2 + 450 + i * 120]]]; }), [1, 2].map(function (i) { return ['s7d' + i, [[3, cl(i - 1), 'go', q3 + i * 120, 800, ia(i)]]]; }), [['s7r', [[3, ib(0), 'drop', g3]]], ['s7e', [[3, ib(1), 'go', g3 + 200, 700, cl(0)]]], ['s7f', [[3, ib(2), 'go', g3 + 320, 700, cl(1)]]], ['s7q', [[3, ib(3), 'drop', g3 + 700]]]]), { 4: function (mv) { k.pulse('m15', mv, [L(4, '@model'), L(4, '@answers')]); } }) };
+    return { s: s, dy: 6, go: k.d3(7, [['s7a', [[2, GA, 'drop', n2]]], ['s7b', [[3, GB, 'drop', g3 - 500]]]].concat([0, 1, 2, 3].map(function (i) { return ['s7c' + i, [[2, ia(i), 'drop', n2 + 450 + i * 120]]]; }), [1, 2].map(function (i) { return ['s7d' + i, [[3, cl(i - 1), 'go', q3 + i * 120, 800, ia(i)]]]; }), [['s7r', [[3, ib(0), 'drop', g3]]], ['s7e', [[3, ib(1), 'go', g3 + 200, 700, cl(0)]]], ['s7f', [[3, ib(2), 'go', g3 + 320, 700, cl(1)]]], ['s7q', [[3, ib(3), 'drop', g3 + 700]]]])) };
   };
 })();

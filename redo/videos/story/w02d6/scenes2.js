@@ -1,11 +1,12 @@
 /* Steps 9 to 17: the run, the prompt, new messages, the choice, the price, effort, when, dos and don'ts, the whole picture. */
 (function () {
   var k = KIT, S = k.S, h = k.h, w = k.work, o = h.o, T = k.tokd, C = h.C, B = h.B, bold = h.bold, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = h.KP, duo = h.duo;
-  var LATE = 'WRONG  OTHER  (expected BILLING)  Why is there a late fee on my statement?', CODE = 'WRONG  OTHER  (expected LOGIN)    The code by text message never arrives, ...';
+  var LATE = '<tspan fill="#FFA39A">WRONG  OTHER  (expected BILLING)  Why is there a late fee on my statement?</tspan>', CODE = '<tspan fill="#FFA39A">WRONG  OTHER  (expected LOGIN)    The code by text message never arrives, ...</tspan>';
   S[10] = function () {
     var L = function (b, now, wt) { return { on: b, now: now, wait: wt }; };
+    k.dir = 'bot';
     var s = h.shell(96, 112, 1088, 8, 'Terminal: only the counts and the wrong lines', [
-      ['$ uv run python compare_models.py', L(0, ['1@script'])],
+      ['$ uv run python compare_models.py', L(1, ['1@script'], 0), 0, ['ty10', k.when(1, '@runs', 0), 46]],
       ['##### ollama / qwen3.5:4b', L(1, [], '@compares')],
       [CODE, L(1, ['4@reads', '5@code', '6@login'], '@compares+150'), 1], [LATE, L(1, ['4@reads'], '@compares+300'), 1],
       ['qwen3.5:4b: 6 of 8 right', L(1, ['3@six'], '@compares+450')],
@@ -13,16 +14,17 @@
       [CODE, L(1, ['4@reads', '5@code', '6@login'], '@compares+950'), 1],
       ['qwen3.5:9b: 7 of 8 right', L(1, ['2@seven'], '@compares+1100')]], { on: 0 });
     s += duo(96, 506, 330, 'The larger model', '7 of 8: it passes', o('2@larger', '2@larger'), GREEN, {}, o('2@passes')) + duo(446, 506, 330, 'The small model', '6 of 8: too weak?', o('3@small', '3@small'), h.RED, {}, o('3@weak')) + duo(796, 506, 388, 'The same mistake', 'Is it the fault of the models?', o('7@same', '7@mistake'), NAVY, {}, o('7@fault'));
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 7);
   };
   S[11] = function () {
     var s = h.file(96, 112, 1088, 'compare_models.py', [['RULE = (' + T.s('"Classify the ticket as BILLING, LOGIN or OTHER. "'), { now: ['1@reads', '2@names'] }],
       [T.s('        "BILLING is about charges, fees, payments and money. "'), { on: 3, now: ['3@adds'], wait: '@adds' }, 'add'], [T.s('        "LOGIN is about sign-in, passwords, codes and locked accounts. "'), { on: 3, now: ['4@login'], wait: '@adds+200' }, 'add'], [T.s('        "OTHER is all else. "'), { on: 3, wait: '@adds+400' }, 'add'],
       [T.s('        "Reply with one word."') + ')', {}]], { on: 0, now: ['1@prompt'] }, '');
     s += h.tag('What do the words mean?', 300, 424, { on: 2, off: 5, now: ['2@mean'], wait: '@mean' });
-    s += h.shell(96, 400, 700, 3, 'Terminal', [['$ uv run python compare_models.py', { on: 5, now: ['5@runs'], wait: 200 }], ['qwen3.5:4b: 8 of 8 right', { on: 6, now: ['6@small'], wait: '@small' }], ['qwen3.5:9b: 8 of 8 right', { on: 6, now: ['6@larger'], wait: '@larger' }]], { on: 5, wait: 0 });
+    k.dir = 'bot';
+    s += h.shell(96, 400, 700, 3, 'Terminal', [['$ uv run python compare_models.py', { on: 5, now: ['5@runs'], wait: 0 }, 0, ['ty11', 260, 45]], ['qwen3.5:4b: 8 of 8 right', { on: 6, now: ['6@small'], wait: '@small' }], ['qwen3.5:9b: 8 of 8 right', { on: 6, now: ['6@larger'], wait: '@larger' }]], { on: 5, wait: 0 });
     s += duo(826, 400, 358, 'First the wrong answers', 'Then a larger model', o('7@read', '7@wrong'), NAVY, {}, o('7@larger'));
-    return { s: s, dy: 8 };
+    return k.typed({ s: s, dy: 8 }, 7);
   };
   S[12] = function () {
     var s = '', i, bad = { 7: 1, 8: 1 };
@@ -40,6 +42,7 @@
     s += h.sheet(96, 112, 520, 246, o(0)) + h.b(280, 148, 'qwen3.5:4b', o(0, '')) + h.b(450, 148, 'qwen3.5:9b', o(0)) + R.map(function (r, i) { var y = 196 + i * 46; return part('<path d="M116,' + (y - 32) + ' H596" stroke="#E3E7EF" stroke-width="1.6"/>', KP(o(0))) + part('<rect class="hl" x="106" y="' + (y - 29) + '" width="500" height="40" rx="8"/>' + text(124, y, r[0], B) + text(280, y, r[1]) + text(450, y, r[2]), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })); }).join('');
     s += h.file(646, 112, 538, 'settings.py', [['BOT = ' + T.s('"card-bills"')], ['MODEL = ' + T.s('""'), { off: 4 }], ['EFFORT = ' + T.s('"none"')]], { on: 0 }) + w.src(658, 228, 514, 2, 'MODEL = ' + T.s('"qwen3.5:4b"') + T.c('  # December 2026'), { on: 4, now: ['4@name', '4@date'], wait: 0 }, 'add');
     s += h.file(96, 384, 520, 'test_model.py', [[T.k('def') + ' ' + T.f('test_model') + '():'], ['    right = ' + T.f('count_right') + '(MODEL)', {}], ['    ' + T.k('assert') + ' right >= ' + T.n('18'), { now: ['5@goal'] }]], { on: 5, now: ['5@test'], wait: 0 });
+    k.dir = 'bot';
     s += h.shell(646, 326, 538, 2, 'Terminal', [['$ uv run pytest test_model.py', { on: 6, wait: 0 }], ['1 passed', { on: 6, now: ['6@passes'], wait: '@passes' }]], { on: 6, wait: 0 });
     s += k.work.pr(646, 492, 538, 126, 'A model for the support bot', 12, { on: 7, now: ['7@pull'], wait: '@pull' }) + part(text(672, 592, '19 of 20, 0.12 seconds, 4 GB', B), KP(o('7@numbers', '')));
     return { s: s, dy: 4 };
@@ -55,12 +58,13 @@
     return { s: s + h.note(1184, 522, 'List prices, December 2026', o('5@haiku'), 'end'), dy: 6 };
   };
   S[15] = function () {
+    k.dir = 'bot';
     var s = '', U = 24, X = 330, run = function (y, b, f, a, c, n1, n2) { return h.shell(96, y, 1088, 2, 'Terminal', [['$ ollama run qwen3.5:4b --verbose --think=' + f + ' "Why might a card payment ..."', { on: b, now: [n1], wait: 200 }], ['eval count: ' + a + ' tokens    total duration: ' + c, { on: b + 1, now: [n2], wait: '@' + (b === 2 ? 'fifty' : 'one') }]], { on: b, wait: 0 }); };
-    s += h.net(170, 200, .8, 'm14', { on: 0, off: 2, now: ['1@models'] }) + h.ar('M262,200 H330', [342, 200], { on: 1, off: 2, wait: '@think' }) + h.card(358, 158, 330, ['Hidden text', 'It thinks first'], { on: 1, off: 2, now: ['1@think'], wait: '@think' }) + h.ar('M700,200 H768', [780, 200], { on: 1, off: 2, wait: '@answer' }) + h.card(796, 158, 330, ['The answer', 'The user sees only this'], { on: 1, off: 2, now: ['1@answer'], wait: '@answer' }, GREEN);
+    s += k.llm(170, 200, 1, 'm14', { on: 0, off: 2, now: ['1@models'] }) + h.ar('M262,200 H330', [342, 200], { on: 1, off: 2, wait: '@think' }) + h.card(358, 158, 330, ['Hidden text', 'It thinks first'], { on: 1, off: 2, now: ['1@think'], wait: '@think' }) + h.ar('M700,200 H768', [780, 200], { on: 1, off: 2, wait: '@answer' }) + h.card(796, 158, 330, ['The answer', 'The user sees only this'], { on: 1, off: 2, now: ['1@answer'], wait: '@answer' }, GREEN);
     s += run(112, 2, 'false', 'about 50', 'about 1 s', '2@no', '3@fifty') + run(268, 4, 'true', 'about 1,800', 'about 29 s', '4@setting', '5@one');
     s += h.txt(96, 460, 'With no thinking', o('3@one')) + h.bar(X, 434, U, 38, C.teal, '1 second', o('3@one', '3@second')) + h.txt(96, 516, 'With thinking', o('5@waits')) + h.bar(X, 490, U * 29, 38, NAVY, '29 seconds', o('5@waits', '5@seconds'));
     s += duo(96, 546, 600, 'The user sees a short answer', 'You pay for the hidden text too', o('6@user', '6@short'), h.RED, {}, o('6@hidden')) + duo(726, 546, 458, 'This setting: effort', 'none, low, medium, high', o('7@effort', '7@effort'), NAVY, {}, o('7@none'));
-    return { s: s, dy: 2, go: { 1: function (mv) { if (mv) k.pulse('m14', mv, [k.when(1, '@think', 0)]); } } };
+    return { s: s, dy: 2 };
   };
   S[16] = function () {
     var s = '', X = 150, W = 474, RX = 756, RW = 428, Y = [122, 294, 466], P = [

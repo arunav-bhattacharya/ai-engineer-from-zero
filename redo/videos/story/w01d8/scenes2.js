@@ -29,7 +29,7 @@ s += k.work.phone(Z, 106, 270, { on: 0 }, { h: 344, name: 'Pay River' }) + k.wor
   S[14] = function () {
     var s = '', X = 96;
     s += msg(X, 110, ['I was charged 25 dollars on bill B-1042,', 'but I paid on the due date.'], { on: 0, now: ['1@tickets', '1@messages'] });
-    s += t.block(652, 116, 180, 76, 'The bot', t.SKY[0], t.SKY[1], { on: 0, now: ['1@bot'] }, 'model') + t.ar('M844,154 H892', [904, 154], { on: 2, wait: '@program' }) + t.duo(920, 107, 264, 'Billing team', 'A program reads it', { on: 2, now: ['2@program'], wait: '@program' }, '#7FA487', 0, { on: 2, wait: '@reads' });
+    s += t.block(652, 116, 180, 76, 'The bot', t.SKY[0], t.SKY[1], { on: 0, now: ['1@bot'] }, 'llm') + t.ar('M844,154 H892', [904, 154], { on: 2, wait: '@program' }) + t.duo(920, 107, 264, 'Billing team', 'A program reads it', { on: 2, now: ['2@program'], wait: '@program' }, '#7FA487', 0, { on: 2, wait: '@reads' });
     s += t.paper(X, 236, 316, 300, 'The program needs', NAVY, { on: 3, now: ['3@needs'], wait: '@needs' }) + [['label', '@label'], ['bill number', '@bill'], ['amount', '@amount']].map(function (q, i) { return t.row(X, 338 + i * 62, 316, q[0], '', { on: 3, now: ['3' + q[1]], wait: q[1] }); }).join('');
     s += k.w8.json(440, 236);
     return { s: s, dy: 4 };
@@ -40,11 +40,11 @@ s += k.work.phone(Z, 106, 270, { on: 0 }, { h: 344, name: 'Pay River' }) + k.wor
     s += t.ide(X, 108, W, 274, 'contract.py', { on: 0, now: ['1@class'] });
     [[C.k('class') + ' ' + C.f('Triage') + '(BaseModel):', 1, '@class', ['1@class']], ['    label: Literal[' + C.s('"late_fee"') + ', ' + C.s('"refund"') + ', …]', 1, '@line', ['2@label']], ['    bill_id: str | ' + C.k('None'), 1, '@field', []], ['    amount_usd: float | ' + C.k('None'), 1, '@field+250', ['2@amount']], ['    needs_human: bool', 1, '@field+500', []]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
     s += t.duo(Z, 108, V, 'JSON schema', 'The fields and their types', { on: 3, now: ['3@schema', '4@schema'], wait: '@schema' }, NAVY, 0, { on: 3, wait: '@fields' }) + t.ar('M745,155 H764', [776, 155], { on: 3, wait: '@schema' });
-    s += t.net(987, 280, .56, 'm13', { on: 4, now: ['4@model'], wait: '@model' }, 'Model') + t.ar('M987,208 V218', [987, 230], { on: 4, wait: '@request' }, NAVY, { a: 90 });
-    s += t.term(X, 396, W, 226, 'Terminal', { on: 5, now: ['5@ten'], wait: 0 });
-    k.w8.schema.forEach(function (l, i) { s += t.cmd(X + 12, 470 + i * 38, W - 24, l, { on: 5, now: i === 3 ? ['5@same'] : [], wait: i * 250 }); });
+    s += k.llm(987, 280, .56, 'm13', { on: 4, now: ['4@model'], wait: '@model' }) + t.ar('M987,208 V218', [987, 230], { on: 4, wait: '@request' }, NAVY, { a: 90 });
+    k.dir = 'support-bot'; s += t.term(X, 396, W, 226, 'Terminal', { on: 5, now: ['5@ten'], wait: 0 });
+    k.w8.schema.forEach(function (l, i) { var y = 470 + i * 38; s += i ? t.cmd(X + 12, y, W - 24, l, { on: 5, now: i === 3 ? ['5@same'] : [], wait: ['', '@times+520', '@times+770', '@all'][i] }) : t.typ('ty15', X + 12, y, W - 24, l, { on: 5, now: [], wait: 0 }, 260, 44); });
     s += t.duo(Z, 402, V, 'The code checks each reply', 'Three tries at most', { on: 6, now: ['6@checks'], wait: '@checks' }, '#7FA487', 0, { on: 6, wait: '@three' }) + t.duo(Z, 520, V, 'Still wrong?', 'A person takes the ticket', { on: 6, now: ['6@person'], wait: '@calls' }, RED, 0, { on: 6, wait: '@person' });
-    return { s: s, dy: 4, go: { 4: function (mv) { k.pulse('m13', mv, [when(4, '@write')]); } } };
+    return k.typed({ s: s, dy: 4 }, 6);
   };
 
   S[16] = function () {
@@ -82,13 +82,13 @@ s += k.work.phone(Z, 106, 270, { on: 0 }, { h: 344, name: 'Pay River' }) + k.wor
 
   S[19] = function () {
     var s = '', X = 96, TY = 452, V = [124, 654];
-    var L = when, d = k.d3({ id: 'k19', P: { x: X + 164, y: 262, rx: -7, ry: 13 }, W: 318, H: 306, g: { d: 72 }, cam: [2200, '24% 36%'], title: 'Context window', items: [['System prompt', 'violet', '@briefing'], ['The right facts', 'sand', '@facts'], ['The chat', 'mint', '@chat'], ['The question', 'sky', '@question']].map(function (q, i) { return { k: 'm' + i, t: q[0], w: 266, h: 50, c: q[1], f: { d: 44, r: 13 }, x: 0, y: -66 + i * 58, z: -12, up: 160, path: [[2, 'drop', L(2, q[2], 150), 700]] }; }) });
+    var L = when, d = k.d3({ id: 'k19', P: { x: X + 164, y: 262, rx: -7, ry: 13 }, W: 318, H: 306, g: { d: 72 }, cam: [2200, '24% 36%'], title: 'Context window', items: [['System prompt', 'violet', '@briefing', 'prompt'], ['The right facts', 'sand', '@facts', 'document'], ['The chat', 'mint', '@chat', 'message'], ['The question', 'sky', '@question', 'question']].map(function (q, i) { return { k: 'm' + i, t: k.signed(q[3], q[0]), w: 266, h: 50, c: q[1], f: { d: 44, r: 13 }, x: 0, y: -66 + i * 58, z: -12, up: 160, path: [[2, 'drop', L(2, q[2], 150), 700]] }; }) });
     s += d.s;
-    s += t.net(540, 236, .72, 'm17', { on: 1, now: ['3@model'], wait: 0 }, 'Model') + t.ar('M438,236 H460', [472, 236], { on: 3, wait: '@reads' }) + t.ar('M610,236 H640', [652, 236], { on: 3, wait: '@writes' }, GREEN);
+    s += k.llm(540, 236, .9, 'm17', { on: 1, now: ['3@model'], wait: 0 }) + t.ar('M438,236 H460', [472, 236], { on: 3, wait: '@reads' }) + t.ar('M610,236 H640', [652, 236], { on: 3, wait: '@writes' }, GREEN);
     s += t.duo(668, 104, 250, 'Schema', 'The shape', { on: 1, now: ['4@schema'], wait: 200 }, NAVY) + t.duo(668, 236, 250, 'Your code', 'The values', { on: 1, now: ['4@code'], wait: 400 }, NAVY) + t.ok(890, 138, { on: 4, wait: '@shape' }) + t.ok(890, 270, { on: 4, wait: '@values' }) + t.ar('M793,206 V216', [793, 228], { on: 4, wait: '@code' }, GREEN, { a: 90 });
     s += t.ar('M926,283 C960,283 950,236 978,236', [990, 236], { on: 4, now: ['4@acts'], wait: '@acts' }, GREEN) + t.block(1002, 186, 182, 100, 'The app', t.LOC[0], t.LOC[1], { on: 4, now: ['4@app'], wait: '@app' }, 'code');
     s += t.paper(X, TY, 1088, 170, 'Your turn: print the full text of one call', NAVY, { on: 5, now: [], wait: '@print' });
     [['1. Mark each rule with no reason', 'Then add the reason', '@mark'], ['2. Mark text that does not help', 'Then leave it out', '@each#2']].forEach(function (q, i) { var x = V[i]; s += part('<rect class="hl" x="' + (x - 12) + '" y="' + (TY + 72) + '" width="506" height="84" rx="9"/>' + text(x, TY + 106, q[0], B) + text(x, TY + 140, q[1], { c: 'k' }), KP({ on: 6, now: [6], wait: q[2] })); });
-    return { s: s, dy: 4, go: k.both(d.go, { 3: function (mv) { k.pulse('m17', mv, [when(3, '@reads')]); } }) };
+    return { s: s, dy: 4, go: d.go };
   };
 })();
