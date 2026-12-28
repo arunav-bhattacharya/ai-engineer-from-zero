@@ -29,7 +29,7 @@
 | 7 | Why from memory? |  | 32 s |
 | 8 | Thirty drills in three groups |  | 34 s |
 | 9 | Three lines that Kotlin does in another way |  | 38 s |
-| 10 | Red? Read the test first |  | 29 s |
+| 10 | Red? Read the test first |  | 33 s |
 | 11 | Green, but too slow |  | 30 s |
 | 12 | One day, three days, a week |  | 32 s |
 | 13 | The full job: one small ticket |  | 29 s |
@@ -38,7 +38,7 @@
 | 16 | Dos and don’ts |  | 30 s |
 | 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:33.
+Total: about 8:38.
 
 ### 1. The keys do not move
 
@@ -138,13 +138,14 @@ Total: about 8:33.
 
 ### 10. Red? Read the test first
 
-**Picture:** The terminal with the failed test: four thousand in place of one two three four. The repair is one small change.
+**Picture:** The terminal with the failed test: four thousand in place of one two three four. The repair is one small change. The command in the terminal runs only the test of drill four.
 
 1. A drill fails. Now Victor wants to look at the solution. But he reads the test first.
-2. The test shows two lines: what must come out, and what his code gave.
-3. Twelve stars are right in both. But his code kept the first four digits, and not the last four.
-4. So the fault is in one small part, and he repairs it himself.
-5. Such a test tells you more than a solution, because it talks about your own mistake.
+2. With one command, he runs only the test of this drill.
+3. The test shows two lines: what must come out, and what his code gave.
+4. Twelve stars are right in both. But his code kept the first four digits, and not the last four.
+5. So the fault is in one small part, and he repairs it himself.
+6. Such a test tells you more than a solution, because it talks about your own mistake.
 
 ### 11. Green, but too slow
 

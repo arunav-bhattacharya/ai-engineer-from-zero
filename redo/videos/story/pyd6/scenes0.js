@@ -24,8 +24,9 @@
   var fin = function (B, T) {
     var x = B.x + 16, w = B.w - 32, y = B.y + 16, v = y + 384;
     return T.win('fe', x, y, w, 370, 'mask.py', { dark: 1 }, mask(T).map(function (q, n) { return T.g('n' + n, T.row(x + 24, y + 62 + n * 74, 44, T.mono(n + 1), 24, { c: '#6B7486' })) + T.g('c' + n, T.row(x + 66, y + 62 + n * 74, 44, T.mono(q), 24, { c: '#D5D9E2' })); }).join(''))
-      + T.win('ft', x, v, w, 216, 'Terminal', { dark: 1 }, T.cmd('f0', x + 24, v + 56, '$ python drill.py 4', { z: 25 }) + T.g('fc', T.svg(T.d.disc(x + w - 104, v + 71, 13, '#fff', 0) + T.d.line('M' + (x + w - 104) + ' ' + (v + 63) + 'v8l6 4', '#14213D', 2.4)) + T.row(x + w - 80, v + 49, 44, T.mono('0:42'), 23, { b: 1, c: '#fff' })) + T.cmd('f1', x + 24, v + 102, '************1234', { z: 26, b: 1, c: '#fff' }) + T.g('f2', T.svg(T.tick(x + 38, v + 174, 14)) + T.row(x + 66, v + 152, 44, 'The test is green', 27, { b: 2, c: T.dark.ok })));
+      + T.win('ft', x, v, w, 216, 'Terminal', { dark: 1 }, T.cmd('f0', x + 24, v + 52, '$ uv run python \\', { z: 25 }) + T.cmd('f3', x + 24, v + 88, '    drill.py 4', { z: 25 }) + T.g('fc', T.svg(T.d.disc(x + w - 104, v + 105, 13, '#fff', 0) + T.d.line('M' + (x + w - 104) + ' ' + (v + 97) + 'v8l6 4', '#14213D', 2.4)) + T.row(x + w - 80, v + 83, 44, T.mono('0:42'), 23, { b: 1, c: '#fff' })) + T.cmd('f1', x + 24, v + 128, '************1234', { z: 26, b: 1, c: '#fff' }) + T.g('f2', T.svg(T.tick(x + 38, v + 184, 14)) + T.row(x + 66, v + 162, 44, 'The test is green', 27, { b: 2, c: T.dark.ok })));
   };
+  k.dir = '';
   sc = k.scr({ id: 'd1', pair: 'victor-cafe', clean: 1, tag: 'Victor, developer', sad: [3, '@fingers'], three: [0], off: [6, '@drills'], cue: { want: ['A small function', [2, '@function']], got: ['An empty file', [3, '@empty']] }, ray: [0], x: 506, wide: 722, panelWidth: 452, shift: { x: -90 }, big: { x: -90, y: 0, s: 1 }, fade: 560, end: { x: -10, y: 16, s: .95 }, free: free, fin: fin });
   // the minutes in the bar: the old number goes out when the new one comes
   MIN.forEach(function (q, i) { var n = MIN[i + 1]; sc.play('m' + i, { o: 0 }, [[q[1], q[2], { o: 1 }, 10]].concat(n ? [[n[1], n[2], { o: 0 }, 10]] : [])); });
@@ -37,7 +38,7 @@
   ['@search', '@second'].forEach(function (q, n) { sc.type('q' + n, [0, 1, 2, 3, 4, 5].map(function (i) { return [4, q, (n ? 200 : -260) - i * 130]; })); }); sc.play('no', { in: 1 }, [[4, '@ten', {}, 300]]);
   sc.play('rd', { in: 1 }, [[5, '@read', {}, 320]]); sc.play('wr', { in: 1 }, [[5, '@cannot', {}, 320]]);
   [0, 1, 2, 3].forEach(function (i) { sc.play('c' + i, { x: -18, o: 0 }, [[6, '@small', { x: 0, o: 1 }, 360, -i * 420]]); });
-  sc.play('f0', { in: 1 }, [[6, '@clock', {}, 300, 300]]); sc.play('fc', { o: 0 }, [[6, '@clock', { o: 1 }, 260]]); sc.play('f1', { in: 1 }, [[6, '@test', {}, 300]]); sc.play('f2', { in: 1 }, [[6, '@test', {}, 340, -360]]);
+  sc.play('f0', { in: 1 }, [[6, '@clock', {}, 300, 300]]); sc.play('f3', { in: 1 }, [[6, '@clock', {}, 300, 200]]); sc.play('fc', { o: 0 }, [[6, '@clock', { o: 1 }, 260]]); sc.play('f1', { in: 1 }, [[6, '@test', {}, 300]]); sc.play('f2', { in: 1 }, [[6, '@test', {}, 340, -360]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Drills day'], ['Small functions from memory,', 'with a clock and a test'], { on: 6, wait: '@drills+300' }, '@small', 104) + t.promise(92, 400, [['Do one drill', '@drill'], ['See which ones to repeat', '@repeat'], ['Use one at work', '@work']], 7) };
   };

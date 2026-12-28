@@ -21,7 +21,7 @@
   S[13] = function () {
     var s = list([{ now: ['2@one'], q: [2, '@one'], a: [3, '@stars'] }, { now: ['4@two'], q: [4, '@two'], a: [5, '@one'] }, {}, {}]);
     s += w.issue(PX, 106, PW, 126, 'Full card number in a log line', 118, { on: 1, now: ['1@ticket'], wait: '@ticket' }, { repo: 'billing / payments', by: 'found in a review' });
-    s += w.term(PX, 250, PW, 146, 'payments.log', { on: 1, now: [], wait: '@log' }) + w.cmd(PX + 12, 326, PW - 24, 'paid with card 4000123412341234', { on: 1, now: ['1@full'], wait: '@full' }) + w.cmd(PX + 12, 370, PW - 24, 'paid with card ************1234', { on: 3, now: ['3@stars', '3@digits'], wait: '@stars' });
+    s += w.term(PX, 250, PW, 146, 'payments.log', { on: 1, now: [], wait: '@log' }) + w.cmd(PX + 12, 322, PW - 24, 'paid with card 4000123412341234', { on: 1, now: ['1@full'], wait: '@full' }) + w.cmd(PX + 12, 370, PW - 24, 'paid with card ************1234', { on: 3, now: ['3@stars', '3@digits'], wait: '@stars' });
     s += w.ide(PX, 414, PW, 112, 'mask.py', { on: 5, now: [], wait: 0 }, 'from memory') + w.src(PX + 12, 492, PW - 24, 2, C.k('return') + ' ' + C.s('"*"') + ' * (len(card) - 4) + card[-4:]', { on: 5, now: ['5@stars', '5@last'], wait: '@types' });
     s += w.card(PX, 544, PW, ['Less than a minute', 'No search'], { on: 6, now: ['6@minute', '6@nothing'], wait: '@searches' }, GREEN) + w.note(LX, 582, 'An example ticket and an invented number', { on: 1, wait: '@full' });
     return { s: s, dy: 0 };
@@ -29,11 +29,12 @@
 
   // step 14: a second test, and what no drill had
   S[14] = function () {
+    k.dir = 'payments';
     var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@test'], a: [5, '@both'] }, { now: ['6@four'], q: [6, '@teammate'], a: [6, '@request'] }]), l = function (y, n, a, o, c) { return w.src(PX + 12, y, PW - 24, n, a, o, c); };
-    s += w.ide(PX, 106, PW, 148, 'test_mask.py', { on: 1, now: [], wait: '@writes' }, 'two tests') + l(184, 5, C.k('assert') + ' mask(...) == ' + C.s('"************1234"'), { on: 1, now: ['1@same', '2@green'], wait: '@same' }) + l(224, 9, C.k('assert') + ' mask(' + C.s('"123"') + ') == ' + C.s('"***"'), { on: 3, now: ['3@second', '3@three'], wait: '@second' }, 'add');
-    s += w.term(PX, 270, PW, 104, 'Terminal', { on: 2, now: [], wait: '@green' }) + w.cmd(PX + 12, 346, PW - 24, '1 passed', { on: 2, off: '3@red', now: ['2@green'], wait: '@green' }) + w.cmd(PX + 12, 346, PW - 24, "assert '123' == '***'    1 failed, 1 passed", { on: 3, off: '5@green', now: ['3@red', '3@hidden'], wait: '@red' }, 1) + w.cmd(PX + 12, 346, PW - 24, '2 passed', { on: 5, now: ['5@green'], wait: '@green' });
-    s += w.ide(PX, 390, PW, 148, 'mask.py', { on: 5, now: [], wait: 0 }, 'the new part') + l(468, 2, C.k('if') + ' len(card) &lt;= 4:', { on: 5, now: ['5@digits'], wait: 0 }, 'add') + l(508, 3, '    ' + C.k('return') + ' ' + C.s('"*"') + ' * len(card)', { on: 5, now: ['5@stars'], wait: '@stars' }, 'add');
-    s += w.pr(PX, 554, PW, 60, 'Hide the card number in the log', 119, { on: 6, now: ['6@pull'], wait: '@pull' });
+    s += w.ide(PX, 106, PW, 148, 'test_mask.py', { on: 1, now: [], wait: '@writes' }, 'the tests') + l(184, 5, C.k('assert') + ' mask(...) == ' + C.s('"************1234"'), { on: 1, now: ['1@same', '2@green'], wait: '@same' }) + l(224, 9, C.k('assert') + ' mask(' + C.s('"123"') + ') == ' + C.s('"***"'), { on: 3, now: ['3@second', '3@three'], wait: '@second' }, 'add');
+    s += w.term(PX, 266, PW, 142, 'Terminal', { on: 2, now: [], wait: 0 }) + w.cmd(PX + 12, 328, PW - 24, '$ uv run pytest -q', { on: 2, now: [], wait: 0 }) + w.cmd(PX + 12, 359, PW - 24, '1 passed', { on: 2, off: '3@red', now: ['2@green'], wait: '@green' }) + w.cmd(PX + 12, 359, PW - 24, "<tspan fill=\"#FFA39A\">AssertionError: assert '123' == '***'</tspan>", { on: 3, off: '5@become', now: ['3@red', '3@hidden'], wait: '@red' }, 1) + w.cmd(PX + 12, 390, PW - 24, '<tspan fill="#FFA39A">1 failed, 1 passed</tspan>', { on: 3, off: '5@become', now: [], wait: L(3, '@red') + 400 }, 1) + w.cmd(PX + 12, 359, PW - 24, '2 passed', { on: 5, now: ['5@green'], wait: '@green' }) + w.ok(PX + 144, 359, { on: 5, wait: L(5, '@green') + 200 });
+    s += w.ide(PX, 420, PW, 142, 'mask.py', { on: 5, now: [], wait: 0 }, 'the new part') + l(496, 2, C.k('if') + ' len(card) &lt;= 4:', { on: 5, now: ['5@digits'], wait: 0 }, 'add') + l(536, 3, '    ' + C.k('return') + ' ' + C.s('"*"') + ' * len(card)', { on: 5, now: ['5@stars'], wait: '@stars' }, 'add');
+    s += w.pr(PX, 576, PW, 60, 'Hide the card number in the log', 119, { on: 6, now: ['6@pull'], wait: '@pull' });
     s += part(label(0, 590, 'In no drill: time to think', null, { left: LX }), { on: 4, now: ['4@drill', '4@think'], wait: '@drill' }) + w.note(LX, 640, 'Real runs of pytest', { on: 3, wait: '@red' });
     return { s: s, dy: 0 };
   };

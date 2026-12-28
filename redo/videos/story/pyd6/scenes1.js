@@ -49,7 +49,7 @@
     s += w.ide(X, 374, W, 146, 'test_drills.py', { on: 6, now: ['6@second'], wait: '@second' }, 'the test') + l(452, 1, C.k('def') + ' test_d04():', { on: 6, wait: '@test' }) + l(490, 2, '    ' + C.k('assert') + ' mask(...) == ' + C.s('"************1234"'), { on: 6, now: ['6@right'], wait: '@test' });
     s += w.card(X, 538, W, ['You replace the last line with your own code', 'As TODO() in Kotlin'], { on: 5, now: ['5@replace', '5@code'], wait: '@replace' }, GREEN);
     s += part(label(985, 598, 'It knows the right result'), { on: 6, now: ['6@knows'], wait: '@knows' });
-    s += v.scene(N.map(function (q, i) { return v.solid('n5' + i, q, 260, 74, ['blue', 'sky', 'slate'][i], { d: 48, fs: 30 }); }).join('') + v.solid('t5', 'Test', 260, 100, 'mint', { d: 48, fs: 34 }), { on: 0 }, 'q5c', d.CAM);
+    s += v.scene(N.map(function (q, i) { return v.solid('n5' + i, q, 260, 74, ['blue', 'sky', 'slate'][i], { d: 48, fs: 30 }); }).join('') + v.solid('t5', k.signed('test', 'Test', 40), 260, 100, 'mint', { d: 48, fs: 34 }), { on: 0 }, 'q5c', d.CAM);
     var T = at(985, 500), W0 = { 2: '@name', 3: '@task', 4: '@empty' };
     return { s: s, dy: 0, go: d.go(6, function (n) { N.forEach(function (q, i) { put('n5' + i, n >= i + 2, P(i)); }); put('t5', n >= 6, T); }, {
       2: function () { v.move('n50', true, v.drop(P(0), L(2, W0[2], 0), 480, 150)); }, 3: function () { v.move('n51', true, v.drop(P(1), L(3, W0[3], 0), 480, 150)); }, 4: function () { v.move('n52', true, v.drop(P(2), L(4, W0[4], 0), 480, 150)); }, 6: function () { v.move('t5', true, v.drop(T, L(6, '@test', 0), 480, 150)); }
@@ -59,24 +59,24 @@
   // step 6: the runner with its clock
   S[6] = function () {
     var s = '', X = 85, W = 760, l = function (y, a, o) { return w.cmd(X + 12, y, W - 24, a, o); }, CX = 1020, CY = 226, r = 84, LEN = 2 * Math.PI * r;
-    s += w.term(X, 106, W, 262, 'Terminal', { on: 1, now: [], wait: '@starts' }) + l(182, '$ uv run python pya/drills/drill.py 4', { on: 1, now: ['1@program', '1@number'], wait: '@program' }) + l(230, 'd04: mask("4000123412341234") returns ...', { on: 2, now: ['2@task'], wait: '@shows' }) + l(270, '(target: 1 min)', { on: 2, now: ['2@target'], wait: '@target' }) + l(318, 'd04: PASS in 0:42', { on: 4, now: ['4@pass', '4@time'], wait: '@pass' });
+    k.dir = 'drills'; s += w.term(X, 106, W, 262, 'Terminal', { on: 1, now: [], wait: '@starts' }) + w.typ('ty6', X + 12, 174, W - 24, '$ uv run python drill.py 4', { on: 1, now: ['1@number'], wait: '@starts' }, L(1, '@small'), 44) + l(222, 'd04: mask("4000123412341234") returns "************1234".', { on: 2, now: ['2@task'], wait: '@shows' }) + l(266, '(target: 1 min)', { on: 2, now: ['2@target'], wait: '@target' }) + l(322, 'd04: PASS in 0:42', { on: 4, now: ['4@pass', '4@time'], wait: '@pass' });
     s += part('<circle cx="' + CX + '" cy="' + CY + '" r="' + r + '" fill="#fff" stroke="#DCE4F1" stroke-width="16"/><text x="' + CX + '" y="' + (CY + 12) + '" text-anchor="middle" style="font-size:36px;font-weight:700;fill:#1B2438">1 min</text>', KP({ on: 2, now: ['2@clock'], wait: '@clock' })) + part('<path d="M' + CX + ',' + (CY - r) + ' A' + r + ',' + r + ' 0 1 1 ' + (CX - r * Math.sin(Math.PI * .6)).toFixed(1) + ',' + (CY - r * Math.cos(Math.PI * .6)).toFixed(1) + '" fill="none" stroke="#4F83D9" stroke-width="16" stroke-linecap="round"/>', { on: 3, cls: 'draw keep', wait: '@types' });
-    s += w.ide(X, 386, W, 112, 'drills.py', { on: 3, now: ['3@editor'], wait: '@types' }, 'his code') + w.src(X + 12, 464, W - 24, 29, C.k('return') + ' ' + C.s('"*"') + ' * (len(card) - 4) + card[-4:]', { on: 3, now: ['3@saves'], wait: '@code' });
+    s += w.ide(X, 386, W, 112, 'drills.py', { on: 2, now: ['3@editor'], wait: '@shows' }, 'his code') + w.src(X + 12, 464, W - 24, 29, C.k('raise') + ' NotImplementedError', { on: 2, off: '3@types', now: [], wait: '@shows' }) + w.src(X + 12, 464, W - 24, 29, C.k('return') + ' ' + C.s('"*"') + ' * (len(card) - 4) + card[-4:]', { on: 3, now: ['3@saves'], wait: '@code' });
     s += w.card(X, 516, 372, ['He may try one line', 'In the Python prompt'], { on: 5, now: ['5@prompt'], wait: '@try' }, GREEN) + w.card(X + 388, 516, 372, ['He never pastes', 'No solution before the end'], { on: 6, now: ['6@pastes', '6@solution'], wait: '@pastes' }, BAD);
     s += w.card(864, 366, 320, ['He types, saves', 'and presses return'], { on: 3, now: ['3@return'], wait: '@saves' }, NAVY) + w.note(864, 554, 'Example time', { on: 4, wait: '@time' });
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 7: read again, or write from memory
   S[7] = function () {
     var s = '', A = at(230, 220), Bz = at(230, 350), HD = at(1010, 350), MEM = at(620, 350), RD = at(620, 220), STOP = at(1010, 220);
-    s += part(arrow('M344,220 H494', [508, 220], NAVY), { on: 1, cls: 'draw keep', wait: '@easier' }) + part(arrow('M344,350 H494', [508, 350], GREEN), { on: 3, cls: 'draw keep', wait: '@find' }) + part(arrow('M734,350 H884', [898, 350], GREEN), { on: 4, cls: 'draw keep', wait: L(4, '@easier', -500) });
+    s += part(arrow('M344,220 H494', [508, 220], NAVY), { on: 2, cls: 'draw keep', wait: 0 }) + part(arrow('M344,350 H494', [508, 350], GREEN), { on: 3, cls: 'draw keep', wait: '@find' }) + part(arrow('M734,350 H884', [898, 350], GREEN), { on: 4, cls: 'draw keep', wait: '@there' });
     s += part(label(1010, 220, 'You think that you can do it'), { on: 2, now: ['2@think'], wait: '@think' });
     s += w.card(85, 440, 352, ['The trap', 'It only feels easy'], { on: 1, now: ['1@trap', '2@know'], wait: '@feels' }, BAD) + w.card(459, 440, 352, ['At work, nobody shows it', 'You must find it yourself'], { on: 3, now: ['3@nobody', '3@memory'], wait: '@nobody' }, NAVY) + w.card(832, 440, 352, ['A wrong try is good', 'If you look at the result after'], { on: 5, now: ['5@wrong', '5@result'], wait: '@wrong' }, GREEN);
     s += part(label(640, 590, 'A paste trains nothing'), { on: 6, now: ['6@paste'], wait: '@paste' });
     s += v.scene(v.solid('a7', 'Read again', 204, 84, 'slate', { d: 44, fs: 30 }) + v.solid('r7', 'It looks clear', 210, 84, 'slate', { d: 44, fs: 28 }) + v.solid('b7', 'Write it', 204, 84, 'blue', { d: 44, fs: 31 }) + v.solid('m7', 'Memory', 204, 84, 'violet', { d: 44, fs: 31 }) + v.solid('h7', 'Faster', 204, 84, 'mint', { d: 44, fs: 32 }), { on: 0 }, 'q7c', d.CAM);
     return { s: s, dy: 6, go: d.go(6, function (n) { put('a7', n >= 1, A); put('r7', n >= 2, RD); put('b7', n >= 3, Bz); put('m7', n >= 3, MEM); put('h7', n >= 4, HD); }, {
-      1: function () { v.move('a7', true, v.drop(A, L(1, '@read', 0), 480, 150)); }, 2: function () { v.move('r7', true, v.drop(RD, 0, 480, 150)); }, 3: function () { v.move('b7', true, v.drop(Bz, L(3, '@work', 0), 480, 150)); v.move('m7', true, v.drop(MEM, L(3, '@memory', 0), 480, 150)); }, 4: function () { v.move('h7', true, v.drop(HD, L(4, '@easier', 0), 480, 46)); }
+      1: function () { v.move('a7', true, v.drop(A, L(1, '@read', 0), 480, 150)); }, 2: function () { v.move('r7', true, v.drop(RD, 0, 480, 150)); }, 3: function () { v.move('b7', true, v.drop(Bz, L(3, '@work', 0), 480, 150)); v.move('m7', true, v.drop(MEM, L(3, '@memory', 0), 480, 150)); }, 4: function () { v.move('h7', true, v.drop(HD, L(4, '@time#2', 0), 480, 46)); }
     }) };
   };
 
@@ -106,18 +106,21 @@
 
   // step 10: what the red test says
   S[10] = function () {
-    var s = '', X = 85, W = 1099, cell = function (x, y, ch, c, o) { return part('<rect x="' + x + '" y="' + y + '" width="50" height="56" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/><text x="' + (x + 25) + '" y="' + (y + (ch === '*' ? 46 : 39)) + '" text-anchor="middle" style="font-size:30px;font-weight:700;fill:' + c[2] + '">' + ch + '</text>', KP(o)); }, G1 = ['#E3EFE7', '#7FB89A', '#1F4B33'], R1 = ['#F6DDD5', '#C9604A', '#8A3524'], ROW = function (y, txt, name, on, wt, bad) { return part(text(X + 24, y + 38, name, B), KP({ on: 2, now: [], wait: wt })) + txt.split('').map(function (ch, i) { return cell(330 + i * 52, y, ch, i > 11 ? (bad ? R1 : G1) : ['#EEF2F9', '#C6D2E6', '#5E6B84'], { on: 2, now: [], wait: L(2, wt, 0) + i * 25 }); }).join(''); };
-    s += w.term(X, 106, W, 150, 'Terminal', { on: 1, now: [], wait: '@fails' }) + w.cmd(X + 12, 182, W - 24, '$ uv run pytest pya/drills -q -k d04', { on: 1, now: ['1@test'], wait: '@fails' }) + w.cmd(X + 12, 226, W - 24, "AssertionError: assert '************4000' == '************1234'", { on: 1, now: ['1@reads'], wait: '@reads' }, 1);
-    s += w.paper(X, 270, W, 214, 'The two lines of the test', '#8793AC', { on: 2, now: [], wait: 0 }) + ROW(340, '************1234', 'Must come out', 2, '@must') + ROW(410, '************4000', 'His code gave', 2, '@code', 1);
-    s += w.card(X, 500, 540, ['The stars are right', 'The first four, and not the last four'], { on: 3, now: ['3@stars', '3@first', '3@last'], wait: '@stars' }, BAD) + w.card(644, 500, 540, ['card[:4]  becomes  card[-4:]', 'He repairs it himself'], { on: 4, now: ['4@small', '4@repairs'], wait: '@small' }, GREEN);
-    s += part(label(640, 620, 'It talks about your own mistake'), { on: 5, now: ['5@mistake'], wait: '@talks' });
-    return { s: s, dy: 0 };
+    var s = '', X = 85, W = 1099, cell = function (x, y, ch, c, o) { return part('<rect x="' + x + '" y="' + y + '" width="50" height="56" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/><text x="' + (x + 25) + '" y="' + (y + (ch === '*' ? 46 : 39)) + '" text-anchor="middle" style="font-size:30px;font-weight:700;fill:' + c[2] + '">' + ch + '</text>', KP(o)); }, G1 = ['#E3EFE7', '#7FB89A', '#1F4B33'], R1 = ['#F6DDD5', '#C9604A', '#8A3524'], ROW = function (y, txt, name, on, wt, bad) { return part(text(X + 24, y + 38, name, B), KP({ on: 3, now: [], wait: wt })) + txt.split('').map(function (ch, i) { return cell(330 + i * 52, y, ch, i > 11 ? (bad ? R1 : G1) : ['#EEF2F9', '#C6D2E6', '#5E6B84'], { on: 3, now: [], wait: L(3, wt, 0) + i * 25 }); }).join(''); };
+    k.dir = 'drills'; s += w.term(X, 104, W, 178, 'Terminal', { on: 1, now: [], wait: 0 }) + w.cmd(X + 12, 166, W - 24, '$ uv run python drill.py 4', { on: 1, now: [], wait: 0 }) + w.cmd(X + 12, 198, W - 24, '<tspan fill="#FFA39A">d04: FAIL in 0:44</tspan>', { on: 1, now: ['1@fails'], wait: '@fails' }, 1);
+    s += w.typ('ty10', X + 12, 230, W - 24, '$ uv run pytest -q -k d04', { on: 2, now: ['2@test'], wait: 0 }, L(2, '@one'), 44) + w.cmd(X + 12, 262, W - 24, "<tspan fill=\"#FFA39A\">AssertionError: assert '************4000' == '************1234'</tspan>", { on: 2, now: ['2@drill', '3@shows'], wait: '@drill' }, 1);
+    s += w.card(X, 300, 540, ['He wants to see the solution', 'But first he reads the test'], { on: 1, off: 3, now: ['1@solution', '1@reads'], wait: '@solution' }, NAVY) + w.card(644, 300, 540, ['Only drill four', 'One command, one test'], { on: 2, off: 3, now: ['2@only'], wait: '@only' }, NAVY);
+    s += w.ide(X, 416, W, 112, 'drills.py', { on: 1, off: 3, now: [], wait: 0 }, 'his code') + w.src(X + 12, 494, W - 24, 29, '    ' + C.k('return') + ' ' + C.s('"*"') + ' * ' + C.n('12') + ' + card[:' + C.n('4') + ']', { on: 1, off: 3, now: [], wait: 0 });
+    s += w.paper(X, 290, W, 196, 'The two lines of the test', '#8793AC', { on: 3, now: [], wait: 0 }) + ROW(355, '************1234', 'Must come out', 3, '@must') + ROW(417, '************4000', 'His code gave', 3, '@code', 1);
+    s += w.card(X, 498, 540, ['The stars are right', 'The first four, and not the last four'], { on: 4, now: ['4@stars', '4@first', '4@last'], wait: '@stars' }, BAD) + w.card(644, 498, 540, ['card[:4]  becomes  card[-4:]', 'He repairs it himself'], { on: 5, now: ['5@small', '5@repairs'], wait: '@small' }, GREEN);
+    s += part(label(640, 625, 'It talks about your own mistake'), { on: 6, now: ['6@mistake'], wait: '@talks' });
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 11: the log: green, but too slow
   S[11] = function () {
     var s = '', X = 85, W = 700, U = 440 / 240, Q = [['d04', 38, 60], ['d09', 51, 60], ['d12', 240, 120], ['d16', 95, 120]], x0 = X + 130;
-    s += w.term(X, 106, W, 98, 'Terminal', { on: 1, now: [], wait: '@log' }) + w.cmd(X + 12, 180, W - 24, '$ uv run python pya/drills/drill.py --log', { on: 1, now: ['1@log'], wait: '@log' });
+    k.dir = 'drills'; s += w.term(X, 106, W, 98, 'Terminal', { on: 1, now: [], wait: '@looks' }) + w.typ('ty11', X + 12, 174, W - 24, '$ uv run python drill.py --log', { on: 1, now: [], wait: '@looks' }, L(1, '@looks') + 80, 44);
     s += w.paper(X, 222, W, 292, 'Best time, and the target', '#8793AC', { on: 2, now: [], wait: 0 }) + Q.map(function (q, i) { var y = 314 + i * 54, slow = q[1] > q[2]; return part((slow ? '<rect class="hl" x="' + (X + 12) + '" y="' + (y - 26) + '" width="' + (W - 24) + '" height="50" rx="10"/>' : '') + text(X + 28, y + 8, q[0], B) + '<rect x="' + x0 + '" y="' + (y - 15) + '" width="' + (q[1] * U).toFixed(1) + '" height="30" rx="8" fill="' + (slow ? '#C9604A' : '#7FB89A') + '"/>' + text(X + W - 28, y + 8, q[1] + ' s', { a: 'end', s: w.bold }), KP({ on: 2, now: slow ? ['3@four'] : [], wait: L(2, '@time', 0) + i * 200 })) + part('<path d="M' + (x0 + q[2] * U) + ',' + (y - 24) + ' v48" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/>', KP({ on: 2, wait: L(2, '@target', 0) + i * 120 })); }).join('');
     s += w.card(X, 530, W, ['The code is right, but he had to search', 'Green is not the same as ready'], { on: 4, now: ['4@right', '4@search'], wait: '@right' }, BAD);
     s += w.paper(804, 106, 380, 300, 'The list for tomorrow', NAVY, { on: 5, now: [], wait: '@list' }) + part(label(994, 370, 'Short, and the best plan'), { on: 6, now: ['6@short', '6@plan'], wait: '@short' }) + w.note(804, 440, 'Example times', { on: 2, wait: '@time' });
@@ -125,8 +128,8 @@
     var A = at(985, 224), Z = at(985, 306);
     // sentence 1: thirty green tests, before he opens the log
     var G = Array.from({ length: 30 }, function (q, i) { return i; }), GP = function (i) { return at(334 + (i % 10) * 68, 220 + Math.floor(i / 10) * 70); };
-    s += v.scene(G.map(function (i) { return v.solid('g11' + i, String(i + 1), 54, 52, 'mint', { d: 30, fs: 24, r: 13 }); }).join(''), { on: 0, off: '1@log' }, 'q11g', d.CAM) + part(label(640, 446, 'Is he ready?'), { on: 1, off: '1@log', now: ['1@ready'], wait: '@ready' });
-    return { s: s, dy: 0, go: d.go(6, function (n) { put('a11', n >= 5, A); put('b11', n >= 5, Z); G.forEach(function (i) { put('g11' + i, n >= 1, GP(i)); }); }, { 1: function () { G.forEach(function (i) { v.move('g11' + i, true, v.drop(GP(i), 200 + i * 45, 380, 80)); }); }, 5: function () { v.move('a11', true, v.drop(A, L(5, '@slow', 0) + 300, 480, 150)); v.move('b11', true, v.drop(Z, L(5, '@fail', 0), 480, 150)); } }) };
+    s += v.scene(G.map(function (i) { return v.solid('g11' + i, String(i + 1), 54, 52, 'mint', { d: 30, fs: 24, r: 13 }); }).join(''), { on: 0, off: '1@looks' }, 'q11g', d.CAM) + part(label(640, 446, 'Is he ready?'), { on: 1, off: '1@looks', now: ['1@ready'], wait: '@ready' });
+    return k.typed({ s: s, dy: 0, go: d.go(6, function (n) { put('a11', n >= 5, A); put('b11', n >= 5, Z); G.forEach(function (i) { put('g11' + i, n >= 1, GP(i)); }); }, { 1: function () { G.forEach(function (i) { v.move('g11' + i, true, v.drop(GP(i), 200 + i * 45, 380, 80)); }); }, 5: function () { v.move('a11', true, v.drop(A, L(5, '@slow', 0) + 300, 480, 150)); v.move('b11', true, v.drop(Z, L(5, '@fail', 0), 480, 150)); } }) }, 6);
   };
 
   // step 12: the repeats on a line of time
