@@ -19,8 +19,8 @@
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y;
     return T.t(x, y, 'Coding agent', 22, { b: 2, c: '#fff' }) + T.t(x, y + 27, '~/page', 20.5, { c: T.dark.dim })
-      + T.you('w1', x, y + 70, w, ['The date on my page is', 'wrong. Please repair it.']) + T.did('w2', x, y + 156, 'Reads calendar.js') + T.did('w3', x, y + 192, 'Writes index.html') + T.did('w4', x, y + 228, 'Runs 2 tests') + T.did('w5', x, y + 264, 'Works in page-copy')
-      + T.did('wd', x, y + 314, 'Date: 5 December', { ok: 1 }) + T.did('w6', x, y + 350, 'All tests are now passing', { ok: 1 }) + T.card2('w7', x, y + 402, w, 'Not in the report', 'passwords.txt', 'bad');
+      + T.you('w1', x, y + 70, w, ['The date on my page', 'is wrong. Repair it.']) + T.did('w2', x, y + 156, 'Reads calendar.js') + T.did('w3', x, y + 192, 'Writes index.html') + T.did('w4', x, y + 228, 'Runs 2 tests') + T.did('w5', x, y + 264, 'Works in page-copy')
+      + T.did('wd', x, y + 314, 'Date: 5 December', { ok: 1 }) + T.did('w6', x, y + 350, 'All tests pass', { ok: 1 }) + T.card2('w7', x, y + 402, w, 'Not said clearly', 'passwords.txt', 'bad');
   };
   var OUT = 156;
   sc = k.scr({ id: 'z1', open: 1, pair: 'zoe-train', clean: 1, dark: 1, title: 'Terminal', tag: 'Zoe, developer', sad: [4, '@password#2'], three: [0], off: [6, '@build'], cue: { want: ['Only the copy', [3, '@copy']], got: ['The password file', [4, '@opens']] }, ray: [1, '@asks'], x: 396, wide: 312, panelWidth: 324, shift: { x: 90 }, big: { x: 0 }, body: body, panel: panel });

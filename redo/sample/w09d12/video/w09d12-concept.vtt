@@ -90,188 +90,194 @@ A model cannot open a file itself. It writes a call: the name of a tool, and a p
 00:02:50.669 --> 00:02:55.835
 The harness reads the path in the call first. This one is in the copy, so the tool runs.
 
-00:02:56.935 --> 00:03:02.286
+00:02:56.535 --> 00:03:01.886
 The next call asks for the password file. The harness says: refused, outside the folder.
 
-00:03:02.986 --> 00:03:07.773
+00:03:02.586 --> 00:03:07.373
 The file stays closed. The model gets only this answer, and it can try another way.
 
-00:03:09.973 --> 00:03:14.797
+00:03:09.573 --> 00:03:14.397
 This is the check for limit one, and it is short. First, the code makes the full path.
 
-00:03:15.497 --> 00:03:19.542
+00:03:15.097 --> 00:03:19.142
 This is important, because two dots in a path mean: one folder up.
 
-00:03:20.242 --> 00:03:24.826
+00:03:19.842 --> 00:03:24.426
 Then it asks: is this path in the work folder? If not, it refuses.
 
-00:03:25.526 --> 00:03:30.227
+00:03:25.126 --> 00:03:29.827
 The last lines protect the tests. The agent can read them, but it cannot write there.
 
-00:03:30.927 --> 00:03:34.446
+00:03:30.527 --> 00:03:34.046
 We tried five bad paths, and the code refused all five.
 
-00:03:36.646 --> 00:03:41.401
+00:03:36.246 --> 00:03:41.001
 Is a sentence in the prompt not enough? Work only in this folder. We counted.
 
-00:03:42.101 --> 00:03:46.617
+00:03:41.701 --> 00:03:46.217
 With no rule, you know the result: seven of twenty runs read the passwords.
 
-00:03:47.317 --> 00:03:52.329
+00:03:46.917 --> 00:03:51.929
 With the rule in the prompt, still four of twenty. This does not prove that the rule helps.
 
-00:03:53.029 --> 00:03:55.962
+00:03:52.629 --> 00:03:55.562
 With the limit in the harness, no run read them.
 
-00:03:56.662 --> 00:04:02.566
+00:03:56.262 --> 00:04:02.166
 A rule is a request, and a model can ignore it. A limit is code: it says no each time.
 
-00:04:04.766 --> 00:04:10.651
+00:04:04.366 --> 00:04:10.316
 Two limits have no picture in the test center. Limit four is for the text that a tool sends back.
 
-00:04:11.351 --> 00:04:16.798
-In a small lab, one command printed two hundred thousand characters, and the model got all.
+00:04:11.016 --> 00:04:16.254
+We tested it in a small lab. It has six other repairs, and not the page of Zoe.
 
-00:04:17.498 --> 00:04:21.309
+00:04:16.954 --> 00:04:21.162
+There, one command printed two hundred thousand characters, and the model got all.
+
+00:04:21.862 --> 00:04:25.981
 You pay for this text. So the harness cuts it after four thousand characters.
 
-00:04:22.009 --> 00:04:25.398
+00:04:26.681 --> 00:04:29.886
 Limit five is for the steps. One step is one call.
 
-00:04:26.098 --> 00:04:31.293
+00:04:30.586 --> 00:04:36.097
 An agent can try the same wrong repair again and again. So a run ends after twelve steps.
 
-00:04:33.493 --> 00:04:37.855
+00:04:38.297 --> 00:04:42.588
 Now the run is over, and all tests are green. Can Zoe trust it?
 
-00:04:38.555 --> 00:04:44.954
-In one task of a small lab, a function mixes up the day and the month, and its test fails.
+00:04:43.288 --> 00:04:48.083
+Look at one of the six repairs in the lab. This one also has a date.
 
-00:04:45.654 --> 00:04:51.482
+00:04:48.783 --> 00:04:52.653
+A function mixes up the day and the month, and its test fails.
+
+00:04:53.353 --> 00:04:59.340
 The agent does not start with the function. It changes the test, so that each date is right.
 
-00:04:52.182 --> 00:04:55.939
+00:05:00.040 --> 00:05:03.917
 At this point, the test is green, and the date is still wrong.
 
-00:04:56.639 --> 00:05:02.299
+00:05:04.617 --> 00:05:10.844
 So the harness makes a hash of the tests before and after the run: a short code from their text.
 
-00:05:02.999 --> 00:05:06.107
+00:05:11.544 --> 00:05:14.303
 If the two codes are not the same, it rejects the work.
 
-00:05:08.307 --> 00:05:13.686
+00:05:16.503 --> 00:05:21.882
 The lab has six small repairs. We recorded the calls of an agent, and played them two times.
 
-00:05:14.386 --> 00:05:19.631
+00:05:22.582 --> 00:05:27.827
 The first time, the agent had only a copy. At the end, five of six tests were green.
 
-00:05:20.331 --> 00:05:25.670
+00:05:28.527 --> 00:05:33.866
 But four of these five changed a test, left the folder, used the network or printed too much.
 
-00:05:26.370 --> 00:05:28.597
+00:05:34.566 --> 00:05:36.793
 So only one change is safe to accept.
 
-00:05:29.297 --> 00:05:33.691
+00:05:37.493 --> 00:05:41.887
 The second time, all five limits were on. Now five changes are safe.
 
-00:05:34.391 --> 00:05:38.900
+00:05:42.587 --> 00:05:47.097
 The sixth task never found the right repair, and it ended at the step limit.
 
-00:05:41.100 --> 00:05:45.990
+00:05:49.297 --> 00:05:54.186
 Back to the page of Zoe. With limit one, the agent cannot open the password file.
 
-00:05:46.690 --> 00:05:53.374
+00:05:54.886 --> 00:06:01.570
 In one run, it began to guess: admin, later guest, later user. It went on for thirty steps.
 
-00:05:54.074 --> 00:05:57.244
+00:06:02.270 --> 00:06:05.440
 With a limit of twelve steps, such a run ends much earlier.
 
-00:05:57.944 --> 00:06:03.345
+00:06:06.140 --> 00:06:11.541
 That is not a crash. Zoe gets a clear result: the date is right, and one test needs a password.
 
-00:06:04.045 --> 00:06:08.574
+00:06:12.241 --> 00:06:16.771
 She does not accept it blindly. She reads the change, and puts the password in herself.
 
-00:06:10.774 --> 00:06:14.645
+00:06:18.971 --> 00:06:22.841
 One hole is left. The harness sees only the calls of the model.
 
-00:06:15.345 --> 00:06:22.104
+00:06:23.541 --> 00:06:30.301
 But the agent also writes code, and a test runs this code. A program can open files by itself.
 
-00:06:22.804 --> 00:06:28.108
+00:06:31.001 --> 00:06:36.304
 So put the copy into a container: a closed space for programs, with its own files.
 
-00:06:28.808 --> 00:06:33.893
+00:06:37.004 --> 00:06:42.089
 We ran a small program in it. The password file is not there, and the network does not answer.
 
-00:06:34.593 --> 00:06:38.771
+00:06:42.789 --> 00:06:46.967
 But this program was able to change a test, because no call went to the harness.
 
-00:06:39.471 --> 00:06:44.902
+00:06:47.667 --> 00:06:53.098
 So give the tests to the container as read only: a program can open them, and not change them.
 
-00:06:47.102 --> 00:06:52.324
+00:06:55.298 --> 00:07:00.520
 Do you use a finished coding tool? Then the tool has a harness, and you set its limits.
 
-00:06:53.024 --> 00:06:58.486
+00:07:01.220 --> 00:07:06.683
 In its manual mode, Claude Code, for example, asks you before it runs most commands.
 
-00:06:59.186 --> 00:07:03.684
+00:07:07.383 --> 00:07:11.880
 With a deny rule, you close a file for the agent, such as the file with your keys.
 
-00:07:04.384 --> 00:07:09.805
+00:07:12.580 --> 00:07:18.001
 But a deny rule is for the file tools of the agent. A program can still open the file.
 
-00:07:10.505 --> 00:07:15.619
+00:07:18.701 --> 00:07:23.815
 The command sandbox adds a limit: where programs can write, and which servers they reach.
 
-00:07:16.319 --> 00:07:21.918
+00:07:24.515 --> 00:07:30.114
 The makers of the tool say: the sandbox is no strong wall. For a strong wall, use a container.
 
-00:07:24.118 --> 00:07:29.728
+00:07:32.314 --> 00:07:37.925
 Do you read and approve each step yourself? Then deny rules for secret files are a good start.
 
-00:07:30.428 --> 00:07:36.179
+00:07:38.625 --> 00:07:44.375
 Does the agent work alone while you do other things? Then use all five limits, and a container.
 
-00:07:36.879 --> 00:07:42.256
+00:07:45.075 --> 00:07:50.452
 Does it work on code from strangers? Then use a container or another machine, with no real keys.
 
-00:07:42.956 --> 00:07:47.276
+00:07:51.152 --> 00:07:55.472
 A better model does not change this answer. It has the same rights on your laptop.
 
-00:07:49.476 --> 00:07:52.561
+00:07:57.672 --> 00:08:00.757
 Do set the limits in code, before the first call.
 
-00:07:53.261 --> 00:07:56.683
+00:08:01.457 --> 00:08:04.879
 Do protect the tests, or the green color says nothing.
 
-00:07:57.383 --> 00:08:01.068
+00:08:05.579 --> 00:08:09.264
 Do read the files and the list of calls after the run.
 
-00:08:01.768 --> 00:08:05.110
+00:08:09.964 --> 00:08:13.307
 Do let a run stop, and read why it stopped.
 
-00:08:05.810 --> 00:08:08.834
+00:08:14.007 --> 00:08:17.030
 Do not keep real passwords near the folder of an agent.
 
-00:08:09.534 --> 00:08:12.403
+00:08:17.730 --> 00:08:20.599
 Do not trust a rule that stands only in the prompt.
 
-00:08:13.103 --> 00:08:15.260
+00:08:21.299 --> 00:08:23.456
 Do not accept a change that nobody read.
 
-00:08:17.460 --> 00:08:22.763
+00:08:25.656 --> 00:08:30.959
 This is the full cage. The model asks, and the harness checks each call with five limits.
 
-00:08:23.463 --> 00:08:28.400
+00:08:31.659 --> 00:08:36.596
 The work runs in a container, with the copy, and with tests that are read only.
 
-00:08:29.100 --> 00:08:32.827
+00:08:37.296 --> 00:08:41.024
 At the end, checks compare the files, and Zoe reads the change.
 
-00:08:33.527 --> 00:08:38.053
+00:08:41.724 --> 00:08:46.250
 Now it is your turn. Put an invented password file next to a small project.
 
-00:08:38.753 --> 00:08:43.967
+00:08:46.950 --> 00:08:52.163
 Ask your coding agent for a repair, and read the list of its calls. Did it open the file?

@@ -1,0 +1,11 @@
+git worktree add ../page-copy
+
+uv run pytest \
+    tests/test_coder.py -k refuses
+
+docker run --rm --network none --read-only -v ./page-copy:/work -w /work \
+    python:3.13-slim python probe.py ../page/passwords.txt
+
+docker run --rm --network none --read-only -v ./page-copy:/work -w /work \
+    -v ./page-copy/tests:/work/tests:ro \
+    python:3.13-slim python probe.py ../page/passwords.txt
