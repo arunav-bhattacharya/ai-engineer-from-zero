@@ -53,7 +53,24 @@
     4
    ],
    "still": "1.9",
-   "body": "Each half is good code, and each worker made a sensible choice alone. We asked the local model `qwen3.5:4b` for two small functions, one worker for each:\n\n| Worker | Its function | The names that it chose |\n|---|---|---|\n| 1 | `new_bill(payee, dollars, due)` | `payee`, `dollars`, `due` |\n| 2 | `late_message(bill, today)` | `payee`, `amount`, `due_date` |\n\nTogether they stop with `KeyError: 'amount'`. We ran each setup ten times, and a test called both functions:\n\n| Setup | Tries that work |\n|---|---|\n| Two workers, each with its own task | 0 of 10 |\n| One agent writes both functions | 8 of 10 |\n| Two workers, and both briefs name the keys | 4 of 10 |\n\nWith the keys in both briefs, all names matched. The six failures came from inside one function, such as \"84 dollars\" without the cents. A larger model makes fewer of these mistakes. But it also sees only its own brief.\n\n**A small feature with a shared form is work for one agent.**"
+   "body": "Each half is good code, and each worker made a sensible choice alone. We asked the local model `qwen3.5:4b` for two small functions, one worker for each:\n\n| Worker | Its function | The names that it chose |\n|---|---|---|\n| 1 | `new_bill(payee, dollars, due)` | `payee`, `dollars`, `due` |\n| 2 | `late_message(bill, today)` | `payee`, `amount`, `due_date` |\n\nTogether they stop with `KeyError: 'amount'`. We ran each setup ten times, and a test called both functions:\n\n| Setup | Tries that work |\n|---|---|\n| Two workers, each with its own task | 0 of 10 |\n| One agent writes both functions | 8 of 10 |\n| Two workers, and both briefs name the keys | 4 of 10 |\n\nWith the keys in both briefs, all names matched. The six failures came from inside one function, such as \"84 dollars\" without the cents. A larger model makes fewer of these mistakes. But it also sees only its own brief.\n\n**A small feature with a shared form is work for one agent.**",
+   "try": {
+    "title": "Put the two halves together",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w09/app.py`. In the video, this program is called `app.py`.",
+     "Run it, and read the last line.",
+     "In `late_message()`, change `bill[\"amount\"]` to `bill[\"dollars\"]`. Run it again.",
+     "Change `bill[\"due_date\"]` to `bill[\"due\"]`, and run it one more time."
+    ],
+    "expect": "First `KeyError: 'amount'`, then `KeyError: 'due_date'`. With both names repaired: `Your City Power bill of $84.20 is late. It was due on 2026-03-02.` Python stops at the first wrong name, so you see the second one only after the first repair.",
+    "code": {
+     "lang": "python",
+     "title": "w09/app.py",
+     "src": "# w09/app.py: two halves of one feature. Each function comes from its own agent, shortened.\n# Run: uv run python w09/app.py\n\n\n# agent 1: make a bill\ndef new_bill(payee, dollars, due):\n    return {\"payee\": payee, \"dollars\": dollars, \"due\": due}\n\n\n# agent 2: write the message for a late bill\ndef late_message(bill, today):\n    payee = bill[\"payee\"]\n    amount = bill[\"amount\"]\n    due_date = bill[\"due_date\"]\n    if today > due_date:\n        return f\"Your {payee} bill of ${amount:.2f} is late. It was due on {due_date}.\"\n    return \"\"\n\n\nprint(late_message(new_bill(\"City Power\", 84.20, \"2026-03-02\"), \"2026-03-09\"))\n",
+     "run": "uv run python w09/app.py"
+    }
+   }
   },
   {
    "h": "A lead and its workers",

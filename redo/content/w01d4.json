@@ -69,7 +69,7 @@
     6
    ],
    "still": "6.96",
-   "body": "RAG means that your code searches first, and the model answers after that. The work has two halves, and they run at different times:\n\n| Half | It runs | In `w01/rag_mini.py` |\n|---|---|---|\n| Indexing | When a document changes | `DOC_VECS = embed(DOCS, DOC_PREFIX)` |\n| Search and answer | For each question | `retrieve()` and `answer()` |\n\nThe lab keeps both halves in one file of about 70 lines, and it keeps the rules in a Python list. Two files are better in a real app, because the first half takes long with many documents.\n\nA different way is fine-tuning: you train the model more, on your own documents. It is slow to update, and it gives no sources. The lesson \"Why RAG\" compares the ways in full."
+   "body": "RAG means that your code searches first, and the model answers after that. The work has two halves, and they run at different times:\n\n| Half | It runs | In `w01/rag_mini.py` |\n|---|---|---|\n| Indexing | When a document changes | `DOC_VECS = embed(DOCS, DOC_PREFIX)` |\n| Search and answer | For each question | `retrieve()` and `answer()` |\n\nIn the video, Kate has two programs: `index.py` is the first half, and `ask.py` is the second half. The lab `w01/rag_mini.py` does both jobs in one file of about 70 lines, and it keeps the rules in a Python list. Two files are better in a real app, because the first half takes long with many documents.\n\nA different way is fine-tuning: you train the model more, on your own documents. It is slow to update, and it gives no sources. The lesson \"Why RAG\" compares the ways in full."
   },
   {
    "h": "Cut documents into chunks",
@@ -97,12 +97,13 @@
     "title": "Look inside an embedding",
     "minutes": 5,
     "steps": [
+     "Make `w01/embed_peek.py` from the Code section.",
      "Run `uv run python w01/embed_peek.py`, and read the three scores.",
      "In `TEXTS`, change the first two texts to \"charged twice\" and \"a duplicate payment\". Run it again.",
      "Now change \"charged twice\" to \"turn on autopay\". Which way does the first score go?",
      "Try a pair of texts from your own app."
     ],
-    "expect": "768 numbers per text. At first, the two fee texts score higher with each other than with the autopay text. The good and bad pair often scores high too, although the meanings are opposite. On the test Mac, the first score is 0.73 after step 2, and 0.52 after step 3."
+    "expect": "768 numbers per text. At first, the two fee texts score higher with each other than with the autopay text. The good and bad pair often scores high too, although the meanings are opposite. On the test Mac, the first score is 0.73 after step 3, and 0.52 after step 4."
    },
    "next": "How does a question use these numbers?",
    "steps": [
@@ -118,12 +119,15 @@
    "refs": [],
    "try": {
     "title": "Run a small RAG",
-    "minutes": 3,
+    "minutes": 4,
     "steps": [
+     "Make `w01/rag_mini.py` from the Code section.",
      "Run `uv run python w01/rag_mini.py`.",
-     "For each question, read the two chunks that it picks and their scores. Then read the answer."
+     "For each question, read the two chunks that it picks and their scores. Then read the answer.",
+     "Add two questions to `QUESTIONS`: `\"How much is the late fee?\"` and the question of the video, `\"I was charged twice. When do I get my money back?\"`.",
+     "Run the script again."
     ],
-    "expect": "The pay-by question picks chunks that mention 5 pm, and the answer gives that time. The bitcoin question gets `I don't know`, because no doc mentions bitcoin. Scores are decimals, such as 0.6."
+    "expect": "The pay-by question picks two chunks that mention 5 pm. On the test Mac, the small model still said `I don't know`. The bitcoin question gets `I don't know` too, and here it is the right answer, because no doc mentions bitcoin. After step 5, the late-fee question gets `$25`. For the question of the video, the refund rule comes first with 0.724, but the small model said `I don't know`. Part 6 compares it with a larger model."
    },
    "next": "The right chunk is found. How does it get into the answer?",
    "steps": [

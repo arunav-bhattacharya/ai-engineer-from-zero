@@ -127,11 +127,11 @@
    ],
    "try": {
     "title": "Check a reply with Pydantic",
-    "minutes": 4,
+    "minutes": 5,
     "steps": [
+     "Make `w03/payment_schema.py`, `w03/extract_openai.py` and `w03/extract_claude.py` from the Code section.",
      "Run `uv run python w03/payment_schema.py` to print the schema of the class.",
      "Make the file `w03/schema_check.py` with the code of the box, and run it. It calls no model.",
-     "Make `w03/extract_claude.py` from the Code section.",
      "Run `uv run python w03/extract_openai.py`. Then run `uv run python w03/extract_claude.py`."
     ],
     "expect": "`schema_check.py` prints `intent='pay_bill'`, because the validator made `Pay_Bill` lower case. Then it prints `2 errors`: `amount` is not a number, and `pay_date` is absent. `extract_openai.py` prints a `PaymentRequest` with `amount=120.5` and `pay_date='2026-11-20'`. On the local model, `extract_claude.py` prints `Reply did not match the schema (1 error)` and the start of a text reply.",
@@ -187,7 +187,6 @@
     "title": "Find wrong values in a valid shape",
     "minutes": 5,
     "steps": [
-     "Make `w03/payment_schema.py` and `w03/extract_openai.py` from the Code section.",
      "Make the file `w03/business_rules.py` with the code of the box, and run it. It makes 15 model calls.",
      "Read the `rules:` part of each line.",
      "Find a line where the rules say `ok` but the intent is wrong."

@@ -48,3 +48,4 @@ n = len(CASES)
 print(f"\nper-trial pass rate: {trial_passes / (n * TRIALS):.0%}")
 print(f"pass@{TRIALS} (at least one trial passed): {any_pass}/{n}")
 print(f"pass^{TRIALS} (every trial passed):       {all_pass}/{n}")
+raise SystemExit(0 if all_pass == n else 1)  # GitHub shows 0 as a green check, and 1 as a red one

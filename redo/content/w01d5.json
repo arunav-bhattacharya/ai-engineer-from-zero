@@ -75,6 +75,7 @@
     "title": "See a tool call",
     "minutes": 3,
     "steps": [
+     "Make `w01/agent_toy.py` from the Code section.",
      "Run `uv run python w01/agent_toy.py`.",
      "Read the indented line. Find the tool that the model asked for, and the ID that it sent.",
      "Change the `description` of the tool to `\"Does stuff.\"`, and run the script again.",
@@ -109,12 +110,30 @@
     10
    ],
    "still": "10.98",
-   "next": "What does the loop look like in your code?"
+   "next": "What does the loop look like in your code?",
+   "try": {
+    "title": "Run the agent on a red build",
+    "minutes": 5,
+    "steps": [
+     "Make the file `w01/agent.py` with the code of the box.",
+     "Run `uv run python w01/agent.py`. It makes the small project of Nina in a temporary folder.",
+     "Read each tool call, and the line that came back.",
+     "Read the last line. Did the agent repair the code?",
+     "Run it two more times, and compare the turns."
+    ],
+    "code": {
+     "lang": "python",
+     "title": "w01/agent.py",
+     "src": "# w01/agent.py\n# An agent that repairs a red build: three tools and one loop. The local model: no key, no cost.\n# Its tools reach only a small project in a new temporary folder, and not your own files.\nimport json\nimport subprocess\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nMAX_TURNS = 8\nJOB = \"The build fails in our project. Find out why, and repair the code.\"\nRULE = \"You are a coding agent. Work with your tools until all tests pass. Do not ask questions.\"\nFILES = {  # the project: one function with a wrong sign, and two tests\n    \"fees.py\": \"\"\"def late_fee(paid, due):\n    if paid >= due:\n        return 5\n    return 0\n\"\"\",\n    \"test_fees.py\": \"\"\"from fees import late_fee\n\ndef test_paid_on_the_due_date():\n    assert late_fee(paid=10, due=10) == 0\n\ndef test_paid_late():\n    assert late_fee(paid=11, due=10) == 5\n\"\"\",\n}\nPROJECT = Path(tempfile.mkdtemp())\nfor name, text in FILES.items():\n    (PROJECT / name).write_text(text)\n\n\ndef run_tests():\n    command = [sys.executable, \"-m\", \"pytest\", \"-q\", \"--tb=short\"]\n    return subprocess.run(command, cwd=PROJECT, check=False, capture_output=True, text=True).stdout.strip()\n\n\ndef read_file(path):\n    return (PROJECT / path).read_text() if path in FILES else \"unknown file\"  # your code can say no\n\n\ndef edit_file(old, new):\n    text = read_file(\"fees.py\")\n    if text.count(old) != 1:\n        return \"no edit: the old text must be in fees.py exactly one time\"\n    (PROJECT / \"fees.py\").write_text(text.replace(old, new))\n    return \"ok\"\n\n\ndef tool(func, description, *inputs):  # the label of one tool, for the model\n    schema = {\"type\": \"object\", \"properties\": {i: {\"type\": \"string\"} for i in inputs}, \"required\": inputs}\n    return {\"type\": \"function\",\n            \"function\": {\"name\": func.__name__, \"description\": description, \"parameters\": schema}}\n\n\nFUNCS = {\"run_tests\": run_tests, \"read_file\": read_file, \"edit_file\": edit_file}\nTOOLS = [tool(run_tests, \"Run all the tests of the project.\"),\n         tool(read_file, \"Read one file of the project.\", \"path\"),\n         tool(edit_file, \"Replace one piece of text in fees.py.\", \"old\", \"new\")]\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nmessages = [{\"role\": \"system\", \"content\": RULE}, {\"role\": \"user\", \"content\": JOB}]\nfor turn in range(1, MAX_TURNS + 1):\n    resp = client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS, reasoning_effort=\"none\")\n    msg = resp.choices[0].message\n    messages.append(msg)\n    if not msg.tool_calls:  # no tool requested: this is the final answer\n        print(f\"turn {turn}: ANSWER: {msg.content}\")\n        break\n    for tc in msg.tool_calls:\n        args = json.loads(tc.function.arguments)\n        print(f\"turn {turn}: {tc.function.name} {args}\")\n        try:\n            result = FUNCS[tc.function.name](**args)\n        except (KeyError, TypeError) as e:  # a wrong name or a wrong input\n            result = f\"wrong tool call: {e}\"\n        print(\"   returned:\", result.strip().split(\"\\n\")[-1])\n        messages.append({\"role\": \"tool\", \"tool_call_id\": tc.id, \"content\": result})\nelse:\n    print(\"Stopped: hit MAX_TURNS before a final answer\")\nprint(\"The tests now:\", run_tests().split(\"\\n\")[-1])\n",
+     "run": "uv run python w01/agent.py"
+    },
+    "expect": "A line for each tool call, such as `run_tests`, `read_file` and `edit_file`, and the state of the tests at the end. On the test Mac, 16 of 20 runs with the small model `qwen3.5:4b` ended with `2 passed`, and they took 5 to 8 turns. The limit of 8 turns stopped the other 4, and their tests were still red. With no `RULE`, only 4 of 10 runs repaired the code. In some of them, the model asked questions and ran no tool."
+   }
   },
   {
    "h": "The loop and its limit",
    "q": "What does the loop look like in your code?",
-   "body": "The loop is plain code around the call to the model:\n\n1. Call the model with the messages so far.\n2. If the reply has no tool call, it is the final answer. Stop.\n3. If the reply asks for tools, run them and append the results to the messages.\n4. Go back to step 1.\n\nThe code box of this page has the full loop, `w01/agent_toy.py`, in about 20 lines. It has only one tool, `get_payment_status`, so its question names the payment, P-1003.\n\nThe message list is the short-term memory of the agent. It has a price:\n\n| What happens | What you do |\n|---|---|\n| The cost grows faster than the number of turns. The five turns of the red build sent 4,244 tokens in all, for a job of one line | Keep the loop short |\n| The model repeats one call | Set a step limit and a cost budget |\n| Small local models miss tool calls more often | Check each tool call in code |\n\nThe script uses the small model `qwen3.5:4b`. For a harder job, such as the red build, we used the larger `qwen3.5:9b`.\n\nErrors also grow with the length. Say that each step is right 90% of the time, and that the steps fail independently. Then five steps are all right about 59% of the time (0.9 to the fifth power), and ten steps only about 35%. A test inside the loop changes this, because the agent sees its own error and can repair it.",
+   "body": "The loop is plain code around the call to the model:\n\n1. Call the model with the messages so far.\n2. If the reply has no tool call, it is the final answer. Stop.\n3. If the reply asks for tools, run them and append the results to the messages.\n4. Go back to step 1.\n\nIn the video, the program of the support chat is `support_agent.py`. The Code section of this page has the same loop in `w01/agent_toy.py`, in about 20 lines. It has only one tool, `get_payment_status`, so its question names the payment, P-1003.\n\nThe message list is the short-term memory of the agent. It has a price:\n\n| What happens | What you do |\n|---|---|\n| The cost grows faster than the number of turns. The five turns of the red build sent 4,244 tokens in all, for a job of one line | Keep the loop short |\n| The model repeats one call | Set a step limit and a cost budget |\n| Small local models miss tool calls more often | Check each tool call in code |\n\nThe scripts of this page use the small model `qwen3.5:4b`. The runs in the table of part 3 used the larger `qwen3.5:9b`.\n\nErrors also grow with the length. Say that each step is right 90% of the time, and that the steps fail independently. Then five steps are all right about 59% of the time (0.9 to the fifth power), and ten steps only about 35%. A test inside the loop changes this, because the agent sees its own error and can repair it.",
    "refs": [
     {
      "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
@@ -126,7 +145,7 @@
     "title": "Watch the loop grow",
     "minutes": 3,
     "steps": [
-     "Set `QUESTION` to `\"Check P-1001, P-1002 and P-1003 for me.\"`.",
+     "In `w01/agent_toy.py`, set `QUESTION` to `\"Check P-1001, P-1002 and P-1003 for me.\"`.",
      "Run `uv run python w01/agent_toy.py`.",
      "Read the turn lines. Compare the message count and the input tokens on each turn."
     ],
@@ -226,6 +245,7 @@
     "title": "Do it as a workflow",
     "minutes": 3,
     "steps": [
+     "Make `w01/workflow_toy.py` from the Code section.",
      "Run `uv run python w01/workflow_toy.py`.",
      "Compare its model calls and input tokens with the agent run.",
      "Change `QUESTION` to a question with no payment ID, and run the script again."

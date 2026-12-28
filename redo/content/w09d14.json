@@ -79,7 +79,24 @@
     6
    ],
    "still": "6.4",
-   "next": "The model wrote the steps in some order. Is it the right one?"
+   "next": "The model wrote the steps in some order. Is it the right one?",
+   "try": {
+    "title": "Run the plans of a model with no check",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `flow/run_plans.py`. The program `run_plans.py` in the video does the same job.",
+     "Open the Ollama app.",
+     "Run `uv run python -m flow.run_plans --runs 5`. Each run asks `qwen3.5:4b` for a new plan.",
+     "Read one line that starts with `stopped`. Find the value that has no source."
+    ],
+    "expect": "Lines such as `stopped at s4 get_balance {'account_id': '$input.NEW_ACCOUNT_ID'}`, and then a count. With 20 runs, we got 9 times `cancelled, nothing paid`, 9 times `not cancelled, nothing paid`, and 2 replies that were no plan. The table in part 1 comes from other runs, with another prompt, so its numbers are different. No run paid the bill, because the app never had the number of the new account.",
+    "code": {
+     "lang": "python",
+     "title": "flow/run_plans.py",
+     "src": "# flow/run_plans.py: a model writes a plan, and this file runs it with no check. It counts how each run ends.\n# The bank is made up. Run: uv run python -m flow.run_plans --runs 5\nimport json\nimport sys\nfrom collections import Counter\n\nfrom flow.spec import plan_from_dict\nfrom llm import chat\n\nREQUEST = \"Cancel my old payment to City Power, and pay this bill from my new account.\"\nSYSTEM = \"\"\"Write a plan for the request of the user. Reply with JSON only:\n{\"goal\": \"...\", \"budget_usd\": 0.1, \"steps\": [{\"id\": \"s1\", \"worker\": \"find_bill\", \"args\": {\"payee\": \"City Power\"}}]}\nA value is plain text, or a reference: \"$input.NAME\" reads an input, \"$s1.bill_id\" reads an output of step s1.\nThe input has: user_id. The workers, with their arguments and outputs:\nfind_bill(payee) -> bill_id, amount_usd\nfind_payment(payee) -> payment_id\ncancel_payment(payment_id) -> cancelled\nget_balance(account_id) -> usd\npay_bill(bill_id, amount_usd, account_id) -> receipt_id\nsend_receipt(receipt_id) -> sent\"\"\"\nOUTPUTS = {\"find_bill\": {\"bill_id\": \"BILL-1001\", \"amount_usd\": 84.20}, \"find_payment\": {\"payment_id\": \"PAY-0042\"},\n           \"cancel_payment\": {\"cancelled\": True}, \"get_balance\": {\"usd\": 1250.00},\n           \"pay_bill\": {\"receipt_id\": \"REC-1\"}, \"send_receipt\": {\"sent\": True}}\n# The bank does these three steps only with the right number. The app does not have the number of the new account.\nNEEDS = {\"cancel_payment\": (\"payment_id\", \"PAY-0042\"), \"get_balance\": (\"account_id\", \"ACC-2\"),\n         \"pay_bill\": (\"account_id\", \"ACC-2\")}\n\n\ndef run(plan):\n    \"\"\"Run the steps in the written order, until one fails. Return the workers that did their job.\"\"\"\n    values, done = {\"input\": {\"user_id\": \"u-100\"}}, []\n    for step in plan.steps:\n        args = dict(step.args)\n        for key, value in args.items():\n            if str(value).startswith(\"$\"):\n                source, _, name = value[1:].partition(\".\")\n                args[key] = values.get(source, {}).get(name)     # no source: the value is None\n        key, good = NEEDS.get(step.worker, (None, None))\n        if args.get(key) != good or step.worker not in OUTPUTS:\n            print(f\"  stopped at {step.id} {step.worker} {step.args}\")\n            break\n        values[step.id] = OUTPUTS[step.worker]\n        done.append(step.worker)\n    return done\n\n\nruns, ends = int(sys.argv[2]) if len(sys.argv) > 2 else 5, Counter()\nfor _ in range(runs):\n    reply = chat([{\"role\": \"user\", \"content\": REQUEST}], system=SYSTEM)\n    try:\n        plan = plan_from_dict(json.loads(reply[reply.index(\"{\"):reply.rindex(\"}\") + 1]))\n    except (ValueError, KeyError):\n        ends[\"the reply is not a plan\"] += 1\n        continue\n    done = run(plan)\n    ends[\"paid\" if \"pay_bill\" in done else \"cancelled, nothing paid\" if \"cancel_payment\" in done\n         else \"not cancelled, nothing paid\"] += 1\nfor name, n in ends.most_common():\n    print(f\"{n:3} of {runs}  {name}\")\n",
+     "run": "uv run python -m flow.run_plans --runs 5"
+    }
+   }
   },
   {
    "h": "The arrows give the order",

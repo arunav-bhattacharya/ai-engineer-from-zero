@@ -9,10 +9,10 @@ The repo's Python is 3.13; all of this also runs on 3.12.
 | pyd1 Reading Python as a Kotlin developer | `basics.py`, `late_fee.py`, `truthy.py`, `loops.py`, `exercises/ex1.py` | `uv run python` (the REPL)<br>`uv run python pya/basics.py`<br>`uv run pytest pya/exercises/test_ex1.py -q` |
 | pyd2 Data every day | `data/bills.json`, `bills_report.py`, `bill.py`, `exercises/ex2.py` | `uv run python pya/bills_report.py`<br>`uv run pytest pya/exercises/test_ex2.py -q` |
 | pyd3 Types and validation | `hints_demo.py`, `narrow_demo.py`, `three_records.py`, `models.py`, `payment_demo.py`, `read_errors.py`, `exercises/ex3.py` | `uv run --with mypy mypy pya/hints_demo.py`<br>`uv run python pya/payment_demo.py`<br>`uv run pytest pya/exercises/test_ex3.py -q` |
-| pyd4 Projects and tooling | `billing/`, `use_fees.py`, `settings.py`, `demo.env`, `test_billing_fees.py`, `exercises/ex4.py` | `uv run python pya/use_fees.py`<br>`uv run --env-file pya/demo.env python pya/settings.py`<br>`uv run pytest pya/test_billing_fees.py -q` |
+| pyd4 Projects and tooling | `billing/`, `use_fees.py`, `pay.py`, `settings.py`, `demo.env`, `test_billing_fees.py`, `exercises/ex4.py` | `uv run python pya/use_fees.py`<br>`uv run --env-file pya/demo.env python pya/settings.py`<br>`uv run pytest pya/test_billing_fees.py -q` |
 | pyd5 Errors, HTTP and async | `errors_demo.py`, `raise_demo.py`, `timer.py`, `fake_api.py`, `http_demo.py`, `retry_http.py`, `async_demo.py`, `exercises/ex5.py` | `uv run python pya/fake_api.py` (second tab)<br>`uv run python pya/http_demo.py`<br>`uv run pytest pya/exercises/test_ex5.py -q` |
 | pyd6 Drills day | `drills/drills.py`, `drills/test_pya_drills.py`, `drills/extra_checks.py`, `drills/drill.py` | `uv run python pya/drills/drill.py warmup`<br>`uv run pytest pya/drills -q -k d07`<br>`uv run python pya/drills/drill.py --log`<br>`uv run python pya/drills/drill.py extra` |
-| pyd7 Build: a bill-summary CLI | `project/payments.json`, `project/starter/`, model answer in `solutions/billsum/` | `uv init --python 3.13 --no-workspace pya/billsum`<br>`cd pya/billsum && uv run billsum data/payments.json`<br>`uv run pytest -q` |
+| pyd7 Build: a bill-summary CLI | `quick.py`, `project/payments.json`, `project/starter/`, model answer in `solutions/billsum/` | `uv init --python 3.13 --no-workspace pya/billsum`<br>`cd pya/billsum && uv run billsum data/payments.json`<br>`uv run pytest -q` |
 
 ## Exercises, drills and model answers
 

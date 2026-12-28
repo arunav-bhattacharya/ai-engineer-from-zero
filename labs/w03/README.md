@@ -4,7 +4,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 cre
 
 | Lesson | Files | Main command |
 |---|---|---|
-| w03d1 Setup and first API call | `llm.py` (repo root), `w03/first_call.py`, `w03/hello_all.py`; try: `temperature_trap.py` | `uv run python w03/hello_all.py` |
+| w03d1 Setup and first API call | `llm.py` (repo root), `w03/first_call.py`, `w03/hello_all.py`; tries: `reminder.py`, `temperature_trap.py` | `uv run python w03/hello_all.py` |
 | w03d2 Messages, roles, system prompt | `w03/roles_demo.py`, `w03/history_cost.py`, `w03/stop_reasons.py`; tries: `rule_test.py`, `system_place.py`, `fake_turns.py`, `system_split.py` | `uv run python w03/roles_demo.py` |
 | w03d3 Streaming | `w03/stream_ollama.py`, `w03/stream_claude.py`, `w03/stream_openai.py`, `w03/fake_overload.py`; tries: `ttft_compare.py`, `test_stream.py` | `uv run python w03/stream_ollama.py` |
 | w03d4 Structured JSON output | `w03/payment_schema.py`, `w03/extract_local.py`, `w03/extract_claude.py`, `w03/extract_openai.py`; tries: `json_by_hand.py`, `ollama_format.py`, `schema_check.py`, `business_rules.py` (test: `tests/test_business_rules.py`) | `uv run python w03/extract_openai.py` |

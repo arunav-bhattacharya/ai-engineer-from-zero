@@ -84,7 +84,8 @@
     "title": "Watch one fact spread",
     "minutes": 3,
     "steps": [
-     "Save the code below as `spread.py` in your `labs` folder. It types six messages for user u-100, folds the chat and asks one question.",
+     "Save `memory/store.py` from the Code section.",
+     "Save the code below as `spread.py` at the repo root. It types six messages for user u-100, folds the chat and asks one question.",
      "Run `uv run python spread.py`, and read the three lines that it prints: the facts, the summary and the answer.",
      "Add `print(s.texts('u-100'))` at the end, and run it again."
     ],
@@ -92,9 +93,9 @@
      "lang": "python",
      "title": "spread.py",
      "run": "uv run python spread.py",
-     "src": "from memory.store import MemoryStore\n\ns = MemoryStore()\nfor t in [\"My landlord is Maria Ortiz.\", \"I pay rent through the app.\", \"Can I split the rent?\", \"Thanks.\", \"One more thing.\", \"Bye.\"]:\n    s.say(\"u-100\", t)\ns.fold(\"u-100\")\nprint(s.recall(\"u-100\"))\nprint(s.summary(\"u-100\"))\nprint(s.answer(\"u-100\", \"Who is my landlord?\"))\n"
+     "src": "from memory.store import MemoryStore\n\ns = MemoryStore()\nfor t in [\"My address is 12 Mill Lane.\", \"I need a bike.\", \"Can the shop send it to me?\", \"Thanks.\", \"One more thing.\", \"Bye.\"]:\n    s.say(\"u-100\", t)\ns.fold(\"u-100\")\nprint(s.recall(\"u-100\"))\nprint(s.summary(\"u-100\"))\nprint(s.answer(\"u-100\", \"What is my address?\"))\n"
     },
-    "expect": "`{'landlord': 'Maria Ortiz'}`, then `My landlord is Maria Ortiz. I pay rent through the app.`, then `From your notes: landlord: Maria Ortiz.` The fold saved the fact without a tool call. The last list shows her name in all four places: the fact, the chat, the summary and the cached answer."
+    "expect": "`{'address': '12 Mill Lane'}`, then `My address is 12 Mill Lane. I need a bike.`, then `From your notes: address: 12 Mill Lane.` The fold saved the fact without a tool call. The last list shows the address in all four places: the fact, the chat, the summary and the cached answer."
    },
    "next": "You know each place. What do you do with each copy?",
    "steps": [
@@ -118,6 +119,7 @@
     "title": "Skip the rebuild",
     "minutes": 3,
     "steps": [
+     "Save `memory/cases.py` and `evals/memory_cases.jsonl` from the Code section. The cases use other facts, such as the landlord Maria Ortiz.",
      "In `memory/store.py`, find `forget()`. Put a `#` in front of the line `self.rebuild_summary(user_id)` just above `return \"forgotten\"`.",
      "Run `uv run python -m memory.cases`.",
      "Remove the `#`, and run the cases again."
@@ -158,7 +160,7 @@
     "title": "Run the cases on the starter",
     "minutes": 3,
     "steps": [
-     "Save `memory/store.py`, `memory/cases.py`, `evals/memory_cases.jsonl` and `w08/memory_starter.py` from the Code section.",
+     "Save `w08/memory_starter.py` from the Code section.",
      "Run the cases on the starter: `uv run python -m memory.cases --store w08.memory_starter`.",
      "Run them on the reference: `uv run python -m memory.cases`."
     ],
@@ -189,6 +191,7 @@
      "In `memory/store.py`, change `FACT_TTL_DAYS = 180` to `FACT_TTL_DAYS = 365`.",
      "Run `uv run python -m memory.cases`.",
      "Put `180` back.",
+     "Save `tests/test_memory_store.py` from the Code section.",
      "Run the tests: `uv run pytest tests/test_memory_store.py -q`.",
      "In `evals/memory_cases.jsonl`, change `\"budget\": 120` to `\"budget\": 40` in the `tokens-budget` case.",
      "Run `uv run python -m memory.cases`, then put `120` back."

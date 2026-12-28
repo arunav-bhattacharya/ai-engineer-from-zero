@@ -1,0 +1,24 @@
+# .github/workflows/golden.yml
+# Pull requests that change a prompt: run the golden set on a local model (free).
+# Action versions checked in October 2026; check GitHub's docs for newer ones.
+name: golden
+on:
+  pull_request:
+    paths: ["prompts/**", "llm.py", "w04/summarize.py", "w04/golden_check.py"]
+jobs:
+  golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.15"             # the uv that wrote uv.lock, so uv sync --locked agrees
+      - run: uv sync --locked              # Python 3.13 and the exact versions in uv.lock
+      - name: Start Ollama and pull the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > ollama.log 2>&1 &)
+          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done
+          ollama pull qwen3.5:4b
+      - run: uv run python w04/golden_check.py

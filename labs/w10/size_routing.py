@@ -14,18 +14,18 @@ LIMIT = 6.0   # time limit for one large call; then fall back to the small answe
 HARD = ("why", " and ", "compare", "explain")   # the rule of w10/router.py: these go straight to large
 # (question, what the small model does, the large model is slow on this case)
 CASES = [
-    ("When does AutoPay run?", "right", False),
-    ("What is the late fee?", "right", False),
-    ("Is paying by debit card free?", "right", False),
-    ("What is my balance?", "right", False),
-    ("Can I change my due date?", "right", False),
-    ("How do I turn off AutoPay?", "right", False),
-    ("Why did my payment fail?", "wrong", False),                  # the rule catches it
-    ("Compare AutoPay and a scheduled payment for me.", "wrong", True),
-    ("My card was charged twice, what happens now?", "wrong", False),  # hard, but no rule word: wrong route
-    ("Can I pay with a gift card?", "not sure", False),            # escalation catches it
-    ("What if my bank is closed on the due date?", "not sure", True),
-    ("Explain the cutoff time and the weekend rule.", "right", False),
+    ("When does the rehearsal start?", "right", False),
+    ("Where is the rehearsal?", "right", False),
+    ("What is the fee for one month?", "right", False),
+    ("What does a lost song book cost?", "right", False),
+    ("Can my friend buy a ticket?", "right", False),
+    ("How do I leave the choir?", "right", False),
+    ("Why must I pay 13 dollars this month?", "wrong", False),     # the rule catches it
+    ("Compare the student fee and the full fee for a year.", "wrong", True),
+    ("My daughter is 14. What does she pay for the concert?", "wrong", False),  # hard, no rule word: wrong route
+    ("Can I come at 7:30 pm for the concert?", "not sure", False),  # escalation catches it
+    ("What if I am ill on the day of the concert?", "not sure", True),
+    ("Explain the rule for a late payment.", "right", False),
 ]
 
 

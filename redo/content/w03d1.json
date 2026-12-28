@@ -69,7 +69,25 @@
     5
    ],
    "still": "5.96",
-   "body": "A call to a model can succeed and give you nothing. The connection worked, the server sent a reply, and Python raised no exception. Only one field of the reply tells you that something is wrong.\n\nWe ran the reminder function on the test Mac with the local model `qwen3.5:4b`, with a cap of 60 tokens. These are the counts:\n\n| Thinking | Tries | Replies with text |\n|---|---|---|\n| On, the default of this model | 5 | 0 |\n| Off | 5 | 5 |\n\nYou meet this in three places: in an app that shows an empty box, in a log line with no text, and in a script that writes an empty file.\n\nThis lesson gives you the parts to find the cause: the request, the reply, the blocks and the stop reason. You need them in each program that calls a model."
+   "body": "A call to a model can succeed and give you nothing. The connection worked, the server sent a reply, and Python raised no exception. Only one field of the reply tells you that something is wrong.\n\nWe ran the reminder function on the test Mac with the local model `qwen3.5:4b`, with a cap of 60 tokens. These are the counts:\n\n| Thinking | Tries | Replies with text |\n|---|---|---|\n| On, the default of this model | 5 | 0 |\n| Off | 5 | 5 |\n\nYou meet this in three places: in an app that shows an empty box, in a log line with no text, and in a script that writes an empty file.\n\nThis lesson gives you the parts to find the cause: the request, the reply, the blocks and the stop reason. You need them in each program that calls a model.",
+   "try": {
+    "title": "Get the empty reply",
+    "minutes": 4,
+    "steps": [
+     "Open Ollama from Applications.",
+     "In VS Code, make the file `w03/reminder.py` with the code of the box.",
+     "In Terminal, run `cd ~/code/ai-from-zero-labs`.",
+     "Run `uv run python w03/reminder.py 'water, $58.00, due on March 17'`. Keep the single quotes.",
+     "Look at the last line of the output."
+    ],
+    "code": {
+     "lang": "python",
+     "title": "w03/reminder.py",
+     "src": "# w03/reminder.py: a short reminder for one bill, with a cap that is too small\n#   uv run python w03/reminder.py 'water, $58.00, due on March 17'    # the local model: no key, no cost\nimport sys\n\nimport anthropic\n\nclient = anthropic.Anthropic(base_url=\"http://localhost:11434\", api_key=\"ollama\")  # Ollama ignores the key\n\n\ndef reminder(bill):\n    return client.messages.create(\n        model=\"qwen3.5:4b\",\n        max_tokens=60,\n        messages=[{\"role\": \"user\", \"content\": \"Write a one-line reminder for this bill: \" + bill}],\n    )\n\n\nresp = reminder(sys.argv[1])\nprint(\"block types:\", [block.type for block in resp.content])\nprint(\"stop_reason:\", resp.stop_reason)\ntokens_in = resp.usage.input_tokens + (resp.usage.cache_read_input_tokens or 0)  # Ollama counts its cache apart\nprint(\"tokens:\", tokens_in, \"in,\", resp.usage.output_tokens, \"out\")\nprint(\"answer:\", \"\".join(block.text for block in resp.content if block.type == \"text\"))\n",
+     "run": "uv run python w03/reminder.py 'water, $58.00, due on March 17'"
+    },
+    "expect": "`block types: ['thinking']`, `stop_reason: max_tokens`, `tokens: 34 in, 60 out`, and an empty `answer:`. The next parts explain these lines, and you repair the file in part 5. In double quotes, the shell reads `$58` as a variable, so the model gets `.00` as the amount."
+   }
   },
   {
    "h": "One request, one reply",
@@ -209,12 +227,14 @@
    ],
    "try": {
     "title": "Run the thinking demo",
-    "minutes": 4,
+    "minutes": 5,
     "steps": [
      "Make `w03/thinking_budget.py` from the Code section, as you made the file before.",
      "Run the command of the box.",
      "In the file, change `CAP = 60` to `CAP = 300`, and save.",
-     "Run the command again."
+     "Run the command again.",
+     "Repair `w03/reminder.py`: under the line `max_tokens=60,`, add the line `thinking={\"type\": \"disabled\"},`.",
+     "Run `w03/reminder.py` again, with the command of part 1."
     ],
     "code": {
      "lang": "bash",
@@ -222,7 +242,7 @@
      "run": "",
      "src": "uv run python w03/thinking_budget.py\n"
     },
-    "expect": "Two results. With thinking on: a `thinking` block only, `max_tokens`, and an answer of 0 characters. With thinking off: a `text` block and `end_turn`. On the test Mac, a cap of 300 gave the same first result, and it took 4.4 seconds."
+    "expect": "Two results. With thinking on: a `thinking` block only, `max_tokens`, and an answer of 0 characters. With thinking off: a `text` block and `end_turn`. On the test Mac, a cap of 300 gave the same first result, and it took 4.4 seconds. The repaired `reminder.py` prints `block types: ['text']`, `stop_reason: end_turn` and a reminder with the amount and the date."
    },
    "next": "An old script does not run at all. What stops it?",
    "steps": [

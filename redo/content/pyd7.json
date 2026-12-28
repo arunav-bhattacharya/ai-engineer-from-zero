@@ -41,13 +41,21 @@
     }
    ],
    "try": {
-    "title": "See the target first",
-    "minutes": 3,
+    "title": "Run the quick script, then the tool",
+    "minutes": 4,
     "steps": [
+     "Save `pya/quick.py` from the box below, and run `uv run python pya/quick.py`. It is the quick script of the video, without the line that sends the total.",
      "Open `pya/project/payments.json`. Predict which rows fail the checks, and why.",
-     "Run the model answer: `cd pya/solutions/billsum && uv run billsum data/payments.json`. Then run `cd -` to go back."
+     "Run the model answer: `cd pya/solutions/billsum && uv run billsum data/payments.json`. Then run `cd -` to go back.",
+     "Compare the two totals."
     ],
-    "expect": "Two rows are skipped: `skipped row 9: bad amount` and `skipped row 10: bad account, payment_id, status`. Then come `payments: 8 valid, 2 skipped`, `settled total: $1,777.45` and `by status: failed 1, pending 2, settled 5`. Three billers follow, led by `Card Co     1,560.40`, and last `largest: P-1003`."
+    "expect": "The quick script prints `settled total: 1765.45`, and it says nothing about a bad row. The tool skips two rows: `skipped row 9: bad amount` and `skipped row 10: bad account, payment_id, status`. Then come `payments: 8 valid, 2 skipped`, `settled total: $1,777.45` and `by status: failed 1, pending 2, settled 5`. Three billers follow, led by `Card Co     1,560.40`, and last `largest: P-1003`.",
+    "code": {
+     "lang": "python",
+     "title": "pya/quick.py",
+     "src": "# pya/quick.py: the quick script of the video. It adds up the settled payments, and checks nothing.\nimport json\n\nrows = json.load(open(\"pya/project/payments.json\"))\ntotal = sum(float(r[\"amount\"]) for r in rows if r[\"status\"] == \"settled\")\nprint(\"settled total:\", total)\n",
+     "run": "uv run python pya/quick.py"
+    }
    },
    "next": "The plan is ready. How does an empty folder become a project?",
    "steps": [

@@ -44,7 +44,7 @@
   {
    "h": "Show one solved example",
    "q": "Ten rules do not give one form. What does?",
-   "body": "One good message gives the form that ten rules do not give. We gave ten changes to `qwen3.5:4b`, ten times each, with `w04/commit_examples.py` from the Code section:\n\n| In the prompt | Messages in the form `kind(part): text` |\n|---|---:|\n| One rule: \"Write one commit message for the change\" | 1 of 100 |\n| Ten rules | 0 of 100 |\n| One rule and one good message | 98 of 100 |\n\nThe good message is `feat(cards): delete an old card (PAY-57)`. A prompt with only rules is called zero-shot. One-shot has one example, and few-shot has a handful.\n\nWhy does this work? The model writes the text that is most likely to come next (w01d2). After good messages of a team and a new change, that text is one more message in the same form. [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) calls examples \"one of the most reliable ways to steer\" what the model writes.\n\nKnow this about examples:\n\n- One example can teach the format and the tone together.\n- They help most when the target is easy to show and hard to describe.\n- The model learns nothing that lasts, so you send and pay for the examples on every call. In our other test, with labels for messages, a call grew from 45 to 79 tokens.\n- No training run is necessary. Edit the prompt, and the next call uses it.\n\nThe first lab has the same problem with bank lines. A bill app must turn `ACH PMT BRTVL PWR 0423 REF88213` into `Brightvale Power | electric`. With rules only, a small model can write `Brightvale Pwr (Electricity)` on one run and `electric - Brightvale` on the next.",
+   "body": "One good message gives the form that ten rules do not give. We gave ten changes to `qwen3.5:4b`, ten times each, with `w04/commit_examples.py` from the Code section:\n\n| In the prompt | Messages in the form `kind(part): text` |\n|---|---:|\n| One rule: \"Write one commit message for the change\" | 1 of 100 |\n| Ten rules | 0 of 100 |\n| One rule and one good message | 98 of 100 |\n\nThe good message is `feat(cards): delete an old card (PAY-57)`. A prompt with only rules is called zero-shot. One-shot has one example, and few-shot has a handful.\n\nWhy does this work? The model writes the text that is most likely to come next (w01d2). After good messages of a team and a new change, that text is one more message in the same form. [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) calls examples \"one of the most reliable ways to steer\" what the model writes.\n\nKnow this about examples:\n\n- One example can teach the format and the tone together.\n- They help most when the target is easy to show and hard to describe.\n- The model learns nothing that lasts, so you send and pay for the examples on every call. In our other test, with labels for messages, a call grew from 45 to 79 tokens.\n- No training run is necessary. Edit the prompt, and the next call uses it.\n\nThe lab starts with the commit messages of the video. Then it has the same problem with bank lines. The next parts use the bank lines too, because that test has only 18 calls. A bill app must turn `ACH PMT BRTVL PWR 0423 REF88213` into `Brightvale Power | electric`. With rules only, a small model can write `Brightvale Pwr (Electricity)` on one run and `electric - Brightvale` on the next.",
    "refs": [
     {
      "title": "Prompting fundamentals, Eugene Yan",
@@ -63,14 +63,17 @@
    ],
    "still": "7.98",
    "try": {
-    "title": "Zero-shot next to few-shot",
-    "minutes": 3,
+    "title": "Rules only, and then examples",
+    "minutes": 6,
     "steps": [
+     "Save `w04/commit_examples.py` from the Code section.",
+     "Run `uv run python w04/commit_examples.py 1`. It sends 13 changes with 6 prompts, so it makes 78 calls.",
+     "Compare the count `right form` of `one rule`, `ten rules` and `1 example`.",
      "Save `w04/few_shot_billers.py` from the Code section.",
      "Run `uv run python w04/few_shot_billers.py`. It sends 6 test lines three ways, so it makes 18 calls.",
      "Read the three score lines, then any printed misses."
     ],
-    "expect": "Three score lines, one per prompt, each with `type right` and `format right` out of 6. The few-shot lines usually match the format at least as often as zero-shot. Your numbers depend on the model."
+    "expect": "The first script prints one line for each prompt, with its messages under it. On the test Mac, two runs gave `right form 0/10` for the two prompts with rules only, and `right form 10/10` for `1 example`. The second script prints three score lines, one per prompt, each with `type right` and `format right` out of 6. The few-shot lines usually match the format at least as often as zero-shot. Your numbers depend on the model."
    },
    "next": "What else does the model take from the example?"
   },

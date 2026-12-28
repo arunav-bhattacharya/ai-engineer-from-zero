@@ -18,7 +18,15 @@ PRICES = {"small": (0.10, 0.50), "large": (2.00, 10.00)}
 DAILY_BUDGET = float(os.getenv("DAILY_BUDGET", "1.00"))     # dollars
 ALERT_AT = 0.8          # warn at 80 percent of the budget
 CACHE_TTL = 3600        # seconds
-SYSTEM = "You help users of a fake bill-payment app. Be brief. If you are not sure, say NOT SURE."
+PAGE = """Facts of the choir:
+- Rehearsal: each Tuesday from 7 pm to 9 pm, in the school hall.
+- Fee: 20 dollars a month. Students pay half.
+- A payment after day 5 of the month costs 3 dollars more.
+- A lost song book costs 12 dollars.
+- Concert: Saturday, December 12, at 7:30 pm. Singers come at 6 pm.
+- Tickets: 18 dollars. Students from 12 years pay half. Children under 12 pay nothing."""
+SYSTEM = ("You help the singers of a choir. Use only these facts. Be brief. "
+          "If you are not sure, say NOT SURE.\n\n" + PAGE)
 cache = {}
 spent = {"day": time.strftime("%Y-%m-%d"), "usd": 0.0}
 
@@ -35,7 +43,8 @@ def looks_hard(q):
 
 def call(tier, question):
     t, (p_in, p_out) = TIERS[tier], PRICES[tier]
-    reply = chat([{"role": "user", "content": question}], system=SYSTEM, provider=t["provider"], model=t["model"])
+    reply = chat([{"role": "user", "content": question}], system=SYSTEM, provider=t["provider"], model=t["model"],
+                 temperature=0)
     if spent["day"] != time.strftime("%Y-%m-%d"):
         spent.update(day=time.strftime("%Y-%m-%d"), usd=0.0)          # new day, new budget
     spent["usd"] += (est_tokens(SYSTEM + question) * p_in + est_tokens(reply) * p_out) / 1e6
@@ -58,8 +67,8 @@ def ask(question):
 
 
 if __name__ == "__main__":
-    for q in ["When does AutoPay run?", "when does  AutoPay run?", "Can I pay with a gift card?",
-              "Why did my payment fail, and how is a return different from a reversal?"]:
+    for q in ["When does the rehearsal start?", "when does  the rehearsal start?",
+              "Can I come at 7:30 pm for the concert?", "Why must I pay 13 dollars this month?"]:
         before = spent["usd"]
         reply, how = ask(q)
         print(f"[{how:>5}] ${spent['usd'] - before:.6f}  {q[:40]:40} -> {reply[:40]!r}")

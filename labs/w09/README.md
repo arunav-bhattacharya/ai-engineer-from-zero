@@ -6,7 +6,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 |---|---|---|
 | w09d1 What MCP is | `w09/late_fee_server.py`, `mcp_peek.py` | `uv add "mcp[cli]>=2.3,<3"` then `uv run python w09/mcp_peek.py` |
 | w09d2 Build an MCP server | `w09/billpay_mcp.py`, `mcp_check.py`, `../.vscode/mcp.json`; try: `schema_peek.py` | `uv run python w09/mcp_check.py`, then `uv run mcp dev w09/billpay_mcp.py` |
-| w09d3 Multi-agent setups | `w09/supervisor.py`; tries: `checker_try.py`, `cost_math.py` | `uv run python w09/supervisor.py` (and `... single`) |
+| w09d3 Multi-agent setups | `w09/supervisor.py`; tries: `app.py`, `checker_try.py`, `cost_math.py` | `uv run python w09/supervisor.py` (and `... single`) |
 | w09d4 Human approval steps | `w09/approvals.py`, `confirm_mcp.py`; tries: `prompt_gate.py`, `expire_try.py`, `story.py` | `uv run python w09/approvals.py` |
 | w09d5 Durable agents with Temporal | `w09/activities.py`, `workflow.py`, `worker.py`, `start.py`; kill test: `crash_check.py`; tests: `tests/test_billpay_temporal.py`. All run on the local model | `temporal server start-dev --db-filename temporal.db`, then `uv run python w09/worker.py` and `uv run python w09/start.py` (`--ui` to approve from the CLI or the Web UI, `--wait 30` for a short wait). Stop the worker, then `uv run python w09/crash_check.py --tries 5`. Practice fault: `FAIL_FIRST_PAYMENT=1` on the worker |
 | w09d6 Frameworks tour | `w09/langgraph_approval.py`; try: `sdk_peek.py` | `uv run python w09/langgraph_approval.py yes` |
