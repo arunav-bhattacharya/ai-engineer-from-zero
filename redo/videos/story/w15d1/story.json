@@ -24,7 +24,8 @@
   ]
  ],
  "limits": [
-  "An examiner can see things that are not on the list. Code sees only what you wrote."
+  "An examiner can see things that are not on the list. Code sees only what you wrote.",
+  "The change in step 14, where all stopped runs become wrong answers, is made up. The counts 7, 14 and 15 are real runs."
  ],
  "poster": "1.4",
  "say": {
@@ -47,37 +48,39 @@
   ],
   "where": [
    2,
-   8,
-   10,
-   12,
-   14
-  ],
-  "job": [
-   8,
-   10,
-   12,
-   14
-  ],
-  "when": [
+   9,
+   11,
+   13,
    16
   ],
+  "job": [
+   9,
+   11,
+   13,
+   16
+  ],
+  "when": [
+   18
+  ],
   "dos": [
-   17
+   19
   ],
   "hard": {
    "why one field spoils all": [
     6,
-    7
+    7,
+    8
    ],
    "blocked is a right end": [
-    9
+    10
    ],
    "three kinds of end": [
-    11,
-    12
+    12,
+    13,
+    14
    ],
    "the price of a solved case": [
-    13
+    15
    ]
   }
  },
@@ -105,10 +108,10 @@
    "picture": "A ticket with a message of a customer. Beside it the helper with five tools. Six arrows, one for each read.",
    "lines": [
     "Mia builds this helper. For her tests, she uses invented customers and bills.",
-    "A customer writes: my payment bounced, and my salary comes on the twelfth of January.",
+    "Another customer writes: my payment bounced, and my salary comes on the twelfth of January.",
     "The message has no amount, no due date, and no reason.",
     "So the helper must find them with five tools: customer, payment, bill, return code and policy.",
-    "Then it writes a report with eleven fields, and a letter to the customer.",
+    "Then it writes a report with eleven fields. One of them is the letter to the customer.",
     "Mia saw one good report. But one good report is not a measure."
    ]
   },
@@ -155,17 +158,39 @@
    ]
   },
   {
-   "title": "One wrong field spreads",
-   "picture": "Four blocks in a row: Facts, Plan, Money, Letter. The day in the plan turns to clay, and then the money and the letter turn too.",
+   "title": "The right sum, by hand",
+   "picture": "Four blocks in a row: Facts, Plan, Money, Letter. The plan shows 12 January, the bill 8 January. In the block Money, the sum fills line by line: 107.10, + 25.00 = 132.10, + 30.00 = 162.10. Green tick.",
    "lines": [
     "The report has four parts: the facts, the plan, the money and the letter.",
     "Each part needs the part before it.",
     "The plan has the day of the new payment. After the eighth of January, it costs a late fee.",
-    "The customer wants the twelfth, so the fee applies. But the helper writes the fifth.",
-    "Now the late fee is wrong, so the total is wrong too.",
+    "The customer wants the twelfth, so the fee applies.",
+    "Do the sum by hand. The payment is one hundred and seven dollars and ten cents.",
+    "Add twenty-five for the returned payment: one hundred and thirty-two dollars and ten cents.",
+    "Add thirty for the late day: one hundred and sixty-two dollars and ten cents. This is right."
+   ],
+   "more": {
+    "6": 0.4,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "One wrong field spreads",
+   "picture": "The same four blocks. The day in the plan changes to 5 January and turns to clay. In Money, the row of the late fee falls to 0.00, and the total is 132.10 and not 162.10: both turn to clay. Then the letter turns too, with 132.10 in it.",
+   "lines": [
+    "But the helper writes the fifth into the plan. What is the total now?",
+    "The fifth is before the eighth. So the late fee is zero, and not thirty.",
+    "The helper adds correctly, and it gets one hundred and thirty-two dollars and ten cents.",
+    "But this total is thirty dollars too low, because the day was wrong.",
     "And the letter tells the customer this wrong total.",
+    "The mistake was one day. Now the day, the late fee and the total are wrong.",
     "So one wrong field makes the full report wrong."
-   ]
+   ],
+   "more": {
+    "1": 1.6,
+    "3": 0.6,
+    "4": 0.6
+   }
   },
   {
    "title": "The full job: write the contract",
@@ -214,15 +239,37 @@
   },
   {
    "title": "The full job: the first number",
-   "picture": "The terminal with the real line of the measure, and thirty-six squares in three colors.",
+   "picture": "The terminal with the real line of the measure, and thirty-six squares in three colors. The terminal shows the real command: uv run python -m w15.d1_start.",
    "lines": [
     "Mia has twelve cases, and she runs each one three times. That makes thirty-six runs.",
+    "One command runs them all, and code checks each report.",
     "Pause, and make a guess. How many are solved?",
     "Seven are solved. Fourteen stopped. And in fifteen runs, a wrong answer went out.",
-    "Seven of thirty-six is nineteen percent. This single number hides the rest.",
-    "Suppose that a change turns stops into wrong answers.",
-    "The rate stays the same, but the helper is worse."
-   ]
+    "Seven, fourteen and fifteen make thirty-six, because each run gets exactly one name.",
+    "Seven of thirty-six is nineteen percent. This single number hides the rest."
+   ],
+   "more": {
+    "3": 1.7,
+    "4": 0.8
+   }
+  },
+  {
+   "title": "The same rate, and more harm",
+   "picture": "Two rows of thirty-six squares. Today: 7 solved, 14 stopped, 15 wrong. After the change (example): 7 solved, 0 stopped, 29 wrong: the fourteen grey squares turn to clay one after the other. At the right of both rows stands the same number: 19%.",
+   "lines": [
+    "What does it hide? Take a made-up change: the helper must always write a report.",
+    "Then no run stops. Say that all fourteen stopped runs now end with a wrong answer.",
+    "Seven are still solved. How many wrong answers go out now?",
+    "Fifteen and fourteen make twenty-nine.",
+    "But the rate is still seven of thirty-six, nineteen percent.",
+    "The rate stays the same, but the helper is worse.",
+    "So always read the three counts together. If one goes down, look where its runs went."
+   ],
+   "more": {
+    "3": 1.6,
+    "4": 0.8,
+    "6": 0.8
+   }
   },
   {
    "title": "The price of a solved case",
@@ -244,7 +291,7 @@
     "It took this number from the example in the description of the tool.",
     "That is a cause that Mia can repair.",
     "In the second call, it reads the right bill, and now it has all the data.",
-    "But then it reads the same two policy texts again and again. A limit of six ends the run.",
+    "But then it reads the same two policy texts again and again. The helper of today has a limit of six calls, and this ends the run.",
     "No success rate shows this. You see it only when you read a run."
    ]
   },
@@ -295,5 +342,6 @@
     "Then run it ten times, and count solved, stopped and wrong."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
