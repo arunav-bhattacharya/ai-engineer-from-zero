@@ -26,7 +26,10 @@
  "limits": [
   "Nobody can say what each number of a vector means. Step 4 says it.",
   "The labels, the length and the price have no partner in the library. Their steps show the real thing.",
-  "The six test questions and the scores with and without the label are a real run with nomic-embed-text. The prices are list prices from October 2026."
+  "The six test questions and the scores with and without the label are a real run with nomic-embed-text. The prices are list prices from October 2026.",
+  "The lists with two and three numbers are made up (labs/w05/two_models_steps.py). Real vectors have hundreds of numbers, and nobody can name the topic of one number.",
+  "A cut of a real vector also loses a little meaning. Normalizing repairs only the length. Only a model that learned it can be cut.",
+  "The limit of 2,000 numbers is for a plain vector column in pgvector, and 4,000 for halfvec."
  ],
  "poster": "6.3",
  "view": {
@@ -37,34 +40,39 @@
    3
   ],
   "job": [
-   11,
-   13
+   18,
+   20
   ],
   "when": [
-   14
+   21
   ],
   "dos": [
-   15
+   22
   ],
   "where": [
    2,
-   11,
-   12,
-   13
+   18,
+   19,
+   20
   ],
   "hard": {
    "why two models do not mix": [
-    5,
-    6
+    6,
+    9
    ],
    "why a text needs a label": [
-    7
-   ],
-   "why a cut vector needs one more step": [
     10
    ],
+   "why the index has a limit": [
+    12,
+    13
+   ],
+   "why a cut vector needs one more step": [
+    14,
+    17
+   ],
    "how both sides stay the same": [
-    12
+    19
    ]
   }
  },
@@ -139,16 +147,80 @@
   },
   {
    "title": "Two models, two directions",
-   "picture": "A plate with the chunks and the arrow of a question. The arrow of the old model points to the right chunk. The arrow of the new model points to nothing useful.",
+   "picture": "A plate with the chunks and the arrow of a question. The arrow of the old model points to the right chunk. Then the arrow of the new model comes, with a question sign.",
    "lines": [
     "Think of a vector as an arrow: texts with a similar meaning point in a similar direction.",
     "With one model, the question about the late fee points almost like the chunk about late fees.",
     "The search gives each chunk a score: the closer the directions, the higher the score.",
     "Another model has its own directions, so its arrow means nothing for these chunks.",
+    "Why? Look at two very small models."
+   ],
+   "more": {
+    "4": 0.6
+   }
+  },
+  {
+   "title": "The old model finds the page",
+   "picture": "A table with two places: fee, card. Late fee page 1, 0. Debit card page 0, 1. Question 1, 0. Then the scores: 1 x 1 + 0 x 0 = 1, and 1 x 0 + 0 x 1 = 0. The late fee page gets the green sign.",
+   "lines": [
+    "In our example, a model gives only two numbers for a text.",
+    "In the old model, the first number says: about a fee. The second one says: about a card.",
+    "So the page about late fees gets one, zero. The page about debit cards gets zero, one.",
+    "The question about the late fee gets one, zero.",
+    "For the score, multiply the numbers in pairs, and add the points, as in the lesson Embeddings.",
+    "The late fee page: one times one is one, and zero times zero is zero. Its score is one.",
+    "The debit card page: one times zero is zero, and zero times one is zero. Its score is zero.",
+    "So the right page wins."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.4,
+    "6": 0.7,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "The new model has another order",
+   "picture": "The two pages stay as they are: 1, 0 and 0, 1. The places of the new model change their names: card, fee. The question becomes 0, 1. Scores: late fee page 0, debit card page 1, with a red sign.",
+   "lines": [
+    "The new model knows the same two topics. But its first number is card, and its second one is fee.",
+    "Each model finds its own order when it learns, and nobody tells it the order of another model.",
+    "So the same question about the late fee now gets zero, one.",
+    "The pages in the database still have the numbers of the old model. Which page wins now?",
+    "The late fee page: zero times one is zero, and one times zero is zero. Its score is zero.",
+    "The debit card page: zero times zero is zero, and one times one is one. Its score is one.",
+    "So the wrong page wins, and this is the fault of the help bot."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "3": 0.6,
+    "4": 1.8,
+    "5": 0.7,
+    "6": 0.9
+   }
+  },
+  {
+   "title": "Why no error appears",
+   "picture": "The two lists side by side, both with two numbers: the calculation runs. Then both with 768. The pages go through the new model too, and the late fee page wins again. At the end a list with another count of numbers, and the database stops with an error.",
+   "lines": [
+    "The calculation needs only two lists with the same count of numbers. It cannot see their meaning.",
     "Both models of Sam give seven hundred sixty-eight numbers, so the database can still compare them.",
+    "Two real models do not only have another order. All their directions are different.",
     "The search always gives a best chunk, but now its score is only noise.",
-    "Only a vector of another length stops the database with an error, and you see the fault at once."
-   ]
+    "What is the cure? Give the pages to the new model too.",
+    "Then the late fee page also gets zero, one, and it wins again.",
+    "Only a vector with another count of numbers stops the database with an error."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "4": 0.8,
+    "5": 0.5,
+    "6": 0.9
+   }
   },
   {
    "title": "A label before each text",
@@ -175,29 +247,128 @@
    ]
   },
   {
-   "title": "How long is a vector?",
-   "picture": "Two solid blocks: 768 numbers and 3,072 numbers. The gate of the index is 2,000 numbers wide, and the long block does not go through.",
+   "title": "The count of numbers takes space",
+   "picture": "Two solid blocks: 768 numbers and 3,072 numbers. Over the first one: 768 x 4 = 3,072 bytes, about 3 kilobytes. Then one million blocks: 3 gigabytes.",
    "lines": [
-    "Each model gives vectors of one length, and a longer vector takes more space.",
-    "One million vectors of the small model need about three gigabytes in the database Postgres.",
-    "A large model gives three thousand seventy-two numbers, and this is four times the space.",
-    "An index makes the search fast, but in Postgres it takes two thousand numbers at most.",
-    "So the long vector does not fit into the index.",
-    "Ask the model for fewer numbers, or store each one in half the space, with less precision."
-   ]
+    "Each model gives a fixed count of numbers. More numbers take more space.",
+    "The database Postgres stores each number in four bytes.",
+    "Seven hundred sixty-eight times four is about three thousand bytes for one vector.",
+    "So one million vectors of the small model need about three gigabytes.",
+    "A large model gives three thousand seventy-two numbers, and this is four times the space."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.6,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "The index has a limit",
+   "picture": "One question against one million vectors. Then an index: the question goes only to a small group near it. The gate of the index is 2,000 numbers wide, and the block with 3,072 does not go through. With 2 bytes for each number, the gate is 4,000 wide.",
+   "lines": [
+    "With no help, the search compares the question with all one million vectors. This is slow.",
+    "An index is an extra part of the database. It leads the search to a few vectors near the question.",
+    "The lesson Vector databases shows how it works. Here, you need only its limit.",
+    "In Postgres, an index takes vectors with two thousand numbers at most.",
+    "So a vector with three thousand seventy-two numbers does not fit into it.",
+    "You have two ways out. Ask the model for fewer numbers, if it can do this.",
+    "Or store each number in two bytes, and not in four. Then each number is a little less exact.",
+    "In this form, the index takes up to four thousand numbers."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.6,
+    "4": 0.6,
+    "5": 0.7,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "The length of an arrow",
+   "picture": "An arrow with the numbers 3 and 4: 3 to the right, 4 up. 9 + 16 = 25, the root is 5. Then 3 / 5 = 0.6 and 4 / 5 = 0.8: the same direction, the length 1.",
+   "lines": [
+    "Now another word: the length of an arrow. It is not the count of its numbers.",
+    "Take a very small vector: three and four.",
+    "Multiply each number by itself, and add. Nine plus sixteen is twenty-five.",
+    "The square root of twenty-five is five. So this arrow has the length five.",
+    "A long arrow gets more points than a short one, also when both point the same way.",
+    "The fastest score only multiplies and adds, and it is right only for arrows with the length one.",
+    "So divide both numbers by five. This is called normalize: same direction, but the length is one.",
+    "Three divided by five is zero point six, and four divided by five is zero point eight."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.5,
+    "4": 0.8,
+    "5": 0.5,
+    "6": 0.5,
+    "7": 0.9
+   }
+  },
+  {
+   "title": "A vector with three numbers",
+   "picture": "A new table with three numbers for each text. Question 0.6, 0, 0.8. Late fee page 0.6, 0, 0.8. Debit card page 0.8, 0.6, 0. All lengths are 1. Scores: 0.36 + 0.64 = 1, and 0.48. The late fee page wins.",
+   "lines": [
+    "Why does this matter for Sam? Look at a second small example, with three numbers.",
+    "The question has zero point six, zero, and zero point eight.",
+    "The late fee page has the same three numbers. So it points exactly like the question.",
+    "The debit card page has zero point eight, zero point six, and zero.",
+    "All three arrows have the length one. So now multiply and add.",
+    "The late fee page gets zero point three six, plus zero, plus zero point six four. That is one.",
+    "The debit card page gets zero point six times zero point eight. That is zero point four eight.",
+    "The other two pairs give zero. So the late fee page wins, and this is right."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "After a cut, the wrong page wins",
+   "picture": "The third column falls off. Question 0.6, 0. Late fee page 0.6, 0, score 0.36. Debit card page 0.8, 0.6, score 0.48, with a red sign. Then the two arrows: the late fee page has the length 0.6, the debit card page still 1.",
+   "lines": [
+    "Now Sam wants to save space.",
+    "Some models put the most useful meaning into the first numbers, so he can cut off the rest.",
+    "So he cuts off the last number of all three vectors.",
+    "The late fee page: zero point six times zero point six is zero point three six.",
+    "The debit card page: zero point six times zero point eight is still zero point four eight.",
+    "So the wrong page wins, and again no error appears. What went wrong?",
+    "The late fee page lost a large number. Its arrow is now short: its length is only zero point six.",
+    "The debit card page lost only a zero. So its arrow still has the length one.",
+    "The score is higher only because this arrow is longer."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.7,
+    "6": 1.7,
+    "7": 0.7,
+    "8": 0.6
+   }
   },
   {
    "title": "After a cut, normalize",
-   "picture": "A solid arrow with the numbers 3 and 4 and the length 5. It becomes the length 1. A cut makes it 0.6, and normalizing makes it 1 again.",
+   "picture": "The question and the late fee page: 0.6 / 0.6 = 1, so both are 1, 0. The debit card page stays 0.8, 0.6. Scores: 1 and 0.8. The late fee page moves to the top again, with a green sign.",
    "lines": [
-    "Sam can also make a vector shorter himself, to save space.",
-    "Some models put the most useful meaning into the first numbers, so he can cut off the rest.",
-    "But a cut has a catch. Take a very small vector: three and four. Its arrow has the length five.",
-    "The fastest score only multiplies and adds, and it is right only for arrows with the length one.",
-    "So divide both numbers by five. This is called normalize: same direction, but the length is one.",
-    "Now cut off the second number. The arrow is too short: its length is only zero point six.",
+    "So divide each vector by its new length.",
+    "For the question and the late fee page, zero point six divided by zero point six is one.",
+    "Both are now one and zero. The debit card page has the length one, so it does not change.",
+    "What are the two scores now?",
+    "The late fee page: one times one is one. The debit card page: one times zero point eight.",
+    "One against zero point eight. So the late fee page wins again.",
     "So normalize again after each cut, or you cannot compare the scores."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 1.7,
+    "5": 0.8,
+    "6": 0.8
+   }
   },
   {
    "title": "The full job: choose a model",
@@ -270,5 +441,6 @@
     "Write this name next to your vectors, and add one test that compares the two names."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

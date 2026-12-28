@@ -1,7 +1,7 @@
 {
  "id": "w05d3",
  "title": "Embedding models",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can pick an embedding model, call it with the right labels, normalize its vectors, and stop your app when the two sides use different models.",
  "guess": {
   "q": "With `nomic-embed-text`, you embed chunks with the `search_document: ` prefix, and questions with no prefix at all. What happens?",
@@ -62,13 +62,13 @@
     1,
     2
    ],
-   "still": "2.5",
+   "still": "2.97",
    "next": "Both models turn text into numbers. Why can you not mix them?"
   },
   {
    "h": "Two models do not mix",
    "q": "Both models turn text into numbers. Why can you not mix them?",
-   "body": "Each model lays out meaning in its own way, so you can compare two vectors only if the same model made them. In w02d4, you saw vectors as places on a map. Here each model has its own map.\n\nThese are real scores of `nomic-embed-text` for the question \"Can I skip the late fee?\":\n\n| Chunk | Score |\n|---|---|\n| Late fees: you can skip one late fee every 12 months ... | 0.83 |\n| AutoPay runs 2 days before the due date. | 0.57 |\n| We never ask for your PIN. | 0.44 |\n| Debit card payments cost $3 each. | 0.41 |\n\nA wrong chunk does not get a score near zero. So a low score does not show you that something is broken, and only the order of the chunks helps you.\n\nWhat the database does depends on the length of the two vectors:\n\n- **Different lengths**, for example 768 and 1,536: Postgres stops with [`different vector dimensions 768 and 1536`](https://github.com/pgvector/pgvector/blob/master/src/vector.c).\n- **The same length**, for example `nomic-embed-text` and `embeddinggemma-2`, both with 768: no error. This is the dangerous case.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/embeddings) also tell you to use the same embedding model to index and to query. One request can carry many texts, so send your chunks in batches.",
+   "body": "Each model lays out meaning in its own way, so you can compare two vectors only if the same model made them. In w02d4, you saw vectors as places on a map. Here each model has its own map. Two very small models show what goes wrong. Each one gives only two numbers for a text.\n\n**The old model finds the page.** Its first number says \"about a fee\", and its second one says \"about a card\". The question is \"Can I skip the late fee?\":\n\n| Text | Fee, card |\n|---|---|\n| The page about late fees | 1, 0 |\n| The page about debit cards | 0, 1 |\n| The question | 1, 0 |\n\nFor the score, multiply the numbers in pairs, and add (w02d4). A pair gives a point only if both texts have a 1 there:\n\n```text\n            question × page\nlate fee    1×1 + 0×0 = 1\ndebit card  1×0 + 0×1 = 0\n```\n\nThe page about late fees wins, and this is right.\n\n**The new model has another order.** It knows the same two topics, but its first number is \"card\", and its second one is \"fee\". Each model finds its own order in training, and nobody tells it the order of another model. So the same question now gets 0, 1. The pages in the database still have the numbers of the old model:\n\n```text\n            question × page\nlate fee    0×1 + 1×0 = 0\ndebit card  0×0 + 1×1 = 1\n```\n\nThe wrong page wins. This is the fault of the bot.\n\n**Why does no error appear?** The calculation needs two lists of the same length, and it cannot see what a number means. So the length decides what the database does:\n\n- **Different lengths**, for example 768 and 1,536: Postgres stops with [`different vector dimensions 768 and 1536`](https://github.com/pgvector/pgvector/blob/master/src/vector.c).\n- **The same length**, for example `nomic-embed-text` and `embeddinggemma-2`, both with 768: no error. This is the dangerous case.\n\n**The cure: one model for both sides.** Give the pages to the new model too. Then late fees get 0, 1, and debit cards get 1, 0:\n\n```text\n            question × page\nlate fee    0×0 + 1×1 = 1\ndebit card  0×1 + 1×0 = 0\n```\n\nThe right page wins again. The order itself is not important, but both sides must have the same one.\n\n**Two real models** differ in more than the order: all their directions are different. So the scores between them are only noise, but one chunk always comes first. You cannot see the fault in one score. These are real scores of `nomic-embed-text`, with the same model on both sides:\n\n| Chunk | Score |\n|---|---|\n| Late fees: you can skip one late fee every 12 months ... | 0.83 |\n| AutoPay runs 2 days before the due date. | 0.57 |\n| We never ask for your PIN. | 0.44 |\n| Debit card payments cost $3 each. | 0.41 |\n\nA wrong chunk does not get a score near zero, also when all is right. Only the order of the chunks helps you.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/embeddings) also tell you to use the same embedding model to index and to query. One request can carry many texts, so send your chunks in batches.",
    "refs": [
     {
      "title": "Embeddings, Ollama docs",
@@ -88,9 +88,9 @@
    ],
    "steps": [
     3,
-    6
+    9
    ],
-   "still": "6.3",
+   "still": "9.97",
    "try": {
     "title": "See a raw embedding",
     "minutes": 3,
@@ -130,10 +130,10 @@
     }
    ],
    "steps": [
-    7,
-    7
+    10,
+    10
    ],
-   "still": "7.5",
+   "still": "10.97",
    "try": {
     "title": "Read the model card on your Mac",
     "minutes": 3,
@@ -167,10 +167,10 @@
     }
    ],
    "steps": [
-    8,
-    8
+    11,
+    11
    ],
-   "still": "8.6",
+   "still": "11.97",
    "try": {
     "title": "Price a folder before you embed it",
     "minutes": 3,
@@ -192,7 +192,7 @@
   {
    "h": "The size of a vector",
    "q": "The price does not decide. What does the size of a vector cost?",
-   "body": "Before you create the table, look up one number of your model: its dimensions, the length of each vector. It decides the column type, the space and the index.\n\nIn pgvector, the Postgres add-on for vectors that you use in w05d4, each number takes 4 bytes, as a 32-bit float. A row costs 4 times the dimensions, plus 8 bytes:\n\n| Dimensions | One million chunks |\n|---|---|\n| 768 | About 3.1 GB |\n| 1,536 | About 6.2 GB |\n| 3,072 | About 12.3 GB |\n\nThe `halfvec` type of pgvector stores 2 bytes per number, which halves that.\n\nAn index keeps search fast on big tables, and it has a limit. [pgvector](https://github.com/pgvector/pgvector) can index plain `vector` columns only up to 2,000 dimensions, and `text-embedding-3-large` returns 3,072. You have two ways out:\n\n- Ask OpenAI for fewer dimensions with its `dimensions` setting.\n- Index a `halfvec` copy, which allows up to 4,000.\n\n[Oracle's `VECTOR` type](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/create-tables-using-vector-data-type.html) has no such limit below 65,535.",
+   "body": "Before you create the table, look up one number of your model: its dimensions, the length of each vector. It decides the column type, the space and the index.\n\nIn pgvector, the Postgres add-on for vectors that you use in w05d4, each number takes 4 bytes, as a 32-bit float. So one vector with 768 numbers needs 768 × 4 = 3,072 bytes, plus 8 bytes for the row. One million of them need about 3.1 GB:\n\n| Dimensions | One million chunks |\n|---|---|\n| 768 | About 3.1 GB |\n| 1,536 | About 6.2 GB |\n| 3,072 | About 12.3 GB |\n\nThe `halfvec` type of pgvector stores 2 bytes per number, which halves that.\n\nWithout an index, the search compares the question with all one million vectors, and this is slow. An index leads it to a few vectors near the question, but it has a limit. [pgvector](https://github.com/pgvector/pgvector) can index plain `vector` columns only up to 2,000 dimensions, and `text-embedding-3-large` returns 3,072. You have two ways out:\n\n- Ask OpenAI for fewer dimensions with its `dimensions` setting.\n- Index a `halfvec` copy, which allows up to 4,000.\n\n[Oracle's `VECTOR` type](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/create-tables-using-vector-data-type.html) has no such limit below 65,535.",
    "refs": [
     {
      "title": "pgvector on GitHub",
@@ -206,10 +206,10 @@
     }
    ],
    "steps": [
-    9,
-    9
+    12,
+    13
    ],
-   "still": "9.5",
+   "still": "13.97",
    "try": {
     "title": "Measure vector sizes in Postgres",
     "minutes": 4,
@@ -231,7 +231,7 @@
   {
    "h": "Cut, then normalize",
    "q": "Can you make a vector shorter yourself?",
-   "body": "You can cut a vector only if its model was trained for it, and you must normalize the rest again. Such a model is a Matryoshka model, named after the Russian nesting dolls. In training, it gets a score on the first 64 numbers, on the first 128, and so on. `nomic-embed-text` can be cut as short as 64 numbers.\n\nA real vector of `nomic-embed-text` shows the effect:\n\n| Vector | Length |\n|---|---|\n| All 768 numbers | 1.000 |\n| The first 256 numbers | 0.595 |\n| The first 256, normalized | 1.000 |\n\nThe length is the square root of the sum of the squares. Two scores use it in different ways:\n\n- Cosine similarity divides by both lengths, so the length does not change it.\n- The dot product only multiplies matching numbers and adds them up. It is faster, but it equals cosine similarity only for vectors of length 1.\n\nIn pgvector, `<=>` is the cosine distance, and `<#>` is the negative dot product. So with `<#>`, a forgotten normalize step changes the order of your results.\n\n[Ollama says](https://docs.ollama.com/capabilities/embeddings) that `/api/embed` returns vectors of length 1, and OpenAI's vectors are normalized too. A cut breaks that.\n\n- [The Nomic model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) gives the full recipe: layer norm, then cut, then normalize. Layer norm shifts and scales the numbers so that their average is 0 and their spread is 1.\n- [The Ollama page for EmbeddingGemma 2](https://ollama.com/library/embeddinggemma-2) also says that cut vectors \"must be re-normalized\".\n- In numpy, the Python library for arrays of numbers, write `v / np.linalg.norm(v)`. For a matrix, add `axis=1, keepdims=True`.\n\nYour code normalizes every vector anyway, at ingest and for each question. It costs almost nothing, and it protects you when you switch models. It never changes which texts are similar. It only makes the scores comparable.",
+   "body": "You can cut a vector only if its model was trained for it, and you must normalize the rest again. Such a model is a Matryoshka model, named after the Russian nesting dolls. In training, it gets a score on the first 64 numbers, on the first 128, and so on. `nomic-embed-text` can be cut as short as 64 numbers.\n\nWhy normalize? A few small calculations show it.\n\n**The length of a vector.** This is not the count of its numbers. It is the length of the arrow: multiply each number by itself, add, and take the square root. Then divide each number by the length:\n\n```text\nvector     3, 4\nlength     √(3×3 + 4×4) = √25 = 5\nnormalized 3÷5, 4÷5 = 0.6, 0.8\n```\n\nThe new vector points the same way, and its length is 1. The dot product, multiply and add, needs this. Without it, a longer arrow gets more points only because it is longer.\n\n**Before the cut, the right page wins.** Take three numbers for each text. All three vectors have the length 1:\n\n| Text | Its numbers |\n|---|---|\n| The question about late fees | 0.6, 0, 0.8 |\n| The page about late fees | 0.6, 0, 0.8 |\n| The page about debit cards | 0.8, 0.6, 0 |\n\n```text\nlate fee\n0.6×0.6 + 0×0 + 0.8×0.8 = 1\ndebit card\n0.6×0.8 + 0×0.6 + 0.8×0 = 0.48\n```\n\n**After the cut, the wrong page wins.** Cut off the last number of all three:\n\n```text\nlate fee   0.6×0.6 + 0×0   = 0.36\ndebit card 0.6×0.8 + 0×0.6 = 0.48\n```\n\nThe page about late fees lost its 0.8, so its length is now only 0.6. The page about debit cards lost a zero, so its length is still 1. It wins only because its arrow is longer, and no error appears.\n\n**Normalize again.** Divide each vector by its new length. The question and the page about late fees become 1, 0, because 0.6 ÷ 0.6 = 1. The page about debit cards stays 0.8, 0.6:\n\n```text\nlate fee    1×1   + 0×0   = 1\ndebit card  1×0.8 + 0×0.6 = 0.8\n```\n\nThe right page wins again. But the distance to the second page is smaller than before the cut: 0.2 in place of 0.52. The cut also takes away a part of the meaning, and the division repairs only the length. This is why the model must be trained for a cut.\n\nA real vector of `nomic-embed-text` also gets shorter:\n\n| Vector | Length |\n|---|---|\n| All 768 numbers | 1.000 |\n| The first 256 numbers | 0.595 |\n| The first 256, normalized | 1.000 |\n\nCosine similarity divides by both lengths in each comparison, so it is right without this step. The dot product is faster, but it equals cosine similarity only for vectors of length 1.\n\nIn pgvector, `<=>` is the cosine distance, and `<#>` is the negative dot product. So with `<#>`, a forgotten normalize step changes the order of your results.\n\n[Ollama says](https://docs.ollama.com/capabilities/embeddings) that `/api/embed` returns vectors of length 1, and OpenAI's vectors are normalized too. A cut breaks that.\n\n- [The Nomic model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) gives the full recipe: layer norm, then cut, then normalize. Layer norm shifts and scales the numbers so that their average is 0 and their spread is 1.\n- [The Ollama page for EmbeddingGemma 2](https://ollama.com/library/embeddinggemma-2) also says that cut vectors \"must be re-normalized\".\n- In numpy, the Python library for arrays of numbers, write `v / np.linalg.norm(v)`. For a matrix, add `axis=1, keepdims=True`.\n\nYour code normalizes every vector anyway, at ingest and for each question. It costs almost nothing, and it protects you when you switch models. It does not change the direction of a vector. It only makes the scores comparable.",
    "refs": [
     {
      "title": "Embeddings, Ollama docs",
@@ -245,18 +245,20 @@
     }
    ],
    "steps": [
-    10,
-    10
+    14,
+    17
    ],
-   "still": "10.7",
+   "still": "17.97",
    "try": {
     "title": "Normalize a vector by hand",
-    "minutes": 2,
+    "minutes": 5,
     "steps": [
-     "Run the line below from the repo root.",
-     "Change `[3.0, 4.0]` to three numbers of your own, and run it again."
+     "On paper: what is the length of the vector 6, 8? Normalize it, and compare it with 3, 4.",
+     "Save `w05/two_models_steps.py` from the Code section. In the line that starts with `print(\"3 and 4`, change both lists `[3, 4]` to `[6, 8]`.",
+     "Run `uv run python w05/two_models_steps.py`, and compare. The other lines are the calculations of this lesson. Then put `[3, 4]` back.",
+     "Run the line below from the repo root. It does the same with numpy, and then it cuts the vector."
     ],
-    "expect": "`5.0 [0.6 0.8] 1.0 0.6`: the length 5, the unit vector, its length 1, and the length of its first part, 0.6. A cut piece of a unit vector is shorter than 1, so you normalize again.",
+    "expect": "On paper: 36 + 64 = 100, so the length is 10, and the result is 0.6, 0.8. The program prints `length 10.0 normalized [0.6, 0.8]`. The vector is two times as long, but it points the same way, so both give the same normalized vector. The line with numpy prints `5.0 [0.6 0.8] 1.0 0.6`: the length 5, the unit vector, its length 1, and the length of its first part, 0.6. A cut piece of a unit vector is seldom as long as 1, so you normalize again.",
     "code": {
      "lang": "bash",
      "title": "normalize a tiny vector",
@@ -283,10 +285,10 @@
     }
    ],
    "steps": [
-    11,
-    13
+    18,
+    20
    ],
-   "still": "13.5",
+   "still": "20.97",
    "next": "How do you find the right model for your texts?"
   },
   {
@@ -306,10 +308,10 @@
     }
    ],
    "steps": [
-    14,
-    16
+    21,
+    23
    ],
-   "still": "15.7",
+   "still": "23.97",
    "try": {
     "title": "Run a six-question bake-off",
     "minutes": 5,
@@ -367,6 +369,12 @@
    "title": "w05/embed_compare.py",
    "src": "# w05/embed_compare.py\n\"\"\"Look at real embeddings: size, length, similarity, normalizing, shortening.\nRun: uv run python w05/embed_compare.py            (Ollama only, free)\n     uv run python w05/embed_compare.py --openai   (also OpenAI; needs OPENAI_API_KEY, costs far under a cent)\n\"\"\"\nimport sys\n\nimport numpy as np\n\nfrom llm import embed\n\nPAIRS = [\n    (\"How do I cancel a scheduled payment?\", \"Steps to stop a payment I set up earlier\"),\n    (\"How do I cancel a scheduled payment?\", \"Debit card payments cost $3 each\"),\n]\nSHORT = 256   # keep only the first 256 numbers, to see what shortening does\nPROVIDERS = [\"ollama\", \"openai\"] if \"--openai\" in sys.argv else [\"ollama\"]\n\n\ndef unit(v):\n    \"\"\"Same direction, length 1.\"\"\"\n    return v / np.linalg.norm(v)\n\n\nfor provider in PROVIDERS:\n    # nomic-embed-text wants task prefixes; OpenAI's model does not.\n    q_pre, d_pre = (\"search_query: \", \"search_document: \") if provider == \"ollama\" else (\"\", \"\")\n    texts = [t for a, b in PAIRS for t in (q_pre + a, d_pre + b)]\n    vecs = [np.array(v) for v in embed(texts, provider=provider)]\n\n    print(f\"\\n{provider}: {len(vecs[0])} dimensions\")\n    print(f\"  length as returned:          {np.linalg.norm(vecs[0]):.3f}\")\n    print(f\"  length after normalizing:    {np.linalg.norm(unit(vecs[0])):.3f}\")\n    print(f\"  length after cutting to {SHORT}: {np.linalg.norm(unit(vecs[0])[:SHORT]):.3f}  (normalize again!)\")\n    for n, (a, b) in enumerate(PAIRS):\n        score = unit(vecs[2 * n]) @ unit(vecs[2 * n + 1])   # dot of unit vectors = cosine\n        print(f\"  cosine {score:.3f}  '{a}' vs '{b}'\")\n",
    "run": "uv run python w05/embed_compare.py"
+  },
+  {
+   "title": "w05/two_models_steps.py",
+   "lang": "python",
+   "src": "# w05/two_models_steps.py\n# Why two models never fit together, and why a cut vector needs normalize. All lists here are made up.\n# Run: uv run python w05/two_models_steps.py\nimport math\n\nOLD = {\"fee page\": [1, 0], \"card page\": [0, 1], \"question\": [1, 0]}   # first place: fee, second place: card\nNEW = {name: v[::-1] for name, v in OLD.items()}                      # the new model has the places the other way\nFULL = {\"fee page\": [0.6, 0, 0.8], \"card page\": [0.8, 0.6, 0], \"question\": [0.6, 0, 0.8]}\n\n\ndef score(a, b):\n    \"\"\"Multiply in pairs, and add the points.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef length(a):\n    return math.sqrt(score(a, a))\n\n\ndef normalize(a):\n    return [x / length(a) for x in a]\n\n\ndef show(title, pages, question):\n    points = {name: round(score(pages[name], question), 2) for name in (\"fee page\", \"card page\")}\n    print(f\"{title}: {points}, first: {max(points, key=points.get)}\")\n    return points\n\n\nif __name__ == \"__main__\":\n    show(\"pages old, question old\", OLD, OLD[\"question\"])\n    show(\"pages old, question new\", OLD, NEW[\"question\"])\n    show(\"pages new, question new\", NEW, NEW[\"question\"])\n    print(\"3 and 4: length\", length([3, 4]), \"normalized\", normalize([3, 4]))\n    show(\"three numbers\", FULL, FULL[\"question\"])\n    cut = {name: v[:2] for name, v in FULL.items()}\n    print(\"lengths after the cut:\", {name: round(length(v), 2) for name, v in cut.items()})\n    show(\"cut to two numbers\", cut, cut[\"question\"])\n    again = {name: normalize(v) for name, v in cut.items()}\n    show(\"cut and normalized\", again, again[\"question\"])\n    for size in (768, 3072):\n        print(f\"{size} numbers x 4 bytes = {size * 4:,} bytes, one million vectors: {size * 4 / 1000:.1f} gigabytes\")\n",
+   "run": "uv run python w05/two_models_steps.py"
   }
  ],
  "kotlin": "LangChain4j puts every provider behind one `EmbeddingModel` interface, so a model swap is a config change:\n\n- In Quarkus, you set the embedding model in `application.properties`, and inject `EmbeddingModel`.\n- You add the nomic prefixes to the text yourself.\n- For providers that support it, the content retriever also has an `embeddingInputType(EmbeddingInputType.QUERY)` setting.\n- `Embedding.normalize()` scales a vector to length 1.\n\nCheck the current LangChain4j docs for the exact names.\n\n```kotlin\nval model = OllamaEmbeddingModel.builder()\n    .baseUrl(\"http://localhost:11434\")\n    .modelName(\"nomic-embed-text\")\n    .build()\nval a = model.embed(\"search_query: How do I cancel a payment?\").content()\nval b = model.embed(\"search_document: Cancel in Activity > Scheduled.\").content()\nprintln(a.dimension())                    // 768\nprintln(CosineSimilarity.between(a, b))   // closer to 1 means more similar\n```",
@@ -399,8 +407,8 @@
   "`nomic-embed-text`: local, free, 768 numbers, and it needs `search_document: ` and `search_query: `.",
   "Hosted models cost cents per million tokens. The time to embed everything again matters more than the price.",
   "Dimensions drive storage. pgvector indexes plain vectors only up to 2,000 dimensions.",
-  "Normalize to length 1, and again after you cut a vector short.",
-  "Same model and same prefixes for chunks and questions. Save both with the vectors, and compare them when the app starts."
+  "Normalize to length 1, and again after you cut a vector short. Without this step, the longer arrow can win with the wrong page.",
+  "Same model and same prefixes for chunks and questions, because each model has its own order of numbers. Save both with the vectors, and compare them when the app starts."
  ],
  "check": [
   {
@@ -435,6 +443,17 @@
    ],
    "answer": 0,
    "why": "Plain `vector` columns can be indexed only up to 2,000 dimensions, and `halfvec` allows up to 4,000."
+  },
+  {
+   "q": "The pages have vectors of one model, and the question has a vector of another one. Both models give 768 numbers. Why can the wrong page win, and why is there no error?",
+   "options": [
+    "The database fills the missing numbers with zeros, so the scores are too high",
+    "The vectors are too short for a clear score, and the database hides this",
+    "Each model has its own directions, and the calculation checks only the length",
+    "The second model is always worse, and the database trusts the newer one"
+   ],
+   "answer": 2,
+   "why": "In one model, the first number can say \"fee\", and in the other one \"card\". The database only multiplies and adds, and it needs just two lists of the same length."
   }
  ],
  "deeper": {

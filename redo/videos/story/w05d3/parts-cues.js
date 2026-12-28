@@ -1,12 +1,19 @@
-// signs on the things that the voice explains, made by .work/audit/mark.py
+// signs on the things that the voice explains
 KIT.cues = {"2": [[2, "wrong", "bad", "Debit card", 1], [5, "old", "bad", "Two different names", 1], [4, "new", "look", "model = \"embeddinggemma-2\"", 0]],
  "3": [[4, "cook", "bad", "Shelf 40: cook books", 1]],
  "5": [[5, "chunk", "look", "Chunk 1", 0]],
- "6": [[2, "late#2", "good", "One model", 0], [4, "nothing", "bad", "Another model", 1], [5, "still", "bad", "Same length: no error", 1], [7, "see", "good", "ERROR: different vector", 1]],
- "7": [[2, "search", "look", "search_document:", 0], [2, "query", "look", "search_query:", 0], [5, "down", "bad", "0.81", 1], [5, "no", "bad", "No error", 1]],
- "8": [[6, "again", "bad", "The real cost: make all", 1]],
- "9": [[3, "four", "bad", "1 million vectors: 12 GB", 1], [5, "not", "bad", "It does not fit", 1], [6, "fewer", "good", "Ask for fewer numbers", 1], [6, "half", "good", "Half the space for each number", 1]],
- "10": [[6, "short", "bad", "Too short", 1], [7, "normalize", "good", "Length 1 again", 1], [4, "only#2", "bad", "=5", 0]],
- "11": [[5, "right", "good", "with prefixes hit@1 6/6", 1]],
- "12": [[6, "stops", "good", "Different: stop with an error", 1]],
- "16": [[4, "wrong", "bad", "Two models: wrong pages", 1]]};
+ "6": [[2, "late#2", "good", "One model", 0], [4, "nothing", "bad", "Another model", 1]],
+ "7": [[8, "wins", "good", "The right page wins", 0]],
+ "8": [[7, "wrong", "bad", "The wrong page wins", 0]],
+ "9": [[1, "cannot", "bad", "It sees no meaning", 0], [4, "noise", "bad", "The best score is only noise", 0], [5, "give", "good", "The cure: one model for both", 0], [6, "wins", "good", "The right page wins again", 0], [7, "another", "bad", "Another count", 0]],
+ "10": [[2, "search", "look", "search_document:", 0], [2, "query", "look", "search_query:", 0], [5, "down", "bad", "0.81", 1], [5, "no", "bad", "No error", 1]],
+ "11": [[6, "again", "bad", "The real cost: make all", 1]],
+ "12": [[5, "four", "bad", "4 times the space", 0]],
+ "13": [[1, "slow", "bad", "Compare with 1 million", 1], [2, "few", "good", "Compare with a few", 1], [5, "fit", "bad", "It does not fit", 0], [6, "fewer", "good", "Way 1: ask for fewer", 1], [8, "four", "good", "At most 4,000 numbers", 0]],
+ "14": [[5, "more", "bad", "But the long one", 0], [6, "only#2", "bad", "Right only for", 0], [7, "one", "good", "Normalize", 0]],
+ "15": [[8, "wins", "good", "The right page wins", 0]],
+ "16": [[6, "wrong", "bad", "The wrong page wins", 0], [6, "no", "bad", "No error", 0], [7, "short", "bad", "Its arrow is too short", 1], [9, "longer", "bad", "More points only", 0]],
+ "17": [[6, "wins", "good", "The right page wins again", 0], [7, "normalize", "good", "After each cut", 0]],
+ "18": [[5, "right", "good", "with prefixes hit@1 6/6", 1]],
+ "19": [[6, "stops", "good", "Different: stop with an error", 1]],
+ "23": [[4, "wrong", "bad", "Two models: wrong pages", 1]]};

@@ -20,10 +20,11 @@
   sc.play('h1', {}, [[3, '@changes', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@changes', { o: 1 }, 300, -200], [7, '@keep', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[7, '@keep', { o: 1 }, 300, -200]]);
   // the needle: it comes from the middle, swings, goes a little too far and comes to rest, as a needle does
   sc.play('arr', { rz: UP - 38, s: .05, o: 0 }, [[2, '@question', { s: 1, o: 1 }, 420], [2, '@points', { rz: UP + 9 }, 480, 200], [2, '@points', { rz: UP }, 260], [4, '@arrow', { rz: DOWN + 12 }, 900], [4, '@arrow', { rz: DOWN }, 300], [7, '@same', { rz: UP - 10 }, 760, 200], [7, '@same', { rz: UP }, 260]]);
-  sc.fade('red', 0, [[4, '@arrow', 1, 400, -500], [7, '@same', 0, 400, -200]]); sc.fade('good', 0, [[2, '@points', 1, 300, -300], [4, '@arrow', 0], [7, '@same', 1, 300, -500]]); sc.fade('bad', 0, [[4, '@points', 1, 300, 200], [7, '@same', 0]]);
+  sc.fade('red', 0, [[4, '@arrow', 1, 400, -500], [6, '@need', 0, 300]]);      // beside the title nothing is red any more
+  sc.fade('good', 0, [[2, '@points', 1, 300, -300], [4, '@arrow', 0], [7, '@same', 1, 300, -500]]); sc.fade('bad', 0, [[4, '@points', 1, 300, 200], [6, '@need', 0, 300]]);
   sc.play('ma', {}, [[3, '@changes', { x: 22, o: 0 }, 300, 100], [7, '@keep', { x: 0, o: 1 }, 400, -300]]);
   sc.play('mb', { x: 22, o: 0 }, [[3, '@changes', { x: 0, o: 1 }, 400, -300], [7, '@keep', { x: 22, o: 0 }, 300, 100]]);
-  sc.fade('z1', 0, [[5, '@gives', 1], [7, '@same', 0, 300, -500]]); sc.fade('a1', 0, [[5, '@gives', 1], [7, '@same', 0, 160, -400]]); sc.fade('z2', 0, [[7, '@same', 1, 300, -500]]); sc.fade('a2', 0, [[7, '@same', 1, 300, -600]]);
+  sc.fade('z1', 0, [[5, '@gives', 1], [6, '@need', 0, 300]]); sc.fade('a1', 0, [[5, '@gives', 1], [6, '@need', 0, 300]]); sc.fade('z2', 0, [[7, '@same', 1, 300, -500]]); sc.fade('a2', 0, [[7, '@same', 1, 300, -600]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Embedding', 'models'], ['They turn a text into numbers', 'that stand for its meaning'], { on: 6, wait: '@embedding+300' }, '@numbers', 104) + t.promise(92, 462, [['Choose one', '@choose'], ['Call it in the right way', '@call'], ['Keep both sides the same', '@keep']], 7) };
   };
