@@ -502,6 +502,12 @@ def keep(only=None):
     print(f"{len(list(todo))} steps taken from {src.name}, with nothing compressed again")
 
 
+def screen(text):
+    """The caption of a sentence: a word that is spelled for the voice gets its real form. cv.json: "captions": {"hippa": "HIPAA"}"""
+    for a, b in C.get("captions", {}).items(): text = re.sub(rf"\b{re.escape(a)}\b", b, text)
+    return text
+
+
 def mix(captions=False):
     """The parts, the voice and the score become one file. Alone it takes a minute: for a new score, with no new pictures (cv.py DIR mix publish)."""
     T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); N = len(STEPS); out = W / f"{SLUG}{'-review' if captions else ''}.mp4"; t0 = time.time()
@@ -520,7 +526,7 @@ def mix(captions=False):
        f"[1:a]aformat=channel_layouts=stereo[v];[2:a]{eq},volume={g:.2f}dB,aresample=48000,apad,atrim=0:{D:.3f},afade=t=in:d=1.2,afade=t=out:st={D - 2.5:.3f}:d=2.5,aformat=channel_layouts=stereo[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]",
        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out)
     ts = lambda x: f"{int(x // 3600):02d}:{int(x // 60) % 60:02d}:{x % 60:06.3f}"
-    (W / f"{SLUG}.vtt").write_text("WEBVTT\n\n" + "\n\n".join(f"{ts(l['start'])} --> {ts(l['end'])}\n{l['text']}" for s in T["scenes"] for l in s["lines"]) + "\n")
+    (W / f"{SLUG}.vtt").write_text("WEBVTT\n\n" + "\n\n".join(f"{ts(l['start'])} --> {ts(l['end'])}\n{screen(l['text'])}" for s in T["scenes"] for l in s["lines"]) + "\n")
     print(f"{out}: {clock(D)} (timeline {clock(T['duration'])}), {out.stat().st_size / 2 ** 20:.1f} MiB, voice {vl:.1f} LUFS, score {vl - under:.1f} LUFS, in {time.time() - t0:.0f} s")
     if abs(D - T["duration"]) > 1 + N / 30: sys.exit("the video and the timeline have different lengths: render all steps again")
 
