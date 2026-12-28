@@ -5,14 +5,15 @@
 
   // step 2: a small program, two errors
   S[2] = function () {
+    k.dir = 'ai';
     var s = '', X = 396, W = 788, Y = 236, ln = function (i) { return Y + 70 + i * 38; }, c = function (i, q, o, bad) { return t.cmd(X + 14, ln(i), W - 28, q, o, bad); };
     s += t.who('Zoe', 210, 430, 1.75, { on: 0, now: [1, '5@zoe'] });
     s += k.duo(X, 108, W, 'hello_model.py', 'A small Python file that asks an AI model one question', { on: 0, now: ['1@file'] }, 0, 0, { on: 1, wait: '@asks' });
     s += t.term(X, Y, W, 274, 'Terminal', { on: 2, now: ['2@terminal'], wait: 0 });
-    s += c(0, '$ uv run python hello_model.py', { on: 2, now: ['2@types'], wait: '@types' }) + c(1, k.red('zsh: command not found: uv'), { on: 2, now: ['2@not'], wait: '@not' }, 1);
+    s += t.typ('ty2', X + 14, ln(0), W - 28, '$ uv run python hello_model.py', { on: 2, now: ['2@types'], wait: 0 }, L(2, '@types', 0) - 100, 42) + c(1, k.red('zsh: command not found: uv'), { on: 2, now: ['2@not'], wait: '@not' }, 1);
     s += c(2, '$ brew install uv', { on: 3, now: ['3@installs'], wait: '@installs' }) + c(3, '$ uv run python hello_model.py', { on: 3, now: ['3@tries'], wait: '@tries' }) + c(4, k.red('openai.APIConnectionError: Connection error.'), { on: 4, now: ['4@connection'], wait: '@connection' }, 1);
     s += t.tag('Which part is missing?', X + W / 2, 572, { on: 4, off: 5, now: ['4@which'], wait: '@which' }) + t.tag('One check for the whole computer', X + W / 2, 572, { on: 5, now: [5], wait: '@check' });
-    return { s: s, dy: 6 };
+    return k.typed({ s: s, dy: 6 }, 5);
   };
 
   var ROWS = [['Knives', 'On the wall?'], ['Cold room', 'Is it cold?'], ['Stove', 'Is it on?'], ['Soup', 'Is it warm, does it taste right?']];
@@ -50,27 +51,29 @@
 
   // step 6: Homebrew gets the other tools, and one check
   S[6] = function () {
+    k.dir = '~';
     var s = '', X = 96, W = 610, TX = 990, T = [['Git', 'git', 4, '@git', 132], ['VS Code', 'vscode', 4, '@editor', 222], ['uv', 'uv', 5, '@uv', 312]];
-    s += t.term(X, 112, W, 200, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 14, 180, W - 28, '<tspan fill="#9AA3B2"># Homebrew: the first tool</tspan>', { on: 0, now: [] }) + t.cmd(X + 14, 222, W - 28, '$ brew install git uv visual-studio-code', { on: 3, now: ['3@types'], wait: '@types' });
+    s += t.term(X, 112, W, 200, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 14, 180, W - 28, '<tspan fill="#9AA3B2"># Homebrew: the first tool</tspan>', { on: 0, now: [] }) + t.typ('ty6', X + 14, 222, W - 28, '$ brew install git uv visual-studio-code', { on: 3, now: ['3@types'], wait: 0 }, L(3, '@types', 0), 44);
     s += t.block(746, 176, 176, 84, 'Homebrew', OK[0], OK[1], { on: 1, now: ['1@homebrew', 2], wait: 200 }, 'homebrew') + t.txt(834, 296, 'installs the rest', { on: 1, wait: '@other' }, { a: 'middle' });
     T.forEach(function (q, i) { var y = q[4] + 30 - i * 14, e = 218; s += t.ar('M930,' + e + ' C956,' + e + ' 950,' + y + ' ' + (TX - 24) + ',' + y, [TX - 12, y], { on: q[2], wait: q[3] }) + t.block(TX, y - 32, 194, 64, q[0], BLUE[0], BLUE[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[1]); });
     s += t.term(X, 352, W, 118, 'One check', { on: 6, now: [], wait: '@checks' }) + t.cmd(X + 14, 428, W - 28, '$ brew --prefix', { on: 6, now: ['6@folder'], wait: '@folder' });
     s += t.chip(X, 520, 300, '/opt/homebrew', { on: 7, now: ['7@answer'], wait: '@answer' }) + part(k.tick(424, 519) + text(450, 528, 'Right for an Apple chip', B), KP({ on: 7, wait: '@answer' }));
     s += t.chip(X, 588, 300, '/usr/local', { on: 8, now: ['8@different'], wait: '@different' }) + part(k.xmark(424, 588) + text(450, 596, 'Slow mode for old Intel computers: install Homebrew again', t.BAD), KP({ on: 8, wait: '@slow' }));
     s += k.duo(746, 384, 438, 'The install command', 'Copy it from the page of the lesson', { on: 2, now: [2], wait: 0 }, '#8DA3C4');
-    return { s: s, dy: 6 };
+    return k.typed({ s: s, dy: 6 }, 8);
   };
 
   // step 7: with pip the library goes into the wrong Python, uv prevents it
   S[7] = function () {
+    k.dir = 'ai';
     var s = '', X = 96, W = 532, X2 = 652, Y = 112;
     s += t.win(X, Y, W, 508, 'With pip', 'python', { on: 0, now: [] }) + t.win(X2, Y, W, 508, 'With uv', 'uv', { on: 5, now: ['5@uv'], wait: 0 });
     s += t.block(X + 28, 196, 222, 66, 'One Python', BLUE[0], BLUE[1], { on: 1, now: ['1@python', '2@python'], wait: 300 }, 'python') + t.block(X + 282, 196, 222, 66, 'Another one', BLUE[0], BLUE[1], { on: 1, now: ['1@python', '3@another'], wait: 600 }, 'python');
     s += t.ar('M' + (X + 139) + ',338 V286', [X + 139, 274], { on: 2, now: ['2@puts'], wait: '@puts' }, NAVY, { a: -90 }) + t.chip(X + 28, 358, 222, 'pip install', { on: 2, now: ['2@pip'], wait: '@pip' }) + t.txt(X + 139, 408, 'The library is here', { on: 2, wait: '@library' }, { a: 'middle' });
-    s += t.ar('M' + (X + 393) + ',338 V286', [X + 393, 274], { on: 3, now: ['3@runs'], wait: '@runs' }, NAVY, { a: -90 }) + t.block(X + 282, 344, 222, 44, 'Your code', '#fff', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }, 'code') + t.txt(X + 393, 420, 'It runs here', { on: 3, wait: '@another' }, { a: 'middle' });
+    s += t.ar('M' + (X + 393) + ',338 V286', [X + 393, 274], { on: 3, now: ['3@runs'], wait: '@runs' }, NAVY, { a: -90 }) + t.block(X + 282, 344, 222, 44, 'Your code', '#fff', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }, 'source') + t.txt(X + 393, 420, 'It runs here', { on: 3, wait: '@another' }, { a: 'middle' });
     s += t.term(X + 28, 452, W - 56, 140, 'Terminal', { on: 4, now: [], wait: 0 }) + t.cmd(X + 40, 524, W - 80, k.red('ModuleNotFoundError:'), { on: 4, now: ['4@no'], wait: 300 }, 1) + t.cmd(X + 40, 560, W - 80, k.red('No module named \'openai\''), { on: 4, now: ['4@no'], wait: 500 }, 1);
     [['The right Python', 'Version 3.13, as the project asks', 6, '@version', '@project'], ['A private folder', 'The libraries of this project', 7, '@private', '@libraries']].forEach(function (q, i) { s += k.duo(X2 + 28, 192 + i * 122, W - 56, q[0], q[1], { on: q[2], now: [q[2]], wait: q[2] === 6 ? '@gets' : 0 }, '#7FA487', 0, { on: q[2], wait: q[4] }) + t.ok(X2 + W - 62, 226 + i * 122, { on: q[2], wait: q[3] }); });
-    s += t.txt(X2 + 28, 226, 'It prevents this error', { on: 5, off: 6, wait: '@prevents' }, B) + t.term(X2 + 28, 452, W - 56, 140, 'Terminal', { on: 7, now: [], wait: '@libraries' }) + t.cmd(X2 + 40, 524, W - 80, '$ uv run python hello_model.py', { on: 8, now: ['8@run'], wait: '@run' }) + t.cmd(X2 + 40, 560, W - 80, k.green('Python 3.13 runs the file'), { on: 8, now: ['8@right'], wait: '@right' });
+    s += t.txt(X2 + 28, 226, 'It prevents this error', { on: 5, off: 6, wait: '@prevents' }, B) + t.term(X2 + 28, 452, W - 56, 140, 'Terminal', { on: 8, now: [], wait: 0 }) + t.cmd(X2 + 40, 524, W - 80, '$ uv run python hello_model.py', { on: 8, now: ['8@run'], wait: '@run' }) + t.cmd(X2 + 40, 560, W - 80, k.green('Python 3.13 runs the file'), { on: 8, now: ['8@right'], wait: '@right' });
     return { s: s, dy: 6 };
   };
 
@@ -88,6 +91,7 @@
 
   // step 9: the program of Zoe, and the Ollama app with the model
   S[9] = function () {
+    k.dir = '~';
     var s = '', X = 104, W = 1072, CX = 132, CW = 430, OX = 748, OW = 400, MX = 848, Y = 340;
     s += part('<rect class="hl" x="' + (X - 8) + '" y="104" width="' + (W + 16) + '" height="392" rx="20"/><rect x="' + X + '" y="112" width="' + W + '" height="376" rx="14" fill="#F6F8FB" stroke="#46536E" stroke-width="5"/>', KP({ on: 0, now: ['5@mac', '6@computer'] })) + t.txt(X + 28, 154, 'The Mac of Zoe', { on: 0 }, B);
     s += t.win(OX, 184, OW, 280, 'Ollama app', 'ollama', { on: 0, now: ['1@ollama', '2@app'] }) + k.model(MX, 316, .8, 'm8', { on: 1, off: '7@closed', now: ['1@model', '5@ollama'], wait: '@model' });
@@ -96,9 +100,9 @@
     s += t.ide(CX, 184, CW, 210, 'hello_model.py', { on: 0, now: ['5@program'] }) + [C.k('from') + ' openai ' + C.k('import') + ' OpenAI', 'MODEL = ' + C.s('"qwen3.5:4b"'), 'URL = ' + C.s('"localhost:11434/v1"')].map(function (q, i) { return t.src(CX + 12, 262 + i * 42, CW - 24, i + 1, q, { on: 0, now: i === 2 ? ['5@address'] : [] }); }).join('');
     s += t.ar('M572,262 H724', [736, 262], { on: 5, off: 7, now: ['5@sends'], wait: '@sends' }) + part(text(654, 246, 'Question', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@question' })) + t.ar('M738,340 H586', [574, 340], { on: 5, off: 7, now: ['5@answers'], wait: '@answers' }, GREEN, { a: 180 }) + part(text(654, 374, 'Answer', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@answers' }));
     s += t.txt(CX, 440, 'No text leaves this computer', { on: 6, off: 7, now: [], wait: 0 }, B);
-    s += part('<path class="wire dash" d="M572,300 H630" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(654, 300) + '<path class="wire dash" d="M678,300 H738" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 7, wait: '@nobody' })) + part(text(OX + OW / 2, 350, 'The app is closed', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 7, wait: '@closed' })) + part('<rect x="' + CX + '" y="423" width="430" height="34" rx="8" fill="#000"/>', KP({ on: 7, wait: '@connection' })) + t.cmd(CX + 2, 440, 426, k.red('APIConnectionError'), { on: 7, now: [], wait: '@connection' }, 1);
+    s += part('<path class="wire dash" d="M572,300 H630" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(654, 300) + '<path class="wire dash" d="M678,300 H738" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 7, wait: '@nobody' })) + part(text(OX + OW / 2, 350, 'The app is closed', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 7, wait: '@closed' })) + part('<rect x="' + CX + '" y="423" width="430" height="34" rx="8" fill="#15171A"/>', KP({ on: 7, wait: '@connection' })) + t.cmd(CX + 2, 440, 426, k.red('APIConnectionError'), { on: 7, now: [], wait: '@connection' }, 1);
     s += t.term(X, 512, 520, 114, 'Terminal', { on: 2, now: [], wait: '@installs' }) + t.cmd(X + 14, 586, 492, '$ brew install --cask ollama-app', { on: 2, off: 3, now: ['2@homebrew'], wait: '@homebrew' }) + t.cmd(X + 14, 586, 492, '$ ollama pull qwen3.5:4b', { on: 3, now: ['3@command'], wait: '@command' });
     s += part(k.xmark(662, 584) + text(688, 592, 'Zoe forgets this command', t.BAD), KP({ on: 4, now: [], wait: '@forgets' }));
-    return { s: s, dy: 4, go: { 5: function (mv) { k.pulse('m8', mv, [L(5, '@answers')]); } } };
+    return { s: s, dy: 4 };
   };
 })();

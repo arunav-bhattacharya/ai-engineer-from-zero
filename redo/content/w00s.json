@@ -37,7 +37,7 @@
   },
   {
    "term": "Container",
-   "plain": "A sealed package that holds a program and all that it needs. In this course, the databases run this way."
+   "plain": "A program that runs from a sealed package, the image. The package holds the program and all that it needs. In this course, the databases run this way."
   },
   {
    "term": "Token",
@@ -254,7 +254,7 @@
   {
    "h": "Services in containers",
    "q": "Where do the databases run?",
-   "body": "Install a container engine. It runs Linux containers on your Mac. Use one of these two:\n\n| Engine | Cost | Note |\n|---|---|---|\n| OrbStack | Free for personal use. Work use needs a paid licence | Fast, and it uses little memory. The box below uses it |\n| Docker Desktop | Free for personal use, education and small companies. Large companies pay | Runs the same `docker compose` commands |\n\nThe command `make up` calls it for you. `make` is a small program that runs commands by name, and the file `Makefile` holds the names. `docker compose` starts many containers from one file. The file `compose.yaml` of the course has three services:\n\n| Service | What it is | First used in |\n|---|---|---|\n| `postgres` | Postgres 18 with pgvector, an add-on for search by meaning | w05d4 |\n| `phoenix` | Records each model call, so that you can read the call later. Its page is at `http://localhost:6006` | w10d1 |\n| `oracle` | Oracle Database Free. It needs about 2 GB of memory | Optional: it starts only with `make oracle` |\n\nTwo network rules save hours later:\n\n1. Each port binds to `127.0.0.1`. So no service is open to your Wi-Fi.\n2. Inside a container, `localhost` means that container. A container gets to Ollama on your Mac at `host.docker.internal:11434`.\n\n| Your code runs | It calls | What happens |\n|---|---|---|\n| On the Mac | `localhost:11434` | Ollama answers |\n| In a container | `localhost:11434` | Connection refused: no Ollama in that container |\n| In a container | `host.docker.internal:11434` | Ollama on the Mac answers |",
+   "body": "Run the databases in containers, so that you do not install them by hand. Two steps show what a container is.\n\n**The simplest try: install the database by hand.** Postgres is the database: a program that stores the data of the labs. All these things must agree:\n\n| You need | The labs expect |\n|---|---|\n| The program | Postgres 18 |\n| An add-on for search by meaning | pgvector, made for Postgres 18 |\n| A user and a password | `course` and `course` |\n\nIf one of them is wrong, a lab stops with an error, and you must find out which one.\n\n**The one change: take them together.** The right version and its add-on also come in one sealed package, an image. This is a part of `compose.yaml`, in a short form. It names the image, the user and the password:\n\n```yaml\npostgres:\n  image: pgvector/pgvector:pg18\n  environment:\n    POSTGRES_USER: course\n    POSTGRES_PASSWORD: course\n```\n\nAn image that runs is a container. Now you can reason about it:\n\n| What you do | What happens |\n|---|---|\n| Start the image on a different computer | The same Postgres starts, with the same add-on |\n| Delete the container | Postgres stops. The image and your other tools stay |\n| Start the image again | You get a new container |\n\nThe new container also has your old data. `compose.yaml` keeps the data in a volume, a storage outside the container.\n\n**The engine.** A container engine runs the containers on your Mac. Use one of these two:\n\n| Engine | Cost | Note |\n|---|---|---|\n| OrbStack | Free for personal use. Work use needs a paid licence | Fast, and it uses little memory. The box below uses it |\n| Docker Desktop | Free for personal use, education and small companies. Large companies pay | Runs the same `docker compose` commands |\n\nThe command `make up` starts the containers. `make` is a small program that runs commands by name, and the file `Makefile` holds the names. `docker compose` starts many containers from one file. The file `compose.yaml` of the course has three services:\n\n| Service | What it is | First used in |\n|---|---|---|\n| `postgres` | Postgres 18 with pgvector, an add-on for search by meaning | w05d4 |\n| `phoenix` | Records each model call, so that you can read the call later. Its page is at `http://localhost:6006` | w10d1 |\n| `oracle` | Oracle Database Free. It needs about 2 GB of memory | Optional: it starts only with `make oracle` |\n\nTwo network rules save hours later:\n\n1. Each port binds to `127.0.0.1`. So no service is open to your Wi-Fi.\n2. Inside a container, `localhost` means that container. A container gets to Ollama on your Mac at `host.docker.internal:11434`.\n\n| Your code runs | It calls | What happens |\n|---|---|---|\n| On the Mac | `localhost:11434` | Ollama answers |\n| In a container | `localhost:11434` | Connection refused: no Ollama in that container |\n| In a container | `host.docker.internal:11434` | Ollama on the Mac answers |",
    "next": "How do you know that all of it works?",
    "refs": [
     {
@@ -275,12 +275,14 @@
    ],
    "try": {
     "title": "Start the services",
-    "minutes": 10,
+    "minutes": 12,
     "steps": [
      "Install OrbStack with the first line. Open it one time, so that the engine starts.",
      "From the repo, run `make up`. The first run downloads the images.",
      "Run `docker compose ps`.",
      "Run `make psql`. At the SQL prompt, run `CREATE EXTENSION IF NOT EXISTS vector;`. Then run `SELECT extversion FROM pg_extension WHERE extname = 'vector';`. Type `\\q` to stop.",
+     "Predict: you delete the container, and you start the image again. Is the add-on of step 4 still in the database?",
+     "Run `make down`. It deletes the containers. Then run `make up` and `make psql`, and do the `SELECT` line of step 4 again. Type `\\q` to stop.",
      "Open `http://localhost:6006` in your browser."
     ],
     "code": {
@@ -289,18 +291,18 @@
      "run": "",
      "src": "brew install --cask orbstack\ncd ~/code/ai-from-zero-labs\nmake up\ndocker compose ps\nmake psql\n"
     },
-    "expect": "`docker compose ps` lists `postgres` (healthy) and `phoenix`. The SQL query prints a version number, such as `1.0.0`. The browser shows the Phoenix page."
+    "expect": "`docker compose ps` lists `postgres` (healthy) and `phoenix`. The SQL query prints a version number, such as `1.0.0`. After `make down` and `make up`, it prints the same number: the container is new, but the volume kept the data. The browser shows the Phoenix page."
    },
    "steps": [
     10,
-    10
+    11
    ],
-   "still": "10.97"
+   "still": "11.97"
   },
   {
    "h": "One command checks all",
    "q": "How do you know that all of it works?",
-   "body": "Run `make doctor`. It runs `doctor.py`, which tests each part of this lesson. Each line starts with one of four marks:\n\n| Mark | What to do |\n|---|---|\n| `ok` | Nothing. The part works |\n| `FAIL` | Fix it before you go on. The line under it gives the fix |\n| `warn` | It can wait. The line tells you which lesson needs the part |\n| `skip` | Nothing. You did not set up an optional part, such as an API key |\n\nFix the first `FAIL` line, then run the command again. In the first run of Zoe, Ollama was closed. The doctor had no server to ask, so it printed no line for the model at all. She opened the app, and the second run showed this:\n\n```out\n[ok  ] Ollama server          version 0.40.22 at http://localhost:11434\n[FAIL] model qwen3.5:4b       not pulled\n                              fix: ollama pull qwen3.5:4b\n```\n\nA clean report ends with `All required checks pass. You are ready.` The doctor checks the computer. It does not test your own code. Now the small program works too:\n\n```text\n$ uv run python hello_model.py\n[tokens in: 42, out: 45]\nA large language model is an artificial intelligence that learns patterns from huge amounts of text data ...\n```\n\nYour editor for the Python code is VS Code, with two extensions from Microsoft: Python and Jupyter. Jupyter is for notebooks, files that mix code cells with their output. Open the repo from Terminal with `code .`, so that VS Code gets the settings that direnv loaded. VS Code finds `.venv` by itself. If it does not, open the Command Palette (Cmd+Shift+P), run Python: Select Interpreter, and select `.venv/bin/python`.",
+   "body": "Run `make doctor`. It runs `doctor.py`, which tests each part of this lesson. Each line starts with one of four marks:\n\n| Mark | What to do |\n|---|---|\n| `ok` | Nothing. The part works |\n| `FAIL` | Fix it before you go on. The line under it gives the fix |\n| `warn` | It can wait. The line tells you which lesson needs the part |\n| `skip` | Nothing. You did not set up an optional part, such as an API key |\n\nFix the first `FAIL` line, then run the command again. In the first run of Zoe, Ollama was closed. The doctor had no server to ask, so it printed no line for the model at all. She opened the app, and the second run showed this:\n\n```out\n[ok  ] Ollama server          version 0.40.22 at http://localhost:11434\n[FAIL] model qwen3.5:4b       not pulled\n                              fix: ollama pull qwen3.5:4b\n```\n\nA clean report ends with `All required checks pass. You are ready.` The doctor checks the computer. It does not test your own code. Now the small program works too. You get this file, `hello_model.py`, in the next lesson, w00:\n\n```text\n$ uv run python hello_model.py\n[tokens in: 42, out: 45]\nA large language model is an artificial intelligence that learns patterns from huge amounts of text data ...\n```\n\nYour editor for the Python code is VS Code, with two extensions from Microsoft: Python and Jupyter. Jupyter is for notebooks, files that mix code cells with their output. Open the repo from Terminal with `code .`, so that VS Code gets the settings that direnv loaded. VS Code finds `.venv` by itself. If it does not, open the Command Palette (Cmd+Shift+P), run Python: Select Interpreter, and select `.venv/bin/python`.",
    "next": "Which way is right for your computer, and when do you need a key?",
    "refs": [
     {
@@ -339,10 +341,10 @@
     "expect": "A list that ends with `All required checks pass. You are ready.` The two key lines show `skip`. That is correct: you need no key. The second block prints `5` in the first window and `0` in the new window, and the history does not show the word. A real key works the same way."
    },
    "steps": [
-    11,
-    13
+    12,
+    14
    ],
-   "still": "12.97"
+   "still": "13.97"
   },
   {
    "h": "Which way is right for you?",
@@ -390,10 +392,10 @@
     "expect": "The doctor shows `skip` for Mac, Homebrew and Docker, and `warn` for direnv and Phoenix. It shows no `FAIL`. The test chat line gives the time of the first load, which can be minutes. The tests of the starter pass."
    },
    "steps": [
-    14,
-    14
+    15,
+    15
    ],
-   "still": "14.97",
+   "still": "15.97",
    "fig": {
     "id": "keypath",
     "title": "A key stays in memory, from your keyboard to the paid API",
@@ -409,10 +411,10 @@
    "body": "Each rule has a command.\n\nDo this:\n\n1. After a large update, run `make doctor`. Then a fault costs you one minute, and not one evening.\n2. Before you close VS Code, run `git status`. It must show nothing to commit.\n3. Free the memory after a lab with `ollama stop qwen3.5:4b` and `make down`. The data in the containers stays.\n4. Update with `brew upgrade` and `uv sync`, and run the check after it.\n\nDo not do this:\n\n1. Do not type `pip install`. Type `uv add`, so that the name goes into `pyproject.toml` and `uv.lock`.\n2. Do not start a second Ollama in Docker on a Mac. It gets no GPU, and it wants the same port, 11434.\n3. Do not use `git add -f .env`. The `-f` goes around `.gitignore`.\n4. Do not repair two faults at one time. You do not see which repair helped.\n\nYour turn: start with the downloads, because they take the most time. The box in part 6 is your last step.",
    "next": "Your computer is ready. Go to w00, the map of the whole course: it shows what you build with these parts.",
    "steps": [
-    15,
-    16
+    16,
+    17
    ],
-   "still": "16.97"
+   "still": "17.97"
   }
  ],
  "analogy": "A cook has the same problem every evening. The guests come at six, and then each thing in the kitchen must work. So at five, the cook goes through the kitchen with a list.\n\nThe knives are on the wall, and the cold room is cold. But the stove stays cold, so nobody can test the soup. The cook opens the gas, and then he checks the list again. Now he can taste the soup, and he finds a second fault: no salt.\n\nThe parts fit like this: the knives are the tools, the stove is the Ollama app, and the soup is the model. The cold room is the containers, and the list is `make doctor`.\n\nThe picture stops in one place. A kitchen needs its list each evening. You need yours only after a change, such as `brew upgrade` or `uv sync`.",
@@ -519,7 +521,7 @@
   "The tools run on your system: Homebrew in `/opt/homebrew`, uv for Python 3.13, and the Ollama app on the GPU.",
   "Run lesson files from the top of the repo with `uv run python wNN/file.py`. Add libraries with `uv add`.",
   "Each lab runs on the local model. You need no API key and no account.",
-  "Databases run in containers bound to 127.0.0.1. A container gets to your Mac at `host.docker.internal`.",
+  "A container is an image that runs. The databases run this way, bound to 127.0.0.1. A container gets to your Mac at `host.docker.internal`.",
   "On Linux, or on Windows with WSL, the dev container holds the tools, the model and Postgres. There the model runs on the CPU, so it is slower.",
   "A long input costs memory and time. On the test Mac, 53,000 tokens took 100 seconds and 2 GB more memory.",
   "`make doctor` checks the whole setup. Repair the first `FAIL`, then run it again. A key for a paid API stays in one shell session."
@@ -568,6 +570,17 @@
    ],
    "answer": 0,
    "why": "A file can leak through a backup, a screen share or a commit. A value in one shell session goes away when you close the window."
+  },
+  {
+   "q": "`make doctor` shows one `FAIL`: the Ollama server. You open the app and run it again. Now a `FAIL` for the model shows. What happened?",
+   "options": [
+    "The app removed the model when it started",
+    "The doctor needs two runs to test each part",
+    "Your repair broke the download of the model",
+    "The first fault hid this fault until now"
+   ],
+   "answer": 3,
+   "why": "The doctor asks the server about the model. With no server, it cannot ask, so it prints no line for the model. That is why you repair the first `FAIL` and run the command again."
   }
  ],
  "deeper": {

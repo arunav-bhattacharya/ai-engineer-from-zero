@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.studio, PART = ['Tools', 'Code folder', 'Model', 'Database'], sc;
   var body = function (b, T) {
-    var x = b.x, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, a, c) { return T.g('t' + id, a.map(function (q, i) { return T.cmd('t' + id + i, x, y + v + i * 32, q, { c: c }); }).join('')); }, RUN = ['$ uv run python', sp + 'hello_model.py'];
+    var x = b.x, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, a, c) { return T.g('t' + id, a.map(function (q, i) { return T.cmd('t' + id + i, x, y + v + i * 32, q, { c: c }); }).join('')); }, RUN = ['$ uv run python \\', '  hello_model.py'];
     return ln('a', 0, RUN) + ln('b', 64, ['zsh: command not found: uv'], D.bad) + ln('c', 112, ['$ brew install uv']) + ln('d', 144, RUN) + ln('e', 208, ['openai.APIConnectionError:', sp + 'Connection error.'], D.bad)
       + T.card2('wh', x, y + 296, b.w, 'The error does not say', 'Which part is missing?', '') + T.card2('th', x, y + 390, b.w, 'After one evening', '0 lines of code', 'bad');
   };
@@ -19,6 +19,7 @@
       + hand('hh', 68, 18, 9, T.BLUE) + hand('mm', 100, 24, 5, T.INK) + T.svg(d.disc(cx, cy, 9, T.INK, 0) + d.disc(cx, cy, 3, '#fff', 0))
       + PART.map(function (q, i) { var v = gy + Math.floor(i / 2) * (H + 12), u = x + (i % 2) * (cw + 12); return T.g('q' + i, T.svg(T.dash(u + 1, v + 1, cw - 2, H - 2, 8)) + T.row(u, v, H, '?', 34, { b: 1, c: T.MUT, w: cw, al: 'center' })) + (i === 0 || i === 2 ? part('b' + i, i, '#F6D5CB', q, 'Missing', T.CLAY, 'cross') + (i < 1 ? part('g' + i, i, '#CFE8DF', q, 'Ready', '', 'tick') : '') : '') + (i > 0 ? part('a' + i, i, '#CFE8DF', q, 'Ready', '', 'tick') : ''); }).join('');
   };
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'e1', open: 1, pair: 'zoe-night', clean: 1, dark: 1, title: 'Terminal', tag: 'Zoe, developer', sad: [3, '@stops'], three: [0], off: [6, '@set'], cue: { want: ['Your first program', [5, '@evening']], got: ['0 lines of code', [5, '@line']] }, ray: [1, '@run'], x: 494, wide: 362, panelWidth: 350, shift: { x: -88 }, big: { x: 0 }, fade: 540, end: { x: -60, y: 0, s: 1 }, body: body, panel: panel });
   var HD = [[[3, '@install']], [[3, '@install'], [4, '@shows']], [[4, '@shows'], [5, '@evening']], [[5, '@evening'], [6, '@set']], [[6, '@set']]];
   HD.forEach(function (q, i) { var a = i ? q[0] : null, z = i ? q[1] : q[0]; sc.play('h' + i, i ? { o: 0 } : {}, (a ? [[a[0], a[1], { o: 1 }, 260, -180]] : []).concat(z ? [[z[0], z[1], { o: 0 }, 180]] : [])); });
