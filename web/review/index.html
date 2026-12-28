@@ -100,6 +100,8 @@
   var TONES = [['white', 'Pure white'], ['warm', 'Warm white']];
   // Code blocks follow the theme of the page, or stay light or dark.
   var CODE_THEMES = [['page', 'As the page'], ['light', 'Light'], ['dark', 'Dark']];
+  // The colours of a command in a terminal (codebox.py, origin-site.css). oh-my-zsh has none of its own. fast: the plugin fast-syntax-highlighting; default: the plugin zsh-syntax-highlighting; catppuccin: that plugin with the theme Catppuccin Mocha
+  var CMD_THEMES = [['fast', 'Fast'], ['default', 'Standard'], ['catppuccin', 'Catppuccin'], ['off', 'Off']];
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
   var TEXT_BASE = 0.9;   // 16.2 px: the same number as --fs in origin-site.css
@@ -117,7 +119,7 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, csize: 100, codetheme: 'page', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, csize: 100, codetheme: 'page', cmdtheme: 'fast', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'Maple Mono Normal' };
   var DEF = {};
 
   /* ---------- state ---------- */
@@ -132,7 +134,10 @@
     // Inter became the default (owner): a saved Atkinson from before was the old default, not a choice, so drop it once
     if (!localStorage.getItem('origin-font-2')) { ['text', 'diagram'].forEach(function (j) { if (saved[j] === 'Atkinson Hyperlegible Next') delete saved[j]; }); localStorage.setItem('origin-font-2', '1'); }
     // Playpen Sans at 350 became the default (owner): a saved Inter or 400 was the old default (every save keeps all keys), so drop it once
-    if (!localStorage.getItem('origin-font-3')) { ['text', 'diagram', 'title'].forEach(function (j) { if (saved[j] === 'Inter') delete saved[j]; }); ['weight', 'dweight'].forEach(function (j) { if (+saved[j] === 400) delete saved[j]; }); localStorage.setItem('origin-font-3', '1'); } for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
+    if (!localStorage.getItem('origin-font-3')) { ['text', 'diagram', 'title'].forEach(function (j) { if (saved[j] === 'Inter') delete saved[j]; }); ['weight', 'dweight'].forEach(function (j) { if (+saved[j] === 400) delete saved[j]; }); localStorage.setItem('origin-font-3', '1'); }
+    // Maple Mono Normal became the default code font (owner, 2026-12-27): a saved JetBrains Mono was the old default (every save keeps all keys), so drop it once. The result is written back: without that, the old value comes back at the next visit
+    if (!localStorage.getItem('origin-code-2')) { if (saved.code === 'JetBrains Mono') { delete saved.code; localStorage.setItem(KEY, JSON.stringify(saved)); } localStorage.setItem('origin-code-2', '1'); }
+    for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
   st.title = st.text;   // titles follow the text font; a saved title from the old Mali default is dropped
   location.search.replace(/[?&]([a-z]+)=([^&]+)/g, function (_, key, v) { v = decodeURIComponent(v.replace(/\+/g, ' ')); if (valid(key, v)) st[key] = clean(key, v); });
   st.title = st.text;
@@ -143,6 +148,7 @@
     if (key === 'paper') return PAPERS.some(function (p) { return p[0] === v; });
     if (key === 'tone') return v === 'warm' || v === 'white';
     if (key === 'codetheme') return v === 'page' || v === 'light' || v === 'dark';
+    if (key === 'cmdtheme') return CMD_THEMES.some(function (c) { return c[0] === v; });
     if (key in LIMITS) { var lim = LIMITS[key], n = clean(key, v); return n === n && n >= lim[0] && n <= lim[1]; }
     if (key === 'toc') return v === 'on' || v === 'off';
     var f = info(v); return !!f && (key !== 'code' || f[1] === 'Mono');
@@ -153,7 +159,7 @@
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (root.console) console.error(e); } }); }
 
   /* ---------- font loading ---------- */
-  var loaded = { 'Inter': 1, 'JetBrains Mono': 1, 'Playpen Sans': 1 };   // the page links these three itself
+  var loaded = { 'Inter': 1, 'Maple Mono Normal': 1, 'Playpen Sans': 1 };   // the page has these three itself (Maple Mono Normal: @font-face in origin-site.css)
   function loadFont(name) {
     var f = info(name);
     if (!f || f[3] || !document.fonts) return Promise.resolve();
@@ -184,6 +190,7 @@
     if (st.csize === BASE.csize) html.style.removeProperty('--cfs'); else html.style.setProperty('--cfs', st.csize / 100);
     html.toggleAttribute('data-zero', !!SLASHED[st.code]); html.toggleAttribute('data-joined', !!JOINED[st.code]);
     if (st.codetheme === BASE.codetheme) html.removeAttribute('data-code'); else html.setAttribute('data-code', st.codetheme);
+    if (st.cmdtheme === BASE.cmdtheme) html.removeAttribute('data-cmd'); else html.setAttribute('data-cmd', st.cmdtheme);
     if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
       if (st[job] === BASE[job]) html.style.removeProperty(VARS[job]);
@@ -345,6 +352,7 @@
       if (j[0] === 'text') g.push(h('p', { class: 'o-style__note', text: 'Titles follow the text: the same font and the same change of weight.' }));
       if (j[0] === 'diagram') g.push(h('p', { class: 'o-style__note', text: 'For every label inside a figure.' }));
       if (j[0] === 'code') g.push(h('div', { class: 'o-style__row o-style__row--seg' }, [h('span', { text: 'Theme' }), seg('codetheme', CODE_THEMES)]),
+        h('div', { class: 'o-style__row o-style__row--seg o-style__row--cmd' }, [h('span', { text: 'Commands in a terminal' }), seg('cmdtheme', CMD_THEMES)]),
         h('p', { class: 'o-style__note', text: 'For code blocks. Code inside a sentence is as large as the text.' }));
       parts.groups[j[0]] = h('div', { class: 'o-style__group' }, g);
       kids.push(parts.groups[j[0]]);
@@ -360,7 +368,7 @@
   }
   function sync() {
     if (!panel) return;
-    ['theme', 'accent', 'tone', 'paper', 'codetheme'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
+    ['theme', 'accent', 'tone', 'paper', 'codetheme', 'cmdtheme'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
     parts.tab.forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === tab)); parts.groups[p[0]].hidden = p[0] !== tab; });
     for (var key in parts.sliders) {
       var p = parts.sliders[key], f = (st[key] - p.lim[0]) / (p.lim[1] - p.lim[0]);
@@ -443,7 +451,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Cpath d=%22M0 0V-10M0 0 8.7 5M0 0-8.7 5%22 stroke=%22%2317233F%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,400..800;1,400&family=Playpen+Sans:wght@100..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playpen+Sans:wght@100..800&display=swap">
 <style>:root,[data-theme="light"]{--paper:#f4ebe0;--paper-2:#f4ebe0;--sheet:#f4ebe0;--card:#f4ebe0;--card-2:#ece4d9;--stage:#f4ebe0;--pill:#f4ebe0;--next-tile:#f4ebe0;--code-bg:#ece4d9;--line:#1d1b181c;--line-soft:#1d1b181c;--line-strong:#1d1b183d;--edge:#3e3b36;--ink:#1d1b18;--ink-2:#3e3b36;--muted:#66625c;--muted-2:#66625c;--green:#e2e1cd;--green-2:#b0c79a;--green-3:#58943e;--green-tile:#e2e1cd;--green-tile-line:#1d1b181c;--violet:#e2e1cd;--violet-tile:#e2e1cd;--violet-tile-line:#1d1b181c;--orange:#e2e1cd;--mint:#e2e1cd;--sand:#e2e1cd;--rust:#d0683a;--rust-2:#d97a4f;--good:#007433;--warn:#8e5900;--bad:#af3d36;--warn-text:#8e5900;--bad-text:#af3d36;--problem-tile:#ecd6cc;--problem-line:#1d1b181c;--problem-icon:#ecd6cc;--problem-ink:#af3d36;--danger-pill:#ecd6cc;--good-ink:#007433;--diagram-ink:#211e1b;--slab-edge:#3b3631;--shadow-ink:#6b5236;--grid-line:#ada69d;--link-off:#b0a698;--arrow-muted:#a59c90;--beat:#3fa456;--slab-top-a:#f7f0e7;--slab-top-b:#f0e7dc;--slab-side-a:#ece2d5;--slab-side-b:#e3d7c8;--blue-top-a:#dfebf9;--blue-top-b:#cde0f5;--blue-side-a:#bcd3ef;--blue-side-b:#a9c5e8;--green-top-a:#e2f2d7;--green-top-b:#d1e9c2;--green-side-a:#c3e1b2;--green-side-b:#b3d79f;--orange-top-a:#fee6cc;--orange-top-b:#fcd4ad;--orange-side-a:#f9c697;--orange-side-b:#f3b47f;--yellow-top-a:#fff3d6;--yellow-top-b:#fee7b8;--yellow-side-a:#fcdb9c;--yellow-side-b:#f6cd82;--purple-top-a:#f2eaf9;--purple-top-b:#e6dbf4;--purple-side-a:#d9cbef;--purple-side-b:#cbbae6;--store-top-a:#f6f1fa;--store-top-b:#ece4f4;--store-side-a:#e2d8ee;--store-side-b:#d6c9e6;--screen-a:#e3d6f3;--screen-b:#c9b5e6;--pkt-req:#f3b47f;--pkt-back:#9fd28f;--pkt-heavy:#e8834d;--pkt-slow:#efb041;--pkt-mine:#b79ce6;--pkt-poison:#e5534b;--pkt-write:#5d5466;--pkt-ping:#f4fbef;--shadow-card:none;--shadow-pop:none;--shadow-tag:none;--shadow-ghost:none;--shadow-chip:none;--hair:#1d1b181c;--hair-strong:#1d1b183d;--accent:#5e9a44;--accent-text:#356f15;--accent-mark:#58943e;--accent-wash:#e2e1cd;--ok:#007433;--link:#356f15}
 [data-theme="dark"]{--paper:#211e1a;--paper-2:#211e1a;--sheet:#211e1a;--card:#211e1a;--card-2:#2b2823;--stage:#211e1a;--pill:#211e1a;--next-tile:#211e1a;--code-bg:#2b2823;--line:#efe6d629;--line-soft:#efe6d629;--line-strong:#efe6d64d;--edge:#c6beb0;--ink:#efe6d6;--ink-2:#c6beb0;--muted:#999388;--muted-2:#999388;--green:#343c29;--green-2:#4f633f;--green-3:#8cc46f;--green-tile:#343c29;--green-tile-line:#efe6d629;--violet:#343c29;--violet-tile:#343c29;--violet-tile-line:#efe6d629;--orange:#343c29;--mint:#343c29;--sand:#343c29;--rust:#d0683a;--rust-2:#d97a4f;--good:#53be70;--warn:#df911a;--bad:#f47c70;--warn-text:#df911a;--bad-text:#f47c70;--problem-tile:#472f29;--problem-line:#efe6d629;--problem-icon:#472f29;--problem-ink:#f47c70;--danger-pill:#472f29;--good-ink:#53be70;--diagram-ink:#211e1b;--slab-edge:#3b3631;--shadow-ink:#6b5236;--grid-line:#58534c;--link-off:#675d4f;--arrow-muted:#a59c90;--beat:#3fa456;--shadow-pop:none;--shadow-tag:none;--shadow-ghost:none;--hair:#efe6d629;--hair-strong:#efe6d64d;--accent:#8cc46f;--accent-text:#8cc46f;--accent-mark:#8cc46f;--accent-wash:#343c29;--ok:#53be70;--link:#8cc46f;--shadow-card:none;--shadow-chip:none}
 :root{--space-4:4px;--space-6:6px;--space-8:8px;--space-12:12px;--space-14:14px;--space-18:18px;--space-24:24px;--radius-card:12px;--radius-callout:10px;--radius-chip:9px;--radius-btn:8px;--radius-kbd:5px;--radius-code:4px;--radius-tag:13px;--radius-pill:10.5px;--stroke-link:1.9px;--stroke-slab:1.5px;--stroke-device:1.4px;--stroke-pill:1.3px;--stroke-off:1.6px;--font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--text-scale:1}
@@ -857,7 +865,7 @@ a.li-soon:hover { background: none; }
   --font-display: "Playpen Sans", "Inter", system-ui, sans-serif;                    /* titles and the key idea: the text font */
   --font-text: "Playpen Sans", "Inter", system-ui, sans-serif;                       /* running text, small labels, the page */
   --font-diagram: "Playpen Sans", "Inter", system-ui, sans-serif;                    /* every label inside a figure */
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;          /* code, file names, commands */
+  --font-mono: "Maple Mono Normal", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;          /* code, file names, commands */
   /* Title face fit: weight, tracking factor, extra line height, size factor. A hand-written face wants no tight
      tracking, more line height and a slightly smaller size. Set these four when you change --font-display. */
   --dw: 700; --dt: 1; --dlh: 0; --ds: 1;          /* the fit of Inter (the Sans group of origin-style.js) */
@@ -1167,6 +1175,11 @@ html[data-theme] {
   /* the old components size themselves by --text-scale (1.1 was their normal size): it follows the Origin text size */
   --text-scale: calc(1.1 * var(--fs));
 }
+/* Maple Mono Normal, the code font of the site and of the films (owner, 27 December 2026), from our own files (web/fonts, OFL 1.1). Its plain letters and its joined signs come from "calt" */
+@font-face { font-family: "Maple Mono Normal"; font-weight: 400; font-display: swap; src: url("/fonts/maple-mono-normal-400.woff2") format("woff2"); }
+@font-face { font-family: "Maple Mono Normal"; font-weight: 500; font-display: swap; src: url("/fonts/maple-mono-normal-500.woff2") format("woff2"); }
+@font-face { font-family: "Maple Mono Normal"; font-weight: 600; font-display: swap; src: url("/fonts/maple-mono-normal-600.woff2") format("woff2"); }
+@font-face { font-family: "Maple Mono Normal"; font-weight: 700; font-display: swap; src: url("/fonts/maple-mono-normal-700.woff2") format("woff2"); }
 /* the size of code blocks: its own slider in the Style menu, not the text size (owner, 2026-12-26). 1 is 14 px; before, code followed the text at 12.6 px */
 :root { --cfs: 1; }
 
@@ -1241,17 +1254,76 @@ mark { background: linear-gradient(transparent 12%, var(--accent-wash) 12%, var(
 .tryit__expect { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-2); background: var(--good-wash); font-size: calc(16px * var(--fs)); line-height: 1.55; }
 .tryit__expect b { color: var(--good); }
 
-/* code: the IntelliJ Islands look. A frame holds a bar and one island with the code. */
-.code { margin: var(--s-5) 0; padding: 0 6px 6px; border-radius: var(--r-3); background: var(--c-frame); color: var(--c-fg); }
-.code__bar { min-height: 40px; align-items: center; padding: 0 2px 0 10px; font: 500 calc(12.5px * var(--cfs))/1.3 var(--font-mono); color: var(--c-dim); }
-.code__bar span { color: var(--c-dim); }
-.code__tab { color: var(--c-fg); font-weight: 600; }
-.code .code__bar :is(b, strong, .code__tab) { color: var(--c-fg); }   /* the title takes the colour of the block, not of the text around it */
-.code pre { padding: var(--s-3) var(--s-4); border-radius: 10px; background: var(--c-bg); font: 400 calc(14px * var(--cfs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
-/* a block with no bar (fenced code in the text): the same island in the same frame, so it also shows on paper of its own colour */
-pre.cx { padding: var(--s-2) var(--s-3); border: 6px solid var(--c-frame); border-radius: var(--r-3); background: var(--c-bg); font: 400 calc(14px * var(--cfs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
-/* its words take the colours of the block. The rule for code inside a sentence gave them the ink of the page: dark on dark with another code theme */
-pre.cx code { color: inherit; font: inherit; font-variant-ligatures: none; }
+/* ================= code and terminals (redo/pipeline/codebox.py makes the markup) =================
+   Code: the editor of IntelliJ IDEA in the theme Islands. The values come from its theme files (ManyIslandsLight, ManyIslandsDark and the two editor schemes). A frame (the window), one island with the arc of the
+   IDE, the tab of the file in the island, a line under it, the numbers of the lines, and the line of the caret where the text speaks about one line. */
+:root, html[data-code="light"] :is(.code, pre.cx) {
+  --c-edge: #E9EAEE; --c-tab: #E3EBFE; --c-tab-line: #A7C5FF; --c-tab-fg: #000000; --c-gut: #AEB3C2; --c-gut-at: #767A8A; --c-tag: #0033B3; --c-prop: #083080;
+  --i-blue: #3574F0; --i-orange: #E66D17; --i-green: #208A3C; --i-purple: #834DF0; --i-grey: #6C707E;
+}
+html[data-theme="dark"], html[data-code="dark"] :is(.code, pre.cx) {
+  --c-edge: #26282C; --c-tab: #233558; --c-tab-line: #2E4D89; --c-tab-fg: #D1D3D9; --c-gut: #4B5059; --c-gut-at: #A1A3AB; --c-tag: #D5B778; --c-prop: #CF8E6D;
+  --i-blue: #548AF7; --i-orange: #E08855; --i-green: #57965C; --i-purple: #A571E6; --i-grey: #CED0D6;
+}
+.code { margin: var(--s-5) 0; padding: 6px; border-radius: 16px; background: var(--c-frame); color: var(--c-fg); }
+.code__bar { position: relative; display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 12px; min-height: 40px; padding: 5px 42px 5px 6px; font: 500 calc(12.5px * var(--cfs))/1.3 var(--font-mono); color: var(--c-dim); }
+.code__tab { min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+.code .code__bar .code__tab { color: var(--c-tab-fg); font-weight: 400; }
+.code pre, .code__run pre, pre.cx { font: 400 calc(14px * var(--cfs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
+.code pre code, .code__run pre code, pre.cx code { color: inherit; font: inherit; font-variant-ligatures: none; padding: 0; background: none; border-radius: 0; }   /* the rule for code inside a sentence gave it the ink of the page */
+.isle .code__bar { background: var(--c-bg); border-bottom: 1px solid var(--c-edge); border-radius: 10px 10px 0 0; }
+.isle .code__tab { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px 3px 8px; border: 1px solid var(--c-tab-line); border-radius: 8px; background: var(--c-tab); }
+.isle .code__tab::before { content: ""; flex: none; width: 16px; height: 16px; background: var(--fic, var(--i-grey)); -webkit-mask: var(--fi) center / 16px no-repeat; mask: var(--fi) center / 16px no-repeat; }
+.isle > pre { --top: 9px; display: flex; padding: var(--top) 0 11px; border-radius: 0 0 10px 10px; background: linear-gradient(var(--c-line) 0 0) 0 calc(var(--top) + var(--at, -9) * 1lh) / 100% 1lh no-repeat local, var(--c-bg); }
+.isle .ln { position: sticky; left: 0; flex: none; height: max-content; padding: 0 13px 0 15px; text-align: right; white-space: pre; color: var(--c-gut); user-select: none; -webkit-user-select: none; background: linear-gradient(var(--c-line) 0 0) 0 calc(var(--at, -9) * 1lh) / 100% 1lh no-repeat, var(--c-bg); }
+.isle .ln b { font-weight: 400; color: var(--c-gut-at); }
+.isle > pre > code { flex: 1 0 auto; padding-right: 16px; }
+.code__note { margin: 0; padding: 8px 12px 4px; font: 400 calc(14px * var(--fs))/1.5 var(--font-text); color: var(--c-dim); overflow-wrap: anywhere; }
+/* a small sign for the kind of the file, in the line style of the IDE */
+.isle { --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 2.5h9v11h-9zM6 5.700h4M6 8h4M6 10.300h2.500'/%3E%3C/svg%3E"); }
+.isle:is([data-lang="html"], [data-lang="xml"]) { --fic: var(--i-orange); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.700 4.500 1.500 8l3.200 3.500M11.300 4.500 14.500 8l-3.200 3.500M9.200 3.300 6.800 12.700'/%3E%3C/svg%3E"); }
+.isle[data-lang="yaml"] { --fic: var(--i-purple); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 3.500h5M5.500 8h8M5.500 12.500h6M2.700 8h.01M2.700 12.500h.01'/%3E%3C/svg%3E"); }
+.isle[data-lang="dockerfile"] { --fic: var(--i-blue); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6.200h1.900v1.700H3zM5.300 6.200h1.900v1.700H5.300zM7.600 6.200h1.900v1.700H7.600zM5.300 4.100h1.900v1.700H5.300zM7.600 4.100h1.900v1.700H7.600zM7.600 2h1.900v1.700H7.600zM1 8.400h10.600c.9 0 1.500-.3 1.800-.8-.5-.7-.5-1.600.1-2.300.6.4 1 .9 1.100 1.500.5-.1 1 0 1.400.2-.3.9-1.100 1.300-2.100 1.300C12.900 11.600 10.500 13.500 6.700 13.500 3 13.500 1 11.700 1 8.400z'/%3E%3C/svg%3E"); }
+.isle[data-lang="json"] { --fic: var(--i-orange); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2.500c-1.700 0-2 .8-2 2v1.700C4 7.300 3.500 8 2.500 8 3.500 8 4 8.700 4 9.800v1.700c0 1.200.3 2 2 2M10 2.500c1.700 0 2 .8 2 2v1.700c0 1.100.5 1.800 1.500 1.800-1 0-1.500.7-1.500 1.800v1.700c0 1.200-.3 2-2 2'/%3E%3C/svg%3E"); }
+.isle:is([data-lang="python"], [data-lang="java"], [data-lang="kotlin"], [data-lang="bash"], [data-lang="javascript"], [data-lang="makefile"]) { --fic: var(--i-green); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 4 6.500 8l-4 4M8.500 12.500h5'/%3E%3C/svg%3E"); }
+.isle[data-lang="sql"] { --fic: var(--i-blue); --fi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cellipse cx='8' cy='4' rx='5' ry='2'/%3E%3Cpath d='M3 4v8c0 1.100 2.200 2 5 2s5-.9 5-2V4M3 8c0 1.100 2.200 2 5 2s5-.9 5-2'/%3E%3C/svg%3E"); }
+/* what the IDE colours in another way in some languages. lesson.css has the rules for Python, Kotlin and Java */
+.isle[data-lang="yaml"] .nt { color: var(--c-kw); } .isle[data-lang="yaml"] .nv { color: inherit; }
+.isle[data-lang="html"] :is(.nt, .cp) { color: var(--c-tag); } .isle[data-lang="xml"] :is(.nt, .cp) { color: var(--c-tag); }
+.isle[data-lang="dockerfile"] .s { color: inherit; } .isle:is([data-lang="toml"], [data-lang="properties"]) .na { color: var(--c-prop); }
+/* a text that is no code (a small drawing in letters): a quiet box with no numbers. It wraps, so a long line stays in the column */
+pre.cx { padding: var(--s-3) var(--s-4); border: 6px solid var(--c-frame); border-radius: 16px; background: var(--c-bg); }
+pre.cx[data-lang="text"]:not(.grid) { white-space: pre-wrap; overflow-wrap: anywhere; }   /* .grid: columns made with spaces. They scroll, or the columns break */
+/* the words of a model or a person: normal text */
+.answer { margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-2); background: var(--sheet); }
+.answer > :first-child { margin-top: 0; } .answer > :last-child { margin-bottom: 0; }
+
+/* Terminals: oh-my-zsh with its default theme, robbyrussell. The same dark look on each page theme and with each code theme */
+.code.zsh, .code__run, html[data-code] :is(.code.zsh, .code__run) {
+  --c-frame: #2B2D31; --c-bg: #15171A; --c-fg: #E9EBEE; --c-dim: #A3A8B0; --c-line: #2D3744; --c-tab-fg: #E9EBEE; color-scheme: dark;
+  --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60; --ij-builtin: #8888C6; --ij-self: #94558D; --ij-magic: #B200B2; --ij-esc: #CF8E6D;   /* Python words in a session with >>> */
+  --t-green: #3FD36B; --t-cyan: #3CCFE0; --t-blue: #5C9DFF; --t-red: #FF6B62; --t-yellow: #E9CF5E; --t-magenta: #D392F0; --t-dim: #808792; --t-var: #87D75F;
+}
+.zsh .code__tab { display: flex; align-items: center; gap: 12px; padding-left: 6px; }
+.zsh .code__tab::before { content: ""; flex: none; width: 52px; height: 12px; background: radial-gradient(circle at 6px 6px, #FF5F57 5.5px, transparent 6px), radial-gradient(circle at 26px 6px, #FEBC2E 5.5px, transparent 6px), radial-gradient(circle at 46px 6px, #28C840 5.5px, transparent 6px); }
+.code__bar .code__sh { flex: none; margin-left: auto; color: var(--c-dim); font-weight: 400; white-space: nowrap; }
+.zsh > pre, .code__run pre { padding: var(--s-3) var(--s-4); border-radius: 10px; background: var(--c-bg); }
+.code__run { position: relative; margin-top: 6px; border-radius: 10px; background: var(--c-bg); } .code__run pre { max-height: none; padding: 9px 44px 9px 15px; }
+.tl { display: block; } .tl.rem { color: var(--t-dim); white-space: pre-wrap; } .tl.cmd { white-space: pre-wrap; } .out .tl { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl .w { display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: top; } .tl .w.long { display: inline; }   /* a very long word breaks where the line ends, so the sign after it does not stand alone */
+.ps1, .ps1 i, .tl .py { font-style: normal; user-select: none; -webkit-user-select: none; }
+.ps1::before { content: "\279C\00a0\00a0"; color: var(--t-green); font-weight: 700; } .tl.bad > .ps1::before { color: var(--t-red); }
+.ps1 .dir::before { content: attr(data-t) " "; color: var(--t-cyan); }
+.ps1 .git::before { content: "git:("; color: var(--t-blue); font-weight: 700; } .ps1 .git i::before { content: attr(data-t); color: var(--t-red); font-weight: 700; } .ps1 .git::after { content: ") "; color: var(--t-blue); font-weight: 700; }
+.tl .py::before { content: attr(data-t); color: var(--t-dim); }
+@media (max-width: 640px) { .ps1 .git { display: none; } .isle .ln { padding: 0 9px 0 8px; } .isle > pre > code { padding-right: 10px; } }   /* a phone has about 36 letters in a line: the arrow and the folder stay */
+/* The words of a command. oh-my-zsh colours only the prompt; a plugin colours the command. "Fast" is fast-syntax-highlighting as it comes (the choice of the owner), "Standard" is zsh-syntax-highlighting,
+   "Catppuccin" is that plugin with the theme Catppuccin Mocha. data-cmd on <html>: the Style menu */
+.tl :is(.z-cmd, .z-pre) { color: var(--t-green); } .tl :is(.z-sc, .z-res, .z-str) { color: var(--t-yellow); } .tl :is(.z-opt, .z-dol) { color: var(--t-cyan); } .tl :is(.z-path, .z-sub) { color: var(--t-magenta); }
+.tl .z-dir { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } .tl .z-var { color: var(--t-var); } .tl .z-glob { color: var(--t-blue); font-weight: 700; } .tl .z-com { color: var(--t-dim); }
+html[data-cmd="default"] .tl { & .z-pre { text-decoration: underline; } & .z-red { color: var(--t-yellow); } & :is(.z-opt, .z-sc, .z-var) { color: inherit; } & .z-glob { font-weight: inherit; } & .z-path { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+html[data-cmd="catppuccin"] .tl.cmd { color: #CDD6F4; & :is(.z-cmd, .z-pre, .z-res) { color: #A6E3A1; } & .z-pre { font-style: italic; } & .z-opt { color: #FAB387; } & .z-str { color: #F9E2AF; } & .z-sep { color: #F38BA8; } & :is(.z-sc, .z-var, .z-dol, .z-glob, .z-red, .z-sub, .z-path) { color: inherit; } & .z-path { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } & .z-com { color: #585B70; } }
+html[data-cmd="off"] .tl :is(.z-cmd, .z-pre, .z-sc, .z-res, .z-red, .z-str, .z-opt, .z-var, .z-dol, .z-glob, .z-sub, .z-path) { color: inherit; text-decoration: none; font-weight: inherit; }
 
 /* the end of the lesson and the pager: no rule, space only */
 .main > .endcard { border-top: 0; padding-top: 0; }
@@ -1408,16 +1480,15 @@ html[data-joined] :is(code, pre, kbd, .code__bar) { font-variant-ligatures: norm
 .cpy .b { display: none; }
 .cpy.is-done .a { display: none; }
 .cpy.is-done .b { display: block; stroke: var(--c-str); }
-.code__bar { position: relative; padding-right: 40px; }
-.code__bar .cpy { position: absolute; top: 5px; right: 3px; }
+.code__bar .cpy, .code__run > .cpy { position: absolute; top: calc(50% - 15px); right: 5px; }
+.isle .code__bar .cpy:hover { background: var(--c-edge); }
+.o-style__row--cmd { grid-template-columns: minmax(0, 1fr); gap: 6px; }   /* a long name and four choices: the name goes over them */
 .has-cpy { position: relative; }
 .has-cpy > .cpy { position: absolute; top: 10px; right: 10px; background: var(--c-bg); }
 .has-cpy > .cpy:hover { background: var(--c-frame); }
 .has-cpy > pre, .has-cpy > pre.cx { padding-right: 44px; }
 .cxw { margin: var(--s4) 0; }
 .cxw > pre.cx { margin: 0; }
-/* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
-pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media print { .cpy { display: none; } }
 /* Scroll bars, on every page: slim, in the hairline colour, with no track, light and dark. The side rails of a lesson
    hide theirs at rest (lesson.css). scrollbar-width must be auto, or the browser ignores the ::-webkit-scrollbar rules. */
@@ -1445,6 +1516,22 @@ html { scrollbar-color: var(--hair-2) transparent; }
 [data-theme="dark"] .ido-cap text{ fill: #C7D3E8; }
 [data-theme="dark"] .iso-ring{ fill: #27457F; stroke: #6EA2FF; }
 
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
 
 .sp { max-width: calc(700px + 44px); margin: 0 auto; padding: 40px 22px 64px; }
 .sp h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -.3px; }
@@ -1505,8 +1592,7 @@ html { scrollbar-color: var(--hair-2) transparent; }
 .gl-in { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
 @media (max-width: 560px) { .sp p, .sp li, .gl dt, .gl dd { font-size: calc(17px * var(--tz, 1)); } .sp .lead { font-size: calc(18px * var(--tz, 1)); } }
 /* the result of a project review: a mark, then the words; the marks have words, so colour is not the only sign */
-.rv-cmd { margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--sheet, rgba(23,35,63,.05)); overflow-x: auto; font-size: 14px; line-height: 1.5; }
-.sp .rv-cmd code { background: none; padding: 0; }
+.sp .code { margin: 10px 0 0; } .sp .code__run { margin-top: 10px; } .sp :is(.code, .code__run) pre { margin: 0; overflow-x: auto; } .sp :is(.code, .code__run) pre code { padding: 0; background: none; font: inherit; color: inherit; }
 .rv-steps li + li { margin-top: 14px; }
 .rv-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 18px 0 0; }
 .rv-go .ido-btn svg { flex: none; }
@@ -4711,8 +4797,8 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
 <p>The page reads the files in this browser. It sends nothing and keeps nothing.</p>
 <ol class="rv-steps">
 <li>Copy <code>helper/review/examples/strong.json</code> to <code>submission.json</code>. Set each item to what your project has. In <code>evidence</code>, put the paths of your own result files. Then commit the file.</li>
-<li>Run the review on a clean copy of your project.<pre class="rv-cmd"><code>REVIEW_CLEAN=1 bash helper/review/review.sh review-out submission.json</code></pre></li>
-<li>Save the points as a file.<pre class="rv-cmd"><code>uv run python helper/review/rubric.py submission.json --json &gt; review-out/score.json</code></pre></li>
+<li>Run the review on a clean copy of your project.<div class="code__run"><pre><code><span class="tl cmd"><i class="ps1"><i class="dir" data-t="ai-from-zero-labs"></i><i class="git"><i data-t="main"></i></i></i><span class="w">REVIEW_CLEAN=1</span> <span class="w z-cmd">bash</span> <span class="w z-path">helper/review/review.sh</span> <span class="w">review-out</span> <span class="w z-path">submission.json</span></span></code></pre></div></li>
+<li>Save the points as a file.<div class="code__run"><pre><code><span class="tl cmd"><i class="ps1"><i class="dir" data-t="ai-from-zero-labs"></i><i class="git"><i data-t="main"></i></i></i><span class="w z-cmd">uv</span> <span class="w">run</span> <span class="w">python</span> <span class="w z-path">helper/review/rubric.py</span> <span class="w z-path">submission.json</span> <span class="w z-opt">--json</span> <span class="w z-red">&gt;</span> <span class="w z-path">review-out/score.json</span></span></code></pre></div></li>
 <li>Open <code>REVIEW_REPORT.md</code> and <code>score.json</code> from the folder <code>review-out</code>.</li>
 </ol>
 <div class="rv-go"><button class="ido-btn ido-btn--pop" type="button" id="rvOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>Open the two files</button><input type="file" id="rvFile" multiple accept=".md,.json,text/markdown,application/json" aria-label="The report and the score" hidden><span id="rvSay" role="status"></span></div>
