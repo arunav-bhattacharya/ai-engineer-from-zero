@@ -105,182 +105,224 @@ Then the harness writes: failed, do not guess the data.
 00:03:00.421 --> 00:03:04.924
 Without this word, a model can invent an amount, and it sounds just as sure.
 
-00:03:07.124 --> 00:03:11.781
+00:03:07.124 --> 00:03:11.652
 Now the circle. The harness keeps a list of each call that gave a result.
 
-00:03:12.481 --> 00:03:17.811
-The model asks for a rule that is already in the list. The harness does not run this call again.
+00:03:12.352 --> 00:03:17.392
+One line of this list has two parts: the name of the tool, and what the call asks for.
 
-00:03:18.511 --> 00:03:22.243
-It answers: you already have this, so write the report.
+00:03:18.092 --> 00:03:22.815
+Follow one run. First, the model asks for the rule about late fees.
 
-00:03:22.943 --> 00:03:26.971
+00:03:23.515 --> 00:03:27.924
+The list is empty, so the tool runs. Then this call goes into the list.
+
+00:03:28.624 --> 00:03:33.160
+Next, the model asks for the rule about returned payments. Is this a repeat?
+
+00:03:35.460 --> 00:03:41.277
+No. The tool is the same, but the rule is not. So it runs, and the list gets line two.
+
+00:03:41.977 --> 00:03:45.791
+Now the model asks for the rule about late fees one more time.
+
+00:03:46.491 --> 00:03:52.072
+The same tool and the same rule: this call is in line one. So the tool does not run.
+
+00:03:55.072 --> 00:03:58.378
+The harness answers: you already have this, so write the report.
+
+00:03:59.078 --> 00:04:03.199
 But a text is only a request, and the model can ask again.
 
-00:03:27.671 --> 00:03:33.301
-So after two repeats, the harness takes the tools away. Now the model can only write.
+00:04:03.899 --> 00:04:09.980
+So after two repeats in one run, the harness takes the tools away. Now the model can only write.
 
-00:03:34.001 --> 00:03:38.527
-A call that failed is not in the list. It can run again, because a second try can work.
+00:04:11.280 --> 00:04:16.796
+A failed call is different. Say that the tool for the bill hangs, and no data comes back.
 
-00:03:40.727 --> 00:03:44.909
+00:04:17.496 --> 00:04:21.934
+This call is not in the list. It can run again, because a second try can work.
+
+00:04:24.134 --> 00:04:28.316
 A long run can also stop in the middle, for example when the server starts again.
 
-00:03:45.609 --> 00:03:50.764
+00:04:29.016 --> 00:04:34.171
 So before each call to the model, the harness writes all that it knows into a file.
 
-00:03:51.464 --> 00:03:56.169
+00:04:34.871 --> 00:04:39.576
 In the file are the messages, the results of the tools, and the used tokens.
 
-00:03:56.869 --> 00:04:00.729
+00:04:40.276 --> 00:04:44.136
 A new program reads the file, and it goes on at the open call.
 
-00:04:01.429 --> 00:04:07.181
+00:04:44.836 --> 00:04:50.588
 The calls before it do not run again. Only the open call runs a second time.
 
-00:04:07.881 --> 00:04:13.074
+00:04:51.288 --> 00:04:56.481
 But a tool that writes, such as a payment, needs more: a key that stops the second payment.
 
-00:04:15.274 --> 00:04:21.497
+00:04:58.681 --> 00:05:04.904
 What if the program stops while it writes the file? Half a file stays, and nobody can read it.
 
-00:04:22.197 --> 00:04:24.842
+00:05:05.604 --> 00:05:08.249
 So the harness never writes into the good file.
 
-00:04:25.542 --> 00:04:29.600
+00:05:08.949 --> 00:05:13.006
 It writes a new file beside it, and the old one stays as it is.
 
-00:04:30.300 --> 00:04:34.374
+00:05:13.706 --> 00:05:17.781
 Only when the new file is complete, it takes the place of the old one.
 
-00:04:35.074 --> 00:04:41.144
+00:05:18.481 --> 00:05:24.551
 This swap is one step: it happens fully, or not at all. The word for this is atomic.
 
-00:04:41.844 --> 00:04:44.282
+00:05:25.251 --> 00:05:27.689
 So at each moment, one good file is there.
 
-00:04:46.482 --> 00:04:51.380
+00:05:29.889 --> 00:05:34.787
 Mia now has four questions for her harness. Question one: does the circle stop?
 
-00:04:52.080 --> 00:04:55.244
+00:05:35.487 --> 00:05:38.651
 She runs one case that went in a circle before.
 
-00:04:55.944 --> 00:05:01.082
+00:05:39.351 --> 00:05:44.489
 In the first call, the model asks for six things, and in the second one for the missing bill.
 
-00:05:01.782 --> 00:05:06.431
+00:05:45.189 --> 00:05:49.838
 In the third call, it asks for two rules again. The harness runs neither of them.
 
-00:05:07.131 --> 00:05:11.056
+00:05:50.538 --> 00:05:54.463
 So the fourth call comes without tools, and the model writes its report.
 
-00:05:11.756 --> 00:05:14.608
+00:05:55.163 --> 00:05:58.015
 The circle is gone: four calls, and the run ends.
 
-00:05:16.808 --> 00:05:22.361
+00:06:00.215 --> 00:06:05.768
 Question two: what is lost in a crash? Mia makes one herself, in a new run.
 
-00:05:23.061 --> 00:05:26.875
+00:06:06.468 --> 00:06:10.282
 Her test ends the program in the third call, with no warning.
 
-00:05:27.575 --> 00:05:30.902
+00:06:10.982 --> 00:06:14.309
 Then she starts it again with one more word: resume.
 
-00:05:31.602 --> 00:05:35.357
+00:06:15.009 --> 00:06:18.764
 The first two calls come from the file, and only the third one runs again.
 
-00:05:36.057 --> 00:05:39.475
+00:06:19.464 --> 00:06:22.882
 Almost half of the tokens were already paid, and she keeps them.
 
-00:05:40.175 --> 00:05:44.918
+00:06:23.582 --> 00:06:28.325
 A crash test is a normal test. Write it on the day when you write the save.
 
-00:05:47.118 --> 00:05:53.200
+00:06:30.525 --> 00:06:36.724
 Question three: do all runs end? Mia runs the same twelve cases again, three times each.
 
-00:05:53.900 --> 00:05:57.809
+00:06:37.424 --> 00:06:41.632
 Yes. Before, fourteen runs stopped in the circle. Now it is zero.
 
-00:05:58.509 --> 00:06:02.464
+00:06:42.332 --> 00:06:47.118
 Question four: are the answers right? The right ones go from seven to nine.
 
-00:06:03.364 --> 00:06:06.030
+00:06:47.818 --> 00:06:50.269
 And the wrong ones go from fifteen to twenty-seven.
 
-00:06:07.330 --> 00:06:10.456
+00:06:53.069 --> 00:06:57.958
+The model did not get worse. So why are more runs wrong? Count where the runs went.
+
+00:06:58.658 --> 00:07:04.358
+Before: seven right, fifteen wrong, and fourteen stopped. Together, this is thirty-six.
+
+00:07:05.058 --> 00:07:10.566
+Now: nine right, twenty-seven wrong, and none stopped. Again, this is thirty-six.
+
+00:07:11.266 --> 00:07:15.893
+So the fourteen runs moved. The right group has two more. How many more has the wrong group?
+
+00:07:18.193 --> 00:07:20.609
+Twelve more. Two and twelve make fourteen.
+
+00:07:22.109 --> 00:07:25.011
 Most of the runs that stopped before now end with a wrong report.
 
-00:06:11.156 --> 00:06:15.848
+00:07:25.711 --> 00:07:29.334
+The harness changed how a run ends. It gave the model no new fact.
+
+00:07:30.534 --> 00:07:34.280
+And a model with no tools must write a report, also when it is not ready.
+
+00:07:34.980 --> 00:07:39.599
 So Mia does not give this version to customers. She writes both numbers into the pull request.
 
-00:06:18.048 --> 00:06:21.817
+00:07:41.799 --> 00:07:45.568
 Why is this worse than before? Follow two runs to the end.
 
-00:06:22.517 --> 00:06:28.081
+00:07:46.268 --> 00:07:51.832
 The first one stops at a limit. A person gets the case, and the customer waits a little longer.
 
-00:06:28.781 --> 00:06:34.331
+00:07:52.532 --> 00:07:58.081
 The second one says: no payment found. This is wrong, and the letter goes to the customer.
 
-00:06:35.031 --> 00:06:39.667
+00:07:58.781 --> 00:08:03.417
 For the harness, this second run is good: it has an end and a report.
 
-00:06:40.367 --> 00:06:44.043
+00:08:04.117 --> 00:08:07.794
 It cannot know if the report is right, because it never reads it.
 
-00:06:44.743 --> 00:06:49.479
+00:08:08.494 --> 00:08:13.229
 So one part is missing: a check that compares each report with the data of the bank.
 
-00:06:51.679 --> 00:06:55.706
+00:08:15.429 --> 00:08:19.457
 When do you need a harness? Look at what your code does around the model.
 
-00:06:56.406 --> 00:07:01.645
+00:08:20.157 --> 00:08:25.395
 One question, one answer, no tools? A time limit for the call is enough.
 
-00:07:02.345 --> 00:07:08.460
+00:08:26.095 --> 00:08:32.211
 A model that calls tools in a loop? Take the limits, the clear failed, and the stop for repeats.
 
-00:07:09.160 --> 00:07:14.193
+00:08:32.911 --> 00:08:37.944
 A run of many minutes, or a run that waits for a person? Save it before each call.
 
-00:07:14.893 --> 00:07:19.711
+00:08:38.644 --> 00:08:43.462
 A result that goes out with no person between? Add a check, or let a person read it.
 
-00:07:21.911 --> 00:07:24.627
+00:08:45.662 --> 00:08:48.378
 A few rules keep a long run safe.
 
-00:07:25.327 --> 00:07:29.589
+00:08:49.078 --> 00:08:53.339
 Set the limits in code, because a text in the prompt is only a request.
 
-00:07:30.289 --> 00:07:34.060
+00:08:54.039 --> 00:08:57.811
 Tell the model when a tool failed, because it fills a gap with a guess.
 
-00:07:34.760 --> 00:07:39.764
+00:08:58.511 --> 00:09:03.515
 Test the crash yourself, because a save that nobody tested often does not work.
 
-00:07:40.464 --> 00:07:45.048
+00:09:04.215 --> 00:09:08.798
 Do not count only the runs that end, because a wrong answer also ends.
 
-00:07:45.748 --> 00:07:49.282
+00:09:09.498 --> 00:09:13.033
 Do not save only at the end, because the crash comes before.
 
-00:07:49.982 --> 00:07:54.301
+00:09:13.733 --> 00:09:18.051
 Do not run a payment again without a key, because the customer can pay two times.
 
-00:07:56.501 --> 00:07:58.084
+00:09:20.251 --> 00:09:21.835
 Look at the whole picture one more time.
 
-00:07:58.784 --> 00:08:05.199
+00:09:22.535 --> 00:09:28.949
 The harness goes around the loop: limits, a clear failed, a stop for repeats, and a saved state.
 
-00:08:05.899 --> 00:08:09.998
+00:09:29.649 --> 00:09:33.748
 Each run now has an end, and a crash costs only the open call.
 
-00:08:10.698 --> 00:08:16.779
+00:09:34.448 --> 00:09:40.530
 But the board has two sides. Always read both: how many runs end, and how many are right.
 
-00:08:17.479 --> 00:08:21.682
+00:09:41.230 --> 00:09:45.432
 Now start the harness of this lesson, and end the program in the third call.
 
-00:08:22.382 --> 00:08:25.822
+00:09:46.132 --> 00:09:49.572
 Then resume it, and find the two calls that came from the file.

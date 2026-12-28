@@ -26,9 +26,10 @@
  "limits": [
   "A cook tastes the food, but no part of this harness reads the answer. Step 4 says it.",
   "All counts are real runs of the course: 12 cases, 3 times each, with qwen3.5:4b. The trace in step 10 and the crash in step 11 are real runs of one case.",
-  "The bank, the customer and the letter are invented."
+  "The bank, the customer and the letter are invented.",
+  "The run in step 7 is an example, in the form of the real calls. Step 14 compares the totals: one single run can change in each direction."
  ],
- "poster": "7.5",
+ "poster": "8.3",
  "view": {
   "open": [
    1
@@ -37,41 +38,42 @@
    3
   ],
   "job": [
-   10,
-   12
+   11,
+   13
   ],
   "when": [
-   14
+   16
   ],
   "dos": [
-   15
+   17
   ],
   "where": [
    2,
-   10,
    11,
-   12
+   12,
+   13
   ],
   "hard": {
    "what the model reads when a tool fails": [
     6
    ],
    "why a text does not stop the circle": [
-    7
+    7,
+    8
    ],
    "how a file survives a crash": [
-    8,
     9,
-    11
+    10,
+    12
    ],
    "why more runs end and more are wrong": [
-    12,
-    13
+    13,
+    14,
+    15
    ]
   }
  },
  "say": {},
- "fine": [],
  "steps": [
   {
    "title": "The repair that made it worse",
@@ -150,16 +152,36 @@
    ]
   },
   {
-   "title": "The same call again",
-   "picture": "A list of calls. A call that is already in the list goes back. After two repeats, the tools go away, and the model must write.",
+   "title": "How does code know a repeat?",
+   "picture": "The list of the harness with two columns: tool, and what it asks for. Line 1: get_policy, late-fees. Line 2: get_policy, returned-payments. A third call, get_policy late-fees, comes from the model, moves along the lines and stops at line 1: the same. The tool stays grey.",
    "lines": [
     "Now the circle. The harness keeps a list of each call that gave a result.",
-    "The model asks for a rule that is already in the list. The harness does not run this call again.",
-    "It answers: you already have this, so write the report.",
+    "One line of this list has two parts: the name of the tool, and what the call asks for.",
+    "Follow one run. First, the model asks for the rule about late fees.",
+    "The list is empty, so the tool runs. Then this call goes into the list.",
+    "Next, the model asks for the rule about returned payments. Is this a repeat?",
+    "No. The tool is the same, but the rule is not. So it runs, and the list gets line two.",
+    "Now the model asks for the rule about late fees one more time.",
+    "The same tool and the same rule: this call is in line one. So the tool does not run."
+   ],
+   "more": {
+    "5": 1.6,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "After two repeats, no tools",
+   "picture": "The harness sends its short text to the model. A counter for repeats goes to 1, then to 2. Then the tools go away, and only the block “write” stays. Below, a call of get_bill hangs: no line in the list. The second try works, and only then the line comes in.",
+   "lines": [
+    "The harness answers: you already have this, so write the report.",
     "But a text is only a request, and the model can ask again.",
-    "So after two repeats, the harness takes the tools away. Now the model can only write.",
-    "A call that failed is not in the list. It can run again, because a second try can work."
-   ]
+    "So after two repeats in one run, the harness takes the tools away. Now the model can only write.",
+    "A failed call is different. Say that the tool for the bill hangs, and no data comes back.",
+    "This call is not in the list. It can run again, because a second try can work."
+   ],
+   "more": {
+    "3": 0.6
+   }
   },
   {
    "title": "Save before each call",
@@ -187,7 +209,7 @@
   },
   {
    "title": "The full job: does the circle stop?",
-   "picture": "The list of the job with four questions, and the terminal with one real run, call by call.",
+   "picture": "The list of the job with four questions, and the terminal with one real run, call by call. The terminal shows the real command: uv run python -m w15.d2_harness C-02.",
    "lines": [
     "Mia now has four questions for her harness. Question one: does the circle stop?",
     "She runs one case that went in a circle before.",
@@ -216,10 +238,28 @@
     "Question three: do all runs end? Mia runs the same twelve cases again, three times each.",
     "Yes. Before, fourteen runs stopped in the circle. Now it is zero.",
     "Question four: are the answers right? The right ones go from seven to nine.",
-    "And the wrong ones go from fifteen to twenty-seven.",
-    "Most of the runs that stopped before now end with a wrong report.",
-    "So Mia does not give this version to customers. She writes both numbers into the pull request."
+    "And the wrong ones go from fifteen to twenty-seven."
    ]
+  },
+  {
+   "title": "Where did the fourteen runs go?",
+   "picture": "Two rows of thirty-six cells. Before: 7 right, 15 wrong, 14 stopped. Now: 9 right, 27 wrong, 0 stopped. The fourteen grey cells leave the first row: two land at right, twelve at wrong. Under each row: together 36.",
+   "lines": [
+    "The model did not get worse. So why are more runs wrong? Count where the runs went.",
+    "Before: seven right, fifteen wrong, and fourteen stopped. Together, this is thirty-six.",
+    "Now: nine right, twenty-seven wrong, and none stopped. Again, this is thirty-six.",
+    "So the fourteen runs moved. The right group has two more. How many more has the wrong group?",
+    "Twelve more. Two and twelve make fourteen.",
+    "Most of the runs that stopped before now end with a wrong report.",
+    "The harness changed how a run ends. It gave the model no new fact.",
+    "And a model with no tools must write a report, also when it is not ready.",
+    "So Mia does not give this version to customers. She writes both numbers into the pull request."
+   ],
+   "more": {
+    "4": 1.6,
+    "5": 0.8,
+    "7": 0.5
+   }
   },
   {
    "title": "A stop is safer than a wrong answer",
@@ -269,5 +309,6 @@
     "Then resume it, and find the two calls that came from the file."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
