@@ -20,7 +20,7 @@ LABEL = {"picture": "The picture to keep", "worked": "Worked example", "code": "
          "terms": "Key terms", "deeper": "Go deeper"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"script", "style", "svg", "button", "video", "audio", "title"}
-SKIPCLS = {"ido-eyebrow", "eyebrow-row", "ido-callout__icon", "ido-callout__title", "ido-tag", "code__bar", "khead", "ksub"}
+SKIPCLS = {"ido-eyebrow", "eyebrow-row", "ido-callout__icon", "ido-callout__title", "ido-tag", "code__bar", "ln", "khead", "ksub"}   # ln: the numbers of the lines
 BLOCK = {"p", "li", "div", "h1", "h2", "h3", "h4", "pre", "tr", "td", "th", "dt", "dd", "section", "article",
          "details", "summary", "ol", "ul", "table", "figure", "figcaption", "blockquote", "br", "b", "strong"}
 OWN_HEAD = re.compile(r"^(sec-\d+|worked|task)$")  # these parts have their own title; the rest use LABEL
@@ -41,6 +41,8 @@ class Page(html.parser.HTMLParser):
         if tag in VOID:
             return
         a = dict(attrs)
+        if "tl" in (a.get("class") or "").split() and self.cur is not None and not self.skip:      # one line of a terminal
+            self.cur["x"].append(" ")
         skipped = tag in SKIP or bool(SKIPCLS & set((a.get("class") or "").split()))
         self.stack.append((tag, skipped))
         self.skip += skipped

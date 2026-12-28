@@ -131,8 +131,7 @@ def tryit(t):
     steps = "".join(f"<li>{re.sub(r'^<p>|</p>$', '', s)}</li>" for s in t["steps"])
     exp = f'<div class="tryit__expect"><b>You should see:</b> {re.sub(r"^<p>|</p>$", "", t["expect"])}</div>' if t.get("expect") else ""
     c = t.get("code")  # the file or commands that the steps call "the box below"
-    box = (f'<div class="code"><div class="code__bar"><b class="code__tab">{esc(c["title"])}</b><span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>'
-           if c else "")
+    box = c["box"] if c else ""
     return f'<div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · {t["minutes"]} min</span>{t["title"]}</div><ol>{steps}</ol>{box}{exp}</div>'
 
 # a check for the Listened tag (lesson.js shows it once track.js marks the track done)
@@ -193,10 +192,10 @@ for i, s in enumerate(X["sections"]):
 if not FORM: card("picture", "The picture to keep", f'<section class="extra ido-card" id="picture"><div class="ido-eyebrow">The picture to keep</div>{callout("tip", "Analogy", lids(X["analogy"]))}</section>')
 group_close()
 group_open("practice", "Practice", plural(len(X["code"]), "code file") + " · 1 task · " + plural(len(X["check"]), "question"), "g-practice")
-steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + (f'<div class="code"><pre>{w["code"]}</pre></div>' if w["code"] else "") + "</li>" for w in X["worked"]["steps"])
+steps = "".join(f'<li><div class="prose">{lids(w["say"])}</div>' + w["code"] + "</li>" for w in X["worked"]["steps"])
 card("worked", "Worked example", f'<section class="extra ido-card" id="worked">{khead("worked", "Worked example")}<h3>{esc(X["worked"]["title"])}</h3><ol class="worked">{steps}</ol></section>')
 tabs = "".join(f'<button data-tab="c{i}" aria-pressed="{str(i == 0).lower()}">{esc(c["title"])}</button>' for i, c in enumerate(X["code"]))
-panes = "".join(f'<div class="code" data-pane="c{i}"{" hidden" if i else ""}><div class="code__bar"><b class="code__tab">{esc(c["title"])}</b><span>{esc(c["run"])}</span></div><pre>{c["html"]}</pre></div>' for i, c in enumerate(X["code"]))
+panes = "".join(f'<div data-pane="c{i}"{" hidden" if i else ""}>{c["box"]}</div>' for i, c in enumerate(X["code"]))
 card("code", "The code", f'<section class="extra ido-card codeset" id="code">{khead("code", "The code")}<div class="tabs seg" role="group">{tabs}</div>{panes}'
      f'{callout("insight", "For JVM engineers", lids(X["kotlin"]))}</section>')
 card("mistake", "Common mistake", f'<section class="extra ido-card" id="mistake">{callout("warn", "Common mistake", lids(X["mistake"]))}{callout("next", "At work", lids(X["tieIn"]))}</section>')

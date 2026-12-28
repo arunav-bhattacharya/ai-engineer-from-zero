@@ -2,12 +2,8 @@
 reimplemented, and anims and voices carried over from an existing compiled course.
 Usage: compile_local.py CONTENT_DIR INDEX_JSON OLD_FULL_JSON OUT_JSON"""
 import html, json, pathlib, re, sys
-from pygments import highlight
-from pygments.lexers import get_lexer_by_name
-from pygments.formatters import HtmlFormatter
 
-FMT = HtmlFormatter(nowrap=True)
-ALIAS = {"sh": "bash", "shell": "bash", "console": "bash", "text": "text", "jsonl": "json", "env": "bash", "dockerfile": "docker", "yml": "yaml"}
+import codebox      # the code blocks and the terminals
 
 
 def esc(s):
@@ -120,29 +116,20 @@ def plain(s):
     return " ".join(parts)
 
 
-PYG = re.compile(r'<span class="(n|o|p|k|kn|nn|nb|nf|s|s1|s2|mi|mf|c1|w)">')
-
-
 def hl(lang, src):
-    # a lesson file may hold code that is already highlighted: take it back to plain text, or the page shows the tags
-    if PYG.search(src or "") and (lang or "") not in ("html", "xml"):
-        src = html.unescape(re.sub(r"<[^>]+>", "", src))
-    try:
-        lex = get_lexer_by_name(ALIAS.get(lang, lang or "text"))
-    except Exception:
-        lex = get_lexer_by_name("text")
-    return highlight((src or "").rstrip("\n"), lex, FMT)
+    return codebox.code(lang, src)
+
+
+FENCE = re.compile(r"```([^\n`]*)\n(.*?)```", re.S)
 
 
 def md_code(text):
-    parts = re.split(r"```(\w*)\n(.*?)```", text or "", flags=re.S)
-    out = []
-    for i in range(0, len(parts), 3):
-        if parts[i].strip():
-            out.append(md(parts[i]))
-        if i + 2 < len(parts):
-            lang = parts[i + 1] or "kotlin"
-            out.append(f'<pre class="cx" data-lang="{html.escape(lang)}"><code>{hl(lang, parts[i + 2])}</code></pre>')
+    """Text with code blocks in it. codebox.fence() knows the kinds: code, commands, output, the words of a model"""
+    text = text or ""; out, pos = [], 0
+    for m in FENCE.finditer(text):
+        if text[pos:m.start()].strip(): out.append(md(text[pos:m.start()]))
+        out.append(codebox.fence(m.group(1) or "text", m.group(2), md)); pos = m.end()
+    if text[pos:].strip(): out.append(md(text[pos:]))
     return "".join(out)
 
 
@@ -159,6 +146,7 @@ def listen_text(L):
 
 
 def lesson(L, R, week, day, old):
+    codebox.home(L.get("terminal"))
     v2 = "guess" in L
     KINDS = {"read", "watch", "listen", "docs"}
 
@@ -168,8 +156,7 @@ def lesson(L, R, week, day, old):
         c = t.get("code") or None
         return {"minutes": t.get("minutes", 3), "title": inline(t.get("title", "")),
                 "steps": [md(x) for x in t["steps"]], "expect": md(t.get("expect", "")) if t.get("expect") else "",
-                "code": ({"title": c.get("title", ""), "lang": c.get("lang", "text"), "html": hl(c.get("lang") or "text", c.get("src", "")),
-                          "run": c.get("run", ""), "lines": len(c.get("src", "").splitlines())} if c and c.get("src") else None)}
+                "code": {"title": c.get("title", ""), "lang": c.get("lang", "text"), "box": codebox.box(c)} if c and c.get("src") else None}
     # a section with a fenced block (the output of a command) goes through md_code; every other section is the same as before
     secs = [{"h": s["h"], "html": (md_code if "```" in s["body"] else md)(s["body"]),
              "refs": [{"title": inline(r["title"]), "url": r["url"], "kind": r.get("kind") if r.get("kind") in KINDS else "read"}
@@ -183,7 +170,7 @@ def lesson(L, R, week, day, old):
     worked = None
     if L.get("worked") and L["worked"].get("steps"):
         worked = {"title": L["worked"].get("title", ""), "steps": [
-            {"say": md(s.get("say", "")), "code": hl(s.get("lang") or "text", s["code"]) if s.get("code") else "", "lang": s.get("lang") or ""}
+            {"say": md(s.get("say", "")), "code": codebox.box({"lang": s.get("lang") or "text", "src": s["code"]}) if s.get("code") else ""}
             for s in L["worked"]["steps"]]}
     deeper = None
     if v2 and L.get("deeper", {}).get("body"):
@@ -198,7 +185,7 @@ def lesson(L, R, week, day, old):
         "sections": secs, "anims": anims,
         "analogy": md(L.get("analogy", "")), "diagram": L.get("diagram", ""), "diagramCaption": inline(L.get("diagram_caption", "")),
         "worked": worked,
-        "code": [{"title": c.get("title", ""), "lang": c.get("lang", ""), "html": hl(c.get("lang"), c["src"]), "run": c.get("run", ""), "lines": c["src"].count("\n") + 1} for c in L.get("code", [])],
+        "code": [{"title": c.get("title", ""), "lang": c.get("lang", ""), "box": codebox.box(c)} for c in L.get("code", [])],
         "kotlin": md_code(L.get("kotlin", "")), "mistake": md(L.get("mistake", "")), "tieIn": md(L.get("tie_in", "")),
         "task": {"title": task.get("title", ""), "steps": [inline(x) for x in task.get("steps", [])], "hints": [inline(x) for x in task.get("hints", [])], "doneWhen": inline(task.get("done_when") or task.get("done", ""))},
         "explainBack": L.get("explain_back") or None,

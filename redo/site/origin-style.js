@@ -95,6 +95,8 @@
   var TONES = [['white', 'Pure white'], ['warm', 'Warm white']];
   // Code blocks follow the theme of the page, or stay light or dark.
   var CODE_THEMES = [['page', 'As the page'], ['light', 'Light'], ['dark', 'Dark']];
+  // The colours of a command in a terminal (codebox.py, origin-site.css). oh-my-zsh has none of its own. fast: the plugin fast-syntax-highlighting; default: the plugin zsh-syntax-highlighting; catppuccin: that plugin with the theme Catppuccin Mocha
+  var CMD_THEMES = [['fast', 'Fast'], ['default', 'Standard'], ['catppuccin', 'Catppuccin'], ['off', 'Off']];
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
   var TEXT_BASE = 0.9;   // 16.2 px: the same number as --fs in origin-site.css
@@ -112,7 +114,7 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, csize: 100, codetheme: 'page', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 350, dsize: 100, dweight: 350, csize: 100, codetheme: 'page', cmdtheme: 'fast', toc: 'on', title: 'Playpen Sans', text: 'Playpen Sans', diagram: 'Playpen Sans', code: 'Maple Mono Normal' };
   var DEF = {};
 
   /* ---------- state ---------- */
@@ -127,7 +129,10 @@
     // Inter became the default (owner): a saved Atkinson from before was the old default, not a choice, so drop it once
     if (!localStorage.getItem('origin-font-2')) { ['text', 'diagram'].forEach(function (j) { if (saved[j] === 'Atkinson Hyperlegible Next') delete saved[j]; }); localStorage.setItem('origin-font-2', '1'); }
     // Playpen Sans at 350 became the default (owner): a saved Inter or 400 was the old default (every save keeps all keys), so drop it once
-    if (!localStorage.getItem('origin-font-3')) { ['text', 'diagram', 'title'].forEach(function (j) { if (saved[j] === 'Inter') delete saved[j]; }); ['weight', 'dweight'].forEach(function (j) { if (+saved[j] === 400) delete saved[j]; }); localStorage.setItem('origin-font-3', '1'); } for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
+    if (!localStorage.getItem('origin-font-3')) { ['text', 'diagram', 'title'].forEach(function (j) { if (saved[j] === 'Inter') delete saved[j]; }); ['weight', 'dweight'].forEach(function (j) { if (+saved[j] === 400) delete saved[j]; }); localStorage.setItem('origin-font-3', '1'); }
+    // Maple Mono Normal became the default code font (owner, 2026-12-27): a saved JetBrains Mono was the old default (every save keeps all keys), so drop it once. The result is written back: without that, the old value comes back at the next visit
+    if (!localStorage.getItem('origin-code-2')) { if (saved.code === 'JetBrains Mono') { delete saved.code; localStorage.setItem(KEY, JSON.stringify(saved)); } localStorage.setItem('origin-code-2', '1'); }
+    for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
   st.title = st.text;   // titles follow the text font; a saved title from the old Mali default is dropped
   location.search.replace(/[?&]([a-z]+)=([^&]+)/g, function (_, key, v) { v = decodeURIComponent(v.replace(/\+/g, ' ')); if (valid(key, v)) st[key] = clean(key, v); });
   st.title = st.text;
@@ -138,6 +143,7 @@
     if (key === 'paper') return PAPERS.some(function (p) { return p[0] === v; });
     if (key === 'tone') return v === 'warm' || v === 'white';
     if (key === 'codetheme') return v === 'page' || v === 'light' || v === 'dark';
+    if (key === 'cmdtheme') return CMD_THEMES.some(function (c) { return c[0] === v; });
     if (key in LIMITS) { var lim = LIMITS[key], n = clean(key, v); return n === n && n >= lim[0] && n <= lim[1]; }
     if (key === 'toc') return v === 'on' || v === 'off';
     var f = info(v); return !!f && (key !== 'code' || f[1] === 'Mono');
@@ -148,7 +154,7 @@
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (root.console) console.error(e); } }); }
 
   /* ---------- font loading ---------- */
-  var loaded = { 'Inter': 1, 'JetBrains Mono': 1, 'Playpen Sans': 1 };   // the page links these three itself
+  var loaded = { 'Inter': 1, 'Maple Mono Normal': 1, 'Playpen Sans': 1 };   // the page has these three itself (Maple Mono Normal: @font-face in origin-site.css)
   function loadFont(name) {
     var f = info(name);
     if (!f || f[3] || !document.fonts) return Promise.resolve();
@@ -179,6 +185,7 @@
     if (st.csize === BASE.csize) html.style.removeProperty('--cfs'); else html.style.setProperty('--cfs', st.csize / 100);
     html.toggleAttribute('data-zero', !!SLASHED[st.code]); html.toggleAttribute('data-joined', !!JOINED[st.code]);
     if (st.codetheme === BASE.codetheme) html.removeAttribute('data-code'); else html.setAttribute('data-code', st.codetheme);
+    if (st.cmdtheme === BASE.cmdtheme) html.removeAttribute('data-cmd'); else html.setAttribute('data-cmd', st.cmdtheme);
     if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
       if (st[job] === BASE[job]) html.style.removeProperty(VARS[job]);
@@ -340,6 +347,7 @@
       if (j[0] === 'text') g.push(h('p', { class: 'o-style__note', text: 'Titles follow the text: the same font and the same change of weight.' }));
       if (j[0] === 'diagram') g.push(h('p', { class: 'o-style__note', text: 'For every label inside a figure.' }));
       if (j[0] === 'code') g.push(h('div', { class: 'o-style__row o-style__row--seg' }, [h('span', { text: 'Theme' }), seg('codetheme', CODE_THEMES)]),
+        h('div', { class: 'o-style__row o-style__row--seg o-style__row--cmd' }, [h('span', { text: 'Commands in a terminal' }), seg('cmdtheme', CMD_THEMES)]),
         h('p', { class: 'o-style__note', text: 'For code blocks. Code inside a sentence is as large as the text.' }));
       parts.groups[j[0]] = h('div', { class: 'o-style__group' }, g);
       kids.push(parts.groups[j[0]]);
@@ -355,7 +363,7 @@
   }
   function sync() {
     if (!panel) return;
-    ['theme', 'accent', 'tone', 'paper', 'codetheme'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
+    ['theme', 'accent', 'tone', 'paper', 'codetheme', 'cmdtheme'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
     parts.tab.forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === tab)); parts.groups[p[0]].hidden = p[0] !== tab; });
     for (var key in parts.sliders) {
       var p = parts.sliders[key], f = (st[key] - p.lim[0]) / (p.lim[1] - p.lim[0]);
