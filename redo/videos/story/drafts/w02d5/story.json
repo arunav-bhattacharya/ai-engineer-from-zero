@@ -1,0 +1,469 @@
+{
+ "slug": "w02d5-concept",
+ "lesson": "w02d5",
+ "title": "Attention",
+ "style": 2,
+ "claim": "Each token compares itself with every token before it, so more text means more work. Send only the text that helps.",
+ "idea": "Grace builds the chat assistant of an app that pays bills. The first word of an answer comes after almost three seconds, because her code sends nine help pages. The film then builds attention from the simplest try, with one table of five words and three numbers each. Equal shares fail. A comparison of what each word is fails. A mix of the own numbers fails. One query with two questions fails. Each failure is a number from a small program, and each one asks for exactly one new part. Only then this part gets its name: query, key, softmax, value, head, layer. At a party, Grace also asks each guest about her leak, and takes most from the plumber. At the end, she sends two pages, and measures again.",
+ "map": [
+  [
+   "A token",
+   "Grace, who asks"
+  ],
+  [
+   "The tokens before it",
+   "The guests who are already there"
+  ],
+  [
+   "The share",
+   "The time for each talk"
+  ],
+  [
+   "The new numbers of the token",
+   "The mix of answers that Grace takes home"
+  ]
+ ],
+ "limits": [
+  "Grace can skip a guest, but a token scores each earlier token.",
+  "The numbers of steps 6 to 16 come from a small example with made-up numbers (labs/w02/attention_steps.py). In it, the key of a word is the same as its own numbers. The table in step 14 has random numbers, so only its zeros have a meaning.",
+  "The times in steps 2 and 20 are real runs with qwen3.5:4b on one busy laptop.",
+  "The model also gives each token its position. The film leaves this out, and the page says it."
+ ],
+ "poster": "10.6",
+ "say": {
+  "KV": "K V",
+  "GPT-3": "G P T three"
+ },
+ "fine": [
+  "baker",
+  "cache",
+  "declined",
+  "greet",
+  "greetings",
+  "greets",
+  "hose",
+  "leak",
+  "leaks",
+  "nurse",
+  "overdue",
+  "plumber",
+  "prompt",
+  "query",
+  "tap",
+  "training",
+  "washing"
+ ],
+ "steps": [
+  {
+   "title": "The first word comes too late",
+   "picture": "A customer on a balcony, and a shelf with the name AI model. The words of the question stand on it, and the answer comes late. Nine help pages fall on the shelf and become words, and each word sends an arc back to each word before it, until the arcs are a clay hill. Then the name of the topic: the last word looks back and takes most from three words, and the words that do not help go away.",
+   "open": {
+    "problem": "A model compares each word with every word before it, so a long text makes the customer wait.",
+    "topic": "Attention",
+    "promise": "You see how attention works, why long text is slow, and how the first word comes sooner."
+   },
+   "lines": [
+    "A customer asks your support app one short question: my card expired. What can I do now?",
+    "An AI model must answer, but nothing comes. One second. Two seconds. Almost three seconds.",
+    "Then the first word comes. The answer is right, but by now the app looks broken.",
+    "The question was short, but your code also sent nine help pages to the model, just in case.",
+    "To understand a word, the model compares it with every word before it. More text, much more work.",
+    "This is attention: each word looks back, and takes what it needs from the words before it.",
+    "In this video, you see how attention works, why long text is slow, and how to make it fast."
+   ]
+  },
+  {
+   "title": "Three seconds before the first word",
+   "picture": "Grace at her laptop, the chat window of the assistant that waits, the prompt with nine help pages, and the log line with the reading time.",
+   "lines": [
+    "Grace builds a chat assistant for an app that pays bills. For now, the model runs on her laptop.",
+    "A customer writes: the card was declined because it had expired. What can I do now?",
+    "The answer starts late, so Grace opens the prompt, the full text that her code sends to the model.",
+    "Her code puts all nine help pages into it, and then the question.",
+    "The log shows where the time goes: the model reads this text before it writes one word.",
+    "Why does it take so long? For this, look at what a model does with one small word."
+   ]
+  },
+  {
+   "title": "One word, two meanings",
+   "picture": "The sentence of the customer as tokens, and a second sentence from a log. The word “it” has the same list of numbers in both.",
+   "lines": [
+    "In the message of the customer, the word “it” means the card.",
+    "A model reads tokens, small pieces of text, and in this example each word is one token.",
+    "It changes each token into a list of numbers, and these numbers stand for its meaning.",
+    "Look at another sentence: the build was slow because it had no cache.",
+    "Now the word “it” means the build.",
+    "But at the start, the token has the same numbers in both sentences.",
+    "So these numbers cannot say what the word means, and the token needs something from its neighbors."
+   ]
+  },
+  {
+   "title": "Grace asks at a party",
+   "picture": "A living room with four guests. Grace goes from one to the next. At the right the time for each talk, and what she takes home.",
+   "lines": [
+    "How does it take something from them? Think of a party. Grace comes, and at home she has a leak.",
+    "Four guests are there before her, and she says hello to each one.",
+    "Each guest says a job: a baker, a plumber, a teacher, a nurse.",
+    "The plumber knows about leaks, so Grace talks longest with the plumber.",
+    "The teacher had such a leak too, so she listens there for some minutes.",
+    "She came with one question, and she goes home with a mix of answers, most of it from the plumber."
+   ]
+  },
+  {
+   "title": "A token does the same",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The tokens in a row. The last one, it, sends a line to each token before it. The line to card is thick. Then the word attention comes in.",
+   "lines": [
+    "The token “it” does the same with the tokens before it.",
+    "It compares itself with card, with was, with declined and with because.",
+    "It takes most from the token that matches best, and here that is card.",
+    "It takes a little from the others.",
+    "After this, its numbers have a part of the meaning of card.",
+    "This step is called attention, because the token listens more to one word than to the others."
+   ]
+  },
+  {
+   "title": "First try: the same share for all",
+   "picture": "The table of the five words, three numbers each. Five equal parts slide into one mix, and most of it is \"small word\".",
+   "lines": [
+    "How can a program do this? It can only calculate with numbers, so look at the numbers first.",
+    "In this small example, each word has three: thing, action, and small word.",
+    "Card is all thing. Declined is mostly action. And “it” is mostly a small word.",
+    "Now the simplest try: take the same share from each of the five words, also from “it” itself.",
+    "The result is mostly small word, with zero point five four. Thing gets only zero point three two.",
+    "So the useful word is lost in the mix, and “it” still does not say what it is.",
+    "And in a text with one thousand words, card is only one part of a thousand."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "The shares must come from the numbers",
+   "picture": "Empty share boxes with a question mark. Then the lists of \"it\" and \"card\": pair by pair they meet, are multiplied, and fall into one sum.",
+   "lines": [
+    "So card needs a large share, and the others need small ones. Who decides that?",
+    "Nobody can write the shares by hand, because each sentence is different.",
+    "The program has only the numbers, so the shares must come from them.",
+    "For this, it must compare two lists, and get one number: how well do they match?",
+    "The way is short. Multiply the numbers of each pair, and add the results.",
+    "For “it” and card, this gives zero point four.",
+    "This is called the dot product. With lists of a similar size, a larger number is a better match."
+   ],
+   "more": {
+    "4": 0.3,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Second try: compare what each word is",
+   "picture": "The list of \"it\" goes down the table. Then the rows sort: it, was, because, card, declined. The column \"small word\" is marked.",
+   "lines": [
+    "Now the second try. Compare the list of “it” with the list of each word.",
+    "The best match is “it” itself. The next ones are was and because.",
+    "They are all small words, so their lists are alike.",
+    "Card gets only zero point four.",
+    "The calculation is right, but the question is wrong.",
+    "The word “it” does not look for a word like itself. It looks for a thing.",
+    "What a word is, and what it looks for, are two different facts. One list cannot hold both."
+   ],
+   "more": {
+    "4": 0.5,
+    "6": 0.3
+   }
+  },
+  {
+   "title": "Two lists: query and key",
+   "picture": "One list becomes two: the query of \"it\" (3.0, 0.4, 0.0) and the key of each word. Small round pictures of the party: the leak, the jobs. Two learned tables at the bottom.",
+   "lines": [
+    "So each token gets two lists.",
+    "The first list says what the token looks for. Here, “it” looks for a thing.",
+    "This list has the name query, because it is the question of the token.",
+    "The second list says what the token is, so that others can find it. This is the key.",
+    "Think of the party: the leak of Grace is the query, and the job of each guest is the key.",
+    "The model makes both lists from the numbers of the token. For this, it has two large tables.",
+    "Nobody writes these tables by hand. The model learns them in its training."
+   ],
+   "more": {
+    "3": 0.3,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Third try: the query meets each key",
+   "picture": "The query goes from key to key. For card: 3.0 x 1.0 = 3.0, then 3.0 / 1.73 = 1.73. At the end the order of the second try stands beside the new one.",
+   "lines": [
+    "This is the third try. The query of “it” meets the key of each token.",
+    "First the key of card: three times one is three, and the rest is zero.",
+    "The program divides this by a fixed number. Without it, long lists give very large scores.",
+    "So the score of card is one point seven three. The score of was is almost zero.",
+    "It does this for each token, and also for “it” itself.",
+    "And now card is first. Its numbers did not change. Only the question changed."
+   ],
+   "beat": "SHOW",
+   "shows": "Flat",
+   "more": {
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Scores become shares",
+   "picture": "Three scores: 2, 1, -1. Dividing gives -50% in red. e to the power makes three bars above zero, and then 71, 26 and 4 percent. Then the five words with their shares.",
+   "lines": [
+    "A score is not a share yet. All shares together must be one hundred percent.",
+    "The simple way divides each score by the sum. But a score can be below zero.",
+    "Take three scores: two, one, and minus one.",
+    "The last one gets minus fifty percent, and that is not a share.",
+    "So the program first uses a function that is always above zero: e to the power of the score.",
+    "Then it divides by the sum, and the last one gets four percent.",
+    "Both steps together have the name softmax.",
+    "In our example, card gets forty-nine percent, much more than any other word."
+   ],
+   "beat": "SHOW",
+   "shows": "Flat",
+   "more": {
+    "4": 0.5,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "A third list: the value",
+   "picture": "The five lists with their shares flow into a mix. \"Small word 0.32\" turns red. Then each word gets a third list without this number, and the mix is clean.",
+   "lines": [
+    "Now mix the lists of the five words again, with these shares.",
+    "Thing is the largest number now, with zero point five nine.",
+    "But small word is still there, with zero point three two. It came along with the other words.",
+    "This number helps to find a token. But it says nothing about the meaning.",
+    "So what a token gives is one more fact, and it needs a third list. This is the value.",
+    "At the party, the value was the advice of the guest.",
+    "With the values, the mix has only what helps: much thing, and a little action.",
+    "You know these names from a dictionary in Python: a key finds a value.",
+    "Here, each key gives a share of its value."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "The mix changes the token",
+   "picture": "The own list of \"it\", plus the mix, gives the new list. The bar of \"thing\" grows from 0.40 to 0.99.",
+   "lines": [
+    "What does “it” do with this mix?",
+    "It adds the mix to its own numbers, so it keeps what it knew.",
+    "Before, its number for thing was zero point four. Now it is almost one.",
+    "So the token knows more than at the start: it means a thing, and most of that comes from card.",
+    "This is one full round of attention: a query, many keys, the shares, and a mix of the values.",
+    "A real model does the same, but its lists have thousands of numbers that no person can read."
+   ],
+   "beat": "SHOW",
+   "shows": "Flat",
+   "more": {
+    "3": 0.5
+   }
+  },
+  {
+   "title": "Only the tokens before it",
+   "picture": "The table with the words of the sentence as rows and columns. A cover slides over the places of the later tokens, and they are zero.",
+   "lines": [
+    "The word “it” took its shares only from itself and the words before it.",
+    "In a model that writes text, this is a fixed rule.",
+    "In this table, each row is a token that looks, and the numbers are its shares.",
+    "A zero means: this token comes later, so it gets no share.",
+    "In training, the model must guess each next word. A token that looks ahead sees the answer.",
+    "So the program takes out the scores of all later tokens, before the softmax.",
+    "This rule is called causal mask, because it covers all the later tokens."
+   ]
+  },
+  {
+   "title": "One round answers one question",
+   "picture": "One round with both questions: two bars of the same height, in red. Then two rounds side by side, each with one clear bar. They join into one list.",
+   "lines": [
+    "One round answers one question. For “it”, the question was: which thing do I mean?",
+    "A second question is: what happened to this thing? For that, the important word is declined.",
+    "What if one query asks both? Then thing and action come out almost the same, and nothing is clear.",
+    "So the model does two rounds side by side, and each one has its own query, keys and values.",
+    "The first round still finds card. In the second one, declined gets fifty-five percent.",
+    "Each such round is called a head. The results of all heads come together in one list.",
+    "In a real model, the question of a head is seldom so clear."
+   ],
+   "more": {
+    "3": 0.5,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "The next round starts with better numbers",
+   "picture": "Two floors. On the first floor \"it\" takes from card, and \"expired\" sees only the old \"it\". On the second floor \"expired\" looks at the new \"it\", and a part of card goes up.",
+   "lines": [
+    "Look at the last word of the sentence: expired. What expired?",
+    "The word expired looks back, and it finds “it”.",
+    "But all tokens look at the same time. So expired still sees the old numbers of “it”.",
+    "One more head does not help, because each head sees the same old numbers.",
+    "So the model does the full round one more time, now with the new numbers.",
+    "Now “it” holds a part of card, and through “it”, expired learns about the card.",
+    "One such repeat is called a layer. It also has a second part, which works on each token alone.",
+    "An older large model, GPT-3, has ninety-six layers, and ninety-six heads in each one."
+   ],
+   "more": {
+    "4": 0.4,
+    "7": 0.3
+   }
+  },
+  {
+   "title": "The full way of one token",
+   "picture": "One map with three fields: ask (own numbers, query, key), share (scores, softmax, shares), give (values, mix, new numbers). Then copies to the side for heads and upward for layers.",
+   "lines": [
+    "This is the full way of one token, in one picture.",
+    "From its own numbers, the model makes a query, a key and a value.",
+    "The query meets its own key and the keys before it, and this gives the scores.",
+    "The scores become shares, and the shares mix the values.",
+    "The mix changes the numbers of the token, and the next layer starts with them.",
+    "Many heads do this side by side, and many layers do it one after the other.",
+    "After the last layer, the numbers of the last token give the next word."
+   ]
+  },
+  {
+   "title": "Twice the text, four times the comparisons",
+   "picture": "Three tokens with their pairs, six tokens with their pairs. Then the triangles for one thousand and two thousand tokens.",
+   "lines": [
+    "Now count the work. Each token compares itself with each token before it, and with itself.",
+    "Three tokens need six scores: one, then two, then three.",
+    "Six tokens need twenty-one scores, more than three times as many.",
+    "A longer text comes closer to four times. One thousand tokens need about half a million.",
+    "Two thousand tokens need about two million, and this for each head in each layer.",
+    "This is one reason why long texts are slow, and why each model has a limit.",
+    "The rest of the work only doubles, so the time grows less than four times."
+   ]
+  },
+  {
+   "title": "Read all, then write one by one",
+   "picture": "The prompt is read in one block. Its keys and values go into a store. Then the answer grows token by token, and each new token makes only its own pair.",
+   "lines": [
+    "Then why does only the first word take so long?",
+    "Before the first word, the model reads the full prompt. Each token gets its key and its value.",
+    "A new word does not change these lists, because the old tokens never look at it.",
+    "So the program saves them, and each new word makes only its own.",
+    "This store is the KV cache: K is for key, V is for value, and a cache is a store.",
+    "So the first word waits for the full prompt, and the next words come faster.",
+    "The store needs memory for each token, so a long text also fills the memory."
+   ]
+  },
+  {
+   "title": "Grace sends less text",
+   "picture": "The editor with the change in the prompt code: two pages for nine. The terminal with the two measurements.",
+   "lines": [
+    "Now Grace knows what to change. Most of the nine pages do not help with an expired card.",
+    "For a first test, she selects the two pages that help, by hand. Later, a search can do this.",
+    "One page is about failed payments, and one is about payment methods.",
+    "She also puts her most important rule at the end, close to the question.",
+    "This is for the answer, not for the time.",
+    "Then she measures again, with the same question and the same model.",
+    "Before, the model read for two point eight seconds. Now it reads for one point one seconds.",
+    "With fewer tokens, each token has less to compare, and the customer waits less."
+   ]
+  },
+  {
+   "title": "Where you meet attention",
+   "picture": "Three places in the daily work: the log, the prompt code, the memory setting. For each one: long text or short text, and what to do.",
+   "lines": [
+    "You do not write attention code at work, but you meet its effects in three places.",
+    "The first is the log: the answer starts late. Look at the number of tokens in the prompt.",
+    "The second is the code that builds a prompt. Does each part help with this question?",
+    "The third is the memory, if the model runs on your own computer. A long text fills the store.",
+    "Is your prompt short, and does the answer start at once? Then change nothing.",
+    "Do you need one hundred pages? Do not send them all. Search first, and send the best parts."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns with three rules each.",
+   "lines": [
+    "Three things to do. Before you change a prompt, count its tokens, and measure the first word.",
+    "Send only the text that helps with the question.",
+    "Put the most important rule at the start, or close to the question, and test it.",
+    "And three things not to do. Do not leave a key rule in the middle of a long text.",
+    "In tests, many models miss a line in the middle more often than one at the start or the end.",
+    "Do not send more pages only because the model has room for them.",
+    "And do not use the shares to explain an answer. Most heads are hard to read."
+   ]
+  },
+  {
+   "title": "The whole picture",
+   "picture": "One drawing: the prompt, the tokens with their shares, the store, the answer. Then your turn with three steps.",
+   "lines": [
+    "Here you see it all in one picture. The prompt becomes tokens.",
+    "Each token takes a share from each token before it, most from the best match.",
+    "So the word “it” finds the card, and the model can answer the customer.",
+    "But each extra page gives each token more to compare, and the first word comes later.",
+    "Now open the longest prompt in your own project, and count its tokens.",
+    "Take out one part that does not help, and measure the time to the first word again."
+   ]
+  }
+ ],
+ "view": {
+  "analogy": [
+   4,
+   4
+  ],
+  "back": [
+   9,
+   12
+  ],
+  "job": [
+   20,
+   20
+  ],
+  "where": [
+   2,
+   20,
+   21
+  ],
+  "when": [
+   21
+  ],
+  "dos": [
+   22
+  ],
+  "open": [
+   1
+  ],
+  "hard": {
+   "one word has the same numbers in two sentences": [
+    3,
+    5
+   ],
+   "why equal shares fail, and what a match is": [
+    6,
+    8
+   ],
+   "why a token needs a query and a key": [
+    8,
+    10
+   ],
+   "why softmax": [
+    11,
+    11
+   ],
+   "why a value": [
+    12,
+    13
+   ],
+   "why many heads and many layers": [
+    15,
+    16
+   ],
+   "why twice the text is four times the comparisons": [
+    18,
+    18
+   ],
+   "why only the first word is slow": [
+    19,
+    19
+   ]
+  }
+ },
+ "terminal": "zsh"
+}

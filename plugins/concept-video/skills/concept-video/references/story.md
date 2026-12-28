@@ -58,6 +58,32 @@ Before you write, list the one to five ideas of the topic that a new developer f
 
 A step that needs "and also" is two steps. If the film has no room, take a side topic out, never a rung of this ladder. Example, "a cut has no error": the app answers with a wrong date (need); the log says sent=6080 read=2051 (example); with five notes in place of twelve the two numbers are equal (change); this limit is the context window (name).
 
+## From first principles
+
+[Owner, 28 December 2026] A film with a better look and the same words was only "ok ok, not exceptionally good". "Ensure you dive deep into newer concepts and try to explain them from first principles standpoint wherever possible."
+
+A definition tells the viewer what a thing is. He wants to see why it must exist, so that he can build it again alone. For each mechanism of the topic, go up this ladder, one rung in one step or less:
+
+1. **What he knows for sure.** A fact that needs no new word: a program can only calculate with numbers.
+2. **The simplest try.** What would a good developer do first? Take the same share of each word.
+3. **It fails, with real numbers.** The mix has 0.30 thing and 0.26 action, so the word still means nothing. The number comes from a small program that you ran, and the viewer can run it.
+4. **One change**, and only the one that the failure asks for. Then go back to 3: does it work now? Often the second try fails too, and this failure is the reason for the next part.
+5. **The name comes last**, for a thing that the viewer already understands: "this list has the name query".
+6. **The price and the limit.** What does it cost, and when is it not needed?
+
+Test: take one part out of the explanation. If nothing breaks, the film did not say why the part exists.
+
+| A definition | From first principles |
+|---|---|
+| "Each token has a query, a key and a value" | Compare what each word is: "it" finds itself and "was", not "card". What a word is and what it looks for are two facts, so it needs two lists. What it gives is a third one |
+| "Softmax changes scores into shares" | Divide by the sum. But a score can be below zero, and a share cannot. So first a function that is always above zero |
+| "A model has many heads" | One round answers one question. More for "declined" is less for "card". So a second round, side by side |
+
+- Write the small program before the sentences. Each number of the film is in its output.
+- A wrong try is said as a try ("First try: ..."), and its result has the red sign. The viewer must never take it for the real way.
+- Two or three tries for one topic. A concept that he knows from daily work (a dictionary, a cache, a queue) needs no ladder: use it as the known fact.
+- Old steps that still fit keep their words, so their takes stay.
+
 ## Each new word gets its own step
 
 [Owner, 27 December 2026] "You can do better in explaining what is a node, what is a cluster, what is a pod, what is a kubelet." For each word that carries the topic, one step with the word in its title ("What is a Pod?"), always in this order:

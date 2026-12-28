@@ -87,6 +87,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - Give the central thing of the lesson a body: a 3D diagram of glass and solid blocks in the steps that explain it, straight, each part moves at its word.
 - Say where a developer meets the topic, how he uses it, when, and when something simpler is enough.
 - Build a hard idea in small steps: the need, the smallest example with real input and output, one change, then the name.
+- Explain each newer concept from first principles: a known fact, the simplest try, its failure in real numbers, one change, and the name last. "Dive deep into newer concepts" (`references/story.md`, "From first principles").
 - Say each part in one plain sentence first: what it is, where it runs, what it does.
 - Show the full job as questions: the question, who answers it, what comes back, a tick. Compare two things one question at a time.
 - For a system with five parts or more, show one map of all parts after each part has its name: three fields, three words. "Maps all the components in one picture" (`references/story.md`).
