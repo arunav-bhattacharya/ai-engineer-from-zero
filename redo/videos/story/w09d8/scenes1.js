@@ -11,18 +11,18 @@
 
   // step 2: the issue, the agent of today, the plan
   S[2] = function () {
-    var s = '', X = 96, R = 652, W = 532, box = function (x, y, a, b, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="232" height="92" rx="18"/><rect x="' + x + '" y="' + y + '" width="220" height="80" rx="14" fill="' + c + '"/>' + text(x + 110, y + 35, a, { a: 'middle', s: bold }) + text(x + 110, y + 64, b, { a: 'middle', c: 'k' }), KP(o)); };
+    var s = '', X = 96, R = 652, W = 532, box = function (x, y, a, b, c, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="264" height="92" rx="18"/><rect x="' + x + '" y="' + y + '" width="252" height="80" rx="14" fill="' + c + '"/>' + k.known('agent', x + 38, y + 40, 46) + text(x + 72, y + 35, a, { s: bold }) + text(x + 72, y + 64, b, { c: 'k' }), KP(o)); };
     s += k.person('Sam', 170, 250, 1.5, { on: 0, now: ['1@sam', '3@sam'] }) + w.txt(300, 146, 'Today: one agent', { on: 1, wait: '@one' }, B) + box(300, 170, 'Assistant', 'finds and pays', '#E3EFE3', { on: 1, now: ['1@assistant'], wait: '@assistant' });
     s += w.issue(R, 110, W, 132, 'Build it with several agents', 231, { on: 2, now: ['2@version'], wait: '@team' }, { by: 'use a framework', repo: 'billbird / assistant' });
-    s += w.txt(X, 360, 'The plan of Sam: a team', { on: 3, wait: '@plan' }, B) + box(X, 388, 'Clerk', 'finds the bill', '#E9E2F1', { on: 3, now: ['3@clerk'], wait: '@clerk' }) + w.ar('M326,428 H398', [410, 428], { on: 4, wait: '@reads' }, NAVY) + box(422, 388, 'Planner', 'proposes to pay', '#DCE5F4', { on: 4, now: ['4@planner'], wait: '@planner' });
+    s += w.txt(X, 360, 'The plan of Sam: a team', { on: 3, wait: '@plan' }, B) + box(X, 388, 'Clerk', 'finds the bill', '#E9E2F1', { on: 3, now: ['3@clerk'], wait: '@clerk' }) + w.ar('M358,428 H398', [410, 428], { on: 4, wait: '@reads' }, NAVY) + box(422, 388, 'Planner', 'proposes to pay', '#DCE5F4', { on: 4, now: ['4@planner'], wait: '@planner' });
     s += part(k.logo('crewai', 760, 428, 40) + text(796, 437, 'CrewAI', B), KP({ on: 5, now: [], wait: '@two' })) + w.txt(930, 437, 'Agent Framework', { on: 5, wait: '@frameworks' }, B) + w.tag('And the one agent of today', 940, 512, { on: 5, now: ['5@compares'], wait: '@compares' });
     return { s: s };
   };
 
   // step 3: by hand, or a box that takes four parts
   S[3] = function () {
-    var s = '', P = { x: 640, y: 420, rx: -12, ry: -4 }, N = [['a', 'Agents', 'violet', '@agents', 3, 'with instructions'], ['b', 'Shared space', 'sand', '@space', 4, 'each sees the work'], ['c', 'Who is next', 'sky', '@next', 5, 'a rule'], ['d', 'The end', 'mint', '@end', 5, 'a rule']], X = [-318, -106, 106, 318], pos = function (i) { return v.on(P, { x: X[i], y: 6, z: -28 }); };
-    s += w.ltag('By hand', 96, 128, { on: 1, now: ['1@hand'], wait: '@sam' }) + w.block(230, 100, 150, 56, 'Clerk', d.GIT[0], d.GIT[1], { on: 1, now: ['2@clerk'], wait: '@two' }) + w.ar('M390,128 H506', [518, 128], { on: 2, wait: '@puts' }, NAVY) + w.block(530, 100, 260, 56, 'Prompt of the planner', d.LOC[0], d.LOC[1], { on: 2, now: ['2@prompt'], wait: '@puts' });
+    var s = '', P = { x: 640, y: 420, rx: -12, ry: -4 }, N = [['a', k.signed('agent', 'Agents', 32), 'violet', '@agents', 3, 'with instructions'], ['b', 'Shared space', 'sand', '@space', 4, 'each sees the work'], ['c', 'Who is next', 'sky', '@next', 5, 'a rule'], ['d', 'The end', 'mint', '@end', 5, 'a rule']], X = [-318, -106, 106, 318], pos = function (i) { return v.on(P, { x: X[i], y: 6, z: -28 }); };
+    s += w.ltag('By hand', 96, 128, { on: 1, now: ['1@hand'], wait: '@sam' }) + w.block(230, 100, 150, 56, 'Clerk', d.GIT[0], d.GIT[1], { on: 1, now: ['2@clerk'], wait: '@two' }, 'agent') + w.ar('M390,128 H506', [518, 128], { on: 2, wait: '@puts' }, NAVY) + w.block(530, 100, 310, 56, 'Prompt of the planner', d.LOC[0], d.LOC[1], { on: 2, now: ['2@prompt'], wait: '@puts' }, 'prompt');
     s += w.ltag('Framework', 96, 236, { on: 3, now: ['3@framework'], wait: '@framework' }) + v.scene(v.shade('f3f', 900, 90, .14) + v.glass('f3w', 900, 216, '', { d: 96, r: 34, e: 10 }) + N.map(function (n) { return v.solid('f3' + n[0], n[1], 196, 130, n[2], { d: 50, fs: 27, r: 16, sub: n[5] }); }).join(''), { on: 3, wait: 0 }, 'f3z', [2600, '50% 56%']);
     s += w.tag('The same model calls', 420, 592, { on: 6, now: ['6@same'], wait: '@same' }) + w.tag('It decides when, and with which text', 780, 592, { on: 6, now: ['6@decides'], wait: '@decides' });
     function rest(n) { v.move('f3f', false, [[0, { x: 640, y: 546, z: -80 }]]); v.move('f3w', false, [[0, P]]); N.forEach(function (q, i) { v.move('f3' + q[0], false, [[0, n >= q[4] ? pos(i) : GONE]]); }); }
@@ -68,12 +68,13 @@
 
   // step 7: the real run
   S[7] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 1088;
-    s += w.term(X, 108, W, 254, 'Terminal', { on: 1, now: [], wait: 0 }) + w.cmd(X + 12, 182, W - 24, '$ uv run --project envs/crewai python -m billpay_crew', { on: 1, now: ['1@ran'], wait: '@ran' }) + w.cmd(X + 12, 220, W - 24, 'billpay_find_bills("power")  -> BILL-1001, City Power, $84.20', { on: 2, now: ['2@tool'], wait: '@tool' });
+    s += w.term(X, 108, W, 254, 'Terminal', { on: 1, now: [], wait: 0 }) + w.typ('ty7', X + 12, 182, W - 24, '$ uv run --project envs/crewai python -m billpay_crew', { on: 1, now: [], wait: 0 }, L(1, '@ran', 0) - 100, 42) + w.cmd(X + 12, 220, W - 24, 'billpay_find_bills("power")  -> BILL-1001, City Power, $84.20', { on: 2, now: ['2@tool'], wait: '@tool' });
     s += w.cmd(X + 12, 258, W - 24, "proposal: {'bill_id': 'BILL-1001', 'amount_usd': 84.2, …}", { on: 3, now: ['3@proposed'], wait: '@proposed' }) + w.cmd(X + 12, 296, W - 24, 'model calls: 3', { on: 3, now: ['3@three'], wait: '@three' }) + w.cmd(X + 12, 334, W - 24, 'Pay $84.20 for BILL-1001? yes/no:', { on: 3, now: [], wait: '@calls' });
     s += w.note(X + W, 392, 'Real run of a small model, shortened', { on: 1, wait: '@ran' }, 'end') + w.txt(X, 440, 'Two decisions', { on: 4, wait: 0 }, B);
     s += d.duo(X, 466, 532, 'Memory', 'It makes more model calls', { on: 4, now: ['4@memory'], wait: '@memory' }, '#84749B', { c: 'k' }, { on: 4, wait: '@more' }) + d.duo(652, 466, 532, 'Usage data to the makers', 'CREWAI_DISABLE_TELEMETRY=true', { on: 5, now: ['5@data'], wait: '@data' }, '#8DA3C4', { c: 'k' }, { on: 5, wait: '@switch' });
-    return { s: s };
+    return k.typed({ s: s }, 5);
   };
 
   // step 8: the group chat in code (shortened from w09/billpay_groupchat.py)

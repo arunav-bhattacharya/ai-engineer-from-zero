@@ -23,6 +23,7 @@
       + T.svg(T.box(tx, LY, tw, 48, 5, d.c.pale, 1.4)) + T.g('lw', T.row(tx + 50, LY, 48, 'Limit: 4 calls', 23, { b: 1 }) + T.svg(d.lock(tx + 27, LY + 22, .8, d.c.grey, 1))) + T.g('lim', T.svg(T.box(tx, LY, tw, 48, 5, T.BLUE, 1.4) + d.lock(tx + 27, LY + 22, .8, '#7FA3DC')) + T.row(tx + 50, LY, 48, 'Limit: stop here', 23, { b: 2, c: '#fff' }))
       + low('m0', 0, 'Agent 2 must answer', '#fff', 0) + low('m1', 1, 'It has no bill', '#fff', 0) + low('m2', 1, 'Pay bill: NONE', d.c.clay, T.CLAY, T.cross) + low('m3', 2, 'No error comes', '#fff', 0) + low('m4', 2, 'Your code stops it', d.c.green, '#22684A', T.tick);
   };
+  k.dir = '';
   sc = k.scr({ id: 'd1', open: 1, pair: 'sam-office', side: 'left', hand: [610, 379, 560, 519], clean: 1, dark: 1, title: 'Terminal', tag: 'Sam, developer', sad: [4, '@invents'], three: [0], off: [6, '@multi'], cue: { want: ['The real power bill', [1, '@bill']], got: ['A bill named none', [4, '@none']] }, ray: [1, '@builds'], x: 514, wide: 338, panelWidth: 356, shift: { x: -96 }, fade: 600, body: body, panel: panel });
   // his picture in a mirror: the opening before this one in the course has the same office, with Sam at the right side
   sc.html = sc.html.replace(/height:720px">/g, 'height:720px;transform:scaleX(-1)">');

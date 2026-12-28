@@ -2,6 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.a4, w = k.z, v = k.studio, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = w.RED, G = k.gate, C = k.tokd, at = t.at, R = t.ROOM, H = t.HOME, Y = t.YARD;
   var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, RIGHT = { s: 'font-weight:650;fill:#4C7A57' }, WRONG = { s: 'font-weight:650;fill:#8E4636' };
+  var RL = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; };      // a line that failed, in the terminal
   // the gate as a scene in a step: P = its place, s = its size
   var pose = function (id, P) { v.move(id + 'g', false, [[0, P]]); v.move(id + 'f', false, [[0, { x: P.x, y: P.y + 122 * P.s, z: P.z - 120, s: P.s }]]); };
 
@@ -98,10 +99,11 @@
 
   // step 9: the real lines of approvals.py
   S[9] = function () {
+    k.dir = 'bill-agent';
     var s = '', X = 96, W = 780, R2 = 900, RW = 284, r = function (y, a, n, q, st) { return w.row(R2, y, RW, a, '', { on: n, now: [n + q], wait: q }, st); };
-    s += w.term(X, 106, W, 400, 'Terminal', { on: 0, now: ['1@run'] }) + [['$ uv run python approvals.py', 1, '@run'], ['u-999 -&gt; refused: only the account holder', 2, '@another', 1], ['         can approve this', 2, '@check', 1], ['u-100 -&gt; refused: the request changed', 3, '@fingerprint', 1], ['         after it was shown', 3, '@check', 1], ['u-100 -&gt; APPROVED', 4, '@yes'], ['execute: PAY-652E06, SCHEDULED', 4, '@runs'], ['execute again -&gt; refused: not approved', 5, '@second', 1], ['         (status EXECUTED)', 5, '@used', 1]].map(function (l, i) { return w.cmd(X + 12, 182 + i * 35, W - 24, l[0], { on: l[1], now: i ? [l[1] + l[2]] : [], wait: l[2] }, l[3]); }).join('');
+    s += w.term(X, 106, W, 400, 'Terminal', { on: 0, now: ['1@run'] }) + [['$ uv run python approvals.py', 1, '@run'], ['u-999 -&gt; refused: only the account holder', 2, '@another', 1], ['         can approve this', 2, '@check', 1], ['u-100 -&gt; refused: the request changed', 3, '@fingerprint', 1], ['         after it was shown', 3, '@check', 1], ['u-100 -&gt; APPROVED', 4, '@yes'], ['execute: PAY-652E06, SCHEDULED', 4, '@runs'], ['execute again -&gt; refused: not approved', 5, '@second', 1], ['         (status EXECUTED)', 5, '@used', 1]].map(function (l, i) { return i ? w.cmd(X + 12, 182 + i * 35, W - 24, l[3] ? RL(l[0]) : l[0], { on: l[1], now: [l[1] + l[2]], wait: l[2] }, l[3]) : w.typ('ty9', X + 12, 182, W - 24, l[0], { on: 1, now: [], wait: 0 }, L(1, '@run'), 44); }).join('');
     s += w.paper(R2, 106, RW, 240, 'Status of the row', '#5E9698', { on: 0, now: [] }) + r(208, 'pending', 1, '@program') + r(258, 'approved', 4, '@yes') + r(308, 'executed', 4, '@runs');
     s += w.duo(R2, 372, RW, 'Paid one time', 'Not two times', { on: 5, now: ['5@nobody'], wait: '@nobody' }, GREEN) + w.note(X, 542, 'Real run, some lines are shorter. The money is not real', { on: 1, wait: '@example' });
-    return { s: s, dy: 14 };
+    return k.typed({ s: s, dy: 14 }, 5);
   };
 })();

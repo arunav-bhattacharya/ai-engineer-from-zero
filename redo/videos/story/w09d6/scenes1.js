@@ -5,23 +5,24 @@
 
   // step 2: the issue, the one line of code, and the log of one run
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, y = function (i) { return 438 + i * 40; };
     s += part(k.halo(1080, 284, 42, 18) + k.draw('Figure', 1080, 284, 1.7, MAX) + label(1080, 316, 'Max'), { on: 0, now: ['1@max', '2@he'] });
     s += w.issue(X, 106, 480, 218, 'The app asks two times', 95, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / agent', by: 'this morning' }) + w.comment(X + 16, 236, 448, 'support', [['One yes, two messages', 'Paid?', { on: 1, now: [], wait: '@message' }, '#8E4636']], { on: 1, wait: '@second' });
     s += t.duo(606, 120, 366, 'In the code: 1 time', 'send_message(...)', { on: 2, now: ['2@line', '6@line'], wait: '@code' }, '#7FA487', 0, { on: 2, wait: '@one' }) + t.duo(606, 226, 366, 'In the log: 2 times', 'Something runs it again', { on: 5, now: ['5@log', '6@two'], wait: '@log' }, RED, 0, { on: 6, wait: '@runs' });
     s += t.term(X, 344, 1088, 270, 'Terminal: agent.log', { on: 3, now: ['3@log'], wait: 0 });
-    [['message    Pay $84.20 to City Power?', 3, '@message', ['3@message']], ['pause      waits for the customer', 3, '@waits', ['3@waits']], ['answer     yes', 4, '@yes', ['4@yes']], ['message    Pay $84.20 to City Power?', 4, '@message', ['4@message']], ['payment    $84.20, one time.  errors: 0', 5, '@log', ['5@error', '5@money']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) - 8, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, i === 3); });
+    [['message    Pay $84.20 to City Power?', 3, '@log', ['3@message']], ['pause      waits for the customer', 3, '@waits', ['3@waits']], ['answer     yes', 4, '@yes', ['4@yes']], ['<tspan fill="#FFA39A">message    Pay $84.20 to City Power?</tspan>', 4, '@message', ['4@message']], ['payment    $84.20, one time.  errors: 0', 5, '@log', ['5@error', '5@money']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) - 8, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, i === 3); });
     s += t.note(1184, 639, 'A made-up log in the form of our test', { on: 3, wait: '@run' }, 'end');
     return { s: s, dy: 0 };
   };
 
   // step 3: the parts fall into the box
   S[3] = function () {
-    var P = { x: 384, y: 318, rx: -7, ry: 13 }, W = 576, F = { d: 46, r: 16, fs: 25 }, it = [['l', 'The loop', 'blue', 1, '@loop', -72], ['c', 'Keeps the chat', 'sky', 4, '@chat', -4], ['w', 'Waits for a person', 'violet', 4, '@stop', 64], ['s', 'Saves the work', 'mint', 5, '@saves', 132], ['r', 'Records each call', 'white', 5, '@records', 200]];
-    var d = k.d3({ id: 'k3', P: P, W: W, H: 440, g: { d: 90 }, title: 'Framework', o: { on: 3 }, cam: [2400, '30% 40%'], items: it.map(function (q) { return { k: q[0], t: q[1], w: 480, h: 56, c: q[2], f: F, x: 0, y: q[5] - 28, z: -12, up: 170, path: [[q[3] === 1 ? 3 : q[3], 'drop', L(q[3] === 1 ? 3 : q[3], q[3] === 1 ? '@loop' : q[4], 0), 720]].concat(q[3] === 1 ? [[6, 'hop', L(6, '@parts', 0)]] : []) }; }) });
-    var s = d.s, bx = function (x, y, W, H, n, o, c) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="' + (H + 12) + '" rx="15"/><rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="12" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/>' + k.text(x + W / 2, y + H / 2 + 9, n, { a: 'middle', s: w.bold }), w.KP(o)); };
+    var P = { x: 384, y: 318, rx: -7, ry: 13 }, W = 576, F = { d: 46, r: 16, fs: 25 }, it = [['l', 'The loop', 'blue', 1, '@loop', -72, 'restart'], ['c', 'Keeps the chat', 'sky', 4, '@chat', -4, 'message'], ['w', 'Waits for a person', 'violet', 4, '@stop', 64, 'clock'], ['s', 'Saves the work', 'mint', 5, '@saves', 132, 'backup'], ['r', 'Records each call', 'white', 5, '@records', 200, 'log']];
+    var d = k.d3({ id: 'k3', P: P, W: W, H: 440, g: { d: 90 }, title: 'Framework', o: { on: 3 }, cam: [2400, '30% 40%'], items: it.map(function (q) { return { k: q[0], t: k.signed(q[6], q[1], 32), w: 480, h: 56, c: q[2], f: F, x: 0, y: q[5] - 28, z: -12, up: 170, path: [[q[3] === 1 ? 3 : q[3], 'drop', L(q[3] === 1 ? 3 : q[3], q[3] === 1 ? '@loop' : q[4], 0), 720]].concat(q[3] === 1 ? [[6, 'hop', L(6, '@parts', 0)]] : []) }; }) });
+    var s = d.s, bx = function (x, y, W, H, n, o, c, g) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="' + (H + 12) + '" rx="15"/><rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="12" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/>' + k.known(g, x + W / 2 - k.tw2(n, 24, 650) / 2 - 3, y + H / 2, 34) + k.text(x + W / 2 + 22, y + H / 2 + 9, n, { a: 'middle', s: w.bold }), w.KP(o)); };
     // sentences 1 and 2: the loop itself, before the framework comes
-    s += bx(110, 270, 180, 90, 'Model', { on: 0, off: 3, now: ['1@model'] }, t.PLUM) + bx(480, 270, 180, 90, 'Your code', { on: 1, off: 3, now: ['1@code'], wait: '@tool' }, t.SKY);
+    s += bx(110, 270, 180, 90, 'Model', { on: 0, off: 3, now: ['1@model'] }, t.PLUM, 'llm') + bx(480, 270, 180, 90, 'Your code', { on: 1, off: 3, now: ['1@code'], wait: '@tool' }, t.SKY, 'source');
     s += w.ar('M200,262 C200,176 570,176 570,248', [570, 260], { on: 1, off: 3, now: ['1@asks'], wait: '@asks' }, NAVY, { a: 90 }) + t.mid(385, 182, 'asks for a tool', { on: 1, off: 3, wait: '@asks' }) + w.ar('M570,368 C570,454 200,454 200,382', [200, 370], { on: 1, off: 3, now: ['1@runs'], wait: '@runs' }, GREEN, { a: -90 }) + t.mid(385, 466, 'gives the result', { on: 1, off: 3, wait: '@runs' });
     s += t.duo(720, 116, 464, 'An agent = a model in a loop', 'It asks, and your code runs the tool', { on: 0, now: ['1@agent', '1@loop'] }, '#8DA3C4', 0, { on: 1, wait: '@asks' }) + t.duo(720, 222, 464, 'Your own loop', 'About 50 lines of code', { on: 2, now: ['2@yourself', '2@fifty'], wait: '@write' }, '#7FA487', 0, { on: 2, wait: '@fifty' });
     s += t.duo(720, 328, 464, 'A framework', 'The loop, and more parts around it', { on: 3, now: ['3@framework'], wait: 0 }, NAVY, 0, { on: 3, wait: '@more' }) + t.duo(720, 434, 464, 'Somebody else decided', 'How each part works', { on: 6, now: ['6@somebody'], wait: '@somebody' }, RED, 0, { on: 6, wait: '@work' });
@@ -56,8 +57,8 @@
     var d = k.d3({ id: 'k6', g: 0, cam: [2500, '50% 34%'], items: [
       { k: 'a', t: 'Send and wait', sub: 'One message, one pause', w: 360, h: 116, c: 'violet', f: F, at: at(420), up: 130, path: [[1, 'drop', L(1, '@app', 0), 760], [2, 'hop', L(2, '@step', 0)], [5, 'hop', L(5, '@first', 0)]] },
       { k: 'b', t: 'Pay', sub: '$84.20', w: 300, h: 116, c: 'blue', f: F, at: at(890), up: 130, path: [[1, 'drop', L(1, '@max', 0), 760], [2, 'hop', L(2, '@next', -200)], [5, 'hop', L(5, '@second', 0)]] },
-      { k: 'c', t: 'Copy 1', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(420, 392), up: 100, path: [[3, 'drop', L(3, '@saves', 0), 640], [4, 'hop', L(4, '@go', 0)]] },
-      { k: 'd', t: 'Copy 2', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(890, 392), up: 100, path: [[3, 'drop', L(3, '@work', 0), 640]] }] });
+      { k: 'c', t: k.signed('backup', 'Copy 1', 28), w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(420, 392), up: 100, path: [[3, 'drop', L(3, '@saves', 0), 640], [4, 'hop', L(4, '@go', 0)]] },
+      { k: 'd', t: k.signed('backup', 'Copy 2', 28), w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(890, 392), up: 100, path: [[3, 'drop', L(3, '@work', 0), 640]] }] });
     s += part(k.logo('langgraph', 124, 128, 40) + k.text(160, 137, 'LangGraph', { s: 'font-weight:650' }), t.KP({ on: 0, now: ['1@langgraph'] })) + part(label(880, 128, 'An agent as a graph'), { on: 1, now: ['1@graph'], wait: '@graph' }) + d.s;
     s += t.ar('M620,238 H716', [728, 238], { on: 2, now: ['2@arrow'], wait: '@arrow' }) + t.txt(96, 402, 'Checkpointer', { on: 3, now: ['3@checkpointer'], wait: '@checkpointer' }, B);
     s += t.duo(96, 462, 340, 'It can stop', 'And wait for 3 days', { on: 4, now: ['4@stop'], wait: '@stop' }, '#8DA3C4', 0, { on: 4, wait: '@three' }) + t.duo(470, 462, 340, 'Step 1', 'Sends, waits for the yes', { on: 5, now: ['5@sends'], wait: '@first' }, '#84749B', 0, { on: 5, wait: '@waits' }) + t.duo(844, 462, 340, 'Step 2', 'Pays', { on: 5, now: ['5@pays'], wait: '@second' }, NAVY, 0, { on: 5, wait: '@pays' });
@@ -82,13 +83,14 @@
 
   // step 8: the pull request and the count
   S[8] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 1088, row = function (i, sign, tx, o) { var y = 166 + i * 44, add = sign === '+'; return part('<rect class="hl" x="' + (X + 16) + '" y="' + (y - 4) + '" width="' + (W - 32) + '" height="42" rx="8"/><rect x="' + (X + 20) + '" y="' + y + '" width="' + (W - 40) + '" height="34" rx="6" fill="' + (add ? '#E3F3E9' : '#F9E6E0') + '"/>' + k.mono(X + 36, y + 25, sign + '  ' + tx), t.KP(o)); };
-    s += w.pr(X, 98, W, 252, 'Send in a step of its own', 96, { on: 0, now: ['1@two'] });
+    s += w.pr(X, 98, W, 244, 'Send in a step of its own', 96, { on: 0, now: ['1@two'] });
     [['-', 'graph:  send_and_wait  ->  pay', 1, '@first', []], ['+', 'graph:  send  ->  wait  ->  pay', 1, '@makes', ['1@steps']], ['+', 'send:   sends the message', 2, '@sends', ['2@sends']]].forEach(function (r, i) { s += row(i, r[0], r[1], { on: r[2], now: r[4], wait: r[3] }); });
-    s += t.term(X, 356, W, 146, 'Terminal: message_twice.py', { on: 4, now: ['4@runs'], wait: 0 }) + t.cmd(X + 12, 438, W - 24, 'send and wait in one step    messages: 2', { on: 4, now: ['4@old'], wait: '@old' }, 1) + t.cmd(X + 12, 478, W - 24, 'send in a step of its own    messages: 1', { on: 4, now: ['4@new'], wait: '@new' });
-    s += t.duo(X, 520, 532, 'Before a pause: change nothing', 'Do not send, do not pay', { on: 5, now: ['5@rule', '5@nothing'], wait: '@rule' }, NAVY, 0, { on: 5, wait: '@nothing' }) + t.duo(652, 520, 532, 'Not possible? Use a key', 'Your code skips the second one', { on: 6, now: ['6@key', '6@skips'], wait: '@key' }, '#7FA487', 0, { on: 6, wait: '@skips' });
-    s += part(label(640, 320, 'After the yes, only “wait” starts again'), { on: 3, off: 4, now: ['3@only'], wait: '@only' });
-    s += t.note(1184, 639, 'Our run with LangGraph 1.3.3', { on: 4, wait: '@old' }, 'end');
-    return { s: s, dy: 0 };
+    s += t.term(X, 348, W, 168, 'Terminal', { on: 3, now: ['4@runs'], wait: '@again' }) + w.typ('ty8', X + 12, 412, W - 24, '$ uv run python message_twice.py', { on: 3, now: [], wait: '@again' }, L(3, '@again', 0) + 200, 44) + t.cmd(X + 12, 448, W - 24, '<tspan fill="#FFA39A">send and wait in one step : ... messages before the yes: 1, after it: 2</tspan>', { on: 4, now: ['4@old'], wait: '@old' }, 1) + t.cmd(X + 12, 488, W - 24, 'send in a step of its own : ... messages before the yes: 1, after it: 1', { on: 4, now: ['4@new'], wait: '@new' });
+    s += t.duo(X, 526, 532, 'Before a pause: change nothing', 'Do not send, do not pay', { on: 5, now: ['5@rule', '5@nothing'], wait: '@rule' }, NAVY, 0, { on: 5, wait: '@nothing' }) + t.duo(652, 526, 532, 'Not possible? Use a key', 'Your code skips the second one', { on: 6, now: ['6@key', '6@skips'], wait: '@key' }, '#7FA487', 0, { on: 6, wait: '@skips' });
+    s += part(label(640, 315, 'After the yes, only “wait” starts again'), { on: 3, off: 4, now: ['3@only'], wait: '@only' });
+    s += t.note(1184, 656, 'Our run with LangGraph 1.3.3, lines shortened', { on: 4, wait: '@old' }, 'end');
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 })();

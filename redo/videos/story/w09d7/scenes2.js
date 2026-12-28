@@ -25,13 +25,14 @@
 
   // step 13: the two holes get closed
   S[13] = function () {
+    k.dir = 'bill-app';
     var g = function (t) { return { t: t, ok: 1, o: z }; }, s = list([g('From the login'), g('The gate refuses'), g('Paid one time'), { now: ['1@log'], t: 'No person in the line', ok: 0, o: z, off: '1@time', t2: 'Person and time', o2: [1, '@time'] }, { now: ['2@test'], t: 'It reads only the reply', ok: 0, o: z, off: '2@table', t2: 'It reads the table', o2: [2, '@table'] }]);
     s += w.term(PX, 106, PW, 104, 'audit.log', { on: 1, now: ['1@log'], wait: 0 }) + w.cmd(PX + 12, 180, PW - 24, 'REQ-7  14:02  yes  customer u-100', { on: 1, now: ['1@person'], wait: '@person' });
     s += w.ide(PX, 226, PW, 142, 'test_agent.py', { on: 2, now: ['2@test'], wait: 0 }, 'the new test') + w.src(PX + 12, 302, PW - 24, 9, 'rows = db.payments(' + C.s('"REQ-7"') + ')', { on: 2, now: ['2@table'], wait: '@table' }, 'add') + w.src(PX + 12, 340, PW - 24, 10, C.k('assert') + ' len(rows) == ' + C.n('1'), { on: 2, wait: '@payments' }, 'add');
     [['A changed amount', '@changed'], ['Wrong person', '@wrong'], ['A late yes', '@late']].forEach(function (q, i) { s += part('<rect class="sheet" x="' + (PX + i * 209) + '" y="384" width="200" height="54" rx="12"/>' + k.xmark(PX + 24 + i * 209, 411) + text(PX + 44 + i * 209, 419, q[0].replace('A changed amount', 'Other amount'), {}), KP({ on: 3, now: ['3' + q[1]], wait: q[1] })); });
-    s += w.term(PX, 450, PW, 128, 'Terminal', { on: 4, now: ['4@tests'], wait: '@runs' }) + w.cmd(PX + 12, 524, PW - 24, '$ pytest rebuild_test.py -q    3 times', { on: 4, wait: '@three' }) + w.cmd(PX + 12, 560, PW - 24, '5 passed     5 passed     5 passed', { on: 4, now: ['4@five'], wait: '@five' });
-    s += part(label(0, 606, 'Five proofs in the pull request', null, { left: 85 }), { on: 5, now: ['5@proofs'], wait: '@proofs' }) + part(label(0, 606, 'Victor says yes', null, { left: PX }), { on: 6, now: ['6@yes'], wait: '@yes' }) + part(label(0, 606, 'Tests on each change', null, { left: PX + 210 }), { on: 6, now: ['6@again'], wait: '@again' });
-    return { s: s, dy: 0 };
+    s += w.term(PX, 450, PW, 194, 'Terminal', { on: 4, now: ['4@tests'], wait: 0 }) + w.typ('ty13', PX + 12, 524, PW - 24, '$ repeat 3 pytest rebuild_test.py -q', { on: 4, now: [], wait: 0 }, 260, 44) + [0, 1, 2].map(function (i) { return w.cmd(PX + 12, 555 + i * 31, PW - 24, '5 passed', { on: 4, now: ['4@five'], wait: L(4, '@each', 0) + i * 420 }); }).join('');
+    s += part(label(0, 606, 'Five proofs in the pull request', null, { left: 85 }), { on: 5, off: '6@yes', now: ['5@proofs'], wait: '@proofs' }) + part(label(0, 606, 'Victor says yes', null, { left: 85 }), { on: 6, now: ['6@yes'], wait: '@yes' }) + part(label(0, 606, 'Tests on each change', null, { left: 285 }), { on: 6, now: ['6@again'], wait: '@again' });
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 14: four questions, each with its answer

@@ -39,8 +39,10 @@
     return f;
   };
   // a row of glass boxes with a solid name plate in front of each: d.line(p, names, xs, y) -> {html, box(i, m), name(i, m), at(i, m)}
+  // the signs of the five stations; the gate has the shield of step 6
+  var SG = { Tools: 'tool', Gate: 'guardrail', Crash: 'restart', Log: 'log', Test: 'test' };
   d.line = function (p, names, xs, y) {
-    var R = { rx: -10, ry: -12 }, f = { html: names.map(function (n, i) { return v.glass(p + 'g' + i, 168, 146, '', { d: 88, r: 26, e: 7, step: 6 }) + v.solid(p + 'n' + i, n, 150, 44, 'sky', { d: 24, fs: 25 }) + v.solid(p + 'm' + i, n, 150, 44, 'mint', { d: 24, fs: 25 }); }).join('') };
+    var R = { rx: -10, ry: -12 }, f = { html: names.map(function (n, i) { var q = SG[n] ? k.signed(SG[n], n, 26) : n; return v.glass(p + 'g' + i, 168, 146, '', { d: 88, r: 26, e: 7, step: 6 }) + v.solid(p + 'n' + i, q, 150, 44, 'sky', { d: 24, fs: 25 }) + v.solid(p + 'm' + i, q, 150, 44, 'mint', { d: 24, fs: 25 }); }).join('') };
     f.box = function (i, m) { return Object.assign({ x: xs[i], y: y }, R, m); }; f.name = function (i, m) { return Object.assign({ x: xs[i] + 4, y: y + 112, z: 20 }, R, m); }; f.at = function (i, m) { return Object.assign({ x: xs[i] - 6, y: y + 6, z: -30 }, R, m); };
     return f;
   };

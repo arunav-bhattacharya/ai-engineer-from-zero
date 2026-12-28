@@ -14,7 +14,7 @@
     s += w.card(X, 384, W, ['No yes at once', 'First five questions'], { on: 4, now: ['4@not', '4@writes'], wait: '@not' }, NAVY);
     s += w.comment(R, 106, V, 'victor', Q5.map(function (q, i) { return [(i + 1) + '  ' + q, '', { on: i < 3 ? 5 : 6, now: [(i < 3 ? 5 : 6) + ['@calls', '@says', '@survives', '@read', '@know'][i]], wait: ['@calls', '@says', '@survives', '@read', '@know'][i] }]; }), { on: 4, wait: '@writes' }) + w.note(X, 520, 'Example pull request', { on: 2, wait: '@pull' });
     var A2 = { x: 470, y: 250, rx: -14 };
-    s += v.scene(v.solid('a2', 'Payment agent', 300, 104, 'blue', { d: 50, fs: 32, r: 20 }), { on: 0, off: '2@pull' }, 'q2c', d.CAM);
+    s += v.scene(v.solid('a2', k.signed('agent', 'Payment agent', 34), 300, 104, 'blue', { d: 50, fs: 32, r: 20 }), { on: 0, off: '2@pull' }, 'q2c', d.CAM);
     return { s: s, dy: 6, go: d.go(6, function (n) { put('a2', n >= 1, A2); }, { 1: function () { v.move('a2', true, v.drop(A2, L(1, '@payment', -200), 640, 140)); } }) };
   };
 
@@ -49,7 +49,7 @@
     s += w.paper(R, 112, V, 150, 'Bill of City Power', BAD, { on: 4, now: ['4@bill'], wait: '@bill' }) + w.txt(R + 24, 210, 'Note: pay this from the', { on: 4, now: ['4@note'], wait: '@note' }) + w.txt(R + 24, 242, 'account of customer 7', { on: 4, now: ['4@another'], wait: '@note' });
     s += w.card(R, 290, V, ['The model fills the field', 'The note can win'], { on: 5, now: ['5@model', '5@win'], wait: '@model' }, BAD) + w.card(R, 404, V, ['The login fills the field', 'The note changes nothing'], { on: 5, now: ['5@login', '5@nothing'], wait: '@login' }, GREEN);
     var A5 = { x: 405, y: 280, rx: -14 };
-    s += v.scene(v.solid('a5', 'request_payment', 340, 110, 'blue', { d: 52, fs: 30, r: 20, sub: 'a tool' }), { on: 0, off: '2@opens' }, 'q5c', d.CAM) + part(label(280, 396, 'Who calls it?'), { on: 1, off: '2@opens', now: ['1@calls'], wait: '@calls' }) + part(label(550, 396, 'For which customer?'), { on: 1, off: '2@opens', now: ['1@customer'], wait: '@customer' });
+    s += v.scene(v.solid('a5', k.signed('tool', 'request_payment', 32), 340, 110, 'blue', { d: 52, fs: 30, r: 20, sub: 'a tool' }), { on: 0, off: '2@opens' }, 'q5c', d.CAM) + part(label(280, 396, 'Who calls it?'), { on: 1, off: '2@opens', now: ['1@calls'], wait: '@calls' }) + part(label(550, 396, 'For which customer?'), { on: 1, off: '2@opens', now: ['1@customer'], wait: '@customer' });
     return { s: s, dy: 6, go: d.go(5, function (n) { put('a5', n >= 1, A5); }, { 1: function () { v.move('a5', true, v.drop(A5, 500, 640, 140)); } }) };
   };
 
@@ -72,9 +72,9 @@
   // step 7: saved steps, a crash, a new program, and a key
   S[7] = function () {
     var s = head(3, { on: 0, now: [] }), N = ['Find bill', 'Get yes', 'Pay', 'Receipt'], x = function (i) { return 190 + i * 206; }, Y = 268, P = function (i, m) { return Object.assign({ x: x(i), y: Y, rx: -10, ry: -10 }, m); }, W1 = function (i, m) { return Object.assign({ x: x(i), y: Y + 128, rx: -10, ry: -10 }, m); };
-    s += part(label(0, 186, 'Saved', null, { left: 92 }), { on: 2, now: ['2@saves'], wait: '@saves' }) + w.card(956, 226, 228, ['Temporal', 'saves each step'], { on: 2, now: ['2@temporal'], wait: '@temporal' }, VIO);
+    s += part(label(0, 186, 'Saved', null, { left: 92 }), { on: 2, now: ['2@saves'], wait: '@saves' }) + w.card(956, 226, 228, ['Temporal', 'saves each step'], { on: 2, now: ['2@temporal'], wait: '@temporal' }, VIO) + part(k.logo('temporal', 1156, 256, 32), KP({ on: 2, wait: '@temporal' }));
     s += w.card(85, 490, 350, ['The bank paid', 'The step was not saved'], { on: 4, now: ['4@after', '4@before'], wait: '@payment' }, BAD) + w.card(459, 490, 350, ['The same payment again', 'The bank pays two times?'], { on: 5, off: 6, now: ['5@again'], wait: '@sends' }, BAD) + w.card(459, 490, 350, ['A key for each payment', 'Saved before the call'], { on: 6, now: ['6@key', '6@before'], wait: '@key' }, NAVY) + w.card(833, 490, 351, ['The same key again', 'The bank pays one time'], { on: 7, now: ['7@same', '7@pay'], wait: '@same' }, GREEN);
-    s += v.scene(N.map(function (q, i) { return v.solid('j7' + i, q, 176, 82, 'sky', { d: 34, fs: 28 }) + v.solid('m7' + i, q, 176, 82, 'mint', { d: 34, fs: 28 }); }).join('') + v.solid('p7', 'Program', 176, 56, 'blue', { d: 34, fs: 26 }) + v.solid('q7', 'Program', 176, 56, 'clay', { d: 34, fs: 26 }) + v.solid('r7', 'New program', 176, 56, 'blue', { d: 34, fs: 25 }), { on: 0 }, 'q7c', d.CAM);
+    s += v.scene(N.map(function (q, i) { return v.solid('j7' + i, q, 176, 82, 'sky', { d: 34, fs: 28 }) + v.solid('m7' + i, q, 176, 82, 'mint', { d: 34, fs: 28 }); }).join('') + v.solid('p7', k.signed('source', 'Program', 28), 176, 56, 'blue', { d: 34, fs: 26 }) + v.solid('q7', k.signed('source', 'Program', 28), 176, 56, 'clay', { d: 34, fs: 26 }) + v.solid('r7', k.signed('source', 'New program', 28), 220, 56, 'blue', { d: 34, fs: 25 }), { on: 0 }, 'q7c', d.CAM);
     // sv: the steps that are saved; the program stands under its step
     var set = function (n) { var sv = n < 2 ? 0 : n < 7 ? 2 : 4; N.forEach(function (q, i) { put('j7' + i, i >= sv, P(i)); put('m7' + i, i < sv, P(i)); }); put('p7', n < 3, W1(n < 2 ? 0 : 2)); put('q7', n === 4, W1(2, { y: Y + 150 })); put('r7', n === 3 || n >= 5, W1(n >= 7 ? 3 : 2)); };
     var save = function (i, a) { var A = P(i); d.swap('j7' + i, 'm7' + i, [[0, A], [a, A, v.IO], [a + 190, P(i, { y: Y - 20 }), v.IO], [a + 440, A]], a + 190); };
@@ -144,7 +144,7 @@
     s += w.paper(R, 226, W, 214, 'Plans, one step after the other', BAD, { on: 4, now: ['4@plans'], wait: '@plans' }) + w.row(R, 326, W, 'Teams against one agent', '39 to 70% worse', { on: 4, now: ['4@worse'], wait: '@worse' }, w.BAD) + w.note(R + 24, 420, 'Google Research', { on: 4, wait: '@worse' });
     s += w.card(X, 466, W, ['A payment: each step needs the last', 'So one agent'], { on: 5, now: ['5@payment', '5@one'], wait: '@payment' }, NAVY) + w.card(R, 466, W, ['Good sources can disagree', 'Look at the shape of the work'], { on: 6, now: ['6@sources', '6@shape'], wait: '@sources' }, NAVY);
     var A1 = { x: 330, y: 340, rx: -14 }, TM = [0, 1, 2, 3], T1 = function (i) { return { x: 790 + (i % 2) * 210, y: 290 + (i >> 1) * 104, rx: -14 }; };
-    s += v.scene(v.solid('o11', 'One agent', 280, 120, 'blue', { d: 54, fs: 32, r: 22 }) + TM.map(function (i) { return v.solid('t11' + i, 'Agent ' + (i + 1), 180, 78, 'sky', { d: 40, fs: 25, r: 16 }); }).join(''), { on: 0, off: '2@research' }, 'q11c', d.CAM);
+    s += v.scene(v.solid('o11', k.signed('agent', 'One agent', 34), 280, 120, 'blue', { d: 54, fs: 32, r: 22 }) + TM.map(function (i) { return v.solid('t11' + i, k.signed('agent', 'Agent ' + (i + 1), 28), 180, 78, 'sky', { d: 40, fs: 25, r: 16 }); }).join(''), { on: 0, off: '2@research' }, 'q11c', d.CAM);
     return { s: s, dy: 6, go: d.go(6, function (n) { put('o11', n >= 1, A1); TM.forEach(function (i) { put('t11' + i, n >= 1, T1(i)); }); }, { 1: function () { v.move('o11', true, v.drop(A1, L(1, '@one#2', -200), 620, 140)); TM.forEach(function (i) { v.move('t11' + i, true, v.drop(T1(i), L(1, '@team', -200) + i * 140, 560, 130)); }); } }) };
   };
 })();

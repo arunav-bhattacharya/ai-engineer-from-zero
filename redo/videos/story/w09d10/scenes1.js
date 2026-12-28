@@ -2,15 +2,17 @@
 (function () {
   var k = KIT, S = k.S, t = k.w, H = k.h7, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#E6ECF6', '#A9B8CF'], VIO = ['#EDE6F6', '#BBA7DB'];
-  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  var no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  // the places on the way have one sign each, in all steps
+  t.PLACE = ['router', 'ticket', 'tool', 'database', 'cost'];
   t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes, kw: kw, st: st };
 
   // step 2: four events
   S[2] = function () {
     var s = '', X = 330, W = 854, E = [['coordinator', 'route', '"Check the failed payment ..."', 3, '@coordinator', '@ticket', VIO], ['billing', 'tool', 'billpay_find_bills', 4, '@billing', '@bills', BLUE], ['customer', 'approval', 'yes', 4, '@customer', '@yes', OK], ['billing', 'tool', 'schedule_payment  BILL-1001', 4, '@paid', '@first', BLUE]];
     s += w.who('Daniel', 190, 340, 1.8, { on: 0, now: ['1@daniel', '1@he', '5@he'] });
-    s += w.win(X, 112, W, 372, 'The trace of this run', 'chat', { on: 1, now: ['2@trace'], wait: '@looks' }) + E.map(function (q, i) { var y = 214 + i * 70; return k.num(X + 44, y - 8, i + 1, { on: 2, wait: L(2, '@four') + i * 180 }) + part('<rect class="hl" x="' + (X + 74) + '" y="' + (y - 40) + '" width="' + (W - 98) + '" height="62" rx="10"/><rect x="' + (X + 84) + '" y="' + (y - 28) + '" width="160" height="40" rx="10" fill="' + q[6][0] + '" stroke="' + q[6][1] + '" stroke-width="1.4"/>' + text(X + 164, y, q[0], { a: 'middle' }) + text(X + 264, y, q[1], { c: 'k' }) + k.mono(X + 384, y, q[2]), KP({ on: 2, now: [q[3] + q[4], q[3] + q[5]], wait: L(2, '@steps') + i * 260 })); }).join('');
-    s += k.duo(X, 512, 415, 'The coordinator', 'It plans, and writes a ticket', { on: 3, now: ['3@plans', '5@agents'], wait: '@agent' }, '#84749B') + k.duo(X + 439, 512, 415, 'The billing agent', 'It reads bills, and it pays', { on: 3, now: ['4@billing', '5@agents'], wait: '@billing' }, '#8DA3C4') + w.txt(96, 552, 'Which one', { on: 5, now: ['5@repair'], wait: '@which' }, B) + w.txt(96, 586, 'to repair?', { on: 5, wait: '@which' }, B);
+    s += w.win(X, 112, W, 372, 'The trace of this run', 'trace', { on: 1, now: ['2@trace'], wait: '@looks' }) + E.map(function (q, i) { var y = 214 + i * 70; return k.num(X + 44, y - 8, i + 1, { on: 2, wait: L(2, '@four') + i * 180 }) + part('<rect class="hl" x="' + (X + 74) + '" y="' + (y - 40) + '" width="' + (W - 98) + '" height="62" rx="10"/><rect x="' + (X + 84) + '" y="' + (y - 28) + '" width="160" height="40" rx="10" fill="' + q[6][0] + '" stroke="' + q[6][1] + '" stroke-width="1.4"/>' + text(X + 164, y, q[0], { a: 'middle' }) + text(X + 264, y, q[1], { c: 'k' }) + k.mono(X + 384, y, q[2]), KP({ on: 2, now: [q[3] + q[4], q[3] + q[5]], wait: L(2, '@steps') + i * 260 })); }).join('');
+    s += k.duoI('agent', X, 512, 415, 'The coordinator', 'It plans, and writes a ticket', { on: 3, now: ['3@plans', '5@agents'], wait: '@agent' }) + k.duoI('agent', X + 439, 512, 415, 'The billing agent', 'It reads bills, and it pays', { on: 3, now: ['4@billing', '5@agents'], wait: '@billing' }) + w.txt(96, 552, 'Which one', { on: 5, now: ['5@repair'], wait: '@which' }, B) + w.txt(96, 586, 'to repair?', { on: 5, wait: '@which' }, B);
     return { s: s, dy: 2 };
   };
 
@@ -24,9 +26,9 @@
   };
 
   S[4] = function () {
-    var s = '', Q = [['The clerk at the counter', 'Writes the ticket', 'The coordinator', 'It plans the work', 1, '@clerk', '@coordinator'], ['The worker at the printer', 'Sees only the ticket', 'The billing agent', 'It sees only the ticket', 1, '@worker', '@billing'], ['The ticket', 'With or without the date', 'The handoff', 'With or without the number', 2, '@ticket', '@handoff'], ['The posters', 'What the customer gets', 'A row in the payments table', 'What the customer gets', 3, '@posters', '@result']];
-    Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duo(726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]].concat(i === 3 ? ['3@row'] : []), wait: q[6] }, '#8DA3C4'); });
-    s += w.block(150, 556, 490, 66, 'The shop: one ticket for each order', SAND[0], SAND[1], { on: 4, now: ['4@shop'], wait: '@shop' }) + w.block(656, 556, 490, 66, 'The team: another way each time', BAD[0], BAD[1], { on: 4, now: ['4@team'], wait: '@team' });
+    var s = '', Q = [['The clerk at the counter', 'Writes the ticket', 'The coordinator', 'It plans the work', 1, '@clerk', '@coordinator', 'agent'], ['The worker at the printer', 'Sees only the ticket', 'The billing agent', 'It sees only the ticket', 1, '@worker', '@billing', 'agent'], ['The ticket', 'With or without the date', 'The handoff', 'With or without the number', 2, '@ticket', '@handoff', 'ticket'], ['The posters', 'What the customer gets', 'A row in the payments table', 'What the customer gets', 3, '@posters', '@result', 'database']];
+    Q.forEach(function (q, i) { var y = 110 + i * 108; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duoI(q[7], 726, y, 440, q[2], q[3], { on: q[4], now: [q[4] + q[6]].concat(i === 3 ? ['3@row'] : []), wait: q[6] }); });
+    s += w.block(150, 556, 490, 66, 'The shop: one ticket for each order', SAND[0], SAND[1], { on: 4, now: ['4@shop'], wait: '@shop' }) + w.block(656, 556, 510, 66, 'The team: another way each time', BAD[0], BAD[1], { on: 4, now: ['4@team'], wait: '@team' });
     return { s: s, dy: 0 };
   };
 
@@ -37,7 +39,7 @@
     s += w.paper(R, 112, W, 190, 'The payments table', '#8DA3C4', { on: 3, now: ['3@table', '4@table'], wait: 0 }) + w.row(R, 216, W, 'BILL-1001   power   $84.20', 'NEW', { on: 3, now: ['3@power'], wait: '@power' }) + w.row(R, 268, W, 'BILL-1002   water   $41.75', 'still open', { on: 3, now: ['3@water'], wait: '@water' }, { s: w.BAD.s });
     s += w.block(X, 332, 532, 72, 'The words: right', '#F3F5F9', '#C3CAD8', { on: 4, wait: 0 }) + w.block(R, 332, 532, 72, 'The run: failed', BAD[0], BAD[1], { on: 4, now: ['4@failed'], wait: '@failed' });
     s += part('<rect class="sheet" x="96" y="436" width="1088" height="168" rx="12"/>' + text(122, 480, 'And why did it fail? Go along the way', B), KP({ on: 5, now: ['5@why'], wait: '@why' }));
-    ['the route', 'the ticket', 'the tools', 'the result'].forEach(function (q, i) { s += w.block(122 + i * 262, 512, 220, 62, q, BLUE[0], BLUE[1], { on: 5, now: i ? [] : ['5@start'], wait: L(5, '@along') + i * 200 }) + (i ? w.ar('M' + (84 + i * 262) + ',543 H' + (96 + i * 262), [108 + i * 262, 543], { on: 5, wait: L(5, '@along') + i * 200 }) : ''); });
+    ['the route', 'the ticket', 'the tools', 'the result'].forEach(function (q, i) { s += w.block(122 + i * 262, 512, 220, 62, q, BLUE[0], BLUE[1], { on: 5, now: i ? [] : ['5@start'], wait: L(5, '@along') + i * 200 }, t.PLACE[i]) + (i ? w.ar('M' + (84 + i * 262) + ',543 H' + (96 + i * 262), [108 + i * 262, 543], { on: 5, wait: L(5, '@along') + i * 200 }) : ''); });
     return { s: s, dy: 2 };
   };
 
@@ -46,7 +48,7 @@
     var s = '', X = 96, W = 1088, ln = function (i, q, op) { return w.src(X + 12, 192 + i * 44, W - 24, i + 1, q, op); };
     s += w.ide(X, 112, W, 322, 'mas/evals/cases.jsonl', { on: 0, now: ['1@file'] });
     s += ln(0, '"question": ' + st('"My payment PAY-0043 failed. Please pay that bill again."') + ',', { on: 1, now: ['1@question'], wait: '@turns' }) + ln(1, '"route": [' + st('"billing"') + '],', { on: 2, now: ['2@agent', '2@billing'], wait: '@agent' }) + ln(2, '"handoff_must_include": [' + st('"PAY-0043"') + '],', { on: 3, now: ['3@ticket', '3@number'], wait: '@text' }) + ln(3, '"must_call": [' + st('"billpay_get_payment_status"') + ',', { on: 4, now: ['4@read'], wait: '@tools' }) + ln(4, '              ' + st('"billpay_schedule_payment"') + '],', { on: 4, now: ['4@pay'], wait: L(4, '@tools') + 200 }) + ln(5, '"new_payments": [' + st('"BILL-1002"') + ']', { on: 5, now: ['5@bill'], wait: '@bill' });
-    s += [['The route', 2, '@billing'], ['The ticket', 3, '@carry'], ['The tools', 4, '@run'], ['The result', 5, '@money']].map(function (q, i) { return w.block(X + i * 278, 466, 254, 64, q[0], BLUE[0], BLUE[1], { on: q[1], now: [q[1] + q[2]], wait: q[2] }); }).join('');
+    s += [['The route', 2, '@billing'], ['The ticket', 3, '@carry'], ['The tools', 4, '@run'], ['The result', 5, '@money']].map(function (q, i) { return w.block(X + i * 278, 466, 254, 64, q[0], BLUE[0], BLUE[1], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, t.PLACE[i]); }).join('');
     s += w.txt(X, 588, 'Code compares this line with each run.', { on: 5, now: ['5@code'], wait: '@code' }, B) + part(k.small(1184, 588, 'Shorter than the real line', 'end'), KP({ on: 1, wait: '@line' }));
     return { s: s, dy: 2 };
   };

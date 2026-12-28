@@ -35,11 +35,13 @@
     return { s: s, go: t.act(6, list) };
   };
 
+  // a word with or without a sign, in the middle of its block: all words of a row stand on one line
+  var line = function (sign, word, z) { return (sign ? k.signed(sign, word, z) : '<span style="display:inline-flex;align-items:center;min-height:' + z + 'px">' + word + '</span>').replace('display:inline-flex;', 'display:inline-flex;vertical-align:middle;'); };
   // step 12: signal, trace, cause, test
   S[12] = function () {
-    var s = '', X = 96, W = 1088, xs = function (i) { return X + 116 + i * 285; }, at = function (i) { return { x: xs(i), y: 178, z: 0, rx: -14, ry: -4 }; }, ST = [['Signals', 'sand', 1, '@feedback'], ['Trace', 'sky', 3, '@trace'], ['Cause', 'clay', 4, '@bot'], ['Test', 'mint', 5, '@test']];
+    var s = '', X = 96, W = 1088, xs = function (i) { return X + 116 + i * 285; }, at = function (i) { return { x: xs(i), y: 178, z: 0, rx: -14, ry: -4 }; }, ST = [[line('', 'Signals', 32), 'sand', 1, '@feedback'], [line('trace', 'Trace', 32), 'sky', 3, '@trace'], [line('', 'Cause', 32), 'clay', 4, '@bot'], [line('test', 'Test', 32), 'mint', 5, '@test']];
     s += v.scene(v.shade('g12g', 1100, 60, .1) + ST.map(function (b, i) { return v.solid('g12b' + i, b[0], 208, 92, b[1], { d: 60, fs: 30, r: 18 }); }).join(''), { on: 0 }, 'g12', [2600, '50% 25%']) + [0, 1, 2].map(function (i) { return w.ar('M' + (xs(i) + 118) + ',180 H' + (xs(i) + 152), [xs(i) + 166, 180], { on: ST[i + 1][2], wait: ST[i + 1][3] }); }).join('');
-    s += w.term(X, 270, W, 184, 'The answer at the top of the list', { on: 2, now: [], wait: '@answer' }) + w.cmd(X + 12, 346, W - 24, 'score 7   down, regen, stop, rephrase', { on: 2, now: ['2@points', '3@stopped'], wait: '@top' }) + w.cmd(X + 12, 388, W - 24, 'bot:   AutoPay runs on the due date. [1]', { on: 4, now: ['4@said'], wait: '@said' }, 1) + w.cmd(X + 12, 430, W - 24, 'page:  AutoPay runs 2 days before the due date.', { on: 4, now: ['4@page'], wait: '@page' });
+    s += w.term(X, 270, W, 184, 'The answer at the top of the list', { on: 2, now: [], wait: '@answer' }) + w.cmd(X + 12, 346, W - 24, 'score 7   down, regen, stop, rephrase', { on: 2, now: ['2@points', '3@stopped'], wait: '@top' }) + w.cmd(X + 12, 388, W - 24, '<tspan fill="#FFA39A">bot:   AutoPay runs on the due date. [1]</tspan>', { on: 4, now: ['4@said'], wait: '@said' }, 1) + w.cmd(X + 12, 430, W - 24, 'page:  AutoPay runs 2 days before the due date.', { on: 4, now: ['4@page'], wait: '@page' });
     s += w.ide(X, 474, W, 120, 'testset.jsonl', { on: 5, now: [], wait: 0 }) + w.src(X + 12, 558, W - 24, 1, '{' + C.s('"question"') + ': ' + C.s('"when does autopay take the money"') + ', ' + C.s('"must_contain"') + ': ' + C.s('"2 days before"') + '}', { on: 5, now: ['5@question', '5@right'], wait: '@writes' }) + w.txt(X, 636, 'If the fault comes back, this test shows it at once', { on: 6, now: ['6@test'], wait: '@test' }, w.G);
     return { s: s, dy: -4, go: t.act(6, [{ id: 'g12g', at: function () { return { x: 640, y: 256, z: -220 }; } }].concat(ST.map(function (b, i) { var q = at(i), m = {}; m[b[2]] = function () { return v.drop(q, L(b[2], b[3], 0), 640, 120); }; if (i === 3) m[6] = function () { return hop(q, L(6, '@test', 0), 14); }; return { id: 'g12b' + i, at: function (n) { return n >= b[2] && q; }, m: m }; }))) };
   };
@@ -85,7 +87,7 @@
 
   // step 15: the path, and the task
   S[15] = function () {
-    var s = '', X = 96, TY = 430, xs = function (i) { return X + 112 + i * 288; }, at = function (i) { return { x: xs(i), y: 214, z: 0, rx: -14, ry: -3 }; }, ST = [['Answer', t.ICE, 1, '@date'], ['Signals', 'sand', 2, '@ask'], ['Trace', 'sky', 3, '@trace'], ['Test', 'mint', 4, '@test']];
+    var s = '', X = 96, TY = 430, xs = function (i) { return X + 112 + i * 288; }, at = function (i) { return { x: xs(i), y: 214, z: 0, rx: -14, ry: -3 }; }, ST = [[line('answer', 'Answer', 33), t.ICE, 1, '@date'], [line('', 'Signals', 33), 'sand', 2, '@ask'], [line('trace', 'Trace', 33), 'sky', 3, '@trace'], [line('test', 'Test', 33), 'mint', 4, '@test']];
     s += v.scene(v.shade('g15g', 1160, 60, .1) + ST.map(function (b, i) { return v.solid('g15b' + i, b[0], 212, 104, b[1], { d: 64, fs: 31, r: 19 }); }).join(''), { on: 0 }, 'g15', [2600, '50% 25%']) + [0, 1, 2].map(function (i) { return w.ar('M' + (xs(i) + 122) + ',216 H' + (xs(i) + 154), [xs(i) + 168, 216], { on: ST[i + 1][2], wait: ST[i + 1][3] }); }).join('');
     s += [['A wrong date', 1, '@wrong'], ['Asks again, stops', 2, '@stop'], ['Shows the fault', 3, '@fault'], ['Keeps the date', 4, '@right']].map(function (q, i) { return part(label(xs(i), 334, q[0]), { on: q[1], now: [q[1] + q[2]], wait: q[2] }); }).join('');
     s += part(k.paper(X, TY, 1088, 200, 'Your turn: one repeat in your own logs', NAVY), KP({ on: 5, now: [], wait: 0 }));

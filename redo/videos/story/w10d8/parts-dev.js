@@ -50,5 +50,7 @@
     msg: function (x, y, lines, o, f) { var m = k.msg(x, y, lines, f || {}); return part('<rect class="hl" x="' + (m.x - 6) + '" y="' + (y - 6) + '" width="' + (m.w + 12) + '" height="' + (m.h + 12) + '" rx="16"/>' + m.s, KP(o)); },
     ring: function (x, y, W, h, o, bad) { return part('<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + h + '" rx="7" fill="none" stroke="' + (bad ? BAD : GREEN) + '" stroke-width="2.8"/>', KP(o)); }
   };
+  // the server: a block with its tile. The sign 'node' of w.block is an older one of the engine
+  d.server = function (x, y, W, h, o) { var tx = x + W / 2 - (k.tw2('Server', 24, 650) + 38) / 2; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="' + (h + 12) + '" rx="14"/><rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + h + '" rx="10" fill="' + d.LOC[0] + '" stroke="' + d.LOC[1] + '" stroke-width="1.6"/>' + k.known('node', tx + 15, y + h / 2, 30) + text(tx + 38, y + h / 2 + 8.2, 'Server', B), KP(o)); };
   k.d3 = d;
 })();

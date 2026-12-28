@@ -7,8 +7,8 @@
     s += w.phone(X, 106, 236, { on: 1, off: 3, now: ['1@bot'], wait: '@help' }, { name: 'Help bot', h: 292 }) + w.chat(X, 106, 236, [{ me: 1, t: 'How much is the late fee?', o: { on: 1, off: 3, wait: '@help' } }]);
     s += w.pr(652, 106, 532, 62, 'Replace our bot with an agent', 84, { on: 2, off: 5, now: ['2@pull'], wait: '@max' }) + w.pr(652, 106, 532, 286, 'Replace our bot with an agent', 84, { on: 5, now: [], wait: 0 }) + w.comment(670, 176, 496, 'max', [['It can do more, so it must be better.', '', { on: 5, now: ['5@better'], wait: '@max' }]], { on: 5, wait: '@max' }) + w.comment(670, 284, 496, 'olivia', [['First I test both bots.', '', { on: 6, now: ['6@tests'], wait: '@tests' }]], { on: 6, wait: '@so' });
     s += t.duo ? '' : '';
-    s += t.txt(96, 446, 'The bot of today: a pipeline', { on: 3, wait: '@bot' }, B) + [['data', 'Finds a text', 3, '@finds'], ['model', 'Writes the answer', 3, '@writes'], ['doc', 'Adds the source', 3, '@rag']].map(function (q, i) { var x = 96 + i * 290; return t.box(x, 496, 262, q[0], q[1], { on: q[2], now: i ? [q[2] + q[3]] : ['3@finds', '4@same'], wait: q[3] }) + (i < 2 ? t.right(x + 264, x + 288, 496, { on: 3, wait: ['@writes', '@rag'][i] }) : ''); }).join('') + t.tag('RAG', 1050, 496, { on: 3, now: ['3@rag'], wait: '@rag' });
-    s += t.txt(96, 588, 'The new bot: an agent', { on: 5, wait: 0 }, B) + t.box(380, 580, 560, 'model', 'The model picks each step', { on: 5, now: ['5@model'], wait: '@model' });
+    s += t.txt(96, 446, 'The bot of today: a pipeline', { on: 3, wait: '@bot' }, B) + [['find', 'Finds a text', 3, '@finds'], ['llm', 'Writes the answer', 3, '@writes'], ['document', 'Adds the source', 3, '@rag']].map(function (q, i) { var x = 96 + i * 290; return t.box(x, 496, 262, q[0], q[1], { on: q[2], now: i ? [q[2] + q[3]] : ['3@finds', '4@same'], wait: q[3] }) + (i < 2 ? t.right(x + 264, x + 288, 496, { on: 3, wait: ['@writes', '@rag'][i] }) : ''); }).join('') + t.tag('RAG', 1050, 496, { on: 3, now: ['3@rag'], wait: '@rag' });
+    s += t.txt(96, 588, 'The new bot: an agent', { on: 5, wait: 0 }, B) + t.box(380, 580, 560, 'llm', 'The model picks each step', { on: 5, now: ['5@model'], wait: '@model' });
     return { s: s, dy: 2 };
   };
 
@@ -32,6 +32,7 @@
 
   // step 8: the trace of one run
   S[8] = function () {
+    k.dir = 'help-bot';
     var s = '', X = 96, W = 660, R = 784, RW = 400;
     s += z.shell(X, 106, W, 8, 'Terminal: the trace of one run', [['$ uv run python -m rag_agent.agent \\', { on: 0 }], ['  "My payment PAY-0043 failed.', { on: 0 }], ['   Will you try it again?"', { on: 0 }], ['route   account', { on: 2, now: ['2@account'], wait: '@account' }], ['model   tool_use', { on: 2, wait: '@model' }], ['tool    billpay_get_payment_status', { on: 2, now: ['2@looks'], wait: '@looks' }], ['        "status": "FAILED"', { on: 2, now: ['2@failed'], wait: '@failed' }], ['model   end_turn', { on: 3, now: ['3@writes'], wait: '@writes' }]], { on: 0, now: ['1@trace'] });
     s += t.dash(X, 466, W, 64, 'docs_search_policies: did not run', { on: 3, wait: '@never' });
@@ -55,14 +56,14 @@
   S[11] = function () {
     var s = '', X = 96, W = 520;
     s += t.paper(X, 108, W, 240, 'What check three gets', t.GREY, { on: 0, now: ['1@text'] }) + t.txt(X + 26, 206, 'Question: Will you try it again?', { on: 0 }) + t.txt(X + 26, 250, 'Text: We do not retry a payment.', { on: 1, now: [], wait: '@text' }) + t.txt(X + 26, 310, 'Is this text enough? YES or NO', { on: 2, wait: '@enough' }, B);
-    s += t.right(630, 684, 228, { on: 1, wait: '@second' }) + part('<g transform="translate(764 214) scale(.72)"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net('m11') + '</g>' + k.label(764, 300, 'Second model'), { on: 1, now: ['1@model', '4@model'], wait: '@second' }) + t.right(846, 894, 214, { on: 4, wait: '@writes' }) + t.msg(908, 178, ['NO, we do not', 'try it again.'], { on: 4, now: ['4@no'], wait: '@no' }, {});
+    s += t.right(630, 684, 228, { on: 1, wait: '@second' }) + k.llm(764, 214, .86, '', { on: 1, now: ['1@model', '4@model'], wait: '@second' }, 'Second model') + t.right(846, 894, 214, { on: 4, wait: '@writes' }) + t.msg(908, 178, ['NO, we do not', 'try it again.'], { on: 4, now: ['4@no'], wait: '@no' }, {});
     s += z.duo(X, 376, 336, 'The check asked', 'Is the text enough? Yes', { on: 3, now: ['3@enough'], wait: '@enough' }, GREEN) + z.duo(X + 376, 376, 336, 'The customer asked', 'Will you try it again? No', { on: 4, now: ['4@customer'], wait: '@answer' }, NAVY) + z.duo(X + 752, 376, 336, 'The code reads “NO”', 'And refuses a good reply', { on: 5, now: ['5@no', '5@throws'], wait: '@reads' }, t.RED, { on: 5, wait: '@throws' });
     s += z.file(X, 496, 700, 'rag_agent/agent.py', [['CHECK = ' + C.s('"... Reply YES, or NO and what is missing."'), { on: 6, wait: 0 }, 'del'], ['CHECK = ' + C.s('"... Reply ENOUGH, or MISSING and what."'), { on: 6, now: ['6@enough'], wait: '@enough' }, 'add']], { on: 6, wait: 0 }) + k.cells(844, 566, 5, 5, function (i) { return i !== 1 ? 'ok' : 'bad'; }, { on: 6, wait: '@four', step: 140 }, 42, 54) + t.txt(1108, 574, '4 of 5', { on: 6, wait: '@four' }, { s: 'font-weight:650;fill:#4C7A57' }) + t.txt(822, 524, 'Replies with the rule', { on: 6, wait: '@now' }, B);
-    return { s: s, dy: -2, go: { 4: function (mv) { if (mv) k.pulse('m11', mv, [L(4, '@model', 0)]); } } };
+    return { s: s, dy: -2 };
   };
 
   S[13] = function () {
-    return { s: w.pr(640, 112, 544, 62, 'Replace our bot with an agent', 84, { on: 1, off: 2, now: ['1@pull'], wait: 0 }) + t.ltag('The pipeline stays', 640, 212, { on: 1, off: 2, now: [], wait: '@not' }) + z.qa([['Is one search enough?', 'For example a fee or a rule', 'The pipeline', '1 call, 18 of 21 tests', 2, '@search', 3, '@pipeline'], ['Do you know the steps?', 'First the payment, then the rule', 'Two steps in your code', 'All 5 replies have the rule', 4, '@steps', 5, '@code'], ['Can you not plan the steps?', 'Each result decides the next one', 'An agent', 'With checks, limits and a test', 6, '@result', 7, '@agent']]), dy: 6 };
+    return { s: w.pr(640, 112, 544, 62, 'Replace our bot with an agent', 84, { on: 1, off: 2, now: ['1@pull'], wait: 0 }) + t.ltag('The pipeline stays', 640, 212, { on: 1, off: 2, now: [], wait: '@not' }) + z.qa([['Is one search enough?', 'For example a fee or a rule', 'The pipeline', '1 call, 18 of 21 tests', 2, '@search', 3, '@pipeline', 'pipeline'], ['Do you know the steps?', 'First the payment, then the rule', 'Two steps in your code', 'All 5 replies have the rule', 4, '@steps', 5, '@code', 'source'], ['Can you not plan the steps?', 'Each result decides the next one', 'An agent', 'With checks, limits and a test', 6, '@result', 7, '@agent', 'agent']]), dy: 6 };
   };
   S[14] = function () {
     return { s: z.dd([['Few tools for each label', 'A mistake stays small', 2, '@give'], ['Limit the calls', 'A model can go in circles', 3, '@limit'], ['Read the trace', 'The reply does not show the cause', 4, '@trace']], [['Trust the name of a source', 'Check that the text was read', 5, '@source'], ['Let a checker say yes or no', 'It can answer the customer', 6, '@checker'], ['Replace a simple bot early', 'Both need the same test first', 7, '@replace']]), dy: 24 };

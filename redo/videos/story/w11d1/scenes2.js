@@ -21,10 +21,11 @@
   S[12] = function () {
     var s = list([{ now: ['2@one'], q: [2, '@one'], a: [2, '@contract'] }, { now: ['3@two'], q: [3, '@two'], a: [4, '@yes'] }, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); };
     s += w.paper(PX, 106, PW, 132, 'Rule of the company', BAD, { on: 2, now: ['2@rule'], wait: '@rule' }) + w.txt(PX + 24, 206, 'Names of customers: only with a contract', { on: 2, wait: '@company' }, B);
-    s += w.term(PX, 256, PW, 196, 'Terminal', { on: 3, now: ['3@terminal'], wait: '@terminal' }) + l(332, '$ ollama show qwen3.5:4b --license', { on: 3, now: ['3@license'], wait: '@asks' }) + l(376, 'Apache License', { on: 4, now: ['4@apache'], wait: 0 }) + l(412, 'Version 2.0, January 2004', { on: 4, now: ['4@two'], wait: 0 });
+    k.dir = 'disputes';
+    s += w.term(PX, 256, PW, 196, 'Terminal', { on: 3, now: ['3@terminal'], wait: '@asks-500' }) + w.typ('ty12', PX + 12, 332, PW - 24, '$ ollama show qwen3.5:4b --license', { on: 3, now: ['3@license'], wait: '@asks-500' }, L(3, '@asks', 0), 44) + l(376, 'Apache License', { on: 4, now: ['4@apache'], wait: 0 }) + l(412, 'Version 2.0, January 2004', { on: 4, now: ['4@two'], wait: 0 });
     s += w.card(PX, 470, 302, ['Closed model', 'First a contract'], { on: 5, now: ['5@closed', '5@contract'], wait: '@closed' }, BAD) + w.card(PX + 316, 470, 302, ['Open model', 'It can start today'], { on: 5, now: ['5@open', '5@today'], wait: '@open' }, GREEN);
     s += part(label(0, 590, 'First the questions that can stop it', null, { left: LX }), { on: 1, now: ['1@hard', '1@stop'], wait: '@hard' });
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 5);
   };
 
   // step 13: thirty cases, two models
