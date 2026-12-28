@@ -4,7 +4,7 @@
  "title": "Graph search and graph memory in Postgres",
  "style": 2,
  "claim": "When no single text has the answer, follow the links from fact to fact.",
- "idea": "A bot names the wrong bank, because the answer needs two notes and the search finds one. The comparison comes one time, near the start: a box with family cards and a family tree. After it, the story is only the work of Tom, the developer: the log of the search, a graph that each editor has, two tables in Postgres, a recursive query, a test of three ways, hubs, end dates, and who writes the links.",
+ "idea": "A bot names the wrong bank, because the answer needs two notes and the search finds one. The comparison comes one time, near the start: a box with family cards and a family tree. After it, the story is only the work of Tom, the developer: the log of the search, one point for each shared word, one step for each graph word, two tables in Postgres, the rounds of a query by hand, a circle, a test of three ways, hubs, end dates, who writes the links, and a graph of code.",
  "map": [
   [
    "An entity",
@@ -24,61 +24,66 @@
   ]
  ],
  "limits": [
-  "You know which line to follow. A query follows all of them. Step 4 says it.",
+  "You know which line to follow. A query follows all of them. Step 8 says it.",
   "The companies, networks and banks are invented. The searches, answers, counts and walks are the real runs of the page.",
-  "The count of the callers comes from our copy of the labs, and it changes with new files."
+  "The count of the callers comes from our copy of the labs, and it changes with new files.",
+  "The points of step 3, the three links of the steps 10 to 12 and the one hundred people of step 16 are a small example (labs/w06/walk_steps.py). A real search compares the meaning.",
+  "The 35, 14,030 and 117 paths of step 17 are a real run of labs/w06/hub_cost.py."
  ],
- "poster": "7.6",
+ "poster": "13.6",
  "say": {
   "psql": "P S Q L"
  },
- "fine": [],
  "view": {
   "open": [
    1
   ],
   "analogy": [
-   3
+   4
   ],
   "back": [
-   4
+   5
   ],
   "job": [
    2,
-   6,
-   7,
    9,
-   12
+   13,
+   15,
+   19
   ],
   "where": [
    2,
-   5,
-   13
+   20,
+   21
   ],
   "when": [
-   13
+   21
   ],
   "dos": [
-   14
+   22
   ],
   "hard": {
-   "two facts in two notes": [
+   "why the search does not find both notes": [
     2,
     3
    ],
    "entity, link and hop": [
-    4,
-    5
-   ],
-   "a query that uses its own result": [
-    7,
+    5,
     8
    ],
+   "a query that uses its own result": [
+    10,
+    13
+   ],
+   "a circle and a limit": [
+    12
+   ],
    "a hub": [
-    10
+    16,
+    17
    ],
    "a fact that changes": [
-    11
+    18
    ]
   }
  },
@@ -113,6 +118,29 @@
    ]
   },
   {
+   "title": "Why not search better?",
+   "picture": "The question at the left with two marked words: Orchard Water, bank. Three notes at the right, one below the other: Orchard Water to ClearPath, ClearPath to Cedar Bank, RiverPay to Harbor Bank. A mark at each shared word, and one point for each note: 1, 1, 1. At the end, the name ClearPath is bright in the first two notes only.",
+   "lines": [
+    "Why can a better search not simply find both notes? Compare each note with the question by hand.",
+    "The question has two words that help: Orchard Water, and bank.",
+    "Give a note one point for each of these two words.",
+    "The first note says: payments to Orchard Water go through ClearPath. That is one point.",
+    "The second note says: ClearPath settles its payments at Cedar Bank.",
+    "Settles means that the network pays the money out there. This note gets one point too, for bank.",
+    "A third note says: RiverPay settles its payments at Harbor Bank. How many points does it get?",
+    "Also one point, for bank. So the right bank and a wrong bank have the same points.",
+    "A real search compares the meaning, and not only the words. But it has the same problem.",
+    "The word that helps is ClearPath. The question does not have it, but the first note does.",
+    "So you must read the first note before you can look for the second one."
+   ],
+   "more": {
+    "4": 0.5,
+    "5": 0.6,
+    "7": 1.6,
+    "8": 1.0
+   }
+  },
+  {
    "title": "One card names the next one",
    "picture": "A box with family cards. The card of Karl names Anna, the card of Anna names the village. Then a family tree with two lines.",
    "lines": [
@@ -123,28 +151,68 @@
    ]
   },
   {
-   "title": "The family tree in your data",
-   "picture": "Four rows: the family tree at the left, the graph at the right.",
+   "title": "What is an entity?",
+   "picture": "The family tree small at the left. At the right, the two notes with the name ClearPath marked in both. One block ClearPath comes, and both notes point to it. Then the blocks Orchard Water and Cedar Bank come at the two sides.",
    "lines": [
     "Your notes can become such a tree.",
+    "Two of the notes have the name ClearPath. For a program, these are only words in two texts.",
+    "But both notes speak about the same network. So give this network one place of its own.",
+    "Now both notes can point to this one place, and here they meet.",
     "A person or a village is an entity: a thing with a name, such as Orchard Water.",
-    "A line is a link between two entities, and each link has a type, such as paid through.",
-    "One step along a line is a hop. From Orchard Water, the bank is two hops away.",
-    "All of it together is a knowledge graph.",
-    "One thing is different: you know which line to follow, but a query follows all of them."
-   ]
+    "Our two notes have three entities: Orchard Water, ClearPath and Cedar Bank."
+   ],
+   "more": {
+    "4": 0.6,
+    "5": 0.8
+   }
   },
   {
-   "title": "You use a graph already",
-   "picture": "An editor with one function. Its callers come as solid blocks, and then the callers of the callers.",
+   "title": "What is a link?",
+   "picture": "The three blocks in one line. First with no lines between them. Then a line from Orchard Water to ClearPath with the label paid through, and one from ClearPath to Cedar Bank with the label settles at.",
    "lines": [
-    "You know such a graph from your editor.",
-    "Before you change a function, you ask: who calls it?",
-    "Each function is an entity, and each call is a link.",
-    "In our course code, eighty-three functions call the chat function. A text search finds them too.",
-    "But who calls these callers? With two more hops, there are ninety-eight more functions.",
-    "Your change can break them, and no text search shows them."
-   ]
+    "Three names alone do not say much. Does Orchard Water use ClearPath, or does it own it?",
+    "A line is a link between two entities, and each link has a type, such as paid through.",
+    "The type says what the line means. In the family tree, a type is mother of, or lives in.",
+    "The first note gives this link: Orchard Water is paid through ClearPath.",
+    "The second note gives the next one: ClearPath settles at Cedar Bank.",
+    "Each link has a direction. It goes from the first name to the second one."
+   ],
+   "more": {
+    "2": 0.8,
+    "4": 0.5,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "What is a hop?",
+   "picture": "The same line of three blocks. A marker stands on Orchard Water. It moves to ClearPath: hop 1, note 1. Then it moves to Cedar Bank: hop 2, note 2.",
+   "lines": [
+    "How far is the answer from the question? Count the links between them.",
+    "One step along a line is a hop. From Orchard Water, the bank is two hops away.",
+    "The first hop goes to ClearPath, and the second one goes to Cedar Bank.",
+    "Each link comes from one note. So an answer that is two hops away needs two notes.",
+    "An answer that is one hop away needs only one note, and your normal search can find it."
+   ],
+   "more": {
+    "2": 0.8,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "What is a knowledge graph?",
+   "picture": "The line of three blocks. Below it comes a second line: RiverPay to Harbor Bank, with no line between the two groups. A wrong way from Orchard Water to Harbor Bank does not exist (red sign). Then all links at Orchard Water light up.",
+   "lines": [
+    "Now do the same with the third note. RiverPay settles at Harbor Bank.",
+    "All of it together is a knowledge graph.",
+    "Look at Harbor Bank, the wrong answer of the bot. Which way goes there from Orchard Water?",
+    "No way goes there. So a program that follows the links cannot name this bank.",
+    "One thing is different: you know which line to follow, but a query follows all of them."
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 1.5,
+    "4": 0.8
+   }
   },
   {
    "title": "Two tables are enough",
@@ -158,16 +226,86 @@
    ]
   },
   {
-   "title": "One query follows the links",
-   "picture": "The path as three solid blocks. The query starts at Orchard Water and goes one hop at a time.",
+   "title": "First try: one query for each hop",
+   "picture": "A table with three links: from and to. First query: from = Orchard Water, one row is bright, ClearPath. Second query: from = ClearPath, one row is bright, Cedar Bank. The two queries stand below each other, and only the name in them is different.",
    "lines": [
     "How does a program walk along the links? One query can do it, step by step.",
+    "Before that, try it with the queries that you know. Take the table with our three links.",
+    "The first query asks for each link that starts at Orchard Water. It finds one, to ClearPath.",
+    "Tom puts this name into a second query: each link that starts at ClearPath.",
+    "It finds one link too, to Cedar Bank. So two queries give the right bank.",
+    "But for three hops, he needs a third query, and somebody must copy each name.",
+    "Now compare the two queries. Only the name is different.",
+    "And this name is the result of the query before. So the program can put it in itself."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.7,
+    "7": 0.5,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "Round by round, by hand",
+   "picture": "The table with three links stays at the left. At the right, a list with the new names. Round 1: Orchard Water in, ClearPath out. Round 2: ClearPath in, Cedar Bank out. Round 3: Cedar Bank in, nothing out, stop. The row RiverPay to Harbor Bank never lights up.",
+   "lines": [
+    "So the program works in rounds. Each round takes only the new names of the round before.",
+    "At the start, the list has one name: Orchard Water.",
+    "Round one compares this name with the start of each link. One link fits, and it gives ClearPath.",
+    "Round two takes only ClearPath. Again one link fits, and it gives Cedar Bank.",
+    "Round three takes Cedar Bank. Which link starts there?",
+    "No link does. So the round gives nothing new, and the program stops.",
+    "Harbor Bank was never reached, because no round had the name RiverPay.",
+    "What if you add a link from Cedar Bank to a new place? Then round three finds this place."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.7,
+    "5": 1.5,
+    "6": 0.8,
+    "7": 0.6,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "What if the links form a circle?",
+   "picture": "The line of three blocks with a new arrow back from ClearPath to Orchard Water. The marker runs in the circle: Orchard Water, ClearPath, Orchard Water, ClearPath (red sign). Then each row shows its path. Orchard Water is already in the path, so the row is crossed out, and the walk ends.",
+   "lines": [
+    "Links can also go back. Add one link to the example: from ClearPath to Orchard Water.",
+    "Round two starts at ClearPath. It gives Cedar Bank, but it also gives Orchard Water again.",
+    "Then round three starts at Orchard Water, and it gives ClearPath again. This never ends.",
+    "So each row also keeps its path: all the names on the way to it.",
+    "Now do round two again. The path is Orchard Water, and then ClearPath.",
+    "The new link leads to Orchard Water. This name is already in the path, so the query drops the row.",
+    "The path stops circles. But a walk can also go on and on to new names.",
+    "So Tom sets a second stop: a limit for the hops. A walk never makes more rounds than this limit.",
+    "His questions need two hops, so his limit is two.",
+    "A question with three hops needs a limit of three."
+   ],
+   "more": {
+    "3": 0.9,
+    "6": 0.9,
+    "8": 0.6,
+    "10": 0.7
+   }
+  },
+  {
+   "title": "The full job: one query",
+   "picture": "A terminal with the query and its three rows: Orchard Water, ClearPath with note 50, Cedar Bank with note 79. Next to it, the path as three solid blocks, one hop at a time. At the end the bot gets the two notes and says Cedar Bank, with a green sign.",
+   "lines": [
+    "Now Tom writes these rounds as one query in Postgres.",
     "It is a recursive query: it takes its own result and starts again from there.",
     "It starts at Orchard Water, and it takes each link that leaves this place.",
     "So it comes to ClearPath. Then it does the same again, and it comes to Cedar Bank.",
     "The limit is two hops, so it stops there.",
+    "Each link has the number of its note. So the query also gives back these numbers.",
     "The model gets the two notes behind these links, and now it answers: Cedar Bank."
-   ]
+   ],
+   "more": {
+    "2": 0.8,
+    "5": 0.4,
+    "7": 1.0
+   }
   },
   {
    "title": "The search finds the start",
@@ -193,15 +331,43 @@
   },
   {
    "title": "One name with too many links",
-   "picture": "A small group of people blocks. One shared device comes, and links go to all of them. The number of paths grows from 35 to 14,030.",
+   "picture": "One person in the middle with 3 links to people blocks, then 9 more. The count: 3, 9. Then one shared computer comes with a link to each of 100 people. The second hop goes over the computer to all other 99, and all blocks light up.",
    "lines": [
     "A graph has a trap: one name with very many links. This is called a hub.",
+    "Count it by hand. Take one hundred people, and each one has a link to three others.",
+    "From you, the first hop reaches three people.",
+    "Each of them has three links too. So the second hop reaches at most three times three: nine more.",
+    "Now add one computer that all of them share, with a link to each person and back.",
+    "Your first hop reaches your three people, and also the computer.",
+    "What does the second hop reach from this computer?",
+    "It reaches all the other ninety-nine people, and this one name is the reason.",
+    "An answer with everybody in it says nothing."
+   ],
+   "more": {
+    "1": 0.8,
+    "3": 0.4,
+    "4": 0.8,
+    "7": 1.6,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "Set a limit for a hub",
+   "picture": "Three rows with the number of paths as bars: no hub 35, one hub 14,030, one hub with at most ten links at each step 117. Small below it: the price, some links are missing.",
+   "lines": [
     "In a test with two thousand people, each one had three links. Three hops gave thirty-five paths.",
     "Then we added one shared computer with a link to each person.",
     "The same walk now had fourteen thousand paths, and it reached all the people.",
-    "An answer with everybody in it says nothing.",
-    "So limit the hops, and limit the links at each step."
-   ]
+    "So limit the hops, and limit the links at each step.",
+    "Take at most ten links at each step. Then the computer gives only ten people.",
+    "In our test, the same walk now had one hundred and seventeen paths.",
+    "This has a price: the walk misses some links. So choose which ones to keep, such as the newest."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.9,
+    "6": 0.8
+   }
   },
   {
    "title": "A fact gets an end date",
@@ -224,6 +390,18 @@
     "For notes, a model can write the links, but some names are wrong.",
     "It wrote payments to Pioneer Water, and not Pioneer Water. For the graph, these are two companies.",
     "So code compares each name with your tables. After this check, all thirty-two links were right."
+   ]
+  },
+  {
+   "title": "You use a graph already",
+   "picture": "An editor with one function. Its callers come as solid blocks, and then the callers of the callers.",
+   "lines": [
+    "You know such a graph from your editor.",
+    "Before you change a function, you ask: who calls it?",
+    "Each function is an entity, and each call is a link.",
+    "In our course code, eighty-three functions call the chat function. A text search finds them too.",
+    "But who calls these callers? With two more hops, there are ninety-eight more functions.",
+    "Your change can break them, and no text search shows them."
    ]
   },
   {
@@ -265,5 +443,6 @@
     "With this number, you know if a graph is worth the work."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

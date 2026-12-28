@@ -1,7 +1,7 @@
 {
  "id": "w06d12",
  "title": "Graph search and graph memory in Postgres",
- "minutes": 50,
+ "minutes": 60,
  "goal": "By the end, you can answer a question that needs two facts from two texts, and tell when a graph is worth the work.",
  "guess": {
   "q": "No note names both a payee and its bank. Vector search gives the five nearest of 106 notes. For how many of 24 questions (\"Which bank settles the payments to Orchard Water?\") did it find both notes?",
@@ -33,7 +33,7 @@
   },
   {
    "term": "Recursive query",
-   "plain": "A SQL query that uses its own result again, step by step. It can follow links."
+   "plain": "A SQL query that starts again from its own result, round by round, until a round finds nothing new. It can follow links."
   },
   {
    "term": "Hub",
@@ -44,36 +44,43 @@
   {
    "h": "Two facts, one search",
    "q": "Why does the bot name the wrong bank?",
-   "body": "The note with the right bank came too late in the list. At place 2 stood a note about another network: RiverPay settles at Harbor Bank. \"Settles\" means that the network pays the money out there. In 5 of 5 answers, `qwen3.5:4b` named Harbor Bank.\n\nThe test world is invented: 106 short notes about 24 payees, 8 networks and 5 banks. We ran 24 questions of each kind, with the five nearest notes:\n\n| Kind of question | Got all the notes that it needs |\n|---|---|\n| One fact (\"Which network carries ...\") | 24 of 24 |\n| Two facts (\"Which bank settles ...\") | 10 of 24 |\n\nThe same model answered the 24 questions about banks:\n\n| Notes from | Right | Wrong bank | \"Not known\" |\n|---|---|---|---|\n| Vector search | 10 | 2 | 12 |\n| A graph | 24 | 0 | 0 |\n\nMore notes help in a small world. With 20 notes for each question, all 24 questions with a name got both notes. So try more notes first, because it is only one number to change. But the prompt is then four times as long. A real company also has more than 8 networks, and then 20 notes are not enough.",
+   "body": "The note with the right bank came too late in the list. At place 2 stood a note about another network: RiverPay settles at Harbor Bank. \"Settles\" means that the network pays the money out there. In 5 of 5 answers, `qwen3.5:4b` named Harbor Bank.\n\n**Why can a better search not find both notes?** Compare the notes with the question by hand. Two words of the question help: `Orchard Water` and `bank`. Give a note one point for each of them:\n\n| Note | Points |\n|---|---|\n| Payments to Orchard Water go through ClearPath | 1, for `Orchard Water` |\n| ClearPath settles its payments at Cedar Bank | 1, for `bank` |\n| RiverPay settles its payments at Harbor Bank | 1, for `bank` |\n\nThe right bank and a wrong bank have the same points. Vector search compares the meaning and not single words, but it has the same problem. The word that decides is `ClearPath`. The question does not have it, but the first note does. So a program must read the first note before it can look for the second one.\n\n**How often does this happen?** The test world is invented: 106 short notes about 24 payees, 8 networks and 5 banks. We ran 24 questions of each kind, with the five nearest notes:\n\n| Kind of question | Got all the notes that it needs |\n|---|---|\n| One fact (\"Which network carries ...\") | 24 of 24 |\n| Two facts (\"Which bank settles ...\") | 10 of 24 |\n\nThe same model answered the 24 questions about banks:\n\n```text\n               right wrong  not\n                     bank   known\nvector search   10     2     12\na graph         24     0      0\n```\n\nMore notes help in a small world. With 20 notes for each question, all 24 questions with a name got both notes. So try more notes first, because it is only one number to change. But the prompt is then four times as long. A real company also has more than 8 networks, and then 20 notes are not enough.",
    "refs": [],
    "try": {
-    "title": "Compare the notes of two methods",
-    "minutes": 6,
+    "title": "Compare the notes and the answers",
+    "minutes": 9,
     "steps": [
      "Start Postgres with `make up`, and open the Ollama app.",
      "Make `rag/graph_facts.py`, `rag/graph_store.py` and `rag/graph_search.py` from the Code section.",
-     "Run `uv run python -m rag.graph_search \"Which bank settles the payments to Copper Gas?\"`."
+     "Run `uv run python -m rag.graph_search \"Which bank settles the payments to Copper Gas?\"`.",
+     "Make `w06/two_hop_answers.py` with the code of the box, and run it."
     ],
-    "expect": "Plain vector search finds `Payments to Copper Gas go through OpenLane.`, and two notes about other networks and their banks. It does not find the bank of OpenLane. The graph prints two notes, and the second one is `OpenLane settles its payments at Cedar Bank.`"
+    "expect": "Plain vector search finds `Payments to Copper Gas go through OpenLane.`, and two notes about other networks and their banks. It does not find the bank of OpenLane. The graph prints two notes, and the second one is `OpenLane settles its payments at Cedar Bank.` The last command asks the model 48 times. It shows 10 right answers with vector search, and 24 with the graph.",
+    "code": {
+     "title": "w06/two_hop_answers.py",
+     "lang": "python",
+     "src": "# w06/two_hop_answers.py: the same model, with notes from vector search and with notes from the graph. Who names the right bank?\n# Run: uv run python w06/two_hop_answers.py      (needs: make up, Ollama; 48 short calls)\nfrom collections import Counter\n\nfrom llm import chat\nfrom rag import graph_search, graph_store\nfrom rag.graph_facts import BANKS, questions\n\nPROMPT = \"\"\"Answer from the notes only. If the notes do not connect the payee to a bank, reply: not known.\nReply with the name of the bank, or with: not known.\n\nNotes:\n{notes}\n\nQuestion: {q}\"\"\"\n\n\ndef grade(reply, answer):\n    named = {b for b in BANKS if b.lower() in reply.lower()}\n    return \"right\" if named == answer else \"not known\" if not named else \"wrong bank\"\n\n\nif __name__ == \"__main__\":\n    asked = [(q, a) for kind, q, a in questions() if kind.startswith(\"two hops\")][::2]\n    with graph_store.connect() as conn:\n        graph_search.load(conn)\n        for name in (\"vector\", \"vector, then graph\"):\n            result = Counter()\n            for q, answer in asked:\n                notes = \"\\n\".join(graph_search.METHODS[name](conn, q))\n                result[grade(chat([{\"role\": \"user\", \"content\": PROMPT.format(notes=notes, q=q)}], temperature=0), answer)] += 1\n            print(f\"{name:20} {len(asked)} questions: \" + \", \".join(f\"{result[k]} {k}\" for k in (\"right\", \"wrong bank\", \"not known\")))\n",
+     "run": "uv run python w06/two_hop_answers.py"
+    }
    },
    "next": "How do two facts become one path?",
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "2.6"
+   "still": "3.97"
   },
   {
    "h": "Names and links",
    "q": "How do two facts become one path?",
-   "body": "The two notes share one name, ClearPath. That name is the place where the paths join. These are the words of a graph:\n\n| Word | What it is | Example |\n|---|---|---|\n| Entity | A thing with a name | Orchard Water |\n| Link | A connection between two entities, with a type | `PAID_THROUGH` |\n| Hop | One step along a link | Orchard Water to ClearPath |\n\nIn the lab, the table `links` has these columns:\n\n- `src`, `rel` and `dst`: from where, what kind, and to where.\n- `note_id`: the source of the link. The table refuses a link with no source.\n- `from_day` and `to_day`: the time in which the link is true.\n\nIn the box below, a model writes these links, and code checks each name.",
+   "body": "Two notes have the name ClearPath. For a program, these are only equal words in two texts. But both notes speak about the same network, so give this network one place of its own. Then both notes can point to this place, and here the two facts meet.\n\n**A name is an entity.** An entity is a thing with a name. The two notes have three of them: Orchard Water, ClearPath and Cedar Bank.\n\n**A line is a link.** Three names alone do not say much. Orchard Water can use ClearPath, or own it. So each link has a type, which says what the line means. It also has a direction, from the first name to the second one:\n\n```text\nOrchard Water\n   │ PAID_THROUGH   note 1\n   ▼\nClearPath\n   │ SETTLES_AT     note 2\n   ▼\nCedar Bank\n```\n\n**A step is a hop.** Count the links between the question and the answer. From Orchard Water, ClearPath is one hop away, and Cedar Bank is two. Each link comes from one note, so an answer with two hops needs two notes. An answer with one hop needs one note, and your normal search can find it.\n\n**All links together are a knowledge graph.** Add the third note: `RiverPay` settles at `Harbor Bank`. Now look for a way from Orchard Water to Harbor Bank. There is none. So a program that follows the links cannot give the wrong answer of the bot.\n\nIn the lab, the table `links` has these columns:\n\n- `src`, `rel` and `dst`: from where, what kind, and to where. The lab saves the number of each name here, and the table `entities` has the name for each number.\n- `note_id`: the source of the link. The table refuses a link with no source.\n- `from_day` and `to_day`: the time in which the link is true.\n\nIn the box below, a model writes these links, and code checks each name.",
    "refs": [],
    "fig": {
     "id": "link",
     "title": "Each link keeps its source and its dates",
     "lead": "One row of the table `links`, with its parts.",
     "caption": "With the source, an answer can cite the note. With the dates, a question about the past gets the old link.",
-    "why": "The film shows the table with the source of each link. This figure takes one row apart and adds the two dates."
+    "why": "The video shows the table with the source of each link. This figure takes one row apart and adds the two dates."
    },
    "try": {
     "title": "Let the model write the links",
@@ -93,15 +100,15 @@
    },
    "next": "How does a query walk along the links?",
    "steps": [
-    3,
-    6
+    4,
+    9
    ],
-   "still": "6.5"
+   "still": "9.97"
   },
   {
    "h": "Find the start, then follow",
    "q": "How does a query walk along the links?",
-   "body": "With [a recursive query](https://www.postgresql.org/docs/18/queries-with.html) of Postgres. In the lab, it is `WALK` in `rag/graph_store.py`, and it has three guards: a limit of hops, no circles, and only links that are true on the given day.\n\nThis is what the query has after each round:\n\n| Round | New row | Path |\n|---|---|---|\n| Start | Orchard Water | Orchard Water |\n| Hop 1 | ClearPath, note 50 | Orchard Water, ClearPath |\n| Hop 2 | Cedar Bank, note 79 | Orchard Water, ClearPath, Cedar Bank |\n\nEach round reads only the new rows of the round before it. When a round finds no new row, or at the limit, the query stops.\n\nThe walk needs a start. The lab has two ways to find it:\n\n1. `named_in()` looks for the exact names in the question.\n2. If it finds none, vector search gives the nearest note. The names in that note are the start.\n\nThe full test has one more kind of question than the film:\n\n| Questions with all the needed notes | Vector, 5 notes | Graph | Both |\n|---|---|---|---|\n| One hop | 24 of 24 | 24 of 24 | 24 of 24 |\n| Two hops | 10 of 24 | 24 of 24 | 24 of 24 |\n| Two hops, no name | 0 of 24 | 0 of 24 | 22 of 24 |\n| All payees of one bank | 0 of 5 | 5 of 5 | 5 of 5 |\n\nThe last row is another kind of question: \"Harbor Bank is closed today. Which payees does this stop?\" It needs each link that fits, and not the best five. The walk goes against the arrows, and it finds all.",
+   "body": "It works in rounds, and each round starts from the result of the round before. Do it by hand with three links:\n\n| From | To |\n|---|---|\n| Orchard Water | ClearPath |\n| RiverPay | Harbor Bank |\n| ClearPath | Cedar Bank |\n\n**The simplest try: one query for each hop.** The first query asks for the links that start at Orchard Water. It finds ClearPath. You copy this name into a second query, and it finds Cedar Bank:\n\n```sql\nSELECT dst FROM links\nWHERE src = 'Orchard Water';\n\nSELECT dst FROM links\nWHERE src = 'ClearPath';\n```\n\nThese short queries use the names, so that you can read them. In the lab, `src` and `dst` are the numbers of the names.\n\nThis works, but a question with three hops needs a third query, and somebody must copy each name. Compare the two queries: only the name is different, and this name is the result of the query before. So the program can put it in itself.\n\n**Round by round.** Each round takes only the new names of the round before. It compares them with the column \"From\":\n\n| Round | Takes | Finds |\n|---|---|---|\n| 1 | Orchard Water | ClearPath |\n| 2 | ClearPath | Cedar Bank |\n| 3 | Cedar Bank | nothing: stop |\n\nHarbor Bank never appears, because no round had the name RiverPay.\n\n**What if the links form a circle?** Add one link back, from ClearPath to Orchard Water. Round 2 then finds Cedar Bank and Orchard Water. Round 3 takes Orchard Water and finds ClearPath again, and this never ends. So each row also keeps its path, all the names on the way:\n\n```text\nround 1  takes Orchard Water\n         finds ClearPath\nround 2  takes ClearPath\n         finds Cedar Bank\n         finds Orchard Water:\n         in the path, so drop\nround 3  takes Cedar Bank\n         finds nothing: stop\n```\n\nThe path stops circles, but a walk can still go on and on to new names. So a second stop is necessary: a limit for the hops. A question with two hops needs the limit 2, and a question with three hops needs 3.\n\n**The name: a recursive query.** [A recursive query](https://www.postgresql.org/docs/18/queries-with.html) of Postgres does these rounds in one statement. In the lab, this is `WALK` in `rag/graph_store.py`. It has the path and the limit, and it takes only links that are true on the given day. With each name, it also gives back the note of the link: 50 for ClearPath, and 79 for Cedar Bank. The model reads these two notes and names the right bank.\n\n**Where does the walk start?** The lab has two ways to find the start:\n\n1. `named_in()` looks for the exact names in the question.\n2. If it finds none, vector search gives the nearest note. The names in that note are the start.\n\n**Does it help?** Run the full test with no question:\n\n```bash\nuv run python -m rag.graph_search\n```\n\nThe numbers say how many questions got all the notes that they need. Vector search gives five notes:\n\n```text\n              vector graph  both\none hop        24/24 24/24 24/24\ntwo hops       10/24 24/24 24/24\ntwo, no name    0/24  0/24 22/24\nall of a bank    0/5   5/5   5/5\n```\n\nThe last row is a kind of question that the video does not have: \"Harbor Bank is closed today. Which payees does this stop?\" It needs each link that fits, and not the best five. The walk goes against the arrows, and it finds all.\n\nThen give vector search more notes, with `K=20 uv run python -m rag.graph_search`. It gets 24 of 24 for two hops, and 14 of 24 with no name. For a full list, it still gets 0 of 5.",
    "refs": [
     {
      "title": "WITH queries and recursion (PostgreSQL docs)",
@@ -110,32 +117,28 @@
     }
    ],
    "try": {
-    "title": "Measure the three methods",
+    "title": "Add one link, and count the rounds",
     "minutes": 5,
     "steps": [
-     "Run `uv run python -m rag.graph_search` with no question.",
-     "Run it with more notes: `K=20 uv run python -m rag.graph_search`.",
-     "Make `w06/two_hop_answers.py` with the code of the box, and run it."
+     "Save `walk_steps.py` from the Code section as `w06/walk_steps.py`. It needs no database and no model.",
+     "Add a link from Cedar Bank to Lakeview to the three links. On paper, write what each round finds, first with the limit 2 and then with the limit 3.",
+     "Run `uv run python w06/walk_steps.py`, and compare the last two walks with your paper.",
+     "Look at \"a circle, no path\". On paper, write rounds 5 and 6.",
+     "In the line with `\"a circle, no path\", circle, 4, False`, change the 4 to 6, and run it again. Then put the 4 back."
     ],
-    "expect": "The first run gives the table of this part. With `K=20`, vector search gets 24 of 24 for two hops and 14 of 24 with no name. For a full list, it still gets 0 of 5. The last command shows 10 right answers with vector search, and 24 with both.",
-    "code": {
-     "title": "w06/two_hop_answers.py",
-     "lang": "python",
-     "src": "# w06/two_hop_answers.py: the same model, with notes from vector search and with notes from the graph. Who names the right bank?\n# Run: uv run python w06/two_hop_answers.py      (needs: make up, Ollama; 48 short calls)\nfrom collections import Counter\n\nfrom llm import chat\nfrom rag import graph_search, graph_store\nfrom rag.graph_facts import BANKS, questions\n\nPROMPT = \"\"\"Answer from the notes only. If the notes do not connect the payee to a bank, reply: not known.\nReply with the name of the bank, or with: not known.\n\nNotes:\n{notes}\n\nQuestion: {q}\"\"\"\n\n\ndef grade(reply, answer):\n    named = {b for b in BANKS if b.lower() in reply.lower()}\n    return \"right\" if named == answer else \"not known\" if not named else \"wrong bank\"\n\n\nif __name__ == \"__main__\":\n    asked = [(q, a) for kind, q, a in questions() if kind.startswith(\"two hops\")][::2]\n    with graph_store.connect() as conn:\n        graph_search.load(conn)\n        for name in (\"vector\", \"vector, then graph\"):\n            result = Counter()\n            for q, answer in asked:\n                notes = \"\\n\".join(graph_search.METHODS[name](conn, q))\n                result[grade(chat([{\"role\": \"user\", \"content\": PROMPT.format(notes=notes, q=q)}], temperature=0), answer)] += 1\n            print(f\"{name:20} {len(asked)} questions: \" + \", \".join(f\"{result[k]} {k}\" for k in (\"right\", \"wrong bank\", \"not known\")))\n",
-     "run": "uv run python w06/two_hop_answers.py"
-    }
+    "expect": "The limit 2 ends at Cedar Bank. The limit 3 gives one more round, and it finds Lakeview. In the circle, round 5 finds ClearPath, and round 6 finds Cedar Bank and Orchard Water. Without the path, only the limit stops this walk."
    },
    "next": "What happens when one name has very many links?",
    "steps": [
-    7,
-    9
+    10,
+    15
    ],
-   "still": "7.6"
+   "still": "15.97"
   },
   {
    "h": "Too many links",
    "q": "What happens when one name has very many links?",
-   "body": "The walk brings almost everybody. In your data, such a hub can be a shared device, a large bank or the country \"US\". In the lab, one more hop makes it much worse:\n\n| The walk | 3 hops | 4 hops |\n|---|---|---|\n| No hub | 35 paths | 107 |\n| One hub | 14,030 | 65,977 |\n| One hub, at most 10 links a step | 117 | 473 |\n\nThe limit counts for each person: from each one, the walk takes at most 10 links. It has a price, because the walk now misses links. Choose which ones to keep, for example the newest, or do not follow hubs at all.\n\n[Airbnb has this problem](https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/) at a large scale. Its identity graph links users, to find connected accounts:\n\n- It has 7 billion nodes and 11 billion links. About 5 million new links come each day.\n- Most queries have 4 to 8 hops.\n- The team names entities with many links as a cause of its slowest queries.\n\nThe storage changed with the size. Airbnb first had a relational database and a key-value store, and then a hosted graph service. Now it runs JanusGraph with DynamoDB for the storage. An earlier graph, for categories of travel, [used a relational database](https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph).\n\nSo start in Postgres. Move when you measure a reason, such as long paths over billions of links.",
+   "body": "The walk brings almost everybody. Count it by hand. Take 100 people, and give each one a link to three others:\n\n```text\nhop 1:  3 people\nhop 2:  3 × 3 = 9 more, at most\n```\n\nNow all 100 people share one computer, with a link to each person and back. Hop 1 reaches your three people and the computer. Hop 2 goes on from the computer, and it reaches all 99 other people. One name is the reason, and an answer with everybody in it says nothing.\n\nAn entity with very many links is a hub. In your data, it can be a shared device, a large bank or the country \"US\". So the walk needs one more limit: at most 10 links at each step. Then the computer gives only 10 people.\n\nThe lab does the same with 2,000 people in Postgres. The numbers count all paths up to the last hop:\n\n| The walk | 3 hops | 4 hops |\n|---|---|---|\n| No hub | 35 paths | 107 |\n| One hub | 14,030 | 65,977 |\n| One hub, at most 10 links a step | 117 | 473 |\n\nThe limit counts for each person: from each one, the walk takes at most 10 links. It has a price, because the walk now misses links. Choose which ones to keep, for example the newest, or do not follow hubs at all.\n\n[Airbnb has this problem](https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/) at a large scale. Its identity graph links users, to find connected accounts:\n\n- It has 7 billion nodes and 11 billion links. About 5 million new links come each day.\n- Most queries have 4 to 8 hops.\n- The team names entities with many links as a cause of its slowest queries.\n\nThe storage changed with the size. Airbnb first had a relational database and a key-value store, and then a hosted graph service. Now it runs JanusGraph with DynamoDB for the storage. An earlier graph, for categories of travel, [used a relational database](https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph).\n\nSo start in Postgres. Move when you measure a reason, such as long paths over billions of links.",
    "refs": [
     {
      "title": "Scaling the identity graph with a unified knowledge graph infrastructure (Airbnb)",
@@ -166,10 +169,10 @@
    },
    "next": "What does the graph do with an old fact?",
    "steps": [
-    10,
-    10
+    16,
+    17
    ],
-   "still": "10.6"
+   "still": "17.97"
   },
   {
    "h": "Facts that change",
@@ -194,10 +197,10 @@
    },
    "next": "Who writes the links?",
    "steps": [
-    11,
-    11
+    18,
+    18
    ],
-   "still": "11.5"
+   "still": "18.97"
   },
   {
    "h": "Where the links come from",
@@ -233,19 +236,19 @@
    },
    "next": "How do you know if your questions need a graph?",
    "steps": [
-    12,
-    12
+    19,
+    20
    ],
-   "still": "12.6"
+   "still": "20.97"
   },
   {
    "h": "When a graph is worth it, and dos and don’ts",
    "q": "How do you know if your questions need a graph?",
    "steps": [
-    13,
-    15
+    21,
+    23
    ],
-   "still": "13.5",
+   "still": "23.97",
    "refs": [
     {
      "title": "WITH queries and recursion (PostgreSQL docs)",
@@ -292,6 +295,12 @@
  },
  "code": [
   {
+   "lang": "python",
+   "title": "w06/walk_steps.py",
+   "src": "# w06/walk_steps.py\n# A walk along links, round by round, with small made-up lists. No database, no model.\n#   uv run python w06/walk_steps.py\n\nLINKS = [(\"Orchard Water\", \"ClearPath\"), (\"RiverPay\", \"Harbor Bank\"), (\"ClearPath\", \"Cedar Bank\")]\nNOTES = [\"Payments to Orchard Water go through ClearPath\",\n         \"ClearPath settles its payments at Cedar Bank\",\n         \"RiverPay settles its payments at Harbor Bank\"]\n\n\ndef points(note, words=(\"Orchard Water\", \"Bank\")):\n    \"\"\"One point for each word of the question that is in the note.\"\"\"\n    return sum(word in note for word in words)\n\n\ndef rounds(links, start, limit=2, keep_path=True):\n    \"\"\"The new paths of each round. A round reads only the new paths of the round before it.\"\"\"\n    new, out = [[start]], []\n    while new and len(out) < limit:\n        new = [path + [dst] for path in new for src, dst in links\n               if src == path[-1] and not (keep_path and dst in path)]\n        out.append(new)\n    return out\n\n\ndef hub_hops(people=100, links=3, limit=None):\n    \"\"\"At most so many new people: after one hop, after a second hop, and from one shared computer alone.\"\"\"\n    computer = people - 1\n    return links, links * links, computer if limit is None else min(computer, limit)\n\n\nif __name__ == \"__main__\":\n    for note in NOTES:\n        print(points(note), \"point \", note)\n    circle = LINKS + [(\"ClearPath\", \"Orchard Water\")]\n    longer = LINKS + [(\"Cedar Bank\", \"Lakeview\")]\n    for label, links, limit, path in ((\"three links\", LINKS, 3, True), (\"a circle, no path\", circle, 4, False),\n                                      (\"a circle, with the path\", circle, 4, True), (\"one more link, limit 2\", longer, 2, True),\n                                      (\"one more link, limit 3\", longer, 3, True)):\n        print(label)\n        for n, new in enumerate(rounds(links, \"Orchard Water\", limit, path), 1):\n            print(f\"   round {n}:\", \"; \".join(p[-1] for p in new) or \"nothing, stop\")\n    print(\"hub: hop 1, hop 2, from the computer:\", hub_hops(), \" with at most 10 links a step:\", hub_hops(limit=10))\n",
+   "run": "uv run python w06/walk_steps.py"
+  },
+  {
    "title": "rag/graph_facts.py",
    "lang": "python",
    "src": "# rag/graph_facts.py\n\"\"\"A FAKE payment world for the graph lesson: 24 payees, 8 networks, 5 banks, and 106 short notes about them.\nA payee is paid through a network, and a network settles at a bank. No note names a payee and its bank together.\n\"\"\"\nTOWNS = [\"Northfield\", \"Eastport\", \"Westbrook\", \"Southgate\", \"Lakeview\", \"Hillcrest\"]\nKINDS = [(\"Water\", \"water company\"), (\"Power\", \"power company\"), (\"Gas\", \"gas company\"), (\"Fiber\", \"internet company\")]\nFIRST = [\"Metro\", \"Blue\", \"Summit\", \"Coral\", \"Pioneer\", \"Juniper\", \"Falcon\", \"Harvest\", \"Crescent\", \"Maple\", \"Anchor\", \"Granite\",\n         \"Beacon\", \"Willow\", \"Copper\", \"Meadow\", \"Orchard\", \"Canyon\", \"Ember\", \"Prairie\", \"Silver\", \"Tundra\", \"Violet\", \"Zephyr\"]\nNETWORKS = [\"RiverPay\", \"QuickRail\", \"ClearPath\", \"NovaSend\", \"TrustWire\", \"PayLoop\", \"BrightLink\", \"OpenLane\"]\nBANKS = [\"Harbor Bank\", \"Cedar Bank\", \"Union Crest Bank\", \"First Plains Bank\", \"Lantern Bank\"]\n\nPAYEES = [{\"name\": f\"{FIRST[i]} {KINDS[i % 4][0]}\", \"what\": f\"the {KINDS[i % 4][1]} of {TOWNS[i // 4]}\",\n           \"network\": NETWORKS[(i * 5 + i // 8) % 8]} for i in range(24)]\nBANK_OF = {n: BANKS[(i * 3) % 5] for i, n in enumerate(NETWORKS)}\n\n\ndef notes():\n    \"\"\"All the notes, as (id, text, links). links are the true links of the note, for the test of the extraction.\"\"\"\n    out = []\n    for p in PAYEES:\n        out.append((f\"{p['name']} is {p['what']}.\", []))\n        out.append((f\"Payments to {p['name']} go through {p['network']}.\", [(p[\"name\"], \"PAID_THROUGH\", p[\"network\"])]))\n        out.append((f\"{p['name']} sends its bills on paper and by email.\", []))\n    for n in NETWORKS:\n        out.append((f\"{n} settles its payments at {BANK_OF[n]}.\", [(n, \"SETTLES_AT\", BANK_OF[n])]))\n        out.append((f\"{n} sends a status file each hour.\", []))\n        out.append((f\"The support desk of {n} answers by phone and by chat.\", []))\n    for b in BANKS:\n        out.append((f\"{b} publishes a list of its closing days.\", []))\n        out.append((f\"{b} sends its reports at 6 pm Eastern.\", []))\n    return [(i + 1, text, links) for i, (text, links) in enumerate(out)]\n\n\ndef questions():\n    \"\"\"(kind, question, the true answer as a set of names).\"\"\"\n    out = []\n    for p in PAYEES:\n        out.append((\"one hop\", f\"Which network carries the payments to {p['name']}?\", {p[\"network\"]}))\n        out.append((\"two hops\", f\"Which bank settles the payments to {p['name']}?\", {BANK_OF[p[\"network\"]]}))\n        out.append((\"two hops, no name\", f\"Which bank settles the payments to {p['what']}?\", {BANK_OF[p[\"network\"]]}))\n    for b in BANKS:\n        out.append((\"all payees of a bank\", f\"{b} is closed today. Which payees does this stop?\",\n                    {p[\"name\"] for p in PAYEES if BANK_OF[p[\"network\"]] == b}))\n    return out\n",
@@ -336,12 +345,13 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 or 4 sentences, why vector search misses a question with two hops, and what a graph adds.",
-  "answer": "Vector search finds texts that are near the words of the question. In a question with two hops, the second text does not name the thing that you ask about, so it is not near. A graph saves each fact as a link between two names, and a query follows the links. Vector search is still useful to find the start when the question has no exact name."
+  "answer": "Vector search finds texts that are near the words of the question. In a question with two hops, the second text does not name the thing that you ask about, so it is not near. A graph saves each fact as a link between two names, and a query follows the links in rounds: each round starts from the names that the round before found. Vector search is still useful to find the start when the question has no exact name."
  },
  "recap": [
   "A question with two hops needs two facts that no single text holds. Vector search found both for 10 of 24 questions.",
   "Two Postgres tables make a graph. Keep the source and the dates of each link.",
-  "Vector search finds the start, and a recursive query follows the links.",
+  "A recursive query works in rounds: each round starts from the new names of the round before. The path stops circles, and the limit stops long walks.",
+  "Vector search finds the start when the question has no name, and the links give the rest.",
   "One hub turned 35 paths into 14,030. Limit the hops and the links for each step.",
   "When a fact changes, close the old link and add the new one.",
   "A parser makes a code graph with no model. Tag each link as extracted or inferred."
@@ -357,6 +367,17 @@
    ],
    "answer": 2,
    "why": "The answer needs two facts from two pages, and the second page does not name the email. A walk over two links finds both. A better embedding still compares the page with the question."
+  },
+  {
+   "q": "The links are Orchard Water to ClearPath, ClearPath to Cedar Bank, and Cedar Bank to Lakeview. The walk starts at Orchard Water. Which limit does it need to reach Lakeview?",
+   "options": [
+    "1, because one query follows all the links at the same time",
+    "2, because ClearPath and Cedar Bank are the two names between them on the way",
+    "3, because each round follows one link, and three links lead there",
+    "No limit works, because no note names both ends of the way"
+   ],
+   "answer": 2,
+   "why": "Round 1 finds ClearPath, round 2 finds Cedar Bank, and round 3 finds Lakeview. With the limit 2, the walk stops one link too early."
   },
   {
    "q": "A walk with three hops returns almost every customer for each question. What do you check first?",
