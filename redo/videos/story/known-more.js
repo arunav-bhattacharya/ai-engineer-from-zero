@@ -1,5 +1,5 @@
-/* Thirteen known things of an AI engineer that the set of the engine (known.js, 87 kinds) does not have. One sign and one colour for each kind, in all films. cv.json loads this file for each film ("shared").
-   A sign stands on a grid of 24 with its middle at 0, 0, in white, as in known.js. Shapes: Lucide (ISC) for judge, reranker, adapter, question, answer, message, request, worker, approval and ticket; router, chunk and tokenizer are drawn here.
+/* Fifteen known things of an AI engineer that the set of the engine (known.js, 87 kinds) does not have. One sign and one colour for each kind, in all films. cv.json loads this file for each film ("shared").
+   A sign stands on a grid of 24 with its middle at 0, 0, in white, as in known.js. Shapes: Lucide (ISC) for judge, reranker, adapter, question, answer, message, request, worker, approval, ticket and clock; router, chunk, tokenizer and summary are drawn here.
    k.llm(x, y, z, id, o, tag)      the model as its tile, in the place and size of k.work.net. z is the same number as for net
    k.signed(name, text, size)      a tile and a word for a solid block: k.studio.solid(id, k.signed('question', 'Question'), ...) */
 (function () {
@@ -18,6 +18,8 @@
     ['worker', 'Worker', '#A66E35', p('M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5', 'M14 6a6 6 0 0 1 6 6v3', 'M4 15v-3a6 6 0 0 1 6-6') + '<rect x="2" y="15" width="20" height="4" rx="1"/>'],
     ['approval', 'Approval', '#4F7F5A', p('m16 11 2 2 4-4', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2') + '<circle cx="9" cy="7" r="4"/>'],
     ['tokenizer', 'Tokenizer', '#6E5BA6', '<rect x="1.200" y="4.500" width="6" height="7.500" rx="1.500"/><rect x="9" y="4.500" width="6" height="7.500" rx="1.500" fill="#fff"/><rect x="16.800" y="4.500" width="6" height="7.500" rx="1.500"/>' + p('M1.700 16v1.500a2 2 0 0 0 2 2h16.600a2 2 0 0 0 2-2V16')],
+    ['clock', 'Wait', '#C06A3C', '<circle cx="12" cy="12" r="10"/>' + p('M12 6v6l4 2')],
+    ['summary', 'Summary', '#5B7F78', p('M3 4h18', 'M3 9h18', 'M12 12.500v4.500', 'm9.500 14.800 2.500 2.500 2.500-2.500', 'M7 21h10')],
     ['ticket', 'Ticket', '#A3597A', p('M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z', 'M13 5v2', 'M13 17v2', 'M13 11v2')]
   ].forEach(function (q) { k.known.add(q[0], q[1], q[2], line(q[3])); });
   k.llm = function (x, y, z, id, o, tag) {
