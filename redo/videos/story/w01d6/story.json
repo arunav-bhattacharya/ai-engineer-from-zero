@@ -26,9 +26,9 @@
  "limits": [
   "A ring is the same in each gym. For an answer in words, you must write the rule yourself. Step 6 shows it.",
   "The counts of the eight questions are a real run of a small model on a laptop (three tries each). The counts in the gym are a story.",
-  "The rate of 75 percent is an example, and the tries are independent in the calculation. The picture says so."
+  "The rate of 75 percent and the 64 rounds are an example (labs/w01/count_rounds.py), and the tries are independent in the calculation. 64 real rounds give slightly different counts each time. The picture says so."
  ],
- "poster": "11.7",
+ "poster": "13.8",
  "say": {
   "PayRiver": "Pay River"
  },
@@ -44,17 +44,17 @@
   "where": [
    2,
    6,
-   11
-  ],
-  "job": [
-   11,
    13
   ],
-  "when": [
+  "job": [
+   13,
    15
   ],
+  "when": [
+   17
+  ],
   "dos": [
-   16
+   18
   ],
   "hard": {
    "why a right reply fails a test": [
@@ -65,10 +65,17 @@
    ],
    "why one result has two counts": [
     9,
-    10
+    9
+   ],
+   "where 42 and 98 percent come from": [
+    10,
+    11
+   ],
+   "what more tries do to each count": [
+    12
    ],
    "how a score finds its cause": [
-    12
+    14
    ]
   },
   "open": [
@@ -173,7 +180,7 @@
     "So the same question can get different replies.",
     "Tom asks: is there a fee when I pay by credit card? The help text has no answer.",
     "Try one: I do not know, and that is right.",
-    "Try two: you pay no fee, and that is wrong, because the bot made it up.",
+    "Try two: no, there is no fee. That is wrong, because the help text does not say it.",
     "Try three is right again.",
     "With one try, Tom sees only one of these replies, and he can miss the fault.",
     "So he writes a script, a small program that asks each question three times.",
@@ -193,24 +200,75 @@
    ]
   },
   {
+   "title": "Count the rounds: all three right",
+   "picture": "A field of 64 small squares, one for each round of three tries. 48 stay green after the first try, 36 after the second, 27 after the third. Below: 64, 48, 36, 27, with x 3/4 between them. At the end 27 of 64 = 42 percent. Small note: example numbers.",
+   "lines": [
+    "Assume that one try is right three times out of four: seventy-five percent.",
+    "What do the two counts say now? Count by hand, with sixty-four rounds of three tries each.",
+    "In three quarters of the rounds, the first try is right: forty-eight rounds.",
+    "Only these forty-eight can still have three right replies.",
+    "The second try does not know the first one, so again, three quarters of them are right.",
+    "Three quarters of forty-eight is thirty-six.",
+    "Now the third try. What is three quarters of thirty-six?",
+    "Twenty-seven. So in twenty-seven of sixty-four rounds, all three tries are right.",
+    "That is forty-two percent.",
+    "We multiplied by three quarters three times, so the name is pass to the power of three."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "6": 0.7,
+    "7": 1.7,
+    "8": 0.9,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Count the rounds: at least one right",
+   "picture": "The same 64 squares, all grey. The rounds with only wrong tries stay red: 16, then 4, then 1. Then the other 63 turn green. Below: 64, 16, 4, 1, with x 1/4 between them. At the end 63 of 64 = 98 percent.",
+   "lines": [
+    "Now the other count, pass at three: at least one of the three tries is right.",
+    "The opposite is easier to count: rounds where all three tries are wrong.",
+    "In one quarter of the rounds, the first try is wrong: sixteen of sixty-four.",
+    "In one quarter of these sixteen, the second try is wrong too: four rounds.",
+    "And in one quarter of these four, the third try is wrong too: one round.",
+    "So only one round has no right reply. The other sixty-three have at least one.",
+    "Sixty-three of sixty-four is ninety-eight percent."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 1.0
+   }
+  },
+  {
    "title": "More tries, two different lines",
    "picture": "A chart from one to ten tries with two lines that start at 75 percent. One goes up, one goes down. The values at three and at ten are named.",
    "lines": [
-    "Assume that one try is right three times out of four: seventy-five percent.",
+    "Now look at both counts in one picture, from one try to ten.",
     "The chance that at least one of three is right is ninety-eight percent.",
     "But the chance that all three are right is only forty-two percent.",
+    "Each new try is one more chance to be right, but also one more chance to be wrong.",
     "With ten tries, the first chance is almost one hundred percent, and the second is only six.",
     "It is the same bot, but the two counts tell a very different story.",
     "So when you read a score, first ask how it was counted."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.7
+   }
   },
   {
    "title": "The full job: a red check",
-   "picture": "Left: the list of the job with three questions. Right: the terminal with the run of the old and the new instructions, then the pull request with the red check.",
+   "picture": "Left: the list of the job with three questions. Right: the terminal with the run of the old and the new instructions, then the pull request with the red check. At the new sentence, a small file in the project of Tom points to the command that GitHub starts.",
    "lines": [
     "Go back to the pull request with the new line, and assume that Tom already has this eval.",
     "First, Tom wants to know: does the new line break something?",
     "GitHub runs his script for each pull request, before the change goes live.",
+    "A small file in the project tells GitHub which command to run.",
     "Eight questions with three tries each are twenty-four replies.",
     "With the old instructions, all twenty-four are right.",
     "With the new line, only twenty are right, so the script ends with an error.",
@@ -295,5 +353,6 @@
     "Then run them before and after your next change."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

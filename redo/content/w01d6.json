@@ -1,7 +1,7 @@
 {
  "id": "w01d6",
  "title": "Evals in one picture",
- "minutes": 35,
+ "minutes": 40,
  "goal": "By the end, you can name the parts of an eval, run several trials per case, read pass@k and pass^k, and stop a bad change in a pull request.",
  "guess": {
   "q": "An agent completes a task correctly 75% of the time. You run it 3 times on the same task. What is the chance that all 3 runs pass?",
@@ -128,7 +128,7 @@
   {
    "h": "Three tries, two ways to count",
    "q": "You ask one question three times, and you get right, wrong, right. Did it pass?",
-   "body": "Run each case several times, and decide before the run how you count. Even at temperature 0, the setting with the least randomness, a hosted model can reply differently on the next run (w01d2). Two numbers sum up the trials of a task:\n\n| Number | It asks | With more trials |\n|---|---|---|\n| pass@k (\"pass at k\") | Did at least one of k trials pass? | It goes up |\n| pass^k (\"pass to the power k\") | Did all k trials pass? | It goes down |\n\nIn the run with the new line, seven of the eight PayRiver questions passed the first way, and only six passed the second way.\n\nNow calculate it yourself. One trial passes 75% of the time, and the trials are independent:\n\n- pass^3 is 0.75 x 0.75 x 0.75, about 42%.\n- pass@3 is 1 minus the chance that all three fail: 1 - 0.25 x 0.25 x 0.25, about 98%.\n\nChoose pass@k when a person picks the best result. Choose pass^k when a feature must work every time.",
+   "body": "Run each case several times, and decide before the run how you count. Even at temperature 0, the setting with the least randomness, a hosted model can reply differently on the next run (w01d2). Two numbers sum up the trials of a task:\n\n| Number | It asks | With more trials |\n|---|---|---|\n| pass@k (\"pass at k\") | Did at least one of k trials pass? | It goes up |\n| pass^k (\"pass to the power k\") | Did all k trials pass? | It goes down |\n\nIn the run with the new line, seven of the eight PayRiver questions passed the first way, and only six passed the second way.\n\n**Count it by hand.** Assume that one try is right 75% of the time, three times out of four. Take 64 rounds, and each round is three tries of one question. The tries are independent: a try does not know the result of the try before.\n\n| Try | Only right so far | Only wrong so far |\n|---|---|---|\n| 1 | ¾ of 64 = 48 | ¼ of 64 = 16 |\n| 2 | ¾ of 48 = 36 | ¼ of 16 = 4 |\n| 3 | ¾ of 36 = 27 | ¼ of 4 = 1 |\n\n- **All three right:** only the 48 rounds with a right first try can still have three right replies. At the end, 27 rounds stay. 27 of 64 is 42%.\n- **At least one right:** the opposite is easier to count. Only 1 round has three wrong replies, so the other 63 have a right one. 63 of 64 is 98%.\n\nNow the names are clear. For \"all three right\", you multiply by the same number three times: 0.75 × 0.75 × 0.75 = 0.42. That is 0.75 to the power of 3, so the name is pass^3.\n\n\"At least one right\" is pass@3. One try is wrong with a chance of 0.25, so three wrong tries have a chance of 0.25 × 0.25 × 0.25 = 0.016. In all other rounds, at least one try is right: 1 − 0.016 = 0.98.\n\nIt is the same bot. With ten tries, pass@10 is almost 100%, and pass^10 is only 6%. So never read a score without its count.\n\nA real question is not so regular. The one about students failed three times of three. So use the calculation to understand the two numbers, and measure your own bot.\n\nChoose pass@k when a person picks the best result. Choose pass^k when a feature must work every time.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents",
@@ -138,25 +138,27 @@
    ],
    "steps": [
     8,
-    10
+    12
    ],
-   "still": "10.98",
+   "still": "12.98",
    "try": {
-    "title": "Do the trial math",
-    "minutes": 2,
+    "title": "Two scores for a weaker bot",
+    "minutes": 5,
     "steps": [
-     "Make `w01/pass_math.py` from the Code section.",
-     "Run `uv run python w01/pass_math.py`.",
-     "Find the row for rate 0.75 and k = 3. Then look at 0.99 with k = 10."
+     "On paper: one try is right half of the time. Take 64 rounds of two tries. In how many rounds are both right, and in how many are both wrong?",
+     "Calculate the two scores for two tries, pass^2 and pass@2.",
+     "Save `w01/count_rounds.py` from the Code section, and run `uv run python w01/count_rounds.py`. Compare the first two lines with the table above.",
+     "Change `RIGHT = Fraction(3, 4)` to `RIGHT = Fraction(1, 2)`, and run it again. The second number of each line is your result for two tries.",
+     "Optional: save and run `w01/pass_math.py`. Find the row for rate 0.99 and k = 10."
     ],
-    "expect": "At 0.75 and k = 3, pass@k is 98.4% and pass^k is 42.2%. Even at 0.99, pass^k with k = 10 falls to 90.4%."
+    "expect": "The first run prints `48 36 27` and `16 4 1`. With one half, both lines are `32 16 8`. So after two tries, 16 rounds have only right replies: pass^2 is 16 of 64, or 25%. Also 16 have only wrong ones, so pass@2 is 48 of 64, or 75%. Even at 0.99, pass^k with k = 10 falls to 90.4%."
    },
    "next": "The numbers are clear. How does a score stop a bad change?"
   },
   {
    "h": "The check on the pull request",
    "q": "The numbers are clear. How does a score stop a bad change?",
-   "body": "A script stops a pull request with its exit code. GitHub Actions, the service of GitHub that runs scripts, reads this number: 0 gives a green check, and [any other number gives a red one](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/set-exit-codes). So an eval script counts the cases that passed every trial (`all_pass`), compares them with the number of cases (`n`), and ends with this line:\n\n`raise SystemExit(0 if all_pass == n else 1)`\n\nRun the script on your own computer first, before you open the pull request. On GitHub, the script also needs a way to reach the model, such as a key that you store as a secret.\n\nIn the video, the script of Tom is `eval.py`. Your `w01/eval_toy.py` does the same job with the support tickets, and it ends with the same line. This file tells GitHub to run it for each pull request. It needs no key, because it starts Ollama on the machine of GitHub:\n\n```yaml .github/workflows/eval-toy.yml\n# .github/workflows/eval-toy.yml: run the small eval for each pull request\nname: eval-toy\non:\n  pull_request:\njobs:\n  eval:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.3.2\n        with:\n          version: \"0.13.15\"             # the uv that wrote uv.lock, so uv sync --locked agrees\n      - run: uv sync --locked              # Python 3.13 and the exact versions in uv.lock\n      - name: Start Ollama and pull the model\n        run: |\n          curl -fsSL https://ollama.com/install.sh | sh\n          (ollama serve > ollama.log 2>&1 &)\n          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done\n          ollama pull qwen3.5:4b\n      - run: uv run python w01/eval_toy.py   # exit code 0: green check, exit code 1: red check\n```\n\nThe eval suite of w07d7 brings its own workflow file. When you have that one, delete this file.\n\nThe rule of the exit code is strict: one bad reply of 24 makes the check red. A model varies, so a good change can fail too. Then read the bad reply. Is it a real fault, or is the rule too strict? Do not just start the run again until it is green.\n\nA red check is only a warning at first. To block the change, open the settings of the repository, and make the check required for the branch `main`. Then nobody can merge [while the check fails](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). In w10d9, you build the complete workflow, with a limit for its cost.\n\nThese are the counts of our run with a small model on a laptop, with eight questions and three trials for each one:\n\n| Instructions of the bot | Right replies | Exit code |\n|---|---|---|\n| The old ones | 24 of 24 | 0 |\n| With the new line | 20 of 24 | 1 |\n| With the second line | 24 of 24 | 0 |\n\nA red check gives you a number, but not the cause. The full record of one trial, with every tool call, is a transcript (or trace). To read these records and sort the failures is called error analysis. Tom could write his first rules at once, because each question had one known answer. For a larger app, you do not know the faults yet. So save each question and reply of your app in a log, and do the error analysis before you write more graders:\n\n1. Read at least 30 traces. Note each failure in one sentence.\n2. Group the notes into a few failure types, such as \"wrong doc found\" or \"ignored the 5 p.m. payment cutoff\".\n3. Count each type, and fix the biggest one first.\n4. Turn each type into test cases and a grader, so that it cannot come back unseen.\n5. Keep reading new traces until no new failure types appear.\n\n[Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals, and they put this step first too. They spend 60 to 80% of their development time on error analysis and evaluation. The guide of Anthropic says: \"Read the transcripts!\" Few candidates bring this skill, and only 4.5% of job ads mentioned evaluation (w01d1).",
+   "body": "A script stops a pull request with its exit code. GitHub Actions, the service of GitHub that runs scripts, reads this number: 0 gives a green check, and [any other number gives a red one](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/set-exit-codes). So an eval script counts the cases that passed every trial (`all_pass`), compares them with the number of cases (`n`), and ends with this line:\n\n`raise SystemExit(0 if all_pass == n else 1)`\n\nRun the script on your own computer first, before you open the pull request. On GitHub, the script also needs a way to reach the model, such as a key that you store as a secret.\n\nIn the video, the script of Tom is `eval.py`. Your `w01/eval_toy.py` does the same job with the support tickets, and it ends with the same line. A small file in your repo tells GitHub which command to run for each pull request. Save it as `.github/workflows/eval-toy.yml`. Its last line is the command. It needs no key, because it starts Ollama on the machine of GitHub:\n\n```yaml .github/workflows/eval-toy.yml\n# .github/workflows/eval-toy.yml: run the small eval for each pull request\nname: eval-toy\non:\n  pull_request:\njobs:\n  eval:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10.3.2\n        with:\n          version: \"0.13.15\"             # the uv that wrote uv.lock, so uv sync --locked agrees\n      - run: uv sync --locked              # Python 3.13 and the exact versions in uv.lock\n      - name: Start Ollama and pull the model\n        run: |\n          curl -fsSL https://ollama.com/install.sh | sh\n          (ollama serve > ollama.log 2>&1 &)\n          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done\n          ollama pull qwen3.5:4b\n      - run: uv run python w01/eval_toy.py   # exit code 0: green check, exit code 1: red check\n```\n\nThe eval suite of w07d7 brings its own workflow file. When you have that one, delete this file.\n\nThe rule of the exit code is strict: one bad reply of 24 makes the check red. A model varies, so a good change can fail too. Then read the bad reply. Is it a real fault, or is the rule too strict? Do not just start the run again until it is green.\n\nA red check is only a warning at first. To block the change, open the settings of the repository, and make the check required for the branch `main`. Then nobody can merge [while the check fails](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). In w10d9, you build the complete workflow, with a limit for its cost.\n\nThese are the counts of our run with a small model on a laptop, with eight questions and three trials for each one:\n\n| Instructions of the bot | Right replies | Exit code |\n|---|---|---|\n| The old ones | 24 of 24 | 0 |\n| With the new line | 20 of 24 | 1 |\n| With the second line | 24 of 24 | 0 |\n\nA red check gives you a number, but not the cause. The full record of one trial, with every tool call, is a transcript (or trace). To read these records and sort the failures is called error analysis. Tom could write his first rules at once, because each question had one known answer. For a larger app, you do not know the faults yet. So save each question and reply of your app in a log, and do the error analysis before you write more graders:\n\n1. Read at least 30 traces. Note each failure in one sentence.\n2. Group the notes into a few failure types, such as \"wrong doc found\" or \"ignored the 5 p.m. payment cutoff\".\n3. Count each type, and fix the biggest one first.\n4. Turn each type into test cases and a grader, so that it cannot come back unseen.\n5. Keep reading new traces until no new failure types appear.\n\n[Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals, and they put this step first too. They spend 60 to 80% of their development time on error analysis and evaluation. The guide of Anthropic says: \"Read the transcripts!\" Few candidates bring this skill, and only 4.5% of job ads mentioned evaluation (w01d1).",
    "refs": [
     {
      "title": "AI Evals: Everything You Need to Know",
@@ -175,10 +177,10 @@
     }
    ],
    "steps": [
-    11,
-    13
+    13,
+    15
    ],
-   "still": "13.98",
+   "still": "15.98",
    "try": {
     "title": "Read the misses",
     "minutes": 5,
@@ -211,10 +213,10 @@
     }
    ],
    "steps": [
-    14,
-    14
+    16,
+    16
    ],
-   "still": "14.98",
+   "still": "16.98",
    "next": "An eval takes time. When is it worth it?"
   },
   {
@@ -229,10 +231,10 @@
     }
    ],
    "steps": [
-    15,
-    15
+    17,
+    17
    ],
-   "still": "15.98",
+   "still": "17.98",
    "next": "You have a score. How do you keep it honest?"
   },
   {
@@ -252,10 +254,10 @@
     }
    ],
    "steps": [
-    16,
-    17
+    18,
+    19
    ],
-   "still": "17.98",
+   "still": "19.98",
    "next": "You can now measure a bot on your own questions. So you can also compare models, and see if a free one that runs on your laptop is good enough. In w01d9, you choose an open model, and you learn when fine-tuning is the right fix."
   }
  ],
@@ -301,6 +303,12 @@
    "title": "w01/cases.jsonl",
    "src": "{\"ticket\": \"Why was I charged 25 dollars after paying on the due date?\", \"label\": \"late_fee\"}\n{\"ticket\": \"I paid twice by mistake, please send one back.\", \"label\": \"refund\"}\n{\"ticket\": \"How do I stop automatic payments next month?\", \"label\": \"autopay\"}\n{\"ticket\": \"Can I change the email on my account?\", \"label\": \"other\"}\n{\"ticket\": \"my payment went thru 2x!!! need money back\", \"label\": \"refund\"}\n{\"ticket\": \"Paid at 6pm on the due date and got a fee. Not fair.\", \"label\": \"late_fee\"}\n",
    "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "w01/count_rounds.py",
+   "src": "# w01/count_rounds.py\n# One bot, two counts. A round is three tries of one question. The rate is an example, and the tries are independent.\n# Run: uv run python w01/count_rounds.py\nfrom fractions import Fraction\n\nROUNDS = 64\nRIGHT = Fraction(3, 4)  # one try is right three times out of four\n\n\ndef rounds_left(share, tries=3, rounds=ROUNDS):\n    \"\"\"Each try keeps the same share of the rounds that are left.\"\"\"\n    left = [rounds]\n    for _ in range(tries):\n        left.append(left[-1] * share)\n    return left[1:]\n\n\ndef scores(right, tries=3, rounds=ROUNDS):\n    \"\"\"The share of rounds with at least one right try, and with only right tries.\"\"\"\n    all_wrong = rounds_left(1 - right, tries, rounds)[-1]\n    return (rounds - all_wrong) / rounds, rounds_left(right, tries, rounds)[-1] / rounds\n\n\nif __name__ == \"__main__\":\n    print(\"all tries right:\", *rounds_left(RIGHT))\n    print(\"all tries wrong:\", *rounds_left(1 - RIGHT))\n    for tries in (3, 10):\n        one, every = scores(RIGHT, tries)\n        print(f\"{tries:>2} tries: at least one right {float(one):.1%}, all right {float(every):.1%}\")\n",
+   "run": "uv run python w01/count_rounds.py"
   },
   {
    "lang": "python",
@@ -373,11 +381,22 @@
    ],
    "answer": 0,
    "why": "A judge is a model that can be wrong, so check it against human labels first."
+  },
+  {
+   "q": "One try of your bot is right half of the time. A customer asks two times. What is the chance that both replies are right?",
+   "options": [
+    "50%, because each reply has the same chance",
+    "75%, because two tries are better than one",
+    "25%, because you take one half of one half",
+    "100%, because one half and one half is one"
+   ],
+   "answer": 2,
+   "why": "Of 64 rounds, 32 have a right first reply, and in half of these the second one is right too: 16 of 64, or 25%. The 75% is pass@2, at least one right reply."
   }
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Two ideas from this lesson come up in interviews: the math of trials, and how to check an LLM judge.\n\nStart with the math. Say an agent passes a task 75% of the time, and each trial is independent.\n\n- pass@1 is 75%.\n- pass@3 is the chance that at least one of three passes: 1 minus 0.25 cubed, about 98%.\n- pass^3 is the chance that all three pass: 0.75 cubed, about 42%.\n\nThe product decides which one you report. For a coding tool where a person picks the best of three drafts, pass@k fits. For a payment assistant that must be right every time a user asks, pass^k fits. [The agent-eval guide of Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) defines both. The gap between them shows how consistent your system is.\n\nNow judges. An LLM judge scales well, and it is one more model that can be wrong. The [evals FAQ](https://hamel.dev/blog/posts/evals-faq/) of Husain and Shankar gives a method:\n\n1. Pick one failure type, such as \"states a fee that is not in the docs\".\n2. Label 100 to 200 real outputs yourself, as pass or fail for that type.\n3. Split the labels into three sets. Use the first set to write the judge prompt, and the second set to tune it.\n4. Keep the third set back for a final test. On it, measure how often the judge agrees with you on real passes and on real fails. These are the true positive and true negative rates.\n\nOnly then use the judge at scale. Keep the grade a plain pass or fail. A 1 to 5 scale feels richer, and it is hard to say what separates a 3 from a 4.\n\nThe same FAQ warns against generic scores such as \"helpfulness\", and against metrics that count shared words. They give numbers that look like progress, and they do not tell you what broke. It also says that you must not chase a 100% pass rate. A suite that always passes tells you nothing new.\n\nLast, a domain expert sets the quality bar. The engineer does not set it alone. For a bill-pay assistant, a person who knows the fee and refund rules decides what counts as a pass."
+  "body": "Two ideas from this lesson come up in interviews: the math of trials, and how to check an LLM judge.\n\nStart with the math. Part 4 counts it for 75% and three trials. For each rate p and each number of trials k, with independent trials:\n\n- pass@k is 1 minus (1 − p) to the power of k.\n- pass^k is p to the power of k.\n\nThe product decides which one you report. For a coding tool where a person picks the best of three drafts, pass@k fits. For a payment assistant that must be right every time a user asks, pass^k fits. [The agent-eval guide of Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) defines both. The gap between them shows how consistent your system is.\n\nNow judges. An LLM judge scales well, and it is one more model that can be wrong. The [evals FAQ](https://hamel.dev/blog/posts/evals-faq/) of Husain and Shankar gives a method:\n\n1. Pick one failure type, such as \"states a fee that is not in the docs\".\n2. Label 100 to 200 real outputs yourself, as pass or fail for that type.\n3. Split the labels into three sets. Use the first set to write the judge prompt, and the second set to tune it.\n4. Keep the third set back for a final test. On it, measure how often the judge agrees with you on real passes and on real fails. These are the true positive and true negative rates.\n\nOnly then use the judge at scale. Keep the grade a plain pass or fail. A 1 to 5 scale feels richer, and it is hard to say what separates a 3 from a 4.\n\nThe same FAQ warns against generic scores such as \"helpfulness\", and against metrics that count shared words. They give numbers that look like progress, and they do not tell you what broke. It also says that you must not chase a 100% pass rate. A suite that always passes tells you nothing new.\n\nLast, a domain expert sets the quality bar. The engineer does not set it alone. For a bill-pay assistant, a person who knows the fee and refund rules decides what counts as a pass."
  },
  "sources": [
   {

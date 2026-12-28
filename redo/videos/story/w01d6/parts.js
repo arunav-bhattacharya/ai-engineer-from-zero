@@ -57,7 +57,7 @@
   };
   t.num = function (x, y, i, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + i + '</text>', KP(o)); };
   // the three questions of the full job at the left. Each row: q, ans = [beat, word]
-  var LX = 85, LW = 452, LY = 112, RH = 102, QS = [['Does the new line break it?', 'Yes: only 20 of 24 are right', 'python'], ['What went wrong?', 'The bot makes up rules', 'chat'], ['How to repair it?', 'A second line: 24 of 24', 'code']];
+  var LX = 85, LW = 452, LY = 112, RH = 102, QS = [['Does the new line break it?', 'Yes: only 20 of 24 are right', 'test'], ['What went wrong?', 'The bot makes up rules', 'trace'], ['How to repair it?', 'A second line: 24 of 24', 'prompt']];
   t.list = function (rows) {
     var s = part('<rect class="sheet" x="' + LX + '" y="' + LY + '" width="' + LW + '" height="' + (3 * RH + 14) + '" rx="12"/>', KP({ on: 0 }));
     rows.forEach(function (r, i) { var y = LY + 7 + i * RH; s += i ? part('<path d="M' + (LX + 22) + ',' + y + ' H' + (LX + LW - 22) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 })) : '';
