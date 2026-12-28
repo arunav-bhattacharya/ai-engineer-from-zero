@@ -1,5 +1,6 @@
 {
- "slug": "w10d14-concept", "style": 2,
+ "slug": "w10d14-concept",
+ "style": 2,
  "terminal": "zsh",
  "lesson": "w10d14",
  "title": "Guards and audit rules",
@@ -26,7 +27,8 @@
  "limits": [
   "The entrance is in step 3, and step 4 gives each part its place. All other steps show software.",
   "We wrote the sixty messages, and the set is small. It shows the kinds of errors, and not the quality of a guard on your messages.",
-  "The parts about the laws are information for engineers, and not legal advice."
+  "The parts about the laws are information for engineers, and not legal advice.",
+  "The log with the lines 4, 7 and 2 is a small example (labs/w10/chain_steps.py). The real log uses a hash: labs/w10/audit_log.py."
  ],
  "sources": {
   "11, 28, four and three; four to six with all rules in front (3 runs)": "w10/guard_compare.py, .work/story/w10d14/lab",
@@ -212,16 +214,78 @@
   },
   {
    "title": "A log that shows each change",
-   "picture": "Four solid lines of a log, each one tied to the line before by a short code. One line is taken out, and the chain breaks. The real output of the check.",
+   "picture": "Four solid lines of a log, each one tied to the line before by a short code.",
    "lines": [
     "At the end, an auditor comes, a person who checks companies, and asks what the guard did.",
     "Nobody can write this log later, so Rosa starts it on the first day.",
     "Each decision of the guard gets one line.",
-    "And each line holds a hash, a short code that is made from the full line before it.",
+    "And each line holds a hash, a short code that is made from this line and from the code before it.",
+    "Why is the code before in it? Imagine that each code comes only from its own line.",
+    "Then somebody changes a line, and calculates this one code again.",
+    "Everything fits, and nobody sees it."
+   ],
+   "more": {
+    "4": 0.8,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "The chain, by hand",
+   "picture": "Three lines with the numbers 4, 7 and 2, and a place for a code at each one. The codes come one after the other: 0 x 3 + 4 = 4. 4 x 3 + 7 = 19, code 9. 9 x 3 + 2 = 29, code 9. An arrow goes from each code into the next line.",
+   "lines": [
+    "Make such a chain one time with small numbers. The log has three lines: four, seven and two.",
+    "Our rule for a new code is: the old code times three, plus the line. Keep only the last digit.",
+    "Before the first line, the old code is zero. So the first code is four.",
+    "Next line: four times three is twelve, plus seven is nineteen. The last digit is nine.",
+    "Last line: nine times three is twenty-seven, plus two is twenty-nine. So the code is nine again.",
+    "The log now holds the codes four, nine, nine."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "One changed line",
+   "picture": "The same three lines. The 4 turns into a 5, the codes stay 4, 9, 9. The check calculates 5 and finds 4 (red sign at line 1). Then the code of line 1 is repaired to 5, and now line 2 needs 2 and has 9 (red sign at line 2).",
+   "lines": [
+    "Now somebody changes the first line from four to five. The codes stay as they are.",
+    "The check calculates again: zero times three, plus five, is five. But the log says four.",
+    "So this person also repairs the code of this line. Now it says five. What about the second line?",
+    "Five times three is fifteen, plus seven is twenty-two. So the code must be two, but it is nine.",
+    "One change breaks the next line, because the old code goes into the new one.",
     "If somebody changes or deletes a line, the codes do not fit, and the check shows the place.",
+    "A real hash is much longer than one digit, so a changed line does not fit by luck."
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 1.6,
+    "4": 1.0,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What the chain cannot show",
+   "picture": "Left: the log with the last line cut off, 4 and 9 fit. Right: a full new log with 5, 7, 2 and the codes 5, 2, 8, all fit. Under it the second place: line 3, code 9. The left log has no line 3, the right one has 8 there: both are found (green signs).",
+   "lines": [
     "But somebody can cut off the end, or write the full log again.",
-    "So she keeps the newest code in a second place, where nobody can change it."
-   ]
+    "Cut off the last line. The first two codes still fit, so the check finds nothing.",
+    "Or write the full log again, with the line five.",
+    "Then the new codes are five, two and eight, and they all fit too.",
+    "This is possible because the rule is no secret. Everybody can calculate the codes.",
+    "So Rosa keeps the newest code in a second place, where nobody can change it.",
+    "Her note there says: line three has the code nine.",
+    "The short log has no line three, and the new log has an eight there. So she finds both."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.8,
+    "6": 0.5,
+    "8": 1.0
+   }
   },
   {
    "title": "Which check do you need?",
@@ -278,13 +342,13 @@
   ],
   "where": [
    2,
-   15
+   18
   ],
   "when": [
-   15
+   18
   ],
   "dos": [
-   16
+   19
   ],
   "hard": {
    "two kinds of errors": [
@@ -301,7 +365,8 @@
     12
    ],
    "a chain of lines": [
-    14
+    14,
+    17
    ]
   }
  }

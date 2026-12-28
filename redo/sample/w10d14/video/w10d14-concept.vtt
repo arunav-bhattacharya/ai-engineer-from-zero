@@ -217,7 +217,7 @@ Then a clinic wants to use the app for the bills of its patients.
 Now health data can be in the text for the model.
 
 00:06:14.778 --> 00:06:18.843
-In the United States, a law with the name hippa can apply to this.
+In the United States, a law with the name HIPAA can apply to this.
 
 00:06:19.543 --> 00:06:25.453
 Rosa asks a lawyer, but one question is for developers: which companies get this text?
@@ -231,89 +231,152 @@ Each of them needs a contract, before the first prompt goes out.
 00:06:35.194 --> 00:06:39.357
 If the model runs on your own computer, no model company gets the text.
 
-00:06:41.557 --> 00:06:47.091
+00:06:41.557 --> 00:06:46.844
 At the end, an auditor comes, a person who checks companies, and asks what the guard did.
 
-00:06:47.791 --> 00:06:51.967
+00:06:47.544 --> 00:06:51.516
 Nobody can write this log later, so Rosa starts it on the first day.
 
-00:06:52.667 --> 00:06:55.169
+00:06:52.216 --> 00:06:54.787
 Each decision of the guard gets one line.
 
-00:06:55.869 --> 00:07:00.628
-And each line holds a hash, a short code that is made from the full line before it.
+00:06:55.487 --> 00:07:01.074
+And each line holds a hash, a short code that is made from this line and from the code before it.
 
-00:07:01.328 --> 00:07:07.241
+00:07:02.574 --> 00:07:07.084
+Why is the code before in it? Imagine that each code comes only from its own line.
+
+00:07:07.784 --> 00:07:11.650
+Then somebody changes a line, and calculates this one code again.
+
+00:07:12.350 --> 00:07:14.772
+Everything fits, and nobody sees it.
+
+00:07:17.772 --> 00:07:23.665
+Make such a chain one time with small numbers. The log has three lines: four, seven and two.
+
+00:07:24.365 --> 00:07:30.512
+Our rule for a new code is: the old code times three, plus the line. Keep only the last digit.
+
+00:07:31.812 --> 00:07:35.643
+Before the first line, the old code is zero. So the first code is four.
+
+00:07:36.743 --> 00:07:42.168
+Next line: four times three is twelve, plus seven is nineteen. The last digit is nine.
+
+00:07:43.468 --> 00:07:48.406
+Last line: nine times three is twenty-seven, plus two is twenty-nine. So the code is nine again.
+
+00:07:49.706 --> 00:07:52.828
+The log now holds the codes four, nine, nine.
+
+00:07:55.828 --> 00:08:01.526
+Now somebody changes the first line from four to five. The codes stay as they are.
+
+00:08:02.226 --> 00:08:08.292
+The check calculates again: zero times three, plus five, is five. But the log says four.
+
+00:08:09.792 --> 00:08:15.035
+So this person also repairs the code of this line. Now it says five. What about the second line?
+
+00:08:17.335 --> 00:08:23.704
+Five times three is fifteen, plus seven is twenty-two. So the code must be two, but it is nine.
+
+00:08:25.404 --> 00:08:29.226
+One change breaks the next line, because the old code goes into the new one.
+
+00:08:30.426 --> 00:08:35.257
 If somebody changes or deletes a line, the codes do not fit, and the check shows the place.
 
-00:07:07.941 --> 00:07:11.527
+00:08:35.957 --> 00:08:40.286
+A real hash is much longer than one digit, so a changed line does not fit by luck.
+
+00:08:42.486 --> 00:08:46.143
 But somebody can cut off the end, or write the full log again.
 
-00:07:12.227 --> 00:07:16.654
-So she keeps the newest code in a second place, where nobody can change it.
+00:08:46.843 --> 00:08:51.880
+Cut off the last line. The first two codes still fit, so the check finds nothing.
 
-00:07:18.854 --> 00:07:22.566
+00:08:53.180 --> 00:08:56.226
+Or write the full log again, with the line five.
+
+00:08:56.926 --> 00:09:00.666
+Then the new codes are five, two and eight, and they all fit too.
+
+00:09:02.166 --> 00:09:06.833
+This is possible because the rule is no secret. Everybody can calculate the codes.
+
+00:09:07.533 --> 00:09:12.000
+So Rosa keeps the newest code in a second place, where nobody can change it.
+
+00:09:13.200 --> 00:09:16.364
+Her note there says: line three has the code nine.
+
+00:09:17.064 --> 00:09:22.590
+The short log has no line three, and the new log has an eight there. So she finds both.
+
+00:09:25.790 --> 00:09:29.502
 Before you buy or build a check, ask three questions.
 
-00:07:23.266 --> 00:07:26.373
+00:09:30.202 --> 00:09:33.309
 Must you find an exact pattern, such as a card number?
 
-00:07:27.073 --> 00:07:29.091
+00:09:34.009 --> 00:09:36.027
 Then write a rule in code.
 
-00:07:29.791 --> 00:07:33.121
+00:09:36.727 --> 00:09:40.057
 Must you find a meaning, such as a plan to harm somebody?
 
-00:07:33.821 --> 00:07:36.751
+00:09:40.757 --> 00:09:43.687
 Then use a guard model, and measure it.
 
-00:07:37.451 --> 00:07:39.752
+00:09:44.387 --> 00:09:46.688
 Do you want to know if this user may do this?
 
-00:07:40.452 --> 00:07:43.735
+00:09:47.388 --> 00:09:50.671
 Then no guard can help: put the check into the tool.
 
-00:07:45.935 --> 00:07:47.171
+00:09:52.871 --> 00:09:54.107
 Do these four things.
 
-00:07:47.871 --> 00:07:52.557
+00:09:54.807 --> 00:09:59.493
 Write fair messages that look bad, and count how many the guard blocks.
 
-00:07:53.257 --> 00:07:56.575
+00:10:00.193 --> 00:10:03.511
 Block the message when the guard gives no clear answer.
 
-00:07:57.275 --> 00:08:00.159
+00:10:04.211 --> 00:10:07.095
 After a delete, search the files for the name.
 
-00:08:00.859 --> 00:08:04.577
+00:10:07.795 --> 00:10:11.513
 Start the log on the first day, and give each decision one line.
 
-00:08:05.277 --> 00:08:07.419
+00:10:12.213 --> 00:10:14.355
 And do not do these three things.
 
-00:08:08.119 --> 00:08:12.120
+00:10:15.055 --> 00:10:19.056
 Do not trust the number on a product page, because it comes from other messages.
 
-00:08:12.820 --> 00:08:18.268
+00:10:19.756 --> 00:10:25.204
 Do not write the message or the name of a customer into the audit log, only a request number.
 
-00:08:18.968 --> 00:08:23.929
+00:10:25.904 --> 00:10:30.865
 Do not think that a guard makes you ready for an audit: contracts and proof are your work.
 
-00:08:26.129 --> 00:08:32.145
+00:10:33.065 --> 00:10:39.081
 So in our test, the honest customer from the start gets an answer now, and the thief does not.
 
-00:08:32.845 --> 00:08:36.999
+00:10:39.781 --> 00:10:43.935
 Rules stop the exact patterns, and the model reads the meaning.
 
-00:08:37.699 --> 00:08:41.193
+00:10:44.635 --> 00:10:48.129
 The tools check the user, and the log keeps the proof.
 
-00:08:41.893 --> 00:08:44.225
+00:10:48.829 --> 00:10:51.161
 Now write ten messages for your own bot.
 
-00:08:44.925 --> 00:08:48.974
+00:10:51.861 --> 00:10:55.910
 Five are fair, but they look bad, and five are bad without a bad word.
 
-00:08:49.674 --> 00:08:53.325
+00:10:56.610 --> 00:11:00.261
 Send them through your guard, or through your model, and count both kinds of errors.

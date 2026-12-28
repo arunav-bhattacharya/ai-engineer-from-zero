@@ -51,19 +51,8 @@
     return { s: s, go: t.act(7, T.go) };
   };
 
-  // step 14: a chain of lines
-  S[14] = function () {
-    k.dir = 'bill-app';
-    var s = '', X = 96, H = ['bb00', '7c1e', '41d9', 'e8a3'], T = ['R-0001  pass', 'R-0002  block', 'R-0003  block', 'R-0004  pass'], q = function (i) { return { x: 330, y: 146 + i * 66, z: 0, rx: -14, ry: -3 }; }, OFF = { x: 360, y: 212, z: 200, rx: -14, ry: -20 }, SAFE = { x: 1000, y: 168, z: 0, rx: -14, ry: -4 }, SH = { x: 330, y: 398, z: -200 };
-    s += v.scene(v.shade('g14g', 560, 60, .1) + T.map(function (x, i) { return v.solid('g14l' + i, x, 450, 54, i === 1 ? 'sky' : t.ICE, { d: 70, fs: 26, r: 13 }); }).join('') + v.solid('g14s', 'Newest code: a4a0', 330, 88, 'mint', { d: 56, fs: 30, r: 17 }), { on: 0 }, 'g14', [2600, '50% 35%']);
-    s += t.duo(800, 296, 384, 'What did the guard do?', 'Nobody can write it later', { on: 1, now: ['1@asks', '2@nobody'], wait: '@asks' }, NAVY, 0, { on: 2, wait: '@nobody' }) + part(k.halo(880, 268, 50, 15) + k.draw('Figure', 880, 268, 1.85, { who: 'bank', nr: 3 }) + label(0, 196, 'Auditor', null, { left: 950 }), { on: 1, off: 7, now: ['1@auditor'], wait: '@auditor' });
-    s += [0, 1, 2].map(function (i) { return part(label(690, 184 + i * 66, 'Code of line ' + (i + 1)), { on: 4, now: ['4@hash'], wait: L(4, '@hash') + i * 160 }); }).join('') + w.note(X, 408, 'One line for each decision: a request number, and no message', { on: 3, now: [], wait: '@line' }) + part(label(1000, 252, 'In a second place'), { on: 7, now: ['7@second'], wait: '@second' });
-    s += w.term(X, 424, 1088, 214, 'Terminal of Rosa', { on: 5, now: [], wait: 0 }) + w.cmd(X + 12, 484, 1064, '$ uv run python -m audit_log', { on: 5, now: [], wait: 0 }) + w.cmd(X + 12, 612, 1064, nb('  with the newest hash: the last entry is not the newest one'), { on: 7, now: ['7@newest'], wait: '@newest' }) + [['one word changed:       entry 2 was changed', 5, '@changes', ['5@changes'], 1], ['entry 2 deleted:        the chain is broken at entry 2', 5, '@deletes', ['5@deletes', '5@place'], 1], ['last entry deleted:     no problem', 6, '@end', ['6@end'], 1]].map(function (r, i) { return w.cmd(X + 12, 516 + i * 32, 1064, '<tspan fill="#FFA39A">' + nb(r[0]) + '</tspan>', { on: r[1], now: r[3], wait: r[2] }, r[4]); }).join('');
-    return { s: s, dy: -8, go: t.act(7, [{ id: 'g14g', at: function (n) { return n > 1 && SH; }, m: { 2: function () { var a = L(2, '@first', 0); return [[0, mix(SH, { o: 0 })], [a, mix(SH, { o: 0 })], [a + 500, SH]]; } } }].concat(T.map(function (x, i) { return { id: 'g14l' + i, at: function (n) { return n > (i ? 2 : 1) && q(i); }, m: { 2: i ? null : function () { return v.drop(q(0), L(2, '@first', 0), 560, 60); }, 3: function () { return i ? v.drop(q(i), L(3, '@decision', 0) + i * 200, 560, 60) : [[0, q(0)]]; }, 5: i === 1 ? function () { var a = L(5, '@deletes', 0); return [[0, q(1)], [a, q(1), v.IO], [a + 700, OFF], [a + 2200, OFF, v.IO], [a + 2900, q(1)]]; } : null } }; }).map(function (e) { [2, 5].forEach(function (b) { if (!e.m[b]) delete e.m[b]; }); return e; })).concat([drop('g14s', SAFE, 7, '@newest')])) };
-  };
-
-  // step 15: three questions from top to bottom, and the best choice at the right
-  S[15] = function () {
+  // step 18: three questions from top to bottom, and the best choice at the right
+  S[18] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [126, 296, 466], P = [
       ['An exact pattern?', 'Such as a card number', 'Yes', 'A rule in code', 'Fast, and always the same', 2, 3, '@pattern', '@rule', '@code', GREEN],
       ['A meaning?', 'Such as a plan to harm somebody', 'Yes', 'A guard model', 'Measure it', 4, 5, '@meaning', '@model', '@measure', GREEN],
@@ -78,8 +67,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 16: two columns. Each rule has its reason under it
-  S[16] = function () {
+  // step 19: two columns. Each rule has its reason under it
+  S[19] = function () {
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112, D = [['Do', '#E3EFE3', [
       ['Test fair messages that look bad', 'Count the blocked ones', 2, '@fair', '@count'],
       ['No clear answer: block', 'Only ALLOW passes', 3, '@block', '@clear'],
@@ -101,8 +90,8 @@
     return { s: s, dy: 4 };
   };
 
-  // step 17: the path, and the task
-  S[17] = function () {
+  // step 20: the path, and the task
+  S[20] = function () {
     var s = '', X = 96, TY = 430, T = track('g17', [['Message', 'sky', 1, '@customer', 'message'], ['Rules', 'mint', 2, '@rules', 'source'], ['Model', 'violet', 2, '@model', 'llm'], ['Tools', 'blue', 3, '@tools', 'tool'], ['Log', 'sand', 3, '@log', 'log']].map(function (b) { return [k.over(b[4], b[0], 34)].concat(b.slice(1)); }), 206, 104, 176);
     s += w.txt(X, 122, 'The honest customer gets an answer, the thief does not', { on: 1, now: ['1@thief'], wait: '@answer' }, B) + T.s + [['Fair or bad', 1, '@honest'], ['Exact patterns', 2, '@exact'], ['The meaning', 2, '@meaning'], ['Who is it?', 3, '@user'], ['The proof', 3, '@proof']].map(function (q, i) { return part(label(T.xs(i), 330, q[0]), { on: q[1], now: [q[1] + q[2]], wait: q[2] }); }).join('');
     s += part(k.paper(X, TY, 1088, 200, 'Your turn: ten messages for your own bot', NAVY), KP({ on: 4, now: [], wait: 0 }));
