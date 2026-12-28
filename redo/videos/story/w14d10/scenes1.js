@@ -1,4 +1,4 @@
-/* Steps 2 to 4, 6 to 13: two programs side by side, the cheese shop (one time), what stands for what, the four traces, the real runs, the two planted faults, the new task, what breaks, when, dos and don'ts */
+/* Steps 2 to 4, 6 to 8, 13 to 16: two programs side by side, the cheese shop (one time), what stands for what, the four traces, the real runs, the first planted fault, what breaks, when, dos and don'ts */
 (function () {
   var k = KIT, S = k.S, t = k.w, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#F5ECDB', '#CDB88E'], VIO = ['#EDE6F6', '#BBA7DB'];
@@ -53,41 +53,26 @@
 
   var runs = { X: 96, W: 1088 }, line = function (y0, i, q, op, h) { return w.cmd(runs.X + 14, y0 + i * 40, runs.W - 28, q, op); };
   S[7] = function () {
-    var s = '', y = 196;
-    s += w.term(96, 112, 1088, 310, 'Terminal', { on: 1, now: ['1@script'], wait: '@starts' }) + line(y, 0, '$ uv run python kotlin/parity.py', { on: 1, now: ['1@script'], wait: '@script' }) + line(y, 1, 'clean copies: 19 Python files, 25 Kotlin-side files', { on: 1, now: ['1@clean'], wait: '@clean' });
+    k.dir = 'helper'; var s = '', y = 178;
+    s += w.term(96, 112, 1088, 310, 'Terminal', { on: 1, now: ['1@script'], wait: '@starts' }) + w.typ('ty7', runs.X + 14, y, runs.W - 28, '$ uv run python kotlin/parity.py', { on: 1, now: [], wait: '@starts' }, L(1, '@starts') + 40, 44) + line(y, 1, 'clean copies: 19 Python files, 25 Kotlin-side files', { on: 1, now: ['1@clean'], wait: '@clean' });
     s += line(y, 2, yes('SAME') + '  late-fee       answer   checks 6/6    wording same', { on: 2, now: ['2@tasks'], wait: '@tasks' }) + line(y, 3, yes('SAME') + '  bitcoin        refuse   checks 5/5    wording same', { on: 2, now: [], wait: L(2, '@tasks') + 260 }) + line(y, 4, yes('SAME') + '  pay-water-40   ask      checks 10/10  wording same', { on: 2, now: [], wait: L(2, '@tasks') + 520 }) + line(y, 5, yes('23/23 tasks the same'), { on: 3, now: ['3@twenty'], wait: '@twenty' });
     s += w.block(96, 450, 532, 72, '23 of 23: the same', OK[0], OK[1], { on: 3, now: ['3@same'], wait: '@same' }) + w.block(652, 450, 532, 72, 'Can this check find a fault at all?', SAND[0], SAND[1], { on: 4, now: ['4@find', '4@never'], wait: '@check' });
     s += part(k.small(96, 562, 'A real run. Some lines are left out'), KP({ on: 2, wait: '@tasks' }));
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 4);
   };
 
   S[8] = function () {
-    var s = '', X = 96, W = 1088;
+    k.dir = 'helper'; var s = '', X = 96, W = 1088;
     s += w.ide(X, 112, W, 130, 'PolicyStore.kt: how close must a text be?', { on: 1, now: ['1@helper'], wait: '@helper' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = 0.1', { on: 1, off: '2@five', now: ['1@close', '2@one'], wait: '@close' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = ' + no('0.5'), { on: 2, off: '4@takes', now: ['2@five'], wait: '@five' }) + w.src(X + 12, 206, W - 24, 1, kw('const val') + ' MIN_SCORE = 0.1', { on: 4, now: ['4@out'], wait: '@takes' });
-    s += w.term(X, 268, W, 210, 'Terminal', { on: 3, now: [], wait: 0 }) + w.cmd(X + 14, 350, W - 28, no('DIFF') + '  autopay-when   answer   checks 6/6 vs 4/6', { on: 3, now: ['3@five', '3@names'], wait: '@five' }) + w.cmd(X + 14, 392, W - 28, "decision differs: python 'answer', kotlin 'refuse'", { on: 4, now: ['4@python', '4@refuses'], wait: 0 }) + w.cmd(X + 14, 434, W - 28, no('18/23 tasks the same'), { on: 3, now: ['3@different'], wait: '@different' });
+    // the limit on the scale from 0 to 1: a text under the limit gets no answer
+    [[.1, 2, '@limit', '2@five', '0.1'], [.5, 2, '@five', 3, '0.5']].forEach(function (q, i) { var a = X + W * q[0], o = { on: q[1], off: q[3], now: [], wait: q[2] }; s += part('<rect x="' + X + '" y="330" width="' + (W * q[0] - 4) + '" height="56" rx="10" fill="' + (i ? '#F6DDD4' : '#E3E8F1') + '"/><rect x="' + a + '" y="330" width="' + (W * (1 - q[0])) + '" height="56" rx="10" fill="#CFE8DF"/><path d="M' + (a - 2) + ',316 V400" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/>' + text(a, 432, q[4], { a: 'middle', s: w.bold }) + text(a + (X + W - a) / 2, 366, 'Kotlin answers', { a: 'middle' }) + (i ? text(X + W / 4, 366, 'Kotlin refuses', { a: 'middle', s: w.BAD.s }) : ''), KP(o)); });
+    s += part(text(X, 300, 'How close is the text that it found?', B) + text(X, 432, '0', { a: 'middle' }) + text(X + W, 432, '1', { a: 'middle' }), KP({ on: 2, off: 3, now: [], wait: '@limit' }));
+    s += w.term(X, 262, W, 220, 'Terminal', { on: 3, now: [], wait: 0 }) + w.cmd(X + 14, 328, W - 28, '$ uv run python kotlin/parity.py', { on: 3, now: [], wait: 0 }) + w.cmd(X + 14, 370, W - 28, '<tspan fill="#FFA39A">DIFF  autopay-when   answer   checks 6/6 vs 4/6</tspan>', { on: 3, now: ['3@five', '3@names'], wait: '@five' }, 1) + w.cmd(X + 14, 412, W - 28, "decision differs: python 'answer', kotlin 'refuse'", { on: 4, now: ['4@python', '4@refuses'], wait: 0 }) + w.cmd(X + 14, 454, W - 28, '<tspan fill="#FFA39A">18/23 tasks the same</tspan>', { on: 3, now: ['3@different'], wait: '@different' }, 1);
     s += w.block(X, 504, 532, 72, 'The check finds this fault', OK[0], OK[1], { on: 4, now: ['4@works'], wait: '@works' }) + w.block(652, 504, 532, 72, 'Take the fault out again', BLUE[0], BLUE[1], { on: 4, now: ['4@out'], wait: '@takes' });
     return { s: s, dy: 2 };
   };
 
-  S[9] = function () {
-    var s = '', X = 96, W = 1088;
-    s += w.ide(X, 112, W, 174, 'Payments.kt: from dollars to cents', { on: 1, now: ['1@line'], wait: '@second' }) + w.src(X + 12, 206, W - 24, 1, 'rint(19.99 * 100).toInt()       ' + st('// 1999'), { on: 1, now: ['3@right', '3@nearest'], wait: '@line' }) + w.src(X + 12, 250, W - 24, 2, '(19.99 * 100).toInt()           ' + no('// 1998: planted'), { on: 1, now: ['3@wrong', '3@cuts'], wait: '@cents' });
-    s += k.duo(X, 312, 532, '19.99 × 100 in a computer', '1998.9999999999998', { on: 2, now: ['2@store', '2@less'], wait: '@computer' }, '#CDB88E', 0, { on: 2, wait: '@times' }) + k.duo(652, 312, 532, 'Cut, not rounded', 'One cent is gone', { on: 3, now: ['3@cuts', '3@gone'], wait: '@cuts' }, CLAY, 0, { on: 3, wait: '@gone' });
-    s += w.term(X, 434, W, 96, 'Terminal', { on: 4, now: [], wait: 0 }) + w.cmd(X + 14, 508, W - 28, yes('23/23 tasks the same') + '; Kotlin JUnit 43 tests, 0 failed', { on: 4, now: ['4@twenty', '5@green'], wait: '@twenty' });
-    s += w.block(X, 554, W, 60, 'The fault is there, and the check is green', BAD[0], BAD[1], { on: 5, now: ['5@fault', '5@green'], wait: '@there' });
-    return { s: s, dy: 0 };
-  };
-
-  S[10] = function () {
-    var s = '', X = 96, W = 1088, T = [['pay-water-40', '$40.00', 1, '@forty', OK, 'right in both'], ['pay-power-due', 'the full bill', 1, '@full', OK, 'right in both'], ['pay-water-19-99', '$19.99', 3, '@nineteen', SAND, 'the new task']];
-    s += T.map(function (q, i) { return k.duo(X + i * 371, 112, 346, q[0], q[1] + ': ' + q[5], { on: q[2], now: [q[2] + q[3]].concat(i < 2 ? ['2@large'] : []), wait: i === 2 ? '@task' : q[3] }, q[4][1], 0, { on: q[2], wait: q[3] }); }).join('');
-    s += w.block(X, 230, 717, 60, 'The large cheese: it shows no small fault', SAND[0], SAND[1], { on: 2, now: ['2@cheese', '2@small'], wait: '@large' }) + w.block(838, 230, 346, 60, 'The small piece', SAND[0], SAND[1], { on: 3, now: [], wait: '@nineteen' });
-    s += w.term(X, 316, W, 210, 'Terminal', { on: 4, now: [], wait: 0 }) + w.cmd(X + 14, 398, W - 28, no('DIFF') + '  pay-water-19-99   ask   checks 10/10 vs 9/10', { on: 4, now: ['4@differs'], wait: '@differs' }) + w.cmd(X + 14, 440, W - 28, 'db differs: python 1999, kotlin ' + no('1998'), { on: 4, now: ['4@python', '4@kotlin'], wait: '@python' }) + w.cmd(X + 14, 482, W - 28, no('23/24 tasks the same'), { on: 4, now: [], wait: L(4, '@differs') + 300 });
-    s += w.block(X, 550, 346, 64, 'Python is right', OK[0], OK[1], { on: 5, now: ['5@right', '5@python'], wait: '@python' }) + w.block(467, 550, 717, 64, 'It proves only the cases that you put into it', BLUE[0], BLUE[1], { on: 6, now: ['6@only', '6@cases'], wait: '@proves' });
-    return { s: s, dy: 0 };
-  };
-
-  S[11] = function () {
+  S[13] = function () {
     var s = '', X = 96, Q = [['Money', '$1.13, $19.99', 2, '@money', '@amounts', '#CDB88E'], ['Dates', 'January 31, time zones', 3, '@dates', '@last', '#8DA3C4'], ['Tuned numbers', 'A limit fits one model only', 4, '@numbers', '@limit', '#84749B']];
     s += k.duo(X, 112, 1088, 'Where are the two sides different?', 'Languages, databases, models', { on: 1, now: ['1@places'], wait: '@cases' }, '#8DA3C4', 0, { on: 1, wait: '@languages' });
     s += Q.map(function (q, i) { return k.duo(X + i * 371, 240, 346, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[5], 0, { on: q[2], wait: q[4] }); }).join('');
@@ -95,7 +80,7 @@
     return { s: s, dy: 4 };
   };
 
-  S[12] = function () {
+  S[14] = function () {
     var s = '', X = 96, R = 652, W = 532;
     s += w.txt(X, 150, 'The task list: one after the other', { on: 1, off: 2, now: [], wait: '@list' }, B) + ['late-fee', 'bitcoin', 'pay-water-40'].map(function (q, i) { var x = X + i * 371; return w.block(x, 176, 346, 66, q, BLUE[0], BLUE[1], { on: 1, off: 2, now: [], wait: L(1, '@runs') + i * 500 }) + (i < 2 ? w.ar('M' + (x + 348) + ',209 H' + (x + 357), [x + 368, 209], { on: 1, off: 2, wait: L(1, '@runs') + i * 500 + 350 }) : ''); }).join('');
     s += w.block(X, 276, 532, 66, 'Two at the same moment?', SAND[0], SAND[1], { on: 1, off: 2, now: [], wait: '@two' }) + w.block(R, 276, W, 66, 'No answer at all?', SAND[0], SAND[1], { on: 1, off: 2, now: [], wait: L(1, '@two') + 300 });
@@ -107,14 +92,14 @@
     return { s: s, dy: 2 };
   };
 
-  S[13] = function () {
+  S[15] = function () {
     var s = '', X = 146, W = 490, RX = 766, RW = 418, Y = [116, 256, 396], P = [['Another language or library?', 'Or another database', 'A parity check', 'It must work as before', 2, '@change', '@use', '#7FA487'], ['Another AI model?', 'Then the words change', 'Test the quality', 'With real answers', 3, '@model', '@quality', '#84749B'], ['A new feature?', 'The old version has no answer', 'Normal tests', 'You write what is right', 4, '@new', '@normal', '#8DA3C4']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
       s += k.num(112, y + 47, i + 1, { on: 1, wait: 200 + i * 240 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4] + r[5]], wait: 500 + i * 420 }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
     return { s: s, dy: 14 };
   };
 
-  S[14] = function () {
+  S[16] = function () {
     return { s: k.dos([
       ['Give both the same files', 'A copy gets old', 2, '@give', '@old'],
       ['Compare decisions and rows', 'The customer feels these', 3, '@compare', '@feels'],

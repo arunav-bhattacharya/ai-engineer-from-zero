@@ -1,4 +1,4 @@
-/* The 3D diagrams: step 5 (one set of files feeds both versions) and step 15 (the whole check) */
+/* The 3D diagrams: step 5 (one set of files feeds both versions) and step 17 (the whole check) */
 (function () {
   var k = KIT, S = k.S, t = k.w, w = k.work, v = k.studio, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, B = w.B, KP = w.KP, C = t.cols, OK = C.OK, BAD = C.BAD, SAND = C.SAND, BLUE = C.BLUE, CLAY = C.CLAY, CAM = [2600, '50% 40%'], GONE = { x: 0, y: 0, o: 0 };
   var P3 = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -12, ry: -10 }; }, tiny = function (P) { return Object.assign({}, P, { s: .001 }); };
@@ -14,7 +14,7 @@
     return { s: s, dy: 0, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); v.move('q5t', mv, v.drop(T, L(1, '@twenty'), 560, 110)); }, 2: function (mv) { rest(2); v.move('q5r', mv, v.drop(R, L(2, '@recorded'), 560, 110)); }, 3: function (mv) { rest(3); up('q5p', mv, PY, L(3, '@both')); up('q5k', mv, KT, L(3, '@both') + 200); }, 4: function (mv) { rest(4); if (mv) { var a = L(4, '@copy'); v.move('q5c', true, [[0, tiny(R)], [a, tiny(R), v.IO], [a + 900, CP]]); } }, 5: function (mv) { rest(5); if (mv) { var b = L(5, '@same'); v.move('q5c', true, [[0, CP], [b, CP, v.IN], [b + 420, tiny(CP)]]); } } } };
   };
 
-  S[15] = function () {
+  S[17] = function () {
     var s = '', N = [['Tasks', 'sand', P3(190, 236), 1, '@tasks', 190, 110], ['Python', 'violet', P3(520, 176), 1, '@both', 200, 92], ['Kotlin', 'sky', P3(520, 300), 1, '@both+300', 200, 92], ['Script', 'mint', P3(850, 236), 2, '@script', 190, 110]];
     s += v.scene(v.shade('q8s', 900, 46, .1) + N.map(function (n, i) { return v.solid('q8' + i, n[0], n[5], n[6], n[1], { d: 60, r: 18, fs: 29 }); }).join(''), { on: 0 }, 'q8cam', CAM);
     s += w.ar('M302,214 C340,196 360,184 394,180', [404, 179], { on: 1, wait: '@versions' }, NAVY, { a: -8 }) + w.ar('M302,254 C340,274 360,288 394,298', [404, 300], { on: 1, wait: '@versions' }, NAVY, { a: 12 }) + w.ar('M642,176 C680,180 700,196 728,212', [738, 217], { on: 2, wait: '@compares' }, NAVY, { a: 24 }) + w.ar('M642,302 C680,298 700,282 728,264', [738, 258], { on: 2, wait: '@compares' }, NAVY, { a: -28 });

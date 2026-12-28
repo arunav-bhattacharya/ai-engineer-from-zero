@@ -104,32 +104,33 @@
     "title": "The same recorded inputs go through both paths, and four results are compared",
     "lead": "The parity check of `kotlin/parity.py`.",
     "caption": "The tasks and the four results of this part. The wording of a reply may differ between the paths.",
-    "why": "The film shows one task. The figure shows the way of all tasks through both versions, and where the four comparisons happen."
+    "why": "The video shows one task. The figure shows the way of all tasks through both versions, and where the four comparisons happen."
    },
    "next": "The check says that all is the same. Do you believe it?"
   },
   {
    "h": "Test the check itself",
    "q": "The check says that all is the same. Do you believe it?",
-   "body": "Not yet, because a check that can never fail also says \"the same\". So plant a fault, and look if the check finds it. We made these four runs:\n\n| Change in the Kotlin version | Result |\n|---|---|\n| None | 23 of 23 the same |\n| The limit for a close text: 0.5 in place of 0.1 | 18 of 23 the same |\n| Cents cut off in place of rounded | 23 of 23 the same |\n| Cents cut off, and one new task with $19.99 | 23 of 24 the same |\n\nThe third line is the dangerous one. This is the difference in the code:\n\n```kotlin\nval cents = Math.rint(amountUsd * 100).toInt()   // 19.99 -> 1999\nval cents = (amountUsd * 100).toInt()            // 19.99 -> 1998\n```\n\nA computer keeps 19.99 as a binary number that is a little too small, and `toInt()` cuts the end off. The recorded tasks pay $40.00 or a full bill, and there both lines give the same cents. The JUnit tests of the Kotlin version did not see it either: 43 tests, 0 failed.\n\nThe new task shows it at once:\n\n```out\nDIFF  pay-water-19-99   ask   checks 10/10 vs 9/10\ndb differs: python [... 1999 ...], kotlin [... 1998 ...]\n```\n\nThe check only says that two numbers differ. You decide which one is right. Here the task says $19.99, so Python is right.\n\nThis task is not in the lab yet. You add it yourself in the task of this lesson.\n\nIn a new project, avoid the problem: keep money as whole cents. If you use a decimal type, make it from a text: `BigDecimal(\"19.99\")` in Kotlin, `Decimal(\"19.99\")` in Python. If you make it from a float, the error is still inside.",
+   "body": "Not yet, because a check that can never fail also says \"the same\". So plant a fault, and look if the check finds it. We made these four runs:\n\n| Change in the Kotlin version | Result |\n|---|---|\n| None | 23 of 23 the same |\n| The limit for a close text: 0.5 in place of 0.1 | 18 of 23 the same |\n| Cents cut off in place of rounded | 23 of 23 the same |\n| Cents cut off, and one new task with $19.99 | 23 of 24 the same |\n\nThe third line is the dangerous one. This is the difference in the code:\n\n```kotlin\nval cents = Math.rint(amountUsd * 100).toInt()   // 19.99 -> 1999\nval cents = (amountUsd * 100).toInt()            // 19.99 -> 1998\n```\n\n**Why does the line lose a cent?** You know the problem from one third: 0.333 never ends. So you must stop, and your number is a little too small. A computer counts in halves, quarters and eighths. So it has this problem with most amounts in cents. It stores a number very near to 19.99, and the small error comes out when you multiply:\n\n```text\n19.99 × 100   1998.9999999999998\nnearest cent  1999\ncut the end   1998\n```\n\n`Math.rint` takes the nearest whole number, so the error does no harm. `toInt()` cuts off all digits after the point, and the cent is gone. Python does the same with `round()` and `int()`, because both languages store such a number in the same way.\n\n**Which amount finds the fault?** Only an amount that comes out a little too small:\n\n| Amount | Nearest cent | Cut |\n|---|---|---|\n| $40.00 | 4000 | 4000 |\n| $1.25 | 125 | 125 |\n| $1.13 | 113 | 112 |\n\nA whole number such as 40 fits exactly. The amount $1.25 is one and a quarter, so it fits exactly too. But $1.13 does not fit: times 100, it is 112.99999999999999. The recorded tasks pay $40.00 or a full bill, and there both lines give the same cents. So the check is green, and the fault is still there. The JUnit tests of the Kotlin version did not see it either: 43 tests, 0 failed.\n\nOf the 10,000 amounts up to $100.00, 573 lose a cent. This is about 6 of 100. So one amount that you choose without a test can miss the fault. Take several, and run the wrong line on them first.\n\nThe new task shows it at once:\n\n```out\nDIFF  pay-water-19-99   ask   checks 10/10 vs 9/10\ndb differs: python [... 1999 ...], kotlin [... 1998 ...]\n```\n\nThe check only says that two numbers differ. You decide which one is right. Here the task says $19.99, so Python is right.\n\nThis task is not in the lab yet. You add it yourself in the task of this lesson.\n\nIn a new project, avoid the problem: keep money as whole cents. If you use a decimal type, make it from a text: `BigDecimal(\"19.99\")` in Kotlin, `Decimal(\"19.99\")` in Python. If you make it from a float, the error is still inside.",
    "steps": [
     7,
-    10
+    12
    ],
-   "still": "10.97",
+   "still": "12.97",
    "try": {
-    "title": "How many amounts lose a cent?",
-    "minutes": 3,
+    "title": "Which amount finds the fault?",
+    "minutes": 5,
     "steps": [
-     "Save the script as `w14/cents.py`, and run it.",
-     "Read the first amounts in the list.",
+     "On paper: does $1.50 find the fault? Does $1.13 find it? Write one reason for each.",
+     "Save the script as `w14/cents.py`, and run `uv run python w14/cents.py`. Read the first amounts in the list.",
+     "Change `AMOUNT = 19.99` to `1.50`, and run it again. Then do the same with `1.13`. Compare the last line with your paper.",
      "Search your own project for `int(` and `.toInt()` near a price."
     ],
-    "expect": "`573 of 10,000 amounts up to $100.00 lose a cent`. The first ones are `$0.29, $0.57, $0.58, $1.13, $1.14, $1.15`. The last line shows `1998.9999999999998`, then `1998` and `1999`.",
+    "expect": "$1.50 is one and a half, so it fits exactly: `cut: 150 | rounded: 150`. It finds nothing. $1.13 does not fit: `cut: 112 | rounded: 113`. The first lines are `573 of 10,000 amounts up to $100.00 lose a cent`, and then `$0.29, $0.57, $0.58, $1.13, $1.14, $1.15`. With 19.99, the last line shows `1998.9999999999998`, then `1998` and `1999`.",
     "code": {
      "lang": "python",
      "title": "w14/cents.py",
-     "src": "# cents.py: how many amounts lose a cent when you cut in place of rounding? No model, no key.\n# Run: uv run python w14/cents.py\nlost = [cents for cents in range(1, 10_001) if int(cents / 100 * 100) != cents]\nprint(f\"{len(lost)} of 10,000 amounts up to $100.00 lose a cent\")\nprint(\"the first ones:\", \", \".join(f\"${cents / 100:.2f}\" for cents in lost[:6]))\nprint(\"19.99 * 100 =\", 19.99 * 100, \"| cut:\", int(19.99 * 100), \"| rounded:\", round(19.99 * 100))\n"
+     "src": "# w14/cents.py: how many amounts lose a cent when you cut in place of rounding? No model, no key.\n# Run: uv run python w14/cents.py\nAMOUNT = 19.99\nlost = [cents for cents in range(1, 10_001) if int(cents / 100 * 100) != cents]\nprint(f\"{len(lost)} of 10,000 amounts up to $100.00 lose a cent\")\nprint(\"the first ones:\", \", \".join(f\"${cents / 100:.2f}\" for cents in lost[:6]))\nprint(f\"{AMOUNT} * 100 =\", AMOUNT * 100, \"| cut:\", int(AMOUNT * 100), \"| rounded:\", round(AMOUNT * 100))\n"
     }
    },
    "next": "Which cases do you add, before a customer finds them?"
@@ -137,12 +138,12 @@
   {
    "h": "Where the two sides differ",
    "q": "Which cases do you add, before a customer finds them?",
-   "body": "Look at each place where the two platforms work in different ways. These are the places of our helper:\n\n| Place | Python version | Kotlin version |\n|---|---|---|\n| Rounding | `round()` | `Math.rint()`, which rounds a half in the same way |\n| Dates | `date.today()` in the zone of the computer | `ZoneId.systemDefault()`: a server in UTC has another day in the evening |\n| Search | A NumPy file with all vectors | Postgres with the `vector` type of [pgvector](https://github.com/pgvector/pgvector-java) |\n\nThese cases belong into the shared tasks, because one input is enough to show the difference.\n\nA detail that surprised us: the two versions use different embedding models, so the limit for a close text is 0.5 in Python and 0.1 in Kotlin. If you copy the number from the old code, you get the first planted fault. A number that was tuned for one model does not fit another one.",
+   "body": "Look at each place where the two platforms work in different ways. These are the places of our helper:\n\n| Place | Python version | Kotlin version |\n|---|---|---|\n| Rounding | `round()` | `Math.rint()`, which rounds a half in the same way |\n| Dates | `date.today()` in the zone of the computer | `ZoneId.systemDefault()`: a server in UTC has another day in the evening |\n| Search | A NumPy file with all vectors | Postgres with the `vector` type of [pgvector](https://github.com/pgvector/pgvector-java) |\n\nThese cases belong into the shared tasks, because one input is enough to show the difference.\n\nOne detail surprised us. The two versions use different embedding models, so the limit for a close text is 0.5 in Python and 0.1 in Kotlin. If you copy the number from the old code, you get the first planted fault. A number that was tuned for one model does not fit another one.",
    "steps": [
-    11,
-    11
+    13,
+    13
    ],
-   "still": "11.97",
+   "still": "13.97",
    "refs": [
     {
      "title": "pgvector-java",
@@ -166,10 +167,10 @@
    "q": "Which cases can a list of tasks never show?",
    "body": "The list runs one task after the other. So it never shows two requests at the same moment, and it never waits. Both cases need their own tests.\n\n**Two taps at the same moment.** SQLite locks all writes with `BEGIN IMMEDIATE`. Postgres locks only the row of this bill, with [`SELECT ... FOR UPDATE`](https://www.postgresql.org/docs/current/explicit-locking.html). The second request waits, and then it sees the new state. Test it with two threads.\n\n**No answer.** The request ends after 15 minutes, and no money moves. In Python, the approval step waits for the person. In Kotlin, each request starts its own [Temporal](https://docs.temporal.io/develop/java) workflow. Temporal is a tool that runs a function to its end, also through a crash and a long wait.\n\n| The person | The workflow |\n|---|---|\n| Approves | Calls `decide`, then `execute`, which pays once |\n| Denies | Calls `decide`, and pays nothing |\n| Gives no answer in 15 minutes | Marks the request as expired |\n\nThe steps can run again after a crash, so each one must be safe the second time. `decide` changes only a waiting request. `execute` pays once for each key, and the key is made from the bill and the date. A second payment with another amount on the same day is refused with a clear message, and not lost in silence.\n\nYou do not wait 15 minutes in a test. The test server of Temporal skips the time.",
    "steps": [
-    12,
-    12
+    14,
+    14
    ],
-   "still": "12.97",
+   "still": "14.97",
    "refs": [
     {
      "title": "Temporal Java SDK developer guide",
@@ -198,10 +199,10 @@
    "q": "Do you need all this for each change?",
    "body": "Use it when the work must stay the same, and only the technology changes:\n\n| Your change | What you do |\n|---|---|\n| Another language, database or library | A parity check |\n| A large cleanup of old code | A parity check, with the old version as the measure |\n| Another AI model or a new prompt | An eval suite: the answers may and will change |\n| A new feature | Normal tests: the old version has no answer |\n\nAfter the check, do not move all users at once:\n\n1. Send a copy of real requests to the new version, with its own database and no connection to the payment service. Compare the decision and the payment that it wants to make. Protect these copies like the real data.\n2. Give the new version a small share of the users.\n3. Keep the old version ready until some weeks are over.\n\nA difference is not always a fault. Perhaps the old version was wrong for years. Write down each difference that you accept, with the reason.",
    "steps": [
-    13,
-    15
+    15,
+    17
    ],
-   "still": "15.97",
+   "still": "17.97",
    "refs": [
     {
      "title": "Testing suite (Temporal Java docs)",
@@ -292,7 +293,7 @@
   "A typed client with a recorded transport needs no key and no network.",
   "Postgres holds the vectors and the payment tables, and a row lock does the job of the SQLite write lock.",
   "A Temporal workflow waits for the approval, and silence never approves.",
-  "Compare sources, decisions, rows and checks, not wording. The check proves only the cases that are in it, so add amounts such as $19.99."
+  "Compare sources, decisions, rows and checks, not wording. The check proves only the cases that are in it, so add amounts that the computer cannot store exactly, such as $19.99 and $1.13."
  ],
  "check": [
   {
@@ -338,6 +339,17 @@
    ],
    "answer": 1,
    "why": "The 0.5 was tuned for another embedder. The hasher gives lower scores, so gate 1 refuses, and the sources, decisions and checks no longer match."
+  },
+  {
+   "q": "One version cuts the cents off, and the other takes the nearest cent. Which test payment shows the difference?",
+   "options": [
+    "$40.00, because a round amount is easy to compare by hand",
+    "$1.25, because it has two digits after the point",
+    "None, because both versions store the amount in the same way",
+    "$1.13, because times 100 it comes out just under 113"
+   ],
+   "answer": 3,
+   "why": "The computer gets 112.99999999999999, so the cut gives 112 and the nearest cent is 113. The amounts 40 and 1.25 fit exactly, so both versions give the same cents."
   }
  ],
  "deeper": {
