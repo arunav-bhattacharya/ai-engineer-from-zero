@@ -1,7 +1,7 @@
 /* Step 1, the opening in three parts: a customer on the stairs, the phone where the app says "one moment" and gives no answer, and behind the scene the report as a chain of eleven lamps, one for each field. A check finds one wrong fee: its lamp is red. All eleven go out and are written again, and again, and the fee stays wrong.
    At the title only this one lamp goes out and comes back right, and the chain opens into its four parts, one row for each. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, sc, F = ['Payment', 'Amount', 'Return code', 'Due date', 'Cause', 'Action', 'Pay date', 'Return fee', 'Late fee', 'Total', 'Letter'], G = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3], C0 = [0, 4, 7, 10], BAD = 7, ROW = 132;
+  var k = KIT, S = k.S, t = k.studio, sc, F = ['Payment', 'Bill', 'Return code', 'Amount', 'Action', 'Account', 'Pay date', 'Return fee', 'Late fee', 'Total', 'Letter'], G = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3], C0 = [0, 4, 7, 10], BAD = 7, ROW = 132;
   var panel = function (B, T) {
     var d = T.d, x = B.x, w = B.w, y = B.y + 98, L0 = x + 12, R0 = x + w - 12, X = function (i) { var c = i - C0[G[i]]; return G[i] ? x + 80 + c * 146 : x + [56, 166, 276, 392][c]; }, V = function (g) { return y + g * ROW; };
     var cord = function (s) { return d.line(s, T.INK, 4.4) + d.line(s, d.c.mid, 2); }, bend = function (g) { var a = V(g), r = g % 2 === 0, q = r ? R0 : L0, e = r ? 12 : -12; return cord('M' + q + ' ' + a + 'q' + e + ' 0 ' + e + ' 12V' + (a + ROW - 12) + 'q0 12 ' + -e + ' 12'); };

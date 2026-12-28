@@ -25,7 +25,8 @@
  ],
  "limits": [
   "A cook sees if a dish is good. The app sees only what its checks look for. Step 4 says it.",
-  "All numbers are real runs of the lab with a small local model, 36 runs for each setup. The restaurant is an example."
+  "All numbers are real runs of the lab with a small local model, 36 runs for each setup. The restaurant is an example.",
+  "The payment of 100 dollars in steps 7 and 8, and the four parts in a row in step 15, are examples."
  ],
  "poster": "5.4",
  "say": {},
@@ -41,24 +42,24 @@
   "where": [
    2,
    6,
-   11
+   12
   ],
   "job": [
    2,
    5,
    6,
    7,
-   8,
-   10,
+   9,
    11,
    12,
-   13
-  ],
-  "when": [
+   13,
    14
   ],
+  "when": [
+   16
+  ],
   "dos": [
-   15
+   17
   ],
   "hard": {
    "what a graph of parts is": [
@@ -66,15 +67,17 @@
    ],
    "how a key decides what runs again": [
     6,
-    7
+    7,
+    8
    ],
    "why the model fails at a sum": [
-    8,
     9,
-    10
+    10,
+    11
    ],
    "why the place of the fault decides": [
-    13
+    14,
+    15
    ]
   }
  },
@@ -102,11 +105,12 @@
   },
   {
    "title": "What one repair costs",
-   "picture": "The terminal with the run of the loop: calls and tokens, and the eleven fields in three groups.",
+   "picture": "The terminal with the run of the loop: calls and tokens, and the eleven fields in three groups. At the new sentence, a round arrow goes from the check back to the model, with the name: the loop.",
    "lines": [
     "Mia is the developer of this app. She looks at one case.",
     "A checker in code compares the report with the rules of the bank, and it names each fault.",
     "But then the model gets the whole conversation again, and it writes the whole report.",
+    "The model writes and the checker reads, again and again, until no fault is left. This is the loop.",
     "For this case, that is six calls and eight thousand tokens, the pieces of text that you pay for.",
     "In twenty-nine of thirty-six test runs, no fault is left at the end. This is good, but expensive."
    ]
@@ -156,14 +160,39 @@
   },
   {
    "title": "Only the failed branch runs",
-   "picture": "The same graph: money turns to clay, runs again, and the letter runs after it. Facts and plan stay.",
+   "picture": "The graph with easy numbers (our example). Money: 100 + 25 + 0 = 125, the late fee turns to clay. The fault goes as one new line into the prompt of money, and its key changes. Money runs again: 100 + 25 + 30 = 155. Facts and plan stay grey with their old keys.",
    "lines": [
-    "Now one round of a real case. The model writes all four parts, and the fee is wrong.",
+    "Take one round with easy numbers. The payment is one hundred dollars.",
+    "The return costs twenty-five, and the late day thirty. The total is one hundred and fifty-five.",
+    "But the model forgets the late fee, and it writes one hundred and twenty-five.",
     "The fault belongs to the money. The app puts it into the prompt of this part.",
     "So the money has a new key, and it runs again.",
-    "The letter reads the money, so it runs again too.",
+    "Now the total is right: one hundred and fifty-five.",
+    "The prompts of the facts and the plan did not change, not one word.",
     "The facts and the plan keep their keys. They cost nothing."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Why does the letter run again?",
+   "picture": "The prompt of the letter in the editor, with the line total: 125. The number changes to 155, and the key beside it changes too: 8caa, then 99de. The shelf has no letter with this key. Then the other case: the total stays 125, the key stays 8caa, and the saved letter comes back.",
+   "lines": [
+    "What about the letter? The checker found no fault in the letter itself.",
+    "But the letter reads the money, so its prompt holds the total.",
+    "In round one, this total was one hundred and twenty-five. Now it is one hundred and fifty-five.",
+    "One other number in the prompt gives another key. This key is not saved, so the letter runs again.",
+    "And if the money gives the same total as before? What happens to the letter?",
+    "Its prompt is the same, so its key is the same. The app takes the saved letter.",
+    "So nobody writes a list of the parts that must run again. The keys show it."
+   ],
+   "more": {
+    "4": 0.6,
+    "5": 1.6,
+    "6": 0.7
+   }
   },
   {
    "title": "Then only five are solved",
@@ -221,15 +250,35 @@
   },
   {
    "title": "What made it cheap?",
-   "picture": "The graph with the fault at the start, and with the fault at the end: how much runs again.",
+   "picture": "Two bars of the same length, 100 calls and 100 calls: only the failed part, and all model parts. Then a question sign at the place where a saving was expected.",
    "lines": [
     "Was it the repair of only one part? Mia tests this too. She lets all model parts run again.",
     "The result is nearly the same. In the solved runs, both ways use one hundred calls.",
+    "So the clever repair saved nearly nothing. Why? Count the parts that run again."
+   ],
+   "more": {
+    "3": 0.6
+   }
+  },
+  {
+   "title": "Count the parts that run again",
+   "picture": "The graph with code for facts and money. First the letter is red: 1 of 2 model parts runs. Then the plan is red: plan and letter run, 2 of 2. At the end four blocks in a row; the second one is red, and the third and the fourth light up after it.",
+   "lines": [
+    "Code does the facts and the money, and they cost no call. Two parts stay: the plan and the letter.",
+    "Say that the fault is in the letter. No other part reads it, so only one of the two runs.",
+    "Now the fault is in the plan. The letter reads the plan, so both parts run. Nothing is saved.",
     "The reason is the place of the fault. With sums in code, it was in the plan, at the start.",
-    "After a new plan, the money and the letter must run again in any case.",
     "A fault at the end is cheap to repair. A fault at the start costs nearly everything.",
+    "Take four parts in a row. Each one reads the part before it. The second one has a fault.",
+    "How many parts run again?",
+    "Three: the second one, and the two after it. Only the first one stays.",
     "So the clever repair saved nearly nothing here. The small prompts and the code did it."
-   ]
+   ],
+   "more": {
+    "3": 0.7,
+    "7": 1.7,
+    "8": 0.8
+   }
   },
   {
    "title": "When do you split a task?",
@@ -268,5 +317,6 @@
     "Which of them is only a copy or a sum? Take it out of the prompt today."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
