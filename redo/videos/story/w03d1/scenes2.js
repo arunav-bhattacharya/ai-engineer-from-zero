@@ -3,8 +3,9 @@
   var k = KIT, S = k.S, t = k.h7, w4 = k.work, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, BAD = k.BAD, B = t.B, KP = t.KP, tok = k.tokd, C = k.tokd, L = t.L, st = tok.s, nu = tok.n, bold = 'font-weight:650', PLUM = '#84749B';
   // step 11: the parts of the empty reply. Real run of qwen3.5:4b, five times the same result
   S[11] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 560, R = 700;
-    s += w4.term(X, 108, W, 330, 'Terminal: bill app', { on: 0, now: ['1@runs'] }) + [['$ python reminder.py "water, $58.00 ..."', 0, 0, []], ["block types: ['thinking']", 2, '@block', ['2@thinking']], ['stop_reason: max_tokens', 3, '@stop', ['3@stop', '6@stop']], ['tokens: 35 in, 60 out', 4, '@sixty', ['4@sixty']], ['answer: ', 5, '@answer', ['5@zero', '6@empty']], ['$', 5, '@answer', []]].map(function (q, i) { return w4.cmd(X + 12, 188 + i * 44, W - 24, q[0], { on: q[1], wait: q[2], now: q[3] }); }).join('');
+    s += w4.term(X, 108, W, 330, 'Terminal: bill app', { on: 0, now: ['1@runs'] }) + w4.typ('ty11', X + 12, 184, W - 24, '$ python reminder.py \\', { on: 1, now: [], wait: 0 }, 250, 42) + w4.typ('ty11b', X + 12, 220, W - 24, '    \'water, $58.00, due on March 17\'', { on: 1, now: [], wait: 1080 }, 1220, 42) + [["block types: ['thinking']", 2, '@block', ['2@thinking']], ['stop_reason: max_tokens', 3, '@stop', ['3@stop', '6@stop']], ['tokens: 34 in, 60 out', 4, '@sixty', ['4@sixty']], ['answer: ', 5, '@answer', ['5@zero', '6@empty']], ['<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">bill-app</tspan> ', 5, '@answer', []]].map(function (q, i) { return w4.cmd(X + 12, 262 + i * 38, W - 24, q[0], { on: q[1], wait: q[2], now: q[3] }); }).join('');
     s += t.net(1080, 196, .8, 'm10', { on: 0, now: ['3@model'] }, 'qwen3.5:4b') + t.ar('M990,190 H946', [934, 190], { on: 2, wait: '@block' }, GREEN, { a: 180 });
     s += t.txt(96, 474, 'The cap: 60 tokens', { on: 4, wait: '@cap' }, B);
     // the cap is a tray of glass: the notes fill it, the limit stands at its end, and the answer finds no place
@@ -12,8 +13,8 @@
     s += v.scene(v.solid('b11t', 'thinking', 214, 60, 'violet', { d: 40 }) + v.solid('b11n', 'no text', 214, 60, 'clay', { d: 40 }) + v.glass('b11g', 700, 88, '', { d: 66, r: 20, e: 7 }) + v.solid('b11h', 'Notes: 60 tokens', 676, 62, 'violet', { d: 42 }) + v.solid('b11l', '', 14, 106, 'blue', { d: 74, r: 5 }) + v.solid('b11a', 'Answer: 0', 160, 66, 'mint', { d: 40 }) + v.solid('b11x', 'Answer: 0', 160, 66, 'clay', { d: 40 }), { on: 0 }, 'b11c', k.cam3);
     s += t.tag('Nobody looked at the stop reason', 960, 420, { on: 6, now: ['6@nothing'], wait: '@nothing' }) + t.note(1184, 640, 'Real run on our computer', { on: 2, wait: '@block' }, 'end');
     var hit = t5 + 560;
-    return { s: s, go: k.d3(6, [['b11t', [[2, Object.assign({ x: R + 108, y: 176 }, BR), 'slide', L(2, '@block')]]], ['b11n', [[2, Object.assign({ x: R + 108, y: 264 }, BR), 'drop', L(2, '@not')], [5, Object.assign({ x: R + 108, y: 264 }, BR), 'hop', L(5, '@zero')]]], ['b11g', [[4, G, 'drop', c4, 700]]], ['b11l', [[4, v.on(G, { x: 360, y: 0, z: 4 }), 'drop', c4 + 420, 560]]], ['b11h', [[4, IN, 'go', n4, 1300, Object.assign({}, IN, { x: IN.x + 20, y: IN.y - 34, z: 70 })]]],
-      ['b11a', [[5, A2, 'go', t5, 540, Object.assign({}, A1, { x: 1090 })], [5, 0, 'cut', hit]]], ['b11x', [[5, AF, 'fall', hit, 900, A2]]]], { 1: function (mv) { k.pulse('m10', mv, [L(1, '@runs')]); } }) };
+    return k.typed({ s: s, go: k.d3(6, [['b11t', [[2, Object.assign({ x: R + 108, y: 176 }, BR), 'slide', L(2, '@block')]]], ['b11n', [[2, Object.assign({ x: R + 108, y: 264 }, BR), 'drop', L(2, '@not')], [5, Object.assign({ x: R + 108, y: 264 }, BR), 'hop', L(5, '@zero')]]], ['b11g', [[4, G, 'drop', c4, 700]]], ['b11l', [[4, v.on(G, { x: 360, y: 0, z: 4 }), 'drop', c4 + 420, 560]]], ['b11h', [[4, IN, 'go', n4, 1300, Object.assign({}, IN, { x: IN.x + 20, y: IN.y - 34, z: 70 })]]],
+      ['b11a', [[5, A2, 'go', t5, 540, Object.assign({}, A1, { x: 1090 })], [5, 0, 'cut', hit]]], ['b11x', [[5, AF, 'fall', hit, 900, A2]]]]) }, 6);
   };
 
   // step 12: a cap of 300 with thinking, a cap of 60 without. Then the check. Real runs
@@ -22,7 +23,7 @@
     s += t.txt(96, 134, 'Cap 300, thinking on', { on: 1, wait: '@larger' }, B) + t.tag('No answer', 540, 128, { on: 2, now: ['2@all'], wait: '@all' });
     s += t.txt(96, 314, 'Cap 60, thinking off', { on: 1, wait: '@off' }, B) + t.tag('21 for the answer', 340, 400, { on: 4, now: ['4@needs'], wait: '@needs' });
     s += t.card(R, 108, W, ['Way 1: a larger cap', 'max_tokens=300'], { on: 1, now: ['1@larger', '2@cap'], wait: '@larger' }, PLUM) + t.no(R + W - 34, 154, { on: 2, wait: '@all' }) + t.card(R, 214, W, ['Way 2: thinking off', 'for a small job'], { on: 1, now: ['1@turn', '3@off', '5@repair'], wait: '@turn' }, GREEN) + t.ok(R + W - 34, 260, { on: 4, wait: '@reminder' });
-    s += w4.term(R, 322, W, 142, 'Terminal: bill app', { on: 4, wait: '@now' }) + w4.cmd(R + 12, 398, W - 24, 'Don\'t forget to pay the $58.00', { on: 4, now: ['4@reminder'], wait: '@reminder' }) + w4.cmd(R + 12, 436, W - 24, 'water bill due on March 17!', { on: 4, now: ['4@reminder'], wait: '@reminder' });
+    s += w4.term(R, 322, W, 142, 'Terminal: the same command', { on: 4, wait: '@now' }) + w4.cmd(R + 12, 398, W - 24, 'Don\'t forget to pay your water', { on: 4, now: ['4@reminder'], wait: '@reminder' }) + w4.cmd(R + 12, 436, W - 24, 'bill of $58.00 by March 17!', { on: 4, now: ['4@reminder'], wait: '@reminder' });
     s += w4.ide(96, 488, 1088, 148, 'reminder.py', { on: 5, now: ['6@check'], wait: '@repair' }) + w4.src(108, 564, 1064, 0, 'resp = client.messages.create(..., max_tokens=' + nu('60') + ', thinking={' + st('"type"') + ': ' + st('"disabled"') + '})', { on: 5, off: '6@check', wait: '@repair' }) + w4.src(108, 564, 1064, 0, tok.k('if') + ' resp.stop_reason == ' + st('"max_tokens"') + ':', { on: 6, now: ['6@if'], wait: '@check' }) + w4.src(108, 606, 1064, 0, '    ' + tok.k('raise') + ' RuntimeError(' + st('"The cap stopped the model"') + ')', { on: 6, now: ['6@raises', '7@empty'], wait: '@raises' });
     var v = k.studio, G1 = { x: 362, y: 214, rx: -14, ry: -8 }, G2 = { x: 158, y: 400, rx: -14, ry: -8 }, in1 = v.on(G1, { x: 0, y: 0, z: -14 }), in2 = v.on(G2, { x: -30, y: 0, z: -14 });
     s += v.scene(v.glass('b12g', 526, 98, '', { d: 66, r: 20, e: 7 }) + v.solid('b12n', 'Notes: 300 tokens', 502, 72, 'violet', { d: 42 }) + v.glass('b12h', 118, 98, '', { d: 66, r: 20, e: 7 }) + v.solid('b12a', '', 36, 72, 'mint', { d: 42, r: 8 }), { on: 0 }, 'b12c', k.cam3);
@@ -45,7 +46,7 @@
   S[14] = function () {
     var s = '', X = 96, W = 474, Y = 262;
     s += t.code(X, 112, W, 'old_script.py', t.OLD.map(function (l, i) { return [l[0], i === 3 ? { on: 0, off: '6@deletes', now: ['2@line', '2@temperature', '4@line', '6@small'] } : { on: 0, now: [] }]; }), { on: 0, now: ['1@script'] });
-    s += t.card(X, 476, W, ['Temperature', 'how much chance for each token'], { on: 2, now: ['2@chance'], wait: '@chance' }, PLUM);
+    s += t.card(X, 476, W, ['Temperature', 'how much luck in each pick'], { on: 2, now: ['2@luck'], wait: '@luck' }, PLUM);
     s += t.win(664, 176, 220, 172, 'Claude SDK', 'claude', { on: 0, now: ['4@sdk', '5@stops'] }) + t.net(1064, 240, .95, 'm13', { on: 0, now: ['3@claude'] }, 'Claude');
     s += t.ar('M584,' + Y + ' H640', [652, Y], { on: 1, wait: '@tries' }) + t.txt(686, 256, 'Checks calls', { on: 0 }) + t.txt(686, 292, 'API version:', { on: 3, wait: '@version' }) + t.txt(686, 326, '2026-10-21', { on: 3, wait: '@date' }, B);
     s += t.tag('No temperature', 774, 392, { on: 4, now: ['4@temperature'], wait: '@no' }) + t.ar('M896,' + Y + ' H942', 0, { on: 1, wait: '@stops', off: '6@deletes' }, RED) + t.no(956, Y, { on: 1, wait: '@stops', off: '6@deletes' }) + t.ar('M896,' + Y + ' H942', [954, Y], { on: 6, wait: '@writes' }, GREEN);
@@ -74,7 +75,7 @@
       ['Do you need only the text?', 'A summary, a reminder', 'Call chat()', 'In your helper file', 6, 7, '@only', '@answer', '@call', '@helper', GREEN],
       ['Do you need more of the reply?', 'Stop reason, blocks, tokens', 'Use the SDK', 'Read the whole reply', 8, 9, '@need', '@stop', '@call', '@read', NAVY]].forEach(function (r, i) {
       var y = Y[i], f = { on: r[4], now: [r[4]], wait: 0 }, g = { on: r[5], now: [r[5]], wait: r[8] };
-      s += k.num(112, y + 47, i + 1, { on: 3, wait: '@three+' + i * 250 }) + k.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[4], wait: r[7] });
+      s += k.num(112, y + 47, i + 1, { on: 3, wait: '@three+' + i * 250 }) + k.duo(X, y, W, r[0], r[1], { on: 3, now: [r[4]], wait: '@three+' + i * 250 }, '#8DA3C4');
       s += w4.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: bold }), KP(Object.assign({}, g, { now: [] })));
       s += k.duo(RX, y, RW, r[2], r[3], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[5], wait: r[9] });
       if (i < 2) { var z = { on: [6, 8][i], wait: 0 }; s += w4.ar('M' + (X + 60) + ',' + (y + 102) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + 142, 'No', { c: 'k' }), KP(z)); }

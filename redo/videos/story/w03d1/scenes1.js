@@ -17,17 +17,20 @@
     if (full) s += part(k.halo(a[0], a[1], 60, 28) + draw('Figure', a[0], a[1], R.f, Object.assign({ flip: 1, pose: 'type' }, TEACH)), KP({ on: 4, now: ['5@she'], wait: '@takes' }));
     s += de;
     if (full) s += part(k.answer(q[0], q[1], R.f * .94, 'an'), KP({ on: 0, now: [] }));
-    return s + t.tag('Max', 190, 604, { on: 0, now: full ? ['1@max'] : ['1@max'] }) + t.tag('Teacher', 470, 604, { on: full ? 0 : 5, now: full ? ['4@teacher'] : ['5@teacher'], wait: full ? 0 : '@teacher' });
+    // the names, each with a line to its person. The teacher of step 4 stands at the wall until the hour is over
+    var who = function (n, x, p, o) { return part(label(x, 604, n, p), o); }, F = [488, 432], N = [396, 472];
+    return s + who('Max', 190, [q[0] - 22, q[1] + 12], { on: 0, now: ['1@max'] }) + (full ? who('Teacher', 470, F, { on: 0, off: '3@hour' }) + who('Teacher', 470, N, { on: 3, now: ['4@teacher'], wait: L(3, '@hour') + 550 }) : who('Teacher', 470, F, { on: 5, now: ['5@teacher'], wait: '@teacher' }));
   }
   function hour(o) { return t.txt(SX, 510, 'The hour of the exam', o, B) + part('<rect x="' + SX + '" y="526" width="448" height="34" rx="8" fill="#EEF0F4" stroke="#C3CAD8" stroke-width="1.2"/>', KP(o)); }
   // step 2: the function, and an empty line in the terminal
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 290, W = 894;
     s += t.who('Max', 164, 420, 1.5, { on: 0, now: ['1@max', '3@he'] }, { pose: 'type' });
     s += w4.ide(X, 108, W, 246, 'reminder.py', { on: 0, now: ['1@app', '2@function'] }) + [C.k('def') + ' ' + C.f('reminder') + '(bill):', '    ' + C.k('return') + ' ask_model(', '        ' + st('"Write a one-line reminder for this bill: "') + ' + bill,', '        max_tokens=' + nu('60') + ')'].map(function (q, i) { return w4.src(X + 12, 188 + i * 42, W - 24, i + 1, q, { on: 0, now: i === 2 ? ['2@bill'] : i < 2 ? ['2@sends'] : [] }); }).join('');
-    s += w4.term(X, 384, W, 180, 'Terminal: bill app', { on: 3, now: ['3@runs'], wait: '@runs' }) + w4.cmd(X + 12, 460, W - 24, '$ python reminder.py "water, $58.00, due on March 17"', { on: 3, now: ['3@water'], wait: '@runs' }) + w4.cmd(X + 12, 498, W - 24, ' ', { on: 3, now: ['3@empty', '4@look'], wait: '@empty' }) + w4.cmd(X + 12, 536, W - 24, '$', { on: 3, wait: '@empty' });
+    s += w4.term(X, 384, W, 180, 'Terminal: bill app', { on: 3, now: ['3@runs'], wait: '@runs' }) + w4.typ('ty2', X + 12, 460, W - 24, '$ python reminder.py \'water, $58.00, due on March 17\'', { on: 3, now: ['3@water'], wait: '@runs' }, L(3, '@runs') + 100, 42) + w4.cmd(X + 12, 498, W - 24, ' ', { on: 3, now: ['3@empty', '4@look'], wait: '@empty' }) + w4.cmd(X + 12, 536, W - 24, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">bill-app</tspan> ', { on: 3, wait: '@empty' });
     s += t.tag('No reminder', 400, 606, { on: 3, now: ['3@empty'], wait: '@empty+300' }) + t.tag('No error', 580, 606, { on: 4, now: ['4@normal'], wait: '@normal' }) + t.tag('No trace', 750, 606, { on: 4, now: ['4@nothing'], wait: '@nothing' });
-    return { s: s };
+    return k.typed({ s: s }, 4);
   };
 
   S[3] = function () {
@@ -55,7 +58,7 @@
 
   // step 5: the pairs
   S[5] = function () {
-    var s = t.txt(220, 136, 'In the exam', { on: 0 }, B) + t.txt(760, 136, 'In the reply of the model', { on: 0 }, B), y0 = 200, H = 110, rows = [['Rough paper', 'Thinking: the notes', 1, '@thinking', ['1@notes', '3@notes'], PLUM, '#E2DAEA'], ['One hour for all', 'The cap of the reply', 2, '@cap', ['2@hour'], '#8DA3C4', '#DCE5F4'], ['Empty sheet', 'Empty answer', 4, '@empty', ['4@sheet'], GREEN, '#E6EFE6'], ['The time is over', 'Why the model stopped', 5, '@why', ['5@stopped'], RED, '#F4E2DD']];
+    var s = t.txt(220, 136, 'In the exam', { on: 0 }, B) + t.txt(760, 136, 'In the reply of the model', { on: 0 }, B), y0 = 200, H = 110, rows = [['Rough paper', 'Thinking: the notes', 1, '@thinking', ['1@notes', '3@notes'], PLUM, '#E2DAEA'], ['One hour for all', 'The cap of the reply', 2, '@cap', ['2@hour'], '#8DA3C4', '#DCE5F4'], ['Empty sheet', 'Empty answer', 4, '@empty', ['4@sheet'], NAVY, '#F1F3F7'], ['The time is over', 'Why the model stopped', 5, '@why', ['5@stopped'], RED, '#F4E2DD']];
     rows.forEach(function (q, i) {
       var y = y0 + i * H, X = 150, sheet = function (f) { return '<rect x="' + (X - 27) + '" y="' + (y - 38) + '" width="54" height="74" rx="5" fill="#fff" stroke="#8793AC" stroke-width="1.6"/><path d="M' + (X - 27) + ',' + (y - 30) + ' v-3 a5,5 0 0 1 5,-5 h44 a5,5 0 0 1 5,5 v3 Z" fill="' + q[5] + '"/>' + f; };
       var pic = i === 0 ? sheet('<path d="M' + (X - 18) + ',' + (y - 16) + ' h30 m-30,11 h36 m-36,11 h26 m-26,11 h34 m-34,11 h20" stroke="#A99BBF" stroke-width="4" stroke-linecap="round" fill="none"/>') : i === 2 ? sheet('') : i === 1 ? draw('KitchenTimer', X, y, 2.3, {}) : draw('Figure', X, y + 44, 1.12, TEACH);
@@ -68,13 +71,14 @@
   };
 
   S[6] = function () {
+    var NOTE = function (q) { return '<tspan fill="#93A89F">← ' + q + '</tspan>'; };      // no # here: JSON has no comments
     var s = '', X = 96, W = 740, y = function (i) { return 112 + 90 + i * 44; }, ln = [['{', 2, '@json'], ['  ' + st('"model"') + ': ' + st('"qwen3.5:4b"') + ',', 3, '@model'], ['  ' + st('"messages"') + ': [{', 4, '@messages'], ['     ' + st('"role"') + ': ' + st('"user"') + ',', 5, '@role'], ['     ' + st('"content"') + ': ' + st('"Write a one-line bill reminder."'), 5, '@content'], ['  }]', 4, '@messages'], ['}', 2, '@json']];
     s += t.code(X, 112, W, 'The request (JSON)', ln.map(function (l, i) { return [l[0], { on: l[1], wait: l[2], now: i && i < 5 ? [l[1] + l[2]] : [], }];  }), { on: 1, now: ['1@request'], wait: '@request' }, '#5E9698', 44) + t.who('Max', 150, 636, 1.05, { on: 0, now: ['2@max'] }, {}, 0) + t.tag('Max', 224, 614, { on: 0, now: ['2@max'] });
     s += t.net(1070, 240, 1.05, 'm2', { on: 1, now: ['3@model', '6@model'], wait: '@model' }, 'Model') + t.ar('M850,240 H946', [958, 240], { on: 1, wait: '@request' });
-    s += w4.src(578, y(1), 380, 0, '<tspan fill="#93A89F"># Who answers</tspan>', { on: 3, wait: '@exact' }) + w4.src(578, y(2), 380, 0, '<tspan fill="#93A89F"># The chat</tspan>', { on: 4, wait: '@list' }) + w4.src(578, y(3), 380, 0, '<tspan fill="#93A89F"># Who wrote it</tspan>', { on: 5, wait: '@who' });
+    s += w4.src(578, y(1), 380, 0, NOTE('who answers'), { on: 3, wait: '@exact' }) + w4.src(578, y(2), 380, 0, NOTE('the chat'), { on: 4, wait: '@list' }) + w4.src(578, y(3), 380, 0, NOTE('who wrote it'), { on: 5, wait: '@who' });
     s += t.tag('On his own computer', 1040, 430, { on: 6, now: ['6@computer'], wait: '@local' }) + t.tag('Cost: 0', 1040, 486, { on: 6, now: ['6@nothing'], wait: '@costs' });
     s += t.txt(196, 566, 'JSON: names, and a value for each name', { on: 2, wait: '@names' }, B);
-    return { s: s, go: { 6: function (mv) { if (mv) k.pulse('m2', mv, [L(6, '@model')]); } } };
+    return { s: s };
   };
 
   S[7] = function () {
@@ -84,14 +88,14 @@
     s += t.ltag('1  The answer', 850, 356, { on: 2, now: ['2@first'], wait: '@first' }) + t.ltag('2  Why it stopped', 850, 404, { on: 3, now: ['3@second'], wait: '@second' }) + t.ltag('3  The tokens', 850, 452, { on: 4, now: ['4@third'], wait: '@third' });
     s += t.txt(X, 510, 'Question: 19 tokens', { on: 5, wait: '@nineteen' }, B) + t.cells(X + 270, 502, 19, 'blue', { on: 5, wait: '@nineteen' }, 20, 24) + t.txt(X, 554, 'Answer: 17 tokens', { on: 5, wait: '@seventeen' }, B) + t.cells(X + 270, 546, 17, 'ok', { on: 5, wait: '@seventeen' }, 20, 24);
     s += t.card(850, 500, 334, ['Paid service', 'a key, a price for tokens'], { on: 6, now: ['6@paid'], wait: '@paid' }) + t.note(X, 612, 'Real run on our computer', { on: 5, wait: '@nineteen' });
-    return { s: s, go: { 1: function (mv) { if (mv) k.pulse('m3', mv, [0]); } } };
+    return { s: s };
   };
 
   // step 8: three providers, two formats, one helper
   S[8] = function () {
     var s = '', H = 440, W = 360, px = 1056, py = [160, 344, 528];
     s += [0, 1, 2].map(function (i) { var y = 120 + i * 162, o = { on: 0, now: ['4@script', '5@scripts', '7@scripts'] }; return w4.ide(96, y, 236, 122, 'script_' + (i + 1) + '.py', o) + w4.src(108, y + 88, 212, 0, tok.k('if') + ' Ollama ...', { on: 0, off: '5@calls', now: ['4@differences'] }) + w4.src(108, y + 88, 212, 0, C.f('chat') + '(...)', { on: 5, wait: L(5, '@calls') + i * 160, now: ['5@chat'] }); }).join('');
-    s += [['Ollama: local', 'm7a', '2@ollama', 'Both formats', '@understands', '6@local'], ['OpenAI: paid', 'm7b', '2@openai', 'Chat Completions', '@different', ''], ['Claude: paid', 'm7c', '2@claude', 'Messages', '@different', '7@provider']].map(function (q, i) { return t.net(px, py[i] - 14, .6, q[1], { on: 1, now: [q[2]].concat(q[5] ? [q[5]] : []), wait: L(1, '@max') + i * 260 }, q[0]) + part(text(px, py[i] + 108, q[3], { a: 'middle', c: 'k' }), KP({ on: 3, wait: q[4] })); }).join('');
+    s += [['Ollama: local', 'm7a', '2@ollama', 'Both formats', '@understands', '6@local'], ['OpenAI: paid', 'm7b', '2@openai', 'Chat Completions', '@different', ''], ['Claude: paid', 'm7c', '2@claude', 'Messages', '@different', '7@provider']].map(function (q, i) { var no = { on: 1, now: [q[2]].concat(q[5] ? [q[5]] : []), wait: L(1, '@max') + i * 260 }, lg = ['ollama', 0, 'claude'][i]; return (lg ? part('<rect class="hl" x="' + (px - 39) + '" y="' + (py[i] - 53) + '" width="78" height="78" rx="20"/><rect class="sheet" x="' + (px - 31) + '" y="' + (py[i] - 45) + '" width="62" height="62" rx="15"/>' + k.logo(lg, px, py[i] - 14, 44) + label(px, py[i] + 51, q[0]), KP(no)) : t.net(px, py[i] - 14, .6, q[1], no, q[0])) + part(text(px, py[i] + 108, q[3], { a: 'middle', c: 'k' }), KP({ on: 3, wait: q[4] })); }).join('');
     s += t.win(H, 130, W, 262, 'llm.py: the helper file', 'code', { on: 4, now: ['4@helper'], wait: '@puts' });
     s += t.row(H, 234, W, 'in', 'a list of messages', { on: 5, now: ['5@function'], wait: '@function' }) + t.row(H, 286, W, 'out', 'the text', { on: 5, now: ['5@function'], wait: '@function+300' }) + t.txt(H + 24, 356, 'All differences are here', { on: 4, wait: '@helper' }, B);
     s += [181, 343, 505].map(function (y, i) { var e = 220 + i * 40; return t.ar('M344,' + y + ' C396,' + y + ' 376,' + e + ' 416,' + e, [428, e], { on: 5, wait: L(5, '@calls') + i * 160 }); }).join('');
@@ -108,16 +112,17 @@
     s += f.map(function (q) { return t.block(q[1], y - 32, q[2], 64, q[0], '#fff', '#AEB8CB', { on: q[3], wait: q[4], now: q[4] ? [q[3] + q[4]] : [] }); }).join('') + t.net(1010, y - 10, .66, 'm6', { on: 3, now: ['3@model'], wait: '@local' }, 'Local model');
     s += t.block(366, y - 32, 330, 64, 'chat(): only the text', '#fff', '#AEB8CB', { on: 1, off: 2, now: ['1@chat', '1@text'], wait: '@chat' }) + t.ar('M290,' + y + ' H342', [354, y], { on: 1, off: 2, wait: '@chat' });
     s += t.ar('M290,' + y + ' H342', [354, y], { on: 2, wait: '@sdk' }) + t.ar('M560,' + y + ' H612', [624, y], { on: 2, wait: '@web' }) + t.ar('M830,' + y + ' H916', [928, y], { on: 3, wait: '@goes' });
-    return { s: s, go: { 3: function (mv) { if (mv) k.pulse('m6', mv, [L(3, '@model')]); } } };
+    return { s: s };
   };
 
   S[10] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 640, ln = [['model: qwen3.5:4b', 1, '@prints', []], ["block types: ['text']", 2, '@list', ['2@blocks', '3@type']], ['answer: An idempotency key is ...', 3, '@answer', ['3@answer']], ['stop_reason: end_turn', 4, '@stop', ['4@reason']], ['tokens: 25 in (24 from the cache), 37 out', 5, '@call', ['5@tokens']], ['request id: none (the local model ...)', 6, '@id', ['6@id']]];
-    s += w4.term(X, 112, W, 430, 'Terminal: first_call.py', { on: 0, now: ['1@script'] }) + ln.map(function (l, i) { return w4.cmd(X + 12, 214 + i * 56, W - 24, l[0], { on: l[1], wait: l[2], now: l[3] }); }).join('');
-    var y = function (i) { return 214 + i * 56; }, a = function (i, o) { return t.ar('M748,' + y(i) + ' H790', [802, y(i)], o); };
+    s += w4.term(X, 112, W, 454, 'Terminal: bill app', { on: 0, now: [] }) + w4.typ('ty10', X + 12, 186, W - 24, '$ python first_call.py', { on: 1, now: [], wait: 0 }, 150, 42) + w4.cmd(X + 12, 536, W - 24, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>  <tspan fill="#3CCFE0">bill-app</tspan> ', { on: 6, wait: '@id' }) + ln.map(function (l, i) { return w4.cmd(X + 12, 236 + i * 50, W - 24, l[0], { on: l[1], wait: l[2], now: l[3] }); }).join('');
+    var y = function (i) { return 236 + i * 50; }, a = function (i, o) { return t.ar('M748,' + y(i) + ' H790', [802, y(i)], o); };
     s += t.ltag('One block, its type is text', 814, y(1), { on: 3, now: ['3@block'], wait: '@block' }) + a(1, { on: 3, wait: '@block' }) + t.ltag('The end of the answer', 814, y(3), { on: 4, now: ['4@end#2'], wait: '@end#2' }) + a(3, { on: 4, wait: '@end#2' });
     s += t.ltag('Read 25, wrote 37', 814, y(4), { on: 5, now: ['5@output'], wait: '@input' }) + a(4, { on: 5, wait: '@input' }) + t.ltag('For the support', 814, y(5), { on: 6, now: ['6@support'], wait: '@support' }) + a(5, { on: 6, wait: '@support' });
     s += t.note(X, 616, 'Real run on our computer. The answer is shortened.', { on: 1, wait: '@prints' });
-    return { s: s };
+    return k.typed({ s: s }, 6);
   };
 })();

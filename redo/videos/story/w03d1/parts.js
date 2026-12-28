@@ -21,7 +21,7 @@
     L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },
     pic: function (name, x, y, z, o, f, r) { r = r || [24, 11]; return part(halo(x, y, r[0] * z, r[1] * z) + draw(name, x, y, z, f || {}), KP(o)); },
     who: function (name, x, y, z, o, f, tag) { return part(halo(x, y, 31 * z, 15 * z) + draw('Figure', x, y, z, Object.assign({}, k.CAST[name] || name, f)) + (tag === 0 ? '' : label(x, y + 40, tag || name)), o); },
-    net: function (x, y, z, id, o, tag) { return k.brain(x, y, z, id, o, tag); },
+    net: function (x, y, z, id, o, tag) { return k.llm(x, y, z, id, o, tag || 0); },
     tag: function (s, x, y, o) { return part(label(x, y, s), o); },
     ltag: function (s, x, y, o) { return part(label(0, y, s, null, { left: x }), o); },
     txt: function (x, y, s, o, f) { return part(text(x, y, s, f), KP(o)); },

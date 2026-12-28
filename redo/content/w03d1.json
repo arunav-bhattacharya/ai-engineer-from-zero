@@ -69,7 +69,7 @@
     5
    ],
    "still": "5.96",
-   "body": "A call to a model can succeed and give you nothing. The connection worked, the server sent a reply, and Python raised no exception. Only one field of the reply tells you that something is wrong.\n\nWe ran the reminder function on the test Mac with the local model `qwen3.5:4b`, with a cap of 60 tokens. These are the counts:\n\n| Thinking | Tries | Replies with text |\n|---|---|---|\n| On, the default of this model | 5 | 0 |\n| Off | 5 | 5 |\n\nYou meet this in three places: in an app that shows an empty box, in a log line with no text, and in a script that writes an empty file.\n\nThis lesson gives you the parts to find the cause: the request, the reply, the blocks and the stop reason. You need them in each program that calls a model.",
+   "body": "A call to a model can succeed and give you nothing. The connection worked, the server sent a reply, and Python raised no exception. Only one field of the reply tells you that something is wrong.\n\nWe ran the reminder function on the test Mac with the local model `qwen3.5:4b`, with a cap of 60 tokens. A cap is a limit for the length of the reply. Thinking means that the model writes notes to itself before the answer. These are the counts:\n\n| Thinking | Tries | Replies with text |\n|---|---|---|\n| On, the default of this model | 5 | 0 |\n| Off | 5 | 5 |\n\nYou meet this in three places: in an app that shows an empty box, in a log line with no text, and in a script that writes an empty file.\n\nThis lesson gives you the parts to find the cause: the request, the reply, the blocks and the stop reason. You need them in each program that calls a model.",
    "try": {
     "title": "Get the empty reply",
     "minutes": 4,
@@ -254,7 +254,7 @@
   {
    "h": "An old setting fails",
    "q": "An old script does not run at all. What stops it?",
-   "body": "The setting `temperature=0.7` stops it. Temperature sets how much chance the model uses when it picks the next token (w02d2), and many tutorials from 2025 set it.\n\nThe cause is the API version. You do not write this date yourself: the SDK puts it into a header of each request. The `anthropic` 2.x SDK sends the version `2026-10-21`. That version has no sampling settings: no `temperature`, no `top_p` and no `top_k`.\n\nOn the test Mac, with `anthropic` 2.3.0, each of the three raised a `TypeError`:\n\n```out\nTypeError: Messages.create() got an unexpected keyword argument 'temperature'\n```\n\nThe test has no cost, because nothing goes out. The default value fails too, so delete the argument. To set how much the model thinks, Claude has an `effort` setting, such as `output_config={\"effort\": \"low\"}`.\n\nThe other providers have other rules:\n\n- Ollama accepts `temperature`.\n- The GPT-6 models of OpenAI reason before they answer. [Their guide](https://developers.openai.com/api/docs/guides/latest-model) steers them with a reasoning effort.\n\nSo `llm.py` sends `temperature` only to a model that accepts it. Then one script runs on each provider.",
+   "body": "The setting `temperature=0.7` stops it. Temperature sets how much luck is in each pick of a token (w02d2), and many tutorials from 2025 set it.\n\nThe cause is the API version. You do not write this date yourself: the SDK puts it into a header of each request. The `anthropic` 2.x SDK sends the version `2026-10-21`. That version has no sampling settings: no `temperature`, no `top_p` and no `top_k`.\n\nOn the test Mac, with `anthropic` 2.3.0, each of the three raised a `TypeError`:\n\n```out\nTypeError: Messages.create() got an unexpected keyword argument 'temperature'\n```\n\nThe test has no cost, because nothing goes out. The default value fails too, so delete the argument. To set how much the model thinks, Claude has an `effort` setting, such as `output_config={\"effort\": \"low\"}`.\n\nThe other providers have other rules:\n\n- Ollama accepts `temperature`.\n- The GPT-6 models of OpenAI reason before they answer. [Their guide](https://developers.openai.com/api/docs/guides/latest-model) steers them with a reasoning effort.\n\nSo `llm.py` sends `temperature` only to a model that accepts it. Then one script runs on each provider.",
    "refs": [
     {
      "title": "Migrating to API version 2026-10-21 (Claude docs)",
@@ -534,7 +534,7 @@
   },
   {
    "id": "w02d2",
-   "idea": "A model writes its reply one token at a time. It picks each token with some chance, and temperature sets how much chance it uses."
+   "idea": "A model writes its reply one token at a time. It picks each token with some luck, and temperature sets how much."
   },
   {
    "id": "w02d4",

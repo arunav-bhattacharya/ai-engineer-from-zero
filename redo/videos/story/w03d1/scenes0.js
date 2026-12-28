@@ -29,12 +29,12 @@
   sc.play('on', { x: 10, o: 0 }, [[1, '@reminder', { x: 0, o: 1 }, 260, -160]]); sc.play('t0', { s: 1.6, o: 0 }, [[1, '@reminder', { s: 1, o: 1 }, 200, 180], [1, '@reminder', { s: 1.5, o: 0 }, 240, -120]]);
   sc.play('cm', { in: 1 }, [[2, '@model', {}, 320, 100]]); sc.play('ldb', {}, [[2, '@works', { x: 226 }, 3400, 0]]);
   sc.play('nt', { y: -26, o: 0 }, [[3, '@your', { y: -26, o: 1 }, 40, 200], [3, '@your', { y: 0 }, 340, 160], [3, '@reminder', { o: 0 }, 40, 100]]); sc.play('tp', { s: 1.6, o: 0 }, [[3, '@opens', { s: 1, o: 1 }, 220, 160], [3, '@opens', { s: 1.5, o: 0 }, 260, -240]]);
-  sc.play('p1', {}, [[3, '@reminder', { o: 0 }, 180, 100]]); sc.play('p2', { o: 0 }, [[3, '@reminder', { o: 1 }, 260, -80]]); sc.play('em', { in: 1 }, [[3, '@empty', {}, 300]]); sc.play('ne', { in: 1 }, [[3, '@no', {}, 300]]);
+  sc.play('p1', {}, [[3, '@reminder', { o: 0 }, 180, 100]]); sc.play('p2', { o: 0 }, [[3, '@reminder', { o: 1 }, 260, -80]]); sc.play('em', { in: 1 }, [[3, '@empty', {}, 300]]); sc.play('ne', { in: 1 }, [[3, '@no', {}, 300, 680]]);
   // four notes come while the model writes, two more fill the space. The repair turns all notes off, as in step 12
-  NOTES.forEach(function (q, i) { sc.play('n' + i, { in: 1 }, [i < 4 ? [2, '@writes', {}, 320, i * 330 - 60] : [4, i < 5 ? '@space' : '@notes', {}], [6, '@repair', { x: 0, o: 0 }, 260, (i - 5) * 90]]); });
+  NOTES.forEach(function (q, i) { sc.play('n' + i, { in: 1 }, [i < 4 ? [2, '@writes', {}, 320, (3 - i) * 330 - 60] : [4, i < 5 ? '@space' : '@notes', {}], [6, '@repair', { x: 0, o: 0 }, 260, (i - 5) * 90]]); });
   sc.play('li', { o: 0 }, [[4, '@limit', { o: 1 }, 320, 120]]);
   sc.play('an', { in: 1 }, [[4, '@stopped', {}, 320, -200], [6, '@empty', { y: 526 - H }, 800, 100]]);
-  sc.fade('a1', 0, [[4, '@before', 1], [6, '@empty', 0, 300]]); sc.fade('ns', 0, [[4, '@before', 1, 300, -150], [6, '@empty', 0, 200, 100]]); sc.fade('a2', 0, [[6, '@answer', 1]]);
+  sc.fade('a1', 0, [[4, '@before', 1], [5, '@call', 0, 300]]); sc.fade('ns', 0, [[4, '@before', 1, 300, -150], [5, '@call', 0, 200]]); sc.fade('a2', 0, [[6, '@answer', 1]]);
   sc.play('lab', { o: 0 }, [[6, '@answer', { o: 1 }, 260, -200]]); sc.play('r0', { in: 1 }, [[6, '@answer', {}, 320, -250]]); sc.play('r1', { in: 1 }, [[6, '@answer', {}, 320, -430]]); sc.play('r2', { in: 1 }, [[6, '@answer', {}, 320, -610]]); sc.play('ok', { in: 1 }, [[6, '@answer', {}, 320, -100]]);
   sc.play('h1', {}, [[4, '@notes', { o: 0 }, 180, 100]]); sc.play('h2', { o: 0 }, [[4, '@notes', { o: 1 }, 260, -100], [6, '@repair', { o: 0 }, 180, 100]]); sc.play('h3', { o: 0 }, [[6, '@repair', { o: 1 }, 260, -100]]);
   S[1] = function () {

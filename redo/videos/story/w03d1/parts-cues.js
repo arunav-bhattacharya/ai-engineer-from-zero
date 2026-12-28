@@ -5,7 +5,7 @@ KIT.cues = {"2": [[3, "empty", "bad", "No reminder", 1], [4, "nothing", "bad", "
  "8": [[4, "helper", "good", "All differences are here", 0]],
  "10": [[4, "end#2", "good", "The end of the answer", 1]],
  "11": [[2, "not", "bad", "block types: ['thinking']", 0], [3, "stopped", "bad", "stop_reason: max_tokens", 1], [6, "nothing", "bad", "Nobody looked at the stop reason", 1]],
- "12": [[2, "all", "bad", "No answer", 1], [4, "there", "good", "Don't forget to pay the $58.00", 0], [7, "hide", "good", "raise RuntimeError", 1]],
+ "12": [[2, "all", "bad", "No answer", 1], [4, "there", "good", "Don't forget to pay your water", 0], [7, "hide", "good", "raise RuntimeError", 1]],
  "13": [[4, "fails", "bad", "resp.content[0].text", 1], [5, "text", "good", "text = \"\"", 1], [3, "no", "bad", "No text field", 0]],
  "14": [[4, "not", "bad", "temperature=0.7", 1], [6, "tone", "good", "The tone is in the message", 1]],
  "18": [[3, "cap", "bad", "The thinking used the cap", 1]],
