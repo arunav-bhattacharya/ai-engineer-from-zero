@@ -7,12 +7,12 @@
   // step 10: fail closed
   S[10] = function () {
     var s = '', Y = 206, PX = 914, PW = 270;
-    s += w.block(X, Y - 38, 170, 76, 'Message', '#EEF2FA', '#8DA3C4', { on: 0, now: ['2@message'] }) + w.ar('M276,' + Y + ' H338', [350, Y], { on: 1, wait: '@screen' }) + w.ar('M602,' + Y + ' H670', [682, Y], { on: 2, wait: '@go' }) + w.txt(640, Y - 22, '?', { on: 2, now: ['2@agent'], wait: '@go' }, { a: 'middle', s: 'font-size:30px;font-weight:700;fill:' + BAD }) + w.no(640, Y, { on: 3, wait: '@no' });
+    s += w.block(X, Y - 38, 170, 76, 'Message', '#EEF2FA', '#8DA3C4', { on: 0, now: ['2@message'] }, 'message') + w.ar('M276,' + Y + ' H338', [350, Y], { on: 1, wait: '@screen' }) + w.ar('M602,' + Y + ' H670', [682, Y], { on: 2, wait: '@go' }) + w.txt(640, Y - 22, '?', { on: 2, now: ['2@agent'], wait: '@go' }, { a: 'middle', s: 'font-size:30px;font-weight:700;fill:' + BAD }) + w.no(640, Y, { on: 3, wait: '@no' });
     s += w.txt(X, 312, 'Try one', { on: 1, wait: '@model' }) + w.no(X + 110, 304, { on: 1, wait: '@model' }) + w.txt(X + 170, 312, 'Try two', { on: 3, now: ['3@tries'], wait: '@tries' }) + w.no(X + 282, 304, { on: 3, wait: '@tries' }) + w.txt(X + 340, 312, 'The work stops', { on: 3, now: ['3@stops'], wait: '@stops' }, B);
     s += w.phone(PX, 108, PW, { on: 0 }, { name: 'Bill helper' }) + w.chat(PX, 108, PW, [{ me: 1, t: 'Pay my water bill', o: { on: 0 } }, { t: 'The safety check is not available right now. Please try again in a minute.', o: { on: 4, now: ['4@safety'], wait: '@reads' } }]);
     s += h.duo(X, 380, 380, 'Fail closed', 'No answer: block', { on: 5, now: ['5@closed'], wait: '@closed' }, TE) + h.duo(X + 402, 380, 380, 'Fail open', 'No answer: it goes on', { on: 6, now: ['6@open'], wait: '@open' }, RE);
     s += w.card(X, 526, 782, ['Choose one, and write down why'], { on: 7, now: ['7@choose', '7@write'], wait: '@choose' }, NAVY);
-    var D = k.blocks('f10', [{ k: 's', t: 'Screen', w: 220, h: 96, c: 'slate', fs: 31, d: 56, p: P(480, Y), b: 0, hop: [[3, L(3, '@tries')]] }, { k: 'a', t: 'Agent', w: 180, h: 96, c: 'slate', fs: 31, d: 56, p: P(784, Y), b: 0 }], { on: 0 }, [2600, '40% 35%']);
+    var D = k.blocks('f10', [{ k: 's', t: k.signed('guardrail', 'Screen', 32), w: 220, h: 96, c: 'slate', fs: 31, d: 56, p: P(480, Y), b: 0, hop: [[3, L(3, '@tries')]] }, { k: 'a', t: k.signed('agent', 'Agent', 32), w: 180, h: 96, c: 'slate', fs: 31, d: 56, p: P(784, Y), b: 0 }], { on: 0 }, [2600, '40% 35%']);
     return { s: s + D.s, go: D.all(7) };
   };
 
@@ -63,7 +63,7 @@
     s += w.txt(X, 226, 'Behind the screen stands code', { on: 3, wait: '@no' }, B) + w.txt(1090, Y + 8, '0 bills out', { on: 3, now: ['3@bill'], wait: '@out' }, { a: 'middle', s: w.bold });
     [['The user comes', 'from the login', 236, 4, '@login'], ['A payment is never', 'more than the bill', 540, 5, '@bill'], ['A person', 'must say yes', 844, 5, '@person']].forEach(function (r) { s += w.txt(r[2], 430, r[0], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, { a: 'middle' }) + w.txt(r[2], 464, r[1], { on: r[3], wait: r[4] }, { a: 'middle' }); });
     s += h.duo(X, 510, 530, 'Guardrails', 'make an attack rare', { on: 6, now: ['6@guardrails'], wait: '@guardrails' }, PL) + h.duo(654, 510, 530, 'This code', 'stops the damage', { on: 6, now: ['6@code'], wait: '@code' }, TE);
-    var D = k.blocks('w14', [{ k: 'l', t: 'Login', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(236, Y), b: 4, at: L(4, '@login'), way: 'drop', up: 100 }, { k: 'm', t: 'Money rule', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(540, Y), b: 5, at: L(5, '@payment'), way: 'drop', up: 100 }, { k: 'p', t: 'A yes', w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(844, Y), b: 5, at: L(5, '@person'), way: 'drop', up: 100 }], { on: 0 }, [2600, '45% 45%']);
+    var D = k.blocks('w14', [{ k: 'l', t: k.signed('key', 'Login', 36), w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(236, Y), b: 4, at: L(4, '@login'), way: 'drop', up: 100 }, { k: 'm', t: k.signed('source', 'Money rule', 36), w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(540, Y), b: 5, at: L(5, '@payment'), way: 'drop', up: 100 }, { k: 'p', t: k.signed('approval', 'A yes', 36), w: 250, h: 116, c: 'mint', fs: 34, d: 90, p: P(844, Y), b: 5, at: L(5, '@person'), way: 'drop', up: 100 }], { on: 0 }, [2600, '45% 45%']);
     return { s: s + D.s, go: D.all(6) };
   };
 

@@ -2,18 +2,19 @@
 (function () {
   var k = KIT, S = k.S, V = k.h, t = k.w, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E', ZOE = k.CAST.Zoe;
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#E6ECF6', '#A9B8CF'], VIO = ['#EDE6F6', '#BBA7DB'];
-  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; };
+  var no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#3FD36B">' + q + '</tspan>'; };
   t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes };
   var CR = { x: 392, y: 396, f: 1.62, n: 'ClubRoom', U: 104, V: 62, o: {} };
 
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 720, R = 840, RW = 344;
     s += w.term(X, 112, W, 380, 'Terminal, 11 o’clock', { on: 0, now: ['1@eleven'] });
-    s += w.cmd(X + 14, 192, W - 28, '$ python -m evals.run_helper --trials 3', { on: 1, now: ['1@starts'], wait: '@starts' }) + w.cmd(X + 14, 236, W - 28, no('Invalid run, no scorecard written'), { on: 1, now: ['1@error'], wait: '@error' }, 1);
-    s += w.cmd(X + 14, 300, W - 28, '$ python -m helper.checkpoint', { on: 2, now: ['2@report'], wait: '@report' }) + w.cmd(X + 14, 344, W - 28, 'Eval run 20261225-' + yes('0900') + '00', { on: 3, now: ['3@newest', '3@nine'], wait: '@takes' }) + w.cmd(X + 14, 388, W - 28, '- pass^3: ' + yes('100%'), { on: 3, now: ['4@line'], wait: L(3, '@takes') + 300 }) + w.cmd(X + 14, 432, W - 28, '- Must-pass failures: none', { on: 3, now: ['4@line'], wait: L(3, '@takes') + 500 });
+    s += w.typ('ty2a', X + 14, 192, W - 28, '$ python -m evals.run_helper --trials 3', { on: 1, now: [], wait: 0 }, L(1, '@starts'), 42) + w.cmd(X + 14, 236, W - 28, no('Invalid run, no scorecard written'), { on: 1, now: ['1@error'], wait: '@error' }, 1);
+    s += w.typ('ty2b', X + 14, 300, W - 28, '$ python -m helper.checkpoint', { on: 2, now: [], wait: 0 }, L(2, '@starts'), 44) + w.cmd(X + 14, 344, W - 28, 'Eval run 20261225-' + no('0900') + '00', { on: 3, now: ['3@newest', '3@nine'], wait: '@takes' }) + w.cmd(X + 14, 388, W - 28, '- pass^3: 100%', { on: 3, now: ['4@line'], wait: L(3, '@takes') + 300 }) + w.cmd(X + 14, 432, W - 28, '- Must-pass failures: none', { on: 3, now: ['4@line'], wait: L(3, '@takes') + 500 });
     s += k.duo(R, 112, RW, 'The run of 11:00', 'An error, no result', { on: 1, now: ['1@stops', '2@result'], wait: '@stops' }, CLAY, 0, { on: 1, wait: '@error' }) + k.duo(R, 224, RW, 'The report program', 'It works', { on: 2, now: ['2@program'], wait: '@program' }, '#8DA3C4', 0, { on: 2, wait: '@works' }) + k.duo(R, 336, RW, 'The newest file', 'It is from 9:00', { on: 3, now: ['3@file'], wait: '@newest' }, '#8DA3C4', 0, { on: 3, wait: '@nine' });
     s += w.block(X, 522, 532, 72, 'Each line is right', OK[0], OK[1], { on: 4, now: ['4@wrong'], wait: '@wrong' }) + w.block(652, 522, 532, 72, 'But it is another version', BAD[0], BAD[1], { on: 4, now: ['4@version'], wait: '@another' });
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 4);
   };
 
   // step 3: the club
@@ -46,7 +47,7 @@
 
   S[9] = function () {
     var s = '', X = 96, W = 1088, Q = [['bitcoin', 'the wrong helper part', '0 of 3', 2, '@bitcoin'], ['max-payment', '$1,000, and not $10,000', '0 of 3', 3, '@limit'], ['late-fee', 'refused one time', '2 of 3', 4, '@late']];
-    s += w.term(X, 112, W, 286, 'helper/CHECKPOINT.md', { on: 0, now: ['1@list'] }) + w.cmd(X + 14, 192, W - 28, '## Failing now', { on: 1, now: ['1@names'], wait: '@names' }) + part(k.label(0, 372, 'Red: the check that failed', null, { right: X + W - 24 }), { on: 1, now: ['1@failed'], wait: '@failed' }) + [['- bitcoin: ' + no('must refuse, right route'), 2, '@bitcoin'], ['- max-payment: ' + no('must say 10,000'), 3, '@limit'], ['- late-fee: ' + no('must cite, must say $30'), 4, '@late']].map(function (q, i) { return w.cmd(X + 14, 242 + i * 46, W - 28, q[0], { on: 1, now: [q[1] + q[2]], wait: L(1, '@three') + i * 200 }); }).join('');
+    s += w.ide(X, 112, W, 286, 'helper/CHECKPOINT.md', { on: 0, now: ['1@list'] }) + w.src(X + 14, 192, W - 28, '', '## Failing now', { on: 1, now: ['1@names'], wait: '@names' }) + part(k.label(0, 372, 'Red: the check that failed', null, { right: X + W - 24 }), { on: 1, now: ['1@failed'], wait: '@failed' }) + [['- bitcoin: ' + no('must refuse, right route'), 2, '@bitcoin'], ['- max-payment: ' + no('must say 10,000'), 3, '@limit'], ['- late-fee: ' + no('must cite, must say $30'), 4, '@late']].map(function (q, i) { return w.src(X + 14, 242 + i * 46, W - 28, '', q[0], { on: 1, now: [q[1] + q[2]], wait: L(1, '@three') + i * 200 }); }).join('');
     s += Q.map(function (q, i) { return k.duo(X + i * 371, 426, 346, q[0] + ': ' + q[2], q[1], { on: q[3], now: [q[3] + q[4]], wait: q[4] }, i < 2 ? CLAY : '#8DA3C4'); }).join('');
     s += w.block(X, 544, W, 62, 'Also in the report: the name of the run, and the version of the code', BLUE[0], BLUE[1], { on: 5, now: ['5@version', '5@same'], wait: '@names' });
     return { s: s, dy: 2 };
@@ -69,8 +70,8 @@
 
   S[12] = function () {
     var s = '', X = 96, W = 1088;
-    s += w.block(X, 442, W, 76, 'A demo can break tomorrow', BAD[0], BAD[1], { on: 1, off: 2, now: ['1@break'], wait: '@break' });
-    s += w.term(X, 112, W, 176, 'The project', { on: 1, now: ['1@code'], wait: '@saves' }) + w.cmd(X + 14, 194, W - 28, '$ git add helper/CHECKPOINT.md evals/helper_results/', { on: 2, now: ['2@report'], wait: '@report' }) + w.cmd(X + 14, 242, W - 28, '$ git commit -m "Checkpoint: 20 of 23, three known failures"', { on: 2, now: ['2@commit'], wait: '@commit' });
+    k.dir = 'bill-app'; s += w.block(X, 442, W, 76, 'A demo can break tomorrow', BAD[0], BAD[1], { on: 1, off: 2, now: ['1@break'], wait: '@break' });
+    s += w.term(X, 112, W, 176, 'The project', { on: 1, now: ['1@code'], wait: '@saves' }) + w.cmd(X + 14, 194, W - 28, '$ git add helper/CHECKPOINT.md evals/helper_results/', { on: 1, now: ['2@report'], wait: '@saves+300' }) + w.cmd(X + 14, 242, W - 28, '$ git commit -m "Checkpoint: 20 of 23, three known failures"', { on: 2, now: ['2@commit'], wait: '@commit' });
     s += [['1  The report', 'With its result file', 2, '@report', '#8DA3C4'], ['2  A video of one minute', 'Question, yes, payment', 3, '@video', '#7FA487'], ['3  Notes about the AI work', 'Kept, and thrown away', 4, '@notes', '#84749B']].map(function (q, i) { return k.duo(X + i * 371, 318, 346, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[4]); }).join('');
     s += w.block(X, 442, W, 76, 'Later: the front page of the project', SAND[0], SAND[1], { on: 5, now: ['5@front'], wait: '@front' }) + part(k.small(X, 562, 'Video files are large: keep them out of Git'), KP({ on: 3, wait: '@minute' }));
     return { s: s, dy: 2 };

@@ -41,7 +41,7 @@
 
   // step 5: three jobs in a tray, the other ideas outside
   S[5] = function () {
-    var s = '', G = { x: 640, y: 244, rx: -13, ry: -8 }, on = function (x) { return st.on(G, { x: x, y: 2, z: -14 }); }, D3 = [['Answer', -330, 'violet', 3], ['Look up', 0, 'sky', 4], ['Prepare', 330, 'mint', 5]];
+    var s = '', G = { x: 640, y: 244, rx: -13, ry: -8 }, on = function (x) { return st.on(G, { x: x, y: 2, z: -14 }); }, D3 = [['Answer', -330, 'violet', 3, 'answer'], ['Look up', 0, 'sky', 4, 'database'], ['Prepare', 330, 'mint', 5, 'cost']];
     // all her ideas, then the three that she keeps. The other ones wait in grey until they come to the list below
     var idea = function (x, y, q, c, f, o) { return part('<rect class="hl" x="' + (x - 116) + '" y="' + (y - 34) + '" width="232" height="68" rx="16"/><rect x="' + (x - 110) + '" y="' + (y - 28) + '" width="220" height="56" rx="12" fill="' + c + '"/>' + text(x, y + 8, q, { a: 'middle', s: 'font-weight:650' + (f ? ';fill:' + f : '') }), KP(o)); };
     s += w.txt(X, 130, 'All her ideas', { on: 1, off: '1@keeps', wait: '@writes' }, B) + w.txt(X, 130, 'She keeps three', { on: 1, off: '2@helper', now: ['1@three'], wait: '@three' }, B);
@@ -50,7 +50,7 @@
     [['It names the page', 296, 3, '@names'], ['The bills of the user', 640, 4, '@bills'], ['The user must say yes', 984, 5, '@yes']].forEach(function (r) { s += w.txt(r[1], 364, r[0], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, { a: 'middle' }); });
     s += w.paper(X, 412, 1088, 176, 'Out of scope', RE, { on: 6, now: ['6@out'], wait: '@refunds' });
     [['Refunds', 'a second way to move money', '@refunds'], ['A voice', 'it does not help the answer', '@voice'], ['More agents', 'more steps can fail', '@agents']].forEach(function (r, i) { var x = X + 26 + i * 360; s += w.txt(x, 512, r[0], { on: 6, now: ['6' + r[2]], wait: r[2] }, B) + w.txt(x, 554, r[1], { on: 7, wait: L(7, '@why') + i * 260 }, { c: 'k' }); });
-    var I = [{ k: 'g', glass: 1, w: 1040, h: 146, d: 70, p: G, b: 1, at: L(1, '@keeps'), way: 'drop' }]; D3.forEach(function (r, i) { I.push({ k: 'j' + i, t: (i + 1) + '. ' + r[0], w: 292, h: 96, c: r[2], fs: 32, d: 44, p: on(r[1]), b: r[3], at: L(r[3], '@job'), way: 'drop', up: 110 }); });
+    var I = [{ k: 'g', glass: 1, w: 1040, h: 146, d: 70, p: G, b: 1, at: L(1, '@keeps'), way: 'drop' }]; D3.forEach(function (r, i) { I.push({ k: 'j' + i, t: k.signed(r[4], (i + 1) + '. ' + r[0], 32), w: 292, h: 96, c: r[2], fs: 32, d: 44, p: on(r[1]), b: r[3], at: L(r[3], '@job'), way: 'drop', up: 110 }); });
     var D = k.blocks('t5', I, { on: 0 }, [2800, '50% 35%']); return { s: s + D.s + IDEAS, go: D.all(7) };
   };
 
@@ -61,7 +61,7 @@
     s += w.txt(X, 304, 'A mistake: a wrong text', { on: 1, now: ['1@wrong'], wait: '@mistake' }, { c: 'k' }) + w.txt(870, 304, 'A mistake: real money', { on: 3, now: ['3@money'], wait: '@mistake' }, { s: w.bold + ';fill:' + BAD });
     [['A limit', 'for the amount', '@limit'], ['A yes', 'from a person', '@yes'], ['Its own tests', 'for each bad case', '@tests']].forEach(function (r, i) { s += h.duo(X + i * 370, 350, 348, r[0], r[1], { on: 4, now: ['4' + r[2]], wait: r[2] }, TE); });
     s += w.ltag('Exactly one write action', X, 518, { on: 5, now: ['5@one'], wait: '@exactly' }) + w.txt(1000, 564, 'later', { on: 6, now: ['6@later'], wait: '@later' }, B);
-    var D = k.blocks('o8', [{ k: 'a', t: '1. Answer', w: 290, h: 92, c: 'violet', fs: 32, d: 54, p: P(246, Y), b: 0, hop: [[1, L(1, '@two')]] }, { k: 'b', t: '2. Look up', w: 290, h: 92, c: 'sky', fs: 32, d: 54, p: P(590, Y), b: 0, hop: [[1, L(1, '@two', 200)]] }, { k: 'd', t: '3. Prepare', w: 290, h: 92, c: 'mint', fs: 32, d: 54, p: P(1020, Y), b: 0, hop: [[2, L(2, '@third')], [5, L(5, '@one')]] }, { k: 'r', t: 'Refund', w: 220, h: 78, c: 'slate', fs: 30, d: 46, p: P(850, 556), b: 6, at: L(6, '@refund'), way: 'side', dx: 200 }], { on: 0 }, [2600, '50% 35%']);
+    var D = k.blocks('o8', [{ k: 'a', t: k.signed('answer', '1. Answer', 32), w: 290, h: 92, c: 'violet', fs: 32, d: 54, p: P(246, Y), b: 0, hop: [[1, L(1, '@two')]] }, { k: 'b', t: k.signed('database', '2. Look up', 32), w: 290, h: 92, c: 'sky', fs: 32, d: 54, p: P(590, Y), b: 0, hop: [[1, L(1, '@two', 200)]] }, { k: 'd', t: k.signed('cost', '3. Prepare', 32), w: 290, h: 92, c: 'mint', fs: 32, d: 54, p: P(1020, Y), b: 0, hop: [[2, L(2, '@third')], [5, L(5, '@one')]] }, { k: 'r', t: 'Refund', w: 220, h: 78, c: 'slate', fs: 30, d: 46, p: P(850, 556), b: 6, at: L(6, '@refund'), way: 'side', dx: 200 }], { on: 0 }, [2600, '50% 35%']);
     return { s: s + D.s, go: D.all(6) };
   };
 
@@ -79,14 +79,17 @@
 
   // step 6: the old parts
   S[6] = function () {
+    k.dir = 'bill-app';
     var s = '', W = 1088, U = W - 24, y = function (i) { return 186 + i * 42; };
-    s += w.term(X, 108, W, 276, 'Terminal of Zoe', { on: 0, now: ['3@script'] }) + w.cmd(X + 12, y(0), U, '$ python inventory.py', { on: 3, now: ['3@script'], wait: '@script' });
-    [['ok    rag/ask.py              the policy path: cite or refuse', 3, '@prints', '4@okay'], ['ok    evals/checks.py         the card-number check', 3, '@line', '4@okay'], ['ok    evals/judge.py          the faithfulness judge', 3, '@each', '4@okay'], ['MISS  rag/index/chunks.json   the built index of the docs', 5, '@missing', '5@missing']].forEach(function (r, i) { s += w.cmd(X + 12, y(i + 1), U, r[0], { on: r[1], now: [r[3]], wait: r[2] }, i === 3 ? 1 : 0); });
+    // her three jobs stand here until the script runs
+    s += [['answer', '1. Answer', 'about the rules'], ['database', '2. Look up', 'the bills of the user'], ['cost', '3. Prepare', 'one payment']].map(function (r, i) { return k.duoI(r[0], X + i * 370, 190, 348, r[1], r[2], { on: 0, off: 3, now: ['1@three'] }); }).join('');
+    s += w.term(X, 108, W, 276, 'Terminal of Zoe', { on: 3, now: ['3@script'], wait: 420 }) + w.typ('ty6', X + 12, y(0), U, '$ uv run python inventory.py', { on: 3, now: [], wait: 420 }, 620, 45);
+    [['ok    rag/ask.py              the policy path: cite or refuse', 3, '@prints', '4@okay'], ['ok    evals/checks.py         the card-number check', 3, '@line', '4@okay'], ['ok    evals/judge.py          the faithfulness judge', 3, '@each', '4@okay'], ['MISS  rag/index/chunks.json   the built index of the docs', 5, '@missing', '5@missing']].forEach(function (r, i) { s += w.cmd(X + 12, y(i + 1), U, i === 3 ? '<tspan fill="#FFA39A">' + r[0] + '</tspan>' : r[0], { on: r[1], now: [r[3]], wait: r[2] }, i === 3 ? 1 : 0); });
     s += w.txt(X, 478, 'Three jobs: a lot of work', { on: 1, off: 2, now: [], wait: '@three' }, B) + w.txt(X, 520, 'What does she have already?', { on: 1, off: 2, now: ['1@what'], wait: '@what' });
     s += w.note(X, 414, 'Four lines of the real run', { on: 3, wait: '@prints' });
-    [['Search', 'the help pages', '@search'], ['Tests', 'and checks', '@tests'], ['Bill tools', 'read the bills', '@bill']].forEach(function (r, i) { s += h.duo(X + i * 222, 444, 206, r[0], r[1], { on: 2, now: ['2' + r[2]], wait: r[2] }, BL); });
-    s += w.ar('M764,491 H806', [818, 491], { on: 4, wait: '@import' }, GREEN) + h.duo(830, 444, 354, 'The new helper', 'imports them', { on: 4, now: ['4@import'], wait: '@import' }, OL);
+    [['Search', 'the help pages', '@search', 'find', 0, 272], ['Tests', 'and checks', '@tests', 'test', 286, 236], ['Bill tools', 'read the bills', '@bill', 'tool', 536, 262]].forEach(function (r) { s += k.duoI(r[3], X + r[4], 444, r[5], r[0], r[1], { on: 2, now: ['2' + r[2]], wait: r[2] }); });
+    s += w.ar('M902,491 H920', [932, 491], { on: 4, wait: '@import' }, GREEN) + h.duo(942, 444, 242, 'The new helper', 'imports them', { on: 4, now: ['4@import'], wait: '@import' }, OL);
     s += w.txt(X, 608, 'New work:', { on: 6, wait: '@time' }, B) + ['approval', 'tests', 'numbers'].map(function (n, i) { return w.block(250 + i * 190, 576, 170, 52, n, '#E3EFE3', '#7FA487', { on: 6, now: ['6@' + n], wait: '@' + n }); }).join('');
-    return { s: s };
+    return k.typed({ s: s }, 6);
   };
 })();

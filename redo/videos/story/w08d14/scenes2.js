@@ -33,8 +33,8 @@
 
   // step 11: five layers, one on the other
   S[11] = function () {
-    var s = '', X = 96, LY = [['Contract', 'slate', 2, '@contract'], ['Checks', 'mint', 2, '@checks'], ['Loop', 'blue', 3, '@loop'], ['Graph', 'violet', 4, '@graph'], ['Gate', 'sand', 5, '@gate']], q = function (i) { return { x: 300, y: 540 - i * 92, z: 0, rx: -20, ry: -14 }; };
-    s += v.scene(v.shade('g11s', 520, 70, .13) + LY.map(function (b, i) { return v.solid('g11b' + i, b[0], 330, 76, b[1], { d: 170, fs: 33, r: 18 }); }).join(''), { on: 0 }, 'g11', [2600, '30% 50%']);
+    var s = '', X = 96, LY = [['Contract', 'slate', 2, '@contract', 'document'], ['Checks', 'mint', 2, '@checks', 'test'], ['Loop', 'blue', 3, '@loop', 'restart'], ['Graph', 'violet', 4, '@graph', 'pipeline'], ['Gate', 'sand', 5, '@gate', 'approval']], q = function (i) { return { x: 300, y: 540 - i * 92, z: 0, rx: -20, ry: -14 }; };
+    s += v.scene(v.shade('g11s', 520, 70, .13) + LY.map(function (b, i) { return v.solid('g11b' + i, k.signed(b[4], b[0], 34), 330, 76, b[1], { d: 170, fs: 33, r: 18 }); }).join(''), { on: 0 }, 'g11', [2600, '30% 50%']);
     s += LY.map(function (b, i) { return part(hole(300, 540 - i * 92, 330, 72), KP({ on: 1, off: b[2] + b[3], now: [], wait: L(1, '@order') + i * 160 })); }).join('');
     s += [['5', 'A person says yes', 'Where a fault is expensive', 5, '@person', '@expensive', BAD], ['4', 'Only if a step must wait', 'For the result of another step', 4, '@only', '@wait', EDGE], ['3', 'It needs a message', 'And a check writes the message', 3, '@needs', '@message', NAVY], ['2', 'Faults that you really saw', 'Not faults that you imagine', 2, '@faults', '@saw', GREEN], ['1', 'One task, from start to end', 'What done means', 2, '@one', '@contract', EDGE]].map(function (r, i) { return t.num(582, 148 + i * 97, r[0], { on: 1, wait: L(1, '@order') + (4 - i) * 160 }) + t.duo(614, 102 + i * 97, 570, r[1], r[2], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, r[6], 0, { on: r[3], wait: r[5] }); }).join('');
     s += w.note(614, 606, 'Advice from people who build agents, not a tested law', { on: 6, wait: '@advice' });
@@ -110,7 +110,7 @@
 
   // step 16: the path, and the task
   S[16] = function () {
-    var s = '', X = 96, TY = 430, T = track('g16', [['Contract', 'slate', 2, '@contract'], ['Harness', 'sky', 2, '@harness'], ['Check', 'mint', 3, '@check'], ['Loop', 'blue', 3, '@loop'], ['Graph', 'violet', 3, '@graph']], 206, 104, 170);
+    var s = '', X = 96, TY = 430, SG = function (n, q) { return k.signed(n, q, 30).replace('align-items:center;gap:8px', 'flex-direction:column;align-items:center;gap:4px;line-height:1.15'); }, T = track('g16', [[SG('document', 'Contract'), 'slate', 2, '@contract'], [SG('settings', 'Harness'), 'sky', 2, '@harness'], [SG('test', 'Check'), 'mint', 3, '@check'], [SG('restart', 'Loop'), 'blue', 3, '@loop'], [SG('pipeline', 'Graph'), 'violet', 3, '@graph']], 206, 104, 170);
     s += T.s + [['What done means', 2, '@done'], ['One attempt', 2, '@attempt'], ['Finds the fault', 3, '@finds'], ['Repairs', 3, '@repairs'], ['The order', 3, '@order']].map(function (q, i) { return part(label(T.xs(i), 330, q[0]), { on: q[1], now: [q[1] + q[2]], wait: q[2] }); }).join('');
     // the wrong answer from the start, large in the middle: the check stops it
     s += part('<rect class="hl hbad" x="313" y="206" width="654" height="112" rx="20"/><rect x="320" y="213" width="640" height="98" rx="16" fill="#F6E9E4" stroke="#C07F6E" stroke-width="2"/>' + text(640, 272, '“Pay $41.75 to City Power”', { a: 'middle', s: 'font-size:32px;font-weight:650' }), KP({ on: 1, off: 2, now: ['1@wrong'], wait: '@wrong' })) + part(k.cross(960, 213) + label(640, 364, 'Stopped by the check'), KP({ on: 1, off: 2, now: ['1@check'], wait: '@pass' }));

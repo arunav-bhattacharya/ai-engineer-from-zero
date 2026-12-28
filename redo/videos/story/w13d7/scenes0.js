@@ -60,7 +60,7 @@
       + T.bar('n1', VX + VW - 96, vy(2) + 19, 74, 48, '95%', { fill: '#FFFFFF', mid: 1, z: 23, b: 2 }) + T.bar('n2', VX + VW - 96, vy(0) + 19, 74, 48, '80%', { fill: '#F6D5CB', mid: 1, z: 23, b: 2, c: T.CLAY })
       + T.g('ke', T.svg(T.box(VX + 8, vy(4), VW - 16, 86, 10, '#F6D5CB', 1.5)) + T.t(VX + 24, vy(4) + 12, 'The first', 23) + T.t(VX + 24, vy(4) + 45, 'Secret key', 24, { b: 2, c: T.CLAY })) + T.g('kr', ring(T, VX + 6, vy(4) - 2, VW - 12, 90, 12))
       // the terminal, and later the file in the first version
-      + T.win('tm', LX, LY, LW, LH, 'Terminal', { dark: 1 }, T.cmd('x0', LX + 16, LY + 50, '$ python -m evals.run_helper') + T.cmd('x1', LX + 16, LY + 86, 'runs all tests ...', { c: T.dark.dim }) + T.card2('x2', LX + 16, LY + 134, LW - 32, 'The tests of today', '80% pass', 'bad'))
+      + T.win('tm', LX, LY, LW, LH, 'Terminal', { dark: 1 }, T.cmd('x0', LX + 16, LY + 50, '$ python -m evals.run_helper') + T.cmd('x1', LX + 16, LY + 86, 'runs all tests ...', { c: T.dark.dim }) + T.card2('x2', LX + 16, LY + 134, LW - 32, 'The tests of today', '80% pass', 'bad')).replace(/#141A24/g, '#15171A').replace(/#273043/g, '#2F3238')
       + T.g('ev', h.box(T, LX, LY, LW, LH, '.env in the first version', 'file') + ring(T, LX, LY, LW, LH, 10) + T.row(LX + 20, LY + 54, 36, T.mono('<span style="color:#59636E">1</span>&nbsp; APP=ai-helper'), 21, { c: h.ink }) + T.g('el', T.svg(T.box(LX + 10, LY + 94, LW - 20, 44, 8, '#F6D5CB', 0))) + T.row(LX + 20, LY + 98, 36, T.mono('<span style="color:#59636E">2</span>&nbsp; API_KEY=************'), 21, { c: h.ink })
         + T.g('es', T.svg(T.cross(LX + 34, LY + 183, 14)) + T.row(LX + 60, LY + 162, 42, 'Everybody can read your key', 23, { b: 2, c: T.CLAY }))), X + W / 2, 360);
     return s;
@@ -73,6 +73,7 @@
       + T.svg(T.box(x, y + 134, w, 142, 14, '#DCE5F2', 1.4)) + T.g('u0', T.row(x + 22, y + 134, 142, 'Today', 30, { b: 1 })) + T.g('u1', T.svg(T.box(x, y + 134, w, 142, 14, '#CFE8DF', 1.8)) + T.t(x + 22, y + 152, 'Version 1.0', 36, { b: 2 })) + T.g('u2', T.svg(T.tick(x + w - 40, y + 174, 19)) + T.t(x + 22, y + 214, 'Checked: 80% pass', 27, { b: 1, c: '#23614A' }))
       + V.map(function (q, i) { return i ? T.svg(T.box(x, v(i), w, 74, 12, '#F3F6FB', 1.3)) + T.row(x + 22, v(i), 74, q, 25) : ''; }).join('') + tag('o1', 2, '95%', '#FFFFFF', '', 86) + tag('o2', 4, 'Secret key', '#F6D5CB', T.CLAY, 146) + tag('o3', 4, 'Cancelled', '#CFE8DF', '#23614A', 146);
   };
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'k1', pair: 'cu3-desk', clean: 1, tag: 'Visitor', sad: [3, '@only'], three: [0], off: [6, '@release'], cue: { want: ['An answer', [2, '@pass']], got: ['No answer', [5, '@never']] }, ray: [0], x: X, wide: W, panelWidth: 452, shift: { x: 74 }, big: { x: 74 }, fade: 500, free: free, fin: fin });
   var OPEN = [2, '@opens'], CLOSE = [5, '@close'], at = function (q, o, ms, lead) { return [q[0], q[1], o, ms, lead]; };
   // the mail comes, and she opens the link; at the end she closes the page and does not answer

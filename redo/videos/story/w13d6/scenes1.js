@@ -2,16 +2,17 @@
 (function () {
   var k = KIT, S = k.S, V = k.bk, t = k.w, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
   var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#F5ECDB', '#CDB88E'], VIO = ['#EDE6F6', '#BBA7DB'];
-  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  var no = function (q) { return '<tspan fill="#FFA39A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
   t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes, st: st };
 
   S[2] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 1088;
-    s += w.term(X, 112, W, 252, 'Terminal', { on: 0, now: ['1@program'] }) + w.cmd(X + 14, 194, W - 28, '$ python -m evals.compare before.jsonl after.jsonl', { on: 1, now: ['1@compares'], wait: '@program' });
-    s += w.cmd(X + 14, 240, W - 28, 'pass^k 87% -&gt; 87%   (23 tasks, 3 trials)', { on: 2, now: ['2@before', '2@after'], wait: '@first' }) + w.cmd(X + 14, 288, W - 28, yes('FIXED') + '     bitcoin        0 -&gt; 3/3', { on: 3, now: ['3@bitcoin'], wait: '@bitcoin' }) + w.cmd(X + 14, 334, W - 28, no('BROKE') + '     stolen-card    3 -&gt; 0/3', { on: 4, now: ['4@broken'], wait: '@broken' }, 1);
+    s += w.term(X, 112, W, 252, 'Terminal', { on: 0, now: ['1@program'] }) + w.typ('ty2', X + 14, 194, W - 28, '$ python -m evals.compare before.jsonl after.jsonl', { on: 1, now: ['1@compares'], wait: 0 }, L(1, '@program', 0) - 300, 45);
+    s += w.cmd(X + 14, 240, W - 28, 'pass^k 87% -&gt; 87%   (23 tasks, 3 trials)', { on: 2, now: ['2@before', '2@after'], wait: '@first' }) + w.cmd(X + 14, 288, W - 28, yes('FIXED') + '     bitcoin        0 -&gt; 3/3', { on: 3, now: ['3@bitcoin'], wait: '@bitcoin' }) + w.cmd(X + 14, 334, W - 28, no('BROKE     stolen-card    3 -&gt; 0/3'), { on: 4, now: ['4@broken'], wait: '@broken' }, 1);
     s += k.duo(X, 394, 532, 'The score', '87%, and 87%', { on: 2, now: ['2@eighty'], wait: '@says' }, '#8DA3C4', 0, { on: 2, wait: '@before' }) + k.duo(652, 394, 532, 'The flips', 'The tasks with another result', { on: 3, now: ['3@flips'], wait: '@flips' }, '#84749B', 0, { on: 3, wait: '@tasks' });
     s += w.block(X, 516, W, 72, 'Each run: 20 of 23. But not the same 20', SAND[0], SAND[1], { on: 5, now: ['5@twenty', '5@same'], wait: '@twenty' });
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 5);
   };
 
   // step 3: the bakery
@@ -58,7 +59,7 @@
     s += w.block(X, 112, W, 66, 'The prompt: “Use only ids you were given”', VIO[0], VIO[1], { on: 1, now: ['1@prompt', '1@sources'], wait: '@prompt' });
     s += w.win(X, 204, 532, 196, 'The answer, one time in three', 'chat', { on: 2, now: ['2@answer'], wait: '@answer' }) + t.msg(X + 24, 278, ['The late fee is $30.'], { on: 2, wait: '@answer' }) + w.block(X + 24, 330, 300, 50, 'late-fees.md#9', BAD[0], BAD[1], { on: 2, now: ['2@source'], wait: '@source' });
     s += w.paper(652, 204, 532, 196, 'The sources that the search found', '#8DA3C4', { on: 2, now: ['2@nobody'], wait: '@names' }) + w.txt(678, 304, 'late-fees.md#0', { on: 2, wait: '@names' }) + w.txt(678, 344, 'late-fees.md#1', { on: 2, wait: L(2, '@names') + 150 }) + w.txt(1158, 384, 'no #9', { on: 2, now: ['2@nobody'], wait: '@nobody' }, { a: 'end', s: w.BAD.s });
-    s += k.duo(X, 430, 532, 'The check in the code', 'It sees the wrong source, and refuses', { on: 3, now: ['3@check', '3@refuses'], wait: '@check' }, '#7FA487', 0, { on: 3, wait: '@refuses' }) + k.duo(652, 430, 532, 'The customer', 'A simple question, and no help', { on: 4, now: ['4@customer'], wait: '@customer' }, CLAY, 0, { on: 4, wait: '@simple' });
+    s += k.duoI('source', X, 430, 532, 'The check in the code', 'It sees the wrong source: refused', { on: 3, now: ['3@check', '3@refuses'], wait: '@check' }, 0, { on: 3, wait: '@refuses' }) + k.duoI('person', 652, 430, 532, 'The customer', 'A simple question, and no help', { on: 4, now: ['4@customer'], wait: '@customer' }, 0, { on: 4, wait: '@simple' });
     s += part(k.small(X, 574, 'The source names are examples'), KP({ on: 2, wait: '@names' }));
     return { s: s, dy: 2 };
   };

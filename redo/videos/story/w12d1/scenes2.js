@@ -7,8 +7,8 @@
   S[9] = function () {
     var s = '';
     s += w.who('Zoe', 640, 420, 2.4, { on: 0, off: '1@ai', now: ['1@zoe'] });
-    s += w.card(X, 116, 470, ['When is my bill due?'], { on: 1, now: ['2@bill'], wait: '@ai' }, BL) + w.ar('M576,146 H644', [656, 146], { on: 2, wait: '@query' }) + w.block(668, 112, 250, 68, 'A query', '#E3EFE3', '#7FA487', { on: 2, now: ['2@query'], wait: '@query' }, 'data') + w.ok(944, 146, { on: 2, wait: '@always' }) + w.txt(972, 154, 'always right', { on: 2, wait: '@always' });
-    s += w.card(X, 212, 470, ['Why did my payment fail?'], { on: 1, now: ['3@payment'], wait: L(1, '@ai') + 250 }, PL) + w.ar('M576,242 H644', [656, 242], { on: 3, wait: '@model' }) + w.block(668, 208, 250, 68, 'A model', '#ECE4F6', '#84749B', { on: 3, now: ['3@model'], wait: '@model' }, 'model') + w.txt(944, 250, 'with the rules', { on: 3, wait: '@rules' });
+    s += w.card(X, 116, 470, ['When is my bill due?'], { on: 1, now: ['2@bill'], wait: '@ai' }, BL) + w.ar('M576,146 H644', [656, 146], { on: 2, wait: '@query' }) + w.block(668, 112, 250, 68, 'A query', '#E3EFE3', '#7FA487', { on: 2, now: ['2@query'], wait: '@query' }, 'database') + w.ok(944, 146, { on: 2, wait: '@always' }) + w.txt(972, 154, 'always right', { on: 2, wait: '@always' });
+    s += w.card(X, 212, 470, ['Why did my payment fail?'], { on: 1, now: ['3@payment'], wait: L(1, '@ai') + 250 }, PL) + w.ar('M576,242 H644', [656, 242], { on: 3, wait: '@model' }) + w.block(668, 208, 250, 68, 'A model', '#ECE4F6', '#84749B', { on: 3, now: ['3@model'], wait: '@model' }, 'llm') + w.txt(944, 250, 'with the rules', { on: 3, wait: '@rules' });
     s += w.paper(X, 316, 1088, 292, 'The canvas: nine fields', NAVY, { on: 4, now: ['4@canvas'], wait: '@page' });
     ['Problem', 'Users', 'Job', 'Data', 'Approach'].forEach(function (n, i) { s += w.txt(X + 26 + i * 212, 418, n, { on: 4, wait: L(4, '@nine') + i * 90 }, { c: 'k' }); });
     [['Risks', 'What does a mistake cost?', 6, '@wrong'], ['A person', 'Who checks it?', 6, '@checks'], ['Cost', 'What does one answer cost?', 7, '@cost'], ['Upkeep', 'Who tests it again?', 7, '@tests']].forEach(function (r, i) { s += w.block(X + 26 + (i % 2) * 530, 442 + Math.floor(i / 2) * 80, 506, 66, '', '#F6EFDF', '#CDB88E', { on: 5, now: [r[2] + r[3]], wait: L(5, '@four') + i * 160 }) + w.txt(X + 48 + (i % 2) * 530, 483 + Math.floor(i / 2) * 80, r[0], { on: 5, wait: L(5, '@four') + i * 160 }, B) + w.txt(X + 180 + (i % 2) * 530, 483 + Math.floor(i / 2) * 80, r[1], { on: r[2], wait: r[3] }); });
@@ -28,12 +28,13 @@
 
   // step 11: a goal with no number
   S[11] = function () {
+    k.dir = 'bill-app';
     var s = '', W = 1088, U = W - 24;
     s += w.ide(X, 108, W, 168, 'SCOPE.md', { on: 0, now: ['1@goal'] }) + w.src(X + 12, 194, U, 14, '- System: fast answers', { on: 1, now: ['1@fast', '4@goal'], wait: '@fast' }, 'del') + w.src(X + 12, 236, U, 15, '- System: p95 under 4 seconds per turn', { on: 5, now: ['5@under', '5@four'], wait: '@changes' }, 'add');
     s += w.txt(X, 336, 'The demo', { on: 2, wait: '@demo' }, B) + part('<rect x="250" y="310" width="640" height="38" rx="10" fill="#8DA3C4"/>', KP({ on: 2, wait: '@nine' })) + w.txt(910, 338, '9 seconds', { on: 2, now: ['2@nine'], wait: '@nine' }, B) + w.txt(1060, 338, 'Fast?', { on: 2, now: ['2@fast'], wait: '@fast' }, { s: w.bold + ';fill:' + BAD });
-    s += w.term(X, 376, W, 226, 'Terminal of Zoe', { on: 3, now: ['3@script'], wait: '@script' }) + w.cmd(X + 12, 452, U, '$ python helper/scope_lint.py', { on: 3, now: ['3@runs'], wait: '@runs' }) + w.cmd(X + 12, 490, U, 'FAIL  Success metric has no number: - System: fast answers', { on: 4, now: ['4@fail'], wait: '@fail' }, 1) + w.cmd(X + 12, 532, U, '$ python helper/scope_lint.py', { on: 6, wait: '@runs' }) + w.cmd(X + 12, 572, U, 'PASS  SCOPE.md: 3 jobs, scope looks testable', { on: 6, now: ['6@pass'], wait: '@pass' });
+    s += w.term(X, 376, W, 226, 'Terminal of Zoe', { on: 3, now: ['3@script'], wait: '@script' }) + w.typ('ty11a', X + 12, 452, U, '$ uv run python helper/scope_lint.py', { on: 3, now: ['3@runs'], wait: '@script' }, L(3, '@script', 60), 45) + w.cmd(X + 12, 490, U, '<tspan fill="#FFA39A">FAIL  Success metric has no number: - System: fast answers</tspan>', { on: 4, now: ['4@fail'], wait: '@fail' }, 1) + w.typ('ty11b', X + 12, 532, U, '$ uv run python helper/scope_lint.py', { on: 6, wait: 0 }, L(6, '@she'), 45) + w.cmd(X + 12, 572, U, 'PASS  SCOPE.md: 3 jobs, scope looks testable', { on: 6, now: ['6@pass'], wait: '@pass' });
     s += w.ltag('p95: 95 of 100 answers are faster', X, 630, { on: 5, now: ['5@ninety'], wait: '@ninety' }) + w.ltag('A test can say yes or no', 640, 630, { on: 7, now: ['7@yes'], wait: '@test' });
-    return { s: s, dy: -6 };
+    return k.typed({ s: s, dy: -6 }, 7);
   };
 
   // step 12: three levels, and the guardrails
@@ -49,9 +50,11 @@
 
   // step 13: broken on purpose
   S[13] = function () {
+    k.dir = 'bill-app';
     var s = '', W = 1088, U = W - 24;
-    s += w.term(X, 108, W, 262, 'Terminal of Zoe', { on: 0, now: ['1@script'] });
-    [['# two more jobs', 'FAIL  Jobs: 5 numbered jobs (want 1 to 3)', 2, '@adds', '@fail'], ['# no guardrail', 'FAIL  Success metrics: add a \'- Guardrail:\' line', 3, '@takes', '@fails'], ['# a full card number', 'FAIL  a full card number appears in the file; keep only the last 4 digits', 4, '@writes', '@fails']].forEach(function (r, i) { var y = 184 + i * 62; s += w.cmd(X + 12, y, U, r[0], { on: r[2], wait: r[3] }) + w.cmd(X + 12, y + 30, U, r[1], { on: r[2], now: [r[2] + r[4]], wait: r[4] }, 1); });
+    // the last run of step 11 stands here until she breaks the file
+    s += w.term(X, 108, W, 262, 'Terminal of Zoe', { on: 0, now: ['1@script'] }) + w.cmd(X + 12, 184, U, '$ uv run python helper/scope_lint.py', { on: 0, off: '1@purpose+900', now: [] }) + w.cmd(X + 12, 224, U, 'PASS  SCOPE.md: 3 jobs, scope looks testable', { on: 0, off: '1@purpose+900', now: [] });
+    [['# two more jobs', 'FAIL  Jobs: 5 numbered jobs (want 1 to 3)', 2, '@adds', '@fail'], ['# no guardrail', 'FAIL  Success metrics: add a \'- Guardrail:\' line', 3, '@takes', '@fails'], ['# a full card number', 'FAIL  a full card number appears in the file; keep only the last 4 digits', 4, '@writes', '@fails']].forEach(function (r, i) { var y = 184 + i * 62; s += w.cmd(X + 12, y, U, r[0], { on: r[2], wait: r[3] }) + w.cmd(X + 12, y + 30, U, '<tspan fill="#FFA39A">' + r[1] + '</tspan>', { on: r[2], now: [r[2] + r[4]], wait: r[4] }, 1); });
     s += w.txt(X, 430, 'Does the script find a bad scope?', { on: 1, off: 2, now: [], wait: '@find' }, B) + w.txt(X, 472, 'Zoe breaks SCOPE.md on purpose', { on: 1, off: 2, now: ['1@breaks'], wait: '@breaks' });
     s += w.txt(X, 430, 'Not in the project', { on: 5, wait: '@data' }, { s: w.bold + ';fill:' + BAD });
     [['Documents of an employer', '@documents'], ['Real customers', '@customers'], ['Real cards', '@cards']].forEach(function (r, i) { s += w.no(X + 14 + [0, 400, 700][i], 474, { on: 6, wait: r[1] }) + w.txt(X + 42 + [0, 400, 700][i], 482, r[0], { on: 6, now: ['6' + r[1]], wait: r[1] }); });
@@ -75,10 +78,10 @@
     var s = '', G = { x: 460, y: 216, rx: -13, ry: -8 }, on = function (x) { return st.on(G, { x: x, y: 2, z: -14 }); };
     s += w.txt(X, 134, 'The scope of Zoe', { on: 0 }, B) + w.txt(862, 134, 'Out of scope', { on: 3, wait: '@left' }, B) + ['Refunds', 'A voice', 'More agents'].map(function (n, i) { return w.txt(862, 180 + i * 38, n, { on: 3, now: [], wait: L(3, '@left') + i * 160 }, { c: 'k' }); }).join('');
     s += w.ltag('Each goal has a number', X, 358, { on: 3, now: ['3@number'], wait: '@goal' }) + w.txt(700, 322, 'writes', { on: 2, now: ['2@change'], wait: '@change' }, { a: 'middle', s: w.bold });
-    s += w.chip(470, 358, 320, 'PASS  SCOPE.md: 3 jobs', { on: 4, now: ['4@pass'], wait: '@pass' }) + w.ltag('First commit', 862, 358, { on: 4, now: ['4@commit'], wait: '@commit' });
+    s += w.chip(470, 358, 320, 'PASS  SCOPE.md: 3 jobs', { on: 4, now: ['4@pass'], wait: '@pass' }) + part(k.label(0, 358, 'First commit', null, { left: 862, icon: 'commit' }), { on: 4, now: ['4@commit'], wait: '@commit' });
     s += w.paper(X, 416, 1088, 196, 'Your turn', NAVY, { on: 6, now: [], wait: 0 });
     [['Write all your ideas', 'And keep three', 6, '@write', '@keep'], ['Write the scope', 'And run the script', 7, '@write', '@run'], ['Break it on purpose', 'Does it find the fault?', 7, '@break', '@purpose']].forEach(function (r, i) { var x = 124 + i * 362; s += h.num(x + 14, 522, i + 1, { on: r[2], wait: r[3] }) + w.txt(x + 44, 530, r[0], { on: r[2], wait: r[3] }, B) + w.txt(x + 44, 568, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); });
-    var D = k.blocks('w16', [{ k: 'g', glass: 1, w: 720, h: 118, d: 62, p: G, b: 0 }, { k: 'a', t: 'Answer', w: 204, h: 80, c: 'violet', fs: 29, d: 40, p: on(-228), b: 0, hop: [[2, L(2, '@three')]] }, { k: 'b', t: 'Look up', w: 204, h: 80, c: 'sky', fs: 29, d: 40, p: on(0), b: 0, hop: [[2, L(2, '@three', 150)]] }, { k: 'd', t: 'Prepare', w: 204, h: 80, c: 'mint', fs: 29, d: 40, p: on(228), b: 0, hop: [[2, L(2, '@only')]] }], { on: 0 }, [2600, '40% 35%']);
+    var D = k.blocks('w16', [{ k: 'g', glass: 1, w: 720, h: 118, d: 62, p: G, b: 0 }, { k: 'a', t: k.signed('answer', 'Answer', 30), w: 204, h: 80, c: 'violet', fs: 29, d: 40, p: on(-228), b: 0, hop: [[2, L(2, '@three')]] }, { k: 'b', t: k.signed('database', 'Look up', 30), w: 204, h: 80, c: 'sky', fs: 29, d: 40, p: on(0), b: 0, hop: [[2, L(2, '@three', 150)]] }, { k: 'd', t: k.signed('cost', 'Prepare', 30), w: 204, h: 80, c: 'mint', fs: 29, d: 40, p: on(228), b: 0, hop: [[2, L(2, '@only')]] }], { on: 0 }, [2600, '40% 35%']);
     return { s: s + D.s, dy: 2, go: D.all(7) };
   };
 })();

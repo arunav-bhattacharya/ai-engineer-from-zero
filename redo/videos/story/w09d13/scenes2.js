@@ -69,9 +69,9 @@ s += u.duo(X, 534, W, 'No file, and the skill alone', 'The ranges overlap a lot:
 
   // step 15: three gates in front of a paid run
   S[15] = function () {
-    var s = '', G = [P(430, 250, 20, { ry: -24 }), P(700, 250, 20, { ry: -24 }), P(970, 250, 20, { ry: -24 })], A = [P(196, 254), P(566, 254), P(836, 254), P(1106, 254)], N = [['The budget', 'Somebody approves it', 2, '@budget', '@approve'], ['The version', 'Write it down', 3, '@version', '@write'], ['The same plan', 'Tasks, tests, repeats', 4, '@same', '@tasks']];
+    var s = '', G = [P(398, 250, 20, { ry: -24 }), P(680, 250, 20, { ry: -24 }), P(962, 250, 20, { ry: -24 })], A = [P(196, 254), P(541, 254), P(823, 254), P(1106, 254)], N = [['The budget', 'Somebody approves it', 2, '@budget', '@approve'], ['The version', 'Write it down', 3, '@version', '@write'], ['The same plan', 'Tasks, tests, repeats', 4, '@same', '@tasks']];
     N[2][3] = '@keep';
-    s += v.scene(v.shade('a4s', 980, 44, .12) + G.map(function (p, i) { return v.glass('a4g' + i, 96, 250, '', { d: 80, r: 24, e: 8 }); }).join('') + v.solid('a4r', 'Paid agent', 176, 90, 'violet', { d: 50, fs: 26 }), { on: 0 }, 'a4cam', [2600, '50% 36%']);
+    s += v.scene(v.shade('a4s', 980, 44, .12) + G.map(function (p, i) { return v.glass('a4g' + i, 96, 250, '', { d: 80, r: 24, e: 8 }); }).join('') + v.solid('a4r', k.signed('agent', 'Paid agent', 26), 184, 90, 'violet', { d: 50, fs: 26 }), { on: 0 }, 'a4cam', [2600, '50% 36%']);
     s += N.map(function (q, i) { return u.duo(X + i * 372, 406, 344, (i + 1) + '. ' + q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, NAVY, { on: q[2], wait: q[4] }); }).join('');
     s += u.duo(X, 526, W, 'First the full plan with a small model', 'A fault in the plan costs nothing there', { on: 5, now: ['5@small', '5@fault'], wait: '@small' }, GREEN);
     return { s: s, dy: 2, go: u.stage([['a4s', up(1, { x: 700, y: 384, z: -200 })], ['a4r', function (n) { return n ? A[Math.min(3, Math.max(0, n - 1))] : 0; }]].concat(G.map(function (p, i) { return ['a4g' + i, up(1, p)]; })), {
@@ -82,8 +82,8 @@ s += u.duo(X, 534, W, 'No file, and the skill alone', 'The ranges overlap a lot:
 
   // step 18: the whole picture
   S[18] = function () {
-    var s = '', Q = [P(214, 214), P(498, 214), P(782, 214), P(1066, 214)], N = [['4 settings', 'sky', 2, '@four'], ['Hidden tests', 'violet', 3, '@hidden'], ['The record', 'sand', 3, '@record'], ['The ranges', 'mint', 4, '@range']], U = ['The same tasks', 'They decide', 'One line for a trial', 'What you can say'];
-    s += v.scene(N.map(function (q, i) { return v.solid('c7a' + i, q[0], 216, 116, q[1], { d: 76, fs: 28, r: 24 }); }).join(''), { on: 1 }, 'c7cam', [2600, '50% 34%']);
+    var s = '', Q = [P(214, 214), P(498, 214), P(782, 214), P(1066, 214)], N = [['4 settings', 'sky', 2, '@four', 'settings'], ['Hidden tests', 'violet', 3, '@hidden', 'test'], ['The record', 'sand', 3, '@record', 'log'], ['The ranges', 'mint', 4, '@range']], U = ['The same tasks', 'They decide', 'One line for a trial', 'What you can say'];
+    s += v.scene(N.map(function (q, i) { return v.solid('c7a' + i, q[4] ? k.signed(q[4], q[0], 26) : q[0], i === 1 ? 224 : 216, 116, q[1], { d: 76, fs: 28, r: 24 }); }).join(''), { on: 1 }, 'c7cam', [2600, '50% 34%']);
     s += [0, 1, 2].map(function (i) { return t.right([338, 622, 906][i], [378, 662, 946][i], 214, { on: N[i + 1][2], wait: N[i + 1][3] }); }).join('') + N.map(function (q, i) { return t.tag(U[i], [214, 498, 782, 1066][i], 314, { on: q[2], now: [q[2] + q[3]], wait: q[3] }); }).join('');
     s += part(k.paper(X, 372, W, 196, '', NAVY) + text(X + 28, 414, 'Your turn: one file that you wrote for your agent', B) + '<path class="rule" d="M' + (X + 28) + ',432 H' + (X + W - 28) + '"/>', KP({ on: 5, wait: 0 }));
     s += t.txt(X + 28, 482, '1. Write six tasks with hidden tests', { on: 6, wait: '@write' }) + t.txt(X + 28, 532, '2. Run them with the file and without it, three times each', { on: 6, wait: '@run' });

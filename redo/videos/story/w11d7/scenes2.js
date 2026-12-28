@@ -5,11 +5,11 @@
 
   // step 9: the card as a tray that gets full
   S[9] = function () {
-    var P = { x: 640, y: 230, rx: -12 }, W = 1060, H = 224, F = { d: 56, r: 16, fs: 25 }, items = [{ k: 'm', t: 'The model', sub: 'One time', w: 330, h: 126, c: 'slate', f: { d: 60, r: 18, fs: 28 }, x: -344, y: 26, z: -12, up: 150, path: [[1, 'drop', L(1, '@numbers', 0), 760], [5, 'hop', L(5, '@model', 0)]] }], i;
+    var P = { x: 640, y: 230, rx: -12 }, W = 1060, H = 224, F = { d: 56, r: 16, fs: 25 }, items = [{ k: 'm', t: k.signed('llm', 'The model', 30), sub: 'One time', w: 330, h: 126, c: 'slate', f: { d: 60, r: 18, fs: 28 }, x: -344, y: 26, z: -12, up: 150, path: [[1, 'drop', L(1, '@numbers', 0), 760], [5, 'hop', L(5, '@model', 0)]] }], i;
     for (i = 0; i < 4; i++) items.push({ k: 'c' + i, t: 'Notes', sub: 'Customer ' + (i + 1), w: 132, h: 126, c: 'sky', f: F, x: -96 + i * 142, y: 26, z: -12, up: 150, path: [[2, 'drop', L(2, '@customer', 0) + i * 260, 700], [4, 'out', L(4, '@long', 100) + i * 60]] });
     items.push({ k: 'x', t: 'Notes of one customer', sub: 'A very long text', w: 560, h: 126, c: 'clay', f: { d: 56, r: 16, fs: 27 }, x: 118, y: 26, z: -12, dx: 300, path: [[4, 'slide', L(4, '@long', -400), 760], [5, 'out', 40]] });
     for (i = 0; i < 4; i++) items.push({ k: 'd' + i, t: 'Notes', sub: 'Customer ' + (i + 1), w: 132, h: 126, c: 'sky', f: F, x: -96 + i * 142, y: 26, z: -12, up: 150, path: [[5, 'drop', L(5, '@notes', 0) + i * 120, 640]] });
-    var d = k.d3({ id: 'k9', P: P, W: W, H: H, g: { d: 84 }, title: 'The memory of the card', items: items, cam: [2600, '50% 34%'] }), s = d.s;
+    var d = k.d3({ id: 'k9', P: P, W: W, H: H, g: { d: 84 }, title: k.signed('gpu', 'The memory of the card', 26), items: items, cam: [2600, '50% 34%'] }), s = d.s;
     s += t.duo(96, 390, 532, 'KV cache', 'The notes on each token of the text', { on: 2, now: ['2@notes', '3@cache'], wait: '@notes' }, '#8DA3C4', 0, { on: 2, wait: '@token' }) + t.duo(652, 390, 532, 'It grows with the length', 'One long text can take ten places', { on: 3, now: ['3@length', '4@ten'], wait: '@grow' }, RED, 0, { on: 4, wait: '@ten' });
     s += t.duo(96, 498, 1088, 'Memory = the model + the notes of each customer', 'All customers at the same time', { on: 5, now: ['5@add'], wait: '@add' }, NAVY, 0, { on: 5, wait: '@same' });
     return { s: s, dy: 6, go: d.go };
@@ -20,22 +20,23 @@
     var s = '', X = 96, bar = function (y, n, c, tx, sub, val, b, wd, now) { return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 14) + '" width="1068" height="66" rx="10"/>' + text(X + 28, y + 12, tx, B) + text(X + 28, y + 40, sub, t.GREY) + '<rect x="470" y="' + (y + 2) + '" width="500" height="34" rx="17" fill="#EEF2F9"/><rect x="470" y="' + (y + 2) + '" width="' + n + '" height="34" rx="17" fill="' + c + '"/>' + text(1160, y + 27, val, { a: 'end', s: 'font-weight:650' }), KP({ on: b, now: now, wait: wd })); };
     s += t.ide(X, 106, 1088, 122, 'config.json and a pencil', { on: 1, now: ['1@hand', '1@settings'], wait: 0 }) + t.src(X + 12, 194, 1064, 0, '"num_hidden_layers": ' + C.n('34') + ',  "num_key_value_heads": ' + C.n('4') + ',  "head_dim": ' + C.n('256'), { on: 1, off: '2@formula', now: ['1@numbers'], wait: '@numbers' }) + t.src(X + 12, 194, 1064, 0, 'notes = ' + C.n('2') + ' × layers × heads × head size × bytes × tokens', { on: 2, now: ['2@formula'], wait: '@formula' });
     s += t.paper(X, 248, 1088, 216, 'Notes for one customer, with 32,768 tokens', NAVY, { on: 2, now: [], wait: '@long' }) + bar(326, 480, '#DDA08F', 'Each layer: the full text', '34 layers', '4,352 MiB', 3, '@four', ['3@four']) + bar(398, 83, '#8CC7A4', 'Most layers: a window', '5 full, 29 with 1,024 tokens', '756 MiB', 5, '@less', ['5@less']);
-    s += t.duo(X, 486, 532, 'A window', 'Only the last part of the text', { on: 4, now: ['4@window'], wait: '@last' }, '#8DA3C4', 0, { on: 4, wait: '@part' }) + t.duo(652, 486, 532, 'A card with 24 GB', '19 customers, and not 3', { on: 6, now: ['6@nineteen'], wait: '@card' }, '#7FA487', t.G, { on: 6, wait: '@nineteen' });
+    s += t.duo(X, 486, 532, 'A window', 'Only the last part of the text', { on: 4, now: ['4@window'], wait: '@last' }, '#8DA3C4', 0, { on: 4, wait: '@part' }) + k.duoI('gpu', 652, 486, 532, 'A card with 24 GB', '19 customers, and not 3', { on: 6, now: ['6@nineteen'], wait: '@card' }, t.G, { on: 6, wait: '@nineteen' });
     s += t.note(1184, 614, 'Gemma 3 4B in 16 bits, weights 8.6 GB. Calculated, with no other needs', { on: 6, wait: '@card' }, 'end');
     return { s: s, dy: 0 };
   };
 
   // step 11: the list of the vendor, and the search in the code
   S[11] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 1088, CC = [X + 30, X + 430, X + 730];
     s += t.grid(X, 106, W, 52, 62, CC, [['The page of the vendor', { on: 1, wait: '@page' }], ['It stops', { on: 1, wait: '@shutdowns' }], ['New name', { on: 2, wait: '@new' }]], [
       [['gpt-4o', { on: 2, wait: '@name' }, B, 370], ['January 14, 2027', { on: 2, wait: '@date' }], ['gpt-6-luna', { on: 2, wait: '@new' }]],
       [['gpt-4.1', { on: 2, now: ['3@label'], wait: '@name' }, B, 370], ['January 14, 2027', { on: 2, now: ['3@january', '4@date'], wait: '@date' }], ['gpt-6-luna', { on: 2, wait: '@new' }]],
       [['Fine-tuning by yourself', { on: 2, wait: '@name' }, B, 370], ['December 15, 2026', { on: 2, wait: '@date' }], ['none', { on: 2, wait: '@new' }]]], { on: 0 });
-    s += t.term(X, 370, W, 104, 'Terminal', { on: 3, now: ['3@code'], wait: 0 }) + t.cmd(X + 12, 454, W - 24, '$ grep -rn "gpt-4.1" src/     src/label_job.py:12: MODEL = "gpt-4.1"', { on: 3, now: ['3@label'], wait: '@names' }, 1);
-    s += t.duo(X, 494, 532, 'A small test looks each week', 'Is one of our names on the list?', { on: 4, now: ['4@test'], wait: '@test' }, '#7FA487', 0, { on: 4, wait: '@list' }) + t.duo(652, 494, 532, 'Your own model has no such date', 'But the updates are your work', { on: 5, now: ['5@own', '5@updates'], wait: '@own' }, NAVY, 0, { on: 5, wait: '@updates' });
-    s += t.note(1184, 622, 'Three rows of the list of OpenAI, December 2026', { on: 2, wait: '@date' }, 'end');
-    return { s: s, dy: 0 };
+    s += t.term(X, 364, W, 132, 'Terminal', { on: 3, now: ['3@code'], wait: 0 }) + t.typ('ty11', X + 12, 434, W - 24, '$ grep -rn "gpt-4.1" src/', { on: 3, now: [], wait: 0 }, L(3, '@looks', 0), 45) + t.cmd(X + 12, 472, W - 24, '<tspan fill="#FFA39A">src/label_job.py:12:MODEL = "gpt-4.1"</tspan>', { on: 3, now: ['3@label'], wait: '@model' }, 1);
+    s += k.duoI('test', X, 512, 532, 'A small test looks each week', 'Is one of our names on the list?', { on: 4, now: ['4@test'], wait: '@test' }, 0, { on: 4, wait: '@list' }) + k.duoI('llm', 652, 512, 532, 'Your own model has no such date', 'But the updates are your work', { on: 5, now: ['5@own', '5@updates'], wait: '@own' }, 0, { on: 5, wait: '@updates' });
+    s += t.note(1184, 636, 'Three rows of the list of OpenAI, December 2026', { on: 2, wait: '@date' }, 'end');
+    return k.typed({ s: s, dy: 0 }, 5);
   };
 
   // step 12: the track with its files, and the crash
@@ -75,7 +76,7 @@
   S[15] = function () {
     var s = '', X = 96, W = 1088;
     s += t.paper(X, 110, W, 330, 'The label job: do we need our own model?', NAVY, { on: 1, now: ['1@page'], wait: 0 });
-    [['1. How good?', '40 of 48 labels right', 2, '@forty', '#2F6FD6'], ['2. How fast?', 'First word after 0.09 seconds, with a short prompt', 3, '@hundredths', '#7A62B5'], ['3. How long?', 'The model of the vendor stops in January', 4, '@stops', '#3E8A5E']].forEach(function (q, i) { s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (182 + i * 58) + '" width="' + (W - 28) + '" height="50" rx="9"/><circle cx="' + (X + 40) + '" cy="' + (207 + i * 58) + '" r="8" fill="' + q[4] + '"/>' + text(X + 62, 215 + i * 58, q[0], B) + text(X + 290, 215 + i * 58, q[1]), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })); });
+    [['1. How good?', '40 of 48 labels right', 2, '@forty', 'test'], ['2. How fast?', 'First word after 0.09 seconds, with a short prompt', 3, '@hundredths', 'clock'], ['3. How long?', 'The model of the vendor stops in January', 4, '@stops', 'schedule']].forEach(function (q, i) { s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (182 + i * 58) + '" width="' + (W - 28) + '" height="50" rx="9"/>' + k.known(q[4], X + 40, 207 + i * 58, 32) + text(X + 68, 215 + i * 58, q[0], B) + text(X + 290, 215 + i * 58, q[1]), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })); });
     s += part(text(X + 62, 400, 'Yes: the label job moves to our own model before January 14', { s: 'font-weight:650;fill:' + GREEN }), KP({ on: 4, now: ['4@moves'], wait: '@moves' })) + t.ok(X + 40, 392, { on: 4, wait: '@moves' });
     s += t.duo(X, 466, 532, 'Your turn: close the lesson', 'Write three lines for your own app', { on: 5, now: ['5@turn', '5@write'], wait: '@turn' }, '#7FA487', 0, { on: 5, wait: '@write' }) + t.duo(652, 466, 532, 'One number is missing?', 'You know which screen to open', { on: 6, now: ['6@missing'], wait: '@missing' }, '#8DA3C4', 0, { on: 6, wait: '@screen' });
     return { s: s, dy: 14 };

@@ -15,37 +15,40 @@
       if (r.a) s += part(text(LX + 62, y + 80, QS[i][1], { c: 'k' }) + k.tick(LX + LW - 29, y + 72), KP({ on: r.a[0], wait: r.a[1] })); });
     return s;
   }
+  var red = function (s) { return '<tspan fill="#FFA39A">' + s + '</tspan>'; };
   var DONE = { q: z, a: z };
 
   // step 11: one command makes the GIF again
   S[11] = function () {
+    k.dir = 'bill-app';
     var s = list([{ now: ['2@one'], q: [2, '@one'], a: [4, '@new'] }, {}, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); }, P1 = { x: PX + 110, y: 470, rx: -10, ry: -12 }, P2 = { x: PX + 480, y: 470, rx: -10, ry: -12 };
     s += w.ide(PX, 106, PW, 146, 'agent.py', { on: 1, now: ['1@changes'], wait: '@changes' }, 'the reply') + w.src(PX + 12, 184, PW - 24, 88, C.s('"I set up the payment."'), { on: 1, now: [], wait: '@reply' }, 'del') + w.src(PX + 12, 224, PW - 24, 88, C.s('"Paid on the due date, June 24."'), { on: 1, now: [], wait: '@helper' }, 'add');
-    s += w.term(PX, 268, PW, 132, 'Terminal', { on: 3, now: [], wait: '@resets' }) + l(342, '$ uv run python -m helper.fakedata', { on: 3, now: ['3@resets'], wait: '@resets' }) + l(380, '$ vhs helper/demo/demo.tape', { on: 3, now: ['3@plays', '4@command'], wait: '@plays' });
+    s += w.term(PX, 268, PW, 140, 'Terminal', { on: 3, now: [], wait: '@again' }) + w.typ('ty11a', PX + 12, 342, PW - 24, '$ uv run python -m helper.fakedata', { on: 3, now: ['3@resets'], wait: '@again' }, L(3, '@resets', 0), 44) + w.typ('ty11b', PX + 12, 380, PW - 24, '$ vhs helper/demo/demo.tape', { on: 3, now: ['3@plays', '4@command'], wait: '@then' }, L(3, '@then', 0) + 60, 44);
     s += part(arrow('M' + (PX + 206) + ',470 H' + (PX + 378), [PX + 394, 470], GREEN), { on: 4, cls: 'draw keep', wait: '@one' });
     s += w.pr(PX, 534, PW, 104, 'New reply, new demo', 64, { on: 5, now: ['5@pull'], wait: '@puts' }) + w.txt(PX + 24, 620, 'agent.py, demo.tape, demo.gif', { on: 5, now: ['5@tape'], wait: '@code' });
     s += part(label(0, 590, 'She still looks at it', null, { left: LX }), { on: 4, now: ['4@looks'], wait: '@looks' });
     s += v.scene(v.solid('o11', 'Old GIF', 164, 82, 'clay', { d: 40, fs: 29 }) + v.solid('n11', 'New GIF', 164, 82, 'mint', { d: 40, fs: 29 }), { on: 0 }, 'q11c', d.CAM);
-    return { s: s, dy: 0, go: d.go(5, function (n) { put('o11', n >= 2, P1); put('n11', n >= 4, P2); }, { 2: function () { v.move('o11', true, v.drop(P1, L(2, '@old', 0), 460, 140)); }, 4: function () { v.move('n11', true, v.drop(P2, L(4, '@new', -200), 460, 140)); } }) };
+    return k.typed({ s: s, dy: 0, go: d.go(5, function (n) { put('o11', n >= 2, P1); put('n11', n >= 4, P2); }, { 2: function () { v.move('o11', true, v.drop(P1, L(2, '@old', 0), 460, 140)); }, 4: function () { v.move('n11', true, v.drop(P2, L(4, '@new', -200), 460, 140)); } }) }, 5);
   };
 
   // step 12: the check script, a real run on two files
   S[12] = function () {
+    k.dir = 'demo';      // the folder with the tape, the GIF and the script
     var s = list([DONE, { now: ['1@two'], q: [1, '@two'], a: [5, '@ok'] }, { now: ['2@three'], q: [2, '@three'], a: [6, '@watches'] }, {}]), l = function (y, a, o, c) { return w.cmd(PX + 12, y, PW - 24, a, o, c); };
     s += w.card(PX, 112, PW, ['The limit: 10 megabytes', 'The page must load fast'], { on: 1, off: 2, now: ['1@limit'], wait: '@page' }, NAVY);
-    s += w.term(PX, 106, PW, 184, 'Terminal, first run', { on: 2, now: [], wait: '@script' }) + l(180, '$ python preflight.py demo.gif', { on: 2, now: ['2@runs'], wait: '@runs' }) + l(222, 'FIX  demo.gif is 12.0 MB', { on: 3, now: ['3@twelve'], wait: '@twelve' }) + l(262, 'FIX  demo.tape:34 looks like a key.', { on: 3, now: ['3@line'], wait: '@line' });
+    s += w.term(PX, 106, PW, 184, 'Terminal, first run', { on: 2, now: [], wait: '@private' }) + w.typ('ty12', PX + 12, 180, PW - 24, '$ uv run python preflight.py demo.gif', { on: 2, now: ['2@runs'], wait: '@private' }, L(2, '@runs', 0), 45) + l(222, red('FIX  demo.gif is 12.0 MB'), { on: 3, now: ['3@twelve'], wait: '@twelve' }, 1) + l(262, red('FIX  demo.tape:34 looks like a key.'), { on: 3, now: ['3@line'], wait: '@line' }, 1);
     s += w.card(PX, 306, 302, ['The key', 'Deleted, and replaced'], { on: 4, now: ['4@key', '4@replaces'], wait: '@deletes' }, BAD) + w.card(PX + 316, 306, 302, ['The size', 'Shorter waits'], { on: 4, now: ['4@waits'], wait: '@cuts' }, NAVY);
     s += w.term(PX, 418, PW, 112, 'Terminal, second run', { on: 5, now: [], wait: 0 }) + l(496, 'OK  demo.gif, 3.0 MB, scripts clean', { on: 5, now: ['5@ok'], wait: '@says' });
     s += w.card(PX, 546, PW, ['The script reads only text', 'Zoe watches the full recording herself'], { on: 5, now: ['5@text', '6@herself'], wait: '@reads' }, GREEN);
     s += w.note(LX, 582, 'Real output, made shorter', { on: 2, wait: '@runs' });
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 13: the live demo with a second plan
   S[13] = function () {
     var s = list([DONE, DONE, DONE, { now: ['1@four'], q: [1, '@what'], a: [7, '@video'] }]), ROW = function (y, a, b, on, wt, ok) { return part('<rect class="hl" x="' + (PX + 12) + '" y="' + (y - 28) + '" width="' + (PW - 24) + '" height="40" rx="8"/>' + (ok ? k.tick : k.xmark)(PX + 36, y - 7) + text(PX + 60, y, a, B) + text(PX + PW - 24, y, b, { a: 'end' }), KP({ on: on, now: [on + wt], wait: wt })); };
     s += w.paper(PX, 106, PW, 224, 'Ten minutes before the call', NAVY, { on: 2, now: [], wait: '@ten' }) + ROW(204, 'Reset the data', 'the same bills', 2, '@resets', 1) + ROW(254, 'Wake the server', 'one request to /health', 3, '@wakes', 1) + ROW(304, 'Open the video', 'in a second tab', 4, '@video', 1);
-    s += w.paper(PX, 346, PW, 190, 'The trace of this answer', '#8793AC', { on: 6, now: [], wait: '@trace' }) + ROW(446, 'Find the bill', '0.3 s', 6, '@see', 1) + ROW(496, 'Ask the model', 'no reply after 10 s', 6, '@stopped', 0);
+    s += w.paper(PX, 346, PW, 190, 'The trace of this answer', '#8793AC', { on: 6, now: [], wait: '@trace' }) + part(k.known('trace', PX + PW - 42, 377, 34), KP({ on: 6, now: [], wait: '@trace' })) + ROW(446, 'Find the bill', '0.3 s', 6, '@see', 1) + ROW(496, 'Ask the model', 'no reply after 10 s', 6, '@stopped', 0);
     s += w.card(PX, 552, PW, ['Then the same scene in the video', 'Kate saw all three scenes'], { on: 7, now: ['7@video', '7@saw'], wait: '@scene' }, GREEN);
     s += part(label(0, 590, 'No answer: ten seconds, no more', null, { left: LX }), { on: 5, now: ['5@answer', '5@ten'], wait: '@answer' }) + w.note(LX, 640, 'An example call', { on: 5, wait: '@call' });
     return { s: s, dy: 0 };

@@ -23,7 +23,7 @@
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE };
   var PT = ['Data', 'Router', 'Answers', 'Payments', 'Log'], AT = [[2, '@first', 100], [2, '@second', 100], [2, '@each', 200], [2, '@each', -100], [2, '@each', -400]], STEP = 72, GAP = 20, SX = 24, SW = 132;
   var body = function (b, T) {
-    var x = b.x, w = b.w, y = b.y, cmd = function (id, v, s) { return T.g(id, T.row(x, y + v, 36, '<span style="color:#7FB79B">$</span>&nbsp; ' + s, 23, { c: '#E3EAF6' })); };
+    var x = b.x, w = b.w, y = b.y, cmd = function (id, v, s) { return T.g(id, T.row(x, y + v, 36, s, 23, { c: '#E3EAF6' })); };
     return cmd('c0', 0, 'My plan: 5 parts') + PT.map(function (q, i) { return T.g('v' + i, T.row(x + 36, y + 44 + i * 40, 36, q, 22.5, { c: '#8793A8' })) + T.g('u' + i, T.svg(T.tick(x + 14, y + 62 + i * 40, 10)) + T.row(x + 36, y + 44 + i * 40, 36, q, 22.5, { c: '#C5D0E3' }) + T.row(x + w - 100, y + 44 + i * 40, 36, 'works', 22, { c: '#8CCBA9', w: 100, al: 'right' })); }).join('')
       + cmd('c1', 256, 'Last step: connect') + cmd('c2', 298, 'First message') + T.g('er', T.svg(T.box(x, y + 342, w, 46, 9, '#4A2B2B', 0)) + T.row(x + 14, y + 342, 46, 'Stopped after part 1', 22.5, { c: '#F4B3A3', b: 1 }))
       + T.g('zero', T.t(x, y + 414, '<span style="font-size:calc(var(--hk)*46px);font-weight:var(--h2)">0</span>&nbsp; answers', 24, { c: '#E3EAF6' }) + T.t(x, y + 474, 'The demo is tomorrow', 22, { c: '#9FB0CC' }));

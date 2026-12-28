@@ -62,12 +62,13 @@
   };
 
   S[10] = function () {
+    k.dir = 'bill-app';
     var R = [['no file', 5, 'slate', 2, '@no', '@succeed'], ['house rules', 3, 'sky', 3, '@rules', '@it'], ['skill', 11, 'sand', 4, '@skill', '@it'], ['both files', 13, 'mint', 4, '@both', '@files']], X0 = 330, U = 34, v = k.studio, P = function (x, y) { return { x: x, y: y, z: 0, rx: -10, ry: 0 }; }, Y = function (i) { return 318 + i * 68; }, bar = function (i) { return P(X0 + R[i][1] * U / 2, Y(i)); };
-    var s = u.shell(X, 104, W, 3, 'Terminal: 6 tasks, 3 repeats, 4 settings', [['$ uv run python -m coder.local_trials', { on: 1, now: ['1@starts'], wait: '@starts' }], ['none    5 of 18      rules   3 of 18', { on: 2, now: ['2@no', '3@rules'], wait: '@no' }], ['skill  11 of 18      both   13 of 18', { on: 4, now: ['4@skill'], wait: '@skill' }]], { on: 1, wait: 0 });
+    var s = u.shell(X, 104, W, 3, 'Terminal: 6 tasks, 3 repeats, 4 settings', [['', { on: 1, wait: 0 }], ['none    5 of 18      rules   3 of 18', { on: 2, now: ['2@no', '3@rules'], wait: '@no' }], ['skill  11 of 18      both   13 of 18', { on: 4, now: ['4@skill'], wait: '@skill' }]], { on: 1, wait: 0 }) + w.typ('ty10', X + 12, 172, W - 24, '$ uv run python -m coder.local_trials', { on: 1, now: ['1@starts'], wait: 0 }, L(1, '@starts', 0), 45);
     s += R.map(function (r, i) { return t.txt(X, Y(i) + 8, r[0], { on: r[3], wait: r[4] }, B) + t.rect2(X0, Y(i) - 24, 18 * U, 48, { on: r[3], wait: r[4] }) + t.txt(X0 + 18 * U + 24, Y(i) + 8, r[1] + ' of 18', { on: r[3], wait: r[5] }, B); }).join('') + v.scene(R.map(function (r, i) { return v.solid('t0b' + i, '', r[1] * U, 48, r[2], { d: 32, r: 10 }); }).join(''), { on: 1 }, 't0cam', [2600, '50% 60%']);
     s += t.tag('Best, or luck?', 640, 598, { on: 5, now: ['5@luck'], wait: '@luck' }) + t.note(X, 602, 'Real runs, qwen3.5:4b', { on: 1, wait: '@starts' });
     var ac = {}; R.forEach(function (r, i) { var f = ac[r[3]]; ac[r[3]] = function () { if (f) f(); v.move('t0b' + i, true, v.slide(bar(i), u.T(r[3], r[4], 0), 760, -200)); }; });
-    return { s: s, dy: 0, go: u.stage(R.map(function (r, i) { return ['t0b' + i, u.up(r[3], bar(i))]; }), ac, 5) };
+    return k.typed({ s: s, dy: 0, go: u.stage(R.map(function (r, i) { return ['t0b' + i, u.up(r[3], bar(i))]; }), ac, 5) }, 5);
   };
 
   S[13] = function () {

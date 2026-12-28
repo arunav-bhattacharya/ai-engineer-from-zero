@@ -6,16 +6,17 @@
 
   // step 9: the file of the run, the script, the page. Below it the real list
   S[9] = function () {
+    k.dir = 'bill-helper';
     var T = { rx: -11 }, at = function (x) { return Object.assign({ x: x, y: 180, z: 0 }, T); }, F = { d: 50, r: 20, fs: 27 }, s = '';
     var d = k.d3({ id: 'k9', g: 0, cam: [2500, '50% 30%'], items: [
-      { k: 'a', t: 'The last full run', sub: 'A file with the results', w: 320, h: 108, c: 'sky', f: F, at: at(256), up: 130, path: [[2, 'drop', L(2, '@file', 0), 720], [5, 'hop', L(5, '@run', 0)]] },
-      { k: 'b', t: 'A small script', sub: 'readme_check.py', w: 320, h: 108, c: 'violet', f: F, at: at(640), up: 130, path: [[2, 'drop', L(2, '@script', 0), 720], [3, 'hop', L(3, '@script', 0)]] },
-      { k: 'c', t: 'README', sub: 'The table with results', w: 320, h: 108, c: 'mint', f: F, at: at(1024), up: 130, path: [[2, 'drop', L(2, '@page', 0), 720]] }] });
+      { k: 'a', t: k.signed('test', 'The last full run', 30), sub: 'A file with the results', w: 320, h: 108, c: 'sky', f: F, at: at(256), up: 130, path: [[2, 'drop', L(2, '@file', 0), 720], [5, 'hop', L(5, '@run', 0)]] },
+      { k: 'b', t: k.signed('source', 'A small script', 30), sub: 'readme_check.py', w: 320, h: 108, c: 'violet', f: F, at: at(640), up: 130, path: [[2, 'drop', L(2, '@script', 0), 720], [3, 'hop', L(3, '@script', 0)]] },
+      { k: 'c', t: k.signed('document', 'README', 30), sub: 'The table with results', w: 320, h: 108, c: 'mint', f: F, at: at(1024), up: 130, path: [[2, 'drop', L(2, '@page', 0), 720]] }] });
     s += t.duo(96, 136, 532, 'Accuracy: 92%', 'Typed by hand', { on: 1, off: 2, now: ['1@hand'], wait: '@numbers' }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@hand' }) + t.duo(652, 136, 532, 'After the next change', 'Old, and nobody sees it', { on: 1, off: 2, now: ['1@old'], wait: '@after' }, RED, t.BAD, { on: 1, off: 2, wait: '@old' }) + d.s + t.ar('M422,180 H464', [476, 180], { on: 2, wait: '@reads' }) + t.ar('M806,180 H848', [860, 180], { on: 2, wait: '@writes' });
     s += t.term(96, 268, 1088, 226, 'Terminal: our real run, 10 lines, shortened', { on: 3, now: ['3@checks'], wait: 0 });
-    [['$ uv run python helper/readme_check.py', 3, '@same', 0], ['FIX  broken relative link: demo/demo.gif', 4, '@dead', 1], ['FIX  TODO left in line 63', 4, '@gaps', 1], ['FIX  no eval run yet', 4, '@gaps+500', 1]].forEach(function (q, i) { s += t.cmd(108, 352 + i * 38, 1064, q[0], { on: q[1], now: [q[1] + q[2].split('+')[0]], wait: q[2] }, q[3]); });
+    [['$ uv run python helper/readme_check.py', 3, '@same', 0], ['FIX  broken relative link: demo/demo.gif', 4, '@dead', 1], ['FIX  TODO left in line 63', 4, '@gaps', 1], ['FIX  no eval run yet', 4, '@gaps+500', 1]].forEach(function (q, i) { s += i ? t.cmd(108, 352 + i * 38, 1064, '<tspan fill="#FFA39A">' + q[0] + '</tspan>', { on: q[1], now: [q[1] + q[2].split('+')[0]], wait: q[2] }, q[3]) : t.typ('ty9a', 108, 352, 1064, q[0], { on: 3, now: ['3@same'], wait: 0 }, L(3, '@same', 0), 45); });
     s += t.duo(96, 514, 1088, 'A run that is not complete', 'The script does not touch the table', { on: 5, now: ['5@complete'], wait: '@complete' }, RED, 0, { on: 5, wait: '@touch' });
-    return { s: s, dy: 0, go: d.go };
+    return k.typed({ s: s, dy: 0, go: d.go }, 5);
   };
 
   // step 10: one message with two wishes
@@ -46,11 +47,12 @@
 
   // step 12: the clean clone in the terminal
   S[12] = function () {
+    k.dir = 'test';      // the empty folder: the project is copied into it
     var X = 96, s = t.term(X, 106, 700, 366, 'Terminal: an empty folder', { on: 1, now: ['1@folder'], wait: 0 });
-    [['$ git clone YOUR-REPO /tmp/review', 1, '@copy', 0], ['$ uv sync', 2, '@follow', 0], ['$ uv run python -m helper.main "…"', 2, '@line', 0], ['No index yet. Run: uv run python -m rag.ingest', 3, '@index', 1], ['$ uv run python -m rag.ingest', 4, '@command', 0], ['$ uv run python -m helper.main "…"', 4, '@again', 0]].forEach(function (q, i) { s += t.cmd(X + 12, 192 + i * 46, 676, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, q[3]); });
+    [['$ gh repo clone bill-helper .', 1, '@copy', 0, 'ty12a', 42], ['$ uv sync', 2, '@follow', 0], ['$ uv run python -m helper.main "…"', 2, '@line', 0], ['No index yet. Run: uv run python -m rag.ingest', 3, '@index', 1], ['$ uv run python -m rag.ingest', 4, '@command', 0, 'ty12b', 45], ['$ uv run python -m helper.main "…"', 4, '@again', 0]].forEach(function (q, i) { var o = { on: q[1], now: [q[1] + q[2]], wait: q[2] }; s += q[4] ? t.typ(q[4], X + 12, 192 + i * 46, 676, q[0], Object.assign(o, { wait: 0 }), L(q[1], q[2], 0), q[5]) : t.cmd(X + 12, 192 + i * 46, 676, q[3] ? '<tspan fill="#FFA39A">' + q[0] + '</tspan>' : q[0], o, q[3]); });
     s += t.duo(824, 106, 360, 'A clean clone', 'A copy in an empty folder', { on: 1, now: ['1@clean'], wait: '@clean' }, '#8DA3C4', 0, { on: 1, wait: '@clone' }) + t.duo(824, 222, 360, 'Line by line', 'Copy, do not type', { on: 2, now: ['2@line', '2@memory'], wait: '@line' }, NAVY, 0, { on: 2, wait: '@type' }) + t.duo(824, 338, 360, 'The helper stops', 'Its search has no index', { on: 3, now: ['3@stops'], wait: '@stops' }, RED, t.BAD, { on: 3, wait: '@index' });
     s += t.duo(X, 494, 532, 'The forgotten command', 'Now it is on the page', { on: 4, now: ['4@adds'], wait: '@forgot' }, '#84749B', 0, { on: 4, wait: '@adds' }) + t.duo(652, 494, 532, 'All lines work', 'Zoe writes the date under them', { on: 5, now: ['5@work', '5@date'], wait: '@work' }, '#7FA487', t.G, { on: 5, wait: '@date' });
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 5);
   };
 
   // step 13: when

@@ -12,9 +12,9 @@
     s += w.ide(290, 246, 894, 168, 'voice.py', { on: 1, off: 2, now: ['1@code'], wait: '@writes' }) + w.src(302, 326, 870, 12, 'model = ' + C.s('"old-voice-model"'), { on: 1, off: 2, now: [], wait: '@writes+200' }, 'del') + w.src(302, 370, 870, 12, 'model = ' + C.s('"new-voice-model"'), { on: 1, off: 2, now: ['1@name'], wait: '@new' }, 'add');
     s += part(label(737, 266, 'Must this job run on a model of our own?'), { on: 3, now: ['3@own'], wait: '@own' });
     var d = k.d3({ id: 'k2', g: 0, cam: [2500, '50% 60%'], items: [
-      { k: 'a', t: 'Good enough?', sub: 'Screen 1: the test run', w: 330, h: 150, c: 'sky', f: F, at: at(266), up: 30, path: [[4, 'drop', L(4, '@good', 200), 760]] },
-      { k: 'b', t: 'Fast enough?', sub: 'Screen 2: the times', w: 330, h: 150, c: 'violet', f: F, at: at(640), up: 30, path: [[5, 'drop', L(5, '@fast', 200), 760]] },
-      { k: 'c', t: 'How long?', sub: 'Screen 3: shutdown list', w: 330, h: 150, c: 'mint', f: F, at: at(1014), up: 30, path: [[6, 'drop', L(6, '@long', 200), 760]] }] });
+      { k: 'a', t: k.signed('test', 'Good enough?', 30), sub: 'Screen 1: the test run', w: 330, h: 150, c: 'sky', f: F, at: at(266), up: 30, path: [[4, 'drop', L(4, '@good', 200), 760]] },
+      { k: 'b', t: k.signed('clock', 'Fast enough?', 30), sub: 'Screen 2: the times', w: 330, h: 150, c: 'violet', f: F, at: at(640), up: 30, path: [[5, 'drop', L(5, '@fast', 200), 760]] },
+      { k: 'c', t: k.signed('schedule', 'How long?', 30), sub: 'Screen 3: shutdown list', w: 330, h: 150, c: 'mint', f: F, at: at(1014), up: 30, path: [[6, 'drop', L(6, '@long', 200), 760]] }] });
     s += d.s; return { s: s, dy: 14, go: d.go };
   };
 
@@ -25,7 +25,7 @@
       [['One line of instruction', { on: 2, now: ['2@instruction'], wait: '@small' }, B, 420], bar(0, 0, 2, '@zero'), ['0', { on: 2, now: ['2@zero'], wait: '@zero' }, t.BAD, 120]],
       [['A long prompt with rules', { on: 3, now: ['3@prompt'], wait: '@long' }, B, 420], bar(37, '#B5A3D6', 3, '@thirty'), ['37', { on: 3, now: ['3@thirty'], wait: '@thirty' }, B, 120]],
       [['Short prompt, adapter', { on: 4, now: ['4@adapter'], wait: '@adapter' }, B, 420], bar(40, '#8CC7A4', 4, '@forty'), ['40', { on: 4, now: ['4@forty'], wait: '@forty' }, t.G, 120]]], { on: 0 });
-    s += t.duo(X, 466, 532, 'The model can do this job', 'With an adapter: a small add-on', { on: 5, now: ['5@job'], wait: '@model' }, '#7FA487', 0, { on: 5, wait: '@job' }) + t.duo(652, 466, 532, 'The long prompt gets most of the way', 'With no training', { on: 5, now: ['5@prompt'], wait: '@prompt' }, '#84749B', 0, { on: 5, wait: '@no' });
+    s += k.duoI('llm', X, 466, 532, 'The model can do this job', 'With an adapter: a small add-on', { on: 5, now: ['5@job'], wait: '@model' }, 0, { on: 5, wait: '@job' }) + k.duoI('prompt', 652, 466, 532, 'The long prompt gets most of the way', 'With no training', { on: 5, now: ['5@prompt'], wait: '@prompt' }, 0, { on: 5, wait: '@no' });
     s += t.note(1184, 596, 'Our runs with Qwen3.5-2B', { on: 2, wait: '@zero' }, 'end');
     return { s: s, dy: 8 };
   };

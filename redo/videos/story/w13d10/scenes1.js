@@ -64,6 +64,7 @@
   };
   // step 8: two saved versions with their customers; one command moves all of them
   S[8] = function () {
+    k.dir = 'bill-app';
     var s = '', T = { rx: -9, ry: -12 }, O = Object.assign({ x: 370, y: 264 }, T), N = Object.assign({ x: 916, y: 264 }, T), i, html = v.glass('r8o', 470, 176, '', { d: 90, r: 24, e: 7 }) + v.glass('r8n', 470, 176, '', { d: 90, r: 24, e: 7 }) + v.solid('r8a', 'Old', 104, 84, 'mint', { d: 50, fs: 28 }) + v.solid('r8b', 'New', 104, 84, 'blue', { d: 50, fs: 28 }), th = [['r8o', [[2, O, 'slide', L(2, '@saves') - 200, 700]]], ['r8n', [[2, N, 'slide', L(2, '@saves'), 700]]], ['r8a', [[2, v.on(O, { x: -160, y: 0, z: -14 }), 'drop', L(2, '@version')]]], ['r8b', [[2, v.on(N, { x: -160, y: 0, z: -14 }), 'drop', L(2, '@version') + 200]]]], sl = function (P, n) { return v.on(P, { x: -66 + (n % 6) * 50, y: -26 + Math.floor(n / 6) * 52, z: -14 }); };
     for (i = 0; i < 12; i++) { html += v.solid('r8c' + i, '', 40, 40, 'sand', { d: 30, r: 20 }); th.push(['r8c' + i, i < 9 ? [[2, sl(O, i), 'drop', L(2, '@version') + 300 + i * 40, 480]] : [[2, sl(N, i - 9), 'drop', L(2, '@version') + 300 + i * 40, 480], [5, sl(O, i), 'go', L(5, '@sends') + (i - 9) * 160, 900]]]); }
     // sentence 1: back from the new version to the old one

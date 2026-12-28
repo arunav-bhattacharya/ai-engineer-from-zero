@@ -4,8 +4,8 @@
   var k = KIT, S = k.S, t = k.studio, sc;
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, q, c) { return T.cmd('t' + id, x, y + v, q, { c: c, z: 21 }); }, SCORE = '20 of 23 pass' + sp + '&nbsp;87%';
-    return ln('a1', 0, '$ python -m') + ln('a2', 32, sp + 'evals.run_helper') + ['bitcoin', 'max-payment', 'late-fee'].map(function (q, i) { return ln('f' + i, 72 + i * 32, 'FAIL' + sp + q, D.bad); }).join('') + ln('n', 168, SCORE, '#fff')
-      + T.card2('tr', x, y + 216, w, 'New rule in the prompt', 'Bitcoin: a question', 'ok') + T.g('tb', ln('b1', 314, '$ python -m') + ln('b2', 346, sp + 'evals.run_helper') + ln('b3', 378, sp + '| tail -1')) + ln('m', 418, SCORE, '#fff')
+    return ln('a1', 0, '$ python -m \\') + ln('a2', 32, '  evals.run_helper') + ['bitcoin', 'max-payment', 'late-fee'].map(function (q, i) { return ln('f' + i, 72 + i * 32, 'FAIL' + sp + q, D.bad); }).join('') + ln('n', 168, SCORE, '#fff')
+      + T.card2('tr', x, y + 216, w, 'New rule in the prompt', 'Bitcoin: a question', 'ok') + T.g('tb', ln('b1', 314, '$ python -m \\') + ln('b2', 346, '  evals.run_helper \\') + ln('b3', 378, '  | grep pass')) + ln('m', 418, SCORE, '#fff')
       + T.card2('ts', x, y + 464, w, 'The same score', 'Nothing is worse') + T.card2('tu', x, y + 464, w, 'The same score', 'It hides a new fault', 'bad');
   };
   // the panel is a road, seen from above: the router stands where it divides. The road of the payments has a toll gate, the safety check. The road of the questions goes past it
@@ -26,6 +26,7 @@
       + msg('bi', 'Bitcoin?') + msg('st', 'Stolen card');
   };
 
+  k.dir = '';      // this window is narrow: the arrow alone
   sc = k.scr({ id: 'm1', open: 1, pair: 'zoe-library', clean: 1, dark: 1, title: 'Terminal', tag: 'Zoe, developer', sad: [4, '@around'], three: [0], off: [6, '@fix'], cue: { want: ['Safety check first', [4, '@safety']], got: ['No safety check', [4, '@around']] }, ray: [1, '@builds'], x: 396, wide: 312, panelWidth: 324, shift: { x: 100 }, big: { x: 0 }, fade: 480, body: body, panel: panel });
   var LX = -173;      // from the way of the payments to the way of the questions
   [['f0', 1, '@found'], ['f1', 1, '@found', -260], ['f2', 1, '@found', -520], ['n', 1, '@found', -900], ['r', 2, '@rule'], ['b', 3, '@score', 200], ['m', 3, '@same', -200]].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2], {}, 300, q[3] || 0]]); });
