@@ -6,26 +6,30 @@
 
   // step 10: the test in the terminal
   S[10] = function () {
+    k.dir = 'chat';
     var s = '', X = 96, W = 1088, U = W - 24, y = function (i) { return 190 + i * 38; };
-    s += w.term(X, 108, W, 270, 'Terminal of Daniel', { on: 0, now: ['1@terminal'] }) + w.cmd(X + 12, y(0), U, '$ curl "http://localhost:8000/chat?q=paint+the+room"', { on: 1, off: '3@option', wait: '@curl' }) + w.cmd(X + 12, y(0), U, '$ curl -N "http://localhost:8000/chat?q=paint+the+room"', { on: 3, now: ['3@option'], wait: '@option' });
+    s += w.term(X, 108, W, 270, 'Terminal of Daniel', { on: 0, now: ['1@terminal'] }) + w.typ('ty10', X + 12, y(0), U, '$ curl "http://localhost:8000/chat?q=paint+the+room"', { on: 1, off: '3@option', wait: 0 }, L(1, '@terminal'), 43) + w.cmd(X + 12, y(0), U, '$ curl -N "http://localhost:8000/chat?q=paint+the+room"', { on: 3, now: ['3@option'], wait: '@option' });
     ['data: {"text": "Clear"}', 'data: {"text": " the"}', 'data: {"text": " space"}', '...'].forEach(function (q, i) { s += w.cmd(X + 12, y(i + 1), U, q, { on: 4, now: i ? [] : ['4@first'], wait: L(4, '@come') + i * 450 }); });
     s += w.who('Daniel', 150, 590, 1.15, { on: 0, now: ['1@daniel', '3@he'] }, null, 0);
-    s += w.block(250, 440, 190, 70, 'curl', '#EEF2FA', '#8DA3C4', { on: 1, now: ['1@curl', '2@curl'], wait: '@curl' }) + w.ar('M728,475 H464', [452, 475], { on: 3, wait: '@directly' }, NAVY, { a: 180 }) + w.block(740, 440, 190, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@server', '5@server'], wait: '@directly' }, 'code');
+    s += w.block(250, 440, 190, 70, 'curl', '#EEF2FA', '#8DA3C4', { on: 1, now: ['1@curl', '2@curl'], wait: '@curl' }, 'shell') + w.ar('M728,475 H464', [452, 475], { on: 3, wait: '@directly' }, NAVY, { a: 180 }) + w.block(740, 440, 190, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@server', '5@server'], wait: '@directly' }, 'code');
     s += t.dash(250, 536, 190, 54, '', { on: 2, wait: '@buffer' }, NAVY) + [0, 1, 2].map(function (i) { return part('<rect x="' + (264 + i * 56) + '" y="548" width="50" height="30" rx="7" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.5"/>', KP({ on: 2, wait: L(2, '@collects') + i * 200 })); }).join('') + w.txt(456, 572, 'Buffer: collects small pieces', { on: 2, now: ['2@store'], wait: '@buffer' }, B) + t.mark(250, 536, 'bad', { on: 3, wait: '@off' });
     s += w.txt(596, 456, 'One by one', { on: 4, wait: '@one' }, { a: 'middle', c: 'k' }) + w.ok(954, 475, { on: 5, wait: '@right' }) + w.txt(980, 483, 'The server is right', { on: 5, wait: '@right' }, w.G);
     s += w.block(990, 538, 194, 70, 'Browser', '#fff', NAVY, { on: 5, now: ['5@browser'], wait: '@opens' }, 'browser');
-    return { s: s + w.note(X, 636, 'Shortened output', { on: 4, wait: '@words' }) };
+    return k.typed({ s: s + w.note(X, 636, 'Shortened output', { on: 4, wait: '@words' }) }, 5);
   };
 
   // step 11: two blocks, and the way of a word
   S[11] = function () {
+    k.dir = 'chat';
     var s = '', cy = 420, N = { on: 3 };
     s += w.win(96, 108, 470, 216, 'Browser: chat', 'chat', { on: 0, now: ['1@browser'] }) + t.dash(120, 176, 422, 56, 'Nothing yet', { on: 0, off: '1@words' }) + part('<rect x="120" y="176" width="422" height="56" rx="9" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.5"/>' + text(331, 212, 'Block 1: 150 words', { a: 'middle' }), KP({ on: 1, now: ['2@two'], wait: '@words' })) + part('<rect x="120" y="246" width="422" height="56" rx="9" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="1.5"/>' + text(331, 282, 'Block 2: 150 words', { a: 'middle' }), KP({ on: 2, now: ['2@two'], wait: '@two' }));
     s += w.win(600, 108, 584, 216, 'Browser: Network tab', 'browser', { on: 1, now: [], wait: '@words' }) + w.txt(624, 200, 'After 3.3 s', { on: 1, now: ['1@three'], wait: '@words' }, B) + w.txt(1160, 200, '159 events', { on: 2, wait: '@hundred' }, { a: 'end' }) + w.txt(624, 252, 'After 6.1 s', { on: 2, wait: '@two' }, B) + w.txt(1160, 252, '142 events', { on: 2, wait: '@hundred' }, { a: 'end' }) + w.note(624, 296, 'Real run: 300 words, then one end event', { on: 2, wait: '@hundred' });
-    s += w.net(160, cy - 4, .62, 'm10', { on: 3, now: ['3@model'], wait: '@model' }, 'Model') + w.ar('M222,' + cy + ' H322', [334, cy], { on: 3, wait: '@server' }) + w.block(346, cy - 35, 180, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@server', '5@server'], wait: '@server' }, 'code') + w.ar('M536,' + cy + ' H624', [636, cy], { on: 3, wait: '@proxy' }) + w.block(648, cy - 35, 200, 70, 'Proxy: nginx', '#F6E9E3', RED, { on: 3, now: ['4@proxy', '6@proxy'], wait: '@proxy' }) + w.ar('M858,' + cy + ' H962', [974, cy], { on: 3, wait: '@browser' }) + w.block(986, cy - 35, 198, 70, 'Browser', '#fff', NAVY, { on: 3, now: ['3@browser'], wait: '@browser' }, 'browser');
+    s += k.llm(160, cy - 4, .62, 'm10', { on: 3, now: ['3@model'], wait: '@model' }, 'Model') + w.ar('M222,' + cy + ' H322', [334, cy], { on: 3, wait: '@server' }) + w.block(346, cy - 35, 180, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@server', '5@server'], wait: '@server' }, 'code') + w.ar('M536,' + cy + ' H624', [636, cy], { on: 3, wait: '@proxy' }) + w.block(648, cy - 35, 200, 70, 'Proxy: nginx', '#F6E9E3', RED, { on: 3, now: ['4@proxy', '6@proxy'], wait: '@proxy' }) + w.ar('M858,' + cy + ' H962', [974, cy], { on: 3, wait: '@browser' }) + w.block(986, cy - 35, 198, 70, 'Browser', '#fff', NAVY, { on: 3, now: ['3@browser'], wait: '@browser' }, 'browser');
     s += w.tag('First test: only this far', 436, 498, { on: 5, off: 6, now: ['5@first'], wait: '@first' });
-    s += w.term(560, 480, 624, 142, 'Terminal: through the proxy', { on: 6, now: ['6@terminal'], wait: '@sends' }) + w.cmd(572, 558, 600, '$ curl -N "http://localhost/chat?q=..."', { on: 6, wait: '@request' }) + w.cmd(572, 594, 600, '3.3 s: 159 events, 6.1 s: 142 events', { on: 6, now: ['6@two'], wait: '@shows' });
-    return { s: s };
+    // the lines are from the real answer: event 4, and the first event of the second block (event 169 of 311, after 4,096 characters). The times are from the test with 300 words
+    s += w.term(220, 474, 742, 166, 'Terminal: through the proxy', { on: 6, now: ['6@terminal'], wait: '@sends' }) + w.typ('ty11', 232, 544, 718, '$ curl -N "http://localhost/chat?q=paint+the+room"', { on: 6, now: [], wait: '@sends' }, L(6, '@sends') + 80, 42) + ['data: {"text": "Clear"} ...', 'data: {"text": " wash"} ...'].map(function (q, i) { return w.cmd(232, 580 + i * 36, 718, q, { on: 6, now: ['6@two'], wait: L(6, '@shows') + i * 500 }); }).join('');
+    s += ['3.3 s: 159 events', '6.1 s: 142 events'].map(function (q, i) { return w.ltag(q, 974, 566 + i * 50, { on: 6, now: ['6@blocks'], wait: L(6, '@shows') + i * 500 + 200 }); }).join('');
+    return k.typed({ s: s }, 6);
   };
 
   // step 12: the buffer of the proxy, and one line
@@ -52,7 +56,7 @@
     s += t.dash(98, 562, 364, 38, '', { on: 4, wait: '@tenth' }, RED);
     s += w.ltag('What if the line drops?', 540, 150, { on: 1, now: ['1@drops'], wait: '@what' }) + w.ltag('The test closes the line after step 9', 540, 220, { on: 2, now: ['2@closes'], wait: '@closes' }) + w.ltag('It looks complete', 540, 290, { on: 3, now: ['3@complete'], wait: '@complete' });
     s += part(sheet(540, 340, 644, 132) + '<path d="M540,352 v108" stroke="' + RED + '" stroke-width="4" stroke-linecap="round"/>' + text(566, 380, '10. Ventilate and settle', B), KP({ on: 4, now: ['4@tenth', '5@open'], wait: '@tenth' })) + part(text(566, 418, 'Open the windows for 24 to 48 hours'), KP({ on: 5, wait: '@open' })) + part(text(566, 452, 'before the baby moves in.'), KP({ on: 5, wait: '@before' })) + w.note(1166, 380, 'Real answer, shortened', { on: 5, wait: '@open' }, 'end');
-    s += w.who({ who: 'cu17', top: '#C9A3A0', topD: '#AE8582', hair: '#7A4330', cut: 'pony', wears: 'cardigan', pants: '#4B5A70', pantsD: '#3C495C' }, 590, 600, 1.0, { on: 6, now: ['6@customer'], wait: 0 }, { pose: 'phone' }, 0) + w.txt(650, 560, 'The customer', { on: 6, wait: 0 }, B) + w.txt(650, 594, 'sees no error', { on: 6, now: ['6@nothing'], wait: '@nothing' });
+    s += w.who('cu17', 594, 604, 1.0, { on: 6, now: ['6@customer'], wait: 0 }, { pose: 'phone' }, 0) + w.txt(668, 560, 'The customer', { on: 6, wait: 0 }, B) + w.txt(668, 594, 'sees no error', { on: 6, now: ['6@nothing'], wait: '@nothing' });
     return { s: s };
   };
 
@@ -88,7 +92,7 @@
 
   // step 16: who reads the answer
   S[16] = function () {
-    return { s: h.ask3([['Does a person wait?', 'A chat, a coding assistant', 'Yes', 'Use a stream', 'The person reads at once', 2, 3, '@screen', '@stream', '@chat'], ['Does a program read it?', 'For example as JSON', 'Yes', 'Wait for the end', 'Half of a file has no use', 4, 5, '@json', '@wait', '@half'], ['Does the model think first?', 'It writes thoughts, then the answer', 'Yes', 'A stream is not enough', 'First word: after a minute', 6, 7, '@thoughts', '@stream', '@first', 'Also ask']], '@call') + w.ltag('Show that the model works', 752, 612, { on: 8, now: ['8@show'], wait: '@show' }) };
+    return { s: h.ask3([['Does a person wait?', 'A chat, a coding assistant', 'Yes', 'Use a stream', 'The person reads at once', 2, 3, '@screen', '@stream', '@chat'], ['Does a program read it?', 'For example as JSON', 'Yes', 'Wait for the end', 'Half of a file has no use', 4, 5, '@json', '@wait', '@half', 'Also ask'], ['Does the model think first?', 'It writes thoughts, then the answer', 'Yes', 'A stream is not enough', 'First word: after a minute', 6, 7, '@thoughts', '@stream', '@first']], '@call') + w.ltag('Show that the model works', 752, 612, { on: 8, now: ['8@show'], wait: '@show' }) };
   };
 
   // step 17: dos and don'ts
@@ -100,13 +104,13 @@
   // step 18: the whole picture, and your turn
   S[18] = function () {
     var s = '', cy = 230;
-    s += w.net(160, cy - 6, .8, 'm17', { on: 0, now: ['1@model'] }, 'Model') + w.block(340, cy - 35, 180, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 0, now: ['2@program'] }, 'code') + w.block(640, cy - 35, 200, 70, 'Proxy: nginx', '#EEF2FA', '#8DA3C4', { on: 0, now: ['2@program'] }) + w.block(960, cy - 35, 224, 70, 'Browser', '#fff', NAVY, { on: 0 }, 'browser');
+    s += k.llm(160, cy - 6, .8, 'm17', { on: 0, now: ['1@model'] }, 'Model') + w.block(340, cy - 35, 180, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 0, now: ['2@program'] }, 'code') + w.block(640, cy - 35, 200, 70, 'Proxy: nginx', '#EEF2FA', '#8DA3C4', { on: 0, now: ['2@program'] }) + w.block(960, cy - 35, 224, 70, 'Browser', '#fff', NAVY, { on: 0 }, 'browser');
     s += w.ar('M236,' + cy + ' H316', [328, cy], { on: 1, wait: '@stream' }) + w.ar('M530,' + cy + ' H616', [628, cy], { on: 1, wait: '@sends' }) + w.ar('M850,' + cy + ' H936', [948, cy], { on: 1, wait: '@each' });
     s += w.tag('No program holds the pieces', 590, 330, { on: 2, now: ['2@hold'], wait: '@hold' }) + w.tag('End mark: complete', 1056, 330, { on: 3, now: ['3@mark'], wait: '@mark' });
     s += w.paper(96, 420, 1088, 196, 'Your turn, in your browser', NAVY, { on: 4, wait: 0 });
     [['Open the Network tab', 'of a chat app', 4, '@network'], ['Send a long question', 'Look at the events', 5, '@send'], ['Network off', 'Does the app say it?', 6, '@switch']].forEach(function (q, i) { var x = 124 + i * 362; s += h.num(x + 14, 526, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, 534, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, 572, q[1], { on: q[2], wait: q[3] }, { c: 'k' }); });
     var I = []; [[240, '@pieces'], [538, '@sends'], [858, '@each']].forEach(function (e, a) { [0, 1, 2].forEach(function (j) { I.push({ k: a + '' + j, t: '', w: 23, h: 25, r: 7, c: 'sky', d: 16, p: { x: e[0] + 12 + j * 32, y: cy - 34 }, b: 1, at: L(1, e[1], 0) + (2 - j) * 170, way: 'side', dx: -70, hop: [[2, L(2, '@hold', 0) + a * 330 + (2 - j) * 90], [3, L(3, '@end', 0) + a * 200 + (2 - j) * 60]] }); }); });
     var D = k.blocks('w18', I, { on: 0 }, [2600, '50% 28%']);
-    return { s: s + D.s, go: D.all(6, { 1: function (mv) { k.pulse('m17', mv, [L(1, '@model')]); } }) };
+    return { s: s + D.s, go: D.all(6) };
   };
 })();
