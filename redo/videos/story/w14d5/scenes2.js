@@ -19,11 +19,12 @@
 
   // step 11: run it first, and read the output
   S[11] = function () {
+    k.dir = 'bill-agent';
     var s = list([{ now: ['1@one'], q: [1, '@one'], a: [4, '@none'] }, {}, {}, {}]), l = function (y, a, op) { return w.cmd(PX + 12, y, PW - 24, a, op); };
-    s += w.term(PX, 106, PW, 288, 'Terminal', { on: 2, now: [], wait: '@runs' }) + l(184, '$ uv run python agent_fix.py --bug', { on: 2, now: ['2@runs'], wait: '@runs' }) + l(232, 'step 1: billpay_get_payment_status', { on: 3, now: ['3@tool'], wait: '@tool' }) + l(270, "  {'payment_id': 'PAY-0042'}", { on: 3, now: ['3@number'], wait: '@number' }) + l(308, '  -> None', { on: 4, now: ['4@none'], wait: '@none' }) + l(356, 'No, your payment did not go through.', { on: 4, now: ['4@false'], wait: '@next' });
+    s += w.term(PX, 106, PW, 288, 'Terminal', { on: 2, now: [], wait: 0 }) + w.typ('ty11', PX + 12, 184, PW - 24, '$ uv run python agent_fix.py --bug', { on: 2, now: ['2@runs'], wait: 0 }, L(2, '@runs', 200), 45) + l(232, 'step 1: billpay_get_payment_status', { on: 3, now: ['3@tool'], wait: '@tool' }) + l(270, "  {'payment_id': 'PAY-0042'}", { on: 3, now: ['3@number'], wait: '@number' }) + l(308, '<tspan fill="#FFA39A">  -> None</tspan>', { on: 4, now: ['4@none'], wait: '@none' }) + l(356, '<tspan fill="#FFA39A">No, your payment did not go through.</tspan>', { on: 4, now: ['4@false'], wait: '@next' });
     s += w.card(PX, 412, PW, ['The model is not the cause', 'It got no fact'], { on: 5, now: ['5@cause', '5@fact'], wait: '@model' }, BAD) + w.card(PX, 526, PW, ['After six minutes: the cause', 'And no new line of code'], { on: 6, now: ['6@cause', '6@code'], wait: '@six' }, GREEN);
     s += w.note(LX, 582, 'A real run, output made shorter', { on: 3, wait: '@tool' });
-    return { s: s, dy: 0 };
+    return k.typed({ s: s, dy: 0 }, 6);
   };
 
   // step 12: the red test, two lines, the green test
@@ -32,7 +33,7 @@
     s += w.ide(PX, 106, PW, 186, 'test_status.py', { on: 1, now: [], wait: '@writes' }, 'the test') + l(184, 5, 'text, is_error = get_status(' + C.s('"PAY-0042"') + ')', { on: 1, now: ['1@number'], wait: '@wrong' }) + l(222, 6, 'assert is_error', { on: 2, now: ['2@error'], wait: '@error' }) + l(260, 7, 'assert ' + C.s('"list_payments"') + ' in text', { on: 2, now: ['2@tool'], wait: '@name' });
     s += w.ide(PX, 308, PW, 186, 'status_tool.py', { on: 5, now: [], wait: 0 }, 'the repair') + l(386, 6, 'if payment_id not in PAYMENTS:', { on: 5, now: ['5@two'], wait: '@takes' }, 'add') + l(430, 7, '  return ' + C.s('"No payment ... Call ..."') + ', True', { on: 5, wait: '@takes' }, 'add');
     s += w.card(PX, 308, PW, ['The assistant offers a new class', 'Forty lines'], { on: 4, off: 5, now: ['4@forty'], wait: '@offers' }, VIO);
-    s += w.term(PX, 510, 302, 112, 'First', { on: 3, now: [], wait: '@runs' }) + w.cmd(PX + 12, 588, 278, '<tspan style="fill:#FF8A7A;font-weight:700">1 failed</tspan>', { on: 3, now: ['3@red'], wait: '@red' }, 1) + w.term(PX + 316, 510, 302, 112, 'Then', { on: 6, now: [], wait: '@runs' }) + w.cmd(PX + 328, 588, 278, '1 passed', { on: 6, now: ['6@green'], wait: '@green' });
+    s += w.term(PX, 510, 302, 112, 'First', { on: 3, now: [], wait: '@runs' }) + w.cmd(PX + 12, 588, 278, '<tspan style="fill:#FFA39A;font-weight:700">1 failed</tspan>', { on: 3, now: ['3@red'], wait: '@red' }, 1) + w.term(PX + 316, 510, 302, 112, 'Then', { on: 6, now: [], wait: '@runs' }) + w.cmd(PX + 328, 588, 278, '1 passed', { on: 6, now: ['6@green'], wait: '@green' });
     s += part(label(0, 580, 'Forty lines? She takes two', null, { left: LX }), { on: 5, now: ['4@forty', '5@explain'], wait: '@takes' }) + w.note(LX, 640, 'A real run, code made shorter', { on: 3, wait: '@runs' });
     return { s: s, dy: 0 };
   };
@@ -53,16 +54,17 @@
 
   // step 14: four drills and the script with the clock
   S[14] = function () {
-    var s = '', N = [['Retry', '8 min', 'sky', '@retry'], ['Search', '10 min', 'sand', '@search'], ['Agent loop', '12 min', 'violet', '@agent'], ['Eval', '8 min', 'mint', '@answers']], P = function (i, m) { return Object.assign({ x: 190 + i * 300, y: 196, rx: -10, ry: -12 }, m); };
-    s += N.map(function (q, i) { return part(label(190 + i * 300, 292, q[1]), { on: 3, now: ['3@minutes'], wait: L(3, '@eight', 0) + i * 160 }); }).join('');
-    s += w.term(85, 336, 700, 152, 'Terminal', { on: 4, now: [], wait: '@script' }) + w.cmd(97, 412, 676, '$ uv run python coding_drill.py retry', { on: 4, now: ['4@clock'], wait: '@shows' }) + w.cmd(97, 456, 676, 'Time box: 8 minutes', { on: 4, now: ['4@tests'], wait: '@clock' });
+    k.dir = 'drills';
+    var s = '', SG = ['restart', 'find', 'agent', 'test'], N = [['Retry', '8 min', 'sky', '@retry'], ['Search', '10 min', 'sand', '@search'], ['Agent loop', '12 min', 'violet', '@agent'], ['Eval', '8 min', 'mint', '@answers']], P = function (i, m) { return Object.assign({ x: 204 + i * 290, y: 196, rx: -10, ry: -12 }, m); };
+    s += N.map(function (q, i) { return part(label(204 + i * 290, 292, q[1]), { on: 3, now: ['3@minutes'], wait: L(3, '@eight', 0) + i * 160 }); }).join('');
+    s += w.term(85, 336, 700, 152, 'Terminal', { on: 4, now: [], wait: 0 }) + w.typ('ty14', 97, 412, 676, '$ uv run python coding_drill.py retry', { on: 4, now: ['4@shows'], wait: 0 }, L(4, '@script', 200), 45) + w.cmd(97, 456, 676, 'Time box: 8 minutes', { on: 4, now: ['4@clock'], wait: '@clock' });
     s += w.card(804, 336, 380, ['At the end', 'It runs the tests, writes a log'], { on: 4, now: ['4@log'], wait: '@end' }, NAVY);
     s += w.card(85, 508, 540, ['First your own try, then the solution', 'Explain each line that is different'], { on: 5, now: ['5@own', '5@different'], wait: '@own' }, GREEN) + w.card(644, 508, 540, ['The same drill on another day', 'You see if you get faster'], { on: 6, now: ['6@again'], wait: '@same' }, GREEN);
-    s += v.scene(N.map(function (q, i) { return v.solid('n14' + i, q[0], 220, 110, q[2], { d: 54, fs: 32 }); }).join(''), { on: 0 }, 'q14c', d.CAM);
+    s += v.scene(N.map(function (q, i) { return v.solid('n14' + i, k.signed(SG[i], q[0], 34), 236, 110, q[2], { d: 54, fs: 32 }); }).join(''), { on: 0 }, 'q14c', d.CAM);
     // sentence 1: first the training, then the round
     var TR = { x: 640, y: 290, rx: -10, ry: -12 }, RO = { x: 990, y: 290, rx: -10, ry: -12 };
     s += w.who('Zoe', 300, 370, 2, { on: 0, off: '2@retry', now: ['1@zoe'] }) + v.scene(v.solid('r14', 'The round', 240, 112, 'blue', { d: 54, fs: 32, r: 20 }) + v.solid('u14', 'Training', 240, 112, 'mint', { d: 54, fs: 32, r: 20 }), { on: 0, off: '2@retry' }, 'u14c', d.CAM) + w.ar('M772,290 H846', [860, 290], { on: 1, off: '2@retry', wait: '@before' });
-    return { s: s, dy: 6, go: d.go(6, function (n) { N.forEach(function (q, i) { put('n14' + i, n >= 2, P(i)); }); put('r14', n >= 1, RO); put('u14', n >= 1, TR); }, { 1: function () { v.move('r14', true, v.drop(RO, L(1, '@round', -300), 560, 140)); v.move('u14', true, v.drop(TR, L(1, '@trains', -200), 560, 140)); }, 2: function () { N.forEach(function (q, i) { v.move('n14' + i, true, v.drop(P(i), L(2, q[3], 0), 480, 50)); }); } }) };
+    return k.typed({ s: s, dy: 6, go: d.go(6, function (n) { N.forEach(function (q, i) { put('n14' + i, n >= 2, P(i)); }); put('r14', n >= 1, RO); put('u14', n >= 1, TR); }, { 1: function () { v.move('r14', true, v.drop(RO, L(1, '@round', -300), 560, 140)); v.move('u14', true, v.drop(TR, L(1, '@trains', -200), 560, 140)); }, 2: function () { N.forEach(function (q, i) { v.move('n14' + i, true, v.drop(P(i), L(2, q[3], 0), 480, 50)); }); } }) }, 6);
   };
 
   // step 15: four questions, each with its answer
@@ -91,7 +93,7 @@
 
   // step 17: the tower again, and the block has its reason
   S[17] = function () {
-    var P = { x: 610, y: 226, rx: -14, ry: -24, s: .72 }, F = d.tower('c17', P, ['read the question', 'call the tool', 'if calls &gt;= 3:', 'stop the run', 'return the answer'], ['mint', 'blue']), OUT = F.at(2, { x: 70, y: 5, z: 26 }), s = '';
+    var P = { x: 610, y: 226, rx: -14, ry: -24, s: .72 }, F = d.tower('c17', P, ['read the question', 'call the tool', '<span style="font-family:\'JetBrains Mono\',monospace;letter-spacing:0">if calls &gt;= 3:</span>', 'stop the run', 'return the answer'], ['mint', 'blue']), OUT = F.at(2, { x: 70, y: 5, z: 26 }), s = '';
     s += w.card(85, 122, 330, ['The way to work', 'Read, say, test, code, look'], { on: 2, now: ['2@read', '2@test'], wait: '@read' }, NAVY) + w.card(85, 236, 330, ['Something false?', 'First look at the tools'], { on: 3, now: ['3@false', '3@tools'], wait: '@false' }, BAD);
     s += w.card(884, 122, 300, ['Each line', 'Needs a reason'], { on: 4, now: ['4@line', '4@reason'], wait: '@line' }, GREEN);
     s += w.who('Zoe', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });

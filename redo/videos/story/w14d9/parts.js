@@ -92,3 +92,5 @@
     return s;
   };
 })();
+// a known sign above the word of a solid block, for a block that is too narrow for sign and word side by side
+KIT.over = function (name, text, z) { z = z || 34; return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:7px"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + KIT.known(name, 0, 0, 24) + '</svg>' + text + '</span>'; };

@@ -98,10 +98,13 @@
     return go;
   };
   k.cam3 = [2600, '40% 30%'];
+  // the known sign of each part of the platform: k.sig(name, size) = sign and name in one line, k.sig(name, size, 1) = the sign above the name. One part has the same sign in all steps
+  k.SIGN = { Question: 'question', Call: 'llm', Reply: 'answer', Request: 'request', Router: 'router', 'Fixed flow': 'pipeline', Agent: 'agent', Worker: 'worker', 'Worker 1': 'worker', 'New worker': 'worker', Gateway: 'guardrail', Payments: 'cost', History: 'log', 'History of the run': 'log', Key: 'key', Keys: 'key', Data: 'database', Backups: 'backup', Tools: 'tool' };
+  k.sig = function (t, z, up) { return up ? '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1.1"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(k.SIGN[t], 0, 0, 24) + '</svg>' + t + '</span>' : k.signed(k.SIGN[t], t, z); };
   // the design as blocks, for steps 5 and 16. o: the first beat and the word of each block
   k.map14 = function (n, G, o) {
     var v = k.studio, c = function (x, y, z, m) { return Object.assign(v.on(G, { x: x, y: y, z: z || 0 }), m); }, N = { ask: ['Request', 150, 'sand', -470, 0], rout: ['Router', 140, 'sky', -300, 0], flow: ['Fixed flow', 170, 'mint', -118, -62], agent: ['Agent', 170, 'violet', -118, 62], work: ['Worker', 150, 'blue', 76, 0], gate: ['Gateway', 150, 'violet', 258, 0], pay: ['Payments', 160, 'slate', 442, 0], hist: ['History', 190, 'mint', 82, 148] };
-    return { c: c, N: N, html: Object.keys(N).map(function (q) { return v.solid(n + q, N[q][0], N[q][1], q === 'hist' ? 60 : 88, N[q][2], { d: 76, r: 14, fs: 27 }); }).join(''), th: Object.keys(N).map(function (q) { var P = c(N[q][3], N[q][4]); return [n + q, [o[q] ? [o[q][0], P, 'drop', k.when(o[q][0], o[q][1]) - 150] : [0, P]]]; }) };
+    return { c: c, N: N, html: Object.keys(N).map(function (q) { return v.solid(n + q, k.sig(N[q][0], q === 'hist' ? 30 : 32, q !== 'hist'), N[q][1], q === 'hist' ? 60 : 88, N[q][2], { d: 76, r: 14, fs: 27 }); }).join(''), th: Object.keys(N).map(function (q) { var P = c(N[q][3], N[q][4]); return [n + q, [o[q] ? [o[q][0], P, 'drop', k.when(o[q][0], o[q][1]) - 150] : [0, P]]]; }) };
   };
   })();
 })();

@@ -86,7 +86,7 @@
   // step 17: five filled places
   S[17] = function () {
     var s = '', tr = {}, RP = { x: 640, y: 284, z: 0, rx: -13 }, C5 = ['sky', 'violet', 'mint', 'slate', 'blue'], P = function (i) { return { x: 200 + i * 220, y: 222, z: 60, rx: -13 }; };
-    s += v.scene(D.blk('e17r', 1088, 18, 116, D.PALE, '', 9) + FIVE.map(function (q, i) { return v.solid('e17b' + i, q, 194, 96, C5[i], { d: 86, fs: 26, r: 18 }); }).join(''), { on: 0 }, 'e17', [2600, '50% 36%']);
+    s += v.scene(D.blk('e17r', 1088, 18, 116, D.PALE, '', 9) + FIVE.map(function (q, i) { return v.solid('e17b' + i, k.over(['settings', 'pipeline', 'test', 'alarm', 'cost'][i], q, 34), 194, 104, C5[i], { d: 86, fs: 26, r: 18 }); }).join(''), { on: 0 }, 'e17', [2600, '50% 36%']);
     s += tagL(96, 344, 'No part is empty', { on: 1, now: ['1@empty'], wait: '@no' }) + tag(640, 344, 'Model: language. Code: exact work', { on: 2, now: ['2@model', '2@code'], wait: '@language' }) + tagR(1184, 344, 'And a test', { on: 2, now: ['2@test'], wait: '@test' });
     s += part(k.paper(96, 386, 1088, 214, '', NAVY) + text(124, 428, 'Your turn', B) + '<path class="rule" d="M124,446 H1156"/>', KP({ on: 3, wait: '@take' }));
     [['Set a clock to 20 minutes', 3, '@clock'], ['Write the five headings', 4, '@write'], ['One or two lines below each of them', 4, '@lines']].forEach(function (q, i) { var Y = 478 + i * 42; s += part('<rect class="hl" x="112" y="' + (Y - 19) + '" width="640" height="38" rx="8"/><circle cx="140" cy="' + Y + '" r="15" fill="' + NAVY + '"/><text x="140" y="' + (Y + 7.4) + '" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#fff">' + (i + 1) + '</text>' + text(170, Y + 8, q[0]), KP({ on: q[1], now: [q[1] + q[2]], wait: q[2] })); });

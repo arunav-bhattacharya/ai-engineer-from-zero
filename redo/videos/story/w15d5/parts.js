@@ -94,6 +94,9 @@
 })();
 
 
+/* k.sig: the known sign of a service and its name, for a solid block (the bank has none: no known sign says “bank”). The same service has the same sign in all steps; on a red block the tile is red too. */
+(function () { var k = KIT, N = { Policy: 'document', 'Policy service': 'document', Model: 'llm', 'Right text': 'document', 'Old text': 'document' }; k.sig = function (t, z, bad) { return N[t] ? '<span style="vertical-align:top;display:inline-flex;align-items:center;gap:9px"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + k.known(N[t], 0, 0, 24, bad ? { state: 'dead' } : {}) + '</svg>' + t + '</span>' : t; }; })();
+
 /* The object of this video: the app and its three services on one board, and a glass cover for one of them: the fault. */
 (function () {
   var k = KIT, v = k.studio, GONE = { x: 0, y: 0, o: 0, s: .001 }, N = ['bank', 'rules', 'model'], T = { bank: 'Bank', rules: 'Policy', model: 'Model' }, Y = { bank: -104, rules: 0, model: 104 }, C = { base: 'sky', bad: 'clay', ok: 'mint', off: 'slate' }, CS = ['base', 'bad', 'ok', 'off'];
@@ -102,7 +105,7 @@
   var g = k.sv = {
     N: N, GONE: GONE, Y: Y,
     at: function (n) { return { x: 150, y: Y[n], z: 40 }; }, gl: function (n) { return { x: 150, y: Y[n], z: 52 }; }, app: { x: -190, y: 0, z: 52 },
-    html: function (id) { return '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + v.solid(id + 'board', '', 640, 350, 'slate', { d: 22, r: 34 }) + R.map(function (r, i) { return v.solid(id + 'r' + i, '', r.w, 12, 'slate', { d: 10, r: 5 }); }).join('') + v.solid(id + 'app', 'App', 170, 150, 'blue', { d: 84, fs: 34, r: 22 }) + N.map(function (n) { return CS.map(function (c) { return v.solid(id + n + c, T[n], 176, 70, C[c], { d: 62, fs: 30, r: 15 }); }).join(''); }).join('') + v.glass(id + 'gl', 216, 98, '', { d: 96, r: 22, e: 7 }) + '</div>'; },
+    html: function (id) { return '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + v.solid(id + 'board', '', 640, 350, 'slate', { d: 22, r: 34 }) + R.map(function (r, i) { return v.solid(id + 'r' + i, '', r.w, 12, 'slate', { d: 10, r: 5 }); }).join('') + v.solid(id + 'app', 'App', 170, 150, 'blue', { d: 84, fs: 34, r: 22 }) + N.map(function (n) { return CS.map(function (c) { return v.solid(id + n + c, k.sig(T[n], 30, c === 'bad'), 176, 70, C[c], { d: 62, fs: 30, r: 15 }); }).join(''); }).join('') + v.glass(id + 'gl', 216, 98, '', { d: 96, r: 22, e: 7 }) + '</div>'; },
     // st: {bank: 'base', rules: .., model: ..}; cover: the service under the glass
     set: function (id, st, cover) { v.move(id + 'board', false, [[0, { x: 0, y: 0, z: -26 }]]); R.forEach(function (r, i) { v.move(id + 'r' + i, false, [[0, r.p]]); }); v.move(id + 'app', false, [[0, g.app]]); N.forEach(function (n) { CS.forEach(function (c) { v.move(id + n + c, false, [[0, st[n] === c ? g.at(n) : GONE]]); }); }); v.move(id + 'gl', false, [[0, cover ? g.gl(cover) : GONE]]); },
     turn: function (id, n, from, to, a) { var p = g.at(n), way = [[0, p], [a, p, v.OUT], [a + 240, Object.assign({}, p, { z: p.z + 44 }), v.IO], [a + 660, p]]; v.move(id + n + from, true, way); v.tint(id + n + from, id + n + to, way, a + 100, 240); },

@@ -1,9 +1,9 @@
 // signs on the things that the voice explains, made by .work/audit/mark.py
-KIT.cues = {"2": [[1, "last", "bad", "ModuleNotFoundError", 1], [4, "forgot", "bad", "$ pip install httpx", 0]],
+KIT.cues = {"2": [[1, "last", "bad", "ModuleNotFoundError", 1], [4, "forgot", "bad", "Then he forgot it", 0]],
  "3": [[2, "flat", "bad", "Flat", 0], [2, "forgot", "bad", "He forgot", 1], [4, "right", "good", "Right", 1]],
  "5": [[4, "exact", "good", "httpx 0.29.0", 0]],
  "6": [[5, "runs", "good", "200 OK", 1], [6, "same", "good", "The build server does", 0]],
- "7": [[4, "fails", "bad", "ModuleNotFoundError", 1], [4, "project", "bad", "no libraries of the project", 1], [5, "start", "look", "$ python3 pay.py", 0]],
+ "7": [[4, "fails", "bad", "ModuleNotFoundError", 1], [4, "project", "bad", "no libraries of the project", 1], [5, "start", "look", "python3 pay.py", 0]],
  "8": [[5, "error", "bad", "AttributeError", 1], [4, "notes", "bad", "found first", 1]],
  "9": [[5, "nobody", "bad", "Nobody asked for it", 1], [6, "payment", "bad", "pay_all_open_bills()", 1]],
  "10": [[1, "repairs", "good", "if __name__", 0], [4, "quiet", "good", "(quiet)", 1]],

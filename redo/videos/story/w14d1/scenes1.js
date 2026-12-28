@@ -55,10 +55,11 @@
 
   // step 8: the real output
   S[8] = function () {
+    k.dir = 'interviews';
     var s = '', X = 96, W = 1088, R = [['Northwind AI (a made-up company): 6 rounds, 480 minutes in all', 2, '@prints', ['2@six', '2@eight'], 0], ['ok  1. Recruiter screen     30 min   AI: n/a', 3, '@four', ['3@fine'], 0], ['ok  2. Take-home           240 min   AI: allowed, per the brief', 3, '@fine', ['3@fine'], 0], ['ASK 3. Live coding          60 min   AI: unknown', 4, '@live', ['4@live'], 1], ['ASK 4. System design        60 min   AI: unknown', 4, '@design', ['4@design'], 1], ['ok  5. Project deep dive    45 min   AI: n/a', 3, '@no', ['3@fine'], 0], ['ok  6. Values               45 min   AI: n/a', 3, '@open', ['3@fine'], 0], ['- Live coding: Is any AI assistant allowed in this round? …', 5, '@prints', ['5@questions'], 0], ['- Live coding: Which languages can I use? … (and 2 more)', 5, '@questions', ['5@questions'], 0]];
-    s += w.term(X, 106, W, 384, '$ uv run python loop_check.py loop.json', { on: 1, now: ['1@script'], wait: '@script' }) + R.map(function (q, i) { return w.cmd(X + 12, 176 + i * 35 + (i > 6 ? 8 : 0), W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += w.card(X, 510, 344, ['It looks for “unknown”', 'In each round'], { on: 1, now: ['1@unknown'], wait: '@looks' }) + w.card(468, 510, 344, ['4 questions', 'For the recruiter'], { on: 5, now: ['5@questions'], wait: '@questions' }) + w.card(840, 510, 344, ['Now Zoe knows', 'What she does not know'], { on: 6, now: ['6@knows', '6@map'], wait: '@knows' }, GREEN) + w.note(X, 634, 'Real output, lines shortened', { on: 2, wait: '@prints' });
-    return { s: s };
+    s += w.term(X, 104, W, 406, 'Terminal', { on: 1, now: ['1@script'], wait: 0 }) + w.typ('ty8', X + 12, 174, W - 24, '$ uv run python loop_check.py loop.json', { on: 1, now: [], wait: 0 }, L(1, '@small', 0), 45) + R.map(function (q, i) { return w.cmd(X + 12, 210 + i * 34 + (i > 6 ? 6 : 0), W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
+    s += w.card(X, 524, 344, ['It looks for “unknown”', 'In each round'], { on: 1, now: ['1@unknown'], wait: '@looks' }) + w.card(468, 524, 344, ['4 questions', 'For the recruiter'], { on: 5, now: ['5@questions'], wait: '@questions' }) + w.card(840, 524, 344, ['Now Zoe knows', 'What she does not know'], { on: 6, now: ['6@knows', '6@map'], wait: '@knows' }, GREEN) + w.note(X, 639, 'Real output, lines shortened', { on: 2, wait: '@prints' });
+    return k.typed({ s: s }, 6);
   };
 
   // step 9: four companies

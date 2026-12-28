@@ -62,11 +62,12 @@
 
   // step 7: the run
   S[7] = function () {
-    var X = 96, W = 1088, s = t.term(X, 106, W, 188, 'Terminal: the choice set, shortened', { on: 2, now: ['2@run'], wait: 0 });
-    [['$ uv run python -m promptlab.experiment', 2, '@run', 0], ['selection  v3 13/20 vs 13/20 (+0): rejected', 3, '@thirteen', 1], ['selection  v2 19/20 vs 13/20 (+6): finalist', 4, '@nineteen', 0]].forEach(function (q, i) { s += t.cmd(X + 12, 188 + [0, 2, 1][i] * 40, W - 24, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, q[3]); });
+    k.dir = 'bills'; var X = 96, W = 1088, s = t.term(X, 106, W, 188, 'Terminal: the choice set, shortened', { on: 2, now: ['2@run'], wait: 620 });
+    s += k.work.typ('ty7', X + 12, 188, W - 24, '$ uv run python -m promptlab.experiment', { on: 2, now: ['2@run'], wait: 620 }, L(2, '@starts', 0) + 900, 42);
+    [['<tspan fill="#FFA39A">selection  v3 13/20 vs 13/20 (+0): rejected</tspan>', 3, '@thirteen', 1], ['selection  v2 19/20 vs 13/20 (+6): finalist', 4, '@nineteen', 0]].forEach(function (q, i) { s += t.cmd(X + 12, 188 + [2, 1][i] * 40, W - 24, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, q[3]); });
     s += t.paper(X, 304, W, 220, 'The 20 messages of the choice set', NAVY, { on: 2, now: [], wait: '@compares' }) + k.bar20(X, 382, W, 13, '#A9C0E6', 'The old prompt', 2, '@old', ['2@old']) + k.bar20(X, 430, W, 13, '#DDA08F', 'v3: copied phrases', 3, '@phrases', ['3@phrases', '5@copied']) + k.bar20(X, 478, W, 19, '#8CC7A4', 'v2: short examples', 4, '@examples', ['4@examples', '5@example']);
     s += t.ide(X, 200, 532, 112, 'v2: a short example', { on: 1, off: 2, now: ['1@example'], wait: '@idea' }) + t.src(X + 12, 284, 508, ' ', '"I was overcharged" → dispute', { on: 1, off: 2, now: ['1@queue'], wait: '@example' }, 'add') + t.ide(652, 200, 532, 112, 'v3: a copied phrase', { on: 1, off: 2, now: ['1@copied'], wait: '@no' }) + t.src(664, 284, 508, ' ', '"overcharged on the internet" → …', { on: 1, off: 2, now: ['1@phrases'], wait: '@copied' }, 'add');
-    return { s: s, dy: 6 };
+    return k.typed({ s: s, dy: 6 }, 5);
   };
 
   // step 8: the margin

@@ -20,3 +20,5 @@
   t.comes = function (P, a, keys) { return [[0, mix(P, { o: 0 })], [a, mix(P, { o: 0 })], [a + 120, P]].concat(keys || []); };
   t.ICE = ['#FFFFFF', '#F3F7FE', '#E3ECFA', '#A9BBDA', '#1B2438'];      // a white block that stands clear of the white page
 })();
+// a known sign above the word of a solid block, for a block that is too narrow for sign and word side by side
+KIT.over = function (name, text, z) { z = z || 34; return '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:7px"><svg width="' + z + '" height="' + z + '" viewBox="-12 -12 24 24" style="overflow:visible;flex:none">' + KIT.known(name, 0, 0, 24) + '</svg>' + text + '</span>'; };

@@ -24,8 +24,8 @@
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y, tick = function (id, v, s) { return T.g(id, T.svg(T.box(x, v, w, 56, 12, '#CFE8DF', 1.2) + T.tick(x + 27, v + 28, 12)) + T.row(x + 50, v, 56, s, 22, { b: 1 })); };
     return T.t(x + 2, y, 'Message from Victor', 21, { c: T.MUT }) + T.svg(T.box(x, y + 32, w, 88, 16, '#E8EDF5', 0)) + T.t(x + 18, y + 44, 'My script sends<br>the payments.', 23, { lh: 1.35 })
-      + T.svg(T.box(x, y + 144, w, 222, 14, '#141A24', 1.4) + '<path d="M' + x + ' ' + (y + 182) + 'V' + (y + 158) + 'a14 14 0 0 1 14 -14H' + (x + w - 14) + 'a14 14 0 0 1 14 14V' + (y + 182) + 'Z" fill="#273043"/>') + T.row(x + 18, y + 145, 36, 'Terminal', 20.5, { c: '#D9E1F0' })
-      + T.g('cmd', T.row(x + 18, y + 194, 36, '$ python3 pay.py', 23, { c: '#fff' })) + T.g('err', T.t(x + 18, y + 236, 'No module named<br>“httpx”', 23, { c: '#F3B4A4', lh: 1.35 })) + T.g('stp', T.svg(T.cross(x + 31, y + 332, 12)) + T.row(x + 54, y + 314, 36, 'Stopped', 23, { c: '#F3B4A4', b: 1 }))
+      + T.svg(T.box(x, y + 144, w, 222, 14, '#15171A', 1.4) + '<path d="M' + x + ' ' + (y + 182) + 'V' + (y + 158) + 'a14 14 0 0 1 14 -14H' + (x + w - 14) + 'a14 14 0 0 1 14 14V' + (y + 182) + 'Z" fill="#2F3238"/>') + T.row(x + 18, y + 145, 36, 'Terminal', 20.5, { c: '#E9EBEE' })
+      + '<div class="a term" style="inset:0">' + T.cmd('cmd', x + 18, y + 196, '$ python3 pay.py', { z: 23 }) + T.g('err', T.t(x + 18, y + 236, 'No module named<br>“httpx”', 23, { c: '#FFA39A', lh: 1.35 })) + '</div>' + T.g('stp', T.svg(T.cross(x + 31, y + 332, 12)) + T.row(x + 54, y + 314, 36, 'Stopped', 23, { c: '#FFA39A', b: 1 }))
       + tick('runs', y + 390, 'It runs for Victor') + tick('same', y + 456, 'The same code');
   };
   // the panel: two open toolboxes, seen from the front. In each stands the script; the place beside it is for the library. Below them the file of the project
@@ -51,6 +51,7 @@
       + thing('l1', 1, 1, 'httpx', d.c.green) + thing('p1', 1, 0, 'pay.py', '#C6D9F6');
   };
 
+  k.dir = '';
   sc = k.scr({ id: 'h1', open: 1, pair: 'nina-office', clean: 1, title: 'Mac of Nina', tag: 'Nina, developer', sad: [2, '@stops'], three: [0], off: [6, '@project'], cue: { want: ['The script runs', [1, '@starts']], got: ['A library is missing', [2, '@missing']] }, ray: [1, '@nina'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, body: body, panel: panel });
   sc.play('cmd', { in: 1 }, [[1, '@starts', {}, 300]]); sc.play('err', { in: 1 }, [[2, '@library', {}, 300]]); sc.play('stp', { in: 1 }, [[2, '@stops', {}, 300]]);
   sc.play('runs', { in: 1 }, [[3, '@runs', {}, 320]]); sc.play('same', { in: 1 }, [[4, '@same', {}, 320]]);

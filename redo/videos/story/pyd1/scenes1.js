@@ -69,10 +69,11 @@
 
   // step 8: the prompt
   S[8] = function () {
-    var s = '', X = 96, W = 700, R = [['>>> 7 / 2', 2, '@seven', ['2@seven'], 0], ['3.5', 2, '@point', ['2@point'], 0], ['>>> -7 // 2', 3, '@two', ['3@slashes'], 0], ['-4', 3, '@down', ['3@down'], 0], ['>>> "1" + 1', 4, '@adds', ['4@adds'], 0], ['TypeError: can only concatenate str (not "int") to str', 4, '@error', ['4@error', '5@check'], 1]];
-    s += w.term(X, 106, 1088, 300, '$ uv run python', { on: 1, now: ['1@prompt'], wait: '@sure' }) + w.cmd(X + 12, 180, 1064, '&gt;&gt;&gt; _', { on: 1, off: '2@seven', wait: '@prompt' }) + R.map(function (q, i) { return w.cmd(X + 12, 180 + i * 41, 1064, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += w.card(X, 434, 344, ['Kotlin: 7 / 2 is 3', 'And -7 / 2 is -3'], { on: 2, now: ['2@kotlin'], wait: '@kotlin' }) + w.card(468, 434, 344, ['Python: // rounds down', 'So -7 // 2 is -4'], { on: 3, now: ['3@rounds'], wait: '@rounds' }) + w.card(840, 434, 344, ['Python checks types', 'When the line runs'], { on: 5, now: ['5@check', '5@runs'], wait: '@check' }, GREEN) + w.note(X, 572, 'Real session, Python 3.13', { on: 2, wait: '@seven' });
-    return { s: s };
+    k.dir = 'bill-app';
+    var s = '', X = 96, W = 700, R = [['>>> 7 / 2', 2, '@seven', ['2@seven'], 0], ['3.5', 2, '@point', ['2@point'], 0], ['>>> -7 // 2', 3, '@two', ['3@slashes'], 0], ['-4', 3, '@down', ['3@down'], 0], ['>>> "1" + 1', 4, '@adds', ['4@adds'], 0], ['<tspan fill="#FFA39A">TypeError: can only concatenate str (not "int") to str</tspan>', 4, '@error', ['4@error', '5@check'], 1]];
+    s += w.term(X, 106, 1088, 326, 'Terminal: Python', { on: 1, now: ['1@prompt'], wait: '@sure' }) + w.typ('ty8', X + 12, 176, 1064, '$ uv run python', { on: 1, now: [], wait: '@sure' }, L(1, '@opens', 0) - 150, 45) + w.cmd(X + 12, 215, 1064, '&gt;&gt;&gt; _', { on: 1, off: '2@seven', wait: '@prompt' }) + R.map(function (q, i) { return w.cmd(X + 12, 215 + i * 39, 1064, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
+    s += w.card(X, 454, 344, ['Kotlin: 7 / 2 is 3', 'And -7 / 2 is -3'], { on: 2, now: ['2@kotlin'], wait: '@kotlin' }) + w.card(468, 454, 344, ['Python: // rounds down', 'So -7 // 2 is -4'], { on: 3, now: ['3@rounds'], wait: '@rounds' }) + w.card(840, 454, 344, ['Python checks types', 'When the line runs'], { on: 5, now: ['5@check', '5@runs'], wait: '@check' }, GREEN) + w.note(X, 590, 'Real session, Python 3.13', { on: 2, wait: '@seven' });
+    return k.typed({ s: s }, 5);
   };
 
   // step 9: four places, and 25 falls into the third one

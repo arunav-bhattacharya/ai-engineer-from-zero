@@ -36,8 +36,8 @@
   S[13] = function () {
     var F = { d: 50, r: 18, fs: 27 }, s = '';
     var d = k.d3({ id: 'k13', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'a', t: 'New prompt', sub: 'Live', w: 260, h: 104, c: 'clay', f: F, at: at(226, 180), path: [[0], [2, 'out', L(2, '@switches', 0)]] },
-      { k: 'b', t: 'Old prompt', sub: 'Live again', w: 260, h: 104, c: 'mint', f: F, at: at(226, 180), up: 30, path: [[2, 'drop', L(2, '@old', 0), 740]] },
+      { k: 'a', t: k.signed('prompt', 'New prompt', 28), sub: 'Live', w: 260, h: 104, c: 'clay', f: F, at: at(226, 180), path: [[0], [2, 'out', L(2, '@switches', 0)]] },
+      { k: 'b', t: k.signed('prompt', 'Old prompt', 28), sub: 'Live again', w: 260, h: 104, c: 'mint', f: F, at: at(226, 180), up: 30, path: [[2, 'drop', L(2, '@old', 0), 740]] },
       { k: 'c', t: 'Repair', sub: '+ 6 messages', w: 220, h: 104, c: 'slate', f: F, at: at(560, 180), up: 30, path: [[3, 'drop', L(3, '@six', 0), 740]] },
       { k: 'd', t: 'Choose', sub: 'New messages', w: 220, h: 104, c: 'sky', f: F, at: at(816, 180), up: 30, path: [[4, 'drop', L(4, '@way', -300), 740], [6, 'hop', L(6, '@other', 0)]] },
       { k: 'e', t: 'Sealed test', sub: 'One time', w: 220, h: 104, c: 'blue', f: F, at: at(1072, 180), up: 30, path: [[4, 'drop', L(4, '@again', 0), 740]] }] });
@@ -71,11 +71,11 @@
   S[16] = function () {
     var T2 = { rx: -11 }, F = { d: 44, r: 18, fs: 27 }, s = '';
     var d = k.d3({ id: 'k16', g: 0, cam: [2500, '50% 32%'], items: [
-      { k: 'm', t: 'Overcharged for water', w: 350, h: 84, c: 'blue', f: F, at: at(271, 180), path: [[0], [1, 'hop', L(1, '@water', 0)]] },
-      { k: 'p', t: 'Prompt with examples', w: 330, h: 84, c: 'sky', f: F, at: at(666, 180), path: [[0], [1, 'hop', L(1, '@examples', 0)]] },
+      { k: 'm', t: 'Overcharged for water', w: 336, h: 84, c: 'blue', f: F, at: at(264, 180), path: [[0], [1, 'hop', L(1, '@water', 0)]] },
+      { k: 'p', t: k.signed('prompt', 'Prompt with examples', 28), w: 354, h: 84, c: 'sky', f: F, at: at(665, 180), path: [[0], [1, 'hop', L(1, '@examples', 0)]] },
       { k: 'q', t: 'Disputes', sub: 'The right queue', w: 280, h: 100, c: 'mint', f: F, at: at(1044, 180), up: 30, path: [[1, 'drop', L(1, '@right', -200), 740]] }] });
-    s += d.s + t.ar('M456,180 H482', [494, 180], { on: 1, wait: '@examples' }) + t.ar('M842,180 H884', [896, 180], { on: 1, wait: '@lands' });
-    s += part(k.halo(170, 420, 38, 16) + k.draw('Figure', 170, 420, 1.55, ZO) + label(170, 456, 'Zoe'), { on: 2, now: ['2@zoe'], wait: 0 }) + t.duo(262, 298, 922, '“All tests pass.”', 'Which tests? Did the prompt see them before?', { on: 2, now: ['2@tests'], wait: '@says' }, NAVY, 0, { on: 2, wait: '@which' });
+    s += d.s + t.ar('M442,180 H464', [476, 180], { on: 1, wait: '@examples' }) + t.ar('M852,180 H884', [896, 180], { on: 1, wait: '@lands' });
+    s += w.who('Zoe', 166, 402, 1.5, { on: 2, now: ['2@zoe'], wait: 0 }) + t.duo(262, 298, 922, '“All tests pass.”', 'Which tests? Did the prompt see them before?', { on: 2, now: ['2@tests'], wait: '@says' }, NAVY, 0, { on: 2, wait: '@which' });
     s += t.duo(262, 412, 446, 'Your turn: 10 new messages', 'For a prompt of your own', { on: 3, now: ['3@turn', '3@ten', '4@change'], wait: '@turn' }, '#8DA3C4', 0, { on: 3, wait: '@own' }) + t.duo(738, 412, 446, 'Lower than your old score?', 'It learned the test', { on: 5, now: ['5@lower', '5@learned'], wait: '@lower' }, RED, t.BAD, { on: 5, wait: '@learned' });
     return { s: s, dy: 16, go: d.go };
   };

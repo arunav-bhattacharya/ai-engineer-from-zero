@@ -1,6 +1,6 @@
 // signs on the things that the voice explains, made by .work/audit/mark.py
 KIT.cues = {"2": [[4, "quotes", "bad", "\"amount\": \"100\"", 1]],
- "3": [[2, "not", "bad", "Not for the running program", 1], [4, "thousand", "bad", "add_fee(\"100\", \"1.5\")", 1], [5, "result", "bad", "So nobody sees the fault", 1]],
+ "3": [[2, "not", "bad", "Not for the running program", 1], [4, "thousand", "bad", "'1001.5'", 1], [5, "result", "bad", "So nobody sees the fault", 1]],
  "4": [[2, "wrong", "bad", "Label: plates", 1], [3, "shelf", "bad", "The stones go to the shelf", 1], [5, "back", "good", "A bad box goes back with a list", 0]],
  "5": [[5, "no", "good", "Success: no issues found", 1]],
  "6": [[3, "stops", "good", "No merge", 1]],

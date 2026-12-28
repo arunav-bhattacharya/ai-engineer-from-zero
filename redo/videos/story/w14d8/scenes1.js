@@ -1,7 +1,7 @@
 /* Steps 2 to 9: the draft, the café (one time), what a run is, the list, the three rules, the numbers, the check */
 (function () {
   var k = KIT, S = k.S, t = k.w3, b = k.b7, w = k.work, u = k.dv, v = k.studio, part = k.part, label = k.label, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = '#C07F6E', put = b.put, off = b.off, up = b.up, CAM = b.CAM, C = k.tokd;
-  var red = function (s) { return '<tspan fill="#FF6B5E">' + s + '</tspan>'; }, G = { rx: -8, ry: -12 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, N = function (n) { for (var i = 0, a = []; i < n; i++) a.push(i); return a; }, each = function (n, f) { var go = {}; N(n).forEach(function (i) { go[i] = function (mv) { f(i, mv); }; }); return go; };
+  var red = function (s) { return '<tspan fill="#FFA39A">' + s + '</tspan>'; }, G = { rx: -8, ry: -12 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, N = function (n) { for (var i = 0, a = []; i < n; i++) a.push(i); return a; }, each = function (n, f) { var go = {}; N(n).forEach(function (i) { go[i] = function (mv) { f(i, mv); }; }); return go; };
   var head = function (x, y, s, q, a) { return part(text(x, y, s, { a: a || 'middle', s: B.s }), KP(q)); }, clay = function (mv, a, bl, p, at, d) { if (!mv) return; var way = b.hid([[0, p], [at, p, v.IO], [at + 260, Object.assign({}, p, { z: 60 }), v.IO], [at + 740, p]]); v.move(a, true, way); v.tint(a, bl, way, at, d || 300); };
 
   S[2] = function () {
@@ -32,12 +32,13 @@
   };
 
   S[5] = function () {
+    k.dir = 'projects';
     var s = '', D = [['Clean folder', 'sky', 2, '@clean', 'A new copy'], ['One command', 'violet', 3, '@command', 'Everybody can type it'], ['One result', 'mint', 4, '@result', 'One line of text']], X = function (i) { return 250 + i * 390; }, AT = function (i) { return P(X(i), 200); };
-    s += v.scene(D.map(function (r, i) { return v.solid('e5' + i, String(i + 1), 270, 130, 'slate', { d: 84, fs: 52, r: 30 }) + v.solid('d5' + i, r[0], 270, 130, r[1], { d: 84, fs: 34, r: 30 }); }).join(''), { on: 0 }, 'c5', CAM) + [0, 1].map(function (i) { return w.ar('M' + (X(i) + 166) + ',200 H' + (X(i) + 212), [X(i) + 226, 200], { on: i + 3, wait: D[i + 1][3] }); }).join('') + D.map(function (r, i) { return w.txt(X(i), 316, r[4], { on: r[2], wait: L(r[2], r[3]) + 400 }, { a: 'middle', c: 'k' }); }).join('');
-    s += w.term(96, 356, 640, 170, 'A clean folder', { on: 3, now: [], wait: '@second' }) + w.cmd(108, 436, 616, '$ uv run python -m helper.protected_check', { on: 3, now: ['3@type'], wait: '@command' }) + w.cmd(108, 484, 616, 'helper.protected: 10 of 10 cases hold', { on: 4, now: ['4@ten'], wait: '@ten' });
-    s += u.duo(96, 356, 640, 'An old file on your laptop', 'The project works only there', { on: 2, off: 3, now: [], wait: '@old' }, RED);
+    s += v.scene(D.map(function (r, i) { return v.solid('e5' + i, String(i + 1), 270, 130, 'slate', { d: 84, fs: 52, r: 30 }) + v.solid('d5' + i, i === 1 ? k.over('shell', r[0], 38) : r[0], 270, 130, r[1], { d: 84, fs: 34, r: 30 }); }).join(''), { on: 0 }, 'c5', CAM) + [0, 1].map(function (i) { return w.ar('M' + (X(i) + 166) + ',200 H' + (X(i) + 212), [X(i) + 226, 200], { on: i + 3, wait: D[i + 1][3] }); }).join('') + D.map(function (r, i) { return w.txt(X(i), 316, r[4], { on: r[2], wait: L(r[2], r[3]) + 400 }, { a: 'middle', c: 'k' }); }).join('');
+    s += w.term(96, 356, 664, 170, 'A clean folder', { on: 3, now: [], wait: '@one' }) + w.typ('ty5', 108, 436, 640, '$ uv run python -m helper.protected_check', { on: 3, now: [], wait: '@one' }, 800, 42) + w.cmd(108, 484, 640, 'helper.protected: 10 of 10 cases hold', { on: 4, now: ['4@ten'], wait: '@ten' });
+    s += u.duo(96, 356, 664, 'An old file on your laptop', 'The project works only there', { on: 2, off: 3, now: [], wait: '@old' }, RED);
     s += u.duo(780, 356, 404, 'A picture of a chart', 'Not a run', { on: 5, now: ['5@picture'], wait: '@picture' }, RED) + u.duo(780, 464, 404, 'The memory of a colleague', 'Not a run', { on: 5, now: ['5@memory'], wait: '@memory' }, RED) + w.no(1150, 386, { on: 5, wait: '@picture' }) + w.no(1150, 494, { on: 5, wait: '@memory' }) + part(label(640, 590, 'The reader can start it'), { on: 6, now: ['6@start'], wait: '@reader' });
-    return { s: s, dy: 2, go: each(7, function (n, mv) { D.forEach(function (r, i) { put('d5' + i, n >= r[2] ? AT(i) : off(AT(i))); put('e5' + i, n >= 1 && n < r[2] ? AT(i) : off(AT(i))); if (n === 1) v.move('e5' + i, mv, v.drop(AT(i), L(1, '@three') - 500 + i * 220, 620, 110)); if (n === r[2]) clay(mv, 'e5' + i, 'd5' + i, AT(i), Math.max(80, L(n, r[3]) - 200)); if (n === 6) up(mv, 'd5' + i, AT(i), L(6, '@start') + i * 200, 60); }); }) };
+    return k.typed({ s: s, dy: 2, go: each(7, function (n, mv) { D.forEach(function (r, i) { put('d5' + i, n >= r[2] ? AT(i) : off(AT(i))); put('e5' + i, n >= 1 && n < r[2] ? AT(i) : off(AT(i))); if (n === 1) v.move('e5' + i, mv, v.drop(AT(i), L(1, '@three') - 500 + i * 220, 620, 110)); if (n === r[2]) clay(mv, 'e5' + i, 'd5' + i, AT(i), Math.max(80, L(n, r[3]) - 200)); if (n === 6) up(mv, 'd5' + i, AT(i), L(6, '@start') + i * 200, 60); }); }) }, 6);
   };
 
   S[6] = function () {
@@ -50,11 +51,12 @@
   };
 
   S[7] = function () {
+    k.dir = 'projects';
     var s = '', D = [['1  A run?', 'sky', 2, '@name', 'The project works', 'in a clean folder'], ['2  The numbers?', 'sand', 3, '@number', 'Each one stands in', 'the result of the run'], ['3  The data?', 'violet', 4, '@data', 'The line says it, if a', 'program made the data']], X = function (i) { return 260 + i * 380; }, AT = function (i) { return P(X(i), 190); };
     s += v.scene(D.map(function (r, i) { return v.solid('d7' + i, r[0], 296, 116, r[1], { d: 80, fs: 32, r: 28 }) + v.solid('x7' + i, r[0], 296, 116, v.KIND.hot, { d: 80, fs: 32, r: 28 }); }).join(''), { on: 0 }, 'c7', CAM) + D.map(function (r, i) { return w.txt(X(i), 302, r[4], { on: r[2], wait: L(r[2], r[3]) + 300 }, { a: 'middle' }) + w.txt(X(i), 336, r[5], { on: r[2], wait: L(r[2], r[3]) + 300 }, { a: 'middle' }); }).join('');
-    s += w.term(96, 380, 740, 172, 'career.check', { on: 1, now: ['1@script'], wait: '@script' }) + w.cmd(108, 460, 716, '$ uv run python -m career.check', { on: 1, now: [], wait: L(1, '@script') + 400 }) + w.cmd(108, 508, 716, red('FAIL') + '  … number not in the run: 40', { on: 5, now: ['5@reason'], wait: '@red' }, 1);
+    s += w.term(96, 380, 740, 172, 'Terminal of Zoe', { on: 1, now: ['1@script'], wait: 0 }) + w.typ('ty7a', 108, 446, 716, '$ uv run python -m career.check \\', { on: 1, now: [], wait: 0 }, 420, 44) + w.typ('ty7b', 108, 480, 716, '    --resume career/resume_draft.json', { on: 1, now: [], wait: 400 + 32 * 44 }, 420 + 32 * 44, 44) + w.cmd(108, 522, 716, red('FAIL  … number not in the run: 40'), { on: 5, now: ['5@reason'], wait: '@red' }, 1);
     s += u.duo(872, 380, 312, 'Plain code', 'No model', { on: 6, now: ['6@plain'], wait: '@model' }, '#8DA3C4') + u.duo(872, 490, 312, 'The same answer', 'Each time', { on: 6, now: ['6@same'], wait: '@same' }, '#7FA487');
-    return { s: s, dy: 4, go: each(7, function (n, mv) { D.forEach(function (r, i) { var bad = n >= 5 && i === 1; put('d7' + i, n >= r[2] && !bad ? AT(i) : off(AT(i))); put('x7' + i, bad ? AT(i) : off(AT(i))); if (n === r[2]) v.move('d7' + i, mv, v.drop(AT(i), Math.max(80, L(n, r[3]) - 200), 640, 120)); }); if (n === 5) clay(mv, 'd71', 'x71', AT(1), L(5, '@fails')); }) };
+    return k.typed({ s: s, dy: 4, go: each(7, function (n, mv) { D.forEach(function (r, i) { var bad = n >= 5 && i === 1; put('d7' + i, n >= r[2] && !bad ? AT(i) : off(AT(i))); put('x7' + i, bad ? AT(i) : off(AT(i))); if (n === r[2]) v.move('d7' + i, mv, v.drop(AT(i), Math.max(80, L(n, r[3]) - 200), 640, 120)); }); if (n === 5) clay(mv, 'd71', 'x71', AT(1), L(5, '@fails')); }) }, 6);
   };
 
   // step 8: only the numbers
@@ -68,9 +70,10 @@
   };
 
   S[9] = function () {
+    k.dir = 'projects';
     var s = '', D = [['Helper', 2, '@helper'], ['Search', 3, '@search'], ['Team', 4, '@team'], ['Research', 1, '@passes']], X = function (i) { return 214 + i * 284; }, AT = function (i) { return P(X(i), 170); };
     s += v.scene(D.map(function (r, i) { return v.solid('d9' + i, r[0], 220, 92, 'slate', { d: 66, fs: 32, r: 24 }) + v.solid('y9' + i, r[0], 220, 92, i === 3 ? 'mint' : v.KIND.hot, { d: 66, fs: 32, r: 24 }); }).join(''), { on: 0 }, 'c9', CAM);
-    s += w.term(96, 250, 1088, 232, 'career.check --resume resume_draft.json', { on: 1, now: ['1@check'], wait: '@check' }) + [['résumé: 1 of 4 statements link to a run', 1, '@one'], [red('FAIL') + '  Built a bill-pay helper …      (synthetic data not marked)', 2, '@hides'], [red('FAIL') + '  Improved retrieval …  40% …    (number not in the run: 40)', 3, '@forty'], [red('FAIL') + '  Led AI adoption across a team  (no run)', 4, '@no']].map(function (r, i) { return w.cmd(108, 326 + i * 42, 1064, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, 1); }).join('');
+    s += w.term(96, 250, 1088, 236, 'Terminal of Zoe', { on: 1, now: ['1@check'], wait: 0 }) + w.cmd(108, 316, 1064, '$ uv run python -m career.check --resume career/resume_draft.json', { on: 1, now: [], wait: 0 }) + [[red('résumé: 1 of 4 statements link to a run'), 1, '@one'], [red('FAIL  Built a bill-pay helper …      (synthetic data not marked)'), 2, '@hides'], [red('FAIL  Improved retrieval …  40% …    (number not in the run: 40)'), 3, '@forty'], [red('FAIL  Led AI adoption across a team  (no run)'), 4, '@no']].map(function (r, i) { return w.cmd(108, 352 + i * 36, 1064, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, 1); }).join('');
     s += [['Say “synthetic”', 'Helper'], ['Take the number of the run', 'Search'], ['Another place', 'Team']].map(function (r, i) { return u.duo(96 + i * 370, 506, 348, r[0], r[1], { on: 5, now: [], wait: L(5, '@each') + i * 240 }, '#7FA487'); }).join('');
     return { s: s, dy: 2, go: each(6, function (n, mv) { D.forEach(function (r, i) { var c = n >= r[1]; put('d9' + i, c ? off(AT(i)) : AT(i)); put('y9' + i, c ? AT(i) : off(AT(i))); if (n === r[1]) clay(mv, 'd9' + i, 'y9' + i, AT(i), L(n, r[2])); }); }) };
   };

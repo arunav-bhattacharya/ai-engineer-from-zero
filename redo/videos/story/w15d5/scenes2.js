@@ -9,7 +9,7 @@
   S[10] = function () {
     var s = '', X0 = 912, N = Array.apply(null, Array(12)).map(function (q, i) { return at(X0 + (i % 4) * 78, 158 + Math.floor(i / 4) * 76); });
     s += sheet(96, 'Policy: right', '$25', '3 days', GREEN, 2, '@right', '@twenty', ['2@right'], 'Date: yes') + sheet(484, 'Policy: old', '$15', '1 day', RED, 1, '@old', '@old', ['1@old', '2@fifteen'], 'Date: none');
-    s += w.ar('M436,216 H458', [470, 216], { on: 1, off: 2, wait: '@sends' }) + v.scene(v.solid('ps10', 'Policy service', 300, 110, 'violet', { d: 62, fs: 30, r: 17 }) + N.map(function (q, i) { return v.solid('f' + i, '', 58, 56, i < 9 ? 'mint' : 'sand', { d: 40, r: 12 }); }).join(''), { on: 0 }, 'n10', [2600, '82% 30%']);
+    s += w.ar('M436,216 H458', [470, 216], { on: 1, off: 2, wait: '@sends' }) + v.scene(v.solid('ps10', k.sig('Policy service', 32), 300, 110, 'violet', { d: 62, fs: 30, r: 17 }) + N.map(function (q, i) { return v.solid('f' + i, '', 58, 56, i < 9 ? 'mint' : 'sand', { d: 40, r: 12 }); }).join(''), { on: 0 }, 'n10', [2600, '82% 30%']);
     s += w.duo(96, 390, 366, '9 of 12 are solved', '0 wrong letters go out', { on: 3, now: ['3@nine'], wait: '@nine' }, GREEN, { on: 3, wait: '@wrong' }) + w.duo(484, 390, 366, 'It looks like a good day', 'One run less is normal', { on: 4, now: ['4@good'], wait: '@one' }, BLUE, { on: 4, wait: '@less' });
     s += w.duo(96, 506, 536, 'The rules in code corrected the letter', 'So the customer pays the right fee', { on: 5, now: ['5@rules'], wait: '@rules' }, GREEN, { on: 5, wait: '@corrected' }) + w.duo(656, 506, 528, 'But the policy service is wrong', 'And nobody told Mia', { on: 5, now: ['5@wrong'], wait: '@nobody' }, RED, { on: 5, wait: '@told' });
     return { s: s, dy: 0, go: steps(5, function (n, m) { v.move('ps10', false, [[0, n === 1 ? at(270, 216) : G.GONE]]); if (n === 1) v.move('ps10', m, v.drop(at(270, 216), L(1, '@fault', 0), 560, 24)); N.forEach(function (q, i) { v.move('f' + i, false, [[0, n >= 3 ? q : G.GONE]]); if (n === 3) v.move('f' + i, m, v.drop(q, L(3, '@results', 0) + i * 80, 460, 16)); }); }) };
@@ -17,13 +17,14 @@
 
   // step 11: the hash of each text. Both are real hashes of the lab
   S[11] = function () {
+    k.dir = 'api';
     var s = '', N = [['a11', 'Right text', 'mint', 186, 190, 200, 1, '@check'], ['b11', 'Old text', 'clay', 186, 316, 200, 1, '@check'], ['ha', 'f811b685', 'mint', 500, 190, 210, 2, '@code'], ['hb', 'b2c55134', 'clay', 500, 316, 210, 2, '@changes'], ['pin', 'f811b685', 'blue', 1010, 190, 230, 3, '@writes']];
-    s += v.scene(N.map(function (q) { return v.solid(q[0], q[1], q[5], 84, q[2], { d: 58, fs: 30, r: 16, sub: q[0] === 'pin' ? 'pinned in the app' : '' }); }).join(''), { on: 0 }, 'h11', [2600, '50% 36%']);
+    s += v.scene(N.map(function (q) { return v.solid(q[0], k.sig(q[1], 30, q[2] === 'clay'), q[5], 84, q[2], { d: 58, fs: 30, r: 16, sub: q[0] === 'pin' ? 'pinned in the app' : '' }); }).join(''), { on: 0 }, 'h11', [2600, '50% 36%']);
     s += w.ar('M298,190 H372', [384, 190], { on: 2, wait: '@makes' }) + w.ar('M298,316 H372', [384, 316], { on: 2, wait: '@number' }) + w.txt(500, 134, 'hash', { on: 2, now: ['2@hash'], wait: '@hash' }, { a: 'middle' });
     s += w.ar('M616,190 H872', [884, 190], { on: 4, wait: '@compares' }) + w.tag('the same: go on', 742, 152, { on: 4, now: ['4@compares'], wait: '@codes' }) + w.ar('M616,316 H700', [712, 316], { on: 4, wait: '@compares' }) + w.tag('not the same: stop', 836, 316, { on: 4, now: ['4@compares'], wait: '@codes' });
-    s += w.ide(96, 396, 520, 112, 'faults.py', { on: 3, now: ['3@pinned'], wait: '@writes' }) + w.src(108, 476, 496, 1, C.n('APPROVED') + ' = ' + C.s('"f811b685fff6"'), { on: 3, now: ['3@hash'], wait: '@hash' });
-    s += w.term(96, 526, 1088, 108, 'python -m faults "wrong policy, pinned"', { on: 5, now: [], wait: 0 }) + row(96, 606, 1088, '12 x the policy is not the one that the rules in code were written for', 5, '@twelve');
-    s += w.duo(664, 398, 520, 'All 12 runs stop', 'Before the first model call, with a reason', { on: 5, now: ['5@right'], wait: '@twelve' }, GREEN, { on: 5, wait: '@why' });
+    s += w.ide(96, 378, 520, 112, 'faults.py', { on: 3, now: ['3@pinned'], wait: '@writes' }) + w.src(108, 458, 496, 1, C.n('APPROVED') + ' = ' + C.s('"f811b685fff6"'), { on: 3, now: ['3@hash'], wait: '@hash' });
+    s += w.term(96, 506, 1088, 138, 'Terminal', { on: 5, now: [], wait: 0 }) + w.cmd(108, 578, 1064, '$ uv run python -m faults "wrong policy, pinned"', { on: 5, now: [], wait: 0 }) + row(96, 616, 1088, '12 x the policy is not the one that the rules in code were written for', 5, '@twelve');
+    s += w.duo(664, 380, 520, 'All 12 runs stop', 'Before the first model call, with a reason', { on: 5, now: ['5@right'], wait: '@twelve' }, GREEN, { on: 5, wait: '@why' });
     return { s: s, dy: 0, go: steps(5, function (n, m) { N.forEach(function (q) { v.move(q[0], false, [[0, n >= q[6] ? at(q[3], q[4]) : G.GONE]]); if (n === q[6]) v.move(q[0], m, v.drop(at(q[3], q[4]), L(n, q[7], 0) + (q[0] === 'b11' ? 300 : 0), 560, 24)); }); }) };
   };
 
@@ -39,12 +40,13 @@
 
   // step 13: all faults in one command, each night. The lines are real output
   S[13] = function () {
+    k.dir = 'api';
     var s = '', X = 96, W = 700, R2 = 820, RW = 364;
-    s += w.ide(X, 106, W, 238, 'faults.py', { on: 0, off: 2, now: ['1@file'] }) + [C.k('def') + ' ' + C.f('slow') + '(name, args):', '    ' + C.k('if') + ' name == ' + C.s('"get_bill"') + ':', '        time.' + C.f('sleep') + '(' + C.n('60') + ')', '    ' + C.k('return') + ' ' + C.f('tool') + '(name, args)'].map(function (l, i) { return w.src(X + 12, 184 + i * 38, W - 24, i + 1, l, { on: 0, off: 2, now: [] }); }).join('');
-    s += w.term(X, 106, W, 330, 'python -m faults', { on: 2, wait: 0, now: ['2@command'] }) + [['no fault        solved 10   wrong out 0', '@runs'], ['slow tool       stopped 12  wrong out 0', '@runs+250'], ['empty tool      stopped 12  wrong out 0', '@runs+500'], ['empty reply     solved 9    wrong out 0', '@runs+750'], ['crash           solved 9    wrong out 0', '@runs+1000'], ['pinned policy   stopped 12  wrong out 0', '@runs+1250']].map(function (r, i) { return w.cmd(X + 12, 184 + i * 44, W - 24, r[0], { on: 2, now: i ? [] : ['3@wrong'], wait: r[1] }); }).join('');
+    s += w.ide(X, 106, W, 238, 'faults.py', { on: 0, off: '1@tests+1050', now: ['1@file'] }) + [C.k('def') + ' ' + C.f('slow') + '(name, args):', '    ' + C.k('if') + ' name == ' + C.s('"get_bill"') + ':', '        time.' + C.f('sleep') + '(' + C.n('60') + ')', '    ' + C.k('return') + ' ' + C.f('tool') + '(name, args)'].map(function (l, i) { return w.src(X + 12, 184 + i * 38, W - 24, i + 1, l, { on: 0, off: '1@tests+1050', now: [] }); }).join('');
+    s += w.term(X, 106, W, 340, 'Terminal', { on: 2, wait: 400, now: ['2@command'] }) + w.typ('ty13', X + 12, 178, W - 24, '$ uv run python -m faults', { on: 2, now: [], wait: 400 }, 540, 43) + [['no fault        solved 10   wrong out 0', '@them+250'], ['slow tool       stopped 12  wrong out 0', '@them+450'], ['empty tool      stopped 12  wrong out 0', '@them+650'], ['empty reply     solved 9    wrong out 0', '@them+850'], ['crash           solved 9    wrong out 0', '@them+1050'], ['pinned policy   stopped 12  wrong out 0', '@them+1250']].map(function (r, i) { return w.cmd(X + 12, 222 + i * 39, W - 24, r[0], { on: 2, now: i ? [] : ['3@wrong'], wait: r[1] }); }).join('');
     s += w.duo(R2, 112, RW, 'faults.py', 'Next to the tests', { on: 1, now: ['1@file'], wait: '@faults' }, BLUE, { on: 1, wait: '@next' }) + w.duo(R2, 230, RW, 'Each night', 'Some minutes', { on: 2, now: ['2@night'], wait: '@minutes' }, TEAL) + w.duo(X, 460, W, 'It fails on one wrong letter', 'Or on a stop with no reason', { on: 3, now: ['3@fails'], wait: '@fails' }, RED, { on: 3, wait: '@stop' });
     s += w.pr(R2, 350, RW, 104, 'Keep faults', 74, { on: 4, now: ['4@pull'], wait: '@pull' }) + w.approved(R2 + 22, 430, 'A teammate approved it', { on: 4, now: [], wait: '@teammate' }) + w.issue(R2, 474, RW, 128, 'App denies a payment', 73, { on: 4, now: ['4@closed'], wait: '@issue' }, { repo: 'pay-help / api', state: 'closed' });
-    return { s: s, dy: 4 };
+    return k.typed({ s: s, dy: 4 }, 4);
   };
 
   // step 14: which fault first
