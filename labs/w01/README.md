@@ -7,11 +7,11 @@ They pass `reasoning_effort="none"`, because qwen3.5 thinks before it answers by
 | Lesson | Files | Run |
 |---|---|---|
 | w01d1 What an AI engineer does | `ad_mapper.py`, `ads/*.txt`, `triage.py`, `exact_vs_check.py`, `fit_check.py` | `uv run python w01/ad_mapper.py` (no model needed) |
-| w01d2 How an LLM writes text | `toy_writer.py` | `uv run python w01/toy_writer.py` (no model needed) |
+| w01d2 How an LLM writes text | `toy_writer.py`, `next_number.py` | `uv run python w01/toy_writer.py` (no model needed) |
 | w01d3 Calling a model from code | `first_call.py`, `two_turns.py`, `context_check.py` | `uv run python w01/context_check.py` |
 | w01d4 RAG in one picture | `rag_mini.py`, `embed_peek.py` | `uv run python w01/rag_mini.py` |
-| w01d5 Agents in one picture | `agent.py`, `agent_toy.py`, `workflow_toy.py` | `uv run python w01/agent_toy.py` |
-| w01d6 Evals in one picture | `eval_toy.py`, `cases.jsonl`, `pass_math.py`, `.github/workflows/eval-toy.yml` | `uv run python w01/eval_toy.py` |
+| w01d5 Agents in one picture | `agent.py`, `agent_toy.py`, `workflow_toy.py`, `step_errors.py` | `uv run python w01/agent_toy.py` |
+| w01d6 Evals in one picture | `eval_toy.py`, `cases.jsonl`, `count_rounds.py`, `pass_math.py`, `.github/workflows/eval-toy.yml` | `uv run python w01/eval_toy.py` |
 | w01d7 Production | `traced_call.py`, `injection_demo.py`, `cost_calc.py`, `ttft.py`, `test_mask.py` | `uv run python w01/traced_call.py`, `uv run pytest w01/test_mask.py` |
 
 Notes:

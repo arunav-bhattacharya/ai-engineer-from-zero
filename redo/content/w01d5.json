@@ -1,7 +1,7 @@
 {
  "id": "w01d5",
  "title": "Agents in one picture",
- "minutes": 35,
+ "minutes": 40,
  "goal": "By the end, you can explain tool calls and the agent loop, run a small agent, and say when a workflow is better.",
  "guess": {
   "q": "Your app gives a model a `get_payment_status` tool, and the model \"calls\" it. Who runs the function?",
@@ -133,7 +133,7 @@
   {
    "h": "The loop and its limit",
    "q": "What does the loop look like in your code?",
-   "body": "The loop is plain code around the call to the model:\n\n1. Call the model with the messages so far.\n2. If the reply has no tool call, it is the final answer. Stop.\n3. If the reply asks for tools, run them and append the results to the messages.\n4. Go back to step 1.\n\nIn the video, the program of the support chat is `support_agent.py`. The Code section of this page has the same loop in `w01/agent_toy.py`, in about 20 lines. It has only one tool, `get_payment_status`, so its question names the payment, P-1003.\n\nThe message list is the short-term memory of the agent. It has a price:\n\n| What happens | What you do |\n|---|---|\n| The cost grows faster than the number of turns. The five turns of the red build sent 4,244 tokens in all, for a job of one line | Keep the loop short |\n| The model repeats one call | Set a step limit and a cost budget |\n| Small local models miss tool calls more often | Check each tool call in code |\n\nThe scripts of this page use the small model `qwen3.5:4b`. The runs in the table of part 3 used the larger `qwen3.5:9b`.\n\nErrors also grow with the length. Say that each step is right 90% of the time, and that the steps fail independently. Then five steps are all right about 59% of the time (0.9 to the fifth power), and ten steps only about 35%. A test inside the loop changes this, because the agent sees its own error and can repair it.",
+   "body": "The loop is plain code around the call to the model:\n\n1. Call the model with the messages so far.\n2. If the reply has no tool call, it is the final answer. Stop.\n3. If the reply asks for tools, run them and append the results to the messages.\n4. Go back to step 1.\n\nIn the video, the program of the support chat is `support_agent.py`. The Code section of this page has the same loop in `w01/agent_toy.py`, in about 20 lines. It has only one tool, `get_payment_status`, so its question names the payment, P-1003.\n\nThe message list is the short-term memory of the agent. It has a price:\n\n| What happens | What you do |\n|---|---|\n| The cost grows faster than the number of turns. The five turns of the red build sent 4,244 tokens in all | Keep the loop short |\n| The model repeats one call | Set a step limit and a cost budget |\n| Small local models miss tool calls more often | Check each tool call in code |\n\nThe scripts of this page use the small model `qwen3.5:4b`. The runs in the table of part 3 used the larger `qwen3.5:9b`.\n\n**Errors also grow with the length.** Say that each step is right in 90% of the tries. That sounds good, but the full job needs all its steps. Count it: start 100 jobs with five steps each, and assume that nobody repairs an error.\n\n| Step | New errors | Still right |\n|---|---|---|\n| 1 | 10% of 100 = 10 | 90 |\n| 2 | 10% of 90 = 9 | 81 |\n| 3 | 10% of 81 = 8.1 | 72.9 |\n| 4 | 10% of 72.9 = 7.3 | 65.6 |\n| 5 | 10% of 65.6 = 6.6 | 59.0 |\n\nThe numbers are rounded to one decimal.\n\nWhy 10% of 90 in step 2, and not of 100? Ten jobs already have an error, so only the other 90 can still fail. Each step keeps 90% of what is left. 90% is the same as 0.9, so you multiply by 0.9 at each step: 100 × 0.9 = 90, and then 90 × 0.9 = 81. All five steps in one line:\n\n```text\n100 × 0.9 × 0.9 × 0.9 × 0.9 × 0.9 = 59.05\n```\n\nSo only about 59 of 100 jobs have no error. With ten steps, it is about 35. The calculation takes the same rate for each step, and real steps differ. A test inside the loop also changes the result, because the agent sees its own error and can repair it.",
    "refs": [
     {
      "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
@@ -142,20 +142,21 @@
     }
    ],
    "try": {
-    "title": "Watch the loop grow",
-    "minutes": 3,
+    "title": "Count the jobs that stay right",
+    "minutes": 4,
     "steps": [
-     "In `w01/agent_toy.py`, set `QUESTION` to `\"Check P-1001, P-1002 and P-1003 for me.\"`.",
-     "Run `uv run python w01/agent_toy.py`.",
-     "Read the turn lines. Compare the message count and the input tokens on each turn."
+     "On paper: each step is now right in 80% of the tries. Start 100 jobs. How many are still right after step 1, step 2 and step 3?",
+     "Save `w01/step_errors.py` from the Code section, and run `uv run python w01/step_errors.py`. Compare its lines with the table above.",
+     "Change `RIGHT = 0.9` to `RIGHT = 0.8`. Run it again, and compare the lines with your paper.",
+     "Change it to `0.99`, and run it one more time."
     ],
-    "expect": "Each turn sends more messages and more input tokens than the turn before, because the whole history goes out again. The model can ask for all three lookups in one turn, or spread them over several turns."
+    "expect": "The first run ends with `after step 5:  59.05 jobs, about 59`. With 0.8, the numbers are 80, 64 and 51.2, and after step 5 only about 33 jobs are right. With 0.99, about 95 are right. So a small change in each step is a large change for the full job."
    },
    "steps": [
     11,
-    12
+    13
    ],
-   "still": "11.98",
+   "still": "13.98",
    "next": "The model asks for a wrong refund. Who says no?"
   },
   {
@@ -196,10 +197,10 @@
     }
    },
    "steps": [
-    13,
-    13
+    14,
+    14
    ],
-   "still": "13.98",
+   "still": "14.98",
    "next": "How do other apps use the same tools?"
   },
   {
@@ -260,10 +261,10 @@
     "why": "the workflow and the agent side by side, step for step, for the same bot"
    },
    "steps": [
-    14,
-    14
+    15,
+    15
    ],
-   "still": "14.98",
+   "still": "15.98",
    "next": "Which rules keep an agent safe?"
   },
   {
@@ -278,10 +279,10 @@
    ],
    "next": "The bot now asks your code for the fact, and it loops only when it must. But how often does it give the right answer? In w01d6, you measure it.",
    "steps": [
-    15,
-    16
+    16,
+    17
    ],
-   "still": "16.98"
+   "still": "17.98"
   }
  ],
  "analogy": "A man feels dizzy at home, and a nurse visits him. The doctor is on the phone. The doctor names one check, for example the blood pressure. The nurse does the check and says the number, and that number decides the next check. Map it part by part. The doctor is the model, and the nurse is your code. A check is a tool, and the number is the tool result. When the doctor names a strong medicine, the nurse says no without a written order. That is the permission check in your code. The picture breaks at one point. The doctor remembers the full visit. A model remembers nothing, so your code sends all the messages again on each turn.",
@@ -330,6 +331,12 @@
    "title": "w01/workflow_toy.py",
    "src": "# w01/workflow_toy.py\n# The same question as agent_toy.py, done as a fixed workflow. Code finds the ID and\n# runs the lookup; the model is called once, only to write the answer.\nimport re\n\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nQUESTION = \"Why did payment P-1003 not go through?\"\nFAKE_PAYMENTS = {\"P-1001\": \"posted\", \"P-1002\": \"pending\", \"P-1003\": \"failed: card expired\"}\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n# Steps 1 and 2 are plain code: find the payment ID, then look it up.\nmatch = re.search(r\"\\bP-\\d{4}\\b\", QUESTION)\nstatus = FAKE_PAYMENTS.get(match.group(0), \"not found\") if match else \"no payment ID in the question\"\n\n# Step 3 is one model call: turn the fact into a short answer.\nprompt = (f\"Question: {QUESTION}\\nFact from our system: {status}\\n\"\n          \"Answer the user in one sentence, using only the fact.\")\nresp = client.chat.completions.create(\n    model=MODEL, messages=[{\"role\": \"user\", \"content\": prompt}], reasoning_effort=\"none\"\n)\nprint(\"status:\", status)\nprint(\"ANSWER:\", resp.choices[0].message.content)\nprint(f\"model calls: 1, input tokens: {resp.usage.prompt_tokens}\")\n",
    "run": "uv run python w01/workflow_toy.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/step_errors.py",
+   "src": "# w01/step_errors.py\n# How many of 100 jobs have no error after each step? The rate is an example, and no step repairs an error.\n# Run: uv run python w01/step_errors.py\nJOBS = 100\nRIGHT = 0.9  # each step is right in 90 percent of the tries\n\n\ndef jobs_left(steps, right=RIGHT, jobs=JOBS):\n    \"\"\"Each step takes its share from the jobs that are still right.\"\"\"\n    left = [jobs]\n    for _ in range(steps):\n        left.append(left[-1] * right)\n    return left\n\n\nif __name__ == \"__main__\":\n    for step, left in enumerate(jobs_left(5)):\n        print(f\"after step {step}: {left:6.2f} jobs, about {left:.0f}\")\n",
+   "run": "uv run python w01/step_errors.py"
   }
  ],
  "kotlin": "In Quarkus LangChain4j, you put `@Tool` on the methods of a CDI bean, and you list that bean in `@RegisterAiService(tools = [...])`. The framework runs the loop for you. It sends the tool list, calls your method when the model asks, and sends the result back. Check the current Quarkus LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass PaymentTools {\n    private val payments = mapOf(\"P-1001\" to \"posted\", \"P-1003\" to \"failed: card expired\")\n\n    @Tool(\"Look up the status of one bill payment by its ID, like P-1001\")\n    fun getPaymentStatus(paymentId: String): String = payments[paymentId] ?: \"not found\"\n}\n\n@RegisterAiService(tools = [PaymentTools::class])\ninterface SupportAgent {\n    @SystemMessage(\"You help users with bill payments. Use tools to check facts.\")\n    fun chat(@UserMessage question: String): String\n}\n```",
@@ -338,6 +345,7 @@
  "task": {
   "title": "Give the agent a second tool",
   "steps": [
+   "In `w01/agent_toy.py`, set `QUESTION` to `\"Check P-1001, P-1002 and P-1003 for me.\"`. Run the script, and compare the message count and the input tokens of each turn.",
    "Ask about P-1002, then about P-9999. Read how the answer changes.",
    "Add a second fake tool, `get_balance`. It takes an account ID and returns a balance from a small dict.",
    "Describe `get_balance` in `TOOLS`, and add it to `TOOL_FUNCS`.",
@@ -347,6 +355,7 @@
    "Commit: `git add -A && git commit -m \"w01d5\"`."
   ],
   "hints": [
+   "Each turn sends more input tokens than the turn before, because the whole history goes out again. The model can ask for the three lookups in one turn or in several turns.",
    "Look at the line that passes arguments to the tool. Does it work for a tool whose input has another name than `payment_id`?",
    "If the model never picks your new tool, read its description again. Say what the tool returns, and give an example ID."
   ],
@@ -360,7 +369,7 @@
   "Tool calling: the model asks, your code runs the function, and the result goes back as a message.",
   "The model sees only the name, the description and the input schema of each tool.",
   "An agent runs tools in a loop until it gives a final answer. The same job can take a different path each time.",
-  "Cap every loop with a step limit and a cost budget. Each turn sends the whole history again.",
+  "Cap every loop with a step limit and a cost budget. Each turn sends the whole history again. Errors multiply too: five steps at 90% leave about 59 of 100 jobs right.",
   "If you can draw the flowchart first, write a workflow. Only 16% of enterprise deployments in late 2025 were true agents.",
   "Tools that change data need least privilege, permission checks in code and a human sign-off.",
   "MCP is one plug: write a server once, and any MCP host can call its tools. It moves messages, so the permission checks stay in your code."
@@ -398,6 +407,17 @@
    ],
    "answer": 3,
    "why": "Caps in your loop limit time and cost, whatever the model decides."
+  },
+  {
+   "q": "Each step of an agent is right in 90 of 100 runs, and nobody repairs an error. About how many of 100 runs are still right after three steps?",
+   "options": [
+    "90, because each step is right in 90 runs",
+    "73, because each step keeps 90% of the rest",
+    "70, because each step loses 10 of the 100 runs",
+    "30, because three steps lose 10 runs each"
+   ],
+   "answer": 1,
+   "why": "After step 1, 90 runs are right. Step 2 loses 10% of these 90, so 81 stay. Step 3 loses 10% of 81, so about 73 stay."
   }
  ],
  "deeper": {

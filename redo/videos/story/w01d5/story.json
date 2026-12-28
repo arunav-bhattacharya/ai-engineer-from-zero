@@ -33,7 +33,7 @@
  ],
  "limits": [
   "The doctor remembers the call. A model remembers nothing between two calls, so the code sends all messages again. Step 4 says it.",
-  "The chance of 90 percent for each step is an example. The picture says so.",
+  "The chance of 90 percent for each step and the 100 jobs of step 13 are an example (labs/w01/step_errors.py). In it, no step repairs an error, and 72.9 and 65.61 are rounded. The picture says so.",
   "The medical story is short on purpose. It gives no medical advice.",
   "The run of Nina is a real run of a small local model (qwen3.5:9b) with a project of two files."
  ],
@@ -170,9 +170,11 @@
   },
   {
    "title": "The loop in real code",
-   "picture": "Editor: the loop of agent_toy.py line by line; the terminal with two turns",
+   "picture": "First the red build moves away with its green tick, and the support chat of the same app comes, with its own tools. Then as before. Editor: the loop of agent_toy.py line by line; the terminal with two turns",
    "lines": [
     "Nina does this for the support chat of her bill app, and the loop has only a few lines.",
+    "This is a new job: the red build is repaired, and now the customers of the same app need help.",
+    "The tools are different, such as a list of payments, but the loop is the same.",
     "Each turn sends all the messages and the labels of the tools to the model.",
     "If the reply has no tool call, it is the answer, and the loop stops.",
     "If it has one, the code runs the tool, and adds the result to the messages.",
@@ -180,22 +182,46 @@
     "In the first turn, the model asks for the list of payments, and finds the last one.",
     "In the second turn, it asks for the status of this payment: failed, card expired.",
     "In the third turn, it has the fact, and it writes the answer."
-   ]
+   ],
+   "more": {
+    "3": 0.5
+   }
   },
   {
    "title": "A loop needs a limit",
-   "picture": "Bars: tokens of the five turns; the limit in code; ten steps in a row",
+   "picture": "Bars: tokens of the five turns; the limit in code.",
    "lines": [
     "You pay for the text that you send, and it is counted in tokens, small pieces of words.",
     "Each turn sends all the messages again, so look at the numbers of the red build.",
     "The first turn had four hundred thirty tokens.",
     "The fifth had one thousand one hundred fifty-four.",
     "And a confused model can ask for the same tool again and again.",
-    "So the code counts the turns, and stops at a limit that you set.",
+    "So the code counts the turns, and stops at a limit that you set."
+   ]
+  },
+  {
+   "title": "Five good steps, many wrong jobs",
+   "picture": "A field of 100 dots, one for each job. At each step, one tenth of the dots that are left turns red and falls out: 100, 90, 81, 73, 66, 59. At the word multiply: x 0.9 between the numbers. Small note: example numbers.",
+   "lines": [
     "A long loop also has more places for an error.",
     "Say that each step is right in ninety percent of the tries.",
-    "Then five steps without one error happen in only fifty-nine percent."
-   ]
+    "That sounds good. But now start one hundred jobs, and each job has five steps.",
+    "In step one, ten jobs get an error, so ninety are still right.",
+    "Only these ninety can still fail, and step two loses one tenth of them. How many are left?",
+    "One tenth of ninety is nine, so eighty-one are left.",
+    "Each step keeps ninety percent of what is left, so we multiply by zero point nine each time.",
+    "After step three, about seventy-three jobs are left, and after step four, about sixty-six.",
+    "After step five, only fifty-nine of the one hundred jobs have no error.",
+    "In this example, nobody repairs an error. A real agent can, if it can test its own work."
+   ],
+   "more": {
+    "4": 0.7,
+    "5": 1.7,
+    "6": 0.9,
+    "7": 0.6,
+    "8": 0.6,
+    "9": 1.0
+   }
   },
   {
    "title": "The code can say no",
@@ -270,10 +296,10 @@
    11
   ],
   "when": [
-   14
+   15
   ],
   "dos": [
-   15
+   16
   ],
   "hard": {
    "how a model knows its tools": [
@@ -291,8 +317,11 @@
     5,
     12
    ],
-   "a rule in the text is not a check": [
+   "why many good steps still fail": [
     13
+   ],
+   "a rule in the text is not a check": [
+    14
    ]
   },
   "open": [
@@ -303,5 +332,6 @@
  "fine": [
   "coding",
   "dizzy"
- ]
+ ],
+ "terminal": "zsh"
 }

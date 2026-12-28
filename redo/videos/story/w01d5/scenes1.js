@@ -3,6 +3,7 @@
   var k = KIT, S = k.S, h = k.pl, g = k.hw, w = k.work, KP = w.KP, C2 = k.tokd, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B;
   var IN = ['#EEF2FA', '#8DA3C4'], GR = ['#E3EFE3', '#7FA487'], WH = ['#fff', NAVY], X = 96;
   var blk = function (x, y, W, H, s, c, o, i) { return w.block(x, y, W, H, s, c[0], c[1], o, i); };
+  k.SG = { run_tests: 'test', read_file: 'document', edit_file: 'source', list_payments: 'database', get_payment_status: 'find', refund_payment: 'cost' };      // one sign for each tool, in the whole film
   k.blk = blk; k.tones = { IN: IN, GR: GR, WH: WH };
 
   // step 2: the red check, the general answer, what a model cannot do
@@ -13,9 +14,9 @@
     s += w.win(R, 108, RW, 262, 'AI chat', 'chat', { on: 3, now: ['3@chat'], wait: '@chat' }) + part(q.s, KP({ on: 3, wait: '@reason' })) + part('<rect class="hl" x="' + (a.x - 5) + '" y="263" width="' + (a.w + 10) + '" height="' + (a.h + 10) + '" rx="16"/>' + a.s, KP({ on: 3, now: ['3@general'], wait: '@answer' }));
     for (i = 0; i < 10; i++) d += '<rect x="' + (X + 112 + i * 44) + '" y="' + 444 + '" width="38" height="38" rx="8" fill="#fff" stroke="#C07F6E" stroke-width="1.6"/>' + k.xmark(X + 131 + i * 44, 463);
     s += part(text(X, 471, '10 tries', B) + d, KP({ on: 4, wait: '@ten' })) + w.txt(X, 520, '0 of 10 gave the real reason', { on: 4, wait: '@reason' }, { s: 'fill:' + BAD }) + w.note(X, 560, 'Real run of a small model', { on: 4, wait: '@ten' });
-    s += w.net(786, 494, .84, 'm1', { on: 5, now: ['5@model', '5@it'], wait: '@model' }, 'Language model') + w.ar('M786,426 V394', [786, 382], { on: 5, wait: '@model' }, NAVY, { a: -90 });
-    s += part(k.cross(916, 440) + text(940, 448.2, 'cannot see her code'), KP({ on: 5, wait: '@alone' })) + part(k.cross(916, 486) + text(940, 494.2, 'cannot run a test'), KP({ on: 5, wait: L(5, '@alone', 0) + 350 })) + part(k.tick(914, 532) + text(940, 540.2, 'can write text'), KP({ on: 5, wait: '@write' })) + w.ltag('Who can look, and act?', 900, 600, { on: 6, now: ['6@look'], wait: '@who' });
-    return { s: s, go: { 5: function (mv) { k.pulse('m1', mv, [L(5, '@write', 0)]); } } };
+    s += k.llm(786, 498, 1.01, 'm1', { on: 5, now: ['5@model', '5@it'], wait: '@model' }, 'Language model') + w.ar('M786,426 V394', [786, 382], { on: 5, wait: '@model' }, NAVY, { a: -90 });
+    s += part(k.cross(916, 440) + text(940, 448.2, 'cannot see her code'), KP({ on: 5, wait: '@alone' })) + part(k.cross(916, 486) + text(940, 494.2, 'cannot run a test'), KP({ on: 5, wait: L(5, '@alone', 0) + 350 })) + part(k.tick(914, 532) + text(940, 540.2, 'can write text'), KP({ on: 5, wait: '@write' })) + w.ltag('Who can look, and act?', 914, 604, { on: 6, now: ['6@look'], wait: '@who' });
+    return { s: s };
   };
 
   function rooms(now, o) { o = o || {}; return h.room({ on: 0 }) + h.father({ on: 0, now: now.dad || [] }) + h.bagOn(o.bag || { on: 0 }) + h.office({ on: 0 }) + h.doctor({ on: 0, now: now.doc || [] }) + h.cDad('The patient', { on: 0, now: now.dad || [] }) + h.cDoc('Doctor', { on: 0, now: now.doc || [] }); }
@@ -44,35 +45,35 @@
   // step 5: the real parts
   S[5] = function () {
     var s = '', CX = 706, CW = 370, T = [['run_tests', '@run'], ['read_file', '@read'], ['edit_file', '@edit']], i, rows = [[1, 'First time'], [3, 'Second time'], [5, 'Third time']];
-    s += w.net(330, 220, .96, 'm4', { on: 0, now: ['1@model', '6@model'] }, 'Model') + w.who('Doctor', 160, 290, 1.25, { on: 1, off: 3, now: ['1@doctor'], wait: '@doctor' }, h.DOC, 'Doctor') + w.ar('M430,190 H682', [694, 190], { on: 1, wait: '@asks' }) + w.txt(560, 176, 'asks', { on: 1, wait: '@asks' }, { a: 'middle' });
-    s += w.win(CX, 108, CW, 252, 'Your code', 'code', { on: 2, now: ['2@code'], wait: '@code' }) + w.txt(CX + 24, 200, 'Near the files and the data', { on: 2, off: 3, wait: '@near' }) + w.who('Nurse', 1134, 290, 1.25, { on: 2, off: 3, now: ['2@nurse'], wait: '@nurse' }, h.NURSE, 'Nurse') + w.ar('M694,254 H442', [430, 254], { on: 2, wait: '@work' }, GREEN, { a: 180 }) + w.txt(560, 286, 'does the work', { on: 2, wait: '@work' }, { a: 'middle' });
-    s += w.txt(CX + 24, 198, 'Tools', { on: 3, now: ['3@tool'], wait: '@tool' }, B) + T.map(function (t, i) { return blk(CX + 110, 172 + i * 60, 236, 48, t[0], IN, { on: 4, now: ['4' + t[1]], wait: t[1] }); }).join('');
+    s += k.llm(330, 224, 1.15, 'm4', { on: 0, now: ['1@model', '6@model'] }) + w.who('Doctor', 160, 290, 1.25, { on: 1, off: 3, now: ['1@doctor'], wait: '@doctor' }, h.DOC, 'Doctor') + w.ar('M430,190 H682', [694, 190], { on: 1, wait: '@asks' }) + w.txt(560, 176, 'asks', { on: 1, wait: '@asks' }, { a: 'middle' });
+    s += w.win(CX, 108, CW, 252, 'Your code', 'source', { on: 2, now: ['2@code'], wait: '@code' }) + w.txt(CX + 24, 200, 'Near the files and the data', { on: 2, off: 3, wait: '@near' }) + w.who('Nurse', 1134, 290, 1.25, { on: 2, off: 3, now: ['2@nurse'], wait: '@nurse' }, h.NURSE, 'Nurse') + w.ar('M694,254 H442', [430, 254], { on: 2, wait: '@work' }, GREEN, { a: 180 }) + w.txt(560, 286, 'does the work', { on: 2, wait: '@work' }, { a: 'middle' });
+    s += w.txt(CX + 24, 198, 'Tools', { on: 3, now: ['3@tool'], wait: '@tool' }, B) + T.map(function (t, i) { return blk(CX + 110, 172 + i * 60, 236, 48, t[0], IN, { on: 4, now: ['4' + t[1]], wait: t[1] }, k.SG[t[0]]); }).join('');
     s += w.ltag('Your code can say no', CX, 412, { on: 5, now: ['5@no'], wait: '@code' }) + w.ltag('The model remembers nothing', X, 412, { on: 6, now: ['6@nothing'], wait: '@model' });
     // the list of messages grows: each message is one solid block
     var I = []; rows.forEach(function (r, i) { var y = 484 + i * 54, a = L(7, '@sends', 0) + i * 700; s += w.txt(X, y + 8, r[1], { on: 7, wait: a }, B); for (var j = 0; j < r[0]; j++) I.push({ k: i + '' + j, t: ['Job', 'Request', 'Result', 'Request', 'Result'][j], w: 118, h: 40, c: j ? j % 2 ? 'sky' : 'mint' : 'violet', d: 30, p: { x: X + 259 + j * 130, y: y }, b: 7, at: a + 120 + j * 110, way: 'side', dx: -80 }); });
     var D = k.blocks('m5', I, { on: 0 }, [2600, '40% 70%']);
     s += w.ltag('All messages, each time', 640, 484, { on: 7, now: ['7@full'], wait: '@each' });
-    return { s: s + D.s, go: D.all(7, { 1: function (mv) { k.pulse('m4', mv, [L(1, '@asks', 0)]); } }) };
+    return { s: s + D.s, go: D.all(7) };
   };
 
   // step 6: the function and its label
   S[6] = function () {
     var s = '', R = 660, RW = 524, row = function (y, a, b, o) { return part('<rect class="hl" x="' + (R + 12) + '" y="' + (y - 30) + '" width="' + (RW - 24) + '" height="44" rx="8"/>' + text(R + 200, y, b, B), KP(o)) + w.txt(R + 26, y, a, { on: 3, wait: L(3, '@three', 0) + (y - 208) * 5 }, { c: 'k' }); };
-    s += w.net(640, 480, .9, 'm5', { on: 0, now: ['1@model', '7@model'] }, 'Model') + part(k.bubble(690, 366, 'Which tools can I use?'), KP({ on: 1, off: 6, now: ['1@which'], wait: '@which' }));
+    s += k.llm(640, 484, 1.08, 'm5', { on: 0, now: ['1@model', '7@model'] }) + part(k.bubble(690, 366, 'Which tools can I use?'), KP({ on: 1, off: 6, now: ['1@which'], wait: '@which' }));
     s += w.ide(X, 108, 516, 176, 'tools.py', { on: 2, now: ['2@function', '7@function'], wait: '@tool' }, 'Python') + w.src(X + 12, 196, 492, 1, C2.k('def') + ' ' + C2.f('read_file') + '(path):', { on: 2, wait: '@function' }) + w.src(X + 12, 234, 492, 2, '    ' + C2.k('return') + ' open(path).read()', { on: 2, now: ['2@reads'], wait: '@reads' });
     s += w.paper(R, 108, RW, 238, 'Label of the tool', NAVY, { on: 3, now: ['3@label'], wait: '@next' }) + row(208, 'Name', 'read_file', { on: 4, now: ['4@name'], wait: '@name' }) + row(260, 'What it does', 'Read one file.', { on: 4, now: ['4@sentence'], wait: '@sentence' }) + row(312, 'Input', 'path: text', { on: 5, now: ['5@input'], wait: '@input' });
     s += w.ar('M922,356 C922,440 860,480 752,480', [740, 480], { on: 6, wait: '@sends' }, GREEN, { a: 180 }) + w.txt(930, 420, 'Labels + question', { on: 6, wait: '@sends' }) + part('<path d="M354,296 C354,420 420,480 516,480" fill="none" stroke="#8793AC" stroke-width="2.2" stroke-dasharray="7 7"/>' + k.cross(384, 424), KP({ on: 7, wait: '@never' })) + w.ltag('It never sees the code', X, 540, { on: 7, now: ['7@never'], wait: '@never' });
     s += g.duo(806, 506, 378, 'Bad label: “Does stuff.”', 'It can skip the tool, or guess', { on: 8, now: ['8@stuff'], wait: '@with' }, '#C07F6E', { s: 'fill:' + BAD }, { on: 8, wait: '@skip' });
-    return { s: s, go: { 6: function (mv) { k.pulse('m5', mv, [L(6, '@sends', 0) + 600]); } } };
+    return { s: s };
   };
 
   // step 7: one tool call, and one with a wrong name
   S[7] = function () {
     var s = '', A = 250, M = 1070, y0 = 164, CX = 372, CW = 576, mid = (A + M) / 2;
-    s += part('<path d="M' + A + ',' + y0 + ' V622" stroke="#C3CAD8" stroke-width="2"/>' + label(A, 138, 'Your code', null, { icon: 'code' }), { on: 0, now: ['4@code', '7@code'] }) + part('<path d="M' + M + ',' + y0 + ' V622" stroke="#C3CAD8" stroke-width="2"/>' + label(M, 138, 'Model', null, { icon: 'model' }), { on: 0, now: ['1@model', '6@model'] });
+    s += part('<path d="M' + A + ',' + y0 + ' V622" stroke="#C3CAD8" stroke-width="2"/>' + label(A, 138, 'Your code', null, { icon: 'source' }), { on: 0, now: ['4@code', '7@code'] }) + part('<path d="M' + M + ',' + y0 + ' V622" stroke="#C3CAD8" stroke-width="2"/>' + label(M, 138, 'Model', null, { icon: 'llm' }), { on: 0, now: ['1@model', '6@model'] });
     s += blk(CX, 176, 180, 46, 'An answer', GR, { on: 1, now: ['1@answer'], wait: '@answer' }) + w.txt(CX + 214, 206, 'or', { on: 1, wait: '@or' }, { a: 'middle' }) + blk(CX + 248, 176, 328, 46, 'A request for a tool', IN, { on: 1, now: ['1@request'], wait: '@request' });
     s += w.chip(CX, 264, CW, 'read_file  {"path": "fees.py"}', { on: 2, now: ['2@name', '2@input'], wait: '@name' }) + w.ar('M' + (M - 14) + ',300 H' + (A + 26), [A + 14, 300], { on: 2, wait: '@request' }, NAVY, { a: 180 }) + w.tag('Tool call: only text', mid, 334, { on: 3, now: ['3@tool', '3@text'], wait: '@tool' });
-    s += blk(A - 154, 350, 220, 50, 'runs read_file', IN, { on: 4, now: ['4@runs'], wait: '@runs' }) + w.ar('M' + (A + 80) + ',420 H' + (M - 26), [M - 14, 420], { on: 5, wait: '@sends' }, GREEN) + w.txt(mid, 406, 'Result: the text of fees.py', { on: 5, now: ['5@result'], wait: '@result' }, { a: 'middle' });
+    s += blk(A - 154, 350, 236, 50, 'runs read_file', IN, { on: 4, now: ['4@runs'], wait: '@runs' }, k.SG.read_file) + w.ar('M' + (A + 80) + ',420 H' + (M - 26), [M - 14, 420], { on: 5, wait: '@sends' }, GREEN) + w.txt(mid, 406, 'Result: the text of fees.py', { on: 5, now: ['5@result'], wait: '@result' }, { a: 'middle' });
     s += part('<path d="M' + X + ',452 H1184" stroke="#C9D3E6" stroke-width="1.6" stroke-dasharray="4 7"/>', KP({ on: 6 })) + w.chip(CX, 488, CW, 'print_bill  {"id": "P-1003"}', { on: 6, now: ['6@name'], wait: '@name' }) + w.ar('M' + (M - 14) + ',524 H' + (A + 26), [A + 14, 524], { on: 6, wait: '@writes' }, NAVY, { a: 180 });
     s += part('<rect x="' + X + '" y="544" width="220" height="46" rx="9" fill="#F6E9E3" stroke="#C07F6E" stroke-width="1.6"/>' + text(X + 110, 575, 'No such tool', { a: 'middle' }), KP({ on: 6, wait: '@exist' })) + w.ar('M' + (A + 14) + ',610 H' + (M - 26), [M - 14, 610], { on: 7, wait: '@sends' }, GREEN) + w.txt(mid, 596, 'Result: unknown tool', { on: 7, now: ['7@unknown'], wait: '@back' }, { a: 'middle' });
     return { s: s };
@@ -80,13 +81,14 @@
 
   // step 8: the first turn
   S[8] = function () {
+    k.dir = 'bill-app';
     var s = '', W = 1088, U = W - 24;
-    s += w.term(X, 108, W, 236, 'Terminal of Nina', { on: 0, now: ['1@program'] }) + w.cmd(X + 12, 186, U, '$ python agent.py', { on: 1, now: ['1@starts'], wait: '@starts' }) + w.cmd(X + 12, 222, U, '&gt; The build fails in our project. Find out why, and repair the code.', { on: 2, now: ['2@find'], wait: '@types' });
+    s += w.term(X, 108, W, 236, 'Terminal of Nina', { on: 0, now: ['1@program'] }) + w.typ('ty8', X + 12, 186, U, '$ uv run python agent.py', { on: 1, now: ['1@starts'], wait: 0 }, L(1, '@build', 0) + 200, 45) + w.cmd(X + 12, 222, U, '&gt; The build fails in our project. Find out why, and repair the code.', { on: 2, now: ['2@find'], wait: '@types' });
     s += w.cmd(X + 12, 262, U, 'run_tests {}', { on: 3, now: ['3@asks'], wait: '@asks' }) + w.cmd(X + 12, 294, U, '  FAILED tests/test_fees.py::test_no_fee_on_due_date - assert 5 == 0', { on: 4, now: ['4@one#2'], wait: '@runs' }, 1) + w.cmd(X + 12, 322, U, '  1 failed, 1 passed', { on: 4, wait: '@passes' });
-    s += w.who('Nina', 160, 490, 1.35, { on: 0, now: ['1@nina', '2@she'] }) + w.txt(290, 402, 'Tools', { on: 1, wait: '@three' }, B) + ['run_tests', 'read_file', 'edit_file'].map(function (q, i) { return blk(290, 424 + i * 62, 200, 50, q, IN, { on: 1, now: i ? [] : ['3@run', '4@runs'], wait: L(1, '@three', 0) + i * 200 }); }).join('');
+    s += w.who('Nina', 160, 490, 1.35, { on: 0, now: ['1@nina', '2@she'] }) + w.txt(290, 402, 'Tools', { on: 1, wait: '@three' }, B) + ['run_tests', 'read_file', 'edit_file'].map(function (q, i) { return blk(290, 424 + i * 62, 200, 50, q, IN, { on: 1, now: i ? [] : ['3@run', '4@runs'], wait: L(1, '@three', 0) + i * 200 }, k.SG[q]); }).join('');
     s += g.duo(530, 424, 330, 'The test wants $0', 'Paid on the due date', { on: 5, now: ['5@no'], wait: '@customer' }, '#7FA487', 0, { on: 5, wait: '@due' }) + g.duo(530, 536, 330, 'The app takes $5', 'One day too early', { on: 5, now: ['5@five'], wait: '@app' }, '#C07F6E');
-    s += w.net(1070, 500, .92, 'm7', { on: 0, now: ['3@model', '6@model'] }, 'Model') + w.ar('M1130,410 V368', [1130, 356], { on: 3, wait: '@asks' }, NAVY, { a: -90 }) + w.ar('M1010,356 V404', [1010, 416], { on: 6, wait: '@sends' }, GREEN, { a: 90 }) + w.txt(996, 392, 'Result', { on: 6, wait: '@result' }, { a: 'end' }) + w.note(290, 632, 'Real run, local model', { on: 3 });
-    return { s: s, go: { 3: function (mv) { k.pulse('m7', mv, [L(3, '@asks', 0)]); } } };
+    s += k.llm(1070, 504, 1.1, 'm7', { on: 0, now: ['3@model', '6@model'] }) + w.ar('M1130,410 V368', [1130, 356], { on: 3, wait: '@asks' }, NAVY, { a: -90 }) + w.ar('M1010,356 V404', [1010, 416], { on: 6, wait: '@sends' }, GREEN, { a: 90 }) + w.txt(996, 392, 'Result', { on: 6, wait: '@result' }, { a: 'end' }) + w.note(290, 632, 'Real run, local model', { on: 3 });
+    return k.typed({ s: s }, 6);
   };
 
   // step 9: read, edit, test again
