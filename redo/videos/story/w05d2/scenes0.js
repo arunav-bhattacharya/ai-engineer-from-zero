@@ -22,7 +22,7 @@
       + T.g('t', T.svg(T.box(x - 34 + 4, y + 372, B.w - 8, 112, 8, d.c.green, 1.4) + T.tick(x + 2, y + 450, 13)) + T.row(x - 14, y + 382, 36, 'Test: can I restart?', 22, { c: T.MUT }) + T.row(x + 26, y + 430, 40, 'First stop the import.', 22.5, { b: 1 }));
   };
   sc = k.scr({ id: 'c1', open: 1, pair: 'helen-office', clean: 1, title: 'Help bot', tag: 'Helen, developer', sad: [5, '@customers'], three: [0], off: [6, '@chunks'], cue: { want: ['Stop the import first', [3, '@warning']], got: ['Restart at once', [4, '@restart']] }, x: 408, wide: 300, panelWidth: 340, shift: { x: 64 }, ray: [1, '@night'], panel: panel,
-    chat: [{ from: 'Alarm at night', it: ['All payments stop.'], on: [1, '@night'] }, { me: ['Can I restart', 'the program?'], on: [1, '@can'] }, { from: 'Help bot', it: ['Yes, restart', 'the program.'], think: [4, '@model'], on: [4, '@yes'] }, { bad: 'Paid two times', on: [5, '@two'] }, { ok: 'No error in the log', on: [5, '@no'] }] });
+    chat: [{ from: 'Alarm at night', it: ['All payments stop.'], on: [1, '@night'] }, { me: ['Can I restart', 'the program?'], on: [1, '@can'] }, { from: 'Help bot', it: ['Yes, restart', 'the program.'], think: [4, '@model'], on: [4, '@yes'] }, { bad: 'Paid two times', on: [5, '@two'] }, { ok: 'No error in the log', on: [5, '@times+400'] }] });
   var W = 200, NO = { o: 0 }, AT = 26;      // AT = from the rest of the bridge to the upper edge of the page
   sc.play('h1', {}, [[2, '@cuts', NO, 200]]); sc.play('h2', NO, [[2, '@pieces', { o: 1 }, 300, 100], [3, '@falls', NO, 200]]); sc.play('h3', NO, [[3, '@falls', { o: 1 }, 300, -250], [6, '@these', NO, 200]]); sc.play('h5', NO, [[6, '@chunks', { o: 1 }, 300], [7, '@where', NO, 200, 200]]); sc.play('h4', NO, [[7, '@where', { o: 1 }, 300, -50]]);
   // the bridge goes to the first line, the head cuts; then the second line, and the head cuts on its way back
@@ -35,7 +35,7 @@
   sc.play('a', {}, [[6, '@these', { y: -5 }, 160], [6, '@these', { y: 0 }, 200]]);
   sc.play('b', {}, [[2, '@cuts', { y: GAP }, 240, -260], [3, '@falls', { y: FALL + 8 }, 560], [3, '@falls', { y: FALL }, 160], [7, '@where', { y: GAP }, 640, 300]]);
   sc.play('c', {}, [[2, '@cuts', { y: GAP }, 240, -260], [2, '@cuts', { y: GAP * 2 }, 260, -960], [7, '@cut', { y: GAP }, 420, 100]]);
-  sc.fade('b1', 0, [[3, '@falls', 1, 320, -500], [7, '@where', 0, 320, -100]]); sc.fade('bc', 0, [[7, '@cut', 1, 320, -100]]); sc.fade('c1', 0, [[4, '@gets', 1, 300], [7, '@cut', 0, 320, -100]]);
+  sc.fade('b1', 0, [[3, '@falls', 1, 320, -500], [6, '@these', 0, 320]]); sc.fade('bc', 0, [[7, '@cut', 1, 320, -100]]); sc.fade('c1', 0, [[4, '@gets', 1, 300], [7, '@cut', 0, 320, -100]]);
   sc.play('s', NO, [[4, '@lower', { o: 1 }, 160, 100], [4, '@lower', { x: 392, y: -56, s: .8 }, 760], [4, '@writes', { x: 392, y: -56, o: 0 }, 160]]);
   sc.play('hd', { y: GAP - 26, o: 0 }, [[7, '@write', { y: GAP, o: 1 }, 380, 200]]); sc.fade('bg', 1, [[7, '@write', 0, 240, -300]]);
   sc.play('t', { in: 1 }, [[7, '@test', {}, 300]]);

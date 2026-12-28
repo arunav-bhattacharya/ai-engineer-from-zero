@@ -29,7 +29,7 @@
     bars: function (x, y, ws, c, g) { return '<path d="' + ws.map(function (w, i) { return 'M' + x + ',' + (y + i * (g || 20)) + ' h' + w; }).join(' ') + '" stroke="' + (c || '#C9D1DF') + '" stroke-width="7" stroke-linecap="round"/>'; },
     cut: function (x, y, w) { return '<path d="M' + x + ',' + y + ' h' + w + '" stroke="' + k.BAD + '" stroke-width="2.4" stroke-dasharray="9 7" stroke-linecap="round"/>' + '<g transform="translate(' + (x - 4) + ' ' + y + ')" fill="none" stroke="#5A6884" stroke-width="2.4" stroke-linecap="round"><circle cx="-16" cy="-7" r="5"/><circle cx="-16" cy="7" r="5"/><path d="M-11.6,-4.4 L4,5 M-11.6,4.4 L4,-5"/></g>'; },
     num: function (x, y, i) { return '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#EDF1F8"/>' + text(x, y + 8, i, { a: 'middle', s: 'font-weight:650' }); },
-    lens: function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + NAVY + '" stroke-linecap="round"><circle r="13" fill="#DCE5F4" stroke-width="3"/><path d="M9.6,9.6 L20,20" stroke-width="5"/></g>'; }
+    lens: function (x, y) { return k.known('find', x + 2, y + 2, 40); }
   };
   k.so = t;
 })();

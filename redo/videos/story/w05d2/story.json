@@ -24,9 +24,10 @@
   ]
  ],
  "limits": [
-  "Helen can open a box and look. The bot gets only the chunks that the search picks. Step 6 says it.",
+  "Helen can open a box and look. The bot gets only the chunks that the search picks. Step 9 says it.",
   "The runbooks are examples. The five chunks, the three chunks and the four answers of the bot are real: chunkers.py with 30 words and 10 of overlap, nomic-embed-text and qwen3.5:4b on one Mac, one chunk for each answer.",
-  "The percent numbers come from a study of 2024 by Chroma."
+  "The percent numbers come from a study of 2024 by Chroma.",
+  "The lists with three and four topics, the two sentences with ten and fifteen words, and the answer with fourteen tokens are made up (labs/w05/chunk_steps.py). The place of the warning, words 38 to 49, is counted in the real runbook."
  ],
  "sources": {
   "chunks and answers": "w05/ask_runbook.py on the page",
@@ -34,7 +35,7 @@
   "200,000 tokens or about 500 pages": "Anthropic, contextual retrieval",
   "MarkdownHeaderTextSplitter": "docs.langchain.com, split markdown"
  },
- "poster": "15.5",
+ "poster": "19.5",
  "say": {},
  "fine": [
   "meaning",
@@ -67,38 +68,41 @@
  ],
  "view": {
   "analogy": [
-   5,
-   7
+   7,
+   9
   ],
   "job": [
-   14,
-   15
+   18,
+   19
   ],
   "when": [
-   16
+   20
   ],
   "dos": [
-   17
+   21
   ],
   "where": [
    2,
-   9,
-   13
+   12,
+   17
   ],
   "hard": {
    "why one page needs more than one list of numbers": [
-    4
+    4,
+    6
    ],
    "overlap": [
-    8
+    10,
+    11
    ],
    "a chunk must make sense alone": [
     3,
-    9,
-    11
+    12,
+    14
    ],
    "the size of a chunk": [
-    12
+    15,
+    16
    ]
   },
   "open": [
@@ -126,15 +130,22 @@
   },
   {
    "title": "One wrong yes at night",
-   "picture": "Helen, the alarm, the bot in the team chat with its real answer, and the runbook with the line that the bot did not see.",
+   "picture": "Helen, the alarm, the bot in the team chat with its real answer, and the runbook with the line that the bot did not see. At the end: the worker stops, the import job gets no answer and writes the same payments again, so the queue has them two times.",
    "lines": [
     "The developer is Helen, and the alarm on her phone says: the payment queue is stuck.",
     "The queue is a list of payments that wait, and a program, the worker, sends them.",
     "Her team has forty runbooks on GitHub. A runbook is a page that tells how to repair one problem.",
     "A bot reads the runbooks, and it tells Helen: yes, you can restart the worker.",
     "Helen opens the runbook, and she finds the line that the bot left out: stop the import job first.",
-    "The import job is another program, and it writes payments into the same queue."
-   ]
+    "The import job is another program, and it writes payments into the same queue.",
+    "When the worker stops for a restart, the import job gets no answer from it.",
+    "So the import job writes the same payments again, and then the worker sends them two times."
+   ],
+   "more": {
+    "6": 0.4,
+    "7": 0.5,
+    "8": 0.8
+   }
   },
   {
    "title": "The bot reads only a piece",
@@ -155,12 +166,58 @@
     "So why does a script cut the pages at all?",
     "The search compares meanings, and for this it needs numbers.",
     "An embedding model does this: it reads a text, and it writes a list of numbers for its meaning.",
-    "The list has the same length for one line and for twenty pages.",
+    "The list has the same count of numbers for one line and for twenty pages.",
     "So a long page with many topics gets a list that says a little of everything.",
-    "A question about one command then fits this page weakly.",
+    "How weak is such a list? Calculate it with a small example."
+   ],
+   "more": {
+    "5": 0.6
+   }
+  },
+  {
+   "title": "One list for three topics",
+   "picture": "The runbook with its three parts, and three topics as columns: check, restart, call. The full page gets 1, 1, 1. Its length: 1 + 1 + 1 = 3, the square root is 1.73. Then 1 / 1.73, and the row becomes 0.58, 0.58, 0.58.",
+   "lines": [
+    "The runbook of Helen has three topics: check the queue, restart the worker, and who to call.",
+    "As in the lesson Embeddings, one means yes, and zero means no.",
+    "The full page is about all three topics, so its list is one, one, one.",
+    "Larger numbers must not win only because they are large. So divide the list by its length.",
+    "One times one is one, for each of the three topics. Together, that is three.",
+    "The square root of three is about one point seven three. This is the length.",
+    "One divided by one point seven three is about zero point five eight.",
+    "So the full page has only zero point five eight for each topic: a little of everything."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.5,
+    "6": 0.7,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "The chunk matches better",
+   "picture": "The question 0, 1, 0 above two rows. Full page: 1 x 0.58 = 0.58. Chunk about the restart: 0, 1, 0, and 1 x 1 = 1. Then a page with four topics gets 0.5.",
+   "lines": [
+    "Helen asks only about the restart, so her question has the list zero, one, zero.",
+    "Multiply at each topic, and add the points. The full page gets zero point five eight.",
+    "A chunk only about the restart has the list zero, one, zero. Its length is one.",
+    "Which score does it get?",
+    "One times one is one, and the other topics give zero. So the chunk gets one.",
+    "And a page with four topics? The square root of four is two, so each topic gets only one half.",
+    "Each new topic in a text makes the match with one question weaker.",
     "A short chunk with one topic fits much better, so the cut is necessary.",
     "But the place of the cut decides if the chunk is good."
-   ]
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 0.4,
+    "4": 1.6,
+    "5": 1.0,
+    "6": 0.9,
+    "7": 0.7,
+    "8": 0.4
+   }
   },
   {
    "title": "One large box, one small bag",
@@ -212,6 +269,33 @@
    ]
   },
   {
+   "title": "What can the overlap save?",
+   "picture": "The first two chunks as bars over the words: 1 to 30 and 21 to 50, the words 21 to 30 in both. A sentence from word 25 to 34 lies in chunk two. A sentence from word 18 to 32 sticks out of both. At the end the warning, words 38 to 49, complete in chunk two, cut in chunk three.",
+   "lines": [
+    "Look at the first cut. Chunk one has the words one to thirty.",
+    "The script moves on by twenty, so chunk two has the words twenty-one to fifty.",
+    "Take a sentence with ten words, from word twenty-five to word thirty-four.",
+    "Chunk one cuts it at word thirty, but chunk two has all of it.",
+    "The next sentence has fifteen words, from word eighteen to word thirty-two.",
+    "Which chunk has all of it?",
+    "No chunk. Chunk one ends too early, and chunk two starts too late.",
+    "So only a sentence that is not longer than the overlap is always complete in one chunk.",
+    "A larger overlap saves longer sentences, but then you store more words two times.",
+    "And it helps only if the search picks the right chunk.",
+    "The warning is complete in chunk two, but the bot got chunk three."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.8,
+    "5": 0.3,
+    "6": 1.8,
+    "7": 0.9,
+    "8": 0.6,
+    "9": 0.5,
+    "10": 0.4
+   }
+  },
+  {
    "title": "Read the five chunks",
    "picture": "The terminal with the real chunks of the script. Three of them get a mark: two topics, which job, the night row.",
    "lines": [
@@ -260,9 +344,34 @@
     "With two hundred tokens, it found eighty-eight percent, so almost the same.",
     "But each chunk also brings text that nobody needs, and here the difference is large.",
     "Of one hundred tokens from the small chunks, seven were useful.",
-    "Of one hundred tokens from the large chunks, not even two were useful.",
+    "Of one hundred tokens from the large chunks, not even two were useful."
+   ],
+   "more": {
+    "8": 0.8
+   }
+  },
+  {
+   "title": "Why is a large chunk mostly waste?",
+   "picture": "Two bars: 200 tokens and 800 tokens, each with the same small green part of 14 tokens. 14 of 200 is 7%, 14 of 800 is less than 2%.",
+   "lines": [
+    "Why is the difference so large? In our example, the answer needs fourteen tokens.",
+    "A small chunk has two hundred tokens, and the answer is in it.",
+    "Fourteen of two hundred is seven of one hundred, so seven percent.",
+    "A large chunk has eight hundred tokens, and it has the same answer. Which part of it is useful?",
+    "It is still fourteen tokens, now of eight hundred. That is less than two percent.",
+    "The search found the answer both times. But now the model reads four times as much.",
+    "You pay for each of these tokens, and they hide the right line.",
+    "But do not cut too small: a chunk with one half of a sentence loses its subject.",
     "So start with about two hundred tokens, and then test other sizes with your own questions."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.8,
+    "4": 1.8,
+    "5": 1.0,
+    "6": 0.6,
+    "7": 0.5
+   }
   },
   {
    "title": "Clean the pages first",
@@ -344,5 +453,6 @@
     "If you do not know it, the search does not know it either."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

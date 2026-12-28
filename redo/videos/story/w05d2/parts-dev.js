@@ -23,6 +23,7 @@
       o = o || {}; var X = o.x || 96, W = o.w || 452, Y = o.y || 112, H = o.H || 92, s = part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (Q.length * H + 16) + '" rx="12"/>', KP({ on: 0 }));
       Q.forEach(function (q, i) { var t = T[i] || {}, y = Y + 8 + i * H, z = [0, 0], on = t.num || z; fit(q[0], k.tw2(q[0], 24, 650) + 100 > W); fit(q[2], k.tw(q[2]) + 100 > W);
         s += (i ? part('<path d="M' + (X + 22) + ',' + y + ' H' + (X + W - 22) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 })) : '') + part('<rect class="hl" x="' + (X + 9) + '" y="' + (y + 7) + '" width="' + (W - 18) + '" height="' + (H - 14) + '" rx="9"/><circle cx="' + (X + 34) + '" cy="' + (y + 34) + '" r="17" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(X + 34, y + 42.4, i + 1, { a: 'middle', s: w.bold }), KP({ on: on[0], wait: on[1], now: t.now || [] }));
+        if (!t.q || t.q[0]) s += part(text(X + 62, y + 42, q[0], { s: 'fill:#98A3B8' }), KP({ on: on[0], wait: on[1], off: t.q ? t.q.join('') : undefined }));      // pale until its turn
         if (t.q) s += w.txt(X + 62, y + 42, q[0], { on: t.q[0], wait: t.q[1] }, B) + part(k.icon(q[1], X + W - 28, y + 33), KP({ on: t.q[0], wait: t.q[1] }));
         if (t.ans) s += w.txt(X + 62, y + 74, q[2], { on: t.ans[0], wait: t.ans[1] }, { c: 'k' }) + w.ok(X + W - 29, y + 66, { on: t.ans[0], wait: t.ans[1] }); });
       return s;
@@ -30,7 +31,7 @@
     // questions from top to bottom, and the best choice at the right. P: [question, line 2, word on the arrow, choice, line 2, beat q, beat a, word of line 2 left, word of the choice, word of line 2 right, word on the arrow down]
     when: function (P, o) {
       o = o || {}; var X = 146, W = o.w || 474, RX = o.rx || 752, RW = 1184 - RX, G = o.g || 130, Y0 = o.y || 108, s = '';
-      P.forEach(function (r, i) { var y = Y0 + i * G, g = { on: r[6], now: [r[6]], wait: r[8] };
+      P.forEach(function (r, i) { if (o.n) s += part(text(X + 24, Y0 + i * G + 39, r[0], { s: 'fill:#98A3B8' }), KP({ on: o.n, off: r[5], wait: o.nw || 0 })); var y = Y0 + i * G, g = { on: r[6], now: [r[6]], wait: r[8] };
         s += d.num(112, y + 47, i + 1, { on: o.n || 0, now: [r[5]], wait: o.n ? (o.nw || 0) : 0 }) + d.duo(X, y, W, r[0], r[1], { on: r[5], now: [r[5]], wait: 0 }, '#8DA3C4', 0, { on: r[5], wait: r[7] });
         s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, GREEN) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + d.duo(RX, y, RW, r[3], r[4], g, '#7FA487', {}, { on: r[6], wait: r[9] });
         if (r[10]) { var z = { on: P[i + 1] ? P[i + 1][5] : r[11], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 100) + ' V' + (y + G - 18), [X + 60, y + G - 6], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + G - 8, r[10], { c: 'k' }), KP(z)); } });
