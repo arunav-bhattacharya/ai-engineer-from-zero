@@ -25,9 +25,11 @@
  ],
  "limits": [
   "The direction of a vector has no partner in the swim hall. It is shown with small numbers.",
-  "The index and its recall have no partner either."
+  "The index and its recall have no partner either.",
+  "The question and the pages A, B and C, with three numbers each, are made up. labs/w05/score_steps.py prints each result. The same numbers are on the page of the lesson.",
+  "The numbers of the help pages (0.74, 0.26, 0.54, 0.46) and of the threshold (0.74, 0.51, 0.63, 0.37) are measured with nomic-embed-text."
  ],
- "poster": "11.3",
+ "poster": "17.3",
  "say": {},
  "fine": [
   "swimming",
@@ -48,34 +50,40 @@
   ],
   "where": [
    2,
-   9,
-   10
+   15,
+   16
   ],
   "job": [
-   9,
-   10,
-   13
+   15,
+   16,
+   19
   ],
   "when": [
-   15
+   21
   ],
   "dos": [
-   16
+   22
   ],
   "hard": {
    "where the number comes from": [
-    6
+    6,
+    7,
+    8
    ],
    "why a long vector wins": [
-    7
+    9,
+    10,
+    11
    ],
    "distance and similarity": [
-    8,
-    9
+    12,
+    13,
+    14,
+    15
    ],
    "a threshold of your own": [
-    12,
-    13
+    18,
+    19
    ]
   }
  },
@@ -144,41 +152,195 @@
   },
   {
    "title": "Where the number comes from",
-   "picture": "The question and three pages as lists of three numbers. The numbers at the same place are multiplied, and the sum is the score.",
+   "picture": "A text goes into the embedding model, and a list of numbers comes out. The long list becomes three numbers. Then one place of two lists: 1 x 1 = 1 with a green sign, 1 x 0 = 0. At the end, the points of three places run into one sum.",
    "lines": [
     "Where does the number of a page come from?",
     "An embedding model turns each text into a vector: a list of numbers that holds its meaning.",
     "A real list has hundreds of numbers. Take only three, so that you can check the result.",
     "Multiply the numbers at the same place, and add the results.",
-    "For the question and page A, you get zero point nine six.",
+    "Why multiply? Because one times one is one, but one times zero is zero.",
+    "So here, a place gives many points only if both texts have a high number there.",
+    "And the sum collects the points of all places."
+   ],
+   "more": {
+    "4": 0.4,
+    "5": 0.8,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "The score of one page",
+   "picture": "Two rows, one above the other: the question 0.8 0.6 0, and page A 0.6 0.8 0. Under each place its product comes at its word: 0.48, 0.48, 0. Then the three products move together into the sum 0.96.",
+   "lines": [
+    "Do it one time by hand. We choose small numbers for one question and three pages.",
+    "The question has zero point eight, zero point six, and zero.",
+    "Page A has zero point six, zero point eight, and zero.",
+    "The first place: zero point eight times zero point six is zero point four eight.",
+    "The second place: zero point six times zero point eight is the same, zero point four eight.",
+    "The third place: zero times zero is zero.",
+    "Now add the points.",
+    "For the question and page A, you get zero point nine six."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.4,
+    "7": 0.3,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "Three pages, three scores",
+   "picture": "The row of the question stays on top. Page B comes: 1 0 0, products 0.8 0 0, sum 0.80. Then page C: 0 0.6 0.8, products 0 0.36 0, sum 0.36. At the end three bars: page A 0.96 with a green sign, page B 0.80, page C 0.36.",
+   "lines": [
+    "Page B has one, zero, and zero. What is its score?",
+    "Only the first place counts, because the other two numbers are zero.",
+    "One times zero point eight is zero point eight.",
+    "Page C has zero, zero point six, and zero point eight.",
+    "The first place gives zero. Then zero point six times zero point six is zero point three six.",
+    "At the third place, page C has a high number, but the question has a zero. So it gives nothing.",
     "Page B gives zero point eight, and page C gives only zero point three six.",
     "So page A is the closest one, and this sum is called the dot product."
-   ]
+   ],
+   "more": {
+    "1": 1.7,
+    "3": 0.9,
+    "4": 0.5,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 0.6
+   }
   },
   {
    "title": "A long vector can win",
-   "picture": "Three solid arrows from one point. Page B gets twice as long and wins, then all get the length one.",
+   "picture": "Three arrows from one point. The numbers of page B change from 1 0 0 to 2 0 0, and its arrow gets twice as long in the same direction. 2 x 0.8 = 1.6. In the list, page B goes over page A, with a red sign.",
    "lines": [
     "Now change one thing: make the vector of page B two times as long.",
+    "Its first number was one, and now it is two.",
     "It still points in the same direction, so nothing in its meaning changes.",
     "But its score goes from zero point eight to one point six.",
+    "The reason is simple: two times zero point eight is one point six.",
     "Page B wins now, only because its vector is long.",
-    "So give each vector the length one. This is called normalizing.",
+    "Page A still has zero point nine six, but now it is second. And no text changed its meaning."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Divide by the length",
+   "picture": "Page B with 2 0 0 and its long arrow. The length comes line by line: 2 x 2 = 4, 4 + 0 + 0 = 4, the square root is 2. Then each number is divided by 2: 1 0 0. The arrow gets short again, in the same direction.",
+   "lines": [
+    "The vector got two times as long, and its points are two times as many.",
+    "So a division by the length takes this away again.",
+    "How long is it? Multiply each number by itself, add the results, and take the square root.",
+    "Two times two is four, and the two zeros add nothing.",
+    "The square root of four is two. So the length is two.",
+    "Now divide each number of page B by two. Two divided by two is one, and zero stays zero.",
+    "The vector is one, zero, and zero again. Now its length is one.",
+    "So give each vector the length one. This is called normalizing."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.9,
+    "6": 0.7,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "Now the right page wins",
+   "picture": "The question: 0.64 + 0.36 = 1, length 1. Pages A and C show the same two numbers, 0.6 and 0.8, so length 1 comes there too. Then all arrows are equally long, and page A goes back to the top: 0.96, then 0.80. Page B grows to ten times its length and shrinks back: its score stays 0.80.",
+   "lines": [
+    "And the question? Zero point eight times zero point eight is zero point six four.",
+    "Zero point six times zero point six is zero point three six. Together, this is one.",
+    "The square root of one is one. So the question already has the length one.",
+    "Page A and page C have the same two numbers, only at other places. So their length is one too.",
+    "Page B has zero point eight again, and page A wins with zero point nine six.",
     "After that, only the direction counts, and the score is called cosine similarity.",
-    "One means the same direction. A lower number means that the two meanings are further apart."
-   ]
+    "One means the same direction. A lower number means that the two meanings are further apart.",
+    "Now make page B ten times as long. What happens to its score?",
+    "The division takes the ten away again, so the score stays zero point eight.",
+    "Without the division, page B gets eight points, and it wins again."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.9,
+    "6": 0.5,
+    "7": 0.6,
+    "8": 1.7,
+    "9": 0.8
+   }
   },
   {
    "title": "Similarity or distance",
-   "picture": "One solid scale from zero to one, the same page on it two times: as a similarity and as a distance.",
+   "picture": "Two scales, one under the other. Similarity: 1 is good, green end at the right. Distance: 0 is good, green end at the left. Two arrows with the same direction: 1 - 1 = 0. Then page A: 1 - 0.96 = 0.04. Page C: 1 - 0.36 = 0.64.",
    "lines": [
     "The number that you just saw is a similarity, and a high number is good.",
     "But a database often gives you a distance, and a low number is good.",
+    "Think of a map. If two things are at the same place, their distance is zero.",
+    "Two texts with the same direction have the similarity one. But their distance must be zero.",
+    "One minus one is zero. So a subtraction turns the number around.",
     "The cosine distance is one minus the similarity.",
+    "Page A: one minus zero point nine six is zero point zero four.",
+    "Page C: one minus zero point three six is zero point six four.",
+    "So the best page has the smallest distance, and the weakest page has the largest one."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.7,
+    "6": 0.6,
+    "7": 0.7,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "Each number has its own sort",
+   "picture": "Two lists side by side. Similarity, from high to low: A 0.96, B 0.80, C 0.36. Distance, from low to high: A 0.04, B 0.20, C 0.64. Both have a green sign. Then the second list turns over: page C moves to the top, with a red sign.",
+   "lines": [
+    "Now put the three pages in a line, two times.",
+    "First by similarity, from high to low: page A, then page B, and page C at the end.",
+    "Then by distance, from low to high. Page A has the lowest number, so it is first again.",
+    "Page B has zero point two, and page C is again the last one.",
+    "So both lines have the same order.",
+    "Now sort the distance from high to low. Which page is first?",
+    "Page C is first, the weakest of the three. No error comes, because the sort did its work.",
+    "So the kind of number and the direction of the sort must fit together."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 1.7,
+    "7": 1.0
+   }
+  },
+  {
+   "title": "The real numbers of the bot",
+   "picture": "The six help pages with their real numbers in two columns. AutoPay: similarity 0.74, distance 0.26. Lunch: similarity 0.54, distance 0.46, the largest distance of the six, in clay.",
+   "lines": [
+    "The program does the same with the real pages. Only their lists are longer.",
     "For the question of the customer, the autopay page has a similarity of zero point seven four.",
     "Its distance is zero point two six.",
-    "So the same page has the highest number in one list, and the lowest number in the other."
-   ]
+    "So the same page has the highest number in one list, and the lowest number in the other.",
+    "The lunch page has a similarity of only zero point five four.",
+    "One minus zero point five four is zero point four six.",
+    "This is the largest distance of all six pages."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "6": 0.6
+   }
   },
   {
    "title": "The full job: one wrong word",
@@ -232,7 +394,7 @@
   },
   {
    "title": "Find your own limit",
-   "picture": "Five good questions and three others on one scale, and the limit in the gap between them.",
+   "picture": "Five good questions and three others on one scale, and the limit 0.63 in the gap between them. Then the limit turns into a distance: 1 - 0.63 = 0.37, and it goes into the query.",
    "lines": [
     "Which number is the right threshold?",
     "Do not copy it from a blog, because each model has its own range of scores.",
@@ -240,8 +402,16 @@
     "The lowest of them is zero point seven four.",
     "Then he asks three questions that no page answers. The highest score is zero point five one.",
     "So he sets the limit between the two groups, at zero point six three.",
+    "But his query returns distances, so the limit must be a distance too.",
+    "One minus zero point six three is zero point three seven.",
+    "So a page stays only if its distance is zero point three seven or less.",
     "More questions make this limit better, and with another model, he must do it all again."
-   ]
+   ],
+   "more": {
+    "6": 0.5,
+    "8": 0.6,
+    "9": 0.5
+   }
   },
   {
    "title": "An index can miss some",
@@ -290,5 +460,6 @@
     "Is the number a distance or a similarity? Write this word into the name."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

@@ -1,7 +1,7 @@
 {
  "id": "w05d5",
  "title": "Similarity search",
- "minutes": 45,
+ "minutes": 60,
  "goal": "By the end, you can rank pages by a score, read a distance correctly, choose top-k, and set a threshold from your own data.",
  "guess": {
   "q": "A blog post says: keep chunks with a cosine similarity above 0.8. You use the `text-embedding-3-small` model from OpenAI. What is most likely to happen?",
@@ -25,7 +25,11 @@
   },
   {
    "term": "Dot product",
-   "plain": "Multiply the matching numbers of two vectors, and add them up. On unit vectors, it equals the cosine."
+   "plain": "Multiply the numbers at the same place in two vectors, and add the results. On vectors of length 1, it equals the cosine."
+  },
+  {
+   "term": "Normalize",
+   "plain": "Divide each number of a vector by its length. The direction stays, and the new length is 1."
   },
   {
    "term": "Top-k",
@@ -44,7 +48,7 @@
   {
    "h": "Search is a sort",
    "q": "How can a search put the right page last?",
-   "body": "A search by meaning is a sort, and a sort can go in the wrong direction. The bot of Daniel has six help pages. This is the log of its search:\n\n| Place | Page | Number |\n|---|---|---|\n| 1 | cafeteria.md | 0.458 |\n| 2 | card-fee.md | 0.448 |\n| 3 | accounts.md | 0.433 |\n\nOnly these three pages went to the AI model. The page `autopay.md` was number 6, with 0.258. The number is a distance, and the list goes from high to low. The part \"Read the sign\" shows why this is wrong. So the bot answered that it did not know. In a small test with a local model, it gave this answer four times out of four.\n\nIn your own code, look for these five steps. Each search by meaning has them:\n\n1. Embed the question with the same model and the same prefix rules that built the index. A prefix is a short label before the text, such as `search_query:` (w05d3).\n2. Normalize the question vector to length 1.\n3. Score it against every chunk vector. A chunk is a page, or a part of a page.\n4. Sort by score, best first, and keep the top k.\n5. Drop each chunk below a minimum score, so that weak matches never reach the prompt.\n\nIn numpy, step 3 is one line: `matrix @ q` returns one score per row. The `@` is matrix multiplication, which takes the dot product of `q` with each row. For very large arrays, `np.argpartition` finds the top k and does not sort the rest, which is faster.\n\nThat is about 10 lines of code. A database adds speed and filters.",
+   "body": "A search by meaning is a sort, and a sort can go in the wrong direction. The bot of Daniel has six help pages. This is the log of its search:\n\n| Place | Page | Number |\n|---|---|---|\n| 1 | cafeteria.md | 0.458 |\n| 2 | card-fee.md | 0.448 |\n| 3 | accounts.md | 0.433 |\n\nOnly these three pages went to the AI model. The page `autopay.md` was number 6, with 0.258. The number is a distance, and the list goes from high to low. The part \"Read the sign\" shows why this is wrong. So the bot answered that it did not know. In a small test with a local model, it gave this answer four times out of four.\n\nIn your own code, look for these five steps. Each search by meaning has them:\n\n1. Embed the question with the same model and the same prefix rules that built the index. A prefix is a short label before the text, such as `search_query:` (w05d3).\n2. Normalize the question vector to length 1. The next part shows how, and why.\n3. Score it against every chunk vector. A chunk is a page, or a part of a page.\n4. Sort by score, best first, and keep the top k.\n5. Drop each chunk below a minimum score, so that weak matches never reach the prompt.\n\nIn numpy, step 3 is one line: `matrix @ q` returns one score per row. The `@` is matrix multiplication. For each row, it multiplies the numbers at the same place as in `q`, and adds the results. The next part does this by hand. For very large arrays, `np.argpartition` finds the top k and does not sort the rest, which is faster.\n\nThat is about 10 lines of code. A database adds speed and filters.",
    "refs": [
     {
      "title": "Embeddings: What they are and why they matter, Simon Willison",
@@ -72,17 +76,17 @@
      "run": ""
     }
    },
-   "next": "Where does the number come from?",
+   "next": "Where does the number of a page come from?",
    "steps": [
     1,
     5
    ],
-   "still": "5.98"
+   "still": "5.97"
   },
   {
    "h": "Compare only the direction",
-   "q": "Where does the number come from?",
-   "body": "The number compares two vectors, and it must look only at their direction. You will meet three ways to compare them:\n\n| Name | What it measures |\n|---|---|\n| Cosine similarity | The angle only. 1 means the same direction. Negative scores are rare for text |\n| Dot product | The matching numbers, multiplied and added up. On unit vectors, it gives exactly the cosine, with less work |\n| Euclidean (L2) distance | The straight-line gap between the two arrow tips |\n\nCosine is the dot product divided by the product of the two lengths. For [1, 0] and [1, 1], the dot product is 1, and the lengths are 1 and about 1.41. So the cosine is about 0.71, which is an angle of 45 degrees.\n\nOn unit vectors, all three give the same ranking. The squared straight-line distance is then exactly 2 minus 2 times the cosine. The [Spring AI docs](https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html) say the same for pgvector: with unit vectors, inner product or Euclidean gives the best performance.\n\nOn raw vectors, length can win. Take q = [1, 0]:\n\n| Chunk | Its direction | Dot product |\n|---|---|---|\n| A = [0.9, 0.1] | Almost the same as q | 0.9 |\n| B = [3, 3] | 45 degrees away | 3 |\n\nB gets the higher number, and its cosine is only 0.71. The cosine of A is 0.99. So normalize once, when you store a vector, and then use the dot product everywhere.",
+   "q": "Where does the number of a page come from?",
+   "body": "The number of a page comes from a small calculation with two lists of numbers. You know it from w02d4: multiply at each place, and then add the points. A place gives many points only if both texts have a high number there.\n\n**Three pages, three scores.** A real list has hundreds of numbers. Here each list has three, and we chose them, so you can check each result by hand:\n\n```text\n          question  page A\nplace 1     0.8  ×  0.6  = 0.48\nplace 2     0.6  ×  0.8  = 0.48\nplace 3     0    ×  0    = 0\nscore                      0.96\n\n          question  page B\nplace 1     0.8  ×  1    = 0.8\nplace 2     0.6  ×  0    = 0\nplace 3     0    ×  0    = 0\nscore                      0.8\n\n          question  page C\nplace 1     0.8  ×  0    = 0\nplace 2     0.6  ×  0.6  = 0.36\nplace 3     0    ×  0.8  = 0\nscore                      0.36\n```\n\nPage C has a high number at place 3. But the question has a zero there, so this place gives no point. Page A has the highest score, so it is the closest page. This sum of the points is the dot product.\n\n**A long list can win.** Now make the list of page B two times as long: 2, 0, 0. It still points in the same direction, so its meaning is the same. But its score is now 0.8 × 2 = 1.6. Page B is first, before page A with 0.96. No text changed its meaning, so this order is wrong.\n\n**Divide by the length.** The list is two times as long, and it gets two times the points. So a division by the length takes this away. For the length, multiply each number by itself, add the results, and take the square root:\n\n```text\npage B      2, 0, 0\nadd         2×2 + 0×0 + 0×0 = 4\nlength      √4 = 2\ndivide      2÷2, 0÷2, 0÷2\nnew list    1, 0, 0\nscore       0.8 × 1 = 0.8\n```\n\nThis division has a name: you normalize the list. The new list has the length 1.\n\n**The other lists have the length 1 already.** For the question, 0.8×0.8 + 0.6×0.6 = 0.64 + 0.36 = 1, and √1 = 1. Pages A and C have the same two numbers, only at other places. So the division changes only page B, and page A is first again:\n\n| Page B | Score without the division | Score with it |\n|---|---|---|\n| 1, 0, 0 | 0.8 | 0.8 |\n| 2, 0, 0 | 1.6 | 0.8 |\n| 10, 0, 0 | 8 | 0.8 |\n\nPage A has 0.96 in each row. Without the division, page B gets past it when its list is long enough.\n\n**The name.** After the division, only the direction counts. This score is the cosine similarity. 1 means the same direction, and a lower number means that the meanings are further apart. Scores below zero are rare for text.\n\nIn your code, normalize each vector one time, when you store it. Then the dot product alone gives the cosine, with less work.\n\n**A third way.** The Euclidean distance (L2) is the straight gap between the ends of two arrows. Subtract at each place, multiply each result by itself, add, and take the square root. For the question and page A, this is √(0.04 + 0.04) = 0.283. If all vectors have the length 1, this distance gives the same order as the other two ways. The [Spring AI docs](https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html) recommend the inner product or this distance for such vectors, because they are the fastest. \"Inner product\" is another name for the dot product.",
    "refs": [
     {
      "title": "Is Cosine-Similarity of Embeddings Really About Similarity? (Steck et al.)",
@@ -96,32 +100,28 @@
     }
    ],
    "try": {
-    "title": "Catch the length bug",
-    "minutes": 3,
+    "title": "Let the weakest page win",
+    "minutes": 5,
     "steps": [
-     "Create `w05/dot_vs_cos.py` from the code below, and run `uv run python w05/dot_vs_cos.py`.",
-     "Which chunk wins by dot product, and which chunk wins by cosine?",
-     "Change `B` to `[1.0, 0.0, 0.0]`, the same direction at length 1, and run it again."
+     "Save `w05/score_steps.py` from the Code section, and run `uv run python w05/score_steps.py`. Compare its first four lines with the calculations above.",
+     "Make the list of page C three times as long: 0, 1.8, 2.4. On paper, calculate its dot product with the question 0.8, 0.6, 0.",
+     "On paper, calculate the length of the new list. Then divide the dot product by this length.",
+     "In `PAGES`, change `C` to `[0, 1.8, 2.4]`. Run the program again, and compare the line `page C` and the line `similarity` with your paper.",
+     "Put the old list of page C back: `[0, 0.6, 0.8]`."
     ],
-    "expect": "`A: dot 0.96   cosine 0.96` and `B: dot 1.60   cosine 0.80`. The dot product puts the long vector B first, and cosine puts A first. With B at length 1, both scores agree, and A wins.",
-    "code": {
-     "lang": "python",
-     "title": "w05/dot_vs_cos.py",
-     "src": "# w05/dot_vs_cos.py\n\"\"\"On raw vectors, dot product rewards length. Cosine looks only at direction.\"\"\"\nimport numpy as np\n\nq = np.array([0.8, 0.6, 0.0])\nchunks = {\"A\": np.array([0.6, 0.8, 0.0]),    # points almost the same way as q\n          \"B\": np.array([2.0, 0.0, 0.0])}    # points further away, but is twice as long\nfor name, v in chunks.items():\n    cosine = q @ v / (np.linalg.norm(q) * np.linalg.norm(v))\n    print(f\"{name}: dot {q @ v:.2f}   cosine {cosine:.2f}\")\n",
-     "run": "uv run python w05/dot_vs_cos.py"
-    }
+    "expect": "On paper, the dot product is 0.6 × 1.8 = 1.08, so page C is before page A with 0.96. The length is √(3.24 + 5.76) = √9 = 3, and 1.08 ÷ 3 = 0.36. The program prints `page C: 0.00 + 1.08 + 0.00 = 1.08   length 3.00`. In the line `similarity`, page C still has 0.36, and it is the last one. So a longer list changes the dot product, and it does not change the cosine."
    },
    "next": "Is a high number good or bad?",
    "steps": [
     6,
-    7
+    11
    ],
-   "still": "7.98"
+   "still": "11.97"
   },
   {
    "h": "Read the sign",
    "q": "Is a high number good or bad?",
-   "body": "A high number is good for a similarity, and bad for a distance. Check the tool before you sort:\n\n| Tool | What it returns | Best row |\n|---|---|---|\n| pgvector `<=>` | Cosine distance. The similarity is 1 minus the distance | Lowest |\n| pgvector `<#>` | Negative inner product | Lowest |\n| Oracle `VECTOR_DISTANCE(..., COSINE)` | A cosine distance | Lowest |\n| Oracle `DOT` | Negative dot product, like `<#>` | Lowest |\n| Your numpy `matrix @ q` | A similarity | Highest |\n\n[Oracle does not say directly](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html) that its COSINE distance equals 1 minus the similarity. Check it on two known vectors before you convert.\n\nThe block under \"Try it\" shows three operators on one pair of vectors: `0.040`, `-0.960` and `0.283`. For all three, lower means closer.\n\nThe query of Daniel had `ORDER BY score DESC`, and `score` was the result of `<=>`. Without `DESC`, the first page is `autopay.md`, with 0.258. The new name of the column is `distance`.\n\nThe sign also decides whether the index is used. In pgvector, `ORDER BY embedding <=> q LIMIT 5` uses the index. `ORDER BY 1 - (embedding <=> q) DESC` returns the same rows, and it cannot use the index. So sort by the distance, and convert to a similarity only in the list of columns.\n\n**Read the sign before you sort.**",
+   "body": "A high number is good for a similarity, and bad for a distance. The score of the last part is a similarity. A database often returns a distance.\n\n**From one number to the other.** Two things at the same place have the distance 0. Two texts with the same direction have the similarity 1, and their distance must be 0. One subtraction does this: 1 − 1 = 0. So the cosine distance is 1 minus the similarity:\n\n| Page | Similarity | Distance |\n|---|---|---|\n| A | 0.96 | 1 − 0.96 = 0.04 |\n| B | 0.80 | 1 − 0.80 = 0.20 |\n| C | 0.36 | 1 − 0.36 = 0.64 |\n\n**Each number has its own sort.** Now put the pages in order:\n\n| Sort | Order |\n|---|---|\n| Similarity, high to low | A, B, C |\n| Distance, low to high | A, B, C |\n| Distance, high to low | C, B, A |\n\nThe first two orders are the same. In the last one, the weakest page is first. The sort did what the query asked, so no error comes.\n\n**The wrong word in the query of Daniel.** His query has `ORDER BY score DESC`, and `DESC` means from high to low. But `score` is the result of `<=>`, a distance. The page `autopay.md` has a similarity of 0.742, so its distance is 0.258, the lowest of the six. The lunch page has 0.542, so its distance is 0.458, the highest. Without `DESC`, `autopay.md` is first. The new name of the column is `distance`.\n\n**Check the tool before you sort:**\n\n| Tool | What it returns | Best row |\n|---|---|---|\n| pgvector `<=>` | Cosine distance | Lowest |\n| pgvector `<#>` | Negative inner product | Lowest |\n| Oracle `VECTOR_DISTANCE(..., COSINE)` | A cosine distance | Lowest |\n| Oracle `DOT` | Negative dot product, like `<#>` | Lowest |\n| Your numpy `matrix @ q` | A similarity | Highest |\n\n[Oracle does not say directly](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html) that its COSINE distance equals 1 minus the similarity. Check it on two known vectors before you convert.\n\nThe block under \"Try it\" shows three operators of pgvector on the question and page A: `0.040`, `-0.960` and `0.283`. For all three, lower means closer.\n\nThe sign also decides whether the index is used. In pgvector, `ORDER BY embedding <=> q LIMIT 5` uses the index. `ORDER BY 1 - (embedding <=> q) DESC` returns the same rows, and it cannot use the index. So sort by the distance, and convert to a similarity only in the list of columns.\n\n**Read the sign before you sort.**",
    "refs": [
     {
      "title": "pgvector on GitHub",
@@ -153,15 +153,15 @@
    },
    "next": "The order is right now. How many pages do you keep?",
    "steps": [
-    8,
-    10
+    12,
+    16
    ],
-   "still": "9.98"
+   "still": "16.97"
   },
   {
    "h": "How many to keep",
    "q": "The order is right now. How many pages do you keep?",
-   "body": "Start with 3 to 5 short chunks, and measure on your own questions. This number is called top-k. You set it in one place of your code: the `LIMIT` of the query, or a parameter of the framework.\n\n| Framework | The parameter | Its default |\n|---|---|---|\n| [LangChain4j](https://docs.langchain4j.dev/tutorials/rag) | `maxResults` | 3 |\n| [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | `topK` | 4 |\n| [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) | `max-results` | 5 |\n\nResearch does not agree either. [Anthropic found](https://www.anthropic.com/engineering/contextual-retrieval) that the top 20 did better than the top 5 in their setup, after a rerank of 150 candidates. [FinRAG-QA (2026)](https://arxiv.org/abs/2609.03654) found that one top-ranked chunk often did better than larger contexts on bank reports.\n\nYou can also fetch many chunks, and trim them with a second, smarter scorer. That is called reranking, and w06d2 covers it.",
+   "body": "Start with 3 to 5 short chunks, and measure on your own questions. This number is called top-k. You set it in one place of your code: the `LIMIT` of the query, or a parameter of the framework.\n\nOne page is not enough: one mistake of the search loses the answer, and some questions need two pages. With 20 pages, each answer costs more, and a wrong page can confuse the model.\n\n| Framework | The parameter | Its default |\n|---|---|---|\n| [LangChain4j](https://docs.langchain4j.dev/tutorials/rag) | `maxResults` | 3 |\n| [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | `topK` | 4 |\n| [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) | `max-results` | 5 |\n\nResearch does not agree either. [Anthropic found](https://www.anthropic.com/engineering/contextual-retrieval) that the top 20 did better than the top 5 in their setup, after a rerank of 150 candidates. [FinRAG-QA (2026)](https://arxiv.org/abs/2609.03654) found that one top-ranked chunk often did better than larger contexts on bank reports.\n\nYou can also fetch many chunks, and trim them with a second, smarter scorer. That is called reranking, and w06d2 covers it.",
    "refs": [
     {
      "title": "Contextual Retrieval in AI Systems, Anthropic",
@@ -191,15 +191,15 @@
    },
    "next": "What if none of the kept pages is any good?",
    "steps": [
-    11,
-    11
+    17,
+    17
    ],
-   "still": "11.98"
+   "still": "17.97"
   },
   {
    "h": "How weak is too weak",
    "q": "What if none of the kept pages is any good?",
-   "body": "A threshold is a minimum score, and each chunk below it is dropped, even inside the top k. Many frameworks accept everything until you set it: the [minimum score of LangChain4j](https://docs.langchain4j.dev/tutorials/rag) is 0, and the [threshold of Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) is 0.0.\n\nA wrong page does not get a score near zero. With `nomic-embed-text`, the best page for \"What is the weather in Paris?\" had 0.49. Each model spreads its scores over its own range. [One test](https://www.s-anand.net/blog/embeddings-similarity-threshold/) compared five words with the v3 models of OpenAI. \"Apple\" and \"orange\" scored about 0.45, and \"apple\" and \"Jamaica\" about 0.20. The average of all the pairs was about 0.43. The older ada-002 model averaged about 0.85 on the same words. A cut at 0.8 that suited ada-002 drops almost everything on v3.\n\n**Pick each threshold from your own labeled questions.** Do these steps:\n\n1. Write 20 to 50 questions that your docs answer, and 10 that they do not. Daniel starts with 5 and 3.\n2. Record the best score for each question.\n3. Set the cut between the two groups. For Daniel, the groups end at 0.74 and 0.51, and the middle is 0.63.\n4. Do it again whenever you change the embedding model.\n\nA query that returns distances needs the limit in the same form. A similarity of 0.63 is a distance of 0.37, so the filter is `WHERE embedding <=> q <= 0.37`.\n\nIf the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say \"I do not know\".",
+   "body": "A threshold is a minimum score, and each chunk below it is dropped, even inside the top k. Many frameworks accept everything until you set it: the [minimum score of LangChain4j](https://docs.langchain4j.dev/tutorials/rag) is 0, and the [threshold of Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) is 0.0.\n\nA wrong page does not get a score near zero. With `nomic-embed-text`, the best page for \"What is the weather in Paris?\" had 0.49. Each model spreads its scores over its own range. [One test](https://www.s-anand.net/blog/embeddings-similarity-threshold/) compared five words with the v3 models of OpenAI. \"Apple\" and \"orange\" scored about 0.45, and \"apple\" and \"Jamaica\" about 0.20. The average of all the pairs was about 0.43. The older ada-002 model averaged about 0.85 on the same words. A cut at 0.8 that suited ada-002 drops almost everything on v3.\n\n**Pick each threshold from your own labeled questions.** Do these steps:\n\n1. Write 20 to 50 questions that your docs answer, and 10 that they do not. Daniel starts with 5 and 3.\n2. Record the best score for each question.\n3. Set the cut between the two groups. For Daniel, the lowest good score is 0.74, and the highest bad score is 0.51. The middle is (0.74 + 0.51) ÷ 2, about 0.63.\n4. Do it again whenever you change the embedding model.\n\nA query that returns distances needs the limit as a distance too: 1 − 0.63 = 0.37. So the filter is `WHERE (embedding <=> q) <= 0.37`. In `find_pages.py`, `q` is written as `%(q)s`, and the filter goes between `FROM help_pages` and `ORDER BY`. The page `autopay.md` has the distance 0.26, so it stays. The best page for the weather has the distance 1 − 0.49 = 0.51, so it is dropped.\n\nIf the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say \"I do not know\".",
    "refs": [
     {
      "title": "Embeddings similarity threshold, S Anand",
@@ -224,15 +224,15 @@
    },
    "next": "An index is faster than a full sort. What does it miss?",
    "steps": [
-    12,
-    13
+    18,
+    19
    ],
-   "still": "13.98"
+   "still": "19.97"
   },
   {
    "h": "Count what an index misses",
    "q": "An index is faster than a full sort. What does it miss?",
-   "body": "Recall@k is the share of the true top k that the index returned. Exact search gives you the truth, because it scores every vector. w05d4 shows how an approximate index (ANN, approximate nearest neighbor) works.\n\n[Oracle defines accuracy the same way](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html). A top 5 search that gets 4 of the exact 5 is 80% accurate.\n\nMeasure first, then tune. Each index has a knob that trades speed for recall:\n\n| Knob | A higher value |\n|---|---|\n| pgvector `hnsw.ef_search` | A bigger candidate list: better recall, slower queries |\n| pgvector `ivfflat.probes` | More lists to search: better recall, slower queries |\n| Oracle `TARGET ACCURACY` | A larger share of the exact answer that you ask for |\n\nFor your bot, exact numpy search is right. It never misses, and at this size it is instant. w07d6 adds more retrieval scores that use a labeled set of questions, such as MRR (mean reciprocal rank).",
+   "body": "Recall@k is the share of the true top k that the index returned. Exact search gives you the truth, because it scores every vector. w05d4 shows how an approximate index (ANN, approximate nearest neighbor) works.\n\n[Oracle defines accuracy the same way](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html). A top 5 search that gets 4 of the exact 5 is 4 ÷ 5 = 80% accurate.\n\nMeasure first, then tune. Each index has a knob that trades speed for recall:\n\n| Knob | A higher value |\n|---|---|\n| pgvector `hnsw.ef_search` | A bigger candidate list: better recall, slower queries |\n| pgvector `ivfflat.probes` | More lists to search: better recall, slower queries |\n| Oracle `TARGET ACCURACY` | A larger share of the exact answer that you ask for |\n\nFor your bot, exact numpy search is right. It never misses, and at this size it is instant. w07d6 adds more retrieval scores that use a labeled set of questions, such as MRR (mean reciprocal rank).",
    "refs": [
     {
      "title": "Understand approximate similarity search using vector indexes, Oracle docs",
@@ -257,20 +257,20 @@
    },
    "next": "When is this search the right one, and when not?",
    "steps": [
-    14,
-    14
+    20,
+    20
    ],
-   "still": "14.98"
+   "still": "20.97"
   },
   {
    "h": "When to use it",
    "q": "When is this search the right one, and when not?",
    "body": "Use similarity search when the words of the question differ from the words of the page. For other questions, a simpler tool is better:\n\n| The question | What fits | Why |\n|---|---|---|\n| \"When does automatic payment happen?\" | Similarity search | The page says \"AutoPay\" |\n| \"What does error 4012 mean?\" | Normal text search | The code must match exactly |\n| \"What is my balance?\" | A database query | The answer is one value in a table |\n\nMany products use text search and similarity search together. w06d1 builds that.\n\nBefore you merge a change of the search, check these points:\n\n- The name: the column is `distance` or `similarity`, not `score`.\n- The test: one real question has a fixed right page. Add one more test for each bug that support finds.\n- The log: it has the question, the pages, the numbers and the model name. Without the numbers, you cannot see a wrong order.\n- The threshold: its value stands next to the name of the embedding model, because both change together.\n\nDo not wait for an error message. A wrong order still returns rows.",
    "steps": [
-    15,
-    17
+    21,
+    23
    ],
-   "still": "17.98",
+   "still": "23.97",
    "next": "You now have the sort, its sign and two numbers to set. Do they find the right page for your own questions? In w05d6, you build the first RAG bot, and you set both."
   }
  ],
@@ -278,32 +278,45 @@
  "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Vectors from one origin: chunks closest in angle to the query rank first, a threshold drops the rest\"><circle class=\"bx\" cx=\"40\" cy=\"210\" r=\"4\"/><line class=\"ln\" x1=\"40\" y1=\"210\" x2=\"220\" y2=\"90\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"226\" y=\"90\" font-size=\"13\" text-anchor=\"start\">query</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"196\" y2=\"64\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"200\" y=\"58\" font-size=\"13\" text-anchor=\"start\">doc A</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"230\" y2=\"142\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"236\" y=\"148\" font-size=\"13\" text-anchor=\"start\">doc B</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"104\" y2=\"30\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"110\" y=\"28\" font-size=\"13\" text-anchor=\"start\">doc C</text><text class=\"ts\" x=\"400\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">top-k by cosine</text><rect class=\"bxt\" x=\"320\" y=\"40\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"63\" font-size=\"13\" text-anchor=\"middle\">1. doc A</text><rect class=\"bxt\" x=\"320\" y=\"88\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"111\" font-size=\"13\" text-anchor=\"middle\">2. doc B</text><line class=\"lnd\" x1=\"304\" y1=\"142\" x2=\"496\" y2=\"142\"/><text class=\"ts\" x=\"400\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">threshold</text><rect class=\"bx\" x=\"320\" y=\"172\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"400\" y=\"195\" font-size=\"13\" text-anchor=\"middle\">3. doc C</text><text class=\"ts\" x=\"400\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">dropped</text></svg>",
  "diagram_caption": "Rank chunks by their angle to the question, keep the top k, and drop each chunk under the threshold.",
  "worked": {
-  "title": "Score three chunks by hand, as similarity and as distance",
+  "title": "Score three new pages when no list has the length 1",
   "steps": [
    {
-    "say": "Take a tiny question vector and three chunks, with 3 numbers each. Each one has length 1 already. For the question, 0.8 squared plus 0.6 squared is 1. So the dot product is the cosine.",
-    "code": "import numpy as np\nq = np.array([0.8, 0.6, 0.0])\nchunks = {\"A\": [0.6, 0.8, 0.0], \"B\": [1.0, 0.0, 0.0], \"C\": [0.0, 0.6, 0.8]}\n",
+    "say": "Open a Python prompt with `uv run python`, and paste each box. The question and the pages D, E and F are new. You calculate each result by hand, and the box checks it.",
+    "code": "import numpy as np\nq = np.array([3, 4, 0])\npages = {}\npages[\"D\"] = np.array([4, 3, 0])\npages[\"E\"] = np.array([12, 0, 5])\npages[\"F\"] = np.array([3, 0, 4])\n",
     "lang": "python"
    },
    {
-    "say": "Compute the similarities. A gets 0.48 plus 0.48, which is 0.96. Sorted highest first, the order is A, B, C.",
-    "code": "sims = {k: float(np.dot(q, v)) for k, v in chunks.items()}\nprint(sims)          # {'A': 0.96, 'B': 0.8, 'C': 0.36}\n",
+    "say": "Calculate the dot products. D gets 3×4 + 4×3 = 24. E gets 3×12 = 36, and F gets 3×3 = 9. So page E is first.",
+    "code": "print({k: int(q @ v) for k, v in pages.items()})\n# {'D': 24, 'E': 36, 'F': 9}\n",
     "lang": "python"
    },
    {
-    "say": "Now write them the way that `<=>` of pgvector reports them: the cosine distance, 1 minus the similarity. Sorted lowest first, the order is the same: A, B, C.",
-    "code": "dists = {k: round(1 - s, 2) for k, s in sims.items()}\nprint(dists)         # {'A': 0.04, 'B': 0.2, 'C': 0.64}\n",
+    "say": "Calculate the lengths. The question has √(9 + 16) = 5. D and F have the same numbers in another order: 3, 4 and 0. So their length is 5 too. E has √(144 + 25) = 13, so its list is much longer.",
+    "code": "length = np.linalg.norm\nprint(length(q))\n# 5.0\nprint({k: float(length(v)) for k, v in pages.items()})\n# {'D': 5.0, 'E': 13.0, 'F': 5.0}\n",
     "lang": "python"
    },
    {
-    "say": "The negative inner product, like `<#>` or `DOT` in Oracle, flips the sign. So ascending order still puts the best first. A is -0.96, which is the smallest."
+    "say": "Divide by both lengths, because the question is not of length 1 here. D gets 24 ÷ (5 × 5) = 0.96. E gets 36 ÷ (5 × 13) = 0.55, and F gets 9 ÷ 25 = 0.36. Now page D is first: E had more points only because of its length.",
+    "code": "both = {k: length(q) * length(v) for k, v in pages.items()}\nsims = {k: round(float(q @ v / both[k]), 2) for k, v in pages.items()}\nprint(sims)\n# {'D': 0.96, 'E': 0.55, 'F': 0.36}\n",
+    "lang": "python"
    },
    {
-    "say": "Apply top 2 and a threshold of 0.5 on the similarity. A and B stay, and C is dropped. Now watch the classic bug. Someone applies \"keep if above 0.5\" to the distance column. Only C, the worst chunk, survives."
+    "say": "Change the similarities into distances, as `<=>` of pgvector returns them: 1 minus the similarity. From low to high, the order is D, E, F again.",
+    "code": "dists = {k: round(1 - s, 2) for k, s in sims.items()}\nprint(dists)\n# {'D': 0.04, 'E': 0.45, 'F': 0.64}\n",
+    "lang": "python"
+   },
+   {
+    "say": "Keep the top 2, with a threshold of 0.6 on the similarity. D and E are the top 2, and E is under the threshold, so only D stays. On the distance, the same limit is 1 − 0.6 = 0.4. Now make the usual mistake: keep a page if its distance is above 0.6. Only F stays, the weakest page."
    }
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w05/score_steps.py",
+   "src": "# w05/score_steps.py\n# Which page is closest to the question? The numbers are made up, so you can check them by hand.\n# Run: uv run python w05/score_steps.py\nimport math\n\nQUESTION = [0.8, 0.6, 0]\nPAGES = {\"A\": [0.6, 0.8, 0], \"B\": [1, 0, 0], \"C\": [0, 0.6, 0.8]}\n\n\ndef dot(a, b):\n    \"\"\"Multiply the numbers at the same place, and add the results.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef length(a):\n    \"\"\"Multiply each number by itself, add, and take the square root.\"\"\"\n    return math.sqrt(dot(a, a))\n\n\ndef normalize(a):\n    \"\"\"Divide each number by the length. The direction stays, and the new length is 1.\"\"\"\n    return [x / length(a) for x in a]\n\n\ndef similarity(a, b):\n    \"\"\"The cosine similarity: only the direction counts. A high number is good.\"\"\"\n    return dot(normalize(a), normalize(b))\n\n\ndef distance(a, b):\n    \"\"\"The cosine distance: a low number is good.\"\"\"\n    return 1 - similarity(a, b)\n\n\ndef order(numbers, high_first):\n    return \" \".join(sorted(numbers, key=numbers.get, reverse=high_first))\n\n\nif __name__ == \"__main__\":\n    for name, page in PAGES.items():\n        points = \" + \".join(f\"{x * y:.2f}\" for x, y in zip(QUESTION, page))\n        print(f\"page {name}: {points} = {dot(QUESTION, page):.2f}   length {length(page):.2f}\")\n    print(f\"length of the question: {length(QUESTION):.2f}\")\n    print(\"\\nPage B gets longer, in the same direction\")\n    for times in (1, 2, 3, 10):\n        b = [times * x for x in PAGES[\"B\"]]\n        first = \"B\" if dot(QUESTION, b) > dot(QUESTION, PAGES[\"A\"]) else \"A\"\n        print(f\"  {times:2} times: length {length(b):5.2f}   dot {dot(QUESTION, b):.2f} (first: {first})   cosine {similarity(QUESTION, b):.2f}\")\n    sims = {name: similarity(QUESTION, page) for name, page in PAGES.items()}\n    dists = {name: distance(QUESTION, page) for name, page in PAGES.items()}\n    print(\"\\nsimilarity:\", {k: round(v, 2) for k, v in sims.items()}, \"  high to low:\", order(sims, True))\n    print(\"distance:  \", {k: round(v, 2) for k, v in dists.items()}, \"  low to high:\", order(dists, False))\n    print(\"distance, the wrong sort, high to low:\", order(dists, True))\n",
+   "run": "uv run python w05/score_steps.py"
+  },
   {
    "lang": "python",
    "title": "w05/similarity.py",
@@ -351,13 +364,13 @@
   "done_when": "You have a `MIN_SCORE` that keeps every on-topic question and drops every off-topic one. You can also say why it holds only for this model."
  },
  "explain_back": {
-  "prompt": "In 3 or 4 sentences, tell a teammate how similarity search ranks chunks, and how you set a threshold. Mention distance and similarity.",
-  "answer": "We embed the question with the same model as the chunks, and we score every chunk. Then we keep the top k. On unit vectors, the dot product is the cosine similarity, where higher is better. Databases usually return a distance: the cosine distance of pgvector is 1 minus the similarity, and it sorts lowest first. I set the threshold from our own labeled questions, because each embedding model spreads its scores differently."
+  "prompt": "In 4 or 5 sentences, tell a teammate how similarity search gives a page its number, and why it divides by the length. Then say how you sort a distance, and how you set a threshold.",
+  "answer": "We embed the question with the same model as the chunks. For each chunk, we multiply the numbers at the same place and add the results: this is the dot product. A longer vector gets more points for the same meaning, so we divide by the length, and the score is the cosine similarity. A high similarity is good. A database usually returns a distance, 1 minus the similarity, so we sort it from low to high. I set the threshold from our own labeled questions, because each embedding model has its own range of scores."
  },
  "recap": [
   "Retrieval is a sort: embed, normalize, score, keep the top k, drop weak scores.",
-  "On unit vectors, cosine, dot product and Euclidean distance rank chunks the same way.",
-  "Databases return distances (lower is better). Numpy dot products are similarities (higher is better).",
+  "The score: multiply at each place, add, and divide by the lengths. Without the division, a long vector can win with the wrong meaning.",
+  "Databases return distances (lower is better). The cosine distance is 1 minus the similarity (higher is better).",
   "Top-k defaults differ by framework. Start at 3 to 5, and measure.",
   "A threshold belongs to one model. Pick it from labeled questions, and do it again after a model change.",
   "Recall@k against exact search tells you what an ANN index costs you."
@@ -395,6 +408,17 @@
    ],
    "answer": 2,
    "why": "Three of the five true neighbors came back, which is 60%."
+  },
+  {
+   "q": "You make the vector of one page three times as long, in the same direction. What happens to its two scores for the same question?",
+   "options": [
+    "The dot product and the cosine are both three times as high",
+    "The dot product stays the same, and the cosine is three times as high",
+    "The dot product and the cosine both stay the same as before",
+    "The dot product is three times as high, and the cosine stays the same"
+   ],
+   "answer": 3,
+   "why": "Three times each number gives three times the points. The length is three times as large too, so the division takes this away. So the page can get a better place with the dot product, but not with the cosine."
   }
  ],
  "deeper": {

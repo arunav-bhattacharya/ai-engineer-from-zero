@@ -81,221 +81,386 @@ The three medals are called top k: the number of pages that you keep.
 00:02:12.312 --> 00:02:16.409
 And the limit of the final is a threshold: a page must be at least so good.
 
-00:02:18.609 --> 00:02:20.719
+00:02:18.609 --> 00:02:20.570
 Where does the number of a page come from?
 
-00:02:21.419 --> 00:02:26.706
+00:02:21.270 --> 00:02:26.445
 An embedding model turns each text into a vector: a list of numbers that holds its meaning.
 
-00:02:27.406 --> 00:02:32.016
+00:02:27.145 --> 00:02:32.067
 A real list has hundreds of numbers. Take only three, so that you can check the result.
 
-00:02:32.716 --> 00:02:36.301
+00:02:32.767 --> 00:02:36.357
 Multiply the numbers at the same place, and add the results.
 
-00:02:37.001 --> 00:02:40.703
+00:02:37.457 --> 00:02:42.822
+Why multiply? Because one times one is one, but one times zero is zero.
+
+00:02:44.322 --> 00:02:48.751
+So here, a place gives many points only if both texts have a high number there.
+
+00:02:50.051 --> 00:02:52.530
+And the sum collects the points of all places.
+
+00:02:54.730 --> 00:02:59.215
+Do it one time by hand. We choose small numbers for one question and three pages.
+
+00:02:59.915 --> 00:03:03.885
+The question has zero point eight, zero point six, and zero.
+
+00:03:05.085 --> 00:03:08.979
+Page A has zero point six, zero point eight, and zero.
+
+00:03:10.279 --> 00:03:15.178
+The first place: zero point eight times zero point six is zero point four eight.
+
+00:03:16.478 --> 00:03:21.622
+The second place: zero point six times zero point eight is the same, zero point four eight.
+
+00:03:22.822 --> 00:03:25.299
+The third place: zero times zero is zero.
+
+00:03:26.399 --> 00:03:27.551
+Now add the points.
+
+00:03:28.551 --> 00:03:32.236
 For the question and page A, you get zero point nine six.
 
-00:02:41.403 --> 00:02:46.308
+00:03:35.436 --> 00:03:39.353
+Page B has one, zero, and zero. What is its score?
+
+00:03:41.753 --> 00:03:45.401
+Only the first place counts, because the other two numbers are zero.
+
+00:03:46.101 --> 00:03:48.512
+One times zero point eight is zero point eight.
+
+00:03:50.112 --> 00:03:53.928
+Page C has zero, zero point six, and zero point eight.
+
+00:03:55.128 --> 00:04:00.864
+The first place gives zero. Then zero point six times zero point six is zero point three six.
+
+00:04:02.364 --> 00:04:07.423
+At the third place, page C has a high number, but the question has a zero. So it gives nothing.
+
+00:04:08.723 --> 00:04:12.939
 Page B gives zero point eight, and page C gives only zero point three six.
 
-00:02:47.008 --> 00:02:51.763
+00:04:14.239 --> 00:04:18.750
 So page A is the closest one, and this sum is called the dot product.
 
-00:02:53.963 --> 00:02:57.882
+00:04:20.950 --> 00:04:25.353
 Now change one thing: make the vector of page B two times as long.
 
-00:02:58.582 --> 00:03:02.122
+00:04:26.053 --> 00:04:28.759
+Its first number was one, and now it is two.
+
+00:04:29.959 --> 00:04:33.904
 It still points in the same direction, so nothing in its meaning changes.
 
-00:03:02.822 --> 00:03:06.654
+00:04:34.604 --> 00:04:37.914
 But its score goes from zero point eight to one point six.
 
-00:03:07.354 --> 00:03:10.427
+00:04:39.414 --> 00:04:43.422
+The reason is simple: two times zero point eight is one point six.
+
+00:04:44.722 --> 00:04:47.940
 Page B wins now, only because its vector is long.
 
-00:03:11.127 --> 00:03:14.511
+00:04:49.440 --> 00:04:55.169
+Page A still has zero point nine six, but now it is second. And no text changed its meaning.
+
+00:04:57.369 --> 00:05:01.405
+The vector got two times as long, and its points are two times as many.
+
+00:05:02.105 --> 00:05:05.046
+So a division by the length takes this away again.
+
+00:05:06.246 --> 00:05:11.723
+How long is it? Multiply each number by itself, add the results, and take the square root.
+
+00:05:13.023 --> 00:05:16.614
+Two times two is four, and the two zeros add nothing.
+
+00:05:17.814 --> 00:05:20.945
+The square root of four is two. So the length is two.
+
+00:05:22.545 --> 00:05:28.387
+Now divide each number of page B by two. Two divided by two is one, and zero stays zero.
+
+00:05:29.787 --> 00:05:33.918
+The vector is one, zero, and zero again. Now its length is one.
+
+00:05:35.318 --> 00:05:38.579
 So give each vector the length one. This is called normalizing.
 
-00:03:15.211 --> 00:03:19.426
+00:05:40.779 --> 00:05:45.937
+And the question? Zero point eight times zero point eight is zero point six four.
+
+00:05:46.637 --> 00:05:52.543
+Zero point six times zero point six is zero point three six. Together, this is one.
+
+00:05:53.843 --> 00:05:58.039
+The square root of one is one. So the question already has the length one.
+
+00:05:59.339 --> 00:06:04.955
+Page A and page C have the same two numbers, only at other places. So their length is one too.
+
+00:06:06.255 --> 00:06:11.101
+Page B has zero point eight again, and page A wins with zero point nine six.
+
+00:06:12.701 --> 00:06:17.464
 After that, only the direction counts, and the score is called cosine similarity.
 
-00:03:20.126 --> 00:03:24.892
+00:06:18.664 --> 00:06:23.930
 One means the same direction. A lower number means that the two meanings are further apart.
 
-00:03:27.092 --> 00:03:31.445
+00:06:25.230 --> 00:06:29.204
+Now make page B ten times as long. What happens to its score?
+
+00:06:31.604 --> 00:06:35.593
+The division takes the ten away again, so the score stays zero point eight.
+
+00:06:37.093 --> 00:06:40.532
+Without the division, page B gets eight points, and it wins again.
+
+00:06:42.732 --> 00:06:46.837
 The number that you just saw is a similarity, and a high number is good.
 
-00:03:32.145 --> 00:03:36.507
+00:06:47.537 --> 00:06:51.469
 But a database often gives you a distance, and a low number is good.
 
-00:03:37.207 --> 00:03:39.860
+00:06:52.169 --> 00:06:56.222
+Think of a map. If two things are at the same place, their distance is zero.
+
+00:06:57.422 --> 00:07:02.561
+Two texts with the same direction have the similarity one. But their distance must be zero.
+
+00:07:03.661 --> 00:07:07.420
+One minus one is zero. So a subtraction turns the number around.
+
+00:07:08.820 --> 00:07:11.556
 The cosine distance is one minus the similarity.
 
-00:03:40.560 --> 00:03:45.789
+00:07:12.856 --> 00:07:17.625
+Page A: one minus zero point nine six is zero point zero four.
+
+00:07:19.025 --> 00:07:23.050
+Page C: one minus zero point three six is zero point six four.
+
+00:07:24.450 --> 00:07:29.002
+So the best page has the smallest distance, and the weakest page has the largest one.
+
+00:07:31.202 --> 00:07:34.359
+Now put the three pages in a line, two times.
+
+00:07:35.059 --> 00:07:40.840
+First by similarity, from high to low: page A, then page B, and page C at the end.
+
+00:07:42.140 --> 00:07:48.284
+Then by distance, from low to high. Page A has the lowest number, so it is first again.
+
+00:07:48.984 --> 00:07:52.620
+Page B has zero point two, and page C is again the last one.
+
+00:07:53.820 --> 00:07:55.843
+So both lines have the same order.
+
+00:07:57.143 --> 00:08:01.265
+Now sort the distance from high to low. Which page is first?
+
+00:08:03.665 --> 00:08:08.641
+Page C is first, the weakest of the three. No error comes, because the sort did its work.
+
+00:08:10.341 --> 00:08:13.827
+So the kind of number and the direction of the sort must fit together.
+
+00:08:16.027 --> 00:08:20.956
+The program does the same with the real pages. Only their lists are longer.
+
+00:08:21.656 --> 00:08:26.513
 For the question of the customer, the autopay page has a similarity of zero point seven four.
 
-00:03:46.489 --> 00:03:48.661
+00:08:27.213 --> 00:08:29.724
 Its distance is zero point two six.
 
-00:03:49.361 --> 00:03:54.306
+00:08:31.024 --> 00:08:35.452
 So the same page has the highest number in one list, and the lowest number in the other.
 
-00:03:56.506 --> 00:04:00.245
+00:08:36.752 --> 00:08:40.308
+The lunch page has a similarity of only zero point five four.
+
+00:08:41.008 --> 00:08:44.591
+One minus zero point five four is zero point four six.
+
+00:08:45.891 --> 00:08:48.459
+This is the largest distance of all six pages.
+
+00:08:50.659 --> 00:08:54.397
 Back to the issue: Daniel opens the query that finds the pages.
 
-00:04:00.945 --> 00:04:06.721
+00:08:55.097 --> 00:09:00.874
 The database, Postgres, returns the cosine distance, but the query calls it only score.
 
-00:04:07.421 --> 00:04:11.358
+00:09:01.574 --> 00:09:05.511
 And the query sorts from high to low, as if a high number were good.
 
-00:04:12.058 --> 00:04:16.121
+00:09:06.211 --> 00:09:10.273
 So the page with the largest distance comes first, and this is the lunch page.
 
-00:04:16.821 --> 00:04:21.502
+00:09:10.973 --> 00:09:15.655
 Daniel takes out the word for high to low, and he gives the column its real name: distance.
 
-00:04:22.202 --> 00:04:25.224
+00:09:16.355 --> 00:09:19.376
 Now the autopay page comes first, with the lowest number.
 
-00:04:27.424 --> 00:04:31.703
+00:09:21.576 --> 00:09:25.855
 The next developer can make the same mistake, so Daniel adds a test.
 
-00:04:32.403 --> 00:04:36.538
+00:09:26.555 --> 00:09:30.691
 It asks one question, and it checks that the autopay page comes first.
 
-00:04:37.238 --> 00:04:40.833
+00:09:31.391 --> 00:09:34.986
 With the old query, the test fails, and it names the lunch page.
 
-00:04:41.533 --> 00:04:43.247
+00:09:35.686 --> 00:09:37.399
 With the new query, it passes.
 
-00:04:43.947 --> 00:04:49.127
+00:09:38.099 --> 00:09:43.280
 He opens a pull request with both files, and a teammate can see the reason in the test.
 
-00:04:51.327 --> 00:04:54.552
+00:09:45.480 --> 00:09:48.705
 The order is right now. How many pages go to the model?
 
-00:04:55.252 --> 00:04:58.707
+00:09:49.405 --> 00:09:52.859
 If you keep only one, one mistake of the search loses the answer.
 
-00:04:59.407 --> 00:05:04.639
+00:09:53.559 --> 00:09:58.792
 If you keep twenty, each answer costs more, and a wrong page can confuse the model.
 
-00:05:05.339 --> 00:05:10.555
+00:09:59.492 --> 00:10:04.708
 And some questions need two pages, for example one for a fee and one for a time limit.
 
-00:05:11.255 --> 00:05:15.073
+00:10:05.408 --> 00:10:09.226
 Three common frameworks keep three, four and five pages by default.
 
-00:05:15.773 --> 00:05:18.242
+00:10:09.926 --> 00:10:12.395
 Start there, and measure with your own questions.
 
-00:05:20.442 --> 00:05:23.645
+00:10:14.595 --> 00:10:17.798
 Now a customer asks the bot about the weather in Paris.
 
-00:05:24.345 --> 00:05:26.083
+00:10:18.498 --> 00:10:20.236
 No help page has the answer.
 
-00:05:26.783 --> 00:05:30.879
+00:10:20.936 --> 00:10:25.032
 Pause, and make a guess: how many pages does the search return?
 
-00:05:33.879 --> 00:05:38.701
+00:10:28.032 --> 00:10:32.853
 It returns three pages, as before, because top k does not ask how good they are.
 
-00:05:39.401 --> 00:05:43.041
+00:10:33.553 --> 00:10:37.193
 The best one has a similarity of only zero point four nine.
 
-00:05:43.741 --> 00:05:48.283
+00:10:37.893 --> 00:10:42.435
 A threshold stops such weak pages, and then the bot can say: I do not know.
 
-00:05:50.483 --> 00:05:52.317
+00:10:44.635 --> 00:10:46.376
 Which number is the right threshold?
 
-00:05:53.017 --> 00:05:57.250
+00:10:47.076 --> 00:10:51.842
 Do not copy it from a blog, because each model has its own range of scores.
 
-00:05:57.950 --> 00:06:03.442
+00:10:52.542 --> 00:10:57.822
 Daniel asks five questions that his pages answer, and he writes down the best score of each one.
 
-00:06:04.142 --> 00:06:06.962
+00:10:58.522 --> 00:11:00.995
 The lowest of them is zero point seven four.
 
-00:06:07.662 --> 00:06:13.954
+00:11:01.695 --> 00:11:07.394
 Then he asks three questions that no page answers. The highest score is zero point five one.
 
-00:06:14.654 --> 00:06:18.503
+00:11:08.094 --> 00:11:12.161
 So he sets the limit between the two groups, at zero point six three.
 
-00:06:19.203 --> 00:06:23.604
+00:11:13.361 --> 00:11:17.557
+But his query returns distances, so the limit must be a distance too.
+
+00:11:18.257 --> 00:11:21.828
+One minus zero point six three is zero point three seven.
+
+00:11:23.128 --> 00:11:27.480
+So a page stays only if its distance is zero point three seven or less.
+
+00:11:28.680 --> 00:11:33.061
 More questions make this limit better, and with another model, he must do it all again.
 
-00:06:25.804 --> 00:06:30.456
+00:11:35.261 --> 00:11:39.913
 Daniel has six pages, so his search can compare the question with all of them.
 
-00:06:31.156 --> 00:06:33.965
+00:11:40.613 --> 00:11:43.422
 This is called exact search, and it misses nothing.
 
-00:06:34.665 --> 00:06:38.769
+00:11:44.122 --> 00:11:48.226
 With a million pages, a database uses an index, which skips most of them.
 
-00:06:39.469 --> 00:06:42.613
+00:11:48.926 --> 00:11:52.070
 It is fast, but it can miss some of the best pages.
 
-00:06:43.313 --> 00:06:47.367
+00:11:52.770 --> 00:11:56.824
 So take some test questions, and compare the index with exact search.
 
-00:06:48.067 --> 00:06:52.733
+00:11:57.524 --> 00:12:02.190
 If it finds four of the true best five on average, its recall is eighty percent.
 
-00:06:54.933 --> 00:06:56.953
+00:12:04.390 --> 00:12:06.410
 When is similarity search the right tool?
 
-00:06:57.653 --> 00:07:01.881
+00:12:07.110 --> 00:12:11.338
 The customer uses other words than the page: this is its strong side.
 
-00:07:02.581 --> 00:07:07.738
+00:12:12.038 --> 00:12:17.194
 The question has an exact code, such as an error number: use a normal text search.
 
-00:07:08.438 --> 00:07:13.195
+00:12:17.894 --> 00:12:22.652
 The answer is a value in a table, such as a balance: ask the database directly.
 
-00:07:13.895 --> 00:07:18.733
+00:12:23.352 --> 00:12:28.190
 You have only a few hundred pages: a sort in your own code is enough, with no index.
 
-00:07:20.933 --> 00:07:25.359
+00:12:30.390 --> 00:12:34.816
 Write distance or similarity into the name of the column, so nobody must guess.
 
-00:07:26.059 --> 00:07:29.303
+00:12:35.516 --> 00:12:38.760
 Keep a test with a real question and its right page.
 
-00:07:30.003 --> 00:07:33.027
+00:12:39.460 --> 00:12:42.484
 Measure the threshold again when you change the model.
 
-00:07:33.727 --> 00:07:36.629
+00:12:43.184 --> 00:12:46.086
 Do not sort before you know which end is good.
 
-00:07:37.329 --> 00:07:39.503
+00:12:46.786 --> 00:12:48.960
 Do not take a threshold from another model.
 
-00:07:40.203 --> 00:07:45.145
+00:12:49.660 --> 00:12:54.601
 And do not trust a log with no errors, because a wrong order is not an error.
 
-00:07:47.345 --> 00:07:49.390
+00:12:56.801 --> 00:12:58.847
 This is the whole search one more time.
 
-00:07:50.090 --> 00:07:53.405
+00:12:59.547 --> 00:13:02.862
 The question becomes a vector, and each page gets a number.
 
-00:07:54.105 --> 00:07:59.361
+00:13:03.562 --> 00:13:08.818
 The pages stand in a line with the best one first, and only the first few go on.
 
-00:08:00.061 --> 00:08:04.235
+00:13:09.518 --> 00:13:13.692
 The threshold stops the weak ones, and the model answers from the rest.
 
-00:08:04.935 --> 00:08:10.316
+00:13:14.392 --> 00:13:19.773
 Now it is your turn: open a project with a search, and find the line that sorts.
 
-00:08:11.016 --> 00:08:15.158
+00:13:20.473 --> 00:13:24.615
 Is the number a distance or a similarity? Write this word into the name.
