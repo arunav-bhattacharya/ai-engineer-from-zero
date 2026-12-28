@@ -18,7 +18,7 @@
     for (i = 0; i <= n; i++) (function (b) { g[b] = function (mv) { rest(b); if (!b && moves[1]) first(moves[1]); if (mv && moves[b]) moves[b](); }; })(i); return g;
   };
 
-  // the map of steps 7 and 8: p = prefix of its ids, q: 1 = with the question
+  // the map of steps 13 and 14: p = prefix of its ids, q: 1 = with the question
   d.map = function (p, q) {
     var t = k.t4, CX = 855, CY = 356, m = {}, loc = function (a) { var c = t.dot(a); return [c[0] - CX, c[1] - CY]; }, Q = loc(t.QP), flat = '', stand = '', lines = '';
     m.P = { x: 850, y: 348, rx: 16, ry: -10, s: .9 }; m.F = { x: 850, y: 348, rx: 58, ry: -10, s: .9 }; m.Q = Q;

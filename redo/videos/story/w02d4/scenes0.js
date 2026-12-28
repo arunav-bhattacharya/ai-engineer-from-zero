@@ -1,5 +1,5 @@
 /* Step 1, the opening in three parts: a customer on the street, the card app on the phone (she opens its help page and types into the search field, and at the end the list stays empty), and behind the scene the search as a map sheet, in which the six help pages stand as pins. The word "rejected" goes from pin to pin. No page has this word, so it goes past the right page, "Payment declined", too.
-   At the title the question gets a pin of its own right beside the right page, both get their numbers, and an arrow finds the page. The numbers are the ones of steps 7 and 8. */
+   At the title the question gets a pin of its own right beside the right page, both get their numbers, and an arrow finds the page. The numbers are the ones of steps 13 and 14. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, NAMES = ['Change your address', 'Pay your bill', 'Read your statement', 'Payment declined', 'Order a new card', 'Reset your password'], KEY = 3, INKB = '#24345A', sc;
   // a help page with a search field, on the phone. In k.scr: field: false, body: function (b, T) { return helpPage(T, 'hp', b, { ask: ['my card got', 'rejected'], rows: 2, y: 84 }); }
@@ -26,7 +26,7 @@
       + T.g('menu', ['Payments', 'Statements', 'Settings', 'Help'].map(function (q, i) { var v = y + 98 + i * 72; return T.bar('r' + i, x, v, w, 62, q, { z: 25 }) + (i === 3 ? T.g('r4', T.bar('r5', x, v, w, 62, q, { z: 25, fill: T.BLUE, c: '#fff' })) : ''); }).join(''))
       + helpPage(T, 'hp', b, { ask: ['my card got', 'rejected'], kind: 'bad', rows: 3, y: 86 });
   };
-  // the panel has the shape of its topic: a map sheet with folds, a scale on its edge and a grid. The six help pages stand in it as pins. The place of a page = its numbers: bill and statement are near each other, as in step 7, and the question is nearest to Payment declined, then to Order a new card, as in step 8
+  // the panel has the shape of its topic: a map sheet with folds, a scale on its edge and a grid. The six help pages stand in it as pins. The place of a page = its numbers: bill and statement are near each other, as in step 13, and the question is nearest to Payment declined, then to Order a new card, as in step 14
   var AT0 = [[114, 80], [112, 250], [112, 344], [302, 130], [302, 416], [112, 464]], QP = [302, 270], PIN = function (T, x, y, fill) { return T.d.shape('M' + x + ' ' + y + 'L' + (x - 12.6) + ' ' + (y - 20) + 'A15 15 0 1 1 ' + (x + 12.6) + ' ' + (y - 20) + 'Z', fill, 1.5); };
   var panel = function (B, T) {
     var d = T.d, C = d.c, X = B.x + 18, Y = B.y + 108, W = 416, H1 = 506, g = 46.2, NX = 9, NY = 11, wd = function (q, z) { return Math.round(k.tw2(q, z, 600)) + 22; };

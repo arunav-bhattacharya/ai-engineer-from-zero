@@ -96,257 +96,611 @@ Three numbers give the place of the baking powder: aisle four, shelf two, meter 
 00:02:25.230 --> 00:02:28.927
 So the clerk needs only the use, and then the place is clear.
 
-00:02:31.127 --> 00:02:35.648
+00:02:31.127 --> 00:02:35.193
 Texts can have places too, and the place of a text is a list of numbers.
 
-00:02:36.348 --> 00:02:38.696
+00:02:35.893 --> 00:02:42.697
+But how can a number say what a text is about? Start with three topics: payment, login and food.
+
+00:02:43.397 --> 00:02:48.718
+For each topic, ask: is the text about it? One means yes, and zero means no.
+
+00:02:50.018 --> 00:02:54.452
+The page payment declined is about payment. So its numbers are one, zero, zero.
+
+00:02:55.752 --> 00:03:00.073
+The page about passwords is about login. So its numbers are zero, one, zero.
+
+00:03:01.373 --> 00:03:04.847
+Now the question of the customer: my card got rejected. What are its numbers?
+
+00:03:07.247 --> 00:03:10.880
+It is about payment too. So it also gets one, zero, zero.
+
+00:03:12.380 --> 00:03:15.302
+The important words are different, but the numbers are the same.
+
+00:03:17.502 --> 00:03:21.990
+You see this with your eyes. But a program needs a calculation that gives points for a match.
+
+00:03:22.690 --> 00:03:27.536
+Look at one topic only: payment. Two texts match there if both have a one.
+
+00:03:28.736 --> 00:03:32.418
+First, try to add. One plus one is two. That looks right.
+
+00:03:33.718 --> 00:03:39.108
+But one plus zero is also one. So this pair gets a point, and it does not match.
+
+00:03:40.808 --> 00:03:43.202
+So a sum is the wrong calculation here.
+
+00:03:43.902 --> 00:03:50.276
+Now multiply. One times one is one. One times zero is zero, and zero times zero is zero.
+
+00:03:52.176 --> 00:03:56.336
+This is what we need: a point comes only if both texts have a one.
+
+00:03:57.736 --> 00:04:03.198
+Zero and zero give no point. Two texts are not similar only because both are not about food.
+
+00:04:05.398 --> 00:04:11.124
+A text has three topics here. So multiply at each topic, and then add the points.
+
+00:04:12.224 --> 00:04:15.815
+The sum is right for this second part, because it only collects the points.
+
+00:04:16.515 --> 00:04:20.289
+Do it one time by hand, with the question and the page about passwords.
+
+00:04:20.989 --> 00:04:27.967
+Payment: one times zero is zero. Login: zero times one is zero. Food: zero times zero is zero.
+
+00:04:29.367 --> 00:04:33.804
+Now add the points. The sum is zero, so this page does not match.
+
+00:04:35.304 --> 00:04:39.204
+Next, take the question and the page payment declined. What do you get?
+
+00:04:41.704 --> 00:04:47.350
+Payment gives one times one, and this is one. The other two topics give zero. So the sum is one.
+
+00:04:49.050 --> 00:04:51.660
+The right page wins, although it uses other words.
+
+00:04:52.760 --> 00:04:55.283
+This calculation has the name dot product.
+
+00:04:57.483 --> 00:05:03.768
+But yes and no are not enough. A page can say much about one topic, and little about another.
+
+00:05:04.468 --> 00:05:09.517
+So use numbers between zero and one. We choose them by hand for this example.
+
+00:05:10.717 --> 00:05:14.471
+The question says much about payment, so it gets zero point nine there.
+
+00:05:15.571 --> 00:05:19.600
+It says a little about login, so it gets zero point one there.
+
+00:05:20.900 --> 00:05:24.143
+The page payment declined has zero point eight for payment.
+
+00:05:24.843 --> 00:05:29.035
+It has zero point two for login. And both texts have a zero for food.
+
+00:05:30.335 --> 00:05:34.900
+Multiply at payment: zero point nine times zero point eight is zero point seven two.
+
+00:05:36.400 --> 00:05:40.867
+Multiply at login: zero point one times zero point two is zero point zero two.
+
+00:05:42.367 --> 00:05:45.864
+Food gives zero. Add the points, and the sum is zero point seven four.
+
+00:05:47.564 --> 00:05:49.613
+This sum is the score of the page.
+
+00:05:51.813 --> 00:05:58.122
+Now the page about passwords. It has zero point one for payment, and zero point nine for login.
+
+00:05:58.822 --> 00:06:04.637
+It also has zero point one for food. Is its score higher or lower than zero point seven four?
+
+00:06:07.037 --> 00:06:11.777
+At payment, zero point nine times zero point one is only zero point zero nine.
+
+00:06:13.177 --> 00:06:17.974
+At login, zero point one times zero point nine is the same, zero point zero nine.
+
+00:06:19.274 --> 00:06:21.948
+At food, zero times zero point one is zero.
+
+00:06:23.148 --> 00:06:25.720
+Add the points. The score is zero point one eight.
+
+00:06:27.420 --> 00:06:31.122
+So a topic gives many points only if both texts say much about it.
+
+00:06:32.422 --> 00:06:36.438
+The right page wins again: zero point seven four against zero point one eight.
+
+00:06:38.638 --> 00:06:42.453
+In a real search, nobody writes the list of each text by hand.
+
+00:06:43.153 --> 00:06:45.213
 The name of this list is embedding.
 
-00:02:39.396 --> 00:02:42.525
+00:06:45.913 --> 00:06:49.377
 The program that makes the list is an embedding model.
 
-00:02:43.225 --> 00:02:47.258
+00:06:50.077 --> 00:06:54.096
 It reads a text and gives back numbers, and it writes no words.
 
-00:02:47.958 --> 00:02:51.518
+00:06:54.796 --> 00:06:58.419
 Emma takes a small free model, and it runs on her own laptop.
 
-00:02:52.218 --> 00:02:57.485
+00:06:59.119 --> 00:07:03.903
 A shelf needs three numbers, but this model gives seven hundred sixty-eight for each text.
 
-00:02:58.185 --> 00:03:02.598
+00:07:04.603 --> 00:07:09.222
 Think of the supermarket: the text is like the product, and the model is like the clerk.
 
-00:03:04.798 --> 00:03:08.037
+00:07:11.422 --> 00:07:14.271
+In our example, we chose a topic for each number.
+
+00:07:14.971 --> 00:07:20.012
+In a real model, nobody chooses the topics. A person cannot read what one number means.
+
+00:07:21.312 --> 00:07:25.089
+And a number can also be below zero. The calculation still works.
+
+00:07:25.789 --> 00:07:29.659
+Minus one times minus one is one. So two equal signs give points.
+
+00:07:30.959 --> 00:07:35.491
+One times minus one is minus one. So two different signs take points away.
+
+00:07:36.991 --> 00:07:41.593
+The program does the same as we did: multiply the numbers in pairs, and add all points.
+
+00:07:42.793 --> 00:07:46.172
+It only has more pairs: seven hundred sixty-eight, and not three.
+
+00:07:48.372 --> 00:07:51.612
 First, Emma gives each help page to the embedding model.
 
-00:03:08.737 --> 00:03:11.801
+00:07:52.312 --> 00:07:55.375
 For each page, the model gives back one list of numbers.
 
-00:03:12.501 --> 00:03:16.827
+00:07:56.075 --> 00:08:00.401
 She saves each list, so she does this work only one time.
 
-00:03:17.527 --> 00:03:19.933
+00:08:01.101 --> 00:08:03.507
 Now each page has a place on a map.
 
-00:03:20.633 --> 00:03:24.999
+00:08:04.207 --> 00:08:08.573
 The page about your bill and the page about your statement stand near each other.
 
-00:03:25.699 --> 00:03:30.210
+00:08:09.273 --> 00:08:13.785
 This map is flat, so it shows only a part of the seven hundred sixty-eight numbers.
 
-00:03:32.411 --> 00:03:34.955
+00:08:15.985 --> 00:08:18.529
 Emma tries the search with the words of the customer.
 
-00:03:35.655 --> 00:03:39.181
+00:08:19.229 --> 00:08:22.755
 The same model reads the question and gives back its numbers.
 
-00:03:39.881 --> 00:03:42.604
+00:08:23.455 --> 00:08:26.178
 So the question has a place on the same map.
 
-00:03:43.304 --> 00:03:46.372
+00:08:26.878 --> 00:08:29.947
 The search looks for the page that is nearest to the question.
 
-00:03:47.072 --> 00:03:49.445
+00:08:30.647 --> 00:08:33.020
 It is the page payment declined.
 
-00:03:50.145 --> 00:03:56.000
+00:08:33.720 --> 00:08:39.575
 Each page gets a score, and a high score means near: this page has zero point six five.
 
-00:03:56.700 --> 00:04:02.179
+00:08:40.275 --> 00:08:45.754
 The page about a new card gets zero point six, and the page about passwords zero point four five.
 
-00:04:02.879 --> 00:04:06.691
+00:08:46.454 --> 00:08:50.265
 The important words are all different, but the right page comes first.
 
-00:04:08.891 --> 00:04:11.312
-How does a program measure this score?
+00:08:52.465 --> 00:08:57.080
+Is the page with the most points always the right one? Test it with a long page.
 
-00:04:12.012 --> 00:04:15.438
-Take only two numbers for each text, because we can draw them.
+00:08:57.780 --> 00:09:03.971
+Take only two topics, payment and login. Each number now counts how often a text speaks about it.
 
-00:04:16.138 --> 00:04:21.129
-The first text has the numbers one and two, and the second has three and four.
+00:09:05.171 --> 00:09:10.972
+The question speaks one time about payment, and never about login. So it has one and zero.
 
-00:04:21.829 --> 00:04:24.089
+00:09:12.172 --> 00:09:15.632
+A short page is only about payment. It also has one and zero.
+
+00:09:16.332 --> 00:09:22.002
+One times one is one, and zero times zero is zero. So the short page gets one point.
+
+00:09:23.602 --> 00:09:28.897
+A long page speaks three times about payment, and three times about login. It has three and three.
+
+00:09:30.097 --> 00:09:35.266
+One times three is three. Zero times three is zero. So the long page gets three points.
+
+00:09:36.966 --> 00:09:41.690
+The long page wins, but half of it is about login. So the wrong page comes first.
+
+00:09:43.190 --> 00:09:45.250
+It wins only because its numbers are large.
+
+00:09:47.450 --> 00:09:53.515
+To see what went wrong, draw the numbers. Payment goes to the right, and login goes up.
+
+00:09:54.215 --> 00:09:58.503
+The question goes one step to the right. The short page does the same.
+
+00:09:59.703 --> 00:10:03.930
+The long page goes three steps to the right, and three steps up.
+
+00:10:05.130 --> 00:10:07.419
 Draw an arrow from zero to each of them.
 
-00:04:24.789 --> 00:04:29.183
+00:10:08.119 --> 00:10:12.974
+The short page points the same way as the question. The long page points another way.
+
+00:10:14.574 --> 00:10:18.878
+Now write the text of the short page two times. Its numbers are two and zero.
+
+00:10:20.178 --> 00:10:25.553
+Its arrow is longer, but it still points the same way. And the page still has the same topic.
+
+00:10:27.153 --> 00:10:32.007
+So the direction says what a text is about. The length says how large its numbers are.
+
+00:10:33.507 --> 00:10:35.657
+A good score uses only the direction.
+
+00:10:37.857 --> 00:10:41.409
+How does the length go out of the score? Look at the points.
+
+00:10:42.509 --> 00:10:48.970
+The short page has one point. With its text two times, it has one times two, so two points.
+
+00:10:49.670 --> 00:10:53.831
+The arrow is two times as long, and the points are two times as many.
+
+00:10:55.331 --> 00:11:00.071
+So the points grow with the length. A division by the length takes this away again.
+
+00:11:01.371 --> 00:11:05.052
+The short page: one point divided by the length one is one.
+
+00:11:06.352 --> 00:11:10.875
+The same text two times: two points divided by the length two is also one.
+
+00:11:12.575 --> 00:11:16.537
+Both pages have the same topic, and now they have the same score.
+
+00:11:17.937 --> 00:11:23.506
+The arrow of the question has a length too, so divide by it as well. Here it is one.
+
+00:11:25.706 --> 00:11:29.801
+Now the long page. It has three points, but how long is its arrow?
+
+00:11:31.001 --> 00:11:34.483
+It is not six, because the arrow takes the direct way.
+
+00:11:35.583 --> 00:11:40.756
+The rule from school: multiply each number by itself, add the results, and take the square root.
+
+00:11:42.056 --> 00:11:47.005
+Three times three is nine, for payment and for login. Nine plus nine is eighteen.
+
+00:11:48.405 --> 00:11:52.247
+The square root of eighteen is about four point two four. This is the length.
+
+00:11:53.847 --> 00:11:58.112
+Now divide. Three divided by four point two four is about zero point seven one.
+
+00:11:59.812 --> 00:12:03.847
+The short page has the score one. So now the right page wins.
+
+00:12:05.347 --> 00:12:09.948
+This formula has the name cosine: multiply and add, then divide by both lengths.
+
+00:12:12.148 --> 00:12:15.810
+So the score shows how small the angle between two arrows is.
+
+00:12:16.510 --> 00:12:20.902
+Take the question, one and zero, and a page only about login, zero and one.
+
+00:12:21.602 --> 00:12:27.141
+One times zero is zero, and zero times one is zero. So the score is zero.
+
+00:12:28.741 --> 00:12:33.733
+One arrow goes to the right, and the other one goes up. The texts have no common topic.
+
+00:12:35.133 --> 00:12:36.678
+Now take two other texts.
+
+00:12:37.378 --> 00:12:41.749
+The first text has the numbers one and two, and the second has three and four.
+
+00:12:42.949 --> 00:12:45.160
+Draw an arrow from zero to each of them.
+
+00:12:45.860 --> 00:12:50.461
 The two arrows point almost the same way, so the angle between them is small.
 
-00:04:29.883 --> 00:04:33.632
-A formula with the name cosine changes this angle into a score.
+00:12:51.761 --> 00:12:55.255
+What score do you expect: near zero, or near one?
 
-00:04:34.332 --> 00:04:39.408
+00:12:59.155 --> 00:13:05.158
+First the points. One times three is three, and two times four is eight. Together this is eleven.
+
+00:13:06.758 --> 00:13:11.826
+The length of the second arrow: three times three is nine, and four times four is sixteen.
+
+00:13:12.526 --> 00:13:16.523
+Nine plus sixteen is twenty-five, and the square root of twenty-five is five.
+
+00:13:17.923 --> 00:13:26.010
+The first arrow: one times one is one, and two times two is four. The sum is five, and its square root is about two point two four.
+
+00:13:27.510 --> 00:13:32.726
+We divide by both lengths, so multiply them first. Five times two point two four is eleven point two.
+
+00:13:34.126 --> 00:13:38.087
+Then divide the points by this number: eleven divided by eleven point two.
+
+00:13:39.287 --> 00:13:43.986
 A score of one means the same direction, and these two arrows get zero point nine eight.
 
-00:04:40.108 --> 00:04:43.505
+00:13:45.686 --> 00:13:48.782
 The same formula works for lists of seven hundred sixty-eight numbers.
 
-00:04:45.705 --> 00:04:48.300
+00:13:49.982 --> 00:13:55.887
+The lists of Emma already have the length one. So for her, multiply and add is enough.
+
+00:13:58.087 --> 00:14:00.682
 Who decides which texts stand near each other?
 
-00:04:49.000 --> 00:04:52.533
+00:14:01.382 --> 00:14:04.915
 The makers of the embedding model collected many pairs of texts.
 
-00:04:53.233 --> 00:04:57.272
+00:14:05.615 --> 00:14:09.654
 The two texts of a pair belong together, such as a question and its answer.
 
-00:04:57.972 --> 00:05:02.255
+00:14:10.354 --> 00:14:14.637
 Then they trained the model: a program changed its numbers again and again.
 
-00:05:02.955 --> 00:05:07.747
+00:14:15.337 --> 00:14:20.129
 Each change moves the two texts of a pair closer, and it pushes other texts away.
 
-00:05:08.447 --> 00:05:12.674
+00:14:20.829 --> 00:14:25.056
 After millions of pairs, texts that people use in similar ways are near each other.
 
-00:05:14.874 --> 00:05:18.620
+00:14:27.256 --> 00:14:32.712
+Look at one pair, with only two numbers for each text: a question, and its answer.
+
+00:14:33.412 --> 00:14:38.384
+Before the training, the numbers in the model are random. So the places are random too.
+
+00:14:39.484 --> 00:14:43.400
+The question gets one and zero. The answer gets zero and one.
+
+00:14:44.700 --> 00:14:49.954
+One times zero is zero, and zero times one is zero. The score is zero, but they are a pair.
+
+00:14:51.554 --> 00:14:54.873
+The program changes the model a little, and both texts move.
+
+00:14:55.973 --> 00:14:59.235
+The question is now at zero point eight and zero point two.
+
+00:14:59.935 --> 00:15:03.488
+The answer is now at zero point two and zero point eight.
+
+00:15:04.988 --> 00:15:10.281
+Zero point eight times zero point two is zero point one six. The second numbers give the same.
+
+00:15:11.781 --> 00:15:18.161
+The sum is zero point three two. Divided by both lengths, this gives a score of zero point four seven.
+
+00:15:19.861 --> 00:15:25.080
+So one small change moved the score from zero to almost a half. The next changes go on.
+
+00:15:27.280 --> 00:15:30.544
+What happens if the program only moves texts closer?
+
+00:15:32.844 --> 00:15:38.037
+Then the model can give the same place to all texts. Each pair has the score one.
+
+00:15:39.537 --> 00:15:43.981
+But a recipe for bread also has the score one with the question about the card.
+
+00:15:44.681 --> 00:15:47.199
+So the search cannot choose a page.
+
+00:15:48.699 --> 00:15:53.429
+This is why the program needs the second rule: texts that are not a pair move away.
+
+00:15:54.729 --> 00:15:59.179
+The question moves closer to its own answer, and away from the answers to other questions.
+
+00:16:01.379 --> 00:16:06.099
+But who tells the program that rejected and declined mean the same? Nobody does.
+
+00:16:07.599 --> 00:16:13.182
+Take two questions. One says: my card was rejected. The other says: my payment was declined.
+
+00:16:14.382 --> 00:16:18.322
+People give both the same kind of answer: ask your bank for the reason.
+
+00:16:19.622 --> 00:16:24.738
+So in the training, the first question moves near this answer. The second one moves there too.
+
+00:16:26.038 --> 00:16:30.125
+Now both questions are near the same answer. So they are also near each other.
+
+00:16:31.825 --> 00:16:35.099
+This is why the search of Emma finds a page with other words.
+
+00:16:37.299 --> 00:16:41.046
 The model reads the whole sentence, because one word can mean two things.
 
-00:05:19.320 --> 00:05:23.337
+00:16:41.746 --> 00:16:45.762
 A bank can be the side of a river, or a company that keeps your money.
 
-00:05:24.037 --> 00:05:28.238
+00:16:46.462 --> 00:16:50.663
 Emma compares two sentences with this one: I opened a savings account.
 
-00:05:28.938 --> 00:05:32.818
+00:16:51.363 --> 00:16:55.243
 The sentence about the bank account gets zero point nine two.
 
-00:05:33.518 --> 00:05:38.776
+00:16:55.943 --> 00:17:01.201
 The sentence about the river bank gets zero point six seven, although it has the same word.
 
-00:05:39.476 --> 00:05:43.710
+00:17:01.901 --> 00:17:06.136
 Even this wrong sentence is not near zero, so compare the scores with each other.
 
-00:05:45.910 --> 00:05:49.532
+00:17:08.336 --> 00:17:11.957
 Now Emma can repair the search, and the job has four questions.
 
-00:05:50.232 --> 00:05:53.357
+00:17:12.657 --> 00:17:15.783
 Question one: where do the numbers of the pages go?
 
-00:05:54.057 --> 00:05:59.356
+00:17:16.483 --> 00:17:21.781
 The help pages are in a table of the database, so Emma adds one column to this table.
 
-00:06:00.056 --> 00:06:05.707
+00:17:22.481 --> 00:17:28.132
 The database is Postgres, and a free extra with the name pgvector can store such lists.
 
-00:06:06.407 --> 00:06:09.212
+00:17:28.832 --> 00:17:31.638
 Question two: how do the numbers get into the column?
 
-00:06:09.912 --> 00:06:14.334
+00:17:32.338 --> 00:17:36.760
 Emma writes a short script that gives each page to the model and saves the list.
 
-00:06:15.034 --> 00:06:18.610
+00:17:37.460 --> 00:17:41.035
 She starts it in her terminal, and all six pages get their numbers.
 
-00:06:20.810 --> 00:06:24.140
+00:17:43.235 --> 00:17:46.565
 Question three: how does the search find the nearest page?
 
-00:06:24.840 --> 00:06:29.743
+00:17:47.265 --> 00:17:52.168
 Emma changes the query. A query is a line of code that asks the database for something.
 
-00:06:30.443 --> 00:06:35.075
+00:17:52.868 --> 00:17:57.500
 The old line compares words, and the new line puts the page with the highest score first.
 
-00:06:35.775 --> 00:06:39.697
+00:17:58.200 --> 00:18:02.122
 The first page is now payment declined, the page that the customer needs.
 
-00:06:40.397 --> 00:06:44.292
+00:18:02.822 --> 00:18:06.717
 Question four: does the new search work, and how does it stay correct?
 
-00:06:44.992 --> 00:06:49.031
+00:18:07.417 --> 00:18:11.456
 Emma writes a test: the words of the customer must find this page.
 
-00:06:49.731 --> 00:06:55.059
+00:18:12.156 --> 00:18:17.484
 The test passes, so she opens a pull request, and a teammate reads her change on GitHub.
 
-00:06:57.259 --> 00:07:01.295
+00:18:19.684 --> 00:18:23.786
 Can Emma trust each high score? She scores two pairs of sentences.
 
-00:07:01.995 --> 00:07:07.495
+00:18:24.486 --> 00:18:29.891
 My payment went through, and my payment did not go through: this pair gets zero point nine eight.
 
-00:07:08.195 --> 00:07:10.253
+00:18:30.591 --> 00:18:32.880
 But the two sentences mean the opposite.
 
-00:07:10.953 --> 00:07:16.138
+00:18:33.580 --> 00:18:38.622
 Pay my bill, and settle my card balance: this pair gets only zero point seven six.
 
-00:07:16.838 --> 00:07:18.767
+00:18:39.322 --> 00:18:41.393
 But these two sentences mean the same.
 
-00:07:19.467 --> 00:07:22.961
+00:18:42.093 --> 00:18:45.925
 So a high score tells her that two texts have the same topic.
 
-00:07:23.661 --> 00:07:28.754
+00:18:46.625 --> 00:18:51.688
 It does not promise the same meaning, but for a help search, the same topic is often enough.
 
-00:07:30.954 --> 00:07:34.661
+00:18:52.888 --> 00:18:57.588
+Think of our three topics: both sentences about the payment get a one at payment.
+
+00:18:58.788 --> 00:19:03.586
+But no topic stands for the word not. So in our small example, their lists are the same.
+
+00:19:05.786 --> 00:19:09.494
 Not each search needs embeddings, so ask three questions first.
 
-00:07:35.361 --> 00:07:38.271
+00:19:10.194 --> 00:19:13.103
 Do people type an exact code, such as a payment number?
 
-00:07:38.971 --> 00:07:43.047
+00:19:13.803 --> 00:19:17.880
 If yes, a search by words is better, because it finds the exact code.
 
-00:07:43.747 --> 00:07:46.201
+00:19:18.580 --> 00:19:21.034
 Do people describe a thing in their own words?
 
-00:07:46.901 --> 00:07:50.154
+00:19:21.734 --> 00:19:24.987
 If yes, use embeddings, as Emma does for the help pages.
 
-00:07:50.854 --> 00:07:52.286
+00:19:25.687 --> 00:19:27.119
 Do your users do both?
 
-00:07:52.986 --> 00:07:57.366
+00:19:27.819 --> 00:19:32.199
 If yes, use the two searches together, and the lesson Hybrid search shows how.
 
-00:07:59.566 --> 00:08:04.431
+00:19:34.399 --> 00:19:39.264
 Embeddings give wrong results with no error message, so follow a few rules.
 
-00:08:05.131 --> 00:08:08.235
+00:19:39.964 --> 00:19:43.068
 Use the same model for the pages and for the questions.
 
-00:08:08.935 --> 00:08:13.694
+00:19:43.768 --> 00:19:48.527
 Save the name of the model next to the numbers, so you know which model made them.
 
-00:08:14.394 --> 00:08:17.625
+00:19:49.227 --> 00:19:52.458
 When the text of a page changes, make its numbers again.
 
-00:08:18.325 --> 00:08:22.760
+00:19:53.158 --> 00:19:57.592
 Test the search with real questions, and write down the right page for each one.
 
-00:08:23.460 --> 00:08:28.119
+00:19:58.292 --> 00:20:02.952
 Do not mix the numbers of two models, because each model has its own map.
 
-00:08:28.819 --> 00:08:33.920
+00:20:03.652 --> 00:20:08.753
 Do not copy a lowest score from a blog, because each model gives other scores.
 
-00:08:34.620 --> 00:08:38.363
+00:20:09.453 --> 00:20:13.196
 Do not trust a score for the word not, or for an amount of money.
 
-00:08:39.063 --> 00:08:43.895
+00:20:13.896 --> 00:20:18.728
 And do not send private texts to a model on the internet before your company says yes.
 
-00:08:46.095 --> 00:08:48.135
+00:20:20.928 --> 00:20:22.968
 Look at the whole picture one more time.
 
-00:08:48.835 --> 00:08:53.569
+00:20:23.668 --> 00:20:28.402
 The embedding model turns each help page into numbers, and the database saves them.
 
-00:08:54.269 --> 00:08:57.978
+00:20:29.102 --> 00:20:32.811
 When a customer asks, the same model turns the question into numbers.
 
-00:08:58.678 --> 00:09:02.112
+00:20:33.511 --> 00:20:36.945
 The database finds the nearest page, and the app shows it.
 
-00:09:02.812 --> 00:09:07.115
+00:20:37.645 --> 00:20:41.948
 So the customer finds the page with other words, and Emma closes the issue.
 
-00:09:07.815 --> 00:09:12.395
+00:20:42.648 --> 00:20:47.228
 Now take one text from your own project, and write two questions that it answers.
 
-00:09:13.095 --> 00:09:17.303
+00:20:47.928 --> 00:20:52.135
 Score both questions with a local model, and see which one is nearer to the text.

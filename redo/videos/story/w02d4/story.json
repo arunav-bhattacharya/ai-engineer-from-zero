@@ -3,8 +3,8 @@
  "lesson": "w02d4",
  "title": "Embeddings",
  "style": 2,
- "claim": "An embedding gives each text a place, and texts that people use in similar ways stand near each other. So a search can find a page that uses other words. Near does not always mean the same.",
- "idea": "Emma is a developer of a card app. Her help search finds nothing, because the customer uses other words than the page. The supermarket comes one time, near the start: a clerk finds a product from its use. After that, the story is only the work of Emma: numbers for each page, a new query, a test, then when to use embeddings, and the dos and don’ts.",
+ "claim": "An embedding gives each text a list of numbers, and texts that people use in similar ways point the same way. So a search can find a page that uses other words. Near does not always mean the same.",
+ "idea": "Emma is a developer of a card app. Her help search finds nothing, because the customer uses other words than the page. The supermarket comes one time, near the start: a clerk finds a product from its use. Then the film builds the score from the simplest try, with three topics, where 1 is yes and 0 is no. Adding fails, so it multiplies, and then adds the points. A long page gets too many points, so it divides by the length, and only then comes the name cosine. One pair of texts shows how the training moves the places. After that, the story is only the work of Emma: a new column, a new query, a test, then when to use embeddings, and the dos and don’ts.",
  "map": [
   [
    "A text, such as a help page",
@@ -20,11 +20,13 @@
   ]
  ],
  "limits": [
-  "The supermarket is in steps 3 and 4, and step 5 looks back at it in one sentence. All other steps show software.",
-  "The card app, the issue and the six help pages are examples. All scores, the query, the script and the test are a real run with nomic-embed-text in Ollama and Postgres 18 with pgvector on a laptop. The flat map holds about half of the difference between the texts.",
-  "The text pairs in step 9 are examples."
+  "The supermarket is in steps 4 and 5, and step 11 looks back at it in one sentence. All other steps show software.",
+  "The card app, the issue and the six help pages are examples. The scores in steps 14, 25 and 28, the query, the script and the test are a real run with nomic-embed-text in Ollama and Postgres 18 with pgvector on a laptop. The flat map holds about half of the difference between the texts.",
+  "The numbers of steps 6 to 10, 12 and 15 to 20 are made up, and labs/w02/embedding_steps.py calculates them. A real model has no topics with names. The numbers of steps 9 and 10 are the same as in the worked example of the page. Results are rounded.",
+  "Step 22 is a made-up training step. A real step changes the model with many pairs at the same time, and it moves both texts only in an indirect way. The two questions and the answer in step 24 are examples.",
+  "With numbers below zero, a cosine can also be below zero. The film shows only the part from zero to one."
  ],
- "poster": "8.7",
+ "poster": "14.7",
  "fine": [
   "morning",
   "supermarket",
@@ -47,44 +49,77 @@
    5
   ],
   "back": [
-   6
+   11
   ],
   "job": [
-   12,
-   13
+   26,
+   27
   ],
   "when": [
-   15
+   29
   ],
   "dos": [
-   16
+   30
   ],
   "where": [
    2,
-   12,
-   13,
-   15
+   26,
+   27,
+   29
+  ],
+  "open": [
+   1
   ],
   "hard": {
    "why a search by words finds nothing": [
     2,
     3
    ],
-   "how a text gets a place": [
+   "how numbers can hold a topic": [
     6,
-    7
+    6
    ],
-   "how a score comes from two lists of numbers": [
-    8,
-    9
+   "why multiply and not add": [
+    7,
+    8
+   ],
+   "what a score means": [
+    9,
+    10
+   ],
+   "how a text gets a place": [
+    11,
+    13
+   ],
+   "why large numbers win, and why this is wrong": [
+    15,
+    16
+   ],
+   "why divide by the length": [
+    17,
+    18
+   ],
+   "how the angle and the score belong together": [
+    19,
+    20
+   ],
+   "how the training moves two texts closer": [
+    21,
+    22
+   ],
+   "why other texts must move away": [
+    23,
+    23
+   ],
+   "why two different words are near": [
+    24,
+    24
    ],
    "why a high score is only a hint": [
-    14
+    28,
+    28
    ]
-  },
-  "open": [
-   1
-  ]
+  }
  },
  "steps": [
   {
@@ -157,10 +192,122 @@
    ]
   },
   {
+   "title": "Three topics, three numbers",
+   "picture": "A table with three columns: payment, login, food. Row 1: Payment declined, 1 0 0. Row 2: Reset your password, 0 1 0. Row 3: the question, my card got rejected, first empty, then 1 0 0. At the end, rows 1 and 3 light up together.",
+   "lines": [
+    "Texts can have places too, and the place of a text is a list of numbers.",
+    "But how can a number say what a text is about? Start with three topics: payment, login and food.",
+    "For each topic, ask: is the text about it? One means yes, and zero means no.",
+    "The page payment declined is about payment. So its numbers are one, zero, zero.",
+    "The page about passwords is about login. So its numbers are zero, one, zero.",
+    "Now the question of the customer: my card got rejected. What are its numbers?",
+    "It is about payment too. So it also gets one, zero, zero.",
+    "The important words are different, but the numbers are the same."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 1.7,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "When do two texts match?",
+   "picture": "One topic of two texts, as two numbers. Adding gives a point to a pair that does not match: 1 + 0 = 1, red sign. Multiplying gives a point only for 1 and 1: 1 x 1 = 1, 1 x 0 = 0, 0 x 0 = 0, green sign.",
+   "lines": [
+    "You see this with your eyes. But a program needs a calculation that gives points for a match.",
+    "Look at one topic only: payment. Two texts match there if both have a one.",
+    "First, try to add. One plus one is two. That looks right.",
+    "But one plus zero is also one. So this pair gets a point, and it does not match.",
+    "So a sum is the wrong calculation here.",
+    "Now multiply. One times one is one. One times zero is zero, and zero times zero is zero.",
+    "This is what we need: a point comes only if both texts have a one.",
+    "Zero and zero give no point. Two texts are not similar only because both are not about food."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "4": 1.0,
+    "6": 1.2,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "Add the points of all topics",
+   "picture": "The list of the question stands above the list of a page. Topic by topic they are multiplied, and then added. First the page about passwords: 0 + 0 + 0 = 0. Then Payment declined: 1 + 0 + 0 = 1, green sign. The name dot product comes last.",
+   "lines": [
+    "A text has three topics here. So multiply at each topic, and then add the points.",
+    "The sum is right for this second part, because it only collects the points.",
+    "Do it one time by hand, with the question and the page about passwords.",
+    "Payment: one times zero is zero. Login: zero times one is zero. Food: zero times zero is zero.",
+    "Now add the points. The sum is zero, so this page does not match.",
+    "Next, take the question and the page payment declined. What do you get?",
+    "Payment gives one times one, and this is one. The other two topics give zero. So the sum is one.",
+    "The right page wins, although it uses other words.",
+    "This calculation has the name dot product."
+   ],
+   "more": {
+    "1": 0.4,
+    "4": 0.7,
+    "5": 0.8,
+    "6": 1.8,
+    "7": 1.0,
+    "8": 0.4
+   }
+  },
+  {
+   "title": "Much, or only a little",
+   "picture": "The same table, now with numbers between 0 and 1. The question: 0.9 0.1 0. Payment declined: 0.8 0.2 0. Under each topic the product comes: 0.72, 0.02, 0. Then the sum 0.74.",
+   "lines": [
+    "But yes and no are not enough. A page can say much about one topic, and little about another.",
+    "So use numbers between zero and one. We choose them by hand for this example.",
+    "The question says much about payment, so it gets zero point nine there.",
+    "It says a little about login, so it gets zero point one there.",
+    "The page payment declined has zero point eight for payment.",
+    "It has zero point two for login. And both texts have a zero for food.",
+    "Multiply at payment: zero point nine times zero point eight is zero point seven two.",
+    "Multiply at login: zero point one times zero point two is zero point zero two.",
+    "Food gives zero. Add the points, and the sum is zero point seven four.",
+    "This sum is the score of the page."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.6,
+    "6": 0.6,
+    "7": 0.8,
+    "8": 0.8,
+    "9": 1.0
+   }
+  },
+  {
+   "title": "Much meets a little",
+   "picture": "The same table with the page Reset your password: 0.1 0.9 0.1. Under each topic: 0.09, 0.09, 0. The sum 0.18. At the end two bars: 0.74 with a green sign, 0.18.",
+   "lines": [
+    "Now the page about passwords. It has zero point one for payment, and zero point nine for login.",
+    "It also has zero point one for food. Is its score higher or lower than zero point seven four?",
+    "At payment, zero point nine times zero point one is only zero point zero nine.",
+    "At login, zero point one times zero point nine is the same, zero point zero nine.",
+    "At food, zero times zero point one is zero.",
+    "Add the points. The score is zero point one eight.",
+    "So a topic gives many points only if both texts say much about it.",
+    "The right page wins again: zero point seven four against zero point one eight."
+   ],
+   "more": {
+    "2": 1.7,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 1.0,
+    "7": 0.6
+   }
+  },
+  {
    "title": "A place for a text",
    "picture": "A help page goes into the embedding model on the laptop of Emma, and a list of numbers comes out. Below: three numbers of a shelf next to 768 numbers.",
    "lines": [
-    "Texts can have places too, and the place of a text is a list of numbers.",
+    "In a real search, nobody writes the list of each text by hand.",
     "The name of this list is embedding.",
     "The program that makes the list is an embedding model.",
     "It reads a text and gives back numbers, and it writes no words.",
@@ -168,6 +315,25 @@
     "A shelf needs three numbers, but this model gives seven hundred sixty-eight for each text.",
     "Think of the supermarket: the text is like the product, and the model is like the clerk."
    ]
+  },
+  {
+   "title": "Numbers without a topic",
+   "picture": "Left: our list with three topics as names. Right: the list of the model, the names are gone, and only numbers stay, one of them below zero. Below: -1 x -1 = 1, a point. 1 x -1 = -1, a point less. Then 768 small products run into one sum.",
+   "lines": [
+    "In our example, we chose a topic for each number.",
+    "In a real model, nobody chooses the topics. A person cannot read what one number means.",
+    "And a number can also be below zero. The calculation still works.",
+    "Minus one times minus one is one. So two equal signs give points.",
+    "One times minus one is minus one. So two different signs take points away.",
+    "The program does the same as we did: multiply the numbers in pairs, and add all points.",
+    "It only has more pairs: seven hundred sixty-eight, and not three."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.6,
+    "5": 0.8,
+    "6": 0.5
+   }
   },
   {
    "title": "The pages get their places",
@@ -196,18 +362,141 @@
    ]
   },
   {
-   "title": "How near is near?",
-   "picture": "Two axes. A dot at 1, 2 and a dot at 3, 4. Two arrows from zero. The small angle between them. Right: the scale of the cosine from 0 to 1, with 0.98.",
+   "title": "A long page gets too many points",
+   "picture": "A table with two topics: payment, login. The question 1 0, the short page 1 0, the long page 3 3. The points come: 1 for the short page, 3 for the long page. The long page goes to the top, with a red sign.",
    "lines": [
-    "How does a program measure this score?",
-    "Take only two numbers for each text, because we can draw them.",
+    "Is the page with the most points always the right one? Test it with a long page.",
+    "Take only two topics, payment and login. Each number now counts how often a text speaks about it.",
+    "The question speaks one time about payment, and never about login. So it has one and zero.",
+    "A short page is only about payment. It also has one and zero.",
+    "One times one is one, and zero times zero is zero. So the short page gets one point.",
+    "A long page speaks three times about payment, and three times about login. It has three and three.",
+    "One times three is three. Zero times three is zero. So the long page gets three points.",
+    "The long page wins, but half of it is about login. So the wrong page comes first.",
+    "It wins only because its numbers are large."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "5": 0.9,
+    "6": 0.5,
+    "7": 1.0,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "Two numbers are an arrow",
+   "picture": "Two axes: payment to the right, login up. The arrow of the question and the arrow of the short page lie in the same direction, 1 step long. The arrow of the long page goes to 3, 3. Then the short page grows to 2, 0: longer, in the same direction.",
+   "lines": [
+    "To see what went wrong, draw the numbers. Payment goes to the right, and login goes up.",
+    "The question goes one step to the right. The short page does the same.",
+    "The long page goes three steps to the right, and three steps up.",
+    "Draw an arrow from zero to each of them.",
+    "The short page points the same way as the question. The long page points another way.",
+    "Now write the text of the short page two times. Its numbers are two and zero.",
+    "Its arrow is longer, but it still points the same way. And the page still has the same topic.",
+    "So the direction says what a text is about. The length says how large its numbers are.",
+    "A good score uses only the direction."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 0.9,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "Divide by the length",
+   "picture": "The short page 1, 0 and the same text two times 2, 0, with their arrows. A small table: points 1 and 2, length 1 and 2, points divided by length 1 and 1. The two results light up together, green sign.",
+   "lines": [
+    "How does the length go out of the score? Look at the points.",
+    "The short page has one point. With its text two times, it has one times two, so two points.",
+    "The arrow is two times as long, and the points are two times as many.",
+    "So the points grow with the length. A division by the length takes this away again.",
+    "The short page: one point divided by the length one is one.",
+    "The same text two times: two points divided by the length two is also one.",
+    "Both pages have the same topic, and now they have the same score.",
+    "The arrow of the question has a length too, so divide by it as well. Here it is one."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.8,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 1.0,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "The long page gets its score",
+   "picture": "The arrow to 3, 3 with its two sides. 3 x 3 = 9, 9 + 9 = 18, the square root is 4.24. Then 3 divided by 4.24 is 0.71. Two bars: short page 1, green sign, long page 0.71. The name cosine comes last.",
+   "lines": [
+    "Now the long page. It has three points, but how long is its arrow?",
+    "It is not six, because the arrow takes the direct way.",
+    "The rule from school: multiply each number by itself, add the results, and take the square root.",
+    "Three times three is nine, for payment and for login. Nine plus nine is eighteen.",
+    "The square root of eighteen is about four point two four. This is the length.",
+    "Now divide. Three divided by four point two four is about zero point seven one.",
+    "The short page has the score one. So now the right page wins.",
+    "This formula has the name cosine: multiply and add, then divide by both lengths."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.9,
+    "6": 1.0,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "How near is near?",
+   "picture": "Two axes. First a right angle, 1, 0 and 0, 1, with the score 0. Then a dot at 1, 2 and a dot at 3, 4, two arrows from zero, and the small angle between them. The scale of the cosine from 0 to 1 is still without a result.",
+   "lines": [
+    "So the score shows how small the angle between two arrows is.",
+    "Take the question, one and zero, and a page only about login, zero and one.",
+    "One times zero is zero, and zero times one is zero. So the score is zero.",
+    "One arrow goes to the right, and the other one goes up. The texts have no common topic.",
+    "Now take two other texts.",
     "The first text has the numbers one and two, and the second has three and four.",
     "Draw an arrow from zero to each of them.",
     "The two arrows point almost the same way, so the angle between them is small.",
-    "A formula with the name cosine changes this angle into a score.",
+    "What score do you expect: near zero, or near one?"
+   ],
+   "more": {
+    "3": 0.9,
+    "4": 0.7,
+    "6": 0.5,
+    "8": 0.6,
+    "9": 1.7
+   }
+  },
+  {
+   "title": "The same formula, one more time",
+   "picture": "The two arrows of the step before stay small at one side. The calculation comes line by line: 1 x 3 = 3, 2 x 4 = 8, 11 points. Lengths 5 and 2.24. 5 x 2.24 = 11.2. 11 divided by 11.2 is 0.98. The mark on the scale goes to 0.98.",
+   "lines": [
+    "First the points. One times three is three, and two times four is eight. Together this is eleven.",
+    "The length of the second arrow: three times three is nine, and four times four is sixteen.",
+    "Nine plus sixteen is twenty-five, and the square root of twenty-five is five.",
+    "The first arrow: one times one is one, and two times two is four. The sum is five, and its square root is about two point two four.",
+    "We divide by both lengths, so multiply them first. Five times two point two four is eleven point two.",
+    "Then divide the points by this number: eleven divided by eleven point two.",
     "A score of one means the same direction, and these two arrows get zero point nine eight.",
-    "The same formula works for lists of seven hundred sixty-eight numbers."
-   ]
+    "The same formula works for lists of seven hundred sixty-eight numbers.",
+    "The lists of Emma already have the length one. So for her, multiply and add is enough."
+   ],
+   "more": {
+    "1": 0.9,
+    "3": 0.7,
+    "4": 0.8,
+    "5": 0.7,
+    "6": 0.5,
+    "7": 1.0,
+    "8": 0.5
+   }
   },
   {
    "title": "Who decides the places?",
@@ -220,6 +509,68 @@
     "Each change moves the two texts of a pair closer, and it pushes other texts away.",
     "After millions of pairs, texts that people use in similar ways are near each other."
    ]
+  },
+  {
+   "title": "One pair moves closer",
+   "picture": "The same two axes, without topics. The question at 1, 0 and its answer at 0, 1, score 0. Both dots move a little to each other: 0.8, 0.2 and 0.2, 0.8. The products 0.16 and 0.16, the sum 0.32, the score 0.47.",
+   "lines": [
+    "Look at one pair, with only two numbers for each text: a question, and its answer.",
+    "Before the training, the numbers in the model are random. So the places are random too.",
+    "The question gets one and zero. The answer gets zero and one.",
+    "One times zero is zero, and zero times one is zero. The score is zero, but they are a pair.",
+    "The program changes the model a little, and both texts move.",
+    "The question is now at zero point eight and zero point two.",
+    "The answer is now at zero point two and zero point eight.",
+    "Zero point eight times zero point two is zero point one six. The second numbers give the same.",
+    "The sum is zero point three two. Divided by both lengths, this gives a score of zero point four seven.",
+    "So one small change moved the score from zero to almost a half. The next changes go on."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.9,
+    "5": 0.4,
+    "7": 0.8,
+    "8": 0.8,
+    "9": 1.0
+   }
+  },
+  {
+   "title": "Why other texts must move away",
+   "picture": "First all dots run into one point: each score is 1, red sign. Then they start again: the pair moves closer, and a recipe for bread moves away, green sign.",
+   "lines": [
+    "What happens if the program only moves texts closer?",
+    "Then the model can give the same place to all texts. Each pair has the score one.",
+    "But a recipe for bread also has the score one with the question about the card.",
+    "So the search cannot choose a page.",
+    "This is why the program needs the second rule: texts that are not a pair move away.",
+    "The question moves closer to its own answer, and away from the answers to other questions."
+   ],
+   "more": {
+    "1": 1.6,
+    "2": 0.8,
+    "4": 0.8,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "Two words, the same answer",
+   "picture": "Left: two questions, My card was rejected and My payment was declined. Right: one answer, Ask your bank for the reason. First the one question moves to the answer, then the other one. At the end the two questions stand near each other.",
+   "lines": [
+    "But who tells the program that rejected and declined mean the same? Nobody does.",
+    "Take two questions. One says: my card was rejected. The other says: my payment was declined.",
+    "People give both the same kind of answer: ask your bank for the reason.",
+    "So in the training, the first question moves near this answer. The second one moves there too.",
+    "Now both questions are near the same answer. So they are also near each other.",
+    "This is why the search of Emma finds a page with other words."
+   ],
+   "more": {
+    "1": 0.8,
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 1.0
+   }
   },
   {
    "title": "The whole sentence counts",
@@ -261,7 +612,7 @@
   },
   {
    "title": "Near is only a hint",
-   "picture": "Two pairs of sentences with their scores: 0.98 for opposite meanings, 0.76 for the same meaning.",
+   "picture": "Two pairs of sentences with their scores: 0.98 for opposite meanings, 0.76 for the same meaning. At the end the small table of topics comes back: both sentences about the payment have 1 0 0.",
    "lines": [
     "Can Emma trust each high score? She scores two pairs of sentences.",
     "My payment went through, and my payment did not go through: this pair gets zero point nine eight.",
@@ -269,8 +620,14 @@
     "Pay my bill, and settle my card balance: this pair gets only zero point seven six.",
     "But these two sentences mean the same.",
     "So a high score tells her that two texts have the same topic.",
-    "It does not promise the same meaning, but for a help search, the same topic is often enough."
-   ]
+    "It does not promise the same meaning, but for a help search, the same topic is often enough.",
+    "Think of our three topics: both sentences about the payment get a one at payment.",
+    "But no topic stands for the word not. So in our small example, their lists are the same."
+   ],
+   "more": {
+    "7": 0.5,
+    "8": 0.5
+   }
   },
   {
    "title": "When to use embeddings",
@@ -313,5 +670,6 @@
     "Score both questions with a local model, and see which one is nearer to the text."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
