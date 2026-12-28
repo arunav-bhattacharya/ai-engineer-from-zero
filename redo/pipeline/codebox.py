@@ -149,7 +149,7 @@ def is_term(lang, src, title=""):
 
 def quiet(src):
     """A text that is no code: no tab and no numbers. grid: columns made with spaces scroll, and do not break"""
-    return f'<pre class="cx{" grid" if re.search(r"\\S   *\\S.*\\n.*\\S   *\\S", src) else ""}" data-lang="text"><code>{esc(src.rstrip(chr(10)))}</code></pre>'
+    return f'<pre class="cx{" grid" if re.search(r"\S   *\S.*\n.*\S   *\S", src) else ""}" data-lang="text"><code>{esc(src.rstrip(chr(10)))}</code></pre>'
 
 
 def box(c):
