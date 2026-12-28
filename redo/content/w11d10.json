@@ -46,7 +46,7 @@
   {
    "h": "Waiting next to an empty cache",
    "q": "28 people wait, and 83% of the cache is free. How can this be?",
-   "body": "Look at the log first. A vLLM server writes a line like this one every few seconds:\n\n```text\nRunning: 12 reqs, Waiting: 28 reqs, GPU KV cache usage: 17.0%\n```\n\n| Number | What it tells you |\n|---|---|\n| Running | Chats that get new tokens now |\n| Waiting | Chats with no place, such as the one of Leo |\n| KV cache usage | How much of the cache holds something |\n\nMany waiting chats with a full cache mean: the memory is the limit. Many waiting chats with an almost empty cache mean: look at the settings first. This lesson shows both cases, and how you tell them apart.",
+   "body": "Look at the log first. A vLLM server writes a line like this one every few seconds:\n\n```out\nRunning: 12 reqs, Waiting: 28 reqs, GPU KV cache usage: 17.0%\n```\n\n| Number | What it tells you |\n|---|---|\n| Running | Chats that get new tokens now |\n| Waiting | Chats with no place, such as the one of Leo |\n| KV cache usage | How much of the cache holds something |\n\nMany waiting chats with a full cache mean: the memory is the limit. Many waiting chats with an almost empty cache mean: look at the settings first. This lesson shows both cases, and how you tell them apart.",
    "steps": [
     1,
     4
@@ -160,7 +160,7 @@
   {
    "h": "The worst case is not the limit",
    "q": "So blocks solve the problem. Why does Leo still wait?",
-   "body": "Somebody took the wrong number from the start log. vLLM writes one line about the cache when it starts:\n\n```text\nGPU KV cache size: 99,168 tokens, Maximum concurrency for 8,192 tokens per request: 12.11x\n```\n\nThe words are from the source code of vLLM. The numbers are our calculation for the plan above. The line says: 12 chats fit, *if each one has 8,192 tokens*. It does not say that only 12 chats fit.\n\nThese are the settings around it:\n\n| Setting | What it does |\n|---|---|\n| `--max-model-len 8192` | The longest text of one chat. A longer one gets an error |\n| `--max-num-seqs 12` | How many chats run at the same time. This one makes Leo wait |\n| `--gpu-memory-utilization` | How much of the GPU memory vLLM takes |\n\nWith blocks, a high `--max-model-len` reserves nothing. It only allows long chats. But one chat with 32,768 tokens takes a third of this cache, so do not allow more than your app needs.",
+   "body": "Somebody took the wrong number from the start log. vLLM writes one line about the cache when it starts:\n\n```out\nGPU KV cache size: 99,168 tokens, Maximum concurrency for 8,192 tokens per request: 12.11x\n```\n\nThe words are from the source code of vLLM. The numbers are our calculation for the plan above. The line says: 12 chats fit, *if each one has 8,192 tokens*. It does not say that only 12 chats fit.\n\nThese are the settings around it:\n\n| Setting | What it does |\n|---|---|\n| `--max-model-len 8192` | The longest text of one chat. A longer one gets an error |\n| `--max-num-seqs 12` | How many chats run at the same time. This one makes Leo wait |\n| `--gpu-memory-utilization` | How much of the GPU memory vLLM takes |\n\nWith blocks, a high `--max-model-len` reserves nothing. It only allows long chats. But one chat with 32,768 tokens takes a third of this cache, so do not allow more than your app needs.",
    "steps": [
     10,
     10

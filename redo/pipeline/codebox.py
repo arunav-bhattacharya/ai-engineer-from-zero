@@ -28,7 +28,7 @@ import zshcolor  # noqa: E402
 FMT = HtmlFormatter(nowrap=True)
 ALIAS = {"sh": "bash", "shell": "bash", "zsh": "bash", "console": "bash", "text": "text", "txt": "text", "": "text", "jsonl": "json", "env": "bash", "docker": "dockerfile", "yml": "yaml", "py": "python", "kt": "kotlin", "md": "markdown", "make": "makefile"}
 TAB = {"python": "Python", "kotlin": "Kotlin", "java": "Java", "json": "JSON", "yaml": "YAML", "toml": "TOML", "sql": "SQL", "html": "HTML", "xml": "XML", "css": "CSS", "javascript": "JavaScript", "dockerfile": "Dockerfile", "makefile": "Makefile",
-       "markdown": "Markdown", "properties": "Properties", "diff": "Diff", "bash": "Script", "text": "Text"}
+       "markdown": "Markdown", "properties": "Properties", "diff": "Diff", "nginx": "nginx", "bash": "Script", "text": "Text"}
 HOME = {"dir": "ai-from-zero-labs", "branch": "main"}
 TERM = dict(HOME)      # the terminal of the lesson in work: home() sets it
 ZCLASS = {"arg0": "z-cmd", "reserved": "z-res", "precommand": "z-pre", "separator": "z-sep", "option": "z-opt", "subcommand": "z-sc", "dir": "z-path z-dir", "quoted": "z-str", "dollar": "z-dol", "variable": "z-var", "path": "z-path",
@@ -147,9 +147,15 @@ def is_term(lang, src, title=""):
     return name_of(lang) == "bash" or name_of(lang) == "text" and re.search(r"^\$ ", src, re.M) is not None
 
 
+def quiet(src):
+    """A text that is no code: no tab and no numbers. grid: columns made with spaces scroll, and do not break"""
+    return f'<pre class="cx{" grid" if re.search(r"\\S   *\\S.*\\n.*\\S   *\\S", src) else ""}" data-lang="text"><code>{esc(src.rstrip(chr(10)))}</code></pre>'
+
+
 def box(c):
     if is_term(c.get("lang"), c["src"], c.get("title")): return shell(c.get("title") or "Terminal", lines(c["src"])) + runs(c.get("run"))
     if re.match(r">>> ", c["src"]): return python_shell(c["src"], c.get("title"), c.get("run"))
+    if name_of(c.get("lang")) == "text" and not c.get("title"): return quiet(c["src"])
     return isle(c.get("lang"), c["src"], c.get("title", ""), c.get("at"), c.get("run", ""))
 
 
@@ -159,5 +165,5 @@ def fence(info, src, prose=None):
     if lang == "out": return output(src, name or "Output")
     if is_term(lang, src, name): return shell(name or "Terminal", lines(src))
     if re.match(r">>> ", src): return python_shell(src)
-    if name_of(lang) == "text" and not name: return f'<pre class="cx{" grid" if re.search(r"\S   *\S.*\n.*\S   *\S", src) else ""}" data-lang="text"><code>{esc(src.rstrip(chr(10)))}</code></pre>'
+    if name_of(lang) == "text" and not name: return quiet(src)
     return isle(lang, src, name, at)
