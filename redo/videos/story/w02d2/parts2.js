@@ -21,6 +21,7 @@
       var s = '', X = 146, W = 500, RX = 772, RW = 412, Y = [108, 238, 368, 498];
       P.forEach(function (r, i) {
         var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, q = { on: r[6], now: [r[6]], wait: r[8] }, c = r[10] ? NAVY : GREEN;
+        if (P.n0) s += part('<rect class="own" x="' + X + '" y="' + (y + 4) + '" width="' + W + '" height="86" rx="12" fill="#F6F9FE" stroke="#C3CFE4" stroke-width="2" stroke-dasharray="7 6"/>' + text(X + 26, y + 55, r[0], GREY), KP({ on: P.n0, off: r[5], wait: i * 150 }));
         s += g.num(112, y + 47, i + 1, { on: P.n0 || 0, now: [r[5]] }) + g.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[5], wait: r[7] });
         s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], q, c) + g.mid((X + W + RX) / 2, y + 34, r[2], Object.assign({}, q, { now: [] }), B) + g.duo(RX, y, RW, r[3], r[4], q, r[10] ? NAVY : '#7FA487', {}, { on: r[6], wait: r[9] });
         if (r[11]) { var z = { on: r[11], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 100) + ' V' + (Y[i + 1] - 18), [X + 60, Y[i + 1] - 6], z, '#8793AC', { a: 90 }) + w.txt(X + 80, y + 122, r[2] === 'Yes' ? 'No' : 'Yes', z, GREY); }

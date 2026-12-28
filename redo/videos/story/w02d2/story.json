@@ -4,7 +4,7 @@
  "title": "Next-token prediction and temperature",
  "style": 2,
  "claim": "The model gives each token a chance, and the app picks one. So test the facts of an answer, not its exact words.",
- "idea": "A test of the menu app is green on one run and red on the next, and nobody changed the code. The café guest comes one time: he likes the soup best, and still he sometimes orders another dish. After that, the story is only the work of Emma, a developer: she looks at the chances of the tokens, sets the temperature, finds that zero is no promise, and repairs the test.",
+ "idea": "A test of the menu app is green on one run and red on the next, and nobody changed the code. The café guest comes one time: he likes the soup best, and still he sometimes orders another dish. After that, the story is only the work of Emma, a developer. She puts the chances on one bar, and a random number points to a token. Then the film builds the temperature from the simplest try, with three words and small scores: a division by the sum fails below zero, so softmax comes; an addition to each score changes nothing, so only the gap counts; a division changes the gap, and this is the temperature. At the end, Emma finds that zero is no promise, and repairs the test.",
  "map": [
   [
    "The model",
@@ -28,19 +28,24 @@
   ]
  ],
  "limits": [
-  "The café is in steps 3 and 4. All other steps show software.",
-  "The guest has a reason for his choice. The pick of a token is a random number and a list of chances: step 6.",
-  "All chances and counts of tokens are real runs of qwen3.5:4b on a laptop, with top-p and top-k off. The two random numbers of step 6 and the pull request are examples.",
-  "The scores of step 9 are calculated from the measured chances. Only the gaps between them count.",
+  "The café is in steps 4 and 5. All other steps show software.",
+  "The guest has a reason for his choice. The pick of a token is a random number and a list of chances: steps 7 and 8.",
+  "All chances and counts of tokens are real runs of qwen3.5:4b on a laptop, with top-p and top-k off. The random numbers 25 and 50 of step 8 and the pull request are examples.",
+  "The words hot, good and blue and their scores in steps 11 to 15 are made up (labs/w02/temperature_steps.py).",
+  "The scores 4 and 3.4 of steps 16 to 18 are calculated from the measured chances 37% and 20%. Only the gap between them is real.",
+  "Percentages and results of e to the power are rounded. The exact chances of step 13 are 70.5, 25.9 and 3.5 percent.",
   "The step with the thousand runs is from Thinking Machines, 2025 (Qwen3-235B).",
   "Top-p, logprobs and stop sequences are on the page."
  ],
- "poster": "9.4",
+ "poster": "10.4",
  "say": {
   "top-p": "top P"
  },
  "fine": [
-  "sampling"
+  "sampling",
+  "multiply",
+  "minus",
+  "softmax"
  ],
  "view": {
   "analogy": [
@@ -49,40 +54,55 @@
   ],
   "where": [
    2,
-   15,
-   16
+   23,
+   24
   ],
   "job": [
-   14,
-   15
+   22,
+   23
   ],
   "when": [
-   16
+   24
   ],
   "dos": [
-   17
+   25
+  ],
+  "open": [
+   1
   ],
   "hard": {
    "the app picks by chance": [
     6,
-    7
-   ],
-   "one pick changes the rest": [
     8
    ],
-   "what the temperature does": [
-    9,
-    10
+   "one pick changes the rest": [
+    9
    ],
-   "zero is not a promise": [
+   "why a score is not a chance": [
     11,
+    11
+   ],
+   "why e to the power, and how softmax is calculated": [
     12,
     13
+   ],
+   "why only the gap counts": [
+    14,
+    14
+   ],
+   "why the temperature divides": [
+    15,
+    15
+   ],
+   "what a low and a high temperature do": [
+    16,
+    18
+   ],
+   "zero is not a promise": [
+    19,
+    21
    ]
-  },
-  "open": [
-   1
-  ]
+  }
  },
  "steps": [
   {
@@ -164,16 +184,42 @@
    ]
   },
   {
-   "title": "One random pick",
-   "picture": "The bars become one long line, divided by chance. A random number points into the part of Start, and the next one into the part of Fresh.",
+   "title": "One bar for all chances",
+   "picture": "The bars become one long line with a scale from 0 to 100. Start fills 0 to 37, Fresh fills 37 to 57, Today 57 to 71, Warm 71 to 77.5, and all the others fill the rest.",
    "lines": [
     "Now Ollama must pick one of these tokens, and it picks by chance.",
     "Put the chances side by side in one bar: Start gets a long part, and Warm gets a short part.",
+    "The bar goes from zero to one hundred, and Start fills it from zero to thirty-seven.",
+    "Fresh has twenty percent, so its part goes from thirty-seven to fifty-seven.",
+    "Today, Warm and all the other tokens fill the rest."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "A random number picks the token",
+   "picture": "The same bar. An arrow with the number 25 points into the part of Start (0 to 37). Then an arrow with 50 points into the part of Fresh (37 to 57). At the end, many small arrows fall on the bar, and 37 of 100 are in the part of Start.",
+   "lines": [
     "Then Ollama takes a random number, and this number points to one place on the bar.",
+    "In our example, the first number is twenty-five. This is between zero and thirty-seven.",
     "Yesterday it pointed to the part of Start, so the first word was Start.",
+    "The next number is fifty. Which token is the first word now?",
+    "Fifty is between thirty-seven and fifty-seven.",
     "Today it points to the part of Fresh, so the first word is Fresh.",
+    "Nobody knows the next number, and each place on the bar gets the same chance.",
+    "But Start has thirty-seven of the one hundred places.",
+    "So in many tries, Start wins about thirty-seven times in one hundred.",
     "This random pick has a name: sampling."
-   ]
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.6,
+    "4": 1.7,
+    "6": 0.8,
+    "9": 0.8
+   }
   },
   {
    "title": "One word changes the rest",
@@ -199,23 +245,198 @@
    ]
   },
   {
-   "title": "What the number does",
-   "picture": "A table with three rows: the scores of two tokens, the gap and the chances, first as they are, then divided by 0.2, then by 1.5.",
+   "title": "A score is not a chance yet",
+   "picture": "The text \"The soup is\" and three cards: hot 2, good 1, blue -1, with the note \"Example numbers\". Each score is divided by the sum 2: 100%, 50%, and blue goes below the line: -50%, with the red sign.",
    "lines": [
     "How can one number do this?",
     "The chances come from scores: the model gives a higher score to a token that fits better.",
+    "Take a small example with scores that we made up. The text is: the soup is.",
+    "The word hot has the score two, and good has the score one.",
+    "Blue does not fit, so it has minus one.",
+    "But the bar needs chances, and together they must be one hundred percent.",
+    "First try: divide each score by the sum. Two plus one, minus one, is two.",
+    "Hot gets two of two, one hundred percent. Good gets one of two, fifty percent.",
+    "Blue gets minus one of two, and that is minus fifty percent.",
+    "But no part of the bar can be smaller than nothing. So this try fails."
+   ],
+   "more": {
+    "1": 0.5,
+    "5": 0.5,
+    "7": 0.6,
+    "8": 0.8,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "Each score goes above zero",
+   "picture": "First 2 is added to each score: blue gets 1, but a new token with -5 gets -3, with the red sign. Then the ladder of scores: 3, 2, 1, 0, -1 give 20, 7.4, 2.7, 1, 0.4. Each step up multiplies by e, each step down divides by e.",
+   "lines": [
+    "First, each score must become a number above zero.",
+    "Can we add two to each score? Then blue has one, and that is above zero.",
+    "But another token can have minus five, and with two more it is still below zero.",
+    "So the program uses a function from mathematics: e to the power of the score.",
+    "The letter e is a fixed number, about two point seven. And the score one gives e itself.",
+    "Each step up multiplies by e. So two gives seven point four, and three gives about twenty.",
+    "Each step down divides by e. So zero gives one, and minus one gives zero point four.",
+    "The result gets smaller and smaller, but it is always above zero. This is what we need.",
+    "And a higher score always gives a higher result, so the best token stays in front."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.7,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "Softmax: scores become chances",
+   "picture": "The three words: hot 7.4, good 2.7, blue 0.4, the sum 10.5. Each one is divided by the sum: 70%, 26%, 4%. The three parts fill one bar from 0 to 100.",
+   "lines": [
+    "Now take our three words. Hot has the score two, so it gets seven point four.",
+    "Good has the score one, so it gets two point seven.",
+    "Blue has minus one, so it gets zero point four.",
+    "Add the three results, and the sum is ten point five.",
+    "Then divide each result by this sum.",
+    "Hot gets seven point four of ten point five, and that is about seventy percent.",
+    "In the same way, good gets about twenty-six percent, and blue gets about four.",
+    "Now the three parts fill the bar, and no part is below zero.",
+    "These two steps together have the name softmax: first e to the power, then divide by the sum.",
+    "The program does the same for all the tokens in the long list."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.7,
+    "6": 1.0,
+    "7": 0.8,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "First try: add to each score",
+   "picture": "Two columns. Before: hot 2, good 1, results 7.4 and 2.7. After one more: hot 3, good 2, results 20 and 7.4. Both pairs carry the sign \"2.7 times\". On the ladder, both words go up one step, and the gap between them stays 1.",
+   "lines": [
+    "Now back to the temperature. One number must change the chances of all tokens.",
+    "The simplest try adds this number to each score, so add one.",
+    "Hot goes from two to three, and good goes from one to two.",
+    "Does hot win more often now?",
+    "Before, hot had seven point four, and good had two point seven.",
+    "So hot had about two point seven times as much as good.",
+    "Now hot has twenty, and good has seven point four.",
+    "This is again about two point seven times as much, so the chances are the same.",
+    "Both words went one step up, and the gap between them is still one.",
+    "So only the gap between two scores counts."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 1.7,
+    "6": 0.8,
+    "7": 0.5,
+    "8": 1.0,
+    "10": 0.9
+   }
+  },
+  {
+   "title": "Second try: divide each score",
+   "picture": "The same two words. The scores 2 and 1 are divided by 2: they are 1 and 0.5, and the gap goes from 1 to 0.5. The results are 2.7 and 1.6, with the sign \"1.6 times\". Then the word temperature stands at the 2.",
+   "lines": [
+    "So the number must change the gap. Divide both scores by two.",
+    "Now hot has one, and good has one half.",
+    "The gap was one, and now it is only one half.",
+    "Hot gets two point seven. One half is between zero and one, so good gets a number between one and two point seven: one point six.",
+    "Before, hot had two point seven times as much as good. Now it has only one point six times.",
+    "So hot wins less often, and good wins more often.",
+    "This number is the temperature: the program divides each score by it, and then comes softmax.",
+    "And why not multiply? This changes the gap too, but then a higher number helps the best token.",
+    "With a division, a higher temperature helps the other tokens."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 0.9
+   }
+  },
+  {
+   "title": "Temperature one",
+   "picture": "The first row of a table: temperature 1, scores 4 and 3.4, results 55 and 30, the sum 85, Start 65%. Under it the bar of Emma: 37 of 57 is also 65%.",
+   "lines": [
+    "Now go back to the app of Emma, and to her real tokens.",
     "Take only two tokens: Start has the score four, and Fresh has three point four.",
-    "A formula turns this small gap into chances: Start gets sixty-five percent of the two.",
+    "We chose these two scores so that their gap agrees with the real chances.",
+    "At temperature one, the division changes nothing.",
+    "Three gave twenty. One step up multiplies by e, so four gives about fifty-five. And three point four gives thirty.",
+    "The sum is eighty-five.",
+    "Fifty-five of eighty-five is sixty-five percent, so Start gets sixty-five percent of the two.",
+    "Now compare this with the bar: Start has thirty-seven, and Fresh has twenty.",
+    "Thirty-seven of fifty-seven is also sixty-five percent."
+   ],
+   "more": {
+    "2": 0.5,
+    "5": 0.8,
+    "6": 0.5,
+    "7": 1.0,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "A low temperature: the gap grows",
+   "picture": "The second row of the table: temperature 0.2, scores 20 and 17, the gap goes from 0.6 to 3. The scores 3 and 0 stand on the ladder: 20 and 1, the sum 21, Start 95%. Beside it the count: 96 of 100.",
+   "lines": [
+    "Then Emma sets zero point two. This number goes into one five times.",
+    "So a division by zero point two makes each number five times larger.",
     "The temperature divides the scores first. By zero point two, they are twenty and seventeen.",
+    "The gap was zero point six, and now it is three.",
+    "Only the gap counts, so the scores three and zero give the same chances.",
+    "Three gives twenty, and zero gives one. The sum is twenty-one.",
+    "So Start gets twenty of twenty-one.",
     "The gap is five times larger, and now Start gets ninety-five percent.",
-    "By one point five, the gap is smaller, and Start gets only sixty percent."
-   ]
+    "This agrees with her count: Start came ninety-six times in one hundred tries."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.8,
+    "7": 0.5,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "A high temperature: the gap shrinks",
+   "picture": "The third row of the table: temperature 1.5, the gap goes from 0.6 to 0.4. The scores 0.4 and 0 give 1.5 and 1, the sum 2.5, Start 60%. Then all three rows: 95%, 65%, 60%, and the scores of the model at the left never change.",
+   "lines": [
+    "At one point five, does Start win more often, or less often?",
+    "The gap is zero point six. Divide it by one point five, and it is only zero point four.",
+    "So take the scores zero point four and zero.",
+    "They give one point five and one, and the sum is two point five.",
+    "So Start gets one point five of two point five.",
+    "By one point five, the gap is smaller, and Start gets only sixty percent.",
+    "On the full bar, many unlikely tokens win more often too, so Start came only eighteen times.",
+    "The model gave the same scores each time. Only the division was different.",
+    "So a temperature below one makes the gaps larger, and the best token wins more often.",
+    "A temperature above one makes the gaps smaller, and the other tokens win more often."
+   ],
+   "more": {
+    "1": 1.7,
+    "2": 0.8,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 1.0,
+    "8": 0.6,
+    "9": 0.5
+   }
   },
   {
    "title": "Zero gives the best token",
-   "picture": "The setting at zero. The same line, 24 marks. At the right the bars of Start and Fresh with a small band where the chance of Start moved: from 34% to 37%.",
+   "picture": "The setting at zero, and the division by zero with the red sign. The same line, 24 marks. At the right the bars of Start and Fresh with a small band where the chance of Start moved: from 34% to 37%.",
    "lines": [
     "For her test, Emma wants the same line each time, so she sets the temperature to zero.",
+    "Nobody can divide by zero, so Ollama has a special rule for it.",
     "Now Ollama makes no random pick. It always takes the token with the best chance.",
     "On her laptop, the same line came twenty-four times out of twenty-four.",
     "But look at the chance of Start: it moved between thirty-four and thirty-seven percent.",
@@ -310,5 +531,6 @@
     "If it compares exact words, write down the facts that a good answer must have."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

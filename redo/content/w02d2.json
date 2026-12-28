@@ -1,11 +1,11 @@
 {
  "id": "w02d2",
  "title": "Next-token prediction and temperature",
- "minutes": 40,
+ "minutes": 50,
  "form": "one-video",
  "video": "w02d2-concept",
  "lead": "A model can answer the same question in another way each time. Emma has an app that writes one line for the menu of a café. Yesterday its test was green. Today it is red, and nobody changed the code.",
- "goal": "By the end, you can explain how a model picks each token, set temperature and top-p, write a test that survives a new answer, read logprobs, and say which models take these settings.",
+ "goal": "By the end, you can explain how a model picks each token, and calculate what the temperature does to the chances. You can also write a test that survives a new answer, read logprobs, and say which models take these settings.",
  "guess": {
   "q": "An open-weight model on a hosted inference server runs one prompt 1,000 times at temperature 0. What do you expect?",
   "options": [
@@ -20,7 +20,11 @@
  "terms": [
   {
    "term": "Logits",
-   "plain": "The raw scores that a model gives every token in its vocabulary, before they become probabilities."
+   "plain": "The raw scores that a model gives every token in its vocabulary, before they become chances. A score can be below zero."
+  },
+  {
+   "term": "Softmax",
+   "plain": "Two steps that change scores into chances: e to the power of each score, then a division by the sum."
   },
   {
    "term": "Logprob",
@@ -32,7 +36,7 @@
   },
   {
    "term": "Temperature",
-   "plain": "A number that sharpens (low) or flattens (high) the probabilities before the pick."
+   "plain": "A number that divides the scores before softmax. A low one makes the gaps between the scores larger, and a high one makes them smaller."
   },
   {
    "term": "Top-p",
@@ -50,10 +54,10 @@
    "next": "One word is different. Why does the full line change?",
    "steps": [
     1,
-    7
+    8
    ],
-   "still": "7.97",
-   "body": "The program that runs the model picks each token by chance. The test of Emma compares the answer with one saved line, so it can pass only when each pick is the same again.\n\nYou can see the chances yourself. On the test Mac, the top three first tokens for the question of Emma were `Start` with 37%, `Fresh` with 20% and `Today` with 14%.\n\nThe probabilities come from scores with the name logits. A logit can be any number, such as 4.1 or -2.7. A function with the name softmax changes the logits into probabilities that add up to 1:\n\n1. Softmax raises e (about 2.718) to the power of each score. So each value becomes positive.\n2. Softmax divides each value by the total.\n\nFor two tokens with the scores 4.0 and 3.4, step 1 gives 54.6 and 30.0. The total is 84.6, so the shares are 65% and 35%.\n\nFor exact numbers, the script of the box uses a toy model with only five tokens, from an app that sends reminders for card bills. The text so far is `Your credit card payment is`, and the top three tokens are ` due` with 70.9%, ` late` with 15.8% and ` scheduled` with 9.6%. A real model scores its full vocabulary at each step, frequently more than 100,000 tokens. Two methods pick one token:\n\n| Method | The pick | In the toy model | The text |\n|---|---|---|---|\n| Greedy decoding | The top token each time | Always ` due` | It can sound flat, and it can repeat a phrase |\n| Sampling | A weighted random pick | ` due` about 71 times in 100, ` late` about 16 times | It sounds more natural |\n\nChat apps sample. That is why the same prompt can give different answers.",
+   "still": "8.97",
+   "body": "The program that runs the model picks each token by chance. The test of Emma compares the answer with one saved line, so it can pass only when each pick is the same again.\n\nWe asked the question of Emma on the test Mac. For the first token, `Start` had 37%, `Fresh` had 20%, `Today` had 14% and `Warm` had 6.5%.\n\n**How can a pick be random and still follow the chances?** Put the chances side by side on one bar from 0 to 100. Each part starts where the part before it ends:\n\n| Token | Chance | Its part of the bar |\n|---|---|---|\n| `Start` | 37% | 0 to 37 |\n| `Fresh` | 20% | 37 to 57 |\n| `Today` | 14% | 57 to 71 |\n| `Warm` | 6.5% | 71 to 77.5 |\n| All others | about 22% | 77.5 to 100 |\n\nThen the program takes a random number from 0 to 100. The part that holds this number gives the token:\n\n- The number 25 is between 0 and 37, so the token is `Start`.\n- The number 50 is between 37 and 57, so the token is `Fresh`.\n\nEach place on the bar gets the same chance. But `Start` has 37 of the 100 places, so it wins about 37 times in 100 tries. Nobody knows the next pick, and still you know the share of many picks. This random pick has the name sampling.\n\nA real model has a chance for each token of its vocabulary, frequently more than 100,000 tokens. The lab also has a toy model with only five, from an app that sends reminders for card bills. After the text `Your credit card payment is`, ` due` has 70.9%, ` late` has 15.8% and ` scheduled` has 9.6%. Two methods pick one token:\n\n| Method | In the toy model | The text |\n|---|---|---|\n| Greedy decoding: the top token each time | Always ` due` | It can sound flat, and it can repeat a phrase |\n| Sampling: a random pick by the chances | ` due` about 71 times in 100, ` late` about 16 times | It sounds more natural |\n\nChat apps sample. That is why the same prompt can give different answers. The part about the temperature shows where the chances come from.",
    "refs": [
     {
      "title": "Transformers, the tech behind LLMs (3Blue1Brown)",
@@ -67,14 +71,16 @@
     }
    ],
    "try": {
-    "title": "Make the weighted pick",
-    "minutes": 3,
+    "title": "Make the pick on paper, then 1,000 times",
+    "minutes": 5,
     "steps": [
-     "Make the file `w02/toy_sampler.py` from the Code section.",
-     "Run `uv run python w02/toy_sampler.py`.",
-     "Run it a second time. Compare the `picked` column with the first run."
+     "On paper, find the token for each of the random numbers 10, 40 and 75. Use the table with the parts of the bar.",
+     "Copy `temperature_steps.py` from the Code section, and save it as `w02/temperature_steps.py`.",
+     "In the file, change `(25, 50)` to `(10, 40, 75)`. Run `uv run python w02/temperature_steps.py`, and compare the lines under \"The bar\" with your paper.",
+     "Copy `toy_sampler.py` from the Code section, and save it as `w02/toy_sampler.py`.",
+     "Run `uv run python w02/toy_sampler.py` two times. Compare the `picked` column of the two runs."
     ],
-    "expect": "At temperature 1.0, the odds are the same in each run (` due` 70.9%, ` late` 15.8%, ` scheduled` 9.6%). The `picked` counts change a little between runs. On the test Mac, ` due` came up 739 times of 1,000. Each pick is random, and a likely token wins more often."
+    "expect": "The number 10 points to `Start`, 40 to `Fresh` and 75 to `Warm`. In the toy model, the chances at temperature 1.0 are the same in each run, and the `picked` counts change a little. On the test Mac, ` due` came up 739 times of 1,000. That is more than its 70.9%, because this program first removes the two tokens with the lowest chances. The part about the temperature explains this filter."
    }
   },
   {
@@ -82,11 +88,11 @@
    "q": "One word is different. Why does the full line change?",
    "next": "Each pick has a probability. Can you see how sure the model was?",
    "steps": [
-    8,
-    8
+    9,
+    9
    ],
-   "still": "8.97",
-   "body": "Each pick becomes a part of the input for the next pick. So one different token at the start can change the full line.\n\nA model does one job: it scores each possible next token (w02d1). It writes a full reply with that job in a loop:\n\n1. Read all the tokens so far, and give a score to each token in the vocabulary.\n2. Change the scores into probabilities, and pick one token.\n3. Add that token to the end, and go back to step 1.\n\nThe model reads your prompt in one pass, because all its tokens are known. The tokens of the reply do not exist until the model picks them. On the test Mac, the model read about 11 times as many tokens in one second as it wrote.\n\nThe loop stops when one of these things occurs:\n\n- The model picks a special token for the end of the text.\n- The text gets to a stop sequence that you set.\n- The reply gets to `max_tokens`, the length cap that you send with the request.\n\nA stop sequence is a text that ends the reply when the model writes it, such as a blank line or `</answer>`. It stops a label of one word before the label becomes a paragraph. Support is different for each provider:\n\n- Ollama takes `stop` in its options. On the test Mac, a stop at the first line break cut a reply down to one word: `fraud`.\n- Claude takes `stop_sequences`, and gives `stop_reason` as `\"stop_sequence\"` ([docs](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)).\n- OpenAI has `stop` in Chat Completions, its older API. But [developers report](https://community.openai.com/t/does-gpt-5-4-not-support-stop-sequences-with-the-chat-completions-api/1378338) that reasoning models reject it. A reasoning model writes hidden thinking before it answers.\n\nThe loop looks nothing up. In training, the model learned which tokens usually come after which. A wrong token that sounds right can get a high score. Many hallucinations start that way. A hallucination is a false statement that sounds sure.",
+   "still": "9.97",
+   "body": "Each pick becomes a part of the input for the next pick. So one different token at the start can change the full line. On the test Mac, `your` had 91% after `Start`. After `Fresh`, `tomato` was in front with 46%.\n\nA model does one job: it scores each possible next token (w02d1). It writes a full reply with that job in a loop:\n\n1. Read all the tokens so far, and give a score to each token in the vocabulary.\n2. Change the scores into probabilities, and pick one token.\n3. Add that token to the end, and go back to step 1.\n\nThe model reads your prompt in one pass, because all its tokens are known. The tokens of the reply do not exist until the model picks them. On the test Mac, the model read about 11 times as many tokens in one second as it wrote.\n\nThe loop stops when one of these things occurs:\n\n- The model picks a special token for the end of the text.\n- The text gets to a stop sequence that you set.\n- The reply gets to `max_tokens`, the length cap that you send with the request.\n\nA stop sequence is a text that ends the reply when the model writes it, such as a blank line or `</answer>`. It stops a label of one word before the label becomes a paragraph. Support is different for each provider:\n\n- Ollama takes `stop` in its options. On the test Mac, a stop at the first line break cut a reply down to one word: `fraud`.\n- Claude takes `stop_sequences`, and gives `stop_reason` as `\"stop_sequence\"` ([docs](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)).\n- OpenAI has `stop` in Chat Completions, its older API. But [developers report](https://community.openai.com/t/does-gpt-5-4-not-support-stop-sequences-with-the-chat-completions-api/1378338) that reasoning models reject it. A reasoning model writes hidden thinking before it answers.\n\nThe loop looks nothing up. In training, the model learned which tokens usually come after which. A wrong token that sounds right can get a high score. Many hallucinations start that way. A hallucination is a false statement that sounds sure.",
    "refs": [
     {
      "title": "Large Language Models explained briefly (3Blue1Brown)",
@@ -119,7 +125,7 @@
    "h": "How sure was the model?",
    "q": "Can you see how sure the model was?",
    "next": "The model gives the chances. Can you change them?",
-   "body": "Some APIs show how sure the model was. They give the probability of each token as a logprob: the natural log of the probability. The film does not show this part.\n\nA very small probability, such as 0.00002, is hard to read and to store. A log changes it into a simple negative number:\n\n| Logprob | Probability |\n|---|---|\n| 0 | 100% |\n| -0.1 | about 90% |\n| -2.3 | about 10% |\n\nTo get the probability back, raise e to the power of the logprob.\n\nThe figure shows a real case from the test Mac. The prompt was \"Complete in five words: The capital of Australia is\". The local model wrote \"Sydney, not Canberra.\" That is wrong: the capital is Canberra. The first token was a real choice: `Sy` had 47%, and `Can`, the start of the correct city, had 25%. A strong second choice marks the guess.\n\nEngineers use logprobs in three ways:\n\n- Confidence of a classifier. A classifier puts each input into one fixed label, such as `billing` or `fraud`. Ask for a label of one word, and read the probability of that token.\n- Routing. Send the cases with low confidence to a person or to a stronger model.\n- Guess detection. A low probability on a date or a name can mark a guess. A low number on a comma or a small word tells you little: here `,` had 32%, and ` not` had 19%.\n\nThe number is the confidence of the model. It does not measure accuracy. Before you trust a threshold, compare it with labeled examples.\n\nSupport is different for each provider, so start with a local model:\n\n- Ollama gives logprobs from its own `/api/chat`, with `logprobs` and `top_logprobs`. [From version 0.12.11](https://github.com/ollama/ollama/releases/tag/v0.12.11), its OpenAI-compatible endpoint takes the same two fields. Its [compatibility page](https://docs.ollama.com/api/openai-compatibility) still lists them as not supported.\n- The [GPT-6 model pages of OpenAI](https://developers.openai.com/api/docs/models) do not list logprobs. Test a request on your model before you rely on them.\n- Claude gives none. Its [OpenAI-compatible layer](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) ignores the field.",
+   "body": "Some APIs show how sure the model was. They give the probability of each token as a logprob: the natural log of the probability. The video does not show this part.\n\nA very small probability, such as 0.00002, is hard to read and to store. A log changes it into a simple negative number:\n\n| Logprob | Probability |\n|---|---|\n| 0 | 100% |\n| -0.1 | about 90% |\n| -2.3 | about 10% |\n\nTo get the probability back, raise e to the power of the logprob. The letter e is a fixed number, about 2.7, and the next part calculates with it.\n\nThe figure shows a real case from the test Mac. The prompt was \"Complete in five words: The capital of Australia is\". The local model wrote \"Sydney, not Canberra.\" That is wrong: the capital is Canberra. The first token was a real choice: `Sy` had 47%, and `Can`, the start of the correct city, had 25%. A strong second choice marks the guess.\n\nEngineers use logprobs in three ways:\n\n- Confidence of a classifier. A classifier puts each input into one fixed label, such as `billing` or `fraud`. Ask for a label of one word, and read the probability of that token.\n- Routing. Send the cases with low confidence to a person or to a stronger model.\n- Guess detection. A low probability on a date or a name can mark a guess. A low number on a comma or a small word tells you little: here `,` had 32%, and ` not` had 19%.\n\nThe number is the confidence of the model. It does not measure accuracy. Before you trust a threshold, compare it with labeled examples.\n\nSupport is different for each provider, so start with a local model:\n\n- Ollama gives logprobs from its own `/api/chat`, with `logprobs` and `top_logprobs`. [From version 0.12.11](https://github.com/ollama/ollama/releases/tag/v0.12.11), its OpenAI-compatible endpoint takes the same two fields. Its [compatibility page](https://docs.ollama.com/api/openai-compatibility) still lists them as not supported.\n- The [GPT-6 model pages of OpenAI](https://developers.openai.com/api/docs/models) do not list logprobs. Test a request on your model before you rely on them.\n- Claude gives none. Its [OpenAI-compatible layer](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) ignores the field.",
    "fig": {
     "id": "sydney",
     "title": "The wrong city won the first token with 47%, and the correct city had 25%",
@@ -160,11 +166,11 @@
    "q": "Can you change the chances?",
    "next": "A low temperature gives nearly the same line. Is zero a promise?",
    "steps": [
-    9,
-    10
+    10,
+    18
    ],
-   "still": "10.97",
-   "body": "The temperature changes the chances. A low temperature gives more to the top token, and a high one gives more to the others. We measured the first token of the line of Emma on the test Mac, with 100 tries for each value:\n\n| Temperature | `Start` came first |\n|---|---|\n| 0.2 | 96 times |\n| 1 | 40 times |\n| 1.5 | 18 times |\n\nAt 1.5, the 100 tries started with 56 different tokens. At 1, there were 20.\n\nTemperature works in two steps:\n\n1. The app divides each logit by the temperature.\n2. Then softmax changes the results into probabilities.\n\nA temperature below 1 makes the gaps between the scores larger. A temperature above 1 makes them smaller. In the toy model of the first part, ` due` gets 99.9% at 0.2, 70.9% at 1.0 and 56.0% at 1.5, where ` banana` gets 1%. When the temperature goes to 0, sampling becomes greedy decoding.\n\nThree filters remove unlikely tokens before the pick:\n\n- Top-p, or nucleus sampling, keeps the smallest set of top tokens with probabilities that add up to p or more. With p at 0.9 and temperature 1.0, three tokens of the toy example stay: 70.9% + 15.8% + 9.6% = 96.3%. Two tokens give only 86.7%. At temperature 0.2, one token stays, because it has 99.9%.\n- Top-k keeps a fixed number of top tokens, such as 40.\n- Min-p keeps each token with a set part of the probability of the top token, or more. With `min_p` 0.1 and a top token at 60%, each token below 6% goes. [Its authors report](https://arxiv.org/abs/2407.01082) that it helps most at a high temperature.\n\nTop-p and min-p adapt. When the model is sure, few tokens stay. When it is not sure, many stay. Top-k cannot adapt.\n\nMost docs say: change the temperature or top-p, and do not change the two together. Then you know which dial caused a change.\n\nOn a local Ollama model, all four dials work. The [Modelfile docs](https://docs.ollama.com/modelfile) list these defaults: `temperature` 0.8, `top_k` 40, `top_p` 0.9, and `min_p` 0, which means off.",
+   "still": "18.97",
+   "body": "Yes, with one number in the request: the temperature. A low temperature gives more to the top token, and a high one gives more to the others. We measured the first token of the line of Emma on the test Mac, with 100 tries for each value:\n\n| Temperature | `Start` came first |\n|---|---|\n| 0.2 | 96 times |\n| 1 | 40 times |\n| 1.5 | 18 times |\n\nAt 1.5, the 100 tries started with 56 different tokens. At 1, there were 20. To see how one number can do this, first look at the place where the chances come from.\n\n**A score is not a chance yet.** The model gives each token a score, with the name logit. A token that fits better gets a higher score, and a score can be below zero. Take three words after the text \"The soup is\", with scores that we made up: `hot` has 2, `good` has 1 and `blue` has −1.\n\nThe bar needs chances that add up to 100%. The simplest try divides each score by the sum. The sum is 2 + 1 − 1 = 2:\n\n```text\nhot    2 ÷ 2 = 100%\ngood   1 ÷ 2 =  50%\nblue  −1 ÷ 2 = −50%\n```\n\nNo part of the bar can be −50% long, so this try fails.\n\n**First, each score must go above zero.** If you add 2 to each score, `blue` has 1. But a different token can have −5, and it is still below zero. So the program takes e to the power of the score. The letter e is a fixed number, about 2.7:\n\n| Score | Calculation | Result |\n|---|---|---|\n| 3 | e × e × e | 20 |\n| 2 | e × e | 7.4 |\n| 1 | e | 2.7 |\n| 0 | e ÷ e | 1 |\n| −1 | 1 ÷ e | 0.4 |\n\nOne step up multiplies the result by e, and one step down divides it by e. A division makes the result smaller, but never zero. A higher score always gives a higher result, so the best token stays in front.\n\n**Then divide each result by the sum:**\n\n| Word and score | e to the power | Chance |\n|---|---|---|\n| hot: 2 | 7.4 | 7.4 ÷ 10.5 = 70% |\n| good: 1 | 2.7 | 2.7 ÷ 10.5 = 26% |\n| blue: −1 | 0.4 | 0.4 ÷ 10.5 = 4% |\n| Sum | 10.5 | 100% |\n\nThese two steps together have the name softmax. The program does them for all the tokens of the vocabulary. It prints 70.5%, 25.9% and 3.5%, because it does not round the numbers before the division.\n\n**Which change moves the chances?** The simplest try adds the same number to each score. Add 1:\n\n| Scores | e to the power | hot ÷ good |\n|---|---|---|\n| Before: 2 and 1 | 7.4 and 2.7 | 2.7 |\n| After: 3 and 2 | 20 and 7.4 | 2.7 |\n\nNothing changes: `hot` still has 2.7 times as much as `good`. Both words went one step up, so both results were multiplied by e. The gap between the scores is still 1. So only the gap counts.\n\n**The number must change the gap, so divide.** Divide both scores by 2:\n\n| Scores | e to the power | hot ÷ good |\n|---|---|---|\n| Before: 2 and 1 | 7.39 and 2.72 | 2.7 |\n| After: 1 and 0.5 | 2.72 and 1.65 | 1.6 |\n\nWhere does 1.65 come from? The score 0.5 is between 0 and 1, so its result is between 1 and 2.72. It is 1.65, because 1.65 × 1.65 = 2.72: two half steps make one full step.\n\nThe gap falls from 1 to 0.5. Now `hot` has only 1.6 times as much, so it wins less often. This number is the temperature: the program divides each score by it, and then does softmax.\n\nA multiplication changes the gap too. But then a higher number helps the top token. With a division, a higher temperature helps the other tokens.\n\n**The three temperatures of Emma.** Take only two of her tokens, `Start` with the score 4 and `Fresh` with 3.4. We chose these scores, so that their gap of 0.6 agrees with the measured chances. Only the gap counts, so give `Fresh` the score 0 and `Start` the gap. Then `Fresh` always has the result 1. The new gap is 0.6 divided by the temperature, for example 0.6 ÷ 0.2 = 3:\n\n| Temperature | Gap | e to the gap | Share of `Start` |\n|---|---|---|---|\n| 0.2 | 3 | 20 | 20 ÷ 21 = 95% |\n| 1 | 0.6 | 1.82 | 1.82 ÷ 2.82 = 65% |\n| 1.5 | 0.4 | 1.5 | 1.5 ÷ 2.5 = 60% |\n\nThe sum is always one more than e to the gap, because `Fresh` has the result 1. The full scores give the same share: at 1, e to the power of 4 is 55, and of 3.4 it is 30. 55 ÷ 85 is also 65%.\n\nCompare this with the measured numbers:\n\n- At 1, `Start` has 37 and `Fresh` has 20 on the bar. 37 of 57 is also 65%.\n- At 0.2, the other tokens get almost nothing. So 95% agrees with 96 times in 100 tries.\n- At 1.5, `Start` came only 18 times. The 60% is its share of two tokens, and on the full bar many unlikely tokens also win more often.\n\nThe scores of the model are the same in each row. Below 1, the temperature makes the gaps larger, and the top token wins more often. Above 1, it makes them smaller, and the other tokens win more often.\n\n**Three filters remove unlikely tokens before the pick:**\n\n- Top-p, or nucleus sampling, keeps the smallest set of top tokens with chances that add up to p or more. The toy model uses 0.9. At temperature 1.0, three tokens stay: 70.9% + 15.8% + 9.6% = 96.3%. Two tokens give only 86.7%.\n- Top-k keeps a fixed number of top tokens, such as 40.\n- Min-p keeps each token with a set part of the chance of the top token, or more. With `min_p` 0.1 and a top token at 60%, each token below 6% goes. [Its authors report](https://arxiv.org/abs/2407.01082) that it helps most at a high temperature.\n\nTop-p and min-p adapt. When the model is sure, few tokens stay. When it is not sure, many stay. Top-k cannot adapt.\n\nMost docs say: change the temperature or top-p, and do not change the two together. Then you know which dial caused a change.\n\nOn a local Ollama model, all four dials work. The [Modelfile docs](https://docs.ollama.com/modelfile) list these defaults: `temperature` 0.8, `top_k` 40, `top_p` 0.9, and `min_p` 0, which means off.",
    "refs": [
     {
      "title": "How to generate text (Hugging Face)",
@@ -183,14 +189,16 @@
     }
    ],
    "try": {
-    "title": "Turn the dial on a real model",
-    "minutes": 5,
+    "title": "Calculate a temperature, then turn the dial",
+    "minutes": 7,
     "steps": [
-     "Make the file `w02/temperature_test.py` from the Code section.",
-     "Run `uv run python w02/temperature_test.py`.",
-     "Read the line `distinct replies` under each temperature."
+     "On paper, take the temperature 0.6. `Start` has the score 4, and `Fresh` has 3.4. Calculate the new gap.",
+     "Use the table with e to the power, and calculate the share of `Start`.",
+     "In `w02/temperature_steps.py`, change `(0.2, 1, 1.5)` to `(0.2, 1, 0.6)`. Run `uv run python w02/temperature_steps.py`, and compare the last line with your paper.",
+     "Copy `temperature_test.py` from the Code section, and save it as `w02/temperature_test.py`.",
+     "Start the Ollama app. Run `uv run python w02/temperature_test.py`, and read the line `distinct replies` under each temperature."
     ],
-    "expect": "At 0.0, the three replies are usually the same (`distinct replies: 1 of 3`). On the test Mac, 0.8 and 1.5 each gave `2 of 3`, and one reply at 1.5 was longer and less natural. Your replies depend on the model."
+    "expect": "The gap is 0.6 ÷ 0.6 = 1, and e to the power of 1 is 2.7. So `Start` gets 2.7 ÷ 3.7 = 73%, and the last line of the program ends with `Start 73%`. On the real model, the three replies at 0.0 are usually the same (`distinct replies: 1 of 3`). On the test Mac, 0.8 gave `2 of 3`, and 1.5 gave `2 of 3` in one run and `3 of 3` in another. Your replies depend on the model."
    }
   },
   {
@@ -198,11 +206,11 @@
    "q": "Is a temperature of zero a promise?",
    "next": "So the exact words can always change. How do you test such an app?",
    "steps": [
-    11,
-    13
+    19,
+    21
    ],
-   "still": "13.97",
-   "body": "A temperature of zero is not a promise. It takes the random pick away, but the chances themselves can move a little.\n\nA long answer has more places where two tokens are nearly equal. On the test Mac, a short menu line was the same in 24 of 24 runs. A text of about 100 words had five versions in 20 runs, and all of them were the same up to token 33.\n\nIn 2025, the AI lab [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran one prompt 1,000 times at temperature 0 on an open model, Qwen3-235B:\n\n- They got 80 different completions.\n- All of them were the same for the first 102 tokens.\n- At token 103, 992 runs said \"Queens, New York\", and 8 runs said \"New York City\".\n\nThe main cause is the batch. A hosted server puts your request in a group with the requests of other people:\n\n1. The batch size changes the order of small math steps.\n2. A computer rounds decimal numbers at each step. So (a + b) + c can be different from a + (b + c) in the last digit.\n3. So the scores change by a very small quantity from run to run.\n4. When two tokens are almost equal, that small change picks the other token.\n5. The rest of the text follows that token.\n\nThe team wrote code that gives the same result for each batch size. Then all 1,000 runs were the same. That code was about 1.6 times slower.\n\nOllama usually runs your request alone, so temperature 0 usually repeats. But we made five runs of the box below, with five calls each, and one run gave two different replies. A fixed `seed`, the start number of the random picks, also helps on one machine. On the test Mac, three runs at 0.8 with the same seed gave the same reply.\n\nDo not rely on the seed or on temperature 0:\n\n- Do not use a reply as a cache key.\n- Do not promise your team that a bug report repeats. Store the full reply in the log.",
+   "still": "21.97",
+   "body": "A temperature of zero is not a promise. Nobody can divide by zero, so Ollama has a special rule: it always takes the token with the best chance. This removes the random pick, but the chances themselves can move a little.\n\nA long answer has more places where two tokens are nearly equal. On the test Mac, a short menu line was the same in 24 of 24 runs. There, `Start` moved between 34% and 37%, but it stayed far in front of `Fresh`.\n\nA text of about 100 words had five versions in 20 runs. All of them were the same up to token 33. At the next place, two tokens were nearly equal:\n\n| Runs | `like` | `and` |\n|---|---|---|\n| 13 runs, `like` won | 38% | 33% |\n| 7 runs, `and` won | 36% | 36% |\n\nIn 2025, the AI lab [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran one prompt 1,000 times at temperature 0 on an open model, Qwen3-235B:\n\n- They got 80 different completions.\n- All of them were the same for the first 102 tokens.\n- At token 103, 992 runs said \"Queens, New York\", and 8 runs said \"New York City\".\n\n**Why do the chances move?** A computer rounds decimal numbers at each step, so the order of a sum can change the last digit. Python shows it:\n\n```text\n>>> (0.1 + 0.2) + 0.3\n0.6000000000000001\n>>> 0.1 + (0.2 + 0.3)\n0.6\n```\n\nA model does a very large number of such sums for each score. On a hosted server, the main cause of a new order is the batch. The server puts your request in a group with the requests of other people:\n\n1. The size of the group changes the order of the sums.\n2. So the scores change by a very small quantity from run to run.\n3. When two tokens are almost equal, that small change puts the other token in front.\n4. The rest of the text follows that token.\n\nThe team wrote code that gives the same result for each batch size. Then all 1,000 runs were the same. That code was about 1.6 times slower.\n\nOllama usually runs your request alone, so temperature 0 usually repeats. But we made five runs of the box below, with five calls each, and one run gave two different replies. A fixed `seed`, the start number of the random picks, also helps on one machine. On the test Mac, three runs at 0.8 with the same seed gave the same reply.\n\nDo not rely on the seed or on temperature 0:\n\n- Do not use a reply as a cache key.\n- Do not promise your team that a bug report repeats. Store the full reply in the log.",
    "refs": [
     {
      "title": "Defeating Nondeterminism in LLM Inference (Thinking Machines)",
@@ -224,7 +232,7 @@
   {
    "h": "Test the facts",
    "q": "How do you test an answer that changes?",
-   "body": "Write down what each good answer must have, and test that. For the menu line, three rules are enough: it names the soup, it is one line, and it has 20 words or fewer.\n\nWe ran the old test and the new test on the same 20 lines of `qwen3.5:4b`:\n\n| Settings | Exact words | Facts |\n|---|---|---|\n| Temperature 1, top-p and top-k off (the film) | 0 of 20 | 19 of 20 |\n| Temperature 1, Ollama defaults for the rest (three runs) | 0 of 20 each time | 20 of 20 each time |\n\nThe one line that failed was `Turkey!`. The old test was red for good lines and for this bad one, so nobody could see the difference.\n\nUse the same function two times:\n\n1. In the test, it makes the build red when the model or the prompt gets worse.\n2. In the app, it stops a bad line before the customer sees it. The code asks again, three times at most, and then a person writes the line.\n\nFor a reply that a program reads, use a JSON schema for the fields and the types, and a check for the values. For an answer with many right forms, count how many of 20 pass, and set a limit such as 18.",
+   "body": "Write down what each good answer must have, and test that. For the menu line, three rules are enough: it names the soup, it is one line, and it has 20 words or fewer.\n\nWe ran the old test and the new test on the same 20 lines of `qwen3.5:4b`, at temperature 1. With the defaults of Ollama, three runs gave the same counts:\n\n| Settings | Exact words | Facts |\n|---|---|---|\n| Top-p and top-k off (the video) | 0 of 20 | 19 of 20 |\n| Defaults of Ollama | 0 of 20 | 20 of 20 |\n\nThe one line that failed was `Turkey!`. The old test was red for good lines and for this bad one, so it did not show the difference.\n\nUse the same function two times:\n\n1. In the test, it makes the build red when the model or the prompt gets worse.\n2. In the app, it stops a bad line before the customer sees it. The code asks again, three times at most, and then a person writes the line.\n\nFor a reply that a program reads, use a JSON schema for the fields and the types, and a check for the values. For an answer with many right forms, count how many of 20 pass, and set a limit such as 18.",
    "refs": [
     {
      "title": "Defeating Nondeterminism in LLM Inference (Thinking Machines)",
@@ -233,10 +241,10 @@
     }
    ],
    "steps": [
-    14,
-    14
+    22,
+    22
    ],
-   "still": "14.97",
+   "still": "22.97",
    "next": "Emma wants to use a larger model. Does it take the same settings?",
    "try": {
     "title": "Run two tests on the same lines",
@@ -260,17 +268,17 @@
    "q": "Which models take a temperature?",
    "next": "Now you know how a model writes. But how much text can it read in one call? In w02d3, you see its limit.",
    "steps": [
-    15,
-    18
+    23,
+    26
    ],
-   "still": "18.97",
+   "still": "26.97",
    "body": "A local model takes a temperature. On the newest hosted models, the provider sets the sampling.\n\n**Build each request for its provider. Send a dial only to a model that accepts it.**\n\n| Model | What a temperature does |\n|---|---|\n| Local, with Ollama | It works |\n| Claude, API version `2026-10-21` | A 400 error, also for `top_p` and `top_k`, and also at their default values |\n| OpenAI GPT-6 | The [model pages](https://developers.openai.com/api/docs/models) do not name `temperature` or `top_p`. Read the page of your model first |\n| [Gemini 3.5 Flash and newer](https://aistudio.google.com/docs/text-generation) | The API ignores it, also `top_p` and `top_k` |\n\nMore about each provider:\n\n- Claude samples at the default temperature of 1.0 ([migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21)). No setting changes the randomness. The [guide for Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide) adds that temperature 0 \"never guaranteed identical outputs\" on older models.\n- The anthropic 2.x Python SDK, the client library of Anthropic, has no `temperature` argument. So old code fails before it sends a request.\n- Effort is a different setting, `output_config={\"effort\": \"low\"}`, with levels from low to max. It sets how hard the model works on a reply, with its thinking. OpenAI also steers its GPT-6 models with reasoning effort.\n- Google tells you to remove the three settings, and says that future models will answer with a 400 error.\n\nReal code fails on this. In April 2026, [the Cursor code editor](https://forum.cursor.com/t/opus-4-7-not-functioning-on-bedrock-because-of-temperature-deprecation-400/158212) sent `temperature` to Claude Opus 4.7 on Amazon Bedrock. Bedrock is the cloud service of Amazon for models from other companies. Each request failed with a 400 error. Cursor removed the parameter on the same day.\n\nThe figure shows which dials the two SDKs accept. On the test Mac, the Claude SDK refused `temperature` before a call went out. But Ollama accepted the same field in a request made by hand.\n\nOn a hosted model, do this:\n\n1. Write the tone and the length that you want in the prompt.\n2. Use structured output (w03d4), and check the result in code.\n3. Save each answer that you need again, as Emma does with her line.\n4. In your code, search for `temperature`, most of all in a shared client or a request DTO.\n\n**Which value for which job?**\n\n| The job | Temperature | Why |\n|---|---|---|\n| A label for a ticket, a value from a bill | 0 | The top token is the best one that the model has |\n| A chat answer | The default of the model | The provider tested this value |\n| Ten ideas for a name | 1, and ask ten times | One value for all, and ten random picks |\n| The same answer for each user | None | Save the answer, and read it from the database |\n\nDo this:\n\n1. Keep the temperature in the settings of each model, next to its name. Then a new model cannot get the old value by mistake.\n2. Read one real 400 error of your provider now. Its text names the field that you must remove.\n3. Write the setting and the model name into the log of each call. You need them when an answer is strange.\n\nDo not do this:\n\n1. Do not catch the 400 error and send the same request again. It fails each time.\n2. Do not raise the temperature to make an answer \"smarter\". It only gives unlikely tokens more chance.\n3. Do not go above 1 for text that a customer reads, before you read 20 of the lines yourself.",
    "fig": {
     "id": "dials",
     "title": "The Claude SDK accepts no sampling dial, and the OpenAI SDK accepts two",
     "lead": "The arguments of the two Python SDKs on the test Mac.",
     "caption": "Printed by sdk_knobs.py with anthropic 2.3.0 and openai 3.37.0. A dial in an SDK does not prove that the model accepts it.",
-    "why": "which arguments the two Python libraries accept. The film shows the models"
+    "why": "which arguments the two Python libraries accept. The video shows the models"
    },
    "refs": [
     {
@@ -313,43 +321,44 @@
  ],
  "analogy": "A model picks a token as a regular guest picks lunch in a café.\n\nThe guest likes the soup best. On a work day, the break is short, so the guest takes the soup nine times out of ten. On a free day, there is time, and the guest tries the other dishes more often.\n\n- The guest is the model, and the dishes are the tokens that can come next.\n- How much the guest likes a dish is the chance of a token.\n- The order of today is the pick.\n- The free time is the temperature.\n\nThe picture breaks at one point. The guest has a reason for the choice. The pick of a token is a random number and a list of chances.",
  "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The generation loop: tokens go into the model, scores become probabilities, one token is sampled and appended\"><rect class=\"bx\" x=\"30\" y=\"30\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"100\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Tokens so far</text><line class=\"ln\" x1=\"172\" y1=\"50\" x2=\"196\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"200\" y=\"30\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"322\" y1=\"50\" x2=\"346\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"350\" y=\"30\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"420\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Probabilities</text><line class=\"ln\" x1=\"420\" y1=\"72\" x2=\"420\" y2=\"146\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"430\" y=\"104\" font-size=\"11\">temperature</text><text class=\"ts\" x=\"430\" y=\"120\" font-size=\"11\">top-p</text><rect class=\"bxo\" x=\"350\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"420\" y=\"175\" font-size=\"13\" text-anchor=\"middle\">Sample one</text><line class=\"ln\" x1=\"348\" y1=\"170\" x2=\"174\" y2=\"170\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"30\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"100\" y=\"175\" font-size=\"13\" text-anchor=\"middle\">Append it</text><line class=\"ln\" x1=\"100\" y1=\"148\" x2=\"100\" y2=\"74\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">repeat until a stop</text></svg>",
- "diagram_caption": "The generation loop: score every token, turn the scores into odds, pick one, add it to the end, and repeat.",
+ "diagram_caption": "The generation loop: score every token, turn the scores into chances, pick one, add it to the end, and repeat.",
  "worked": {
-  "title": "Work out temperature and top-p by hand",
+  "title": "Work out a high temperature and top-p by hand",
   "steps": [
    {
-    "say": "Start with the logits. After `Your payment of $40 was`, a toy model scores three candidates. Scores are not probabilities yet, so softmax comes next.",
-    "code": "' received'  3.0\n' declined'  2.0\n' lost'      0.0",
+    "say": "Start with the three words after \"The soup is\", and their chances at temperature 1. They come from the softmax table above, now with one more digit.",
+    "code": "hot   2   70.5%\ngood  1   25.9%\nblue -1    3.5%",
     "lang": "text"
    },
    {
-    "say": "At temperature 1, raise e to each score and divide by the total. The scores stay as they are, because a division by 1 changes nothing.",
-    "code": "e^3.0 = 20.1   e^2.0 = 7.4   e^0.0 = 1.0   total 28.5\nreceived 20.1 / 28.5 = 70.5%\ndeclined  7.4 / 28.5 = 25.9%\nlost      1.0 / 28.5 =  3.5%",
+    "say": "Set the temperature to 2. Divide each score by 2, take e to the power, and divide by the sum. `blue` climbs from 3.5% to 12%. So about one line in eight tells a guest that the soup is blue.",
+    "code": "scores / 2 = 1, 0.5, -0.5\ne^1    = 2.72\ne^0.5  = 1.65\ne^-0.5 = 0.61\nsum      4.98\n\nhot  2.72 / 4.98 = 55%\ngood 1.65 / 4.98 = 33%\nblue 0.61 / 4.98 = 12%",
     "lang": "text"
    },
    {
-    "say": "Now set temperature 0.5. A division by 0.5 doubles the gaps between the scores. After softmax, the leader grows from 70.5% to 87.9%, and ` lost` almost vanishes.",
-    "code": "scores / 0.5 = 6.0, 4.0, 0.0\nreceived 87.9%   declined 11.9%   lost 0.2%",
+    "say": "Now apply top-p 0.9. At temperature 1, the first two words add up to 96.4%, so `blue` goes before the pick. At temperature 2, they make only 88%, so all three words stay. Top-p adapts to how sure the model is.",
+    "code": "temperature 1: keep 2 words\n70.5 + 25.9 = 96.4% > 90%\n\ntemperature 2: keep all 3\n55 + 33 = 88% < 90%",
     "lang": "text"
    },
    {
-    "say": "Try temperature 2. A division by 2 halves the gaps, so the odds even out. ` lost` climbs from 3.5% to 12.2%. In a message about the money of a customer, that is a real risk.",
-    "code": "scores / 2.0 = 1.5, 1.0, 0.0\nreceived 54.7%   declined 33.1%   lost 12.2%",
+    "say": "Read the chances at temperature 1 as logprobs, the way an API returns them. Take the natural log of each one. The gaps between them are the gaps between the scores, because a division by the sum moves all logs by the same quantity.",
+    "code": "ln(0.705) = -0.35\nln(0.259) = -1.35\nln(0.035) = -3.35\ngaps: 1 and 2\nhot - good  = 2 - 1 = 1\ngood - blue = 1 + 1 = 2",
     "lang": "text"
    },
    {
-    "say": "Last, apply top-p 0.9. At temperature 1, the top two add up to 96.4%, so ` lost` goes before the pick. At temperature 2, the top two make only 87.8%, so all three survive. Top-p adapts to how sure the model is.",
-    "code": "T=1.0: 70.5 + 25.9 = 96.4% >= 90%  -> keep 2 tokens\nT=2.0: 54.7 + 33.1 = 87.8% <  90%  -> keep all 3",
-    "lang": "text"
-   },
-   {
-    "say": "Finally, read the temperature 1 odds as logprobs, the way an API returns them. Take the natural log of each probability. The gaps between them match the gaps between the original scores, because softmax keeps differences.",
-    "code": "ln(0.705) = -0.35   ln(0.259) = -1.35   ln(0.035) = -3.35\ngaps: 1.0 and 2.0, the same as 3.0 - 2.0 and 2.0 - 0.0",
+    "say": "Check the second step with your file `w02/temperature_steps.py`. The number after the list is the temperature. The program does not round before the division, so it prints one more digit.",
+    "code": "$ uv run python -c \"from w02.temperature_steps import *; print(show(softmax([2, 1, -1], 2), '.1%'))\"\n54.7%  33.1%  12.2%",
     "lang": "text"
    }
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w02/temperature_steps.py",
+   "src": "# w02/temperature_steps.py\n# From scores to chances, and what the temperature does. Small numbers, so you can check each step.\nimport math\n\n# Our example: made-up scores for the next word after \"The soup is\".\nWORDS = {\"hot\": 2, \"good\": 1, \"blue\": -1}\n# The app of Emma: only the gap of 0.6 is real. It comes from the measured chances, 37% and 20%.\nTOKENS = {\"Start\": 4.0, \"Fresh\": 3.4}\n# The parts of the bar, in percent, measured with qwen3.5:4b.\nBAR = {\"Start\": 37, \"Fresh\": 20, \"Today\": 14, \"Warm\": 6.5}\n\n\ndef divide_by_sum(numbers):\n    return [n / sum(numbers) for n in numbers]\n\n\ndef e_power(scores):\n    \"\"\"Always above zero. One step up multiplies by e, one step down divides by e.\"\"\"\n    return [math.exp(s) for s in scores]\n\n\ndef softmax(scores, temperature=1):\n    \"\"\"Divide each score by the temperature, take e to the power, divide by the sum.\"\"\"\n    return divide_by_sum(e_power([s / temperature for s in scores]))\n\n\ndef pick(bar, number):\n    \"\"\"Walk along the bar until the part that holds the number.\"\"\"\n    end = 0\n    for token, size in bar.items():\n        end += size\n        if number < end:\n            return token\n    return \"another token\"\n\n\ndef show(numbers, form=\".1f\"):\n    return \"  \".join(format(n, form) for n in numbers)\n\n\nif __name__ == \"__main__\":\n    print(\"The bar: a random number from 0 to 100 points to one part\")\n    end = 0\n    for token, size in BAR.items():\n        print(f\"  {token:6} {end:g} to {end + size:g}\")\n        end += size\n    for number in (25, 50):\n        print(f\"  the number {number} points to {pick(BAR, number)}\")\n\n    scores = list(WORDS.values())\n    print(\"\\nOur example:\", WORDS)\n    print(\"  divide by the sum:\", show(divide_by_sum(scores), \".0%\"))\n    print(\"  e to the power of 3, 2, 1, 0, -1:\", show(e_power([3, 2, 1, 0, -1])))\n    print(\"  e to the power:\", show(e_power(scores)), \"  sum:\", f\"{sum(e_power(scores)):.1f}\")\n    print(\"  softmax:\", show(softmax(scores), \".1%\"))\n\n    print(\"\\nHow many times larger is hot than good, after e to the power?\")\n    for name, (hot, good) in {\"as they are\": (2, 1), \"add 1\": (3, 2), \"divide by 2\": (1, 0.5)}.items():\n        a, b = e_power([hot, good])\n        print(f\"  {name:12} scores {hot} and {good}: {a:.1f} and {b:.1f}, {a / b:.1f} times\")\n\n    start, fresh = TOKENS.values()\n    a, b = e_power([start, fresh])\n    print(f\"\\nStart {start} and Fresh {fresh}: {a:.1f} and {b:.1f}, sum {a + b:.1f}\")\n    print(f\"  on the bar: 37 of 57 is {37 / 57:.0%}\")\n    for t in (0.2, 1, 1.5):\n        gap = (start - fresh) / t\n        print(f\"  temperature {t}: scores {start / t:.1f} and {fresh / t:.1f}, gap {gap:.1f}, \"\n              f\"e to the gap {math.exp(gap):.1f}, Start {softmax([start, fresh], t)[0]:.0%}\")\n",
+   "run": "uv run python w02/temperature_steps.py"
+  },
   {
    "lang": "python",
    "title": "w02/toy_sampler.py",
@@ -402,18 +411,29 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 or 4 sentences, how a model picks its next token and what temperature does. Say why temperature 0 is no guarantee, and what changed on hosted models in 2026.",
-  "answer": "At each step, the model scores every token, softmax turns the scores into probabilities, and the model samples one token and adds it before the loop repeats. Temperature divides the scores first: low values sharpen the odds toward the top token, and high values flatten them. Even at temperature 0, a hosted server batches our request with others, and tiny math differences can flip a near tie. So outputs can still differ. The newest Claude models reject temperature, and the newest Gemini models ignore it. On Claude, no other setting changes randomness. So I steer them with the prompt, I use effort only for how hard they think, and I use temperature on local models."
+  "answer": "At each step, the model gives every token a score. Softmax changes the scores into chances: e to the power of each score, then a division by the sum. A random number picks one token, the token goes to the end of the text, and the loop starts again. Temperature divides the scores first. Only the gaps between the scores count, so a low value makes the gaps larger and helps the top token, and a high value helps the others. At temperature 0, a hosted server still puts our request into a group with others, and tiny math differences can flip a near tie. So outputs can still differ. The newest Claude models reject temperature, and the newest Gemini models ignore it. So I steer them with the prompt, and I use temperature on local models."
  },
  "recap": [
   "The model scores every token, picks one, adds it to the end, and repeats until a stop.",
-  "Softmax turns logits into probabilities. Logprobs expose them, so code can read the model's confidence.",
-  "Temperature divides the logits: a low value sharpens toward the top token, and a high value flattens the odds.",
+  "Softmax changes scores into chances: e to the power of each score, then a division by the sum. Logprobs show these chances to your code.",
+  "Only the gap between two scores counts. Temperature divides the scores: a low value makes the gaps larger, and a high value makes them smaller.",
   "Top-p, top-k and min-p trim unlikely tokens. Stop sequences end a reply early.",
   "Temperature 0 is not fully repeatable on hosted servers, because of batching.",
   "Test the facts of an answer, and never its exact words. Use the same check in the app, before a customer sees the answer.",
   "Current Claude and Gemini models drop these dials, and OpenAI steers GPT-6 with effort. On Claude, tone goes in the prompt, effort sets how hard the model works, and no logprobs come back."
  ],
  "check": [
+  {
+   "q": "Two tokens have the scores 2 and 1. You change the temperature from 1 to 0.5. What happens to the first token?",
+   "options": [
+    "It wins less often, because the gap falls to 0.5",
+    "Nothing, because the two scores change in the same way",
+    "It wins more often, because the gap grows to 2",
+    "It wins less often, because both scores get smaller"
+   ],
+   "answer": 2,
+   "why": "2 ÷ 0.5 is 4, and 1 ÷ 0.5 is 2, so the gap grows from 1 to 2. Before, the first token had 2.7 ÷ 3.7 = 73%. Now it has 7.4 ÷ 8.4 = 88%."
+  },
   {
    "q": "Your local ticket classifier returns the label token `fraud` with a logprob of -0.69. Auto-routing needs at least 80% confidence. What must the code do?",
    "options": [
@@ -450,7 +470,7 @@
  ],
  "deeper": {
   "minutes": 15,
-  "body": "Here are three short extras. The first shows why greedy decoding can miss the better sentence.\n\nThe [guide to text generation from Hugging Face](https://huggingface.co/blog/how-to-generate) has a clean toy example. After the word \"The\", a model gives these odds:\n\n- \"nice\" 0.5\n- \"dog\" 0.4\n- \"car\" 0.1\n\nGreedy decoding takes \"nice\". The best next word after \"nice\" is \"woman\" at 0.4, so that path scores 0.5 times 0.4, which is 0.2. Greedy never looks at \"dog\". But \"dog\" followed by \"has\" at 0.9 scores 0.4 times 0.9, which is 0.36. The best first word did not lead to the best two-word phrase.\n\nBeam search fixes part of this. It keeps several candidate phrases alive at each step. It suits short, fixed outputs such as translation. For open-ended chat, sampled text usually reads better, which is why chat models sample.\n\nEvaluation papers use four words built on logprobs. Here they are in plain terms:\n\n- Entropy measures how spread out the odds are at one step. One token at 100% gives 0. Two tokens at 50% each give 1 bit. High entropy means that the model is unsure.\n- Cross-entropy measures how surprised the model is by real text. It is the average of minus the logprob of each actual next token. The \"loss\" in training charts is this number.\n- Perplexity is e to the power of the cross-entropy. A perplexity of 4 means that the model is as unsure as a pick among 4 equal tokens. [The guide from Hugging Face](https://huggingface.co/docs/transformers/perplexity) shows how to compute it.\n- Bits-per-byte divides the surprise by bytes of text instead of tokens. That removes tokenizer differences, so models with different vocabularies compare fairly. [Karpathy's nanochat](https://github.com/karpathy/nanochat) reports its validation loss this way.\n\nThese numbers mostly serve model builders. They compare base models and track training. They also help to find test leaks. In the [GSM1k study](https://arxiv.org/abs/2405.00332), models that found the text of a benchmark more likely tended to drop more on fresh questions. To pick a chat model, your own task test is the better guide.\n\nHere is a strong 2026 answer to \"What is temperature?\":\n\n1. The model produces logits, and temperature divides them before softmax. Low values sharpen the distribution, and high values flatten it.\n2. Top-p trims the unlikely tail, and top-k keeps a fixed number. Change one dial at a time.\n3. None of them guarantees identical output on a hosted server, because batching changes the math. The [write-up from Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) explains the cause and a fix.\n4. On current Claude and Gemini models, these dials are gone. For reliable output, I lean on structured output and evals instead. I still tune sampling on self-hosted models.\n\nThat last point makes an answer sound current. Many interview prep lists still assume that you can set temperature everywhere.\n\nOne more link to your world. A Temporal workflow must be deterministic, because Temporal replays the workflow code to rebuild state. A model call is not deterministic, even at temperature 0. So it belongs in an activity. Temporal records the result of the activity in the workflow history, and a replay reads that stored result. It does not call the model again.\n\nThe same idea helps outside Temporal. When the answer of a model drives a payment step, store the answer and its inputs. Then you can explain later why the step happened."
+  "body": "Here are three short extras. The first shows why greedy decoding can miss the better sentence.\n\nThe [guide to text generation from Hugging Face](https://huggingface.co/blog/how-to-generate) has a clean toy example. After the word \"The\", a model gives these odds:\n\n- \"nice\" 0.5\n- \"dog\" 0.4\n- \"car\" 0.1\n\nGreedy decoding takes \"nice\". The best next word after \"nice\" is \"woman\" at 0.4, so that path scores 0.5 times 0.4, which is 0.2. Greedy never looks at \"dog\". But \"dog\" followed by \"has\" at 0.9 scores 0.4 times 0.9, which is 0.36. The best first word did not lead to the best two-word phrase.\n\nBeam search fixes part of this. It keeps several candidate phrases alive at each step. It suits short, fixed outputs such as translation. For open-ended chat, sampled text usually reads better, which is why chat models sample.\n\nEvaluation papers use four words built on logprobs. Here they are in plain terms:\n\n- Entropy measures how spread out the odds are at one step. One token at 100% gives 0. Two tokens at 50% each give 1 bit. High entropy means that the model is unsure.\n- Cross-entropy measures how surprised the model is by real text. It is the average of minus the logprob of each actual next token. The \"loss\" in training charts is this number.\n- Perplexity is e to the power of the cross-entropy. A perplexity of 4 means that the model is as unsure as a pick among 4 equal tokens. [The guide from Hugging Face](https://huggingface.co/docs/transformers/perplexity) shows how to compute it.\n- Bits-per-byte divides the surprise by bytes of text instead of tokens. That removes tokenizer differences, so models with different vocabularies compare fairly. [Karpathy's nanochat](https://github.com/karpathy/nanochat) reports its validation loss this way.\n\nThese numbers mostly serve model builders. They compare base models and track training. They also help to find test leaks. In the [GSM1k study](https://arxiv.org/abs/2405.00332), models that found the text of a benchmark more likely tended to drop more on fresh questions. To pick a chat model, your own task test is the better guide.\n\nHere is a strong 2026 answer to \"What is temperature?\":\n\n1. The model produces logits, and temperature divides them before softmax. Low values make the gaps between the scores larger, so the top token wins more often. High values do the opposite.\n2. Top-p trims the unlikely tail, and top-k keeps a fixed number. Change one dial at a time.\n3. None of them guarantees identical output on a hosted server, because batching changes the math. The [write-up from Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) explains the cause and a fix.\n4. On current Claude and Gemini models, these dials are gone. For reliable output, I lean on structured output and evals instead. I still tune sampling on self-hosted models.\n\nThat last point makes an answer sound current. Many interview prep lists still assume that you can set temperature everywhere.\n\nOne more link to your world. A Temporal workflow must be deterministic, because Temporal replays the workflow code to rebuild state. A model call is not deterministic, even at temperature 0. So it belongs in an activity. Temporal records the result of the activity in the workflow history, and a replay reads that stored result. It does not call the model again.\n\nThe same idea helps outside Temporal. When the answer of a model drives a payment step, store the answer and its inputs. Then you can explain later why the step happened."
  },
  "sources": [
   {

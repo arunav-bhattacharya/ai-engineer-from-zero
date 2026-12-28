@@ -111,227 +111,464 @@ Fresh gets twenty, Today gets fourteen, and Warm gets six and a half.
 00:03:01.534 --> 00:03:05.157
 All the other tokens share the rest, and most of them get almost nothing.
 
-00:03:07.357 --> 00:03:11.790
+00:03:07.357 --> 00:03:11.267
 Now Ollama must pick one of these tokens, and it picks by chance.
 
-00:03:12.490 --> 00:03:18.197
+00:03:11.967 --> 00:03:17.485
 Put the chances side by side in one bar: Start gets a long part, and Warm gets a short part.
 
-00:03:18.897 --> 00:03:23.735
+00:03:18.185 --> 00:03:22.721
+The bar goes from zero to one hundred, and Start fills it from zero to thirty-seven.
+
+00:03:23.921 --> 00:03:28.643
+Fresh has twenty percent, so its part goes from thirty-seven to fifty-seven.
+
+00:03:30.043 --> 00:03:32.663
+Today, Warm and all the other tokens fill the rest.
+
+00:03:34.863 --> 00:03:39.338
 Then Ollama takes a random number, and this number points to one place on the bar.
 
-00:03:24.435 --> 00:03:28.315
+00:03:40.438 --> 00:03:45.196
+In our example, the first number is twenty-five. This is between zero and thirty-seven.
+
+00:03:45.896 --> 00:03:49.531
 Yesterday it pointed to the part of Start, so the first word was Start.
 
-00:03:29.015 --> 00:03:33.020
+00:03:50.831 --> 00:03:54.497
+The next number is fifty. Which token is the first word now?
+
+00:03:56.897 --> 00:03:59.248
+Fifty is between thirty-seven and fifty-seven.
+
+00:03:59.948 --> 00:04:03.374
 Today it points to the part of Fresh, so the first word is Fresh.
 
-00:03:33.720 --> 00:03:36.079
+00:04:04.874 --> 00:04:09.072
+Nobody knows the next number, and each place on the bar gets the same chance.
+
+00:04:09.772 --> 00:04:12.526
+But Start has thirty-seven of the one hundred places.
+
+00:04:13.226 --> 00:04:17.223
+So in many tries, Start wins about thirty-seven times in one hundred.
+
+00:04:18.723 --> 00:04:21.259
 This random pick has a name: sampling.
 
-00:03:38.279 --> 00:03:43.053
+00:04:23.459 --> 00:04:28.232
 Then the model reads the text again, with the new word in it, and it gives new chances.
 
-00:03:43.753 --> 00:03:46.739
+00:04:28.932 --> 00:04:31.918
 After Start, the word your gets ninety-one percent.
 
-00:03:47.439 --> 00:03:52.136
+00:04:32.618 --> 00:04:37.316
 After Fresh, the word tomato gets forty-six percent, and roasted gets less than one.
 
-00:03:52.836 --> 00:03:56.353
+00:04:38.016 --> 00:04:41.532
 But a small chance can win too, and today the pick is roasted.
 
-00:03:57.053 --> 00:04:00.696
+00:04:42.232 --> 00:04:45.876
 So the two lines go two different ways, token after token.
 
-00:04:01.396 --> 00:04:04.697
+00:04:46.576 --> 00:04:49.876
 The model writes each answer like this, one token at a time.
 
-00:04:06.897 --> 00:04:11.852
+00:04:52.076 --> 00:04:57.032
 The request to the model can hold one more number, and its name is temperature.
 
-00:04:12.552 --> 00:04:18.037
+00:04:57.732 --> 00:05:03.216
 Emma sets it to zero point two: Start comes ninety-six times in one hundred tries.
 
-00:04:18.737 --> 00:04:23.583
+00:05:03.916 --> 00:05:08.762
 Her test ran at one: the chances stay as the model gave them, and Start comes forty times.
 
-00:04:24.283 --> 00:04:27.254
+00:05:09.462 --> 00:05:12.434
 At one point five, Start comes only eighteen times.
 
-00:04:27.954 --> 00:04:32.220
+00:05:13.134 --> 00:05:17.400
 Then the other tokens win more often, and some of them do not fit a menu at all.
 
-00:04:34.420 --> 00:04:35.790
+00:05:19.600 --> 00:05:21.085
 How can one number do this?
 
-00:04:36.490 --> 00:04:41.230
+00:05:22.285 --> 00:05:26.762
 The chances come from scores: the model gives a higher score to a token that fits better.
 
-00:04:41.930 --> 00:04:47.235
+00:05:27.462 --> 00:05:32.590
+Take a small example with scores that we made up. The text is: the soup is.
+
+00:05:33.290 --> 00:05:36.885
+The word hot has the score two, and good has the score one.
+
+00:05:37.585 --> 00:05:40.331
+Blue does not fit, so it has minus one.
+
+00:05:41.531 --> 00:05:45.741
+But the bar needs chances, and together they must be one hundred percent.
+
+00:05:46.441 --> 00:05:51.553
+First try: divide each score by the sum. Two plus one, minus one, is two.
+
+00:05:52.853 --> 00:05:57.398
+Hot gets two of two, one hundred percent. Good gets one of two, fifty percent.
+
+00:05:58.898 --> 00:06:02.373
+Blue gets minus one of two, and that is minus fifty percent.
+
+00:06:03.973 --> 00:06:08.535
+But no part of the bar can be smaller than nothing. So this try fails.
+
+00:06:10.735 --> 00:06:13.675
+First, each score must become a number above zero.
+
+00:06:14.375 --> 00:06:18.894
+Can we add two to each score? Then blue has one, and that is above zero.
+
+00:06:20.094 --> 00:06:24.792
+But another token can have minus five, and with two more it is still below zero.
+
+00:06:26.292 --> 00:06:31.007
+So the program uses a function from mathematics: e to the power of the score.
+
+00:06:31.707 --> 00:06:37.104
+The letter e is a fixed number, about two point seven. And the score one gives e itself.
+
+00:06:38.504 --> 00:06:43.924
+Each step up multiplies by e. So two gives seven point four, and three gives about twenty.
+
+00:06:45.624 --> 00:06:50.638
+Each step down divides by e. So zero gives one, and minus one gives zero point four.
+
+00:06:52.338 --> 00:06:57.345
+The result gets smaller and smaller, but it is always above zero. This is what we need.
+
+00:06:58.645 --> 00:07:03.264
+And a higher score always gives a higher result, so the best token stays in front.
+
+00:07:05.464 --> 00:07:10.564
+Now take our three words. Hot has the score two, so it gets seven point four.
+
+00:07:11.264 --> 00:07:14.388
+Good has the score one, so it gets two point seven.
+
+00:07:15.088 --> 00:07:18.582
+Blue has minus one, so it gets zero point four.
+
+00:07:19.782 --> 00:07:23.022
+Add the three results, and the sum is ten point five.
+
+00:07:24.422 --> 00:07:26.375
+Then divide each result by this sum.
+
+00:07:27.075 --> 00:07:31.492
+Hot gets seven point four of ten point five, and that is about seventy percent.
+
+00:07:33.192 --> 00:07:38.002
+In the same way, good gets about twenty-six percent, and blue gets about four.
+
+00:07:39.502 --> 00:07:43.351
+Now the three parts fill the bar, and no part is below zero.
+
+00:07:44.051 --> 00:07:49.364
+These two steps together have the name softmax: first e to the power, then divide by the sum.
+
+00:07:50.864 --> 00:07:54.013
+The program does the same for all the tokens in the long list.
+
+00:07:56.213 --> 00:08:00.686
+Now back to the temperature. One number must change the chances of all tokens.
+
+00:08:01.386 --> 00:08:05.475
+The simplest try adds this number to each score, so add one.
+
+00:08:06.575 --> 00:08:10.345
+Hot goes from two to three, and good goes from one to two.
+
+00:08:11.045 --> 00:08:13.020
+Does hot win more often now?
+
+00:08:15.420 --> 00:08:18.501
+Before, hot had seven point four, and good had two point seven.
+
+00:08:19.201 --> 00:08:22.219
+So hot had about two point seven times as much as good.
+
+00:08:23.719 --> 00:08:26.830
+Now hot has twenty, and good has seven point four.
+
+00:08:28.030 --> 00:08:32.904
+This is again about two point seven times as much, so the chances are the same.
+
+00:08:34.604 --> 00:08:38.545
+Both words went one step up, and the gap between them is still one.
+
+00:08:39.245 --> 00:08:42.030
+So only the gap between two scores counts.
+
+00:08:45.130 --> 00:08:49.166
+So the number must change the gap. Divide both scores by two.
+
+00:08:50.266 --> 00:08:52.940
+Now hot has one, and good has one half.
+
+00:08:53.640 --> 00:08:56.339
+The gap was one, and now it is only one half.
+
+00:08:57.739 --> 00:09:05.477
+Hot gets two point seven. One half is between zero and one, so good gets a number between one and two point seven: one point six.
+
+00:09:06.777 --> 00:09:12.193
+Before, hot had two point seven times as much as good. Now it has only one point six times.
+
+00:09:13.793 --> 00:09:17.184
+So hot wins less often, and good wins more often.
+
+00:09:18.484 --> 00:09:23.916
+This number is the temperature: the program divides each score by it, and then comes softmax.
+
+00:09:25.516 --> 00:09:30.716
+And why not multiply? This changes the gap too, but then a higher number helps the best token.
+
+00:09:31.416 --> 00:09:34.785
+With a division, a higher temperature helps the other tokens.
+
+00:09:36.985 --> 00:09:40.711
+Now go back to the app of Emma, and to her real tokens.
+
+00:09:41.411 --> 00:09:45.954
 Take only two tokens: Start has the score four, and Fresh has three point four.
 
-00:04:47.935 --> 00:04:52.655
-A formula turns this small gap into chances: Start gets sixty-five percent of the two.
+00:09:47.154 --> 00:09:50.971
+We chose these two scores so that their gap agrees with the real chances.
 
-00:04:53.355 --> 00:04:57.820
+00:09:51.671 --> 00:09:54.313
+At temperature one, the division changes nothing.
+
+00:09:55.013 --> 00:10:02.394
+Three gave twenty. One step up multiplies by e, so four gives about fifty-five. And three point four gives thirty.
+
+00:10:03.894 --> 00:10:05.284
+The sum is eighty-five.
+
+00:10:06.484 --> 00:10:11.141
+Fifty-five of eighty-five is sixty-five percent, so Start gets sixty-five percent of the two.
+
+00:10:12.841 --> 00:10:16.955
+Now compare this with the bar: Start has thirty-seven, and Fresh has twenty.
+
+00:10:17.655 --> 00:10:21.401
+Thirty-seven of fifty-seven is also sixty-five percent.
+
+00:10:24.501 --> 00:10:29.327
+Then Emma sets zero point two. This number goes into one five times.
+
+00:10:30.027 --> 00:10:33.864
+So a division by zero point two makes each number five times larger.
+
+00:10:35.164 --> 00:10:40.217
 The temperature divides the scores first. By zero point two, they are twenty and seventeen.
 
-00:04:58.520 --> 00:05:02.341
+00:10:41.517 --> 00:10:44.556
+The gap was zero point six, and now it is three.
+
+00:10:46.056 --> 00:10:49.780
+Only the gap counts, so the scores three and zero give the same chances.
+
+00:10:51.080 --> 00:10:54.519
+Three gives twenty, and zero gives one. The sum is twenty-one.
+
+00:10:56.019 --> 00:10:58.138
+So Start gets twenty of twenty-one.
+
+00:10:59.338 --> 00:11:03.230
 The gap is five times larger, and now Start gets ninety-five percent.
 
-00:05:03.041 --> 00:05:06.830
+00:11:04.930 --> 00:11:08.327
+This agrees with her count: Start came ninety-six times in one hundred tries.
+
+00:11:10.527 --> 00:11:15.434
+At one point five, does Start win more often, or less often?
+
+00:11:17.834 --> 00:11:23.802
+The gap is zero point six. Divide it by one point five, and it is only zero point four.
+
+00:11:25.302 --> 00:11:28.551
+So take the scores zero point four and zero.
+
+00:11:29.251 --> 00:11:32.854
+They give one point five and one, and the sum is two point five.
+
+00:11:34.154 --> 00:11:36.525
+So Start gets one point five of two point five.
+
+00:11:37.725 --> 00:11:41.630
 By one point five, the gap is smaller, and Start gets only sixty percent.
 
-00:05:09.030 --> 00:05:14.069
+00:11:43.330 --> 00:11:48.077
+On the full bar, many unlikely tokens win more often too, so Start came only eighteen times.
+
+00:11:48.777 --> 00:11:52.910
+The model gave the same scores each time. Only the division was different.
+
+00:11:54.210 --> 00:11:58.549
+So a temperature below one makes the gaps larger, and the best token wins more often.
+
+00:11:59.749 --> 00:12:04.273
+A temperature above one makes the gaps smaller, and the other tokens win more often.
+
+00:12:06.473 --> 00:12:11.742
 For her test, Emma wants the same line each time, so she sets the temperature to zero.
 
-00:05:14.769 --> 00:05:19.827
+00:12:12.442 --> 00:12:16.599
+Nobody can divide by zero, so Ollama has a special rule for it.
+
+00:12:17.299 --> 00:12:22.180
 Now Ollama makes no random pick. It always takes the token with the best chance.
 
-00:05:20.527 --> 00:05:24.641
+00:12:22.880 --> 00:12:26.795
 On her laptop, the same line came twenty-four times out of twenty-four.
 
-00:05:25.341 --> 00:05:29.448
+00:12:27.495 --> 00:12:32.114
 But look at the chance of Start: it moved between thirty-four and thirty-seven percent.
 
-00:05:30.148 --> 00:05:33.285
+00:12:32.814 --> 00:12:35.990
 The question was the same each time, and still the numbers moved a little.
 
-00:05:33.985 --> 00:05:38.042
+00:12:36.690 --> 00:12:40.197
 Start is far in front of Fresh, so this small move changes nothing.
 
-00:05:40.242 --> 00:05:45.196
+00:12:42.397 --> 00:12:47.351
 The app also writes a longer text for the menu card, so Emma tests this at zero too.
 
-00:05:45.896 --> 00:05:51.763
+00:12:48.051 --> 00:12:53.917
 In twenty tries, the first thirty-three tokens were always the same: a text about ripe tomatoes.
 
-00:05:52.463 --> 00:05:57.951
+00:12:54.617 --> 00:13:00.105
 For the next place, two tokens were nearly equal: like and and. The small move was enough.
 
-00:05:58.651 --> 00:06:02.357
+00:13:00.805 --> 00:13:04.511
 Thirteen times the first one won, and seven times the second one won.
 
-00:06:03.057 --> 00:06:06.923
+00:13:05.211 --> 00:13:09.078
 After that the texts went different ways, and Emma had five different texts.
 
-00:06:07.623 --> 00:06:10.582
+00:13:09.778 --> 00:13:12.736
 So a test for the exact words can fail at zero too.
 
-00:06:12.782 --> 00:06:18.143
+00:13:14.936 --> 00:13:20.297
 Emma adds zero point one, zero point two and zero point three in Python, in two orders.
 
-00:06:18.843 --> 00:06:23.071
+00:13:20.997 --> 00:13:25.226
 The last digit is different, because a computer cuts long numbers at each step.
 
-00:06:23.771 --> 00:06:28.096
+00:13:25.926 --> 00:13:30.251
 A model needs a very large number of such sums for the score of each token.
 
-00:06:28.796 --> 00:06:33.185
+00:13:30.951 --> 00:13:35.339
 On her laptop, the scores moved most often right after a different question.
 
-00:06:33.885 --> 00:06:37.602
+00:13:36.039 --> 00:13:39.757
 A server of a large company works for many people at the same time.
 
-00:06:38.302 --> 00:06:43.155
+00:13:40.457 --> 00:13:45.309
 It puts their questions into one group, and the size of this group changes the order of the sums.
 
-00:06:43.855 --> 00:06:49.398
+00:13:46.009 --> 00:13:51.553
 One team ran one question one thousand times at zero, and got eighty different answers.
 
-00:06:51.598 --> 00:06:56.409
+00:13:53.753 --> 00:13:58.563
 So Emma does not try to make the model repeat itself. She changes the test.
 
-00:06:57.109 --> 00:07:01.517
+00:13:59.263 --> 00:14:03.672
 It does not compare the words any more, and it checks what a good line must have.
 
-00:07:02.217 --> 00:07:06.750
+00:14:04.372 --> 00:14:08.904
 Is tomato soup in it? Is it one line? Does it have twenty words or fewer?
 
-00:07:07.450 --> 00:07:13.352
+00:14:09.604 --> 00:14:15.507
 She tries twenty new lines: the old test passes none of them, and the new test passes nineteen.
 
-00:07:14.052 --> 00:07:18.907
+00:14:16.207 --> 00:14:21.061
 One line fails, and it is only the word Turkey. This is a real mistake.
 
-00:07:19.607 --> 00:07:24.205
+00:14:21.761 --> 00:14:26.360
 So the app gets the same check, and it asks the model again when a line fails.
 
-00:07:24.905 --> 00:07:29.139
+00:14:27.060 --> 00:14:31.293
 Emma opens a pull request, and now the checks on GitHub are green.
 
-00:07:31.339 --> 00:07:35.236
+00:14:33.493 --> 00:14:37.391
 Later, the team moves the app to a larger model of another company.
 
-00:07:35.936 --> 00:07:40.656
+00:14:38.091 --> 00:14:42.811
 Now each request fails with an error, because it still has a temperature in it.
 
-00:07:41.356 --> 00:07:43.464
+00:14:43.511 --> 00:14:45.619
 A model on your own computer takes it.
 
-00:07:44.164 --> 00:07:49.857
+00:14:46.319 --> 00:14:52.011
 The newest Claude models refuse it with an error, and the newest Gemini models ignore it.
 
-00:07:50.557 --> 00:07:53.397
+00:14:52.711 --> 00:14:55.552
 So send this number only to a model that takes it.
 
-00:07:54.097 --> 00:07:58.244
+00:14:56.252 --> 00:15:00.399
 For the others, write the tone and the length that you want into your question.
 
-00:08:00.444 --> 00:08:05.526
+00:15:02.599 --> 00:15:07.681
 You meet this in a red test, in the request of your app, and in the settings of a model.
 
-00:08:06.226 --> 00:08:08.072
+00:15:08.381 --> 00:15:10.227
 Then ask three questions.
 
-00:08:08.772 --> 00:08:13.883
+00:15:10.927 --> 00:15:16.037
 Must the answer be the same next time? Then save it, and read the saved answer.
 
-00:08:14.583 --> 00:08:21.325
+00:15:16.737 --> 00:15:23.480
 Must it be one word, such as a label for a ticket? Then use zero, or a number near it.
 
-00:08:22.025 --> 00:08:26.779
+00:15:24.180 --> 00:15:28.934
 Do you want ten different lines to choose from? Then use one, and ask ten times.
 
-00:08:27.479 --> 00:08:30.975
+00:15:29.634 --> 00:15:33.129
 And if your model takes no temperature, write what you want into the question.
 
-00:08:33.175 --> 00:08:37.287
+00:15:35.329 --> 00:15:39.441
 Test what the answer must have, because the exact words can change.
 
-00:08:37.987 --> 00:08:43.298
+00:15:40.141 --> 00:15:45.453
 Ask the same question many times in a test, because one good answer shows only one pick.
 
-00:08:43.998 --> 00:08:47.567
+00:15:46.153 --> 00:15:49.722
 Save the line that the owner likes, because the next one can be different.
 
-00:08:48.267 --> 00:08:52.419
+00:15:50.422 --> 00:15:54.574
 Keep the temperature in the settings of each model, because not each model takes it.
 
-00:08:53.119 --> 00:08:57.676
+00:15:55.274 --> 00:15:59.830
 Do not trust zero to repeat an answer, because two tokens can be nearly equal.
 
-00:08:58.376 --> 00:09:03.453
+00:16:00.530 --> 00:16:05.607
 Do not compare long texts word by word, because one other token changes all the rest.
 
-00:09:04.153 --> 00:09:08.302
+00:16:06.307 --> 00:16:10.456
 Do not use a high value for facts, because an unlikely token can win.
 
-00:09:10.502 --> 00:09:12.294
+00:16:12.656 --> 00:16:14.449
 Look at the whole way one time.
 
-00:09:12.994 --> 00:09:16.570
+00:16:15.149 --> 00:16:18.725
 The model reads the text and gives each token a chance.
 
-00:09:17.270 --> 00:09:21.959
+00:16:19.425 --> 00:16:24.113
 The temperature changes these chances, and then one token wins the pick.
 
-00:09:22.659 --> 00:09:26.862
+00:16:24.813 --> 00:16:29.017
 This token goes to the end of the text, and all of it starts again.
 
-00:09:27.562 --> 00:09:31.900
+00:16:29.717 --> 00:16:34.055
 Now open a test of your own that calls a model, and run it ten times.
 
-00:09:32.600 --> 00:09:36.785
+00:16:34.755 --> 00:16:38.940
 If it compares exact words, write down the facts that a good answer must have.
