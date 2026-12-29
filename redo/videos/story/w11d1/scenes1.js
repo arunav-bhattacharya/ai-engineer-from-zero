@@ -48,7 +48,7 @@
     s += part(label(300, 418, 'Your computer'), { on: 0, now: ['2@laptop'] }) + part(label(980, 418, 'The vendor'), { on: 6, now: ['6@vendor'], wait: '@closed' });
     s += part(label(300, 134, 'Network off'), { on: 5, off: 6, now: ['5@network'], wait: '@network' });
     s += w.card(85, 474, 430, ['Weights', '4 billion numbers, from the training'], { on: 1, now: ['1@weights', '2@billion'], wait: '@weights' }, VIO) + w.card(541, 474, 300, ['You have the weights', 'You can run the model'], { on: 4, now: ['4@weights', '4@run'], wait: '@have' }, GREEN) + w.card(867, 474, 317, ['The weights stay there', 'Only texts travel'], { on: 6, now: ['6@text', '6@stay'], wait: '@text' }, NAVY);
-    s += w.note(85, 602, 'qwen3.5:4b: 4.5 billion numbers', { on: 2, wait: '@billion' });
+    s += w.note(85, 602, 'qwen3.5:4b: 4.5 billion numbers', { on: 2, wait: '@billion' }) + w.note(541, 602, '318, 42 and 977 are example numbers', { on: 3, off: 4, wait: '@numbers' });
     // sentence 3: the text becomes numbers, and the numbers go to the weights
     s += part(label(300, 134, 'Ollama'), { on: 3, off: 4, now: ['3@ollama'], wait: '@ollama' }) + w.ar('M862,268 H800', [786, 268], { on: 3, off: 4, wait: '@into' }, NAVY, { a: 180 }) + w.ar('M516,268 H470', [456, 268], { on: 3, off: 4, wait: '@uses' }, NAVY, { a: 180 });
     s += v.scene(v.glass('l5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('w5', k.signed('package', 'Weights', 28), 184, 92, 'violet', { d: 54, fs: 30 }) + v.solid('q5', k.signed('question', 'Question', 26), 176, 58, 'sky', { d: 32, fs: 27 }) + v.solid('a5', k.signed('answer', 'Answer', 26), 164, 58, 'mint', { d: 32, fs: 27 }) + v.glass('g5', 250, 196, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('u5', k.signed('package', 'Weights', 28), 184, 92, 'violet', { d: 54, fs: 30 }) + v.solid('p5', 'Text', 128, 58, 'sky', { d: 32, fs: 27 }) + v.solid('b5', k.signed('answer', 'Answer', 26), 164, 58, 'mint', { d: 32, fs: 27 }) + v.solid('t5', 'Your text', 170, 62, 'sky', { d: 32, fs: 27 }) + v.solid('n5', '318 · 42 · 977', 236, 62, 'sand', { d: 32, fs: 27 }), { on: 0 }, 'q5c', d.CAM);
@@ -91,12 +91,12 @@
   S[8] = function () {
     var s = '', X0 = 170, U = 150, mx = function (m) { return X0 + m * U; };
     s += part('<path d="M120,330 H1160" stroke="#B9C5DA" stroke-width="3" stroke-linecap="round"/>' + [0, 1, 2, 3, 4, 5, 6].map(function (m) { return '<path d="M' + mx(m) + ',322 v16" stroke="#8793AC" stroke-width="3" stroke-linecap="round"/>' + k.small(mx(m), 366, ['', '1', '2', '3', '4', '5', '6'][m], 'middle'); }).join('') + k.small(1160, 366, 'months', 'end'), KP({ on: 1, wait: 0 }));
-    s += part(label((mx(1) + mx(5)) / 2, 134, 'About 4 months'), { on: 3, now: ['3@four'], wait: '@four' }) + part('<path d="M' + mx(1) + ',164 H' + mx(5) + ' M' + mx(1) + ',154 v20 M' + mx(5) + ',154 v20" fill="none" stroke="' + NAVY + '" stroke-width="2.4"/>', KP({ on: 3, wait: '@four' }));
+    s += part(label(mx(1) + 30, 256, 'How far behind is an open model?'), { on: 1, off: 3, now: ['1@quality'], wait: '@quality' }) + part(label((mx(1) + mx(5)) / 2, 134, 'About 4 months'), { on: 3, now: ['3@four'], wait: '@four' }) + part('<path d="M' + mx(1) + ',164 H' + mx(5) + ' M' + mx(1) + ',154 v20 M' + mx(5) + ',154 v20" fill="none" stroke="' + NAVY + '" stroke-width="2.4"/>', KP({ on: 3, wait: '@four' }));
     s += w.card(85, 410, 352, ['Short summaries', 'The difference is often small'], { on: 5, now: ['5@summary', '5@small'], wait: '@small' }, GREEN) + w.card(459, 410, 352, ['Very long texts', 'Open models are weaker'], { on: 4, now: ['4@long'], wait: '@long' }, BAD) + w.card(832, 410, 352, ['Agents with many steps', 'Open models are weaker'], { on: 4, now: ['4@agents'], wait: '@agents' }, BAD);
     s += part(label(640, 552, 'For your own task: only a test can tell'), { on: 6, now: ['6@test'], wait: '@test' }) + w.note(85, 606, 'Epoch AI, May 2026, on average', { on: 2, wait: '@measured' });
     s += v.scene(v.solid('o8', k.signed('llm', 'Best open', 28), 216, 84, 'mint', { d: 46, fs: 28 }) + v.solid('c8', k.signed('llm', 'Best closed', 28), 226, 84, 'blue', { d: 46, fs: 28 }), { on: 0 }, 'q8c', d.CAM);
     var O = at(mx(1), 256), C1 = at(mx(5), 256);
-    return { s: s, dy: 6, go: d.go(6, function (n) { put('o8', n >= 3, O); put('c8', n >= 3, C1); }, { 3: function () { var a = L(3, '@best', 0); v.move('c8', true, v.slide(C1, a + 500, 900, -500)); v.move('o8', true, v.slide(O, a, 700, -160)); } }) };
+    return { s: s, dy: 6, go: d.go(6, function (n) { put('o8', n >= 3, O); put('c8', n >= 1, C1); }, { 1: function () { v.move('c8', true, v.slide(C1, 300, 900, -500)); }, 3: function () { var a = L(3, '@best', 0); v.move('o8', true, v.slide(O, a, 700, -160)); } }) };
   };
 
   // step 9: one note with a name goes two ways
@@ -115,27 +115,15 @@
     }) };
   };
 
-  // step 10: two lines that meet at about three million messages
-  S[10] = function () {
-    var s = '', x0 = 180, y0 = 470, ux = 118, uy = 280 / 3000, X = function (m) { return x0 + m * ux; }, Y = function (c) { return y0 - c * uy; }, me = 2.92;
-    s += part('<path d="M' + x0 + ',130 V' + y0 + ' H760" fill="none" stroke="#8793AC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' + [1000, 2000, 3000].map(function (c) { return '<path d="M' + x0 + ',' + Y(c) + ' H760" stroke="#E3E7EF" stroke-width="1.6"/>' + k.small(x0 - 14, Y(c) + 7, '$' + c / 1000 + ',000', 'end'); }).join('') + [1, 2, 3, 4].map(function (m) { return k.small(X(m), y0 + 30, m + ' million', 'middle'); }).join('') + k.small(470, y0 + 66, 'Messages in a month', 'middle'), KP({ on: 1, wait: 0 }));
-    s += part('<path d="M' + x0 + ',' + y0 + ' L' + X(4.6) + ',' + Y(2300) + '" fill="none" stroke="#C07F6E" stroke-width="5" stroke-linecap="round"/>', { on: 1, cls: 'draw keep', now: ['1@grows'], wait: '@grows' }) + part(text(X(4.6) - 6, Y(2300) - 18, 'Vendor', { a: 'end', s: w.bold }), KP({ on: 1, wait: '@grows' }));
-    s += part('<path d="M' + x0 + ',' + Y(1460) + ' H' + X(4.8) + '" fill="none" stroke="#4F83D9" stroke-width="5" stroke-linecap="round"/>', { on: 2, cls: 'draw keep', now: ['2@same'], wait: '@costs' }) + part(text(x0 + 16, Y(1460) - 14, 'Rented computer', B), KP({ on: 2, wait: '@costs' }));
-    s += part('<circle cx="' + X(me) + '" cy="' + Y(1460) + '" r="11" fill="#fff" stroke="' + NAVY + '" stroke-width="4"/><path d="M' + X(me) + ',' + (Y(1460) + 14) + ' V' + y0 + '" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6"/>', KP({ on: 4, wait: '@meet' }));
-    s += w.paper(800, 112, 384, 170, 'Example prices', '#8793AC', { on: 3, now: ['3@example'], wait: '@example' }) + w.row(800, 212, 384, '1 million tokens', '$1', { on: 3, now: ['3@dollar'], wait: '@dollar' }) + w.row(800, 256, 384, 'The computer, 1 hour', '$2', { on: 3, now: ['3@hour'], wait: '@two' });
-    s += w.card(800, 304, 384, ['They meet', 'About 3 million messages'], { on: 4, now: ['4@meet', '4@three'], wait: '@meet' }, NAVY) + w.card(800, 414, 384, ['Fewer messages', 'The vendor is cheaper'], { on: 5, now: ['5@below'], wait: '@below' }, '#C07F6E') + w.card(800, 524, 384, ['More messages', 'Your server, if somebody runs it'], { on: 6, now: ['6@above', '6@somebody'], wait: '@above' }, '#4F83D9') + w.note(180, 586, '500 tokens in each message', { on: 3, wait: '@tokens' });
-    return { s: s, dy: 6 };
-  };
-
-  // step 11: the service of the vendor closes, the file stays
-  S[11] = function () {
+  // step 13: the service of the vendor closes, the file stays
+  S[13] = function () {
     var s = '', G = at(330, 256), GW = at(326, 252, { z: -34 }), D1 = at(950, 256), DW = at(946, 252, { z: -34 });
     s += part(label(330, 396, 'At the vendor'), { on: 2, now: ['2@vendor'], wait: 0 }) + part(label(950, 396, 'On your disk'), { on: 4, now: ['4@disk'], wait: '@weights' }) + part(label(330, 134, 'December 2026: stopped'), { on: 3, now: ['3@december'], wait: '@stopped' });
     s += w.card(85, 448, 536, ['A vendor can stop a service', 'Then you must move'], { on: 2, now: ['2@stop', '2@move'], wait: '@stop' }, BAD) + w.card(648, 448, 536, ['Your file stays, and does not change', 'But nobody repairs it for you'], { on: 4, now: ['4@stay', '5@nobody'], wait: '@stay' }, GREEN) + part(label(916, 588, 'A better model: a new download, a new test'), { on: 5, now: ['5@better', '5@download'], wait: '@better' }) + w.note(85, 594, 'OpenAI: training of your own version', { on: 3, wait: '@openai' });
     s += v.scene(v.glass('g11', 270, 190, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('w11', k.signed('llm', 'Your version', 26), 222, 88, 'violet', { d: 50, fs: 27 }) + v.solid('x11', k.signed('llm', 'Your version', 26).replace(k.known('llm', 0, 0, 24), k.known('llm', 0, 0, 24, { state: 'dead' })), 222, 88, 'clay', { d: 50, fs: 27 }) + v.glass('h11', 270, 190, '', { d: 112, r: 28, e: 8, step: 5 }) + v.solid('u11', k.signed('package', 'Weights', 28), 188, 88, 'mint', { d: 50, fs: 29 }), { on: 0 }, 'q11c', d.CAM);
     return { s: s, dy: 6, go: d.go(5, function (n) { put('g11', n < 3, G); put('w11', n < 3, GW); put('x11', n >= 3, at(326, 296, { rz: 0, z: 20 })); put('h11', n >= 4, D1); put('u11', n >= 4, DW); }, {
       1: function () { v.move('g11', true, [[0, at(330, 256, { ry: -50, z: -160 }), v.OUT], [1000, G]]); v.move('w11', true, v.drop(GW, 700, 460, 160)); },
-      3: function () { var a = L(3, '@stopped', 0); v.move('g11', true, [[0, G], [a, G, 'ease-in'], [a + 600, at(330, 90, { z: -40 }), 'ease-in'], [a + 760, at(330, 60, { z: -40, s: .001 })]]); d.swap('w11', 'x11', [[0, GW], [a + 380, GW, 'ease-in'], [a + 800, at(326, 300, { rz: 0, z: 20 }), v.OUT], [a + 1050, at(326, 296, { rz: 0, z: 20 })]], a + 600); },
+      3: function () { var a = L(3, '@stopped', 0); v.move('g11', true, [[0, G], [a, G, 'ease-in'], [a + 600, Object.assign({}, G, { z: -420, o: 0 })], [a + 620, Object.assign({}, G, { z: -420, o: 0, s: .001 })]]); d.swap('w11', 'x11', [[0, GW], [a + 380, GW, 'ease-in'], [a + 800, at(326, 300, { rz: 0, z: 20 }), v.OUT], [a + 1050, at(326, 296, { rz: 0, z: 20 })]], a + 600); },
       4: function () { var a = L(4, '@weights', 0); v.move('h11', true, v.drop(D1, a, 480, 150)); v.move('u11', true, v.drop(DW, a + 420, 460, 160)); }
     }) };
   };

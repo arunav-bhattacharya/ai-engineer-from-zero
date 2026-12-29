@@ -17,19 +17,20 @@
   }
   var DONE = { q: z, a: z };
 
-  // step 12: the two questions that can stop everything
-  S[12] = function () {
+  // step 14: the two questions that can stop everything
+  S[14] = function () {
     var s = list([{ now: ['2@one'], q: [2, '@one'], a: [2, '@contract'] }, { now: ['3@two'], q: [3, '@two'], a: [4, '@yes'] }, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); };
     s += w.paper(PX, 106, PW, 132, 'Rule of the company', BAD, { on: 2, now: ['2@rule'], wait: '@rule' }) + w.txt(PX + 24, 206, 'Names of customers: only with a contract', { on: 2, wait: '@company' }, B);
     k.dir = 'disputes';
     s += w.term(PX, 256, PW, 196, 'Terminal', { on: 3, now: ['3@terminal'], wait: '@asks-500' }) + w.typ('ty12', PX + 12, 332, PW - 24, '$ ollama show qwen3.5:4b --license', { on: 3, now: ['3@license'], wait: '@asks-500' }, L(3, '@asks', 0), 44) + l(376, 'Apache License', { on: 4, now: ['4@apache'], wait: 0 }) + l(412, 'Version 2.0, January 2004', { on: 4, now: ['4@two'], wait: 0 });
     s += w.card(PX, 470, 302, ['Closed model', 'First a contract'], { on: 5, now: ['5@closed', '5@contract'], wait: '@closed' }, BAD) + w.card(PX + 316, 470, 302, ['Open model', 'It can start today'], { on: 5, now: ['5@open', '5@today'], wait: '@open' }, GREEN);
+    s += w.note(PX, 594, 'The output is shortened to its first two lines', { on: 4, wait: 0 });
     s += part(label(0, 590, 'First the questions that can stop it', null, { left: LX }), { on: 1, now: ['1@hard', '1@stop'], wait: '@hard' });
     return k.typed({ s: s, dy: 2 }, 5);
   };
 
-  // step 13: thirty cases, two models
-  S[13] = function () {
+  // step 15: thirty cases, two models
+  S[15] = function () {
     var s = list([DONE, DONE, { now: ['1@enough'], q: [1, '@open'], a: [7, '@close'] }, {}]), sq = function (y, n, on, wt) { return Array.from({ length: 30 }, function (q, i) { return part('<rect x="' + (PX + 24 + (i % 15) * 38) + '" y="' + (y + (i > 14 ? 34 : 0)) + '" width="30" height="26" rx="6" fill="' + (i < n ? '#CDE5D5' : '#F3D9D0') + '" stroke="' + (i < n ? GREEN : BAD) + '" stroke-width="1.6"/>', KP({ on: on, wait: L(on, wt, 0) + i * 35 })); }).join(''); };
     // the thirty old cases as thirty small papers; they go to the two models in sentence 5
     s += w.paper(PX, 248, PW, 326, '30 old cases', '#8793AC', { on: 2, off: '5@both', now: ['2@cases', '3@each', '5@cases'], wait: '@thirty' }) + Array.from({ length: 30 }, function (q, i) { var x = PX + 37 + (i % 10) * 56, y = 324 + Math.floor(i / 10) * 80; return part('<rect x="' + x + '" y="' + y + '" width="44" height="62" rx="5" fill="#F4F7FC" stroke="#8DA3C4" stroke-width="1.6"/><path d="M' + (x + 9) + ',' + (y + 15) + ' h16" stroke="#4F6A9C" stroke-width="4" stroke-linecap="round"/><path d="M' + (x + 9) + ',' + (y + 28) + ' h26 M' + (x + 9) + ',' + (y + 38) + ' h22 M' + (x + 9) + ',' + (y + 48) + ' h26" stroke="#BAC6DA" stroke-width="3" stroke-linecap="round"/>', KP({ on: 2, off: '5@both', wait: L(2, '@thirty', 0) + 150 + i * 30 })); }).join('');
@@ -40,8 +41,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 14: one function, one setting, and the pull request
-  S[14] = function () {
+  // step 16: one function, one setting, and the pull request
+  S[16] = function () {
     var s = list([DONE, DONE, DONE, { now: ['1@later'], q: [1, '@what'], a: [3, '@setting'] }]), l = function (y, n, a, o, c) { return w.src(PX + 12, y, PW - 24, n, a, o, c); };
     s += w.ide(PX, 106, PW, 112, 'summary.py', { on: 2, now: ['2@function'], wait: '@file' }, 'all calls') + l(184, 8, 'text = chat(messages, system=RULES)', { on: 2, now: ['2@one'], wait: '@calls' });
     s += w.ide(PX, 236, PW, 152, '.env', { on: 3, now: ['3@setting'], wait: '@setting' }, 'one setting') + l(314, 1, 'LLM_PROVIDER=' + C.s('ollama'), { on: 3, now: ['3@model'], wait: '@setting' }) + l(352, '', C.c('# LLM_PROVIDER=claude'), { on: 3, now: ['3@change', '3@line'], wait: '@change' });
@@ -50,8 +51,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 15: four questions, each with its answer
-  S[15] = function () {
+  // step 17: four questions, each with its answer
+  S[17] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, H = 122;
     [['You need the best quality', 'An agent with many steps', 'A closed model', 'Claude, GPT', 2, '@best', '@closed', NAVY], ['Your texts must stay inside', 'Names, contracts, health', 'An open model', 'On your own computer', 3, '@inside', '@open', GREEN], ['A small task, millions of times', 'Labels, short summaries', 'Test an open model', 'The cost can be lower', 4, '@small', '@test', GREEN], ['You do not know yet', 'The first version', 'Start with one of them', 'Keep the change easy', 5, '@know', '@start', NAVY]].forEach(function (r, i) {
       var y = 112 + i * H, b = i ? 1 : 0, g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
@@ -60,8 +61,8 @@
     return { s: s, dy: 8 };
   };
 
-  // step 16: two columns. Each rule has its reason under it
-  S[16] = function () {
+  // step 18: two columns. Each rule has its reason under it
+  S[18] = function () {
     var s = '', W = 532, X = [85, 652], Y = 116, HD = 56, H = 138, D = [['Do', '#E3EFE3', [['Read the license first', 'One line can stop your product', 2, '@read', '@line'], ['Test with your own cases', 'An average does not know your task', 3, '@test', '@average'], ['Keep the model behind one setting', 'Better models come often', 4, '@keep', '@better']]],
       ['Do not', '#F6E9E3', [['Choose only from a public list', 'The first place can still fail', 5, '@choose', '@first'], ['Say that an open model is free', 'The computer and the work cost', 6, '@say', '@computer'], ['Send real names to a vendor', 'First somebody must say yes', 7, '@send', '@yes']]]];
     D.forEach(function (c, j) {
@@ -74,8 +75,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 17: the gift box, now with a license that says yes
-  S[17] = function () {
+  // step 19: the gift box, now with a license that says yes
+  S[19] = function () {
     var s = '', P = { x: 630, y: 302, rx: -15, ry: -24, s: .8 }, F = d.gift('g17', P);
     s = '';
     s += w.card(85, 122, 330, ['Closed: with the vendor', 'Pay for each call'], { on: 2, now: ['2@closed', '2@pay'], wait: '@closed' }, NAVY) + w.card(85, 236, 330, ['Open weights: your file', 'The work is yours'], { on: 3, now: ['3@open', '3@work'], wait: '@open' }, GREEN);

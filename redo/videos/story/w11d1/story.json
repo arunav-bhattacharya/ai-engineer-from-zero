@@ -27,7 +27,8 @@
  "limits": [
   "Two cars bring her to work equally well, but one model can be much weaker than the other one. Step 4 says it.",
   "The product in the opening is a story. Models with a license for research only are real.",
-  "The thirty cases, their results and the prices are examples. The license text comes from a real run of ollama show with qwen3.5:4b."
+  "The thirty cases, their results and the prices are examples. The license text comes from a real run of ollama show with qwen3.5:4b.",
+  "The costs of the steps 10 to 12 are an example (labs/w11/cost_shape.py): 500 tokens in one message, $1 for a million tokens, $2 an hour, 730 hours a month. The exact point is 2.92 million messages. The tokens of the answer and the hours of people are left out, and the page says it."
  ],
  "poster": "5.4",
  "view": {
@@ -38,20 +39,20 @@
    3
   ],
   "job": [
-   12,
-   14
+   14,
+   16
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "where": [
    2,
-   12,
-   13,
-   14
+   14,
+   15,
+   16
   ],
   "hard": {
    "why the file is enough to run the model": [
@@ -62,10 +63,11 @@
    ],
    "why an average does not answer for your task": [
     8,
-    13
+    15
    ],
    "when your own computer is cheaper": [
-    10
+    10,
+    12
    ]
   }
  },
@@ -190,15 +192,59 @@
   },
   {
    "title": "Where the costs meet",
-   "picture": "A chart. The line of the vendor goes up with each message, the line of the rented computer is flat. They meet at about three million messages a month.",
+   "picture": "A chart. The line of the vendor goes up with each message, the line of the rented computer is flat. Beside it the sum for the computer: 730 hours x $2 = $1,460 a month, and this number goes to the flat line.",
    "lines": [
     "The third question is money. With a closed model, the bill grows with each message.",
     "A rented computer for a model costs the same each month, for one message or for a million.",
     "Our example: one dollar for a million tokens, or two dollars an hour for the computer.",
+    "Start with the computer. A month has about seven hundred thirty hours.",
+    "Each hour costs two dollars. So one month costs one thousand four hundred sixty dollars."
+   ],
+   "more": {
+    "4": 0.5,
+    "5": 0.9
+   }
+  },
+  {
+   "title": "How many messages pay for it?",
+   "picture": "The same chart, and the sum for the vendor in rows: 1 message = 500 tokens, 1 million messages = 500 million tokens = $500. Three blocks of $500 fill up beside the bar of $1,460. The third one is not quite full. The two lines meet at about 3 million messages.",
+   "lines": [
+    "Now the vendor. Its price is for tokens, so first count the tokens of one message.",
+    "In our example, one message has five hundred tokens.",
+    "Then one million messages have five hundred million tokens.",
+    "One million tokens cost one dollar. So these messages cost five hundred dollars.",
+    "And how many million messages cost as much as the computer?",
+    "Divide the price of the computer by five hundred dollars. The result is almost three.",
     "Then the two lines meet at about three million messages a month.",
     "Below this point, the vendor is cheaper.",
     "Above it, your own server can be cheaper. But somebody must take care of it, also at night."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 1.7,
+    "6": 0.6,
+    "7": 0.9
+   }
+  },
+  {
+   "title": "And with longer messages?",
+   "picture": "The chart again. The message grows from 500 to 1,000 tokens, the line of the vendor gets two times as steep, and the meeting point moves to the left, from 3 million to 1.5 million. Then a second computer: the flat line jumps up, and the point moves to the right.",
+   "lines": [
+    "Three million is not a fixed number. Say that your messages are twice as long.",
+    "The computer costs the same as before. Where do the two lines meet now?",
+    "One million messages cost one thousand dollars now, and not five hundred.",
+    "So half as many messages are enough: about one and a half million.",
+    "But if one computer is too slow for all messages, you need two. They cost twice as much, so you need twice as many messages. The point moves up again.",
+    "So calculate with your own tokens and your own prices."
+   ],
+   "more": {
+    "2": 1.8,
+    "3": 0.5,
+    "4": 1.0,
+    "5": 0.6
+   }
   },
   {
    "title": "Who can take it away?",

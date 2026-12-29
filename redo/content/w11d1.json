@@ -1,7 +1,7 @@
 {
  "id": "w11d1",
  "title": "Open vs closed models",
- "minutes": 35,
+ "minutes": 40,
  "goal": "By the end, you can tell open weights from a closed API, read a model license for the traps, and choose a model with reasons.",
  "guess": {
   "q": "You can download the weights of a model for free. What does that tell you?",
@@ -65,7 +65,7 @@
     1,
     4
    ],
-   "still": "4.4",
+   "still": "4.97",
    "next": "What is in the file that you download?"
   },
   {
@@ -83,7 +83,7 @@
     5,
     5
    ],
-   "still": "5.5",
+   "still": "5.97",
    "try": {
     "title": "Find the weights on your disk",
     "minutes": 4,
@@ -123,7 +123,7 @@
     6,
     7
    ],
-   "still": "7.6",
+   "still": "7.97",
    "try": {
     "title": "Read a license from your terminal",
     "minutes": 4,
@@ -146,7 +146,7 @@
   {
    "h": "The quality gap",
    "q": "You may use it. But is it good enough?",
-   "body": "Open models are some months behind the best closed ones, and the gap changes. Epoch AI, a research group that tracks AI, measured it two times:\n\n| Analysis | The best open models are behind by |\n|---|---|\n| [October 2025](https://epoch.ai/data-insights/open-weights-vs-closed-weights-models) | About 3 months |\n| [May 2026](https://epoch.ai/data-insights/open-closed-eci-gap) | About 4 months on average |\n\nThis means that the best open model today scores about where the best closed model scored 4 months earlier. It is a score over many tests and not a measure of your task.\n\nThe [open-weights page of Artificial Analysis](https://artificialanalysis.ai/models/open-source) puts many tests into one score, the Intelligence Index. In December 2026, the top open model, Kimi K3.1 Pro, had 47. The top closed model, Claude Fable 5.2 at max effort, had 65. The index changes its tests between versions, so compare scores only within one version.\n\nThe top open models are also very large. The model that fits on your laptop is a much smaller one, so its own gap is larger.\n\n[Nathan Lambert](https://www.interconnects.ai/p/reading-todays-open-closed-performance), a researcher who writes about open models, names one more weak point: tests that look unlike the training data.",
+   "body": "Open models are some months behind the best closed ones, and the gap changes. Epoch AI, a research group that tracks AI, measured it two times:\n\n| Analysis | The best open models are behind by |\n|---|---|\n| [October 2025](https://epoch.ai/data-insights/open-weights-vs-closed-weights-models) | About 3 months |\n| [May 2026](https://epoch.ai/data-insights/open-closed-eci-gap) | About 4 months on average |\n\nThis means that the best open model today scores about where the best closed model scored 4 months earlier. It is a score over many tests and not a measure of your task.\n\nThe [open-weights page of Artificial Analysis](https://artificialanalysis.ai/models/open-source) puts many tests into one score, the Intelligence Index. In December 2026, with version 5.1.1, the top open model, Kimi K3.1 Pro, had 43. The top closed model, Claude Opus 5.6 at max effort, had 65. The index changes its tests between versions, so compare scores only within one version.\n\nThe top open models are also very large. The model that fits on your laptop is a much smaller one, so its own gap is larger.\n\n[Nathan Lambert](https://www.interconnects.ai/p/reading-todays-open-closed-performance), a researcher who writes about open models, names one more weak point: tests that look unlike the training data.",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI, May 2026)",
@@ -168,7 +168,7 @@
     8,
     8
    ],
-   "still": "8.6",
+   "still": "8.97",
    "try": {
     "title": "One open and one closed model on 5 tickets",
     "minutes": 5,
@@ -203,13 +203,13 @@
     9,
     9
    ],
-   "still": "9.4",
+   "still": "9.97",
    "next": "What does each way cost, and can somebody take it away?"
   },
   {
    "h": "Cost and control",
    "q": "What does each way cost, and can somebody take it away?",
-   "body": "An API is cheaper for a small number of messages, and a server of your own can be cheaper for a very large one. With our example prices, the point where they meet is easy to calculate:\n\n1. A rented GPU for $2 an hour costs $2 × 730 hours, about $1,460 a month.\n2. At $1 for a million tokens, this money pays 1,460 million tokens.\n3. With 500 tokens in each message, this is about 2.9 million messages.\n\nThese are examples. Three things move the point:\n\n- **The price of the vendor:** output tokens cost more than input tokens, and we left them out.\n- **The speed of one GPU:** 2.9 million messages a month are about one each second. If one GPU is too slow, you need two.\n- **The hours of people:** [the Thoughtworks hosts](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) warn that the work to run it yourself \"can outweigh the financial savings\".\n\nControl is the other side. On December 15, 2026, OpenAI stopped its self-serve fine-tuning, the service that trains one of its models on your own examples. Such a model runs only until its base model stops. For GPT-4o and GPT-4.1, this date is January 14, 2027 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). Put the end dates of your vendor into your calendar.",
+   "body": "An API is cheaper for a small number of messages, and a server of your own can be cheaper for a very large one. You can calculate the point where they meet. All prices here are examples.\n\n**The server costs the same each month.** You rent a computer with a GPU, a chip for models. It costs $2 an hour, and a month has about 730 hours. So you pay 730 × $2 = $1,460, for one message or for a million.\n\n**The API costs more with each message.** Its price is for tokens, here $1 for a million. So count the tokens first. One message has 500:\n\n```text\n1 million messages × 500\n          = 500 million tokens\n500 × $1  = $500\n```\n\n**Where do they cost the same?** Each million messages costs $500 at the vendor. Divide the price of the server by this number: 1,460 ÷ 500 = 2.92. So the two meet at about 2.9 million messages a month. Below this point, the API is cheaper. Above it, your own server can be cheaper.\n\n**The point moves with your numbers.** Change one number at a time:\n\n| What changes | Calculation | They meet at |\n|---|---|---|\n| Nothing | 1,460 ÷ 500 | 2.92 million |\n| Messages twice as long | 1,460 ÷ 1,000 | 1.46 million |\n| Two servers | 2,920 ÷ 500 | 5.84 million |\n\nWith longer messages, the API costs more for each message, so fewer messages pay for the server. With two servers, you need twice as many.\n\nOur example leaves out two things, and it is near a limit with the third one:\n\n- **The answer:** output tokens cost more than input tokens, and we count only the input.\n- **The hours of people:** [the Thoughtworks hosts](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) warn that the work to run it yourself \"can outweigh the financial savings\".\n- **The speed of one GPU:** 2.9 million messages a month are about one each second. If one GPU is too slow, you need two.\n\n**Control** is the other side. On December 15, 2026, OpenAI stopped its self-serve fine-tuning, the service that trains one of its models on your own examples. Such a model runs only until its base model stops. For GPT-4o and GPT-4.1, this date is January 14, 2027 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). Put the end dates of your vendor into your calendar.",
    "refs": [
     {
      "title": "Deprecations (OpenAI API docs)",
@@ -219,18 +219,19 @@
    ],
    "steps": [
     10,
-    11
+    13
    ],
-   "still": "10.6",
+   "still": "13.97",
    "try": {
-    "title": "Find the break-even point",
-    "minutes": 3,
+    "title": "Find the point for short messages",
+    "minutes": 4,
     "steps": [
-     "Save `w11/cost_shape.py` from the box below, and run `uv run python w11/cost_shape.py`.",
+     "Your messages have only 100 tokens. On paper, calculate the price of one million messages, and then the point where both cost the same.",
+     "Save `w11/cost_shape.py` from the box below, and run `uv run python w11/cost_shape.py`. Compare the last line with the calculation above.",
      "Change `TOKENS_PER_MESSAGE` to 100, and run it again.",
-     "Change `GPU_PER_HOUR` to 4.00. Where does the break-even point move?"
+     "Predict: where is the point if the GPU also costs $4 an hour? Change `GPU_PER_HOUR` to 4.00, and run it a third time."
     ],
-    "expect": "Five lines, from `10,000 messages a month: API $5   GPU $1,460   cheaper: API` up to 100 million, then `break-even: about 2,920,000 messages a month`. Shorter messages push the break-even up to about 14.6 million, and a GPU with a higher price pushes it up again. These are example prices.",
+    "expect": "The first run ends with `break-even: about 2,920,000 messages a month, if one GPU can serve them all`. With 100 tokens, one million messages cost $100, and 1,460 ÷ 100 = 14.6. The program prints 14,600,000. With $4 an hour, the point is two times as high, at 29,200,000. Short messages are cheap at the vendor, so your own server needs many more of them. The program calls this point the break-even.",
     "code": {
      "lang": "python",
      "title": "w11/cost_shape.py",
@@ -238,7 +239,14 @@
      "run": "uv run python w11/cost_shape.py"
     }
    },
-   "next": "How does Kate choose now?"
+   "next": "How does Kate choose now?",
+   "fig": {
+    "id": "cross",
+    "title": "The bill of the API reaches the price of the server at about 3 million messages",
+    "lead": "One line grows with each message, and the other one stays flat.",
+    "caption": "The example prices of this part. Left of the point, the API costs less. Right of it, the server costs less.",
+    "why": "two costs that change with one amount: the reader sees both sides of the point"
+   }
   },
   {
    "h": "Choose with your own cases",
@@ -252,10 +260,10 @@
     }
    ],
    "steps": [
-    12,
-    14
+    14,
+    16
    ],
-   "still": "13.7",
+   "still": "16.97",
    "try": {
     "title": "Swap the open model",
     "minutes": 5,
@@ -282,10 +290,10 @@
     }
    ],
    "steps": [
-    15,
-    17
+    17,
+    19
    ],
-   "still": "16.7",
+   "still": "19.97",
    "next": "Kate now wants to run a larger open model on her own Mac. In w11d2, you find out which one fits, and what a smaller file loses."
   }
  ],
@@ -355,8 +363,8 @@
   "Open weights do not meet the open source definition of OSI, and licenses differ a lot.",
   "Llama 4 has a clause at 700 million users, and rules for names. Apache 2.0 and MIT are permissive.",
   "Open models trail the best closed ones by about 4 months on average (May 2026).",
-  "Where the data goes, the shape of the cost and the risk from the vendor often decide more than a benchmark.",
-  "Decide with your own cases, and keep the code free of any one provider."
+  "The cost has two shapes: an API grows with each token, and a server costs the same each month. Divide the server by the price of one million messages to find where they meet.",
+  "Where the data goes and the risk from the vendor often decide more than a benchmark. Decide with your own cases, and keep the code free of any one provider."
  ],
  "check": [
   {
@@ -391,6 +399,17 @@
    ],
    "answer": 3,
    "why": "Reports say that open models are weaker on long context and on the management of context in agents. An average gap hides that."
+  },
+  {
+   "q": "A server costs $1,460 a month. An API takes $1 for a million tokens, and your messages grow from 500 to 1,000 tokens. From how many messages a month is the server cheaper now?",
+   "options": [
+    "About 5.8 million, because each message is twice as large",
+    "About 2.9 million, because the price of the server is the same",
+    "About 1.5 million, because each message costs twice as much",
+    "About 0.7 million, because the cost grows with the square"
+   ],
+   "answer": 2,
+   "why": "One million messages now cost $1,000 at the vendor, and 1,460 ÷ 1,000 = 1.46. This is true only if one server is fast enough for the longer messages."
   }
  ],
  "deeper": {
