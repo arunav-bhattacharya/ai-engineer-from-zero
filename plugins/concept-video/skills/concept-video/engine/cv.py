@@ -113,7 +113,7 @@ def config(folder):
         if (d / "cv.json").exists(): found = d / "cv.json"; break
     if not found and (HOME / ".config/concept-video/cv.json").exists(): found = HOME / ".config/concept-video/cv.json"
     if found:
-        for k, v in json.loads(found.read_text()).items(): c[k] = {**c[k], **v} if isinstance(v, dict) else v
+        for k, v in json.loads(found.read_text()).items(): c[k] = {**c.get(k, {}), **v} if isinstance(v, dict) else v
     c["_at"] = found.parent if found else folder
     c["python"] = {k: os.path.expanduser(v) for k, v in c["python"].items()}
     for k in ("node_modules", "locks", "refs"): c[k] = os.path.expanduser(c[k])

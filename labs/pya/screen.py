@@ -32,7 +32,8 @@ async def one(client: httpx.AsyncClient, url: str, attempts: int = 4) -> str:
                 resp.raise_for_status()
                 return resp.json().get("status", "ok")
             last = f"HTTP {resp.status_code}"
-        await asyncio.sleep(0.2 * 2 ** attempt)
+        if attempt < attempts - 1:                  # no wait after the last try
+            await asyncio.sleep(0.2 * 2 ** attempt)
     return f"no answer ({last})"
 
 

@@ -5,5 +5,5 @@ import math
 ACCURACY = 0.80  # example: the classifier gets 80 percent right
 for n in (20, 100, 400):
     margin = 1.96 * math.sqrt(ACCURACY * (1 - ACCURACY) / n)  # normal approximation
-    print(f"{n:3} tickets: one ticket = {100 / n:4.1f} points, 80% really means about "
+    print(f"{n:3} tickets: one ticket = {100 / n:4.1f} points, the score is mostly "
           f"{ACCURACY - margin:.0%} to {min(1, ACCURACY + margin):.0%}")
