@@ -1,12 +1,18 @@
-// signs on the things that the voice explains, made by .work/audit/mark.py
+// signs on the things that the voice explains
 KIT.cues = {"2": [[2, "slow", "bad", "The chat is slow at noon", 0], [5, "fifth", "good", "0.2 s", 1], [5, "three", "bad", "3.0 s", 1], [6, "good", "good", "The later words", 0]],
  "3": [[4, "waits", "bad", "A new guest waits", 1], [5, "not", "bad", "=A faster drive?", 1]],
- "5": [[5, "wait", "bad", "Ready faster, then it waits", 1], [6, "empty", "bad", "One user: the chip works", 0]],
- "7": [[3, "thousand", "bad", "1,500 steps", 1], [5, "only", "good", "490 steps", 1]],
- "8": [[5, "two", "bad", "2.5 seconds", 1]],
- "9": [[1, "two", "look", "Tokens in a second", 0], [1, "numbers", "look", "Wait for the first word", 0], [5, "three", "bad", "2.96 s", 1]],
- "10": [[2, "more", "good", "No line, and more tokens", 1], [3, "slowly", "bad", "Each user gets the words", 1], [4, "broke", "bad", "No answer was in time", 1], [6, "price", "bad", "Each extra place has a price", 1]],
- "11": [[3, "worse", "bad", "The answers can get a little", 0], [6, "much", "bad", "=Too expensive on a full chip", 1]],
- "12": [[4, "wait", "bad", "vllm:num_requests_waiting", 1]],
- "13": [[4, "all", "good", "0.25 s", 0], [5, "only", "bad", "17%", 1], [6, "sixteen", "bad", "Eight users fit, sixteen come", 1]],
- "14": [[2, "slow", "bad", "Each word too slow", 1], [4, "free", "good", "6 users", 0], [7, "fast", "good", "The first word is fast", 1]]};
+ "7": [[4, "still", "bad", "Math two times as fast", 0]],
+ "8": [[7, "nobody", "good", "Each user: 210##2", 1]],
+ "10": [[2, "waits", "bad", "All answers start together", 0], [8, "eighteen", "bad", "18##2", 1]],
+ "11": [[7, "eleven", "good", "Everything is ready after 11", 1], [8, "two", "good", "Two empty places", 1]],
+ "12": [[2, "thousand", "bad", "1,500 steps", 1], [3, "four", "good", "490 steps", 1]],
+ "13": [[5, "two", "bad", "2.5 seconds", 1]],
+ "14": [[1, "two", "look", "Tokens in a second", 0], [1, "numbers", "look", "Wait for the first word", 0], [5, "three", "bad", "2.96 s", 1]],
+ "15": [[2, "more", "good", "No line, and more tokens", 1], [3, "slowly", "bad", "Each user gets the words", 1], [4, "broke", "bad", "No answer was in time", 1], [6, "price", "bad", "Each extra place has a price", 1]],
+ "16": [[3, "worse", "bad", "The answers can get a little", 0]],
+ "17": [[2, "cannot", "bad", "needs word 2", 0], [4, "trip", "good", "1 trip", 1]],
+ "18": [[8, "not", "good", "The text does not change", 0], [9, "much", "bad", "=With a full chip, it costs too much", 1]],
+ "19": [[4, "wait", "bad", "vllm:num_requests_waiting", 1]],
+ "20": [[4, "all", "good", "0.25s", 0], [5, "only", "bad", "17%", 1], [6, "sixteen", "bad", "Eight users fit, sixteen come", 1]],
+ "21": [[2, "slow", "bad", "Each word too slow", 1], [6, "free", "good", "6 users", 0], [9, "fast", "good", "The first word is fast", 1]],
+ "24": [[3, "waits", "bad", "All places full", 1], [4, "choose", "good", "Then choose", 1]]};

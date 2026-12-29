@@ -25,10 +25,12 @@
  ],
  "limits": [
   "A guest never grows, but the notes of the chip (the KV cache) get longer with each token. Step 4 says it.",
-  "The five thousandths of a second are calculated from the data sheet of the H100. The test results of steps 9, 10 and 13 are real runs of bench_stream.py against the practice server fake_server.py, which has no model inside. The numbers of step 6 and 8 are real runs with a small model on a laptop.",
-  "The two metrics in step 12 have the real names of vLLM, but the values are an example."
+  "The five thousandths of a second are calculated from the data sheet of the H100. The test results of steps 14, 15 and 20 are real runs of bench_stream.py against the practice server fake_server.py, which has no model inside. The numbers of steps 9 and 13 are real runs with a small model on a laptop.",
+  "The two metrics in step 19 have the real names of vLLM, but the values are an example.",
+  "The answers of steps 10 and 11 and the guessed words of steps 17 and 18 are made-up examples (labs/w11/trip_steps.py). In a real trip, a word can be a part of a word.",
+  "3,350 gigabytes in one second is the value of the data sheet (3.35 TB/s). 210 trips and 1,700 tokens are the best case: a real chip stays below."
  ],
- "poster": "9.5",
+ "poster": "14.5",
  "view": {
   "open": [
    1
@@ -37,35 +39,41 @@
    3
   ],
   "job": [
-   12,
-   14
+   19,
+   21
   ],
   "when": [
-   15
+   22
   ],
   "dos": [
-   16
+   23
   ],
   "where": [
    2,
-   12,
-   13,
-   14
+   19,
+   20,
+   21
   ],
   "hard": {
    "why the chip waits for its memory": [
     5,
-    6
-   ],
-   "why the free place goes to the next question at once": [
     7
    ],
+   "why a batch gives more tokens": [
+    8,
+    9
+   ],
+   "why the free place goes to the next question at once": [
+    10,
+    12
+   ],
    "what the knee is": [
-    9,
-    10
+    14,
+    15
    ],
    "what a cheaper trip is": [
-    11
+    16,
+    18
    ]
   }
  },
@@ -138,39 +146,143 @@
   },
   {
    "title": "What the chip waits for",
-   "picture": "A glass box with the memory and the weights, and a block with the math units. For each token, the weights travel to the math units again.",
+   "picture": "A glass box with the memory and the weights, and a block with the math units. For each token, the weights travel to the math units again. A small note: one trip, one token.",
    "lines": [
     "Look inside the chip. The memory holds the model: billions of numbers, the weights.",
     "The math units make the next token, a word or a part of a word.",
     "They have almost no room of their own. So for each token, all weights come from the memory again.",
-    "On a large server chip, this trip takes about five thousandths of a second for sixteen gigabytes.",
+    "You know this way from the lesson “Quantization”: one trip of all weights gives one token."
+   ],
+   "more": {
+    "3": 0.5
+   }
+  },
+  {
+   "title": "How long is one trip?",
+   "picture": "A calculation, row by row: 3,350 gigabytes in one second, divided by 16 gigabytes, is about 210 trips. Then one trip as a bar: 5 thousandths of a second. At the end: one user, at most 210 tokens in one second.",
+   "lines": [
+    "How long is one trip? Take a large server chip, and a model of sixteen gigabytes.",
+    "The memory of this chip can send three thousand three hundred fifty gigabytes in one second.",
+    "How many times can it send the full model in one second?",
+    "Divide by sixteen. That is about two hundred ten times.",
+    "So one trip takes about five thousandths of a second.",
+    "One trip gives one token to a user.",
+    "So one user gets at most two hundred ten tokens in one second."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 1.6,
+    "4": 1.0,
+    "5": 0.9,
+    "7": 0.6
+   }
+  },
+  {
+   "title": "Does faster math help?",
+   "picture": "Two bars for one token: the trip of 5 thousandths, and below it a very short bar for the math. The math bar gets half as long. The trip bar does not move, and the next token still starts after it.",
+   "lines": [
     "The math for one user is ready much faster. So most of the time, the math units wait.",
+    "Now buy a chip with math units that are two times as fast.",
+    "How many tokens does this user get now?",
+    "The same number. The trip still takes five thousandths of a second, and each token needs its trip.",
+    "So with this memory, only two things help one user: fewer bytes in each trip, or fewer trips.",
     "A chip with one user is like a bus with one guest: it works, but it is almost empty."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 1.7,
+    "4": 1.0,
+    "5": 0.5
+   }
   },
   {
    "title": "One trip for eight users",
-   "picture": "One user: one token for a trip. Then eight question blocks stand in the group, and one trip of the weights makes eight tokens.",
+   "picture": "One user: one token for a trip. Then eight question blocks stand in the group, and one trip of the weights makes eight tokens. Two numbers: 210 tokens in one second, then almost 1,700.",
    "lines": [
     "So let many users share one trip. This group is called a batch.",
     "The weights travel one time, and the math units use them for all eight questions.",
+    "Why does this work? The math units had almost nothing to do, so they have time for all eight.",
     "Eight tokens come out in almost the same time as one.",
+    "Calculate it for the large chip. Two hundred ten trips, and eight tokens from each one.",
+    "That is almost one thousand seven hundred tokens in one second.",
+    "And each user still gets one token from each trip, so nobody is slower.",
+    "This is the best case."
+   ],
+   "more": {
+    "3": 0.4,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "And on a laptop?",
+   "picture": "Two bars from a real run on a laptop: one user, then eight users with almost three times as many tokens. Beside them, the same price for one hour of the chip.",
+   "lines": [
+    "A real machine stays below this best case.",
     "We tried a small model on a laptop: with eight users, it made almost three times as many tokens.",
     "It is not eight times, because a laptop has fewer math units.",
     "And the chip costs the same for one hour, with one user or with eight."
-   ]
+   ],
+   "more": {
+    "2": 0.6
+   }
   },
   {
-   "title": "Do not wait for the longest answer",
-   "picture": "Two pictures with eight rows. On top, a fixed group: most places are empty while one long answer runs. Below, free places fill at once.",
+   "title": "A fixed group waits",
+   "picture": "Two rows, the two places, and a line of steps from 1 to 18. Group one: the first place works in step 1 and is empty for eight steps, the second one works for 9. Group two is the same. The empty places are grey. A sum: 9 + 9 = 18. Small note: our example.",
    "lines": [
     "Some answers have ten tokens, and others have three hundred.",
     "A simple server takes a fixed group, and waits until the longest answer is ready.",
-    "We ran forty answers in this way, with eight places. It took one thousand five hundred steps.",
+    "Do this one time by hand, with two places and four answers.",
+    "The answers need one, nine, one and nine tokens. And one step gives one token for each place.",
+    "The first group is one and nine. The short answer is ready after one step.",
+    "But its place now stays empty for eight steps, because the group waits for the long answer.",
+    "The second group is the same: nine more steps.",
+    "So all four answers are ready after eighteen steps."
+   ],
+   "more": {
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.8,
+    "7": 0.4,
+    "8": 1.0
+   }
+  },
+  {
+   "title": "Fill the free place at once",
+   "picture": "The same two rows. Place one: answer 1 in step 1, answer 3 in step 2, answer 4 from step 3 to 11. Place two: answer 2 from step 1 to 9. The end is at 11, and a grey line shows the old end at 18.",
+   "lines": [
+    "Now change one thing.",
     "A better server gives a free place to the next question after each step.",
+    "After step one, the first place is free. So the third answer goes in. It needs only one step.",
+    "After step two, this place is free again, and the last answer goes in. It needs nine steps.",
+    "After which step is it ready?",
+    "Two and nine is eleven. In the other place, the first long answer was ready after step nine.",
+    "So everything is ready after eleven steps, and not after eighteen.",
+    "The chip made the same twenty tokens. Only two places stayed empty, and not sixteen."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "5": 1.8,
+    "6": 0.8,
+    "7": 1.0
+   }
+  },
+  {
+   "title": "The same with forty answers",
+   "picture": "Two pictures with eight rows. On top, fixed groups: 1,500 steps with many empty places. Below, free places fill at once: 490 steps.",
+   "lines": [
+    "Then we ran forty answers with eight places.",
+    "The fixed groups took one thousand five hundred steps.",
     "The same forty answers took only four hundred ninety steps. This is called continuous batching.",
     "Server programs such as vLLM do this for you. So do not write this part yourself."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.8
+   }
   },
   {
    "title": "Two waits before the first word",
@@ -209,16 +321,56 @@
    ]
   },
   {
-   "title": "Make each trip cheaper",
-   "picture": "Two ways: the weights block gets a quarter of its size, and a small model guesses four words that the large model checks in one trip.",
+   "title": "A smaller model file",
+   "picture": "The weights block gets a quarter of its size. One trip as a bar gets shorter too.",
    "lines": [
     "You can also make the trips cheaper. Two ways help. The first way is a smaller model file.",
     "Each weight gets four bits, and not sixteen. This is called quantization.",
-    "So each trip brings only a quarter of the bytes. But test it: the answers can get a little worse.",
-    "The second way is fewer trips. A small model guesses the next four words.",
-    "Now all four are known, so the large model checks them in one trip, and keeps the right ones.",
-    "This helps most when few users are on the chip. With a full chip, the extra checks cost too much."
+    "So each trip brings only a quarter of the bytes. But test it: the answers can get a little worse."
    ]
+  },
+  {
+   "title": "Fewer trips: guess first",
+   "picture": "Three words as three trips, one after the other: each word waits for the one before it. Then a small model writes four words at once: your, payment, is, open. All four stand ready before one trip.",
+   "lines": [
+    "The second way is fewer trips. But why does each word need its own trip?",
+    "The model writes word three after word two. Without word two, it cannot begin.",
+    "So three words are three trips.",
+    "But if all the words are already there, the model can take them all in one trip.",
+    "So a small model guesses the next four words first. It is fast, because it has few weights.",
+    "Its guess is: your payment is open."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.4,
+    "3": 0.8,
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Then check the guesses",
+   "picture": "Two rows under each other. The small model: your, payment, is, open. The large model: your, payment, was. Two green ticks, then a red cross at is, and the fourth word goes grey. The result: your payment was, three words from one trip.",
+   "lines": [
+    "Now all four are known, so the large model checks them in one trip, and keeps the right ones.",
+    "In this trip, it calculates its own word for each place, and compares.",
+    "Place one: your. Place two: payment. Both are the same as the guess, so they stay.",
+    "Place three: the large model has the word was, but the guess says is. So it takes its own word.",
+    "The next guess was made for a text with the wrong word, so it is of no use. It goes out.",
+    "How many words did this one trip give?",
+    "Three: two good guesses, and one word of its own. Without the guesses, this needs three trips.",
+    "And the text does not change, because each word is the word of the large model.",
+    "This helps most when few users are on the chip. With a full chip, the extra checks cost too much."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.8,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 1.6,
+    "7": 1.0,
+    "8": 0.6
+   }
   },
   {
    "title": "The full job: read the server",
@@ -245,16 +397,21 @@
   },
   {
    "title": "The full job: repair the noon",
-   "picture": "Two more servers beside the first one, a load balancer in front, and an alert in the pull request.",
+   "picture": "Two more servers beside the first one, a load balancer in front, and an alert in the pull request. The questions go through the load balancer, one after the other to the next server.",
    "lines": [
     "Question three: what does he change? He compares three ways.",
     "More places make each word too slow. A smaller model file needs a new test of the answers.",
     "So he starts two more servers for the hours at noon.",
+    "In front of them stands a load balancer.",
+    "This program sends each question to a server with few users.",
     "With three servers, each one gets five or six users, and some places stay free.",
     "Question four: how does the team see this earlier the next time?",
     "He adds an alert. If a request waits in the line, the team gets a message.",
     "A teammate checks the test and the cost, and says yes. The next noon, the first word is fast."
-   ]
+   ],
+   "more": {
+    "5": 0.4
+   }
   },
   {
    "title": "When do you need this?",
@@ -292,5 +449,6 @@
     "Write down where the wait goes up. This is the knee of your server."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

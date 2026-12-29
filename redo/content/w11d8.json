@@ -3,7 +3,7 @@
  "title": "Inference optimization: how serving gets fast and cheap",
  "form": "one-video",
  "lead": "A support chat answers at once in the morning. At noon, the same question waits three seconds for its first word. Max, the developer, must find out what the question waits for, and which repair helps.",
- "minutes": 45,
+ "minutes": 55,
  "goal": "By the end, you can say what a slow answer waits for, find the limit of a server with a load test, and choose the right repair.",
  "guess": {
   "q": "One user gets a long reply from a self-hosted model on a big GPU. What mostly limits how fast the words appear?",
@@ -44,6 +44,10 @@
   {
    "term": "p95",
    "plain": "The time that 95% of requests beat. It shows how the slowest 1 in 20 requests feel."
+  },
+  {
+   "term": "Speculative decoding",
+   "plain": "A small model guesses the next tokens, and the large model checks all of them in one pass."
   }
  ],
  "sections": [
@@ -62,7 +66,7 @@
     1,
     4
    ],
-   "still": "2.6",
+   "still": "4.97",
    "try": {
     "title": "Measure TTFT and TPOT on local Ollama",
     "minutes": 5,
@@ -78,7 +82,7 @@
   {
    "h": "What the chip waits for",
    "q": "Why does a fast chip make only one token at a time?",
-   "body": "Decode is the work after the first token, and it waits for the memory. Prefill, the reading of the prompt, waits for the math units:\n\n| | Prefill | Decode |\n|---|---|---|\n| Tokens in one pass | Thousands: the prompt is known | One: token 6 needs token 5 |\n| Limit | The math units (compute-bound) | The memory bandwidth |\n\nMemory bandwidth is the number of bytes that a chip can read in one second. [The H100 page of NVIDIA](https://www.nvidia.com/en-us/data-center/h100/) lists 3.35 TB/s. Divide it by the size of the model, and you get the highest speed for one user:\n\n```text\n3.35 TB/s / 16 GB  = about 210 tokens per second   (8B model, 16 bits)\n400 GB/s / 4 GB    = about 100 tokens per second   (qwen3.5:4b on an M2 Max)\n```\n\nA real chip stays below this number. The same rule says what helps one user: fewer bytes for each token, or fewer trips.\n\nAn interviewer can ask why output tokens cost more than input tokens. This is the reason: the input shares one pass, and each output token needs its own.",
+   "body": "The chip waits for its memory. The memory holds the model: billions of numbers, the weights. The math units make the tokens, but they have almost no room of their own. So for each new token, all weights come from the memory again. Here, this is one trip.\n\n**How long is one trip?** Take a model with 8 billion weights. Each weight has 16 bits, which is 2 bytes, so the model has 16 GB. The number of bytes that a chip reads in one second is its memory bandwidth. [The H100 page of NVIDIA](https://www.nvidia.com/en-us/data-center/h100/) lists 3.35 TB/s, or 3,350 GB in one second:\n\n```text\ntrips   3,350 ÷ 16 = 209.4\n1 trip  1 ÷ 209.4  = 0.0048 s\n```\n\nSo one trip takes 0.0048 seconds, about 5 thousandths of a second (ms). One trip gives one token to a user. So one user gets at most 209 tokens in one second.\n\n**Does a faster chip help?** Change one thing at a time, and calculate again:\n\n| Change | One trip | Tokens for one user |\n|---|---|---|\n| None | 4.8 ms | 209 |\n| Math two times faster | 4.8 ms | 209 |\n| Half the bytes: 8 GB | 2.4 ms | 419 |\n\nThe second row changes nothing. The math for one user is ready early, and then it waits for the next weights. So only two things help one user: fewer bytes in each trip, or fewer trips.\n\n**Two phases, two limits.** The reading of the prompt is different, because all its tokens are already there. They share one trip, so there is much more math for each byte:\n\n| | Prefill: read the prompt | Decode: write the answer |\n|---|---|---|\n| Tokens in one trip | Thousands | One: token 6 needs token 5 |\n| Limit | The math units (compute-bound) | The memory bandwidth (memory-bound) |\n\nA real chip stays below these numbers. The rule also works for your own computer. An M2 Max reads 400 GB in one second, and `qwen3.5:4b` has about 4 GB. So its limit is about 100 tokens per second.\n\nAn interviewer can ask why output tokens cost more than input tokens. This is the reason: the input shares one trip, and each output token needs its own.",
    "refs": [
     {
      "title": "Splitwise: phase splitting for LLM inference (Patel et al., 2023)",
@@ -93,9 +97,9 @@
    ],
    "steps": [
     5,
-    5
+    7
    ],
-   "still": "5.6",
+   "still": "7.97",
    "try": {
     "title": "Find the decode ceiling of your Mac",
     "minutes": 4,
@@ -112,7 +116,7 @@
   {
    "h": "Many users in one batch",
    "q": "One user leaves most of the chip idle. How do you use the rest?",
-   "body": "A batch shares each pass among many users. A server can fill it in three ways:\n\n| Style | How it works |\n|---|---|\n| Static | A fixed group runs until the longest reply ends |\n| Dynamic | The server waits for a full batch or a time limit, as [NVIDIA Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html) does |\n| Continuous | After every step, finished requests leave and waiting requests join. [Orca](https://www.usenix.org/conference/osdi22/presentation/yu), a research system, introduced it. |\n\nSome posts, such as [the post of Anyscale](https://www.anyscale.com/blog/continuous-batching-llm-inference), say \"dynamic batching\" for continuous batching. Check which one a writer means.\n\nYou do not write this part yourself. These programs do it, as of December 2026:\n\n- **[vLLM](https://github.com/vllm-project/vllm/releases):** the usual choice for a server with many users.\n- **[SGLang](https://docs.sglang.io/):** it is strong when many prompts have the same start.\n- **`mlx_lm.server` on a Mac:** up to 32 requests in one batch by default.\n- **Ollama:** one machine and few users. It looks at the free memory and decides how many requests share a batch. `OLLAMA_NUM_PARALLEL` sets the number yourself.\n\nAll four speak the OpenAI API, so your own code stays the same.",
+   "body": "Many users share one trip. The weights come from the memory one time, and the math units use them for each user. This group of users is a batch.\n\n**Why does this work?** With one user, the math units mostly wait. So they have time for more users before the next weights arrive. Calculate the best case for the large chip:\n\n```text\n1 user   209.4 × 1 =   209\n8 users  209.4 × 8 = 1,675\n```\n\nThe chip makes eight times as many tokens per second, and each user still gets one token from each trip. The price of the chip for one hour is the same. A real machine stays below this, because the extra math also takes some time.\n\n**Try 1: a fixed group.** Answers do not have the same length. Take two places and four answers, A to D, with 1, 9, 1 and 9 tokens. In one step, each place makes one token. The group ends when its longest answer is ready. A dot is an empty place:\n\n```text\nplace 1  A........C........\nplace 2  BBBBBBBBBDDDDDDDDD\n```\n\nEach group takes 9 steps, so all answers are ready after 18 steps. A is ready after step 1, but its place then stays empty for 8 steps.\n\n**Try 2: fill the free place at once.** Change only this. After each step, a free place takes the next answer:\n\n```text\nplace 1  ACDDDDDDDDD\nplace 2  BBBBBBBBB..\n```\n\nA takes step 1, C takes step 2, and D takes steps 3 to 11. So all answers are ready after 11 steps, and not after 18. The chip makes the same 20 tokens. Try 1 has 36 places in its 18 steps, so 16 are empty. Try 2 has 22 places, so only 2 are empty.\n\nThese ways have names:\n\n| Name | How it works |\n|---|---|\n| Static batching | Try 1: a fixed group runs until the longest answer ends |\n| Dynamic batching | The server waits for a full group or a time limit, as [NVIDIA Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html) does |\n| Continuous batching | Try 2: after each step, a free place takes the next answer. [Orca](https://www.usenix.org/conference/osdi22/presentation/yu), a research system, introduced it |\n\nSome posts, such as [the post of Anyscale](https://www.anyscale.com/blog/continuous-batching-llm-inference), say \"dynamic batching\" for continuous batching. Check which one a writer means.\n\nYou do not write this part yourself. These programs do it, as of December 2026:\n\n- **[vLLM](https://github.com/vllm-project/vllm/releases):** the usual choice for a server with many users.\n- **[SGLang](https://docs.sglang.io/):** it is strong when many prompts have the same start.\n- `mlx_lm.server` on a Mac: up to 32 requests in one batch by default.\n- **Ollama:** one machine and few users. It looks at the free memory and decides how many requests share a batch. `OLLAMA_NUM_PARALLEL` sets the number yourself.\n\nAll four speak the OpenAI API, so your own code stays the same.",
    "refs": [
     {
      "title": "How continuous batching enables 23x throughput (Anyscale)",
@@ -126,37 +130,38 @@
     }
    ],
    "steps": [
-    6,
-    7
+    8,
+    12
    ],
-   "still": "7.6",
+   "still": "12.97",
    "try": {
-    "title": "Watch batching waste slots",
-    "minutes": 3,
+    "title": "Fill the free places on paper",
+    "minutes": 7,
     "steps": [
-     "Run `uv run python w11/batching_sim.py`.",
-     "In the file, change `[10, 20, 40, 300]` to `[40]`, so that every reply has the same length. Run it again.",
-     "Change it back."
+     "On paper, take two places and answers of 2, 6, 2 and 6 tokens. How many steps does a fixed group need, and how many does a refill need?",
+     "Save `w11/trip_steps.py` from The code. Change the line `ANSWERS` to `[2, 6, 2, 6]`, run `uv run python w11/trip_steps.py`, and read the third line. Then put the old answers back.",
+     "Save `w11/batching_sim.py` from The code. It does the same with 8 places and 40 answers. Run `uv run python w11/batching_sim.py`.",
+     "In this file, change `[10, 20, 40, 300]` to `[40]`, so that every answer has the same length. Run it again, and then change it back."
     ],
-    "expect": "First `static:  1500 steps, slots busy  22%, mean finish    900` and `continuous:   490 steps, slots busy  68%, mean finish    128`. With equal lengths, both lines show `200 steps, slots busy 100%`, because no slot waits for one long reply."
+    "expect": "The third line ends with `fixed groups 12 steps, refill 10 steps`. The fixed groups take 6 + 6 steps. With a refill, the first place does 2 + 2 + 6 = 10. The second program prints `static:  1500 steps, slots busy  22%, mean finish    900` and `continuous:   490 steps, slots busy  68%, mean finish    128`. With equal lengths, both lines show `200 steps, slots busy 100%`, because no place waits for a long answer."
    },
    "next": "The chip is well used. Why does a user still wait before the first word?"
   },
   {
    "h": "The line, or the prompt",
    "q": "The chip is well used. Why does a user still wait before the first word?",
-   "body": "Look at the numbers of the server to see which wait you have. vLLM shows them [at the address `/metrics`](https://docs.vllm.ai/en/latest/usage/metrics.html):\n\n| Metric | What it tells you |\n|---|---|\n| `vllm:num_requests_waiting` | Above 0: there is a line |\n| `vllm:num_requests_running` | How many requests share the batch now |\n| `vllm:kv_cache_usage_perc` | Near 1: the memory is full |\n\nIf the line is empty and the first token is still late, the prompt is long. Then these things help:\n\n- Send less text, for example three good chunks and not ten.\n- Turn on prefix caching. The server keeps the notes about the shared start of all prompts, and the next request skips this part. A vendor sells it to you as prompt caching (w03d6).\n- Put the text that is the same for all users at the start of the prompt.\n\nA long prompt can also slow down the other users in the batch. vLLM cuts such a prompt into parts and mixes them with the running answers. This is [chunked prefill](https://docs.vllm.ai/en/latest/configuration/optimization.html), and it is on by default when it is possible.",
+   "body": "The first token waits for two things. First, the question waits in the line for a free place. Then the model reads the full prompt (prefill). Look at the numbers of the server to see which wait you have. vLLM shows them [at the address `/metrics`](https://docs.vllm.ai/en/latest/usage/metrics.html):\n\n| Metric | What it tells you |\n|---|---|\n| `vllm:num_requests_waiting` | Above 0: there is a line |\n| `vllm:num_requests_running` | How many requests share the batch now |\n| `vllm:kv_cache_usage_perc` | Near 1: the memory is full |\n\nIf the line is empty and the first token is still late, the prompt is long. Then these things help:\n\n- Send less text, for example three good chunks and not ten.\n- Turn on prefix caching. The server keeps its notes (the KV cache) about the shared start of all prompts, and the next request skips this part. A vendor sells it to you as prompt caching (w03d6).\n- Put the text that is the same for all users at the start of the prompt.\n\nA long prompt can also slow down the other users in the batch. vLLM cuts such a prompt into parts and mixes them with the running answers. This is [chunked prefill](https://docs.vllm.ai/en/latest/configuration/optimization.html), and it is on by default when it is possible.",
    "refs": [],
    "steps": [
-    8,
-    8
+    13,
+    13
    ],
-   "still": "8.6",
+   "still": "13.97",
    "try": {
     "title": "Ollama against a batching server",
     "minutes": 6,
     "steps": [
-     "Run `BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:2b LEVELS=1,4 uv run python w11/bench_stream.py`.",
+     "Save `w11/bench_stream.py` from The code, and run `BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:2b LEVELS=1,4 uv run python w11/bench_stream.py`.",
      "In another tab, start `uv run mlx_lm.server --model mlx-community/Qwen3.5-2B-4bit --chat-template-args '{\"enable_thinking\": false}'`.",
      "Run `BASE_URL=http://127.0.0.1:8080/v1 MODEL=default_model LEVELS=1,4 uv run python w11/bench_stream.py`.",
      "For each server, compare tok/s at 1 user and at 4 users."
@@ -168,7 +173,7 @@
   {
    "h": "Find the knee",
    "q": "It is the line. How many users can one server take?",
-   "body": "Run a load test that adds users step by step, and stop when more users give no more tokens. This is the ramp:\n\n1. Write down your limits first, for example 0.5 seconds for the first token and 0.05 for each later one.\n2. Use prompts and answers with the length of your real ones.\n3. Send 1, 2, 4, 8, 16 and 32 users at the same time.\n4. For each level, write down p95 TTFT, p95 TPOT, tokens per second and errors.\n5. Count goodput: the answers per second that meet both limits. [DistServe](https://arxiv.org/abs/2401.09670) defines it this way.\n\nGoodput is a rate. The share of the answers in time is easier to read, so our table shows the share.\n\nOur practice server shows why one number is not enough. We ran it with 8 places and with 16, and sent 16 users:\n\n| | 8 places | 16 places |\n|---|---|---|\n| Tokens per second | 175 | 261 |\n| First token, middle value | 2.96 s | 0.28 s |\n| Later tokens, p95 | 47 ms | 59 ms |\n| Answers in time | 17% | 0% |\n\nThis server has no model inside, so the numbers show the form of the curve and not the speed of a real GPU. With 16 places, the throughput looks better, and still no answer meets the limit of 50 ms. With a limit of 60 ms, this choice is good. So your limits decide, and not the throughput.\n\nOn a real server, the memory also sets the number of places. The KV cache holds the notes about all tokens so far. Without it, the model must calculate them again for each new token. For an 8B model, 4,096 tokens need about 0.5 GB:\n\n```text\n80 GB memory - 16 GB weights = 64 GB for the notes\n64 GB / 0.5 GB per user      = about 120 users, at the most\n```\n\nFor larger tests, use [`vllm bench serve`](https://docs.vllm.ai/en/latest/cli/bench/serve/), which has `--max-concurrency` and `--goodput`, or [Locust](https://docs.locust.io/en/stable/what-is-locust.html).",
+   "body": "Run a load test that adds users step by step, and stop when more users give no more tokens. This is the ramp:\n\n1. Write down your limits first, for example 0.5 seconds for the first token and 0.05 for each later one.\n2. Use prompts and answers with the length of your real ones.\n3. Send 1, 2, 4, 8, 16 and 32 users at the same time.\n4. For each level, write down p95 TTFT, p95 TPOT, tokens per second and errors.\n5. Count goodput: the answers per second that meet both limits. [DistServe](https://arxiv.org/abs/2401.09670) defines it this way.\n\nGoodput is a rate. The share of the answers in time is easier to read, so our table shows the share.\n\nOur practice server shows why one number is not enough. We ran it with 8 places and with 16, and sent 16 users:\n\n| | 8 places | 16 places |\n|---|---|---|\n| Tokens per second | 175 | 261 |\n| First token, middle value | 2.96 s | 0.28 s |\n| Later tokens, p95 | 47 ms | 59 ms |\n| Answers in time | 17% | 0% |\n\nThis server has no model inside, so the numbers show the form of the curve and not the speed of a real GPU. With 16 places, the throughput looks better, and still no answer meets the limit of 50 ms. With a limit of 60 ms, this choice is good. So your limits decide, and not the throughput.\n\nOn a real server, the memory also sets the number of places. The KV cache holds the notes about all tokens so far. Without it, the model must calculate them again for each new token. For an 8B model, 4,096 tokens need about 0.54 GB, and the GPU has 80 GB:\n\n```text\nfor the notes  80 - 16 = 64 GB\nusers          64 ÷ 0.54 = 118\n```\n\nSo at most about 118 users fit, and a real server also needs memory for itself.\n\nFor larger tests, use [`vllm bench serve`](https://docs.vllm.ai/en/latest/cli/bench/serve/), which has `--max-concurrency` and `--goodput`, or [Locust](https://docs.locust.io/en/stable/what-is-locust.html).",
    "refs": [
     {
      "title": "DistServe: disaggregating prefill and decoding for goodput (Zhong et al., 2024)",
@@ -182,15 +187,15 @@
     }
    ],
    "steps": [
-    9,
-    10
+    14,
+    15
    ],
-   "still": "9.6",
+   "still": "15.97",
    "try": {
     "title": "Find the knee of a pretend GPU",
     "minutes": 5,
     "steps": [
-     "Start `uv run python w11/fake_server.py` in one terminal tab. It has 8 batch slots.",
+     "Save `w11/fake_server.py` from The code, and start `uv run python w11/fake_server.py` in one terminal tab. It has 8 batch slots.",
      "In another tab, run `LEVELS=1,4,8,16 uv run python w11/bench_stream.py`.",
      "Find the level where p95 TTFT jumps and `ok %` falls."
     ],
@@ -201,7 +206,7 @@
   {
    "h": "Cheaper trips",
    "q": "How can each token need less work?",
-   "body": "Make the model smaller, or let a cheap guesser write ahead. There are three ways to a smaller model:\n\n- **Quantization:** fewer bits for each weight (w11d2).\n- **Distillation:** a small model learns to copy a big one. [DistilBERT](https://arxiv.org/abs/1910.01108) was 40% smaller and 60% faster, and kept 97% of the language skill.\n- **Pruning:** cut the parts that matter least, then train for a short time. [Minitron](https://arxiv.org/abs/2407.14679) made 8B and 4B models from a 15B model.\n\nThe guesses have the name speculative decoding. [Leviathan et al.](https://arxiv.org/abs/2211.17192) got answers 2 to 3 times faster, with the same text as before. The guesser can be a small model of the same family. It can also be a simple search: it finds the last words again in the prompt, and copies what came next. The large model keeps all guesses up to the first wrong one, writes its own word there, and throws the rest away. This is good for a summary or a code change, because most of the answer already stands in the prompt.\n\nIf the guesser is slow and often wrong, the server gets slower. So test with your own prompts and with many users.",
+   "body": "The calculation of the trip shows two ways: fewer bytes in each trip, or fewer trips.\n\n**Fewer bytes.** Give each weight 4 bits, and not 16. The model of 16 GB then has 4 GB, so one trip brings a quarter of the bytes. So the chip makes 3,350 ÷ 4 = 838 trips in one second, and not 209. The answers can get a little worse, so test them. There are three ways to a smaller model:\n\n- **Quantization:** fewer bits for each weight (w11d2).\n- **Distillation:** a small model learns to copy a big one. [DistilBERT](https://arxiv.org/abs/1910.01108) was 40% smaller and 60% faster, and kept 97% of the language skill.\n- **Pruning:** cut the parts that matter least, then train for a short time. [Minitron](https://arxiv.org/abs/2407.14679) made 8B and 4B models from a 15B model.\n\n**Fewer trips.** Word 3 comes after word 2, so the model cannot begin word 3 before word 2 is there. Three words are three trips. But in a prompt, all words are already there, and the model takes them all in one trip. So a small model guesses the next words first. It is fast, because it has few weights. Then the large model checks all guesses in one trip. For each place, it calculates its own word from the words before that place:\n\n```text\nplace guess   own word result\n1     your    your     keep\n2     payment payment  keep\n3     is      was      take \"was\"\n4     open    -        drop it\n```\n\nWhy is the last guess of no use? It comes after \"is\", and \"is\" is wrong. So this one trip gives three words: two good guesses, and one word of the large model. Without the guesses, three words need three trips. In a real model, these pieces are tokens.\n\nThis is **speculative decoding**. Each word that stays is the word of the large model, so the text does not change. [Leviathan et al.](https://arxiv.org/abs/2211.17192) got answers 2 to 3 times faster with it.\n\nThe guesser can be a small model of the same family. It can also be a simple search: it finds the last words again in the prompt, and copies what came next. This is good for a summary or a code change, because most of the answer already stands in the prompt.\n\nThe checks need math, and a wrong guess is lost work. With one user, the math units have time for this. With a full batch, they do not, and the server can get slower. So test with your own prompts and with many users.",
    "refs": [
     {
      "title": "Fast inference from transformers via speculative decoding (Leviathan et al.)",
@@ -215,32 +220,34 @@
     }
    ],
    "steps": [
-    11,
-    11
+    16,
+    18
    ],
-   "still": "11.6",
+   "still": "18.97",
    "try": {
-    "title": "Benchmark tokens per second across sizes",
-    "minutes": 5,
+    "title": "Check a guess, then measure three sizes",
+    "minutes": 7,
     "steps": [
-     "Run `MODEL=qwen3.5:0.8b uv run python w11/ttft_local.py`. You pulled this model in w11d2.",
+     "In `w11/trip_steps.py`, the line `GUESS` has the word `payment`. Change it to `bill`. On paper: how many words does the trip give now?",
+     "Run `uv run python w11/trip_steps.py`, read the last line, and put `payment` back.",
+     "Save `w11/ttft_local.py` from The code, if you do not have it. Run `MODEL=qwen3.5:0.8b uv run python w11/ttft_local.py`. You pulled this model in w11d2.",
      "Run it with `MODEL=qwen3.5:4b`, then with `MODEL=qwen3.5:9b`.",
      "Put the three TPOT values next to the three sizes from `ollama list`."
     ],
-    "expect": "TPOT grows with the size of the model, roughly in line with the bytes that each decode step reads. The 0.8B model is several times faster than the 9B model. Quantization works the same way: fewer bytes, faster steps."
+    "expect": "The last line is `one trip with guesses gives 2 words: your payment`. Place 2 is the first wrong guess, so everything after it goes out. TPOT grows with the size of the model, roughly in line with the bytes that each decode step reads. The 0.8B model is several times faster than the 9B model. Quantization works the same way: fewer bytes, faster steps."
    },
    "next": "You know all ways. Which one repairs the noon?"
   },
   {
    "h": "Choose the repair",
    "q": "You know all ways. Which one repairs the noon?",
-   "body": "Start from the wait that you measured, and take the repair in the same row:\n\n| What you see | Repair |\n|---|---|\n| Requests wait, memory has room | More places: `--max-num-seqs` in vLLM |\n| Requests wait, memory is full | A smaller model file, or a shorter limit for the context |\n| Requests wait, later tokens are at the limit | More servers behind a load balancer |\n| Nobody waits, first token is late | Shorter prompts, prefix caching |\n| Later tokens are slow with few users | A smaller file, or guesses |\n\nMax has the third row. The words are still good at 47 ms, but his limit is 50 ms, so more users in one batch do not fit. Before he asks for money, he calculates the price for a million tokens. The price is an example, and the 175 tokens per second come from our practice server with 8 users:\n\n```text\none GPU                      $3 per hour\n175 tokens/s x 3,600         = 630,000 tokens per hour\n$3 / 0.63 million            = about $4.76 per million tokens\nat 25% average load          = about $19 per million tokens\n```\n\nAn idle server costs the same as a busy one. So he starts the two extra servers only for the hours at noon. A new server needs some minutes to load the model, so it must start before noon.\n\nFor the alert, give the rule a short time, such as 30 seconds. A line of one second is normal and no reason to wake somebody.",
+   "body": "Start from the wait that you measured, and take the repair in the same row:\n\n| What you see | Repair |\n|---|---|\n| Requests wait, memory has room | More places: `--max-num-seqs` in vLLM |\n| Requests wait, memory is full | A smaller model file, or a shorter limit for the context |\n| Requests wait, later tokens are at the limit | More servers behind a load balancer |\n| Nobody waits, first token is late | Shorter prompts, prefix caching |\n| Later tokens are slow with few users | A smaller file, or guesses |\n\nMax has the third row. The words are still good at 47 ms, but his limit is 50 ms, so more users in one batch do not fit. Before he asks for money, he calculates the price for a million tokens. One GPU costs $3 per hour. The first line below is for one hour, and the prices are for one million tokens. The last line is for a server with 25% of the load. The price of the GPU is an example, and the 175 tokens per second come from our practice server with 8 users:\n\n```text\ntokens   175 × 3,600 = 630,000\nprice    $3 ÷ 0.63   = $4.76\n25% load $4.76 × 4   = $19\n```\n\nAn idle server costs the same as a busy one. So he starts the two extra servers only for the hours at noon. A new server needs some minutes to load the model, so it must start before noon.\n\nFor the alert, give the rule a short time, such as 30 seconds. A line of one second is normal and no reason to wake somebody.",
    "refs": [],
    "steps": [
-    12,
-    14
+    19,
+    21
    ],
-   "still": "14.7",
+   "still": "21.97",
    "next": "When is this your job, and when is it the job of a vendor?"
   },
   {
@@ -260,10 +267,10 @@
     }
    ],
    "steps": [
-    15,
-    17
+    22,
+    24
    ],
-   "still": "17.6",
+   "still": "24.97",
    "next": "You can now find the knee of a server and say what limits it. In w11d10, you build the attention and the KV cache of these pages by hand."
   }
  ],
@@ -304,6 +311,12 @@
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w11/trip_steps.py",
+   "src": "# w11/trip_steps.py\n\"\"\"Fast serving by hand: the time of one memory trip, places that fill again, and guessed words.\nRun: uv run python w11/trip_steps.py\n\"\"\"\nMEMORY_GB_PER_S, MODEL_GB = 3_350, 16      # data sheet of the H100; 8 billion weights with 16 bits\nANSWERS = [1, 9, 1, 9]                     # our example: the tokens of four answers\nGUESS = [\"your\", \"payment\", \"is\", \"open\"]  # our example: the small model writes these words\nOWN = [\"your\", \"payment\", \"was\", None]     # the word of the large model at each place\n\n\ndef trips_per_second():\n    return MEMORY_GB_PER_S / MODEL_GB\n\n\ndef fixed_groups(answers, places):\n    \"\"\"Each group runs until its longest answer is ready.\"\"\"\n    return sum(max(answers[i:i + places]) for i in range(0, len(answers), places))\n\n\ndef refill(answers, places):\n    \"\"\"After each step, a free place takes the next answer.\"\"\"\n    queue, running, steps = list(answers), [], 0\n    while queue or running:\n        while queue and len(running) < places:\n            running.append(queue.pop(0))\n        steps += 1\n        running = [left - 1 for left in running if left > 1]\n    return steps\n\n\ndef check(guess, own):\n    \"\"\"Keep the guesses up to the first wrong one, and there take the word of the large model.\"\"\"\n    kept = []\n    for small, large in zip(guess, own):\n        kept.append(large)\n        if small != large:\n            break\n    return kept\n\n\nif __name__ == \"__main__\":\n    n = trips_per_second()\n    print(f\"one trip: {1000 / n:.1f} thousandths of a second, {n:.0f} trips in one second\")\n    print(f\"tokens in one second: one user {n:.0f}, eight users {8 * n:,.0f}\")\n    print(f\"answers {ANSWERS}, two places: fixed groups {fixed_groups(ANSWERS, 2)} steps, refill {refill(ANSWERS, 2)} steps\")\n    words = check(GUESS, OWN)\n    print(f\"one trip with guesses gives {len(words)} words: {' '.join(words)}\")\n",
+   "run": "uv run python w11/trip_steps.py"
+  },
   {
    "lang": "python",
    "title": "w11/fake_server.py",
@@ -365,9 +378,9 @@
  },
  "recap": [
   "Prefill reads the prompt in one pass and is compute-bound. It sets most of TTFT.",
-  "Decode writes one token per pass, reads the weights again each time, and is bound by memory bandwidth.",
+  "Decode reads all weights again for each token. So one user gets at most the bandwidth divided by the model size: 3,350 ÷ 16 = 209 tokens per second.",
   "Measure TTFT, TPOT, p95 latency and goodput under a ramp of load. Numbers from a single user hide the queue.",
-  "A cheaper model: quantize, distill or prune to read fewer bytes. Draft and verify to take fewer steps.",
+  "A cheaper model: quantize, distill or prune to read fewer bytes. Guess and check to take fewer trips.",
   "A cheaper service: continuous batching, prefix caching, and a second server when the later tokens are at the limit.",
   "The cost per million tokens is the GPU price per hour, divided by the good tokens per hour."
  ],
@@ -404,6 +417,17 @@
    ],
    "answer": 3,
    "why": "Flat throughput with a rising wait in the queue means that the batch is full. Extra users only wait, and goodput drops."
+  },
+  {
+   "q": "A server has two places. Four answers need 2, 6, 2 and 6 tokens, and each step gives one token for each place. How many steps do fixed groups need, and how many does continuous batching need?",
+   "options": [
+    "16 and 10",
+    "12 and 10",
+    "16 and 12",
+    "12 and 8"
+   ],
+   "answer": 1,
+   "why": "Each fixed group takes 6 steps, so two groups take 12. With continuous batching, one place does 2 + 2 + 6 = 10 steps, and the other place is ready after 6."
   }
  ],
  "deeper": {
