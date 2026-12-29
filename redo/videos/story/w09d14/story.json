@@ -24,9 +24,11 @@
   ]
  ],
  "limits": [
-  "Victor knows food, so he sees a wrong amount of salt. The check sees only that a value has a source. Steps 4 and 11 say it.",
+  "Victor knows food, so he sees a wrong amount of salt. The check sees only that a value has a source. Steps 4 and 13 say it.",
   "A circle, a price limit and a time limit have no partner in the recipe. Their steps show the real thing.",
-  "The bill, the accounts and the prices of the tools are examples. The plans, counts and times come from runs of a small model (qwen3.5:4b) on our computer."
+  "The bill, the accounts and the prices of the tools are examples. The plans, counts and times come from runs of a small model (qwen3.5:4b) on our computer.",
+  "The three steps of the rounds and of the circle are a part of the plan of Victor (labs/w09/plan_rounds.py). The circle is made on purpose: no model wrote it. The page shows the same method with the smaller plan of its lab.",
+  "The counts 17 and 3, 10 and 10 come from .work/story/w09d14/facts/plan.py: 20 runs with the seeds 0 to 19, counted again. flow/run_plans.py on the page has another prompt, and gives 9, 9 and 2."
  ],
  "poster": "6.4",
  "view": {
@@ -37,20 +39,20 @@
    3
   ],
   "job": [
-   12,
-   14
+   14,
+   16
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "where": [
    2,
-   12,
    14,
-   15
+   16,
+   17
   ],
   "hard": {
    "how code sees a gap in a plan": [
@@ -58,13 +60,15 @@
     6
    ],
    "how the order comes from the references": [
-    7
+    7,
+    8
    ],
    "why a circle can never start": [
-    9
+    10,
+    11
    ],
    "why a value with a source can still be wrong": [
-    11
+    13
    ]
   }
  },
@@ -102,7 +106,7 @@
   },
   {
    "title": "Seventeen of twenty",
-   "picture": "Victor, an issue on GitHub, and the terminal with the result of twenty runs.",
+   "picture": "Victor, an issue on GitHub, and the terminal with the result of twenty runs. The terminal shows only the two results (17 and 3). It does not show the command run_plans.py --runs 20: this program of the page has another prompt and gives other counts.",
    "lines": [
     "Victor is a developer, and this app is his work.",
     "He gives the request of the customer to the same small model, twenty times.",
@@ -163,35 +167,86 @@
    "picture": "The same dominoes in a wrong order: the receipt is first. The arrows show what each step waits for, and the receipt moves to the last place.",
    "lines": [
     "The arrows show one more thing: the order.",
-    "In one of our tests, the model wrote the receipt in the first place.",
+    "In one of our tests, we put the receipt in the first place.",
     "The receipt needs the payment, so it cannot be first. But the plan is still good.",
     "Your code takes the first step that has all its values, and puts it in the new row.",
-    "Then it looks again, until no step is left. The receipt comes last.",
-    "The name of this method is topological sort."
+    "Then it looks again, until no step is left. The receipt comes last."
    ]
   },
   {
+   "title": "Three rounds by hand",
+   "picture": "Three dominoes in the wrong order: receipt, payment, bill. Under each one a small sign, yes or no. Round 1: no, no, yes: the bill moves to the new row. Round 2: no, yes: the payment moves. Round 3: yes: the receipt moves. The name comes at the end.",
+   "lines": [
+    "Do this one time by hand, with three steps in this order: the receipt, the payment, the bill.",
+    "In each round, ask each step one question: are all your values there?",
+    "Round one. The receipt needs the payment: no. The payment needs the bill: no.",
+    "The step for the bill needs no other step. It says yes, so it goes first.",
+    "Round two. The receipt still says no. What does the payment say now?",
+    "Yes, because the bill is there. So the payment is second.",
+    "Round three. The receipt has its payment, and it goes last.",
+    "The order in the text was wrong, but the arrows gave the right one.",
+    "The name of this method is topological sort."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 1.6,
+    "6": 0.8,
+    "7": 0.7,
+    "9": 0.8
+   }
+  },
+  {
    "title": "Four problems",
-   "picture": "A table with four problems and one small example for each. Below, the sum of the costs against the limit.",
+   "picture": "A table with four problems and one small example for each. Below, the sum of the costs against the limit. The two costs belong to the plan of Victor: find the bill 4 cents, send the receipt 2 cents, the other four steps 0.",
    "lines": [
     "The check looks for four problems, and each one stops the plan.",
     "One: a step reads a value that nobody gives, such as the new account.",
     "Two: a step reads from another step, and this step is not in the plan.",
     "Three: some steps wait for each other in a circle.",
     "Four: the plan costs too much. Each tool has a top price, so your code can add them first.",
-    "Four cents and two cents are six cents. The limit is five, so no step runs."
-   ]
+    "In the plan of Victor, only two steps cost money: four cents for the bill, two for the receipt.",
+    "Four and two are six cents. The limit is five, so no step runs."
+   ],
+   "more": {
+    "6": 0.4
+   }
   },
   {
    "title": "Steps in a circle",
-   "picture": "Three dominoes in a circle. Each one has an arrow to the next one, and none of them can start.",
+   "picture": "The three dominoes of the rounds, now in a circle: bill, receipt, payment. Each one has an arrow to the next one, and none of them can start.",
    "lines": [
     "The circle is the hardest one to see, because each step looks good alone.",
-    "The balance waits for the message, the message waits for the payment request.",
-    "And the payment request waits for the balance. So no step can be first.",
-    "Your code finds it this way: it follows the arrows, and it comes back to a step that it knows.",
+    "Take the same three steps, and change one value. The bill step now reads from the receipt.",
+    "The receipt waits for the payment, and the payment waits for the bill.",
+    "And the bill waits for the receipt. So no step can be first."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.8
+   }
+  },
+  {
+   "title": "A round with no yes",
+   "picture": "The same three dominoes with their signs. Round 1: no, no, no. The new row stays empty. Then a light follows the arrows: bill, receipt, payment, bill, and the second bill lights up red. The error: bill -> receipt -> payment -> bill.",
+   "lines": [
+    "Ask the same question in rounds. The receipt says no, the payment says no, the bill says no.",
+    "What does round two give?",
+    "The same three answers, because no new value came. So it stays like this for ever.",
+    "This is the sign of a circle: some steps are left, and not one of them can start.",
+    "No other order repairs it. One arrow must change.",
+    "To find the circle, your code follows the arrows: bill, receipt, payment, and bill again.",
+    "The first name comes a second time, so the way is closed.",
     "The error names the full way, so everybody can see which arrow to change."
-   ]
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 1.5,
+    "3": 0.7,
+    "4": 0.8,
+    "6": 0.6
+   }
   },
   {
    "title": "All problems in one message",
@@ -290,5 +345,6 @@
     "Then ask at each later step: where does each value come from?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

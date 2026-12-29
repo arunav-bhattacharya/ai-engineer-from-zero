@@ -1,4 +1,4 @@
-/* Steps 12 to 17: the full job in four questions, when to check, dos and don'ts, the whole picture. */
+/* Steps 14 to 19: the full job in four questions, when to check, dos and don'ts, the whole picture. */
 (function () {
   var k = KIT, S = k.S, t = k.v9, w = k.work, v = k.studio, d = k.d3, L = k.when, C = k.tokd, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, KP = w.KP, B = w.B, BLUE = '#8DA3C4', VIO = '#84749B', PX = 566, PW = 618, z = [0, 0];
   var none = function (P) { return Object.assign({}, P, { o: 0 }); }, tiny = function (P) { return Object.assign({}, P, { s: .001 }); }, put = function (id, y, P) { v.move(id, false, [[0, y ? P : none(P)]]); };
@@ -17,8 +17,8 @@
   }
   var DONE = { q: z, a: z };
 
-  // step 12: the check stands before the run
-  S[12] = function () {
+  // step 14: the check stands before the run
+  S[14] = function () {
     var s = list([{ now: ['1@where'], q: [1, '@where'], a: [2, '@before'].slice(0, 0).concat([2, '@between']) }, { now: ['5@who'], q: [5, '@who'], a: [5, '@customer'] }, {}, {}]), l = function (y, i, a, o, c) { return w.src(PX + 12, y, PW - 24, i, a, o, c); };
     s += w.ide(PX, 106, PW, 196, 'assistant.py', { on: 0 }, 'the bill app') + l(180, 21, 'plan = ask_model(request)', { on: 0, now: ['2@model'] }) + l(216, 22, 'steps = check(plan, TOOLS)', { on: 2, now: ['2@between', '2@full'], wait: '@goes' }, 'add') + l(252, 23, C.k('for') + ' step ' + C.k('in') + ' steps: run(step)', { on: 0, now: ['2@first'] });
     s += w.ide(PX, 322, PW, 158, 'check.py', { on: 3, now: [], wait: 0 }, 'one function') + l(396, 40, 'problems = gaps + unknown + circles + costs', { on: 3, now: ['3@collects'], wait: '@collects' }) + l(434, 41, C.k('if') + ' problems: ' + C.k('raise') + ' PlanRejected(problems)', { on: 3, now: ['3@error'], wait: '@raises' });
@@ -27,9 +27,9 @@
     return { s: s, dy: 2 };
   };
 
-  // step 13: five blocks run from the left to the right. The balance is silent, two times
-  S[13] = function () {
-    var s = list([DONE, DONE, { now: ['1@silent', '1@answer'].slice(1), q: [1, '@what'], a: [4, '@reads'] }, {}]), N = ['Bill', 'Old', 'Cancel', 'Balance', 'Pay'], x = function (i) { return 622 + i * 126; }, Y = 300, P = function (i, m) { return Object.assign({ x: x(i), y: Y, rx: -10, ry: -9 }, m); }, OLD = { x: 875, y: 176, rx: -10, ry: -9 }, SLOT = [0, 1, 3, 2, 4];
+  // step 15: five blocks run from the left to the right. The balance is silent, two times
+  S[15] = function () {
+    var s = list([DONE, DONE, { now: ['1@answer'], q: [1, '@what'], a: [4, '@reads'] }, {}]), N = ['Bill', 'Old', 'Cancel', 'Balance', 'Pay'], x = function (i) { return 622 + i * 126; }, Y = 300, P = function (i, m) { return Object.assign({ x: x(i), y: Y, rx: -10, ry: -9 }, m); }, OLD = { x: 875, y: 176, rx: -10, ry: -9 }, SLOT = [0, 1, 3, 2, 4];
     s += part(label(875, 392, 'Limit: 0.5 seconds'), { on: 2, off: 4, now: ['2@limit'], wait: '@limit' }) + part(label(875, 392, 'First read, then change'), { on: 4, now: ['4@reads', '4@first'], wait: '@rule' });
     s += w.card(PX, 440, 302, ['Order of the model', 'The old payment is gone'], { on: 3, now: ['3@gone'], wait: '@gone' }, BAD) + w.card(PX + 316, 440, 302, ['Read first', 'The old payment is there'], { on: 5, now: ['5@old', '5@there'], wait: '@old' }, GREEN);
     s += w.card(PX, 548, 302, ['Payment silent?', 'Look at the bank first'], { on: 6, now: ['6@payment', '6@bank'], wait: '@payment' }, NAVY) + w.card(PX + 316, 548, 302, ['Cancel last', 'After the new payment'], { on: 7, now: ['7@cancel', '7@wait'], wait: '@cancel' }, GREEN);
@@ -46,10 +46,11 @@
     }) };
   };
 
-  // step 14: seven cases, the pull request
-  S[14] = function () {
-    var s = list([DONE, DONE, DONE, { now: ['1@how'], q: [1, '@how'], a: [2, '@test'] }]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); }, R = ['PASS  unbound input', 'PASS  unknown step', 'PASS  cycle', 'PASS  excess cost'];
-    s += w.term(PX, 106, PW, 268, 'Terminal', { on: 2, now: ['2@writes'], wait: '@writes' }) + l(180, '$ python -m flow.selfcheck flow.check', { on: 2, wait: '@writes' }) + R.map(function (q, i) { return l(216 + i * 34, q, { on: 2, now: ['2@problem'], wait: L(2, '@problem', 0) + i * 160 }); }).join('') + l(354, 'flow.check: 7 of 7 cases pass', { on: 3, now: ['3@stop'], wait: '@stop' });
+  // step 16: seven cases, the pull request
+  S[16] = function () {
+    k.dir = 'bill-app';
+    var s = list([DONE, DONE, DONE, { now: ['1@how'], q: [1, '@how'], a: [2, '@test'] }]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); }, R = ['PASS  cycle', 'PASS  unknown step', 'PASS  unbound input', 'PASS  excess cost'];
+    s += w.term(PX, 106, PW, 274, 'Terminal, output shortened', { on: 2, now: ['2@writes'], wait: '@writes' }) + l(170, '$ uv run python -m \\', { on: 2, wait: '@writes' }) + l(202, '    flow.selfcheck flow.check', { on: 2, wait: '@writes' }) + R.map(function (q, i) { return l(234 + i * 30, q, { on: 2, now: ['2@problem'], wait: L(2, '@problem', 0) + i * 160 }); }).join('') + l(355, 'flow.check: 7 of 7 cases pass', { on: 3, now: ['3@stop'], wait: '@stop' });
     // the state of the pull request: Open, then Merged at "goes live"
     var pill = function (q, c, n, o) { var x = PX + PW - 16 - n; return part('<g class="own"><rect x="' + x + '" y="400" width="' + n + '" height="32" rx="16" fill="' + c + '"/>' + k.real.pull(x + 20, 416, '#fff') + '<text x="' + (x + 36) + '" y="423" style="font-size:20px;font-weight:600;fill:#fff">' + q + '</text></g>', KP(o)); };
     s += w.pr(PX, 388, PW, 184, 'Check the full plan first', 415, { on: 4, now: ['4@pull'], wait: '@pull' }).replace(/<rect [^>]*height="32" rx="16"[^>]*>[\s\S]*?Open<\/text>/, '') + w.row(PX, 474, PW, 'Tests', '7 of 7', { on: 4, now: ['4@shows'], wait: '@shows' }, w.G) + w.row(PX, 512, PW, 'Time of the check', 'under 1 ms', { on: 5, now: ['5@millisecond'], wait: '@no' }, w.G) + pill('Open', '#1F883D', 100, { on: 4, off: '6@live', wait: '@pull' }) + pill('Merged', '#8250DF', 122, { on: 6, wait: '@live' }) + w.approved(PX + 20, 549, 'Nina approved these changes', { on: 6, wait: '@live' });
@@ -57,8 +58,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 15: four questions, each with its answer
-  S[15] = function () {
+  // step 17: four questions, each with its answer
+  S[17] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, H = 122;
     [['Can a step delete, pay or send?', 'It has no way back', 'Check the full plan first', 'Before the first step', 2, '@delete', '@check', GREEN], ['Does a deploy stop the old version?', 'A workflow is a plan too', 'Check its values first', 'Then turn the old one off', 3, '@deploy', '@values', GREEN], ['Does the plan only read?', 'Nothing gets lost', 'Check at each step', 'This is enough', 4, '@only', '@enough', NAVY], ['Is the order always the same?', 'The same steps each time', 'Write it in code', 'No plan from a model', 5, '@same', '@write', NAVY]].forEach(function (r, i) {
       var y = 112 + i * H, b = i ? 1 : 0, g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
@@ -67,8 +68,8 @@
     return { s: s, dy: 8 };
   };
 
-  // step 16: two columns. Each rule has its reason under it
-  S[16] = function () {
+  // step 18: two columns. Each rule has its reason under it
+  S[18] = function () {
     var s = '', W = 532, X = [85, 652], Y = 116, HD = 56, H = 138, D = [['Do', '#E3EFE3', [['Check the full plan first', 'A later check comes too late', 2, '@check', '@later'], ['Put the steps that read first', 'They can stop, nothing is lost', 3, '@put', '@stop'], ['Give each step a time limit', 'The error names the silent step', 4, '@time', '@error']]],
       ['Do not', '#F6E9E3', [['Trust the order in the text', 'The references show the order', 5, '@trust', '@references'], ['Let the model invent a number', 'Ask the person who knows it', 6, '@invent', '@ask'], ['Run a saved plan with no check', 'A tool can change', 7, '@saved', '@change']]]];
     D.forEach(function (c, j) {
@@ -81,8 +82,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 17: the dominoes of the opening. The check goes along the row first, then they fall, up to the last one
-  S[17] = function () {
+  // step 19: the dominoes of the opening. The check goes along the row first, then they fall, up to the last one
+  S[19] = function () {
     // the plan as a straight row: the check reads it, the steps that only read go first, and then the steps run one after the other
     var s = '', N = ['Find bill', 'Find old', 'Cancel', 'Balance', 'Pay', 'Receipt'], SL = [0, 1, 4, 2, 3, 5], P = function (i, m) { return Object.assign({ x: 172 + i * 187, y: 380, rx: -10, ry: -6 }, m); };
     s += w.card(85, 112, 236, ['The model', 'writes a plan'], { on: 2, now: ['2@model', '2@plan'], wait: '@model' }, VIO) + part(label(0, 236, 'The check reads it', null, { left: 85 }), { on: 2, now: ['2@check'], wait: '@check' });
