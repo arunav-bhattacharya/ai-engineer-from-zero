@@ -1,7 +1,7 @@
 {
  "id": "w08d3",
  "title": "The agent loop",
- "minutes": 40,
+ "minutes": 45,
  "goal": "By the end, you can write an agent loop by hand, limit a run, check its answer in code, and say when a job needs no loop.",
  "guess": {
   "q": "A small model must read a payment and then a bill, to say how much is due. The loop ended normally in all 30 runs. In how many runs did the model invent the amount?",
@@ -48,7 +48,7 @@
     1,
     3
    ],
-   "still": "2.98",
+   "still": "3.97",
    "refs": [],
    "body": "The model picks the steps, one at a time, from the result of the step before. You can see this in every session of a coding agent such as Claude Code: its screen shows the actions one by one.\n\nA script cannot do this job. To write a script, you must know the steps, and here each step depends on the one before:\n\n| The step | What only this step can tell |\n|---|---|\n| Run the tests | The name of the file with the fault |\n| Read the file | The line to change |\n| Change the line, run the tests again | If you need one more try |\n\nYou meet the same kind of job in three places:\n\n- **In your terminal or editor.** Each coding agent is such a loop around a model.\n- **In your own app.** An assistant looks up a payment, and only then it knows which bill to read.\n- **In your logs.** One line names a request id, and this id tells you what to search next.",
    "next": "How can a model read a file or run a test?"
@@ -60,7 +60,7 @@
     4,
     7
    ],
-   "still": "7.98",
+   "still": "7.97",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -78,7 +78,7 @@
     8,
     9
    ],
-   "still": "9.98",
+   "still": "9.97",
    "refs": [
     {
      "title": "I think \"agent\" may finally have a widely enough agreed upon definition (Simon Willison)",
@@ -113,7 +113,7 @@
   {
    "h": "The list grows",
    "q": "What does each new step cost?",
-   "body": "Each step costs more than the step before it. The list is the only memory of the run, so you cannot leave the old messages out.\n\nThe diagram shows one run of `qwen3.5:4b`: 507, 680 and 816 tokens, with input and output together. The sum is 2,003 tokens. The video shows a different run of the same question, with 495, 666 and 781 tokens.\n\nA server can keep the start of the list in a cache. Then it reports those tokens in a separate field, `cache_read_input_tokens`. If your budget counts only `input_tokens`, it counts too few. So the function `tokens_of()` in the lab file adds the cached tokens too.\n\nNext action: run the box below, and read the numbers of your own run.",
+   "body": "Each call costs more than the call before it, because it sends the full list again. You cannot leave the old messages out: the list is the only memory of the run.\n\n**Three calls by hand.** Take easy numbers. The first call has 500 tokens: the question and the descriptions of the tools. This is the start. Each turn then adds a request and a result, together 150 tokens. To keep the sum easy, we count a reply only when it goes out again in the next call:\n\n```text\ncall 1  500          =   500\ncall 2  500+150      =   650\ncall 3  500+150+150  =   800\nsum                    1,950\n```\n\nNow count how often you pay for each part. The start is in all three calls, so you pay for it three times. The lines of turn one are in call 2 and call 3: two times. The lines of turn two are only in call 3: one time. This gives the same sum: 3 × 500 + (2 + 1) × 150 = 1,950.\n\n**Six calls.** This is twice the number of calls. Is it twice the price? The lines of turn one go out again in the next five calls, the lines of turn two in four, and so on:\n\n```text\nstart   6 × 500    =  3,000\nlines   5+4+3+2+1  =     15\n        15 × 150   =  2,250\nsum                   5,250\n```\n\nThe start is twice as much as before. But the old lines go out 15 times, and not 3 times. So the sum is 2.7 times as large. The same calculation for 12 calls:\n\n| Calls | Calculation | Tokens |\n|---|---|---|\n| 3 | 3 × 500 + 3 × 150 | 1,950 |\n| 6 | 6 × 500 + 15 × 150 | 5,250 |\n| 12 | 12 × 500 + 66 × 150 | 15,900 |\n\nFrom 6 to 12 calls, the tokens are three times as many. The reason is always the same: each new call pays again for all the old lines.\n\n**In a real run**, the lines do not all have the same length. The diagram shows one run of `qwen3.5:4b`: 507, 680 and 816 tokens, with input and output together. The sum is 2,003 tokens. The video shows a different run of the same question, with 495, 666 and 781 tokens.\n\nA server can keep the start of the list in a cache. Then it reports those tokens in a separate field, `cache_read_input_tokens`. If your budget counts only `input_tokens`, it counts too few. So the function `tokens_of()` in the lab file adds the cached tokens too.\n\nNext action: do the box below. Calculate one run on paper, and then read the numbers of your own run.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -127,26 +127,28 @@
     }
    ],
    "try": {
-    "title": "Watch the list grow",
-    "minutes": 3,
+    "title": "Calculate a run, then watch one",
+    "minutes": 6,
     "steps": [
-     "Run `uv run python w08/agent_loop.py --trace`.",
+     "On paper: a run has 5 calls. The first call has 500 tokens, and each turn adds 150. How many tokens does the run use?",
+     "Save `w08/loop_cost.py` from the Code section. Near the end, change `(3, 6, 12)` to `(3, 5, 12)`. Run `uv run python w08/loop_cost.py`, and compare.",
+     "Now a real run: `uv run python w08/agent_loop.py --trace`. The file is in the Code section too.",
      "Read each `call` line: messages, tokens, and the sum of the run.",
      "Ask your own question: put it in quotes at the end of the command."
     ],
-    "expect": "A run with three calls prints about this: `call 1: 1 messages, 507 tokens`, `call 2: 3 messages, 680 tokens` and `call 3: 5 messages, 816 tokens, 2003 in the run`. A run that stops early has two calls."
+    "expect": "The program prints `5 calls: 5 x 500 + 10 x 150 = 4,000 tokens`, because 4 + 3 + 2 + 1 is 10. A real run with three calls prints about this: `call 1: 1 messages, 507 tokens`, `call 2: 3 messages, 680 tokens` and `call 3: 5 messages, 816 tokens, 2003 in the run`. A run that stops early has two calls."
    },
    "steps": [
     10,
-    10
+    12
    ],
-   "still": "10.98",
+   "still": "12.97",
    "next": "What if the model asks for tools again and again?"
   },
   {
    "h": "Four limits",
    "q": "What if the model asks for tools again and again?",
-   "body": "Your code stops the run at a limit. These are the values of `agent_loop.py`, for a short question:\n\n| Limit | Value in this lesson |\n|---|---|\n| Steps | At most 6 model calls |\n| Tokens | At most 20,000 for the run |\n| Time | At most 60 seconds |\n| Repeats | A second, exact copy of a request does not run. The model gets the text \"Not run: you already made this exact call. Use the earlier result.\" |\n\nIn this lesson, one step is one model call. One step can hold several requests.\n\nThe API setting `max_tokens` is not enough, because it only limits the length of one reply. A run with fifty short replies never reaches it. **Limit the run, and not only the reply.**\n\nA longer job needs higher values: the small coding agent used 8 calls for one red test. The limit for repeats is good only when the data stays the same. A coding agent runs the same tests after each change, so leave this limit out there.\n\nYour code checks the limits before each call, so a run can go over its budget by one call. In our tests with the bill question, the local models stopped too early, and never too late. So a real model is a bad test for these limits. `tests/test_agent_loop.py` uses a false model that never stops, and it proves each limit.\n\nA framework runs this loop for you, with its own limit:\n\n- OpenAI Agents SDK: [10 turns](https://github.com/openai/openai-agents-python/blob/main/src/agents/run_config.py), and then an error, `MaxTurnsExceeded`.\n- LangChain4j: [100 round trips](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java).\n- The tool runner of the Claude SDK for Python: no limit, if you do not set `max_iterations`.\n- [The loop example of Ollama](https://docs.ollama.com/capabilities/tool-calling): no limit. Add one when you copy it.\n\nWrite the limit yourself, also when a framework has one.\n\nNext action: run the box below, and hit each limit on purpose.",
+   "body": "Your code stops the run at a limit. These are the values of `agent_loop.py`, for a short question:\n\n| Limit | Value in this lesson |\n|---|---|\n| Steps | At most 6 model calls |\n| Tokens | At most 20,000 for the run |\n| Time | At most 60 seconds |\n| Repeats | A second, exact copy of a request does not run. The model gets the text \"Not run: you already made this exact call. Use the earlier result.\" |\n\nIn this lesson, one step is one model call. One step can hold several requests.\n\nThe API setting `max_tokens` is not enough, because it only limits the length of one reply. A run with fifty short replies never reaches it. **Limit the run, and not only the reply.**\n\n**Why a limit for the tokens too?** The number of calls has a limit already. In the example of the last part, six calls have 5,250 tokens, far below 20,000. But now the agent reads one long file in its first turn, and this file has 5,000 tokens. The file stays in the list, so each later call sends it again:\n\n```text\ncall 1             500\ncall 2           5,500\ncall 3           5,650\ncall 4           5,800\ncall 5           5,950\nsum             23,400\n```\n\nThe file alone costs 4 × 5,000 = 20,000 tokens. Before call 5, the sum is 17,450, so this call still starts. Before call 6, the sum is over the limit, and call 6 does not start. Six calls were allowed. Only the sum shows that this run is too expensive.\n\nA longer job needs higher values: the small coding agent used 8 calls for one red test. The limit for repeats is good only when the data stays the same. A coding agent runs the same tests after each change, so leave this limit out there.\n\nThe example also shows that a run can go over its budget by one call, because your code checks before the call. In our tests with the bill question, the local models stopped too early, and never too late. So a real model is a bad test for these limits. `tests/test_agent_loop.py` uses a false model that never stops, and it proves each limit.\n\nA framework runs this loop for you, with its own limit:\n\n- OpenAI Agents SDK: [10 turns](https://github.com/openai/openai-agents-python/blob/main/src/agents/run_config.py), and then an error, `MaxTurnsExceeded`.\n- LangChain4j: [100 round trips](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java).\n- The tool runner of the Claude SDK for Python: no limit, if you do not set `max_iterations`.\n- [The loop example of Ollama](https://docs.ollama.com/capabilities/tool-calling): no limit. Add one when you copy it.\n\nWrite the limit yourself, also when a framework has one.\n\nNext action: run the box below, and hit each limit on purpose.",
    "refs": [
     {
      "title": "Running agents (OpenAI Agents SDK docs)",
@@ -176,16 +178,16 @@
     "minutes": 4,
     "steps": [
      "Run `uv run python w08/agent_loop.py --steps 1`.",
-     "Run it with `--budget 500`, then with `--seconds 1`.",
+     "Run it with `--budget 400`, then with `--seconds 1`.",
      "Run it with `--reply 10`, which cuts off the first reply."
     ],
-    "expect": "Three lines that start with `Stopped:`. They name the steps, the tokens (our run used 531 of 500) and the time. The last command prints `[max_tokens]` and no answer."
+    "expect": "Three lines that start with `Stopped:`. They name the steps, the tokens (our run used 495 of 400) and the time. The last command prints `[max_tokens]` and no answer."
    },
    "steps": [
-    11,
-    11
+    13,
+    14
    ],
-   "still": "11.98",
+   "still": "14.97",
    "next": "The run ended normally. Is the answer right?"
   },
   {
@@ -228,20 +230,20 @@
     }
    },
    "steps": [
-    12,
-    14
+    15,
+    17
    ],
-   "still": "14.98",
+   "still": "17.97",
    "next": "Does each job with a model need a loop?"
   },
   {
    "h": "When to use a loop",
    "q": "Does each job with a model need a loop?",
    "steps": [
-    15,
-    15
+    18,
+    18
    ],
-   "still": "15.98",
+   "still": "18.97",
    "body": "Most jobs with a model need no loop. Start with the simplest form, and go on only if it cannot do the job:\n\n| The job | Use |\n|---|---|\n| A text goes in, a text comes out: a summary, a label, a translation | One call |\n| Two or three steps, always in the same order | Steps in your code, with a call where you need one |\n| The next step depends on the last result | The agent loop |\n| A mistake costs money, and nobody checks it | No loop without a person who approves |\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/building-effective-agents): find the simplest solution, and add complexity only when you need it. The price is time and money: [their numbers](https://www.anthropic.com/engineering/multi-agent-research-system) say that agents use about 4 times the tokens of a chat, and systems with several agents about 15 times.\n\nw08d4 is about this choice. Next, you see which rules keep a loop safe.",
    "refs": [
     {
@@ -260,7 +262,7 @@
   {
    "h": "Dos and don’ts",
    "q": "Which rules keep a loop short and safe?",
-   "body": "Keep the run short, because a long run costs more and fails more often. In our test, each bill names the next one, so the model must read them one at a time. We ran 20 different chains for each length. Most wrong runs stopped in the middle of the chain.\n\nThe tokens grow faster than the steps:\n\n| Lookups | Tokens for each run | Right, `qwen3.5:4b` |\n|---|---:|---:|\n| 2 | 1,269 | 18 of 20 |\n| 5 | 2,899 | 15 of 20 |\n| 9 | 6,516 | 15 of 20 |\n| 13 | 11,577 | 14 of 20 |\n\nThe token numbers are for the small model. With 3 lookups, it had 16 of 20 right. From 2 to 13 lookups, the steps grow 6.5 times, and the tokens grow 9 times. The larger model `qwen3.5:9b` had 18, 18, 13 and 17 right answers, so its counts go up and down. With 20 runs, a difference of two or three is normal.\n\nThree ways to make a run shorter:\n\n- Let the model ask for reads that do not need each other in one step, as with the two payments. Write this in the system prompt. A chain of bills cannot use it.\n- Build one tool for the full task, so that your code does the chain.\n- If the order of the steps is always the same, write it in code.\n\nThese habits need a line of code or a setting:\n\n| Do | How |\n|---|---|\n| Limit the run in a framework too | `max_turns` in the OpenAI Agents SDK, `max_iterations` in the tool runner of Claude |\n| Write one log line for each step | Step, tool, arguments, error, tokens of the run |\n| Test the limits with a false model | `tests/test_agent_loop.py` has a model that never stops |\n| Say which limit stopped the run | \"Stopped: the run used 531 tokens, over its budget of 500.\" |\n\n| Do not | What to do |\n|---|---|\n| Give the loop a tool that pays or deletes | Let the tool only save the action as \"waiting\". A button in your app runs it, after a person has read it |\n| Return an empty text when a tool fails | Say what went wrong, and what to try next as in w08d2 |\n| Raise the limit when a run is too long | Read the log first: which step did not help? |\n\nNext action: run the box below. Then do the task.",
+   "body": "Keep the run short, because a long run costs more and fails more often. In our test, each bill names the next one, so the model must read them one at a time. We ran 20 different chains for each length. Most wrong runs stopped in the middle of the chain.\n\nThe tokens grow faster than the steps:\n\n| Lookups | Tokens for each run | Right, `qwen3.5:4b` |\n|---|---:|---:|\n| 2 | 1,269 | 18 of 20 |\n| 5 | 2,899 | 15 of 20 |\n| 9 | 6,516 | 15 of 20 |\n| 13 | 11,577 | 14 of 20 |\n\nThe token numbers are for the small model. With 3 lookups, it had 16 of 20 right. From 2 to 13 lookups, the steps grow 6.5 times, and the tokens grow 9 times. The larger model `qwen3.5:9b` had 18, 18, 13 and 17 right answers, so its counts go up and down. With 20 runs, a difference of two or three is normal.\n\nThree ways to make a run shorter:\n\n- Let the model ask for reads that do not need each other in one step, as with the two payments. Write this in the system prompt. A chain of bills cannot use it.\n- Build one tool for the full task, so that your code does the chain.\n- If the order of the steps is always the same, write it in code.\n\nThese habits need a line of code or a setting:\n\n| Do | How |\n|---|---|\n| Limit the run in a framework too | `max_turns` in the OpenAI Agents SDK, `max_iterations` in the tool runner of Claude |\n| Write one log line for each step | Step, tool, arguments, error, tokens of the run |\n| Test the limits with a false model | `tests/test_agent_loop.py` has a model that never stops |\n| Say which limit stopped the run | \"Stopped: the run used 495 tokens, over its budget of 400.\" |\n\n| Do not | What to do |\n|---|---|\n| Give the loop a tool that pays or deletes | Let the tool only save the action as \"waiting\". A button in your app runs it, after a person has read it |\n| Return an empty text when a tool fails | Say what went wrong, and what to try next as in w08d2 |\n| Raise the limit when a run is too long | Read the log first: which step did not help? |\n\nNext action: run the box below. Then do the task.",
    "refs": [
     {
      "title": "Which Ollama model to choose for a tool-calling agent in 2026 (WebCraft, one practitioner's test)",
@@ -285,10 +287,10 @@
     }
    },
    "steps": [
-    16,
-    17
+    19,
+    20
    ],
-   "still": "16.98",
+   "still": "20.97",
    "next": "Your loop now lets the model pick each step, and your code stops it in time. But many jobs always have the same steps. In w08d4, you decide when to write the steps in code, and when to use an agent."
   }
  ],
@@ -340,6 +342,12 @@
   },
   {
    "lang": "python",
+   "title": "w08/loop_cost.py",
+   "src": "# w08/loop_cost.py: why a long agent run gets expensive so fast. The numbers of the video \"The agent loop\". (No model, no key)\n# Run: uv run python w08/loop_cost.py\nSTART, TURN = 500, 150       # example: tokens of the first call, and tokens that each turn adds to the list\nBUDGET = 20_000              # the token limit of agent_loop.py\n\n\ndef call_sizes(calls, start=START, added=None):\n    \"\"\"Tokens of each call. added: the tokens of the new lines after each call (always TURN, if you give nothing).\"\"\"\n    added = added or [TURN] * (calls - 1)\n    return [start + sum(added[:n]) for n in range(calls)]\n\n\ndef times_paid(calls):\n    \"\"\"How often the lines of all turns go out again: calls - 1 for the first turn, then one less for each turn.\"\"\"\n    return sum(range(calls))\n\n\ndef stops_before(sizes, budget=BUDGET):\n    \"\"\"The first call that does not start, because the sum of the calls before it is over the budget.\"\"\"\n    used = 0\n    for n, size in enumerate(sizes, 1):\n        if used > budget:\n            return n\n        used += size\n    return None\n\n\nif __name__ == \"__main__\":\n    for calls in (3, 6, 12):\n        sizes = call_sizes(calls)\n        print(f\"{calls:2} calls: {calls} x {START} + {times_paid(calls)} x {TURN} = {sum(sizes):,} tokens\")\n    print(\"the first three calls:\", call_sizes(3))\n    long_file = call_sizes(6, added=[5000, TURN, TURN, TURN, TURN])   # turn one reads one long file\n    print(\"with one long file:\", long_file)\n    print(f\"after five calls: {sum(long_file[:5]):,} tokens, so call {stops_before(long_file)} does not start\")\n",
+   "run": "uv run python w08/loop_cost.py"
+  },
+  {
+   "lang": "python",
    "title": "tests/test_agent_loop.py",
    "src": "# tests/test_agent_loop.py\n\"\"\"Each guard of the agent loop stops a run, also when the model never stops. A scripted model, no network.\"\"\"\nfrom itertools import count\nfrom types import SimpleNamespace as NS\n\nfrom w08.agent_loop import run_agent\n\n\ndef reply(*blocks, stop=\"tool_use\", tokens=100):\n    return NS(content=list(blocks), stop_reason=stop, usage=NS(input_tokens=tokens, output_tokens=0))\n\n\ndef bill(bill_id, n=0):\n    return NS(type=\"tool_use\", id=f\"t{n}\", name=\"get_bill\", input={\"bill_id\": bill_id})\n\n\ndef endless():\n    \"\"\"A model that asks for a new bill on each call and never answers.\"\"\"\n    n = count()\n    return lambda messages: reply(bill(f\"BILL-{next(n)}\"))\n\n\ndef test_the_step_cap_stops_an_endless_model():\n    assert run_agent(\"q\", steps=4, model=endless()) == \"Stopped: no answer after 4 steps.\"\n\n\ndef test_the_budget_counts_the_full_run():\n    assert \"over its budget of 250\" in run_agent(\"q\", steps=50, budget=250, model=endless())\n\n\ndef test_the_clock_stops_the_run():\n    assert \"more than 0 seconds\" in run_agent(\"q\", seconds=0, model=endless())\n\n\ndef test_an_exact_repeat_does_not_run_again():\n    ran = []\n    run_agent(\"q\", steps=5, model=lambda m: reply(bill(\"BILL-1001\")), tool=lambda n, a: (ran.append(a) or \"ok\", False))\n    assert len(ran) == 1\n\n\ndef test_a_cut_off_reply_is_not_an_answer():\n    cut = reply(NS(type=\"text\", text=\"You owe $4\"), stop=\"max_tokens\")\n    assert run_agent(\"q\", model=lambda m: cut) == \"[max_tokens] You owe $4\"\n    assert run_agent(\"q\", model=lambda m: NS(**{**vars(cut), \"content\": None})) == \"[max_tokens] \"\n\n\ndef test_cached_tokens_count():\n    cached = reply(bill(\"BILL-1001\"), tokens=10)\n    cached.usage.cache_read_input_tokens = 900\n    assert \"used 910 tokens\" in run_agent(\"q\", budget=500, model=lambda m: cached)\n",
    "run": "uv run pytest tests/test_agent_loop.py -q"
@@ -369,7 +377,7 @@
  },
  "recap": [
   "An agent is a model that runs tools in a loop to reach a goal.",
-  "The list of messages is the memory. Each call sends all of it again.",
+  "The list of messages is the memory. Each call sends all of it again, so twice the calls cost much more than twice as much.",
   "With Claude, only end_turn is a finished answer, and a finished answer can be wrong.",
   "Check each amount against the tool results. In our test, the invented amounts went from 12 of 30 to 0.",
   "max_tokens limits one reply. Limit the steps, the tokens and the time of the run in your code.",
@@ -409,6 +417,17 @@
    ],
    "answer": 1,
    "why": "The model stopped by itself, so a higher cap does not help. Only the check in code gave 0 invented amounts in our test."
+  },
+  {
+   "q": "One run has 6 calls, and another run has 12. Each turn adds the same number of tokens. Why does the long run use about three times the tokens?",
+   "options": [
+    "The model writes longer replies near the end of a long run",
+    "The server counts each token two times after the sixth call",
+    "Each new call sends all the old lines of the list again",
+    "Each tool runs again in all the calls that come after it"
+   ],
+   "answer": 2,
+   "why": "The lines of turn one go out in each later call, the lines of turn two in one call less, and so on. With 6 calls, old lines go out 15 times. With 12 calls, it is 66 times."
   }
  ],
  "deeper": {

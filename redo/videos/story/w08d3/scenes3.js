@@ -1,4 +1,4 @@
-/* Steps 3, 10 and 11: the diagrams with depth. The track of the opening comes back (parts-d3.js), and the list grows as a row of solid blocks. */
+/* Steps 3, 10 and 13: the diagrams with depth. The track of the opening comes back (parts-d3.js), and the list grows as a row of solid blocks. */
 (function () {
   var k = KIT, S = k.S, v = k.studio, x = k.trk, w = k.work, d = k.d3, part = k.part, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd;
   var label = k.label;
@@ -41,26 +41,29 @@
     } };
   };
 
-  // step 11: with no limit the robot goes around and around; the limit stops it after 6 calls
-  S[11] = function () {
+  // step 13: with no limit the robot goes around and around; the limit stops it after 6 calls
+  S[13] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 620, R = 772, RW = 412, y = function (i) { return 190 + i * 44; }, v = k.studio, x = k.trk, P = { x: 998, y: 284, rx: 58, s: .47 }, N = ['1', '2', '3', '4', '5', '6', '9', '14', '24', '41', '6'], src = function (i, a, b, o) { return w.src(X + 12, y(i), W - 24, i + 1, a + C.n(b), o); };
-    s += w.term(X, 112, W, 270, 'Terminal', { on: 0, off: 3, now: ['1@asks'] }) + [0, 1, 2, 3, 4].map(function (i) { return w.cmd(X + 12, 186 + i * 38, W - 24, 'step ' + (i + 1) + ': read_file fees.py', { on: 1, off: 3, now: [], wait: i < 1 ? 0 : L(1, '@tools') + i * 350 }); }).join('') + w.ide(X, 112, W, 270, 'agent.py', { on: 3, wait: 0 }, 'Python') + src(0, 'MAX_STEPS = ', '6', { on: 3, now: ['3@six'], wait: '@six' }) + src(1, 'MAX_RUN_TOKENS = ', '20_000', { on: 4, now: ['4@twenty'], wait: '@twenty' }) + src(2, 'MAX_SECONDS = ', '60', { on: 4, now: ['4@sixty'], wait: '@sixty' }) + src(3, 'seen = set()   ' + C.c('# requests that ran'), '', { on: 5, now: ['5@copy'], wait: '@copy' });
+    s += w.term(X, 112, W, 270, 'Terminal', { on: 0, off: 3, now: ['1@asks'] }) + [0, 1, 2, 3, 4].map(function (i) { return w.cmd(X + 12, 186 + i * 38, W - 24, 'step ' + (i + 1) + ': read_file fees.py', { on: 1, off: 3, now: [], wait: i < 1 ? 0 : L(1, '@tools') + i * 350 }); }).join('') + w.ide(X, 112, W, 270, 'agent_loop.py', { on: 3, wait: 0 }, 'Python') + src(0, 'MAX_STEPS = ', '6', { on: 3, now: ['3@six'], wait: '@six' }) + src(1, 'MAX_RUN_TOKENS = ', '20_000', { on: 4, now: ['4@twenty'], wait: '@twenty' }) + src(2, 'MAX_SECONDS = ', '60', { on: 4, now: ['4@sixty'], wait: '@sixty' }) + src(3, 'seen = set()   ' + C.c('# requests that ran'), '', { on: 5, now: ['5@copy'], wait: '@copy' });
+    s += w.note(X, 408, 'A picture of an endless run, not real output', { on: 1, off: 3, wait: '@tools' });
     s += w.txt(R, 140, 'A run with no limit', { on: 0, off: 3 }, B) + w.txt(R, 140, 'A run with a limit', { on: 3, wait: '@short' }, B);
     s += v.scene(x.html('m11') + v.solid('m11l', 'Limit', 116, 48, 'blue', { d: 16, fs: 24 }), { on: 0 }, 'm11c', [2600, '76% 34%']);
     s += w.txt(1132, 140, 'Paid calls', { on: 1, wait: 0 }, { a: 'end', c: 'k' }) + v.part('<div class="a" style="left:1140px;top:110px;width:44px;height:48px;overflow:hidden"><div class="a" id="m11n" style="left:0;top:0;width:44px;text-align:right;font-weight:750;font-size:30px;letter-spacing:-.03em;line-height:48px;color:#111A2E">' + N.map(function (q) { return '<div style="height:48px">' + q + '</div>'; }).join('') + '</div></div>', { on: 1, wait: 0 });
     s += w.ltag('Stop after 6 calls', R, 390, { on: 3, now: ['3@calls'], wait: '@calls' });
-    s += w.term(X, 434, 1088, 150, 'Terminal', { on: 6, now: [], wait: 0 }) + w.cmd(X + 12, 508, 1064, '$ uv run python agent_loop.py --steps 1', { on: 6, now: [], wait: '@model' }) + w.cmd(X + 12, 546, 1064, 'Stopped: no answer after 1 steps.', { on: 6, now: ['6@cannot'], wait: '@cannot' }) + w.note(X, 616, 'A test with a limit of 1 step', { on: 6, wait: '@cannot' });
-    s += w.tag('The model cannot change them', 960, 622, { on: 6, now: ['6@cannot'], wait: '@cannot' });
+    // the real output of labs/w08/agent_loop.py --steps 1, without the results of the two calls
+    s += w.term(X, 428, 1088, 182, 'Terminal', { on: 7, now: [], wait: 0 }) + w.typ('ty13', X + 12, 494, 1064, '$ uv run python agent_loop.py --steps 1', { on: 7, now: ['7@command'], wait: 0 }, L(7, '@command', 0), 44) + ['PAY-0042', 'PAY-0043'].map(function (q, i) { return w.cmd(X + 12, 526 + i * 30, 1064, 'step 1: get_payment_status({"payment_id": "' + q + '"})', { on: 7, now: [], wait: L(7, '@code', 0) + i * 150 }); }).join('') + w.cmd(X + 12, 588, 1064, 'Stopped: no answer after 1 steps.', { on: 7, now: ['7@stops'], wait: '@stops' }) + w.note(X, 640, 'A real run, without the results of the two calls', { on: 7, wait: '@code' });
+    s += w.tag('The model cannot change them', 406, 500, { on: 6, off: 7, now: ['6@cannot'], wait: '@cannot' });
     var num = function (n) { v.move('m11n', false, [[0, { y: -n * 48 }]]); }, gate = function (on) { v.move('m11l', false, [[0, on ? G : x.GONE]]); }, G = x.pt(P, 90, 30); G.s = .86; G.z += 26;
     var count = function (list) { var q = [[0, { y: -list[0][1] * 48 }]]; list.slice(1).forEach(function (z) { q.push([z[0], { y: q[q.length - 1][1].y }, v.IO], [z[0] + 260, { y: -z[1] * 48 }]); }); v.move('m11n', true, q); };
     var still = function () { x.stand('m11', P, 50); num(10); gate(1); };
     // no limit: the robot goes around and each turn costs one more call. Then the limit falls on the track, and the robot stops in front of it
-    return { s: s, go: {
+    return k.typed({ s: s, go: {
       0: function () { x.stand('m11', P, 90); num(0); gate(0); },
       1: function (mv) { x.stand('m11', P, 90); num(3); gate(0); if (mv) { x.go('m11', P, [[0, 90], [600, 90], [1500, 450], [2400, 810], [3300, 1170]]); count([[0, 0], [1500, 1], [2400, 2], [3300, 3]]); } },
       2: function (mv) { x.stand('m11', P, 90); num(9); gate(0); if (mv) { x.go('m11', P, [[0, 90], [800, 450], [1600, 810], [2300, 1170], [3000, 1530], [3700, 1890], [4400, 2250]]); count([[0, 3], [800, 4], [1600, 5], [2300, 6], [3000, 7], [3700, 8], [4400, 9]]); } },
       3: function (mv) { still(); if (!mv) return; var a = L(3, '@six', 100); x.go('m11', P, [[0, 90], [Math.max(700, a - 300), 260], [Math.max(1200, a + 500), 410]]); v.move('m11l', true, v.drop(G, a, 620, 120)); count([[0, 9], [a, 10]]); },
-      4: still, 5: still, 6: function (mv) { still(); if (mv) { var a = L(6, '@limits', 0); v.move('m11l', true, [[0, G], [a, G, v.OUT], [a + 260, Object.assign({}, G, { y: G.y - 16 }), v.IO], [a + 760, G]]); } }
-    } };
+      4: still, 5: still, 6: function (mv) { still(); if (mv) { var a = L(6, '@limits', 0); v.move('m11l', true, [[0, G], [a, G, v.OUT], [a + 260, Object.assign({}, G, { y: G.y - 16 }), v.IO], [a + 760, G]]); } }, 7: still
+    } }, 7);
   };
 })();

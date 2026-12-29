@@ -42,13 +42,14 @@
       + T.g('bar', T.svg(T.box(x - 7, sy - 108, LN + 14, 14, 3, d.c.ok, 1.5) + d.disc(x + 1, sy - 101, 2.4, '#fff', 0) + d.disc(x + LN - 1, sy - 101, 2.4, '#fff', 0)), x + LN / 2, sy - 101)
       + T.g('s', T.svg(d.disc(cx, TY + LN / 2, 17, T.BLUE, 1.6) + d.disc(cx, TY + LN / 2, 6, '#fff', 0)));
   };
+  k.dir = '';
   sc = k.scr({ id: 'c1', open: 1, pair: 'max-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Max, developer', sad: [4, '@still'], three: [0], off: [6, '@agent'], cue: { want: ['Green, then it stops', [1, '@green']], got: ['Red all night', [4, '@red']] }, ray: [1, '@max'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, end: { x: -100, y: 0, s: 1 }, body: body, panel: panel });
   sc.play('sc', { in: 1 }, [[1, '@gives']]); sc.play('go', { in: 1 }, [[1, '@green']]);
   ['@reads', '@changes', '@runs'].forEach(function (q, i) { sc.play('l' + i, { in: 1 }, [[2, q], [3, '@red', { o: 0 }, 120, 160]]); }); sc.play('am', { in: 1 }, [[4, '@still']]);
   sc.play('h1', {}, [[5, '@nothing', { o: 0 }, 200], [6, '@agent', { o: 1 }, 300, -200], [7, '@stop', { o: 0 }, 160, 100]]); sc.play('h2', { o: 0 }, [[5, '@nothing', { o: 1 }, 300, -200], [6, '@agent', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[7, '@stop', { o: 1 }, 260, -80]]);
   sc.fade('tt', 1, [[3, '@red', 0, 200, 100]]); sc.fade('tr', 0, [[3, '@red', 1, 300, 100]]); sc.play('bar', { s: .3, o: 0 }, [[7, '@stop', { s: 1, o: 1 }, 260, 300]]); sc.fade('tc', 0, [[3, '@red', 1, 300, 100]]); sc.fade('ha', 1, [[6, '@model', 0, 240, 250]]); sc.fade('hm', 0, [[6, '@model', 1, 260]]);
-  sc.fade('m1', 0, [[4, '@bill', 1, 300], [7, '@stop', 0]]); sc.fade('m2', 0, [[7, '@stop', 1]]); sc.fade('n9', 0, [[7, '@stop', 1, 260, -120]]); sc.fade('u1', 0, [[6, '@code', 1, 300, 200]]); sc.fade('cl', 1, [[6, '@code', 0, 200, 300]]); sc.fade('own', 0, [[6, '@code', 1, 300, 50]]);
-  sc.fade('z1', 0, [[5, '@limit', 1], [7, '@stop', 0]]); sc.fade('z2', 0, [[7, '@stop', 1]]); sc.fade('zn', 1, [[7, '@stop', 0, 160, 100]]); sc.fade('zy', 0, [[7, '@stop', 1, 260, -80]]);
+  sc.fade('m1', 0, [[4, '@bill', 1, 300], [6, '@agent', 0, 200]]); sc.fade('m2', 0, [[7, '@stop', 1]]); sc.fade('n9', 0, [[7, '@stop', 1, 260, -120]]); sc.fade('u1', 0, [[6, '@code', 1, 300, 200]]); sc.fade('cl', 1, [[6, '@code', 0, 200, 300]]); sc.fade('own', 0, [[6, '@code', 1, 300, 50]]);
+  sc.fade('z1', 0, [[5, '@limit', 1], [6, '@agent', 0, 200]]); sc.fade('z2', 0, [[7, '@stop', 1]]); sc.fade('zn', 1, [[7, '@stop', 0, 160, 100]]); sc.fade('zy', 0, [[7, '@stop', 1, 260, -80]]);
   // turn(mv, [[ms, angle, way], ...], sway): the disc on the track. A key each 8 degrees, so it follows the round ends
   function turn(mv, T, sway) {
     var A = [], i, j, n, last = T[T.length - 1];

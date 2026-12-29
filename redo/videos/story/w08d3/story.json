@@ -32,8 +32,9 @@
   ]
  ],
  "limits": [
-  "A mechanic does the test with their own hands, but a model only asks. Step 5 says it.",
-  "The run of the small coding agent and the runs of the bill app are real runs of qwen3.5:4b. The counts of steps 9 and 12 come from the lesson."
+  "A mechanic does the test with their own hands, but a model only asks. Step 6 says it.",
+  "The run of the small coding agent and the runs of the bill app are real runs of qwen3.5:4b. The counts of steps 10 and 16 come from the lesson.",
+  "The 500 tokens of the first call, the 150 of each turn and the file of 5,000 are example numbers (labs/w08/loop_cost.py). To keep the sum easy, a reply counts only when it goes out again in the next call. The three calls of step 10 are a real run."
  ],
  "poster": "9.5",
  "say": {
@@ -59,19 +60,19 @@
   ],
   "job": [
    9,
-   12,
-   14
+   15,
+   17
   ],
   "when": [
-   15
+   18
   ],
   "dos": [
-   16
+   19
   ],
   "where": [
    2,
    9,
-   15
+   18
   ],
   "hard": {
    "nobody knows the steps": [
@@ -83,11 +84,16 @@
     8
    ],
    "the list is sent again": [
-    10
+    10,
+    11,
+    12
+   ],
+   "why a limit for tokens too": [
+    14
    ],
    "a normal end can be wrong": [
-    13,
-    14
+    16,
+    17
    ]
   },
   "open": [
@@ -224,6 +230,56 @@
    ]
   },
   {
+   "title": "What does each turn add?",
+   "picture": "Three calls as rows of blocks. The start block of 500 stands in each row. After turn one, a block of 150 comes in, after turn two a second one. The sums at the right: 500, 650, 800. Below: 1,950. Small note: example numbers.",
+   "lines": [
+    "What does a longer run cost? Take an example with easy numbers.",
+    "The first call has five hundred tokens.",
+    "Then each turn adds a request and a result to the list. Here, the two together have one hundred and fifty tokens.",
+    "So the second call has six hundred and fifty tokens. And the third one?",
+    "Eight hundred. Together, the three calls have one thousand nine hundred and fifty.",
+    "Now look at what you pay for. The five hundred from the start are in all three calls.",
+    "So you pay for them three times.",
+    "The lines of turn one are in call two and in call three, so you pay for them two times."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 1.6,
+    "5": 1.0,
+    "7": 0.6,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "Twice the calls, twice the price?",
+   "picture": "The same picture with six rows. The start blocks light up: 6 x 500 = 3,000. Then the added blocks, as a staircase: 5, 4, 3, 2, 1 = 15, and 15 x 150 = 2,250. The sum: 5,250, next to the 1,950 of three calls. At the end: twelve calls, 15,900.",
+   "lines": [
+    "Now the run has six calls, and not three. Does it cost twice as much?",
+    "First, the start: five hundred tokens, six times. That is three thousand.",
+    "Then the added lines. The lines of turn one go out again in the next five calls.",
+    "The lines of turn two go out four times, then three, then two, then one.",
+    "Five and four and three and two and one is fifteen. With three calls, it was only three.",
+    "Fifteen times one hundred and fifty is two thousand two hundred and fifty.",
+    "With the start, that is five thousand two hundred and fifty tokens.",
+    "So twice the calls cost much more than twice as much.",
+    "The program does the same for twelve calls: fifteen thousand nine hundred.",
+    "Again twice the calls, but now three times the tokens.",
+    "The reason stays the same: each new call pays again for all the old lines."
+   ],
+   "more": {
+    "1": 1.6,
+    "2": 0.6,
+    "4": 0.5,
+    "5": 0.8,
+    "6": 0.5,
+    "7": 1.0,
+    "8": 0.7,
+    "9": 0.8,
+    "10": 0.8
+   }
+  },
+  {
    "title": "Four limits",
    "picture": "The editor with four constants at the top of the file, and a counter that stops.",
    "lines": [
@@ -232,8 +288,33 @@
     "For a short question, a run has at most six calls to the model.",
     "It uses at most twenty thousand tokens and sixty seconds.",
     "And an exact copy of a request does not run a second time.",
-    "The model cannot change these limits, because they are in your code."
+    "The model cannot change these limits, because they are in your code.",
+    "This command sets the limit to one step, and your code stops the run after it."
    ]
+  },
+  {
+   "title": "Why a limit for tokens too?",
+   "picture": "The staircase of six calls with small lines, 5,250, far below a line at 20,000. Then one tall block of 5,000 comes in after turn one, a long file. It stands in call two, three, four and five. The sum climbs over the line, 23,400, and call six stays grey: it does not start.",
+   "lines": [
+    "The number of calls has a limit. So why do you need a limit for tokens too?",
+    "In our example, six calls have about five thousand tokens. That is far below twenty thousand.",
+    "But now the agent reads one long file in its first turn, and this file has five thousand tokens.",
+    "The file stays in the list, so it goes out again with each later call.",
+    "Take the next four calls. What does the file alone cost?",
+    "Four times five thousand is twenty thousand tokens.",
+    "The other lines come on top, so the sum is now over the limit.",
+    "Your code looks at the sum before each call. So call six does not start.",
+    "Six calls were allowed. Only the sum of the tokens shows that this run is too expensive."
+   ],
+   "more": {
+    "1": 0.7,
+    "2": 0.6,
+    "4": 0.5,
+    "5": 1.6,
+    "6": 1.0,
+    "7": 0.7,
+    "8": 0.8
+   }
   },
   {
    "title": "The same loop in the bill app",
@@ -312,5 +393,6 @@
     "Then set the limit to one step, and look at how your code stops the run."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
