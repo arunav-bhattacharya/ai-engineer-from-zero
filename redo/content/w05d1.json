@@ -1,7 +1,7 @@
 {
  "id": "w05d1",
  "title": "Why RAG",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can explain RAG and its parts, and choose between long context, RAG and fine-tuning with a rough size rule.",
  "guess": {
   "q": "The help center of your bill-payment app is 40 pages, and it changes twice a year. What do you try first?",
@@ -72,7 +72,7 @@
     1,
     3
    ],
-   "still": "2.98"
+   "still": "3.97"
   },
   {
    "h": "Three ways to give facts",
@@ -111,12 +111,12 @@
     4,
     6
    ],
-   "still": "6.98"
+   "still": "6.97"
   },
   {
    "h": "Small docs: all in the prompt",
    "q": "When can all the documents go into the prompt?",
-   "body": "All documents can go into the prompt while they are small. So Leo first asks how much text he has. [Anthropic gives a size line](https://www.anthropic.com/engineering/contextual-retrieval): under about 200,000 tokens, roughly 500 pages, you can put the whole knowledge base in the prompt. You build no search, so this is often the simplest choice.\n\nA rough size is enough. Multiply the pages by about 800 tokens, a safe high guess for a dense page:\n\n| Documents | Tokens | Against the line |\n|---|---|---|\n| The help center, 60 pages | about 48,000 | It fits |\n| The rules for card disputes, 10,000 pages | about 8 million | 40 times over |\n\nThe chat of Leo must know both, and some of the dispute rules change each week. So he needs a search. For the help center alone, the prompt is enough.\n\nPrompt caching (w03d6) makes the repeats cheaper. In the tests of Anthropic, it cut latency by more than half, and cost by up to 90%. The article is from 2024, and it is still on their site.\n\nThe costs grow with the documents:\n\n- You pay for every input token on every call. The provider also bills cached tokens.\n- A long prompt can cost more per token. With Claude Haiku 5.5, a prompt above 100,000 tokens costs five times as much per token (w02d3).\n- Models use long prompts less well as they grow. w02d3 called this context rot.\n- Past the context window, the most tokens that the model can read in one call, the documents do not fit at all.\n\nBefore you try this with your own model, look at one setting: the window of a local model can be smaller than your text. [The default context of Ollama](https://docs.ollama.com/context-length) depends on the memory of the graphics chip. Under 24 GiB, it is 4,096 tokens. The 32 GB test Mac gets 32,768. Raise it with the context length slider in the Settings of the Ollama app (w00s).",
+   "body": "All documents can go into the prompt while they are small. So Leo first asks how much text he has. [Anthropic gives a size line](https://www.anthropic.com/engineering/contextual-retrieval): under about 200,000 tokens, roughly 500 pages, you can put the whole knowledge base in the prompt. You build no search, so this is often the simplest choice.\n\nA rough size is enough. Multiply the pages by about 800 tokens, a safe high guess for a dense page:\n\n| Documents | Tokens | Against the line |\n|---|---|---|\n| The help center, 60 pages | about 48,000 | It fits |\n| The rules for card disputes, 10,000 pages | about 8 million | 40 times over |\n\nThe chat of Leo must know both, and some of the dispute rules change each week. So he needs a search. For the help center alone, the prompt is enough.\n\n**What does one question cost?** You pay for each input token, with each question. A search sends only a few pieces of the pages. In our example, it sends 4 pieces with 200 tokens each:\n\n```text\npages   60 × 800 = 48,000 tokens\npieces   4 × 200 =    800 tokens\ncompare 48,000 ÷ 800 = 60 times\n\n1,000 questions\npages   48,000,000 tokens\npieces     800,000 tokens\n```\n\n**What can a search do wrong?** It can miss the right page. Then the prompt has four other pieces, and no model can read the rule in them. This is the choice:\n\n| | All pages | A search |\n|---|---|---|\n| Tokens for a question | 48,000 | 800 |\n| Is the right page in the prompt? | Always | Only if the search finds it |\n\nWith all pages, the model can still overlook a line, but the line is there. So you pay more tokens, and you avoid the risk of a missed page.\n\nPrompt caching (w03d6) makes this choice cheaper. In the tests of Anthropic, it cut latency by more than half, and cost by up to 90%. The article is from 2024, and it is still on their site. At the full 90%, the 48,000 tokens cost as much as 4,800. Then the pages cost 6 times as much as the pieces, and not 60 times.\n\nThree other things get worse when the documents grow:\n\n- A long prompt can cost more per token. With Claude Haiku 5.5, a prompt above 100,000 tokens costs five times as much per token (w02d3).\n- Models use long prompts less well as they grow. w02d3 called this context rot.\n- Past the context window, the most tokens that the model can read in one call, the documents do not fit at all.\n\nBefore you try this with your own model, look at one setting: the window of a local model can be smaller than your text. [The default context of Ollama](https://docs.ollama.com/context-length) depends on the memory of the graphics chip. Under 24 GiB, it is 4,096 tokens. The 32 GB test Mac gets 32,768. Raise it with the context length slider in the Settings of the Ollama app (w00s).",
    "refs": [
     {
      "title": "Contextual Retrieval in AI Systems, Anthropic",
@@ -148,14 +148,14 @@
    "next": "How does your code find the right page in a large pile?",
    "steps": [
     7,
-    8
+    10
    ],
-   "still": "8.98"
+   "still": "10.97"
   },
   {
    "h": "How RAG finds the page",
    "q": "How does your code find the right page in a large pile?",
-   "body": "Your code compares the meaning of the question with the meaning of each piece of text. This is retrieval-augmented generation, or RAG. The name gives the three steps:\n\n1. Retrieve: search your documents for the chunks closest in meaning to the question, usually the top 3 to 5. A chunk is a short piece, a few paragraphs long.\n2. Augment: add those chunks to the prompt as numbered context.\n3. Generate: the model answers from that context, and it cites it.\n\nAn embedding model (w02d4) makes \"closest\" possible. It turns a text into a list of numbers, a vector, and texts with similar meaning get similar numbers. \"Can you forgive my overdue charge?\" lands near a chunk with the heading \"Late fees > Courtesy waiver\", and the two share no words.\n\nEach part has its own place. Leo draws them on one map:\n\n| Part | Where it runs | Who builds it |\n|---|---|---|\n| Help pages, as Markdown files | In the Git project of the team | The people who write the help |\n| A script that fills the store | On a laptop or a build server, after each change of a page | Leo |\n| The store: Postgres with [pgvector](https://github.com/pgvector/pgvector), an extension for search by meaning | On a database server | Ready to use |\n| The app with the search | On the app server, for each question | Leo |\n| The embedding model and the chat model | At a provider, or on your computer with Ollama | Ready to use |\n\nThe work has two halves. Ingest is the script: load, split, embed, store. It runs offline, when the documents change. Query is the search and the answer. It runs on every question, so its time adds to every reply. Use the same embedding model for both, because you cannot compare the numbers from two models.\n\nLook at one row of the store of Leo, from a real run with three help pages:\n\n```text\npage:     autopay.md\nheading:  When AutoPay runs\ntext:     AutoPay runs 2 days before the due date. ...\nnumbers:  [0.03, 0.02, -0.19, ... 768 numbers in all]\n```\n\nThe search is one line of SQL. `<=>` is the distance between two vectors, so 1 minus the distance is the score:\n\n```sql\nSELECT page, heading, 1 - (numbers <=> :question) AS score\nFROM pieces ORDER BY numbers <=> :question LIMIT 3;\n```\n\nFor the holiday question, the best row had the score 0.86, and the row about late fees had 0.54. The database always returns three rows, also when none of them fits. So a low score is a signal for you, and the prompt must allow the answer \"I do not know\".\n\n**On your own Mac**, one limit can hide a page. The embedding model has a window too. `nomic-embed-text` reads 2,048 tokens at most. With a model on the runner `llamacpp`, such as this one, Ollama cuts a longer text and gives no warning. On the runner `mlx` of the test Mac, the chat model read each prompt in full.\n\nA search can also match words. Each kind misses something:\n\n| Search | Finds | Misses |\n|---|---|---|\n| By words | An exact reason code, such as FW-2 | \"How much do you charge for an overdue bill?\", if the doc says \"The late fee is $30.\" |\n| By meaning | The overdue bill, because \"charge\" and \"fee\" mean nearly the same | An exact code: R02 and R03 look alike to it |\n\nMost bots use both. That is hybrid search, and you build it in w06d1. In w06d6, you run both on the same nine questions.",
+   "body": "Your code compares the meaning of the question with the meaning of each piece of text. This is retrieval-augmented generation, or RAG. The name gives the three steps:\n\n1. Retrieve: search your documents for the chunks closest in meaning to the question, usually the top 3 to 5. A chunk is a short piece, a few paragraphs long.\n2. Augment: add those chunks to the prompt as numbered context.\n3. Generate: the model answers from that context, and it cites it.\n\n**How can numbers find a page?** An embedding model turns a text into a list of numbers, a vector. Texts with similar meaning get similar numbers. Take a small example with three topics. For each topic, write 1 if the text is about it, and 0 if not:\n\n| Text | AutoPay, a fee, a card |\n|---|---|\n| The piece about AutoPay | 1, 0, 0 |\n| The piece about the late fee | 0, 1, 0 |\n| The question about the payment day | 1, 0, 0 |\n\nNow the search needs points for a match. It multiplies at each topic, because only 1 × 1 gives a point, and then it adds the points. In w02d4, you build this calculation from the ground.\n\n```text\n         question  AutoPay piece\nAutoPay      1   ×   1   = 1\na fee        0   ×   0   = 0\na card       0   ×   0   = 0\nscore                      1\n\n         question  late fee piece\nAutoPay      1   ×   0   = 0\na fee        0   ×   1   = 0\na card       0   ×   0   = 0\nscore                      0\n```\n\nThe highest score comes first, so the piece about AutoPay wins. `w05/find_steps.py` in the Code section does the same, and you change its numbers in the part \"Which way for you?\".\n\nA real model gives hundreds of numbers, and nobody chooses their topics. The calculation is the same. So \"Can you forgive my overdue charge?\" lands near a chunk with the heading \"Late fees > Courtesy waiver\", and the two share no words.\n\nEach part has its own place. Leo draws them on one map:\n\n| Part | Where it runs | Who builds it |\n|---|---|---|\n| Help pages, as Markdown files | In the Git project of the team | The people who write the help |\n| A script that fills the store | On a laptop or a build server, after each change of a page | Leo |\n| The store: Postgres with [pgvector](https://github.com/pgvector/pgvector), an extension for search by meaning | On a database server | Ready to use |\n| The app with the search | On the app server, for each question | Leo |\n| The embedding model and the chat model | At a provider, or on your computer with Ollama | Ready to use |\n\nThe work has two halves. Ingest is the script: load, split, embed, store. It runs offline, when the documents change. Query is the search and the answer. It runs on every question, so its time adds to every reply. Use the same embedding model for both, because you cannot compare the numbers from two models.\n\nLook at one row of the store of Leo, from a real run with three help pages:\n\n```text\npage:     autopay.md\nheading:  When AutoPay runs\ntext:     AutoPay runs 2 days before the due date. ...\nnumbers:  [0.03, 0.02, -0.19, ... 768 numbers in all]\n```\n\nThe search is one line of SQL. `<=>` is the distance between two vectors, so 1 minus the distance is the score. This score also divides by the length of both lists (w02d4). In our small example, each length is 1, so nothing changes:\n\n```sql\nSELECT page, heading, 1 - (numbers <=> :question) AS score\nFROM pieces ORDER BY numbers <=> :question LIMIT 3;\n```\n\nFor the holiday question, the best row had the score 0.86, and the row about late fees had 0.54. In real lists, a wrong piece seldom gets a 0, because each text says a little about many things. The database always returns three rows, also when none of them fits. So a low score is a signal for you, and the prompt must allow the answer \"I do not know\".\n\n**On your own Mac**, one limit can hide a page. The embedding model has a window too. `nomic-embed-text` reads 2,048 tokens at most. With a model on the runner `llamacpp`, such as this one, Ollama cuts a longer text and gives no warning. On the runner `mlx` of the test Mac, the chat model read each prompt in full.\n\nA search can also match words. Each kind misses something:\n\n| Search | Finds | Misses |\n|---|---|---|\n| By words | An exact reason code, such as FW-2 | \"How much do you charge for an overdue bill?\", if the doc says \"The late fee is $30.\" |\n| By meaning | The overdue bill, because \"charge\" and \"fee\" mean nearly the same | An exact code: R02 and R03 look alike to it |\n\nMost bots use both. That is hybrid search, and you build it in w06d1. In w06d6, you run both on the same nine questions.",
    "refs": [
     {
      "title": "RAG, LangChain4j docs",
@@ -193,15 +193,15 @@
    },
    "next": "Does the chat give the right rule now?",
    "steps": [
-    9,
-    12
+    11,
+    16
    ],
-   "still": "12.98"
+   "still": "16.97"
   },
   {
    "h": "The same question again",
    "q": "Does the chat give the right rule now?",
-   "body": "Yes. Leo runs the script one time, and then he asks the question of the customer in his terminal. We did the same on a laptop, with three help pages, Postgres and two small models:\n\n```text\n$ python ingest.py\n3 pages, 7 pieces\n\n$ python ask.py \"When does AutoPay run, and what if that day is a holiday?\"\n0.86  autopay.md  When AutoPay runs\n0.78  autopay.md  Turning AutoPay off\n0.66  autopay.md  Turning AutoPay on\n> According to page [autopay.md], AutoPay runs 2 days before the due date, but if\n  that day falls on a weekend or holiday, it runs the business day before.\n```\n\nRead it from the top to the bottom:\n\n1. The script cuts the three pages at their headings. That gives seven pieces, and each one becomes a row in the table.\n2. The search sorts the pieces by their score. The score says how close the meaning is, and 1 is the closest.\n3. The right piece is at the top, so the model has the rule in its prompt.\n4. The answer names its page, so a person can check it.\n\nYou build both scripts in this section: the store in w05d4, and the full bot in w05d7.\n\nWe asked the same small model ten times with the help page, and ten of ten answers were right. Then Leo opens a pull request, a teammate reviews it, and the issue is closed.\n\nNext month, the rule changes from 2 days to 3 days. A teammate edits one line in `autopay.md`, and Leo runs the script again. In our test, ten of ten answers then said 3 days. Nobody trained a model, and nobody changed the code. A new run of the script after a change is called a re-index.",
+   "body": "Yes. Leo runs the script one time, and then he asks the question of the customer in his terminal. We did the same on a laptop, with three help pages, Postgres and two small models:\n\n```text\n$ python ingest.py\n3 pages, 7 pieces\n\n$ python ask.py \"When does AutoPay run, and what if that day is a holiday?\"\n0.86  autopay.md  When AutoPay runs\n0.78  autopay.md  Turning AutoPay off\n0.66  autopay.md  Turning AutoPay on\n> AutoPay runs 2 days before the due date, but if that day falls on a weekend or\n  holiday, it runs the business day before. [autopay.md]\n```\n\nRead it from the top to the bottom:\n\n1. The script cuts the three pages at their headings. That gives seven pieces, and each one becomes a row in the table.\n2. The search sorts the pieces by their score. The score says how close the meaning is, and 1 is the closest.\n3. The right piece is at the top, so the model has the rule in its prompt.\n4. The answer names its page, so a person can check it.\n\nYou build both scripts in this section: the store in w05d4, and the full bot in w05d7.\n\nWe asked the same small model ten times with the help page, and ten of ten answers were right. Then Leo opens a pull request, a teammate reviews it, and the issue is closed.\n\nNext month, the rule changes from 2 days to 3 days. A teammate edits one line in `autopay.md`, and Leo runs the script again. In our test, ten of ten answers then said 3 days. Nobody trained a model, and nobody changed the code. A new run of the script after a change is called a re-index.",
    "refs": [
     {
      "title": "pgvector: search by meaning in Postgres",
@@ -211,10 +211,10 @@
    ],
    "next": "Why not train the model on the documents?",
    "steps": [
-    13,
-    14
+    17,
+    18
    ],
-   "still": "13.98",
+   "still": "18.97",
    "try": {
     "title": "Change a fact in seconds",
     "minutes": 3,
@@ -244,10 +244,10 @@
    ],
    "next": "Which way fits your documents?",
    "steps": [
-    15,
-    15
+    19,
+    19
    ],
-   "still": "15.98"
+   "still": "19.97"
   },
   {
    "h": "Which way for you?",
@@ -262,10 +262,21 @@
    ],
    "next": "What must you check when you build it?",
    "steps": [
-    16,
-    16
+    20,
+    20
    ],
-   "still": "16.98"
+   "still": "20.97",
+   "try": {
+    "title": "Calculate a score and a price",
+    "minutes": 5,
+    "steps": [
+     "On paper: a customer asks \"Can I pay the late fee by card?\". This is about a fee and a card, so its list is 0, 1, 1. Which score does each of the two pieces get?",
+     "On paper: the help center grows from 60 to 100 pages. How many tokens do all the pages have, and how many times 800 is that?",
+     "Save `w05/find_steps.py` from the Code section. Change `QUESTION` to `[0, 1, 1]`, and change `60 * 800` to `100 * 800`.",
+     "Run `uv run python w05/find_steps.py`, and compare. Then put both values back."
+    ],
+    "expect": "The piece about AutoPay gets 0, and the piece about the late fee gets 1. All pages have 80,000 tokens, and that is 100 times 800. The program prints `80,000 tokens for each question` and `100 times less`. The words \"all 60 pages\" are fixed text, so they stay. The result is still under the line of 200,000 tokens, so the prompt is the easy way."
+   }
   },
   {
    "h": "Dos and don’ts",
@@ -295,10 +306,10 @@
    },
    "next": "The search can only find a page that your code loaded and cut well. In w05d2, you load real documents and cut them into chunks.",
    "steps": [
-    17,
-    18
+    21,
+    22
    ],
-   "still": "18.98"
+   "still": "22.97"
   }
  ],
  "analogy": "A hotel has the same problem with each new receptionist.\n\nIn a small guest house, all the rules are on one page. The receptionist reads the full page for each question. In a large hotel, the rules fill a thick binder. So the binder has a tab for each topic, and the receptionist opens it at the right page. The hotel also pays for a service course. There, the staff learns how to greet a guest, but nobody learns the prices of today.\n\nThe parts fit like this: the receptionist is the model. The one page is long context, where everything goes in the prompt. The binder is your store of documents, its tabs are the search, and the open page is the piece in the prompt. This is RAG. The service course is fine-tuning.\n\nThe picture breaks in one place. The receptionist turns the pages. In RAG, your code finds the page before the model reads anything.",
@@ -332,6 +343,12 @@
    "title": "w05/why_rag.py",
    "src": "# w05/why_rag.py\n\"\"\"Ask the same question twice: closed book, then open book.\nRun from the repo root: uv run python w05/why_rag.py\nAcme BillPay is a made-up product, so the model cannot know its rules.\n\"\"\"\nfrom llm import chat\n\nQUESTION = \"In Acme BillPay, when does AutoPay run, and what if that day is a holiday?\"\nCONTEXT = \"\"\"From the Acme BillPay help center (autopay.md):\nAutoPay runs 2 days before the due date. If that day is a weekend\nor holiday, it runs the business day before.\"\"\"\nSYSTEM = \"Answer only from the context. If the answer is not there, say: I don't know.\"\n\n# 1. Closed book: the model only has its training data.\nclosed_book = chat([{\"role\": \"user\", \"content\": QUESTION}])\n\n# 2. Open book: we paste the relevant passage into the prompt.\nopen_book = chat(\n    [{\"role\": \"user\", \"content\": f\"Context:\\n{CONTEXT}\\n\\nQuestion: {QUESTION}\"}],\n    system=SYSTEM,\n    temperature=0,\n)\n\nprint(\"WITHOUT CONTEXT:\\n\", closed_book)\nprint(\"\\nWITH CONTEXT:\\n\", open_book)\n",
    "run": "uv run python w05/why_rag.py"
+  },
+  {
+   "title": "w05/find_steps.py",
+   "lang": "python",
+   "src": "# w05/find_steps.py\n# How a question finds its page, and what it costs to send every page. The small lists are made up.\n# Run: uv run python w05/find_steps.py\nTOPICS = (\"AutoPay\", \"a fee\", \"a card\")\nPIECES = {\"AutoPay piece\": [1, 0, 0], \"late fee piece\": [0, 1, 0]}\nQUESTION = [1, 0, 0]                                          # the payment day: only about AutoPay\n\n\ndef score(a, b):\n    \"\"\"Multiply at each topic, and add the points.\"\"\"\n    return sum(x * y for x, y in zip(a, b))\n\n\nif __name__ == \"__main__\":\n    for name, piece in PIECES.items():\n        print(f\"{name}: \" + \" + \".join(f\"{x}x{y}\" for x, y in zip(QUESTION, piece)) + f\" = {score(QUESTION, piece)}\")\n    every_page, search = 60 * 800, 4 * 200\n    print(f\"all 60 pages: {every_page:,} tokens for each question\")\n    print(f\"4 pieces: {search} tokens for each question, {every_page // search} times less\")\n    print(f\"1,000 questions: {1000 * every_page:,} tokens or {1000 * search:,} tokens\")\n",
+   "run": "uv run python w05/find_steps.py"
   }
  ],
  "kotlin": "On the JVM, Quarkus LangChain4j makes the same call with context from a template. It fills the `{context}` and `{question}` placeholders from the method parameters.\n\nFor a quick demo of full RAG, the Quarkus Easy RAG extension points at a folder and does the rest. Its defaults are:\n\n- split documents at 300 tokens, with 30 tokens of overlap\n- keep the top 5 matches\n- hold the vectors in memory\n\nThat makes it a five-minute demo, and it is no production setup. Check the current Quarkus LangChain4j docs.\n\n```kotlin\n@RegisterAiService\ninterface HelpBot {\n    @SystemMessage(\"Answer only from the context. If it is not there, say: I don't know.\")\n    @UserMessage(\"Context:\\n{context}\\n\\nQuestion: {question}\")\n    fun answer(context: String, question: String): String\n}\n```",
@@ -362,8 +379,8 @@
  },
  "recap": [
   "A model knows only its training data. About your docs, it guesses.",
-  "RAG retrieves the closest chunks, adds them to the prompt, and lets the model answer from them.",
-  "Under about 200,000 tokens, try long context with prompt caching first.",
+  "RAG gives the question and each chunk a list of numbers, takes the chunks with the highest score, and adds them to the prompt.",
+  "Under about 200,000 tokens, try long context with prompt caching first. It costs more tokens than a search, but no search can miss the page.",
   "Fine-tuning changes behavior. It is a poor store for facts that change.",
   "Ingest runs offline. Query runs on every question, with the same embedding model.",
   "When an answer is wrong, look first at the pieces that the search found. Without the right piece, no model can answer."
@@ -401,6 +418,17 @@
    ],
    "answer": 3,
    "why": "If retrieval misses the chunk, the model has nothing correct to read."
+  },
+  {
+   "q": "All your pages fit into the prompt, so you build no search. What do you pay for this, and which risk do you avoid?",
+   "options": [
+    "More work at each page change, and no risk of an old fact",
+    "A new training run for each page, and no risk of a made-up answer",
+    "More tokens with each question, and no risk of a missed page",
+    "A slower database, and no risk of a long prompt"
+   ],
+   "answer": 2,
+   "why": "With 60 pages, each question sends 48,000 tokens in place of 800. But the right page is always in the prompt."
   }
  ],
  "deeper": {

@@ -20,5 +20,7 @@
     // a short row of numbers, as cells
     vec: function (x, y, v, c) { return v.map(function (q, i) { return '<rect x="' + (x + i * 66) + '" y="' + (y - 17) + '" width="62" height="34" rx="5" fill="' + (c || '#EEF2F9') + '"/>' + text(x + i * 66 + 31, y + 7.4, q, { a: 'middle' }); }).join(''); }
   };
+  // the embedding model: a tile of its own, so that nobody takes it for the model that writes
+  o5.emb = function (x, y, z, o, tag) { var s = 104 * z, r = s / 2 + 8; return part('<rect class="hl" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" rx="' + r * .44 + '"/>' + k.known('embedding', x, y, s) + (tag === 0 ? '' : label(x, y + s / 2 + 34, tag || 'Embedding model')), k.work.KP(o)); };
   k.h5 = o5;
 })();

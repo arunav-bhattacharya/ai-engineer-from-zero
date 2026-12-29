@@ -2,7 +2,7 @@
  "slug": "w05d1-concept",
  "lesson": "w05d1",
  "title": "Why RAG",
-  "style": 2,
+ "style": 2,
  "claim": "Put small documents in the prompt, search in large ones, and train a model for its style, not for facts that change.",
  "idea": "Leo, the developer of the support chat of a bill app, gets an issue: the chat gives the wrong holiday rule. The model never read the help page. A small guest house has one page of rules, a large hotel has a binder with tabs, and a service course teaches style. Leo writes a script that fills a Postgres store, the app searches it for each question, and the chat gives the right rule with its page.",
  "map": [
@@ -32,10 +32,11 @@
   ]
  ],
  "limits": [
-  "The receptionist turns the pages, but in RAG your code finds them before the model reads. Step five says it.",
-  "The answers and the scores come from small models on a laptop (qwen3.5:4b and nomic-embed-text), with help pages that we wrote for the test. The size of the dispute rules is an example."
+  "The receptionist turns the pages, but in RAG your code finds them before the model reads. Step 6 says it.",
+  "The answers and the scores come from small models on a laptop (qwen3.5:4b and nomic-embed-text), with help pages that we wrote for the test. The size of the dispute rules is an example.",
+  "The lists with three topics, and the four pieces with 200 tokens each, are made up (labs/w05/find_steps.py). The 60 times counts only the tokens that go in, and no cache."
  ],
- "poster": "12.5",
+ "poster": "16.1",
  "steps": [
   {
    "title": "The rule that nobody looked up",
@@ -129,6 +130,49 @@
    ]
   },
   {
+   "title": "What does it cost?",
+   "picture": "Two rows for one question. All pages: 48,000 tokens. Four pieces: 4 x 200 = 800 tokens. Then 48,000 / 800 = 60. At the end 1,000 questions: 48 million against 800,000.",
+   "lines": [
+    "So why does anybody build a search? Because you pay for each token, with each question.",
+    "With all the pages in the prompt, each question sends forty-eight thousand tokens.",
+    "With a search, the code sends only the pieces of text that fit the question.",
+    "In our example, it sends four pieces, and each one has two hundred tokens.",
+    "Four times two hundred is eight hundred tokens.",
+    "How many times less is that?",
+    "Forty-eight thousand divided by eight hundred is sixty. So it is sixty times less.",
+    "For one thousand questions, all the pages make forty-eight million tokens.",
+    "The pieces make only eight hundred thousand."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.5,
+    "5": 0.6,
+    "6": 1.7,
+    "7": 1.0,
+    "8": 0.4,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "What can a search do wrong?",
+   "picture": "Two prompts for the same question. The first has all pages, and the page with the rule is in it. The second has four pieces, and the right one is not there: a red sign. Under them: price and risk of each way.",
+   "lines": [
+    "But a search has a risk: it can miss the right page.",
+    "Then the model gets four pieces, and the right rule is not in them.",
+    "With all the pages in the prompt, the search cannot fail, because you have no search.",
+    "The model can still overlook a line, but the line is there.",
+    "So with all the pages, you pay more tokens, and you avoid the risk of a missed page.",
+    "And the server can keep its work on a start that is always the same. This makes it cheaper.",
+    "For a small help center, this is the easy way."
+   ],
+   "more": {
+    "2": 0.7,
+    "4": 0.4,
+    "5": 0.7,
+    "6": 0.4
+   }
+  },
+  {
    "title": "When it does not fit",
    "picture": "The dispute rules, forty times over the line, change each week",
    "lines": [
@@ -161,8 +205,10 @@
     "The store is a Postgres database, with an addition for search by meaning: its name is pgvector.",
     "The app gets the question from the customer, and it asks the store for the best pieces.",
     "Then the app sends the pieces and the question to the model.",
-    "Leo writes the script and the search, and the rest is ready to use."
-   ]
+    "Leo writes the script and the search, and the rest is ready to use.",
+    "You write the same two programs yourself, later in this section."
+   ],
+   "more": {}
   },
   {
    "title": "A script fills the store",
@@ -177,16 +223,60 @@
    ]
   },
   {
-   "title": "A question finds its pieces",
-   "picture": "The question gets numbers too; the table is sorted; top three go to the prompt",
+   "title": "A question gets numbers too",
+   "picture": "The question goes into the embedding model. Then a small table: three topics as columns, and the rows AutoPay piece 1, 0, 0, late fee piece 0, 1, 0, question 1, 0, 0.",
    "lines": [
     "Now the search, and it runs for each question.",
     "The question goes through the same embedding model, so it gets numbers too.",
+    "How can numbers find a page? Take a small example, as in the lesson Embeddings.",
+    "Ask about three topics: AutoPay, a fee, and a card. One means yes, and zero means no.",
+    "The piece about AutoPay gets one, zero, zero.",
+    "The piece about the late fee gets zero, one, zero.",
+    "The question asks about the payment day, so it is about AutoPay too: one, zero, zero."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.5,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "The closest piece comes first",
+   "picture": "The list of the question goes down the table. AutoPay piece: 1 x 1 = 1, then two zeros, score 1. Late fee piece: 1 x 0, 0 x 1, 0 x 0, score 0. The AutoPay piece moves to the top.",
+   "lines": [
     "The database compares the numbers of the question with the numbers of each piece.",
+    "It multiplies at each topic, because only one times one gives a point. Then it adds the points.",
+    "First the piece about AutoPay. One times one is one, and the other two topics give zero.",
+    "So its score is one.",
+    "Next, the piece about the late fee. Which score does it get?",
+    "One times zero is zero, zero times one is zero, and zero times zero is zero. The score is zero.",
     "The closest piece comes first: it is about the day when AutoPay runs.",
+    "The real model gives hundreds of numbers, and nobody chooses their topics.",
+    "But the calculation is the same. And because the numbers are not only one and zero, a score can lie between them."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.8,
+    "5": 1.7,
+    "6": 0.9,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "The best pieces go to the model",
+   "picture": "The sorted table. The top three rows go into the prompt, together with the rule. Then the same picture without the right row: the prompt has only wrong pieces.",
+   "lines": [
     "The app takes only the best pieces, usually three to five.",
-    "It puts them in the prompt, with one rule: answer from these pages, or say that you do not know."
-   ]
+    "It puts them in the prompt, with one rule: answer from these pages, or say that you do not know.",
+    "If the search misses the right piece, the prompt does not have the rule.",
+    "Then this instruction helps: the model can say that it does not know."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.4
+   }
   },
   {
    "title": "The same question again",
@@ -273,19 +363,19 @@
    6
   ],
   "job": [
-   10,
-   14
+   12,
+   18
   ],
   "where": [
    2,
-   10,
-   13
+   12,
+   17
   ],
   "when": [
-   16
+   20
   ],
   "dos": [
-   17
+   21
   ],
   "hard": {
    "why the model does not know your page": [
@@ -293,14 +383,14 @@
    ],
    "when all the text fits": [
     7,
-    8
+    10
    ],
    "how a question finds a piece": [
-    11,
-    12
+    13,
+    16
    ],
    "why training is weak for facts": [
-    15
+    19
    ]
   },
   "open": [
@@ -321,5 +411,6 @@
   "training",
   "tuning",
   "embedding"
- ]
+ ],
+ "terminal": "zsh"
 }

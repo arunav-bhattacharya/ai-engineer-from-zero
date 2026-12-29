@@ -1,4 +1,4 @@
-/* Steps 1 to 8: the wrong rule, the hotel (steps 3 to 5), the size of the text, the three words of RAG */
+/* Steps 2 to 7, 10 and 11: the wrong rule, the hotel (steps 4 to 6), the size of the text, the three words of RAG. Steps 8, 9 and 14 to 16: scenes3.js */
 (function () {
   var k = KIT, S = k.S, t = k.h5, w = k.work, h = k.hw, KP = w.KP, C2 = k.tokd, part = k.part, label = k.label, arrow = k.arrow, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, IO = 'ease-in-out';
   // the pages as small rectangles: m in rows of c, from (x, y)
@@ -18,13 +18,13 @@
   // step 3: what the model knows
   S[3] = function () {
     var s = '', X = 96;
-    s += t.model(1052, 226, 1, 'm2', { on: 0, now: ['1@model', '6@model'] }, 'Language model') + part(k.paper(X, 106, 370, 236, 'Text for the training', '#5B7195') + t.lines(X + 24, 182, 326, 6, 24, '#C9D3E6'), KP({ on: 2, wait: '@learned' })) + w.ar('M478,300 H916', [928, 300], { on: 2, wait: '@text' });
+    s += k.llm(1052, 286, 1.2, 'm2', { on: 0, now: ['1@model', '6@model'] }, 'Language model') + part(k.paper(X, 106, 370, 236, 'Text for the training', '#5B7195') + t.lines(X + 24, 182, 326, 6, 24, '#C9D3E6'), KP({ on: 2, wait: '@learned' })) + w.ar('M478,300 H962', [974, 300], { on: 2, wait: '@text' });
     s += part('<path d="M492,112 V262" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>' + label(0, 128, 'Ends at one date', null, { left: 508 }), { on: 2, now: ['2@ends'], wait: '@ends' });
     s += t.block(508, 176, 350, 56, 'Help pages of this app', t.IN, { on: 3, now: ['3@help'], wait: '@help' }) + w.no(884, 204, { on: 3, wait: '@not' });
     s += part(label(0, 352, 'The usual rule of other companies', null, { left: 510 }), { on: 4, now: ['4@usual'], wait: '@usual' });
     s += part(text(X, 440, '10 tries, 10 times the same rule: “… the next business day.”', B), KP({ on: 5, wait: '@asked' })) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return part(t.res(X + i * 110, 484, 96, 'next', NAVY), KP({ on: 5, wait: L(5, '@ten', 0) + i * 110 })) + part(t.res(X + i * 110, 484, 96, 0, BAD), KP({ on: 5, wait: L(5, '@wrong', 0) + i * 60 })); }).join('');
     s += part(label(0, 552, '“Be correct” gives it no page', null, { left: X }), { on: 6, now: ['6@instruction'], wait: '@correct' }) + part(t.small(X, 622, 'Real run of a small model on our computer'), KP({ on: 5, wait: '@small' }));
-    return { s: s, go: { 1: function (mv) { k.pulse('m2', mv, [L(1, '@writes', 0)]); } } };
+    return { s: s };
   };
 
   // step 4: one page, or a binder
@@ -72,8 +72,8 @@
     return { s: s };
   };
 
-  // step 8: it does not fit
-  S[8] = function () {
+  // step 10: it does not fit
+  S[10] = function () {
     var s = '', X = 96, Z = 1094 / 8000000;
     s += part(pages(X, 116, 1000, 100, 3.4, 9, 1.4), KP({ on: 0 })) + part(label(0, 260, 'Rules for disputes', null, { left: X }), { on: 1, now: ['1@disputes'], wait: '@rules' }) + part(label(0, 260, '“I did not buy this”', null, { left: 340 }), { on: 1, now: ['1@wrong'], wait: '@says' }) + part(t.small(X, 306, 'Example numbers. 1 mark = 10 pages'), KP({ on: 2, wait: '@ten' }));
     s += part(text(640, 158, '10,000 pages'), KP({ on: 2, wait: '@ten' })) + part(text(800, 158, '× 800 tokens'), KP({ on: 2, wait: '@gives' })) + part(text(640, 200, '= 8,000,000 tokens', B), KP({ on: 2, wait: '@eight' }));
@@ -83,14 +83,14 @@
     return { s: s };
   };
 
-  // step 9: the name
-  S[9] = function () {
+  // step 11: the name
+  S[11] = function () {
     var s = '', X = 96, Y = [234, 376, 518], W = [['Retrieval', 'find the right pieces', 2, '@retrieval', '@finds'], ['Augmented', 'add them to the prompt', 3, '@augmented', '@adds'], ['Generation', 'the model writes the answer', 4, '@generation', '@writes']], PX = 800;
     s += part(label(0, 134, 'RAG', null, { left: X }), { on: 0, now: ['1@rag'] }) + part(text(X + 92, 142.2, '= retrieval augmented generation', B), KP({ on: 1, wait: '@retrieval' }));
     s += W.map(function (q, i) { return h.num(X + 15, Y[i] + 2, i + 1, { on: 1, wait: L(1, '@retrieval', 0) + i * 350 }) + part(text(X + 46, Y[i] - 8, q[0], { s: bold + ';fill:' + NAVY }), KP({ on: q[2], wait: q[3] })) + part(text(X + 46, Y[i] + 28, q[1]), KP({ on: q[2], wait: q[4] })); }).join('');
     s += part('<rect class="hl" x="' + (PX - 270) + '" y="' + (Y[0] - 58) + '" width="172" height="116" rx="14"/><rect class="sheet" x="' + (PX - 264) + '" y="' + (Y[0] - 52) + '" width="160" height="104" rx="9"/>' + pages(PX - 248, Y[0] - 38, 24, 8, 11, 18, 6) + '<rect x="' + (PX - 248 + 3 * 17) + '" y="' + (Y[0] - 14) + '" width="11" height="18" rx="2.4" fill="' + NAVY + '"/>', KP({ on: 2, now: ['2@finds'], wait: '@finds' })) + w.ar('M' + (PX - 92) + ',' + Y[0] + ' H' + (PX - 22), [PX - 10, Y[0]], { on: 2, wait: '@pieces' });
     s += w.txt(PX - 264, Y[1] + 8, 'Prompt', { on: 3, wait: '@prompt' }, B);
-    s += t.model(PX - 184, Y[2] - 10, .72, 'm10', { on: 4, now: ['4@model', '5@model'], wait: '@model' }, 0) + w.ar('M' + (PX - 104) + ',' + (Y[2] - 10) + ' H' + (PX - 22), [PX - 10, Y[2] - 10], { on: 4, wait: '@writes' }, GREEN) + part('<rect class="hl" x="' + (PX - 6) + '" y="' + (Y[2] - 52) + '" width="332" height="84" rx="13"/><rect class="sheet" x="' + PX + '" y="' + (Y[2] - 46) + '" width="320" height="72" rx="9"/>' + text(PX + 24, Y[2] - 2, 'The business day before', { s: bold + ';fill:' + GREEN }), KP({ on: 4, now: ['4@answer'], wait: '@answer' }));
+    s += k.llm(PX - 184, Y[2] - 10, 1, 'm10', { on: 4, now: ['4@model', '5@model'], wait: '@model' }, 0) + w.ar('M' + (PX - 114) + ',' + (Y[2] - 10) + ' H' + (PX - 22), [PX - 10, Y[2] - 10], { on: 4, wait: '@writes' }, GREEN) + part('<rect class="hl" x="' + (PX - 6) + '" y="' + (Y[2] - 52) + '" width="332" height="84" rx="13"/><rect class="sheet" x="' + PX + '" y="' + (Y[2] - 46) + '" width="320" height="72" rx="9"/>' + text(PX + 24, Y[2] - 2, 'The business day before', { s: bold + ';fill:' + GREEN }), KP({ on: 4, now: ['4@answer'], wait: '@answer' }));
     s += part(label(0, 612, 'Same model, new text', null, { left: PX - 264 }), { on: 5, now: ['5@not'], wait: '@not' });
     var T = { x: PX + 50, y: Y[1], rx: -13, ry: -8 }, D = k.blocks('r9', [{ k: 'p', t: 'Piece: AutoPay', w: 220, h: 58, c: 'sand', p: { x: PX + 112, y: Y[0] }, b: 2, at: L(2, '@pieces', 0), way: [PX - 60, Y[0]] },
       { k: 'g', glass: 1, w: 440, h: 96, p: T, b: 3, at: L(3, '@adds', 200), way: 'side', dx: 120 }, { k: 'a', t: 'Piece: AutoPay', w: 196, h: 62, c: 'sand', p: k.studio.on(T, { x: -102, y: 1, z: -14 }), b: 3, at: L(3, '@pieces', 0), hop: [[4, L(4, '@reads', 0)], [5, L(5, '@text', 0)]] }, { k: 'q', t: 'The question', w: 190, h: 62, c: 'sky', p: k.studio.on(T, { x: 98, y: 1, z: -14 }), b: 3, at: L(3, '@question', 0), hop: [[4, L(4, '@reads', 0) + 160], [5, L(5, '@text', 0) + 160]] }]);
