@@ -32,7 +32,7 @@
     // ---- flat things
     small: function (x, y, s, a) { return '<text x="' + x + '" y="' + y + '" class="k" style="font-size:20px"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>'; },
     note: function (x, y, s, o, a) { return part(t.small(x, y, s, a), KP(o)); },
-    model: function (x, y, z, id, o, nm) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>', KP(o)) + (nm ? part(text(x, y + 74 * z + 24, nm, { a: 'middle', s: bold }), KP({ on: o.on, off: o.off, wait: o.wait })) : ''); },
+    model: function (x, y, z, id, o, nm) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><rect class="hl" x="-74" y="-74" width="148" height="148" rx="34"/><g' + (id ? ' id="' + id + '"' : '') + '>' + k.known('llm', 0, 0, 130) + '</g></g>', KP(o)) + (nm ? part(text(x, y + 65 * z + 32, nm, { a: 'middle', s: bold }), KP({ on: o.on, off: o.off, wait: o.wait })) : ''); },
     paper: function (x, y, w, h, title, c, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="14"/>' + k.paper(x, y, w, h, title, c), KP(o)); },
     row: function (x, y, w, a, b, o) { return part('<rect class="hl" x="' + (x + 12) + '" y="' + (y - 31) + '" width="' + (w - 24) + '" height="44" rx="8"/>' + text(x + 26, y, a) + (b ? text(x + w - 26, y, b, { a: 'end', s: bold }) : ''), KP(o)); },
     line: function (x, y, w, s, o, b) { return part('<rect class="hl" x="' + (x + 12) + '" y="' + (y - 31) + '" width="' + (w - 24) + '" height="44" rx="8"/>' + text(x + 26, y, s, b ? B : {}), KP(o)); },
