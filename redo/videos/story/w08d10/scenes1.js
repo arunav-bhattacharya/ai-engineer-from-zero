@@ -6,13 +6,14 @@
 
   // step 2: the ticket, the search in the notes, the summary that goes to the model, ten messages
   S[2] = function () {
+    k.dir = 'app';
     var s = '', X = 96, R = 590, RW = 594;
     s += w4.win(X, 108, 440, 180, 'Support ticket', 'mail', { on: 0, now: ['1@ticket'] }) + w4.txt(X + 24, 208, 'You said: done. But my old address', { on: 0 }) + w4.txt(X + 24, 242, 'is in a new message.', { on: 0 }) + w4.who('Zoe', 200, 480, 1.7, { on: 0, now: ['1@zoe', '2@she'] });
-    s += w4.term(R, 108, RW, 194, 'Terminal: the table facts', { on: 2, wait: '@searches' }) + w4.cmd(R + 12, 184, RW - 24, 'SELECT count(*) FROM facts', { on: 2, now: ['2@searches'], wait: '@searches' }) + w4.cmd(R + 12, 224, RW - 24, "WHERE value LIKE '%Mill Lane%';", { on: 2, now: ['2@searches'], wait: '@searches' }) + w4.cmd(R + 12, 266, RW - 24, '0', { on: 2, now: ['2@zero'], wait: '@zero' });
+    s += w4.term(R, 108, RW, 194, 'Terminal: the notes', { on: 2, wait: 0 }) + w4.typ('ty2a', R + 12, 184, RW - 24, '$ sqlite3 memory.db "SELECT count(*) \\', { on: 2, now: ['2@searches'], wait: 0 }, 160, 42) + w4.typ('ty2b', R + 12, 220, RW - 24, "FROM facts WHERE value LIKE '%Mill Lane%'\"", { on: 2, now: ['2@searches'], wait: 130 + 37 * 42 }, 160 + 37 * 42, 42) + w4.cmd(R + 12, 266, RW - 24, '0', { on: 2, now: ['2@zero'], wait: '@zero' });
     s += part(label(0, 582, 'The code worked', null, { left: 96 }), { on: 3, now: ['3@worked'], wait: '@worked' }) + part(label(0, 582, 'The model still got it', null, { left: 322 }), { on: 3, now: ['3@model'], wait: '@model' });
     s += w4.win(R, 334, RW, 116, 'Summary of the old chat', 'doc', { on: 4, now: ['4@summary', '5@summary'], wait: '@summary' }) + w4.txt(R + 24, 426, '... address is 12 Mill Lane, above the old ...', { on: 4, wait: '@text' });
-    s += w4.ar('M676,462 V482', [676, 496], { on: 5, wait: '@sends' }, NAVY, { a: 90 }) + k.brain(676, 556, .62, 'm2', { on: 5, now: ['5@model'], wait: '@sends' }, 0) + w4.ar('M742,556 H766', [780, 556], { on: 6, wait: '@ten' }) + k.cells(812, 556, 10, 10, function () { return 'bad'; }, { on: 6, wait: '@ten', step: 60 }, 30, 35) + w4.txt(796, 608, '10 of 10 with the old address', { on: 6, now: [], wait: '@all' }, B) + w4.note(96, 632, 'Real runs of qwen3.5:4b, example messages', { on: 6, wait: '@ten' });
-    return { s: s };
+    s += w4.ar('M676,462 V482', [676, 496], { on: 5, wait: '@sends' }, NAVY, { a: 90 }) + k.llm(676, 556, .62, 'm2', { on: 5, now: ['5@model'], wait: '@sends' }, 0) + w4.ar('M742,556 H766', [780, 556], { on: 6, wait: '@ten' }) + k.cells(812, 556, 10, 10, function () { return 'bad'; }, { on: 6, wait: '@ten', step: 60 }, 30, 35) + w4.txt(796, 608, '10 of 10 with the old address', { on: 6, now: [], wait: '@all' }, B) + w4.note(96, 632, 'Real runs of qwen3.5:4b, example messages', { on: 6, wait: '@ten' });
+    return k.typed({ s: s }, 6);
   };
   S[3] = function () {
     var s = '', X = 690, Y = 948, p = at(G, 2, 26), c = at(G, 12, 4), q;
@@ -43,18 +44,19 @@
     var s = '', F = k.four, A = F.AT, W = 286, H = 132, G = { d: 74, r: 22, e: 7 }, names = [['chat', 2, '@chat'], ['note', 3, '@note'], ['sum', 4, '@summary'], ['ans', 5, '@answer']], html = '', th = [], TOP = { x: 300, y: 210, z: 90, rx: -8, ry: -10 }, way = { chat: ['go', L(2, '@old') - 200, 800, TOP], note: ['go', L(3, '@saved') - 200, 1000, F.IN(A.chat, { z: 40 })], sum: ['go', L(4, '@summary') - 200, 1000, F.IN(A.chat, { z: 40 })], ans: ['go', L(5, '@saved') - 200, 1000, F.IN(A.note, { z: 40 })] };
     s += w4.card(96, 108, 368, ['The customer typed', 'My address is 12 Mill Lane ...'], { on: 0, now: ['1@address', '2@typed'] });
     names.forEach(function (q) { var a = A[q[0]]; s += w4.txt(a[0] - W / 2, a[1] - 108 + (q[0] === 'chat' ? 6 : 0), F.NAME[q[0]], { on: q[0] === 'chat' ? 2 : q[1], wait: q[0] === 'chat' ? 0 : 0 }, B); html += v.glass('s5g' + q[0], W, H, '', G); th.push(['s5g' + q[0], [[q[1], F.P(a), 'slide', 0, 600]]]); });
-    names.forEach(function (q) { var w = way[q[0]]; html += v.solid('s5b' + q[0], '12 Mill Lane', 212, 76, q[0] === 'chat' ? 'blue' : 'sky', { d: 42, fs: 28 }); th.push(['s5b' + q[0], [[q[1], F.IN(A[q[0]])].concat(w)].concat(q[0] === 'chat' ? [[6, F.IN(A.chat), 'hop', L(6, '@one')]] : [[6, F.IN(A[q[0]]), 'hop', L(6, '@four') + ['note', 'sum', 'ans'].indexOf(q[0]) * 140]])]); });
+    names.forEach(function (q) { var w = way[q[0]]; html += v.solid('s5b' + q[0], '12 Mill Lane', 212, 76, q[0] === 'chat' || q[0] === 'note' ? 'blue' : 'sand', { d: 42, fs: 28 }); th.push(['s5b' + q[0], [[q[1], F.IN(A[q[0]])].concat(w)].concat(q[0] === 'chat' ? [[6, F.IN(A.chat), 'hop', L(6, '@one')]] : [[6, F.IN(A[q[0]]), 'hop', L(6, '@four') + ['note', 'sum', 'ans'].indexOf(q[0]) * 140]])]); });
     s += v.scene(html, { on: 0 }, 's5c', k.cam3) + w4.ar('M388,330 C430,280 440,256 474,250', [486, 248], { on: 3, wait: '@found' }, NAVY, { a: -8 }) + w4.ar('M388,420 C430,466 440,480 474,486', [486, 488], { on: 4, wait: '@made' }, NAVY, { a: 8 }) + w4.ar('M798,238 H884', [898, 238], { on: 5, wait: '@asked' });
     s += w4.tag('1 sentence, 4 copies', 1050, 488, { on: 6, now: ['6@copies'], wait: '@copies' });
     return { s: s, go: k.d3(6, th) };
   };
   // step 6: a search in each table. The rows are real output of the store after the first version of forget
   S[6] = function () {
+    k.dir = 'app';
     var s = '', X = 96, W = 1088, T6 = [['facts     ', 'value  ', 0, 2, '@zero', 'Notes'], ['messages  ', 'content', 1, 3, '@one', 'Old chat'], ['summaries ', 'text   ', 1, 4, '@one', 'Summary'], ['answers   ', 'answer ', 1, 5, '@one', 'Saved answers']], pad = function (q) { return q.replace(/ /g, '&#160;'); };
-    s += w4.term(X, 108, W, 296, 'Terminal: search each table', { on: 0, now: ['1@searches'] }) + T6.map(function (q, i) { return w4.cmd(X + 12, 196 + i * 54, 940, pad('SELECT count(*) FROM ' + q[0] + ' WHERE ' + q[1] + " LIKE '%Mill Lane%';"), { on: 1, wait: 300 + i * 350, now: [q[3]] }) + w4.cmd(X + 970, 196 + i * 54, 100, String(q[2]), { on: q[3], wait: q[4], now: [q[3] + q[4]] }); }).join('');
-    s += T6.map(function (q, i) { var x = X + i * 276; return w4.card(x, 440, 260, [q[5], q[2] ? 'Still here' : 'Gone'], { on: q[3], now: [q[3]], wait: q[4] }, q[2] ? k.BAD : GREEN) + (q[2] ? w4.no : w4.ok)(x + 226, 466, { on: q[3], wait: q[4] }); }).join('');
-    s += part(label(0, 584, 'The list of all places: half of the work', null, { left: X }), { on: 6, now: ['6@list'], wait: '@list' }) + w4.note(1184, 592, 'Real rows of memory/store.py', { on: 2, wait: '@zero' }, 'end');
-    return { s: s };
+    s += w4.term(X, 104, W, 344, 'Terminal: search each table', { on: 0, now: ['1@searches'] }) + w4.typ('ty6', X + 12, 176, W - 24, '$ sqlite3 memory.db', { on: 1, now: ['1@searches'], wait: 0 }, 150, 45) + T6.map(function (q, i) { return w4.cmd(X + 12, 208 + i * 62, W - 24, 'sqlite&gt; ' + pad('SELECT count(*) FROM ' + q[0].trim() + ' WHERE ' + q[1].trim() + " LIKE '%Mill Lane%';"), { on: q[3], wait: 0, now: [q[3]] }) + w4.cmd(X + 12, 238 + i * 62, W - 24, String(q[2]), { on: q[3], wait: q[4], now: [q[3] + q[4]] }); }).join('');
+    s += T6.map(function (q, i) { var x = X + i * 276; return w4.card(x, 468, 260, [q[5], q[2] ? 'Still here' : 'Gone'], { on: q[3], now: [q[3]], wait: q[4] }, q[2] ? k.BAD : GREEN) + (q[2] ? w4.no : w4.ok)(x + 226, 494, { on: q[3], wait: q[4] }); }).join('');
+    s += part(label(0, 606, 'The list of all places: half of the work', null, { left: X }), { on: 6, now: ['6@list'], wait: '@list' }) + w4.note(1184, 614, 'Real rows of memory/store.py', { on: 2, wait: '@zero' }, 'end');
+    return k.typed({ s: s }, 6);
   };
   // step 7: sources at the left, derived data at the right. Out of a source goes only the fact; derived data goes as a whole, and comes back new
   S[7] = function () {

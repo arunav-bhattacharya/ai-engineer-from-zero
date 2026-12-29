@@ -174,128 +174,200 @@ With a new summary from the clean chat, it was in none.
 00:04:42.528 --> 00:04:46.564
 Now the assistant does the right thing: it asks the customer for the address.
 
-00:04:48.764 --> 00:04:52.724
+00:04:48.764 --> 00:04:52.278
 All copies are gone, but old data can bring the address back.
 
-00:04:53.424 --> 00:04:57.475
+00:04:52.978 --> 00:04:57.471
 A support worker finds an old ticket, and saves the address as a new note.
 
-00:04:58.175 --> 00:05:03.057
+00:04:58.171 --> 00:05:02.841
 So forget also leaves a mark, and its technical name is tombstone.
 
-00:05:03.757 --> 00:05:09.135
+00:05:03.541 --> 00:05:08.654
 The mark does not hold the address, but only a hash: a long code that is computed from it.
 
-00:05:09.835 --> 00:05:13.709
+00:05:10.154 --> 00:05:15.526
+But the app does not have the address any more. So how can it know the old one again?
+
+00:05:18.926 --> 00:05:24.918
+Make a very small code yourself. Give each letter its place in the alphabet: A is one, B is two.
+
+00:05:26.218 --> 00:05:29.265
+Take one word of the address, the word Mill.
+
+00:05:29.965 --> 00:05:34.852
+M is thirteen, and I is nine. The letter L is twelve, and it comes two times.
+
+00:05:36.252 --> 00:05:39.632
+Add them: thirteen and nine and twelve and twelve. What do you get?
+
+00:05:42.132 --> 00:05:45.450
+Forty-six. So the code of the word Mill is forty-six.
+
+00:05:47.050 --> 00:05:50.117
+The app keeps only this number, and it deletes the word.
+
+00:05:51.517 --> 00:05:55.579
+Later, the word Mill comes back in a note. The app calculates again.
+
+00:05:56.279 --> 00:06:01.863
+The same letters give the same sum: forty-six. The app knows this number, so it refuses the note.
+
+00:06:04.863 --> 00:06:09.424
+Can a person read the word from this number? Try it with the word Park.
+
+00:06:11.524 --> 00:06:16.168
+It gives forty-six too. So the number alone does not say which word it was.
+
+00:06:17.668 --> 00:06:22.263
+And one more letter gives another number: the word Mills has sixty-five.
+
+00:06:23.663 --> 00:06:28.248
+But our small code is too weak, because the app refuses the word Park too.
+
+00:06:29.648 --> 00:06:33.482
+So the app uses a real hash. Its code has sixty-four characters.
+
+00:06:34.682 --> 00:06:39.609
+Different texts almost never have the same code, and no calculation leads back to the text.
+
+00:06:41.109 --> 00:06:46.450
+But a person can try many addresses, one after the other. So keep the mark as safe as other data.
+
+00:06:47.850 --> 00:06:51.132
 The note from the ticket gives the same code, so the app refuses it.
 
-00:05:14.409 --> 00:05:19.357
+00:06:53.332 --> 00:06:58.357
 But a shorter form of the address gives another code, and in our test the app saved it.
 
-00:05:20.057 --> 00:05:24.797
+00:06:59.657 --> 00:07:04.842
+The full text was: twelve Mill Lane, above the old bakery. The short one has no bakery.
+
+00:07:05.542 --> 00:07:11.099
+A person sees the same house. But the hash gets two different texts, so it gives two codes.
+
+00:07:12.699 --> 00:07:17.137
 So bring each address into one fixed form before you save it or compute the code.
 
-00:05:26.997 --> 00:05:29.504
+00:07:17.837 --> 00:07:22.920
+In our example, the fixed form is only the part before the comma, in small letters.
+
+00:07:24.220 --> 00:07:26.839
+Now both texts are the same: twelve mill lane.
+
+00:07:28.039 --> 00:07:31.572
+The same text gives the same code, so the app refuses both.
+
+00:07:33.172 --> 00:07:36.382
+Does this also stop Mill Lane twelve? What do you think?
+
+00:07:38.782 --> 00:07:43.469
+No. The order is different, so this is another text, with another code.
+
+00:07:44.969 --> 00:07:49.465
+For real addresses, use an address service. It gives one standard form for all of them.
+
+00:07:51.665 --> 00:07:54.171
 How does Zoe prove that a fact is gone?
 
-00:05:30.204 --> 00:05:34.714
+00:07:54.871 --> 00:07:59.382
 One good answer is no proof, because a copy can still wait in another table.
 
-00:05:35.414 --> 00:05:40.892
+00:08:00.082 --> 00:08:05.559
 So each test case saves a fact, forgets it, and then searches all the saved text of this user.
 
-00:05:41.592 --> 00:05:46.582
+00:08:06.259 --> 00:08:11.249
 The first version, which deleted only the note, passed only nine of the twelve cases.
 
-00:05:47.282 --> 00:05:49.362
+00:08:11.949 --> 00:08:14.030
 The new version passes all twelve.
 
-00:05:50.062 --> 00:05:54.203
+00:08:14.730 --> 00:08:18.870
 Zoe closes the ticket, and in her answer she names each place that she cleaned.
 
-00:05:56.403 --> 00:05:59.728
+00:08:21.070 --> 00:08:24.395
 Other facts stay in the memory, and they need rules too.
 
-00:06:00.428 --> 00:06:03.978
+00:08:25.095 --> 00:08:28.646
 A new address replaces the old one, so the model never sees two.
 
-00:06:04.678 --> 00:06:09.650
+00:08:29.346 --> 00:08:34.317
 Each row has the ID of its user, so nobody gets the address of another customer.
 
-00:06:10.350 --> 00:06:15.095
+00:08:35.018 --> 00:08:39.763
 A document that the model reads can never set a fact, only the customer can.
 
-00:06:15.795 --> 00:06:20.809
+00:08:40.463 --> 00:08:45.476
 And each fact has an end date: here, one hundred and eighty days after the last mention.
 
-00:06:23.009 --> 00:06:29.221
+00:08:47.676 --> 00:08:53.888
 You meet this in each app that remembers people: a chat assistant, a support tool, an online shop.
 
-00:06:29.921 --> 00:06:32.178
+00:08:54.588 --> 00:08:56.845
 Three questions tell you how much work it is.
 
-00:06:32.878 --> 00:06:35.034
+00:08:57.545 --> 00:08:59.702
 Is the fact in only one table?
 
-00:06:35.734 --> 00:06:39.933
+00:09:00.402 --> 00:09:04.601
 Then one delete is enough, but first check that no other table has it.
 
-00:06:40.633 --> 00:06:46.628
+00:09:05.301 --> 00:09:11.296
 Do you make other data from it, such as a summary, a saved answer or a search index?
 
-00:06:47.328 --> 00:06:50.345
+00:09:11.996 --> 00:09:15.012
 Then clean the source, and make the other data again.
 
-00:06:51.045 --> 00:06:53.880
+00:09:15.712 --> 00:09:18.548
 Must you keep the data by law, such as a payment?
 
-00:06:54.580 --> 00:06:57.922
+00:09:19.248 --> 00:09:22.589
 Then keep it outside the memory of the assistant, and tell the customer.
 
-00:07:00.122 --> 00:07:02.086
+00:09:24.789 --> 00:09:26.753
 Some habits make a delete real.
 
-00:07:02.786 --> 00:07:05.391
+00:09:27.453 --> 00:09:30.059
 Write the list of all places before you write the function.
 
-00:07:06.091 --> 00:07:09.323
+00:09:30.759 --> 00:09:33.991
 Clean the source first, and then make the rest again.
 
-00:07:10.023 --> 00:07:12.029
+00:09:34.691 --> 00:09:36.697
 Put the changes into one transaction.
 
-00:07:12.729 --> 00:07:17.103
+00:09:37.397 --> 00:09:41.771
 Remember the places outside your database: logs, a search index and backups.
 
-00:07:17.803 --> 00:07:20.310
+00:09:42.471 --> 00:09:44.977
 Do not trust the reply of the assistant.
 
-00:07:21.010 --> 00:07:23.465
+00:09:45.677 --> 00:09:48.133
 Do not repair a summary with search and replace.
 
-00:07:24.165 --> 00:07:26.367
+00:09:48.833 --> 00:09:51.034
 Do not keep the deleted value in the mark.
 
-00:07:27.067 --> 00:07:31.240
+00:09:51.734 --> 00:09:55.908
 And do not promise more than you delete: say how long a backup stays.
 
-00:07:33.440 --> 00:07:35.192
+00:09:58.108 --> 00:09:59.860
 Look at the whole picture one more time.
 
-00:07:35.892 --> 00:07:41.480
+00:10:00.560 --> 00:10:06.147
 One fact has four copies: the note, the old chat, the summary and the saved answer.
 
-00:07:42.180 --> 00:07:46.851
+00:10:06.847 --> 00:10:11.518
 You clean the sources, you make the derived data again, and a mark stops the return.
 
-00:07:47.551 --> 00:07:53.265
+00:10:12.218 --> 00:10:17.932
 The test looks into each place, and only then the assistant may say: done.
 
-00:07:53.965 --> 00:07:58.338
+00:10:18.632 --> 00:10:23.006
 Your turn: give your own app one invented fact, and let it forget the fact.
 
-00:07:59.038 --> 00:08:02.872
+00:10:23.706 --> 00:10:27.539
 Then search for it in each table, in the logs and in the next prompt.
 
-00:08:03.572 --> 00:08:05.531
+00:10:28.239 --> 00:10:30.198
 Write down each place where you still find it.

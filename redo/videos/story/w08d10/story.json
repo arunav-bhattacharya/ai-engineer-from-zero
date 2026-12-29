@@ -20,8 +20,9 @@
   ]
  ],
  "limits": [
-  "Zoe knows who Bella is. The mark of the app finds only the same words, and step 11 says it.",
-  "The messages and the address are examples that we wrote. The messages to the bike shop and the summaries are real runs of qwen3.5:4b, ten for each way. The rows and the answers of the app are real output of memory/store.py of the lesson."
+  "Zoe knows who Bella is. The mark of the app finds only the same words, and step 14 says it.",
+  "The messages and the address are examples that we wrote. The messages to the bike shop and the summaries are real runs of qwen3.5:4b, ten for each way. The rows and the answers of the app are real output of memory/store.py of the lesson.",
+  "The code that adds the places of the letters (step 12) is our example (labs/w08/small_code.py). The app uses SHA-256, and the codes of steps 13 and 14 are its real first eight characters."
  ],
  "poster": "10.9",
  "fine": [
@@ -50,16 +51,16 @@
   ],
   "job": [
    5,
-   12
+   15
   ],
   "where": [
-   14
+   17
   ],
   "when": [
-   14
+   17
   ],
   "dos": [
-   15
+   18
   ],
   "hard": {
    "one fact is in many places": [
@@ -70,8 +71,13 @@
     7,
     8
    ],
-   "the tombstone": [
-    11
+   "how a code can recognize a deleted address": [
+    11,
+    12,
+    13
+   ],
+   "one fixed form": [
+    14
    ]
   }
  },
@@ -201,16 +207,88 @@
   },
   {
    "title": "A mark stops the return",
-   "picture": "An old support ticket with the address wants to come back as a note. A gate with the hash stops it. A shorter form passes.",
+   "picture": "An old support ticket with the address wants to come back as a note. The function forget leaves a mark: a long code, and no address in it. A question mark stands between the ticket and the mark.",
    "lines": [
     "All copies are gone, but old data can bring the address back.",
     "A support worker finds an old ticket, and saves the address as a new note.",
     "So forget also leaves a mark, and its technical name is tombstone.",
     "The mark does not hold the address, but only a hash: a long code that is computed from it.",
-    "The note from the ticket gives the same code, so the app refuses it.",
+    "But the app does not have the address any more. So how can it know the old one again?"
+   ],
+   "more": {
+    "4": 0.8,
+    "5": 1.2
+   }
+  },
+  {
+   "title": "Make a small code by hand",
+   "picture": "The word Mill, one letter after the other, with its place in the alphabet: 13, 9, 12, 12. The sum: 46. The word goes away, and only 46 stays in the mark. Then Mill comes back, gives 46 again, and the gate shuts. Small note: our example, not a real hash.",
+   "lines": [
+    "Make a very small code yourself. Give each letter its place in the alphabet: A is one, B is two.",
+    "Take one word of the address, the word Mill.",
+    "M is thirteen, and I is nine. The letter L is twelve, and it comes two times.",
+    "Add them: thirteen and nine and twelve and twelve. What do you get?",
+    "Forty-six. So the code of the word Mill is forty-six.",
+    "The app keeps only this number, and it deletes the word.",
+    "Later, the word Mill comes back in a note. The app calculates again.",
+    "The same letters give the same sum: forty-six. The app knows this number, so it refuses the note."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.7,
+    "4": 1.8,
+    "5": 0.9,
+    "6": 0.7,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "What the code does not tell",
+   "picture": "The number 46 at the left, and two words that lead to it: Mill and Park. A question mark at the way back. Then Mills: 65. At the right the real code of the address, 64 characters, and its first eight: 58569336. The note from the ticket gives the same code, and the gate stays shut.",
+   "lines": [
+    "Can a person read the word from this number? Try it with the word Park.",
+    "It gives forty-six too. So the number alone does not say which word it was.",
+    "And one more letter gives another number: the word Mills has sixty-five.",
+    "But our small code is too weak, because the app refuses the word Park too.",
+    "So the app uses a real hash. Its code has sixty-four characters.",
+    "Different texts almost never have the same code, and no calculation leads back to the text.",
+    "But a person can try many addresses, one after the other. So keep the mark as safe as other data.",
+    "The note from the ticket gives the same code, so the app refuses it."
+   ],
+   "more": {
+    "1": 1.4,
+    "2": 0.8,
+    "3": 0.7,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 0.8,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "One house, two codes",
+   "picture": "Three texts for the same house. The full text: 58569336. The short one, 12 Mill Lane: 809e0595, and it passes with a red sign. Then the fixed form, 12 mill lane: both texts give 809e0595, and the gate shuts for both. The third text, Mill Lane 12, still gives another code, and an address service stands beside it.",
+   "lines": [
     "But a shorter form of the address gives another code, and in our test the app saved it.",
-    "So bring each address into one fixed form before you save it or compute the code."
-   ]
+    "The full text was: twelve Mill Lane, above the old bakery. The short one has no bakery.",
+    "A person sees the same house. But the hash gets two different texts, so it gives two codes.",
+    "So bring each address into one fixed form before you save it or compute the code.",
+    "In our example, the fixed form is only the part before the comma, in small letters.",
+    "Now both texts are the same: twelve mill lane.",
+    "The same text gives the same code, so the app refuses both.",
+    "Does this also stop Mill Lane twelve? What do you think?",
+    "No. The order is different, so this is another text, with another code.",
+    "For real addresses, use an address service. It gives one standard form for all of them."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.9,
+    "5": 0.6,
+    "6": 0.5,
+    "7": 0.9,
+    "8": 1.7,
+    "9": 0.8
+   }
   },
   {
    "title": "The test looks into each place",
@@ -277,5 +355,6 @@
     "Write down each place where you still find it."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

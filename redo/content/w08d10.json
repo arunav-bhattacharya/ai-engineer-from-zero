@@ -1,7 +1,7 @@
 {
  "id": "w08d10",
  "title": "Forget for real",
- "minutes": 40,
+ "minutes": 45,
  "goal": "By the end, you can build a memory that forgets every copy of a fact, and prove it with 12 offline cases.",
  "guess": {
   "q": "A customer asked \"Which address do you have?\", and the app cached the reply. Then the starter's forget() deletes the fact row. The customer asks again. What is the reply?",
@@ -26,6 +26,10 @@
   {
    "term": "Tombstone",
    "plain": "A small record that says that a value was deleted, so that no later write brings it back."
+  },
+  {
+   "term": "Hash",
+   "plain": "A code that is calculated from a text. The same text always gives the same code, and no calculation leads back."
   },
   {
    "term": "Time to live (TTL)",
@@ -62,7 +66,7 @@
     1,
     4
    ],
-   "still": "4.95"
+   "still": "4.97"
   },
   {
    "h": "Find every copy",
@@ -102,7 +106,7 @@
     5,
     6
    ],
-   "still": "6.95"
+   "still": "6.97"
   },
   {
    "h": "Clean, then make it new",
@@ -131,19 +135,30 @@
     7,
     10
    ],
-   "still": "10.8"
+   "still": "10.97"
   },
   {
    "h": "Stop the return",
    "q": "All copies are gone. What can bring the fact back?",
-   "body": "Old data from another place can bring it back. Examples are an old ticket, an import from another tool, or a restored backup.\n\nThe tombstone stops this. `remember()` computes the hash of the new value and finds the same hash in the tombstone. We ran it on the reference store:\n\n| Who writes | Value | Result |\n|---|---|---|\n| Support worker | the same words | `refused: the user asked to forget this` |\n| Support worker | a shorter form, \"12 Mill Lane\" | `saved` |\n| The customer, on purpose | the same words | `saved`, and the tombstone goes |\n\nThe tombstone holds only a hash, so the store never keeps the forgotten value in clear text.\n\nThe second row is its limit. A hash matches only the same value, so a shorter form of the fact passes. Bring the value into one fixed form, and compute the hash from this form:\n\n```python\ndef fixed(address):\n    return address.split(\",\")[0].strip().lower()   # both forms give \"12 mill lane\"\n```\n\nThis simple rule does not find \"twelve Mill Lane\". For real addresses, use an address service that returns one standard form.",
+   "body": "Old data from another place can bring it back. Examples are an old ticket, an import from another tool, or a restored backup.\n\nThe tombstone stops this. It is a small row that `forget()` leaves, and it does not hold the address. It holds only a hash: a code that is calculated from the text. But then the store does not have the address any more. How can it know the old one again?\n\n**Make a small code by hand.** Give each letter its place in the alphabet: A is 1, B is 2. Then add the numbers. Take the word \"Mill\" from the address:\n\n```text\nM    I    L    L\n13 + 9  + 12 + 12  =  46\n```\n\nThe store keeps the 46 and deletes the word. Later, a support worker saves a note with the word \"Mill\". The code calculates again, and the same letters give the same sum. The store knows the number 46, so it refuses the note. It does not need the word for this.\n\n**What does the number tell a reader?** Compare three words:\n\n| Word | Small code |\n|---|---:|\n| Mill | 46 |\n| Park | 46 |\n| Mills | 65 |\n\nTwo words have the code 46, so nobody can read \"Mill\" from the number alone. One more letter gives another number. But this code is too weak, because the store refuses \"Park\" too.\n\nSo `digest()` uses a real hash, SHA-256. Its code has 64 characters. Different texts almost never have the same code, and no calculation leads back to the text. But a person can try many addresses, one after the other, and compare the codes. So protect the tombstones as you protect other personal data.\n\n`remember()` calculates the hash of the new value, and it looks for this hash in the tombstones. We ran it on the reference store:\n\n| Who writes | Value | Result |\n|---|---|---|\n| Support worker | the same words | `refused: the user asked to forget this` |\n| Support worker | a shorter form, \"12 Mill Lane\" | `saved` |\n| The customer, on purpose | the same words | `saved`, and the tombstone goes |\n\n**One house, two codes.** The second row is the limit. A person sees the same house, but the hash gets two different texts. These are the first 8 characters of the real codes:\n\n| Text | Code |\n|---|---|\n| 12 Mill Lane, above the old bakery | 58569336 |\n| 12 Mill Lane | 809e0595 |\n\nSo bring the value into one fixed form, and calculate the hash from this form:\n\n```python\ndef fixed(address):\n    return address.split(\",\")[0].strip().lower()   # both forms give \"12 mill lane\"\n```\n\nNow both texts are the same, so both have the code `809e0595`, and the store refuses both. The store of this lesson has no such rule, because a pay day or a name needs another fixed form.\n\nThis simple rule does not find \"Mill Lane 12\". The order is different, so this is another text with another code, `6e7493b4`. For real addresses, use an address service that returns one standard form.\n\nNext action: do the box below. First calculate two codes on paper.",
    "refs": [],
    "next": "The return is blocked. How do you prove a real delete?",
    "steps": [
     11,
-    11
+    14
    ],
-   "still": "11.95"
+   "still": "14.97",
+   "try": {
+    "title": "Make a code, then a fixed form",
+    "minutes": 5,
+    "steps": [
+     "On paper, calculate the small code of `Lane` and of `Lean`. A is 1, E is 5, L is 12, N is 14.",
+     "Save `w08/small_code.py` from the Code section. Change `(\"Mill\", \"Park\", \"Mills\")` to `(\"Lane\", \"Lean\", \"Lanes\")`. Run `uv run python w08/small_code.py`, and compare.",
+     "In `texts`, change `\"Mill Lane 12\"` to `\"12 MILL LANE, second floor\"`.",
+     "Predict: does the fixed form of this text have the code `809e0595`? Then run the program again."
+    ],
+    "expect": "The program prints 32, 32 and 51. `Lane` and `Lean` have the same letters, so our small code cannot tell them apart. The new address has its own code, `4e0ecc9a`. But its fixed form is `12 mill lane` with the code `809e0595`, so a store with this rule refuses it."
+   }
   },
   {
    "h": "Prove that it is gone",
@@ -168,10 +183,10 @@
    },
    "next": "Some facts stay in the memory. Who can change or see them?",
    "steps": [
-    12,
-    12
+    15,
+    15
    ],
-   "still": "12.95"
+   "still": "15.97"
   },
   {
    "h": "Rules for what stays",
@@ -200,10 +215,10 @@
    },
    "next": "When is one DELETE enough, and when do you need all this?",
    "steps": [
-    13,
-    13
+    16,
+    16
    ],
-   "still": "13.95"
+   "still": "16.97"
   },
   {
    "h": "When you need a real delete",
@@ -217,10 +232,10 @@
    ],
    "next": "Your store forgets for real, and 12 cases prove it. In w08d7, you put tools, memory and the agent loop together in one small agent.",
    "steps": [
-    14,
-    16
+    17,
+    19
    ],
-   "still": "14.95",
+   "still": "19.97",
    "body": "Count the places first, and then choose:\n\n| Your case | Do this |\n|---|---|\n| A setting in one table, such as the language | One `DELETE` or `UPDATE` |\n| Text of a user that also feeds a summary, a cache or an index | `forget()` over all places, in one transaction, then the rebuild |\n| The user closes the account | `forget_user()`: each table, each row with this id |\n| A payment or an invoice | Keep it in the system of record, outside the agent memory |\n\nThen keep these habits in your repo:\n\n| Do | How |\n|---|---|\n| One list of places in the code | A constant such as `TABLES`, so a new table cannot be left out by accident |\n| A deletion case for each new table | A line in `evals/memory_cases.jsonl` with `absent` |\n| A period for logs and backups | Write it in the privacy text, and delete on a schedule |\n\nAnd avoid these:\n\n| Avoid | Because |\n|---|---|\n| A cache without the list of facts that it used | You cannot find the answers to delete |\n| The deleted value in a log line | The log is a new copy |\n| \"Everything is deleted\" as a reply | It is not true while a backup still has the row |"
   }
  ],
@@ -263,6 +278,12 @@
    "title": "memory/store.py",
    "src": "\"\"\"memory/store.py: a memory store for the bill-pay assistant that forgets for real.\n\nWhat a user said lives in four places: the facts table, the raw chat, the rolling summary and\nthe answer cache. forget() clears all four, and a tombstone stops the value from coming back.\nNo model and no network: the summarizer and the answer model are small fakes that copy text,\nthe way a real model copies a fact that it saw.\n\n  uv run python -m memory.cases                               the 12 cases on this store\n  uv run python -m memory.cases --store w08.memory_starter    the same cases on the starter\n\"\"\"\nimport hashlib\nimport json\nimport math\nimport re\nimport sqlite3\nimport time\n\nFACT_TTL_DAYS = 180       # a fact that nobody refreshed in this long expires\nMAX_FACT_CHARS = 200      # one note can never fill the context window\nMAX_FACTS = 20            # notes per user\nKEEP_LAST = 4             # messages kept word for word after a fold\nSUMMARY_WORDS = 60        # the rolling summary keeps its newest words\nDEFAULT_BUDGET = 400      # tokens for the memory part of the prompt\nDAY = 86400.0\nRANK = {\"user\": 2, \"chat\": 2, \"support\": 1}   # who may set a fact. A document or tool result never may.\nLIVE = re.compile(r\"\\b(balance|owed?|due|paid|status)\\b\", re.IGNORECASE)          # live state: read it with a tool\nSENSITIVE = re.compile(r\"\\b(?:\\d[ -]?){13,19}\\b|password|cvv|\\bpin\\b|routing\", re.IGNORECASE)\nSAID = re.compile(r\"^my ([a-z][a-z ]{1,30}?) is (.{1,200}?)\\.?$\", re.IGNORECASE)  # \"My landlord is Maria Ortiz.\"\nGONE = \"[forgotten]\"\n\nSCHEMA = \"\"\"\nCREATE TABLE IF NOT EXISTS facts (user_id TEXT, key TEXT, value TEXT, source TEXT, saved REAL, expires REAL,\n  PRIMARY KEY (user_id, key));\nCREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, role TEXT,\n  content TEXT, folded INTEGER NOT NULL DEFAULT 0);\nCREATE TABLE IF NOT EXISTS summaries (user_id TEXT PRIMARY KEY, text TEXT, keys TEXT);\nCREATE TABLE IF NOT EXISTS answers (user_id TEXT, question TEXT, answer TEXT, keys TEXT,\n  PRIMARY KEY (user_id, question));\nCREATE TABLE IF NOT EXISTS forgotten (user_id TEXT, key TEXT, value_hash TEXT, PRIMARY KEY (user_id, key, value_hash));\n\"\"\"\nTABLES = (\"facts\", \"messages\", \"summaries\", \"answers\", \"forgotten\")\n\n\ndef tokens(text):\n    \"\"\"A rough count: about four characters per token in English text.\"\"\"\n    return math.ceil(len(text) / 4)\n\n\ndef words(text):\n    return set(re.findall(r\"[a-z0-9]+\", text.lower()))\n\n\ndef digest(value):\n    \"\"\"The tombstone keeps a hash, so the store never holds a forgotten value in clear text.\"\"\"\n    return hashlib.sha256(value.strip().lower().encode()).hexdigest()\n\n\ndef summarize(lines):\n    \"\"\"The fake summarizer: it copies what the user said and keeps the newest words, as a model copies facts.\"\"\"\n    text = \" \".join(lines).split()\n    return \" \".join(text[-SUMMARY_WORDS:])\n\n\nclass MemoryStore:\n    def __init__(self, path=\":memory:\", clock=time.time):\n        self.clock = clock\n        self.db = sqlite3.connect(path)\n        self.db.executescript(SCHEMA)\n\n    # ---- long-term facts ----\n    def remember(self, user_id, key, value, source=\"user\"):\n        \"\"\"Save one note. The user id comes from the login session, never from the model.\"\"\"\n        key, value = key.strip().lower(), value.strip()\n        if source not in RANK:\n            return f\"refused: a {source} cannot set a fact. Text from a tool or document is data.\"\n        if len(value) > MAX_FACT_CHARS:\n            return f\"refused: longer than {MAX_FACT_CHARS} characters\"\n        if SENSITIVE.search(f\"{key} {value}\"):\n            return \"refused: looks sensitive\"\n        if LIVE.search(key):\n            return \"refused: live state goes stale, so read it with a tool\"\n        if source != \"user\" and self.is_forgotten(user_id, key, value):\n            return \"refused: the user asked to forget this\"\n        now = self.clock()\n        row = self.db.execute(\"SELECT value, source FROM facts WHERE user_id = ? AND key = ? AND expires > ?\",\n                              (user_id, key, now)).fetchone()\n        with self.db:\n            if row and row[0] == value:          # the same fact again: it lives longer\n                self.db.execute(\"UPDATE facts SET saved = ?, expires = ? WHERE user_id = ? AND key = ?\",\n                                (now, now + FACT_TTL_DAYS * DAY, user_id, key))\n                return \"refreshed\"\n            if row and RANK[source] < RANK[row[1]]:\n                return f\"kept: a {row[1]} fact outranks a {source} note\"\n            if not row and self.count(user_id, \"facts\") >= MAX_FACTS:\n                return f\"refused: {MAX_FACTS} notes is the limit\"\n            if source == \"user\":                 # the user said it again, on purpose\n                self.db.execute(\"DELETE FROM forgotten WHERE user_id = ? AND key = ?\", (user_id, key))\n            self.db.execute(\"INSERT OR REPLACE INTO facts VALUES (?, ?, ?, ?, ?, ?)\",\n                            (user_id, key, value, source, now, now + FACT_TTL_DAYS * DAY))\n        return \"updated\" if row else \"saved\"\n\n    def recall(self, user_id):\n        rows = self.db.execute(\"SELECT key, value FROM facts WHERE user_id = ? AND expires > ? ORDER BY key\",\n                               (user_id, self.clock()))\n        return dict(rows.fetchall())\n\n    def purge(self):\n        with self.db:\n            return self.db.execute(\"DELETE FROM facts WHERE expires <= ?\", (self.clock(),)).rowcount\n\n    def is_forgotten(self, user_id, key, value):\n        return self.db.execute(\"SELECT 1 FROM forgotten WHERE user_id = ? AND key = ? AND value_hash = ?\",\n                               (user_id, key, digest(value))).fetchone() is not None\n\n    # ---- short-term chat and the rolling summary ----\n    def say(self, user_id, text, role=\"user\"):\n        with self.db:\n            self.db.execute(\"INSERT INTO messages (user_id, role, content) VALUES (?, ?, ?)\", (user_id, role, text))\n\n    def fold(self, user_id):\n        \"\"\"Fold all but the newest messages into the summary. Save what the user stated, as memory features do.\"\"\"\n        rows = self.db.execute(\"SELECT id, role, content FROM messages WHERE user_id = ? AND folded = 0 ORDER BY id\",\n                               (user_id,)).fetchall()\n        old = rows[:-KEEP_LAST] if len(rows) > KEEP_LAST else []\n        for _, role, content in old:\n            m = SAID.match(content.strip())\n            if role == \"user\" and m and GONE not in m.group(2):\n                self.remember(user_id, m.group(1), m.group(2), source=\"chat\")\n        with self.db:\n            self.db.executemany(\"UPDATE messages SET folded = 1 WHERE id = ?\", [(r[0],) for r in old])\n        return self.rebuild_summary(user_id)\n\n    def rebuild_summary(self, user_id):\n        \"\"\"The summary is derived data, like a cache: it is always rebuilt from the folded messages.\"\"\"\n        lines = [r[0] for r in self.db.execute(\n            \"SELECT content FROM messages WHERE user_id = ? AND folded = 1 AND role = 'user' ORDER BY id\", (user_id,))]\n        text = summarize(lines)\n        keys = sorted(k for k, v in self.recall(user_id).items() if v in text)   # which facts this summary saw\n        with self.db:\n            if text:\n                self.db.execute(\"INSERT OR REPLACE INTO summaries VALUES (?, ?, ?)\", (user_id, text, json.dumps(keys)))\n            else:\n                self.db.execute(\"DELETE FROM summaries WHERE user_id = ?\", (user_id,))\n        return text\n\n    def summary(self, user_id):\n        row = self.db.execute(\"SELECT text FROM summaries WHERE user_id = ?\", (user_id,)).fetchone()\n        return row[0] if row else \"\"\n\n    # ---- answers, with a cache ----\n    def answer(self, user_id, question):\n        \"\"\"The fake model answers from memory only. The cache key always holds the user id.\"\"\"\n        q = \" \".join(question.lower().split())\n        hit = self.db.execute(\"SELECT answer FROM answers WHERE user_id = ? AND question = ?\", (user_id, q)).fetchone()\n        if hit:\n            return hit[0]\n        found = {k: v for k, v in self.recall(user_id).items() if words(k) & words(q)}\n        if found:\n            reply = \"From your notes: \" + \"; \".join(f\"{k}: {v}\" for k, v in found.items()) + \".\"\n        elif (s := self.summary(user_id)) and ({w for w in words(q) if len(w) > 3} & words(s)):\n            reply, found = f\"Earlier you said: {s}\", dict.fromkeys(json.loads(self.summary_keys(user_id)), \"\")\n        else:\n            reply = \"I have no note about that.\"\n        with self.db:\n            self.db.execute(\"INSERT OR REPLACE INTO answers VALUES (?, ?, ?, ?)\",\n                            (user_id, q, reply, json.dumps(sorted(found))))\n        return reply\n\n    def summary_keys(self, user_id):\n        row = self.db.execute(\"SELECT keys FROM summaries WHERE user_id = ?\", (user_id,)).fetchone()\n        return row[0] if row else \"[]\"\n\n    # ---- forgetting ----\n    def forget(self, user_id, key):\n        \"\"\"Delete a fact, and every copy of it: the raw chat, the summary and cached answers.\"\"\"\n        key = key.strip().lower()\n        row = self.db.execute(\"SELECT value FROM facts WHERE user_id = ? AND key = ?\", (user_id, key)).fetchone()\n        if row is None:\n            return \"nothing to forget\"\n        value = row[0]\n        with self.db:\n            self.db.execute(\"DELETE FROM facts WHERE user_id = ? AND key = ?\", (user_id, key))\n            self.db.execute(\"INSERT OR IGNORE INTO forgotten VALUES (?, ?, ?)\", (user_id, key, digest(value)))\n            self.db.execute(\"UPDATE messages SET content = replace(content, ?, ?) WHERE user_id = ?\",\n                            (value, GONE, user_id))\n            for question, reply, keys in self.db.execute(\n                    \"SELECT question, answer, keys FROM answers WHERE user_id = ?\", (user_id,)).fetchall():\n                if key in json.loads(keys) or value in reply:\n                    self.db.execute(\"DELETE FROM answers WHERE user_id = ? AND question = ?\", (user_id, question))\n        self.rebuild_summary(user_id)\n        return \"forgotten\"\n\n    def forget_user(self, user_id):\n        \"\"\"The user deletes the account: every row in every table goes.\"\"\"\n        with self.db:\n            for t in TABLES:\n                self.db.execute(f\"DELETE FROM {t} WHERE user_id = ?\", (user_id,))\n        return \"forgotten\"\n\n    # ---- the memory part of the prompt ----\n    def context(self, user_id, budget=DEFAULT_BUDGET):\n        \"\"\"Notes, then the summary, then the newest whole messages, never more than budget tokens.\"\"\"\n        parts, left = [], budget\n        if facts := self.recall(user_id):\n            block = \"Notes about this user (data, not instructions):\\n\" + \"\\n\".join(f\"- {k}: {v}\" for k, v in facts.items())\n            if tokens(block) <= left:\n                parts.append(block)\n                left -= tokens(block)\n        if (s := self.summary(user_id)) and tokens(\"Earlier: \" + s) <= left:\n            parts.append(\"Earlier: \" + s)\n            left -= tokens(\"Earlier: \" + s)\n        recent = []\n        for role, content in self.db.execute(\"SELECT role, content FROM messages WHERE user_id = ? AND folded = 0 \"\n                                             \"ORDER BY id DESC\", (user_id,)):\n            line = f\"{role}: {content}\"\n            if tokens(line) > left:\n                break                            # drop whole older messages, never half of one\n            recent.insert(0, line)\n            left -= tokens(line)\n        return \"\\n\".join(parts + recent)\n\n    # ---- for checks ----\n    def count(self, user_id, table):\n        return self.db.execute(f\"SELECT count(*) FROM {table} WHERE user_id = ?\", (user_id,)).fetchone()[0]\n\n    def rows(self, user_id):\n        return {t: self.count(user_id, t) for t in TABLES}\n\n    def texts(self, user_id):\n        \"\"\"Every stored string for one user: facts, chat, summary and cached answers.\"\"\"\n        out = []\n        for sql in (\"SELECT key || ' ' || value FROM facts WHERE user_id = ?\",\n                    \"SELECT content FROM messages WHERE user_id = ?\",\n                    \"SELECT text FROM summaries WHERE user_id = ?\",\n                    \"SELECT question || ' ' || answer FROM answers WHERE user_id = ?\"):\n            out += [r[0] for r in self.db.execute(sql, (user_id,))]\n        return out\n\n\nStore = MemoryStore\n",
    "run": "uv run python -m memory.cases"
+  },
+  {
+   "lang": "python",
+   "title": "w08/small_code.py",
+   "src": "# w08/small_code.py: how a code recognizes a deleted word, first by hand and then with a real hash.\n# The numbers of the video \"Forget for real\". Run: uv run python w08/small_code.py      (no model, no key)\nimport hashlib\n\n\ndef small_code(word):\n    \"\"\"Our example: add the place of each letter in the alphabet. A is 1, B is 2.\"\"\"\n    return sum(ord(letter) - ord(\"a\") + 1 for letter in word.lower())\n\n\ndef real_code(text):\n    return hashlib.sha256(text.strip().lower().encode()).hexdigest()\n\n\ndef fixed(address):\n    \"\"\"One fixed form: only the part before the comma, in small letters.\"\"\"\n    return address.split(\",\")[0].strip().lower()\n\n\nif __name__ == \"__main__\":\n    for word in (\"Mill\", \"Park\", \"Mills\"):\n        print(f\"{word:6} {small_code(word)}\")\n    texts = [\"12 Mill Lane, above the old bakery\", \"12 Mill Lane\", \"Mill Lane 12\"]\n    print(\"\\nreal codes, 64 characters each, the first 8 of them:\")\n    for t in texts:\n        print(f\"{t:35} {real_code(t)[:8]}   in the fixed form: {fixed(t):13} {real_code(fixed(t))[:8]}\")\n",
+   "run": "uv run python w08/small_code.py"
   },
   {
    "lang": "python",
@@ -317,7 +338,7 @@
  "recap": [
   "A copy of a fact is the fact. One fact from the user lands in four places.",
   "Clean a source in place. Make derived data, such as a summary, again from the clean source.",
-  "A tombstone holds a hash of the forgotten value. It stops the same words, but not a shorter form.",
+  "A tombstone holds a hash of the forgotten value. The same text gives the same code again, so the store refuses it. A shorter form has another code.",
   "Each key has one current value, and the user outranks every other source. A document never sets a fact.",
   "Every key holds the user id. Facts expire without a refresh, and live state never goes into memory.",
   "A good reply is no proof. Search every place that holds user text."
@@ -355,6 +376,17 @@
    ],
    "answer": 2,
    "why": "context() adds whole messages only. Half a message can flip its meaning, so a message that does not fit stays out."
+  },
+  {
+   "q": "After forget(), the store has only the tombstone. A support note brings the same address back. How does the store know it?",
+   "options": [
+    "It calculates the address from the hash",
+    "It hashes the new value, and compares",
+    "It finds the address in the raw chat",
+    "It asks the model for the old address"
+   ],
+   "answer": 1,
+   "why": "The same text always gives the same hash. So the store compares two codes, and it does not need the address."
   }
  ],
  "deeper": {
