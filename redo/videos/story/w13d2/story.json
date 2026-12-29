@@ -22,8 +22,9 @@
  ],
  "limits": [
   "A guard learns in one evening. A screen changes only when Zoe changes its rule. Step 4 says it.",
-  "The bill of the night is an example. The counts of steps 9 to 14 are the runs of the page on one test Mac.",
-  "The eleven percent are from the model card of Llama Guard 4. We did not run that model."
+  "The bill of the night is an example. The counts of steps 11 to 16 are the runs of the page on one test Mac.",
+  "The eleven percent are from the model card of Llama Guard 4. We did not run that model.",
+  "The number with the wrong last digit in step 9 is an example. The sums 80, 81 and 64 come from w10/luhn_steps.py."
  ],
  "poster": "5.6",
  "say": {},
@@ -42,19 +43,19 @@
   ],
   "job": [
    5,
-   11,
-   12
+   13,
+   14
   ],
   "where": [
    2,
-   9,
-   15
+   11,
+   17
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "hard": {
    "cheap checks first": [
@@ -62,17 +63,17 @@
     6
    ],
    "one question, one field": [
-    8
-   ],
-   "when a check cannot decide": [
     10
    ],
-   "a rule about words and a rule about intent": [
-    11,
+   "when a check cannot decide": [
     12
    ],
-   "what a screen cannot do": [
+   "a rule about words and a rule about intent": [
+    13,
     14
+   ],
+   "what a screen cannot do": [
+    16
    ]
   }
  },
@@ -158,15 +159,54 @@
   },
   {
    "title": "The card number goes away",
-   "picture": "The terminal with the real run of the mask: a card number and an order number of the same length.",
+   "picture": "Two rows with sixteen digits each: the card and the order, without their last digits first. Then the question: which one is the card?",
    "lines": [
     "Check two reads the message before any model does.",
     "A customer writes a full card number, and an order number with the same length.",
     "How can code know which one is the card? The last digit of a card is calculated from the others.",
-    "So the code does this calculation. The card fits, and the order number does not.",
+    "The lesson “PII and privacy” does this calculation by hand. It has the name Luhn check.",
+    "The place of a digit must count too. So from the right, double every second digit. If the result is more than nine, take away nine, so that each digit gives its own result.",
+    "Then add all of them. For a real card, the sum must end in zero."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.4,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Two numbers, two sums",
+   "picture": "The digits of the card 4242 4242 4242 4242: each four becomes eight, each two stays. Eight pairs of 10 are 80, with a green tick. The order 1234 5678 9012 3456: the sum is 64, no card. Then the terminal with the real run of the mask.",
+   "lines": [
+    "The card of the customer is four, two, four, two, and so on: eight pairs.",
+    "In each pair, the two stays two, and the four becomes eight. That is ten for a pair.",
+    "Eight pairs give eighty. This ends in zero, so it can be a card, and the code hides it.",
+    "The order number gives sixty-four. So it is no card, and it stays readable.",
     "The result keeps the last four digits of the card, and the order number stays.",
     "Now no model, no log and no trace gets the full number."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 1.0,
+    "4": 0.9
+   }
+  },
+  {
+   "title": "What this check cannot see",
+   "picture": "Two rows. The card with one wrong digit: the sum is 81, so the number stays readable, with a red sign. Then ten order numbers: one of them ends in zero by luck, and it is hidden.",
+   "lines": [
+    "What happens if the customer types one digit wrong? The last two becomes a three.",
+    "Now the sum is eighty-one, so the code does not hide this number.",
+    "Then fifteen right digits are in the log.",
+    "And by luck, about one of ten order numbers also ends in zero. The code hides it by mistake.",
+    "So this check is quick and good, but it is not perfect."
+   ],
+   "more": {
+    "1": 1.0,
+    "2": 0.6,
+    "3": 0.8,
+    "4": 0.6
+   }
   },
   {
    "title": "The screen has one question",
@@ -238,7 +278,7 @@
     "Can Zoe not simply download a guard? Yes, open guard models are free.",
     "Llama Guard, for example, sorts a message into fourteen kinds of harm.",
     "But its maker says: in our own test, it blocks eleven of one hundred fair messages.",
-    "With five hundred fair messages a day, about fifty-five get no answer.",
+    "And with five hundred fair messages a day? That is five times one hundred, so five times eleven: about fifty-five get no answer.",
     "And it looks for harm in general, not for a trick to skip an approval.",
     "So first test such a model with your own messages, as she did with her screen."
    ]

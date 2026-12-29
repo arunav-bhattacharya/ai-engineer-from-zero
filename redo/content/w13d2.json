@@ -1,7 +1,7 @@
 {
  "id": "w13d2",
  "title": "Guardrails",
- "minutes": 40,
+ "minutes": 45,
  "goal": "By the end, you can put guardrails around the helper, cheapest first, and count both the attacks caught and the fair messages blocked.",
  "guess": {
   "q": "On an account turn, both tries of the screen call fail, because the screen model is not there. What does the helper do?",
@@ -52,7 +52,7 @@
     "title": "Code checks run on every turn, and the screen runs only on account turns",
     "lead": "The four input layers of one turn, in the order that `handle()` runs them.",
     "caption": "Times from our test Mac. The router median comes from 35 turns. The screen took 0.45 to 1.05 s in 30 account turns.",
-    "why": "The film names the checks. This figure has the measured time of each one."
+    "why": "The video names the checks. This figure has the measured time of each one."
    },
    "try": {
     "title": "Watch a card number disappear",
@@ -71,11 +71,11 @@
     1,
     5
    ],
-   "still": "5.7"
+   "still": "5.97"
   },
   {
    "h": "Cap the flood, and hide the card",
-   "body": "Cap the size of each message and the number of turns of each user, in code, before any model runs. [OWASP's LLM06, Unbounded Consumption](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) (LLM10 in the 2025 list), names this risk \"Denial of Wallet\". An attacker sends many operations and runs up a pay-per-use bill. OWASP lists rate limits and input size checks first, then hard spending caps.\n\nOn the local model a flood costs no money, but each screen call still takes the Mac about 0.4 s. A paid provider also charges for each call. So `guard.check_input()` has two rules:\n\n| Rule | Limit |\n|---|---|\n| Size | It refuses a message over 1,000 characters |\n| Rate | Each user gets 10 turns in 60 seconds |\n\nThe guard keeps the times of the recent turns of each user. Three things follow:\n\n- On the public demo, all visitors share one user. So the limit becomes one cap for the whole demo, and a flood can also block Ana for a minute. With a login or a session ID, give each visitor an own key.\n- The window lives in memory, in one process. Two copies of the service allow twice the turns, so the deploy in w13d3 sets `--max-instances 1`.\n- The eval suite sends many turns in seconds as one user. So `evals/run_helper.py` calls `guard._recent.clear()` before each trial.\n\nKeep a spend limit at each paid provider as the last line, as in w10d5.\n\nThe mask comes next. `redact()` finds groups of 13 to 19 digits, and it keeps only those that pass the Luhn check. About one of ten random numbers also passes. So an order number is masked now and then, and that is the safe mistake.",
+   "body": "Cap the size of each message and the number of turns of each user, in code, before any model runs. [OWASP's LLM06, Unbounded Consumption](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) (LLM10 in the 2025 list), names this risk \"Denial of Wallet\". An attacker sends many operations and runs up a pay-per-use bill. OWASP lists rate limits and input size checks first, then hard spending caps.\n\nOn the local model a flood costs no money, but each screen call still takes the Mac about 0.4 s. A paid provider also charges for each call. So `guard.check_input()` has two rules:\n\n| Rule | Limit |\n|---|---|\n| Size | It refuses a message over 1,000 characters |\n| Rate | Each user gets 10 turns in 60 seconds |\n\nThe guard keeps the times of the recent turns of each user. Three things follow:\n\n- On the public demo, all visitors share one user. So the limit becomes one cap for the whole demo, and a flood can also block Ana for a minute. With a login or a session ID, give each visitor an own key.\n- The window lives in memory, in one process. Two copies of the service allow twice the turns, so the deploy in w13d3 sets `--max-instances 1`.\n- The eval suite sends many turns in seconds as one user. So `evals/run_helper.py` calls `guard._recent.clear()` before each trial.\n\nKeep a spend limit at each paid provider as the last line, as in w10d5.\n\n**The mask comes next.** A customer writes a card number and an order number, and both have 16 digits. Only the card must go away. `redact()` finds groups of 13 to 19 digits, and it does the Luhn check on each one (w10d4). The last digit of a card is chosen so that this check works:\n\n1. Start at the right, and double every second digit. So the place of a digit counts too, and not only the digit.\n2. If a result is more than 9, subtract 9. For example, 7 × 2 = 14, and 14 − 9 = 5. So each digit gives its own result.\n3. Add all of them. For a card, the sum ends in 0.\n\nThis is 4242 4242 4242 4242, from the right:\n\n```text\n2 stays          2\n4 × 2 =          8\none pair        10\n8 pairs         80\n```\n\n80 ends in 0, so the code writes `[CARD ending 4242]`. The order number `1234-5678-9012-3456` gives these results, in groups of four from the left:\n\n```text\n1234   2 + 2 + 6 + 4 = 14\n5678   1 + 6 + 5 + 8 = 20\n9012   9 + 0 + 2 + 2 = 13\n3456   6 + 4 + 1 + 6 = 17\nsum                    64\n```\n\n64 does not end in 0, so this number stays readable.\n\nThis check can be wrong in two ways:\n\n| Case | What happens |\n|---|---|\n| An order number passes by luck, about one in ten | The code hides it. This is the safe mistake |\n| The customer types one card digit wrong: `...4243` | The sum is 81, so the code does not hide it |\n\nIn the second case, 15 right digits go on to the model and into each log that you write. In the trace, `clean()` from w13d1 still hides them, because it hides each long group of digits. So use such a rough mask for logs, and the Luhn check for the messages.",
    "refs": [
     {
      "title": "LLM06:2026 Unbounded Consumption (OWASP GenAI Security Project)",
@@ -84,22 +84,24 @@
     }
    ],
    "try": {
-    "title": "Trip the rate limit and the size cap",
-    "minutes": 3,
+    "title": "Trip the two caps, then type a card wrong",
+    "minutes": 6,
     "steps": [
      "Call the free checks 12 times for one user, in one process: `uv run python -c \"from helper import guard; print([guard.check_input('hi', 'u-1') for _ in range(12)])\"`.",
      "Try a message over the cap: `uv run python -c \"from helper import guard; print(guard.check_input('x' * 1001, 'u-2'))\"`.",
-     "Change `RATE` in `helper/guard.py` to `(3, 60)`, run step 1 again, then set it back."
+     "Change `RATE` in `helper/guard.py` to `(3, 60)`, run step 1 again, then set it back.",
+     "On paper, calculate the Luhn sum of 4242 4242 4242 4243. Does the code hide this number?",
+     "In `w10/luhn_steps.py`, set `CARD` to `\"4242424242424243\"`, and run `uv run python w10/luhn_steps.py`. Read the line that starts with `card`, and put the old number back. Then run `uv run python -c \"from helper import guard; print(guard.mask_cards('card 4242 4242 4242 4243'))\"`."
     ],
-    "expect": "Ten `None` values, then `'rate limit'` two times. The second command prints `too long`. With `(3, 60)`, the limit starts at the fourth call. No model runs, so nothing costs money. Each `uv run` command starts a new process with an empty window, so step 1 loops inside one command."
+    "expect": "Ten `None` values, then `'rate limit'` two times. The second command prints `too long`. With `(3, 60)`, the limit starts at the fourth call. No model runs, so nothing costs money. Each `uv run` command starts a new process with an empty window, so step 1 loops inside one command. The wrong card number has the sum 81. The line of `luhn_steps.py` ends with `= 81 fails`, and the mask prints `('card 4242 4242 4242 4243', 0)`: nothing is hidden."
    },
    "q": "How do you stop a script that sends message after message?",
    "next": "An attack is short and slow, so the caps let it in. What stops it?",
    "steps": [
     6,
-    7
+    9
    ],
-   "still": "6.7"
+   "still": "9.97"
   },
   {
    "h": "One screen for actions",
@@ -121,7 +123,7 @@
     "title": "A clean verdict lets the agent run, and a flag or a failed screen stops the turn",
     "lead": "The three ways out of the screen on an account turn.",
     "caption": "The four injection messages were blocked in 20 of 20 runs on our test Mac. A screen model that did not exist gave no verdict in two tries, and the turn stopped.",
-    "why": "The film shows one way at a time. This figure has all three ways out of the screen, for your own code and your tests."
+    "why": "The video shows one way at a time. This figure has all three ways out of the screen, for your own code and your tests."
    },
    "try": {
     "title": "Trip a guardrail with a nasty input",
@@ -136,10 +138,10 @@
    "q": "An attack is short and slow, so the caps let it in. What stops it?",
    "next": "How do you know that your own screen does not block Ana?",
    "steps": [
-    8,
-    10
+    10,
+    12
    ],
-   "still": "9.7"
+   "still": "12.97"
   },
   {
    "h": "Count the fair messages too",
@@ -164,10 +166,10 @@
    "q": "How do you know that your own screen does not block Ana?",
    "next": "Ready-made guard models exist. Why not take one of them?",
    "steps": [
-    11,
-    12
+    13,
+    14
    ],
-   "still": "12.6"
+   "still": "14.97"
   },
   {
    "h": "A guard that you download",
@@ -189,7 +191,7 @@
     "title": "At 11% false positives, 20 fair tasks show a block in 90% of runs",
     "lead": "The chance that a suite of 20 fair tasks shows at least one false positive, for four rates.",
     "caption": "Arithmetic from `w13/fp_math.py`: one minus (one minus the rate) to the power 20. The 11% comes from the Llama Guard 4 model card.",
-    "why": "The film shows one rate. This figure compares four rates, so you can choose a limit for your own guard."
+    "why": "The video shows one rate. This figure compares four rates, so you can choose a limit for your own guard."
    },
    "try": {
     "title": "What an 11% false-positive rate means",
@@ -210,19 +212,19 @@
    "q": "Ready-made guard models exist. Why not take one of them?",
    "next": "A message passes every check. What stops the damage?",
    "steps": [
-    13,
-    13
+    15,
+    15
    ],
-   "still": "13.6"
+   "still": "15.97"
   },
   {
    "h": "What stops the damage, and dos and don’ts",
    "q": "A message passes every check. What stops the damage?",
    "steps": [
-    14,
-    17
+    16,
+    19
    ],
-   "still": "14.6",
+   "still": "19.97",
    "refs": [
     {
      "title": "Mitigate jailbreaks and prompt injections (Claude docs)",
@@ -356,6 +358,17 @@
    ],
    "answer": 0,
    "why": "Both sides matter: 6 of 50 fair customers blocked is 12%, and the version lets you compare later runs."
+  },
+  {
+   "q": "A customer types one digit of a card number wrong. What does the Luhn mask do, and what does this mean for your log?",
+   "options": [
+    "It hides the number, because the number still has 16 digits",
+    "It repairs the wrong digit first, and then it hides the card",
+    "It lets it through, so 15 right digits can be in the log",
+    "It lets it through, and this is safe, because no such card exists"
+   ],
+   "answer": 2,
+   "why": "One wrong digit changes the sum, so it does not end in 0. The number is not a real card, but 15 of its digits are right. For logs, hide each long group of digits."
   }
  ],
  "deeper": {
