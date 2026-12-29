@@ -33,7 +33,7 @@ def chat_model():
         return ChatAnthropic(model=MODEL, max_tokens=4096)
     from langchain_openai import ChatOpenAI
     # route() and finish() call llm.chat, which reads LLM_MODEL. Give the router and the checker the agent's model:
-    # on our test Mac, a 4b checker turned 18 of 24 drafts into a refusal, and a 9b checker 7 of 24.
+    # on our test Mac, a 4b checker replaced 18 of 22 drafts, and a 9b checker 7 of 22.
     os.environ.setdefault("LLM_MODEL", MODEL)
     # Ollama speaks the OpenAI format. reasoning_effort="none" turns qwen3.5's thinking off, as llm.py does.
     return ChatOpenAI(model=MODEL, base_url=llm.local_url(), api_key="ollama",

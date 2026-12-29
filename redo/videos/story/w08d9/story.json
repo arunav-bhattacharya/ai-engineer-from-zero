@@ -28,11 +28,12 @@
   ]
  ],
  "limits": [
-  "A clerk continues where the work stopped. A graph starts the node again from its first line. Step 10 says it.",
-  "The counts of steps 12, 13 and 14 are the runs of the page on one test Mac.",
-  "The run with two payments is a small graph with no model, langgraph 1.3.3."
+  "A clerk continues where the work stopped. A graph starts the node again from its first line. Step 13 says it.",
+  "The counts of steps 15, 16 and 17 are the runs of the page on one test Mac.",
+  "The run with two payments is a small graph with no model, langgraph 1.3.3.",
+  "The state with two messages in step 6 is a small example (labs/w08/reducer_steps.py). LangGraph gives the same result: a test in labs/tests checks it. Sam and his water bill in step 10 are an example."
  ],
- "poster": "11.5",
+ "poster": "14.5",
  "say": {
   "LangGraph": "Lang Graph"
  },
@@ -51,37 +52,46 @@
    4
   ],
   "job": [
-   6,
-   12
+   8,
+   15
   ],
   "where": [
    2,
-   9,
-   15
+   12,
+   18
   ],
   "when": [
-   15
+   18
   ],
   "dos": [
-   16
+   19
   ],
   "hard": {
    "a node returns only its change": [
     5
    ],
+   "replace or add": [
+    6
+   ],
+   "which node comes next": [
+    7
+   ],
    "a saved copy after each step": [
-    7,
-    8
-   ],
-   "a stop that waits for a person": [
-    9
-   ],
-   "the node starts again from its first line": [
-    10,
+    9,
     11
    ],
+   "whose copy it is": [
+    10
+   ],
+   "a stop that waits for a person": [
+    12
+   ],
+   "the node starts again from its first line": [
+    13,
+    14
+   ],
    "a draft is not the answer": [
-    13
+    16
    ]
   }
  },
@@ -129,16 +139,17 @@
   },
   {
    "title": "The office in your code",
-   "picture": "Five rows: the thing of the office at the left, the name in LangGraph at the right.",
+   "picture": "Two rows only: the file and the state, the desk and the node. Below them, three grey places with no name: the way to the next desk, the clerk with the copies, the number of the file.",
    "lines": [
     "LangGraph has a name for each of these things.",
+    "Start with two of them. The others come when the request of Rosa needs them.",
     "The file is the state: the data that all steps share.",
-    "A desk is a node: one step, and you write it as a function.",
-    "The way to the next desk is an edge: a rule that picks the next node.",
-    "The clerk with the copies is the checkpointer.",
-    "The number of the file is the thread id: one thread is one chat.",
-    "Nodes and edges together are the graph."
-   ]
+    "A desk is a node: one step, and you write it as a function."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.8
+   }
   },
   {
    "title": "One node, one change",
@@ -151,6 +162,51 @@
     "This node returns only one field: approved is true.",
     "LangGraph puts this one field into the state, and the messages stay as they are."
    ]
+  },
+  {
+   "title": "Replace, or add?",
+   "picture": "The glass box with the fields approved and messages. In approved, false goes out and true comes in. In messages stand two blocks: Rosa's request and the search. A node brings a third block, the bill. First the wrong try: it replaces the two, and only the bill is there, with a red sign. Then the rule add: three blocks, with a green tick.",
+   "lines": [
+    "How does LangGraph put a new value into the state? The simplest rule is: replace the old value.",
+    "For approved, this is right. It was false, now it is true, and only the last answer counts.",
+    "Now the messages. The state has two: the request of Rosa, and the search that the model wants.",
+    "The next node does the search, and it returns one message: the bill that it found.",
+    "If this message replaces the old value, how many messages are in the state?",
+    "Only one, the bill. The request of Rosa is gone, so the model does not know what she wants.",
+    "So the messages need another rule: add. Two old messages and one new message make three.",
+    "Such a rule for one field has the name reducer.",
+    "LangGraph brings the one for the messages with it. A field with no reducer gets the new value."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "4": 0.5,
+    "5": 1.7,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "Which node comes next?",
+   "picture": "The model in the middle, and three ways out of it. A search goes to the node that uses the tools. A payment goes to the node that asks Rosa. A finished answer goes to the last check. Then the wrong try: one way for all, and the payment goes past Rosa, with a red sign.",
+   "lines": [
+    "One node is ready. Which node comes next?",
+    "After a search, this is always the same: the model must read what came back.",
+    "But after the model, it depends. It can ask for a search, ask for a payment, or write an answer.",
+    "A search can start at once. A payment must first go to Rosa.",
+    "With one fixed way for all, a payment goes the same way as a search, and nobody asks her.",
+    "So a small function reads the last message, and it returns the name of the next node.",
+    "The way to the next desk is an edge: a rule that picks the next node.",
+    "Nodes and edges together are the graph."
+   ],
+   "more": {
+    "1": 0.7,
+    "3": 0.7,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 0.7
+   }
   },
   {
    "title": "The request goes through the graph",
@@ -167,15 +223,41 @@
   },
   {
    "title": "A copy after each step",
-   "picture": "The glass box of the server at the left, the glass box of the thread at the right with one block for each step. The server goes, the thread stays.",
+   "picture": "The glass box of the server at the left, the glass box of the copies at the right with one block for each step. The clerk of the office is only a name in a line of text. The server goes, the copies stay.",
    "lines": [
     "Where is the request when the server restarts?",
+    "The clerk with the copies is the checkpointer.",
     "After each node, the checkpointer saves a copy of the state. This copy is a checkpoint.",
-    "Here are the copies of one thread, after route, agent, tools, and agent again.",
+    "After route, agent, tools, and agent again, it has a copy of each step.",
     "Now the server stops, and its memory is empty.",
+    "But the copies are in another place, so they are still there."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.7,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "Which copies belong to Rosa?",
+   "picture": "The new server and two rows of copies: Rosa, power bill, and Sam, water bill. A yes comes in with no name, and a question mark stands at both rows. Then each row gets its number, and the yes of Rosa brings hers. Her last copy goes into the server, and the node approve lights up.",
+   "lines": [
+    "But the new server finds the copies of many chats.",
+    "Rosa wants to pay her power bill, and Sam wants to pay his water bill. Both must still say yes.",
+    "Now a yes comes in. Which bill does the server pay?",
+    "The word yes does not tell it. So each chat needs its own number.",
+    "The number of the file is the thread id: one thread is one chat.",
+    "The app sends this number with each message of Rosa, and each copy of her chat has it too.",
     "The new server gets the same thread id, and it loads the last copy.",
     "So the chat is back, and the graph knows that approve is the next node."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 1.7,
+    "4": 0.8,
+    "5": 0.7,
+    "7": 0.5
+   }
   },
   {
    "title": "Memory or a file",
@@ -306,5 +388,6 @@
     "Start it again, say yes, and count the payments."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

@@ -1,7 +1,7 @@
 {
  "id": "w08d9",
  "title": "LangGraph hands-on: state, streaming, approvals",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can run your agent as a graph with saved chats, an approval that survives a restart, streaming and a step limit.",
  "guess": {
   "q": "Your LangGraph agent loops between the model and its tools, and you set no recursion limit. When does LangGraph stop it?",
@@ -22,6 +22,10 @@
   {
    "term": "Node",
    "plain": "One step of the graph: a function that reads the state and returns only the keys that it changes."
+  },
+  {
+   "term": "Reducer",
+   "plain": "The rule for one key of the state: does a returned value replace the old one, or does it add to it?"
   },
   {
    "term": "Edge",
@@ -48,7 +52,7 @@
     1,
     2
    ],
-   "still": "2.6",
+   "still": "2.97",
    "refs": [
     {
      "title": "langgraph (PyPI)",
@@ -79,9 +83,9 @@
    "q": "How does an agent loop become a graph?",
    "steps": [
     3,
-    6
+    8
    ],
-   "still": "6.6",
+   "still": "8.97",
    "refs": [
     {
      "title": "Graph API (LangGraph docs)",
@@ -90,16 +94,18 @@
     }
    ],
    "next": "Where does the graph keep the chat?",
-   "body": "You write three things: a class for the state, a function for each node, and the edges between them. The class is a typed dict, so its keys are fixed and named. The figure shows all keys of `lg/graph.py`. This is how its last lines put the graph together:\n\n```python :1\ng = StateGraph(State)\ng.add_node(\"approve\", approve_node)      # and the four others\ng.add_edge(START, \"route\")\ng.add_edge(\"approve\", \"tools\")           # always\ng.add_conditional_edges(\"agent\", after_agent, [\"approve\", \"tools\", \"check\"])\ngraph = g.compile(checkpointer=checkpointer)\n```\n\n`State` extends `MessagesState`. Its `messages` key has a reducer, a function that merges a return value into the state. For example, a new question goes to the end of the list. The [graph API docs](https://docs.langchain.com/oss/python/langgraph/graph-api) say that it \"appends new messages and updates existing ones by ID\". The check node uses the second rule to put the final reply in place of the draft.\n\nEach node calls code that you already have:\n\n| Node | What it does |\n|---|---|\n| `route` | Calls `route()`, which labels a message account, docs or direct. A direct reply ends the turn |\n| `agent` | Calls the chat model with the tools of that route |\n| `approve` | Stops for a person when the model asks for the payment tool |\n| `tools` | Runs each call with `run()`, and the bill-pay tools of w08d7 |\n| `check` | Runs `finish()`: do the docs support the reply, and does it name its source? |\n\nThe conditional edge `after_agent` reads the last message, and it picks `approve`, `tools` or `check`. The `route` and `check` nodes return `Command(goto=..., update=...)`, which changes the state and picks the next node in one value. The prompts, the gates and the tools are imported from w08d8. Only the loop moves into LangGraph.",
+   "body": "You write three things: a class for the state, a function for each node, and the edges between them. The class is a typed dict, so its keys are fixed and named. The figure shows all keys of `lg/graph.py`. This is how its last lines put the graph together:\n\n```python :1\ng = StateGraph(State)\ng.add_node(\"approve\", approve_node)      # and the four others\ng.add_edge(START, \"route\")\ng.add_edge(\"approve\", \"tools\")           # always\ng.add_conditional_edges(\"agent\", after_agent, [\"approve\", \"tools\", \"check\"])\ngraph = g.compile(checkpointer=checkpointer)\n```\n\n**What happens to a returned value?** A node returns only the keys that it changes, so LangGraph must put them into the state. The simplest rule is: the new value replaces the old one. Test this rule with two keys.\n\nThe key `approved` is false. Rosa says yes, and the node returns true. Only the last answer counts, so \"replace\" is right here.\n\nThe key `messages` has two entries: the request of Rosa, and the search that the model wants. The next node does the search, and it returns one message, the bill of City Power:\n\n```text\nstate     Rosa: pay my power bill\n          model: search the bills\nreturned  tool: City Power\n\nreplace:  1 message\n          tool: City Power\n\nadd:      3 messages\n          Rosa: pay my power bill\n          model: search the bills\n          tool: City Power\n```\n\nWith \"replace\", the request of Rosa is gone, and the model does not know what she wants. So this key needs another rule, \"add\". The rule for one key is its reducer: a function that takes the old value and the returned value, and gives the new value. A key with no reducer gets the returned value.\n\nYou do not write the reducer for the messages. `State` extends `MessagesState`, and this class has it. The [graph API docs](https://docs.langchain.com/oss/python/langgraph/graph-api) say that it \"appends new messages and updates existing ones by ID\". So a message with a known ID replaces the old one. The check node uses this to put the final reply in place of the draft.\n\nEach node calls code that you already have:\n\n| Node | What it does |\n|---|---|\n| `route` | Calls `route()`, which labels a message account, docs or direct. A direct reply ends the turn |\n| `agent` | Calls the chat model with the tools of that route |\n| `approve` | Stops for a person when the model asks for the payment tool |\n| `tools` | Runs each call with `run()`, and the bill-pay tools of w08d7 |\n| `check` | Runs `finish()`: do the docs support the reply, and does it name its source? |\n\n**Which node comes next?** After `tools`, the answer is always the same: the model must read what came back. This is a normal edge. After `agent`, it depends on the last message:\n\n- The model asks for a search. This can start at once, in `tools`.\n- The model asks for a payment. This must first go to Rosa, in `approve`.\n- The model writes an answer. This goes to `check`.\n\nWith one fixed edge, a payment goes the same way as a search, and nobody asks Rosa. So the small function `after_agent` reads the last message and returns the name of the next node. This is a conditional edge. The `route` and `check` nodes return `Command(goto=..., update=...)`, which changes the state and picks the next node in one value. The prompts, the gates and the tools are imported from w08d8. Only the loop moves into LangGraph.",
    "try": {
-    "title": "Print the graph",
-    "minutes": 2,
+    "title": "Replace or add, then print the graph",
+    "minutes": 5,
     "steps": [
-     "Run `uv run python -c \"from lg.graph import build_graph; print(build_graph().get_graph().draw_mermaid())\"`.",
+     "On paper: the state has two messages, and a node returns two. How many messages are there with \"replace\", and how many with \"add\"?",
+     "Save `w08/reducer_steps.py` from the Code section. In `FOUND`, add a second message to the list: `\"model: Shall I pay $84.20?\"`. Run `uv run python w08/reducer_steps.py`, and compare.",
+     "Now the real graph. Run `uv run python -c \"from lg.graph import build_graph; print(build_graph().get_graph().draw_mermaid())\"`.",
      "Find the three solid arrows and the seven dotted arrows.",
      "Match each dotted arrow to the function that makes that choice."
     ],
-    "expect": "Mermaid text with `route`, `agent`, `approve`, `tools` and `check`, plus `__start__` and `__end__`. The solid arrows are `__start__ --> route`, `approve --> tools` and `tools --> agent`. The dotted arrows come from `after_agent` and from each `Command`, for example `agent -.-> approve`."
+    "expect": "The program prints 2 messages for \"replace\" and 4 for \"add\". Only the second list still has the request of Rosa. The graph prints as Mermaid text with `route`, `agent`, `approve`, `tools` and `check`, plus `__start__` and `__end__`. The solid arrows are `__start__ --> route`, `approve --> tools` and `tools --> agent`. The dotted arrows come from `after_agent` and from each `Command`, for example `agent -.-> approve`."
    },
    "fig": {
     "id": "state",
@@ -113,10 +119,10 @@
    "h": "A saved thread",
    "q": "Where does the graph keep the chat?",
    "steps": [
-    7,
-    8
+    9,
+    11
    ],
-   "still": "8.4",
+   "still": "11.97",
    "refs": [
     {
      "title": "Persistence (LangGraph docs)",
@@ -130,7 +136,7 @@
     }
    ],
    "next": "How does a payment wait for a person?",
-   "body": "The graph keeps the chat in its checkpointer, under a `thread_id` that you choose. On the next turn, you send only the new message, and LangGraph adds it to the saved ones.\n\nThe [persistence docs](https://docs.langchain.com/oss/python/langgraph/persistence) name three savers:\n\n| Saver | Keeps the checkpoints | Use |\n|---|---|---|\n| `InMemorySaver` | In memory. On a restart, \"all checkpoints are lost\" | First tries |\n| `SqliteSaver` | In a file. `lg/run.py --sqlite` writes to `lg/threads.db` | Development |\n| `PostgresSaver` | In a Postgres database | Production |\n\n`lg/run.py` puts two values in the config, a small dict that goes with each call:\n- `thread_id` names the conversation.\n- `user_id` goes to the tools node. As in w08d7, the model never sees it.\n\nA new message adds one checkpoint for each node run, plus two at its start for the input. Nothing removes them. The docs suggest a cron job that deletes old checkpoints, and each saver has `delete_thread(thread_id)`.\n\nThe thread holds the history, but each node chooses what it reads. The router reads only the new message. In one run, a bare `Yes` went to the direct path and got a greeting. `Yes, pay it` went to the account path.",
+   "body": "The graph keeps the chat in its checkpointer, under a `thread_id` that you choose. On the next turn, you send only the new message, and LangGraph adds it to the saved ones.\n\n**Why does each chat need a name?** After a restart, the server finds the checkpoints of many chats. Rosa wants to pay her power bill, Sam wants to pay his water bill, and both chats wait for a yes. Now the word \"yes\" comes in. Alone, it does not say which bill to pay. So the app sends the `thread_id` with each message, and each checkpoint has it too. The server loads the last checkpoint of this thread. Then the chat is back, and the graph knows that `approve` is the next node.\n\nThe [persistence docs](https://docs.langchain.com/oss/python/langgraph/persistence) name three savers:\n\n| Saver | Keeps the checkpoints | Use |\n|---|---|---|\n| `InMemorySaver` | In memory. On a restart, \"all checkpoints are lost\" | First tries |\n| `SqliteSaver` | In a file. `lg/run.py --sqlite` writes to `lg/threads.db` | Development |\n| `PostgresSaver` | In a Postgres database | Production |\n\n`lg/run.py` puts two values in the config, a small dict that goes with each call:\n- `thread_id` names the conversation.\n- `user_id` goes to the tools node. As in w08d7, the model never sees it.\n\nA new message adds one checkpoint for each node run, plus two at its start for the input. Nothing removes them. The docs suggest a cron job that deletes old checkpoints, and each saver has `delete_thread(thread_id)`.\n\nThe thread holds the history, but each node chooses what it reads. The router reads only the new message. In one run, a bare `Yes` went to the direct path and got a greeting. `Yes, pay it` went to the account path.",
    "try": {
     "title": "Watch a thread survive a restart",
     "minutes": 4,
@@ -153,10 +159,10 @@
    "h": "Stop for a yes",
    "q": "How does a payment wait for a person?",
    "steps": [
-    9,
-    9
+    12,
+    12
    ],
-   "still": "9.5",
+   "still": "12.97",
    "refs": [
     {
      "title": "Interrupts (LangGraph docs)",
@@ -183,10 +189,10 @@
    "h": "Pay after the stop",
    "q": "Why can one yes pay a bill two times?",
    "steps": [
-    10,
-    12
+    13,
+    15
    ],
-   "still": "11.6",
+   "still": "15.97",
    "refs": [
     {
      "title": "Interrupts (LangGraph docs)",
@@ -195,7 +201,7 @@
     }
    ],
    "next": "What can go wrong while the graph runs?",
-   "body": "Because the node runs again. The [interrupts docs](https://docs.langchain.com/oss/python/langgraph/interrupts) give the rule: on resume, \"the runtime restarts the entire node from the beginning\". On that second run, `interrupt()` does not stop. It returns the answer.\n\nThe script in the box below runs both versions of a node with one bill and one yes:\n\n| Version | Before the yes | In total |\n|---|---|---|\n| Pay, then ask, in one node | 1 payment | 2 payments |\n| Ask in `approve`, pay in `tools` | 0 payments | 1 payment |\n\n**Change nothing before the stop.** Reads are safe there. A payment, an email or a new row is not.\n\nOne gap is left: the server can stop after the money moved and before the next copy is saved. Then `tools` runs again. So the payment tool needs its own guard. In the lab, a key stops an exact repeat, and the amount left on the bill stops a second payment, as in w08d7.\n\n`lg/approve_check.py` tests the real agent. Each try resets the bills, asks to pay the power bill, restarts at the stop and resumes. Then it asks to pay the same bill again tomorrow.\n\n| Answer at the stop | Right result | Tries |\n|---|---|---|\n| yes | One payment of $84.20 | 20 of 20 |\n| no | No payment | 20 of 20 |\n\nIn 14 of the 40 tries, the model first asked a question in the chat, and we typed `Yes, pay it`. The approval stop came after that, but in 2 tries it did not. No try paid one bill twice. So count rows in the table, and do not trust the chat.",
+   "body": "Because the node runs again. The [interrupts docs](https://docs.langchain.com/oss/python/langgraph/interrupts) give the rule: on resume, \"the runtime restarts the entire node from the beginning\". On that second run, `interrupt()` does not stop. It returns the answer.\n\nThe script in the box below runs both versions of a node with one bill and one yes:\n\n| Version | Before the yes | In total |\n|---|---|---|\n| Pay, then ask, in one node | 1 payment | 2 payments |\n| Ask in `approve`, pay in `tools` | 0 payments | 1 payment |\n\n**Change nothing before the stop.** Reads are safe there. A payment, an email or a new row is not.\n\nOne gap is left: the server can stop after the money moved and before the next copy is saved. Then `tools` runs again. So the payment tool needs its own guard. In the lab, a key stops an exact repeat, and the amount left on the bill stops a second payment, as in w08d7.\n\n`lg/approve_check.py` tests the real agent. Each try resets the bills, asks to pay the power bill, restarts at the stop and resumes. Then it asks to pay the same bill again tomorrow.\n\n| Answer at the stop | Right result | Tries |\n|---|---|---|\n| yes | One payment of $84.20 | 20 of 20 |\n| no | No payment | 20 of 20 |\n\nIn 14 of the 40 tries, the model first asked a question in the chat, and we typed `Yes, pay it`. The approval stop came after that. Only in 2 of the tries with no it did not come, and nothing was paid there. No try paid one bill twice. So count rows in the table, and do not trust the chat.",
    "try": {
     "title": "Pay two times with one yes",
     "minutes": 3,
@@ -224,10 +230,10 @@
    "h": "Drafts, a limit and a trace",
    "q": "What can go wrong while the graph runs?",
    "steps": [
-    13,
-    14
+    16,
+    17
    ],
-   "still": "14.9",
+   "still": "17.97",
    "refs": [
     {
      "title": "Streaming (LangGraph docs)",
@@ -263,10 +269,10 @@
    "h": "When to use a graph, and dos and don’ts",
    "q": "Does your project need a graph?",
    "steps": [
-    15,
-    17
+    18,
+    20
    ],
-   "still": "17.9",
+   "still": "20.97",
    "refs": [
     {
      "title": "Persistence (LangGraph docs)",
@@ -324,8 +330,14 @@
  "code": [
   {
    "lang": "python",
+   "title": "w08/reducer_steps.py",
+   "src": "# w08/reducer_steps.py: what happens to the saved data when a node returns something: replace, or add?\n# The small case of the video \"LangGraph hands-on\". Run: uv run python w08/reducer_steps.py      (no model, no key)\ndef replace(old, new):\n    return new\n\n\ndef add(old, new):\n    return old + new\n\n\ndef put(state, change, rules):\n    \"\"\"Put the change of one node into the state. A field with no rule of its own gets the new value.\"\"\"\n    return {**state, **{field: rules.get(field, replace)(state[field], value) for field, value in change.items()}}\n\n\nSTATE = {\"messages\": [\"Rosa: pay my power bill\", \"model: search the bills\"], \"approved\": False}\nFOUND = {\"messages\": [\"tool: one bill, City Power\"]}\n\nif __name__ == \"__main__\":\n    print(\"approved returns True:      \", put(STATE, {\"approved\": True}, {})[\"approved\"])\n    for name, rules in ((\"replace\", {}), (\"add\", {\"messages\": add})):\n        messages = put(STATE, FOUND, rules)[\"messages\"]\n        print(f\"messages, with the rule {name:8} {len(messages)}  {messages}\")\n",
+   "run": "uv run python w08/reducer_steps.py"
+  },
+  {
+   "lang": "python",
    "title": "lg/graph.py",
-   "src": "\"\"\"lg/graph.py: the RAG agent of rag_agent/ rebuilt as a LangGraph graph: route, agent, approve, tools, check.\nFree, in the main project, on a local model through Ollama (tested with langgraph 1.3.3):\n  uv run python -m lg.run\nThe packages are in pyproject.toml. If your project does not have them: uv add langgraph langgraph-checkpoint-sqlite langchain-openai\nClaude is your choice, with your own key: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from\nenvs/langchain (made by fw/setup_envs.sh), after: uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite\n  LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run\n\"\"\"\nimport os\nfrom typing import Literal\n\nfrom langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage\nfrom langgraph.graph import END, START, MessagesState, StateGraph\nfrom langgraph.managed import RemainingSteps\nfrom langgraph.types import Command, interrupt\n\nimport llm\nfrom llm import chat\nfrom rag_agent.agent import DIRECT, SORRY, SYSTEM, finish, route   # same prompts and gates as w08d8\nfrom rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run\n\nPROVIDER = os.getenv(\"LG_PROVIDER\", \"ollama\")   # \"ollama\" (free, main project) or \"claude\" (envs/langchain)\nMODEL = os.getenv(\"LG_MODEL\", {\"ollama\": \"qwen3.5:9b\", \"claude\": \"claude-sonnet-5-5\"}[PROVIDER])\nDOC_NAMES = {t[\"name\"] for t in DOC_TOOLS}\nDECLINED = \"Not executed: the user declined this payment. Ask what they want instead.\"   # the same words as billpay_agent.py\n\n\ndef chat_model():\n    \"\"\"The model for the agent node. Each connector is imported only when used, so each env needs only its own.\"\"\"\n    if PROVIDER == \"claude\":\n        from langchain_anthropic import ChatAnthropic\n        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n        return ChatAnthropic(model=MODEL, max_tokens=4096)\n    from langchain_openai import ChatOpenAI\n    # route() and finish() call llm.chat, which reads LLM_MODEL. Give the router and the checker the agent's model:\n    # on our test Mac, a 4b checker turned 18 of 24 drafts into a refusal, and a 9b checker 7 of 24.\n    os.environ.setdefault(\"LLM_MODEL\", MODEL)\n    # Ollama speaks the OpenAI format. reasoning_effort=\"none\" turns qwen3.5's thinking off, as llm.py does.\n    return ChatOpenAI(model=MODEL, base_url=llm.local_url(), api_key=\"ollama\",\n                      reasoning_effort=\"none\", max_tokens=1024)\n\n\nclass State(MessagesState):          # \"messages\" comes from MessagesState, with the add_messages reducer\n    route: str\n    turn: int                        # where this turn's question sits in messages\n    hits: dict                       # chunk id -> chunk the model saw this turn\n    checked: bool\n    approved: bool\n    remaining_steps: RemainingSteps  # LangGraph fills this in from the recursion limit\n\n\ndef build_graph(model=None, checkpointer=None):\n    llm = model or chat_model()\n    with_docs, with_all = llm.bind_tools(DOC_TOOLS), llm.bind_tools(TOOLS)\n\n    def route_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        question = state[\"messages\"][-1].text\n        new_turn = {\"route\": route(question), \"turn\": len(state[\"messages\"]) - 1,\n                    \"hits\": {}, \"checked\": False, \"approved\": False}\n        if new_turn[\"route\"] == \"direct\":\n            reply = chat([{\"role\": \"user\", \"content\": question}], system=DIRECT, temperature=0)\n            return Command(goto=END, update={**new_turn, \"messages\": [AIMessage(reply)]})\n        return Command(goto=\"agent\", update=new_turn)\n\n    def agent_node(state):\n        if state[\"remaining_steps\"] <= 3:    # stop politely, leaving steps for the check node\n            return {\"messages\": [AIMessage(SORRY)]}\n        bound = with_all if state[\"route\"] == \"account\" else with_docs\n        return {\"messages\": [bound.invoke([SystemMessage(SYSTEM)] + state[\"messages\"])]}\n\n    def after_agent(state):\n        calls = state[\"messages\"][-1].tool_calls\n        if not calls:\n            return \"check\"\n        return \"approve\" if any(c[\"name\"] in NEEDS_APPROVAL for c in calls) else \"tools\"\n\n    def approve_node(state):\n        # On resume this node runs again from the top, so nothing above interrupt() may change anything.\n        calls = [c for c in state[\"messages\"][-1].tool_calls if c[\"name\"] in NEEDS_APPROVAL]\n        answer = interrupt([{\"tool\": c[\"name\"], \"args\": c[\"args\"]} for c in calls])\n        return {\"approved\": answer == \"yes\"}\n\n    def tools_node(state, config):\n        user_id = config[\"configurable\"][\"user_id\"]          # out of band, as in rag_agent/tools.py\n        hits, results = dict(state[\"hits\"]), []\n        for c in state[\"messages\"][-1].tool_calls:\n            if c[\"name\"] in NEEDS_APPROVAL and not state[\"approved\"]:\n                text, err, chunks = DECLINED, True, []\n            else:\n                text, err, chunks = run(c[\"name\"], c[\"args\"], user_id)\n            hits.update({ch[\"id\"]: ch for ch in chunks})\n            results.append(ToolMessage(text, tool_call_id=c[\"id\"], name=c[\"name\"], status=\"error\" if err else \"success\"))\n        return {\"messages\": results, \"hits\": hits, \"approved\": False}\n\n    def check_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        turn, draft = state[\"messages\"][state[\"turn\"]:], state[\"messages\"][-1]\n        if draft.text == SORRY:\n            return Command(goto=END)\n        tool_msgs = [m for m in turn if m.type == \"tool\"]\n        used_account = any(m.name not in DOC_NAMES and m.status == \"success\" for m in tool_msgs)\n        text, feedback = finish(turn[0].text, draft.text, state[\"hits\"], [m.text for m in tool_msgs],\n                                used_account, state[\"checked\"], [])\n        if feedback:\n            return Command(goto=\"agent\", update={\"messages\": [HumanMessage(feedback)], \"checked\": True})\n        return Command(goto=END, update={\"messages\": [AIMessage(text, id=draft.id)]})   # same id replaces the draft\n\n    g = StateGraph(State)\n    for name, fn in [(\"route\", route_node), (\"agent\", agent_node), (\"approve\", approve_node),\n                     (\"tools\", tools_node), (\"check\", check_node)]:\n        g.add_node(name, fn)\n    g.add_edge(START, \"route\")\n    g.add_conditional_edges(\"agent\", after_agent, [\"approve\", \"tools\", \"check\"])\n    g.add_edge(\"approve\", \"tools\")\n    g.add_edge(\"tools\", \"agent\")\n    return g.compile(checkpointer=checkpointer)\n",
+   "src": "\"\"\"lg/graph.py: the RAG agent of rag_agent/ rebuilt as a LangGraph graph: route, agent, approve, tools, check.\nFree, in the main project, on a local model through Ollama (tested with langgraph 1.3.3):\n  uv run python -m lg.run\nThe packages are in pyproject.toml. If your project does not have them: uv add langgraph langgraph-checkpoint-sqlite langchain-openai\nClaude is your choice, with your own key: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from\nenvs/langchain (made by fw/setup_envs.sh), after: uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite\n  LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run\n\"\"\"\nimport os\nfrom typing import Literal\n\nfrom langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage\nfrom langgraph.graph import END, START, MessagesState, StateGraph\nfrom langgraph.managed import RemainingSteps\nfrom langgraph.types import Command, interrupt\n\nimport llm\nfrom llm import chat\nfrom rag_agent.agent import DIRECT, SORRY, SYSTEM, finish, route   # same prompts and gates as w08d8\nfrom rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run\n\nPROVIDER = os.getenv(\"LG_PROVIDER\", \"ollama\")   # \"ollama\" (free, main project) or \"claude\" (envs/langchain)\nMODEL = os.getenv(\"LG_MODEL\", {\"ollama\": \"qwen3.5:9b\", \"claude\": \"claude-sonnet-5-5\"}[PROVIDER])\nDOC_NAMES = {t[\"name\"] for t in DOC_TOOLS}\nDECLINED = \"Not executed: the user declined this payment. Ask what they want instead.\"   # the same words as billpay_agent.py\n\n\ndef chat_model():\n    \"\"\"The model for the agent node. Each connector is imported only when used, so each env needs only its own.\"\"\"\n    if PROVIDER == \"claude\":\n        from langchain_anthropic import ChatAnthropic\n        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n        return ChatAnthropic(model=MODEL, max_tokens=4096)\n    from langchain_openai import ChatOpenAI\n    # route() and finish() call llm.chat, which reads LLM_MODEL. Give the router and the checker the agent's model:\n    # on our test Mac, a 4b checker replaced 18 of 22 drafts, and a 9b checker 7 of 22.\n    os.environ.setdefault(\"LLM_MODEL\", MODEL)\n    # Ollama speaks the OpenAI format. reasoning_effort=\"none\" turns qwen3.5's thinking off, as llm.py does.\n    return ChatOpenAI(model=MODEL, base_url=llm.local_url(), api_key=\"ollama\",\n                      reasoning_effort=\"none\", max_tokens=1024)\n\n\nclass State(MessagesState):          # \"messages\" comes from MessagesState, with the add_messages reducer\n    route: str\n    turn: int                        # where this turn's question sits in messages\n    hits: dict                       # chunk id -> chunk the model saw this turn\n    checked: bool\n    approved: bool\n    remaining_steps: RemainingSteps  # LangGraph fills this in from the recursion limit\n\n\ndef build_graph(model=None, checkpointer=None):\n    llm = model or chat_model()\n    with_docs, with_all = llm.bind_tools(DOC_TOOLS), llm.bind_tools(TOOLS)\n\n    def route_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        question = state[\"messages\"][-1].text\n        new_turn = {\"route\": route(question), \"turn\": len(state[\"messages\"]) - 1,\n                    \"hits\": {}, \"checked\": False, \"approved\": False}\n        if new_turn[\"route\"] == \"direct\":\n            reply = chat([{\"role\": \"user\", \"content\": question}], system=DIRECT, temperature=0)\n            return Command(goto=END, update={**new_turn, \"messages\": [AIMessage(reply)]})\n        return Command(goto=\"agent\", update=new_turn)\n\n    def agent_node(state):\n        if state[\"remaining_steps\"] <= 3:    # stop politely, leaving steps for the check node\n            return {\"messages\": [AIMessage(SORRY)]}\n        bound = with_all if state[\"route\"] == \"account\" else with_docs\n        return {\"messages\": [bound.invoke([SystemMessage(SYSTEM)] + state[\"messages\"])]}\n\n    def after_agent(state):\n        calls = state[\"messages\"][-1].tool_calls\n        if not calls:\n            return \"check\"\n        return \"approve\" if any(c[\"name\"] in NEEDS_APPROVAL for c in calls) else \"tools\"\n\n    def approve_node(state):\n        # On resume this node runs again from the top, so nothing above interrupt() may change anything.\n        calls = [c for c in state[\"messages\"][-1].tool_calls if c[\"name\"] in NEEDS_APPROVAL]\n        answer = interrupt([{\"tool\": c[\"name\"], \"args\": c[\"args\"]} for c in calls])\n        return {\"approved\": answer == \"yes\"}\n\n    def tools_node(state, config):\n        user_id = config[\"configurable\"][\"user_id\"]          # out of band, as in rag_agent/tools.py\n        hits, results = dict(state[\"hits\"]), []\n        for c in state[\"messages\"][-1].tool_calls:\n            if c[\"name\"] in NEEDS_APPROVAL and not state[\"approved\"]:\n                text, err, chunks = DECLINED, True, []\n            else:\n                text, err, chunks = run(c[\"name\"], c[\"args\"], user_id)\n            hits.update({ch[\"id\"]: ch for ch in chunks})\n            results.append(ToolMessage(text, tool_call_id=c[\"id\"], name=c[\"name\"], status=\"error\" if err else \"success\"))\n        return {\"messages\": results, \"hits\": hits, \"approved\": False}\n\n    def check_node(state) -> Command[Literal[\"agent\", \"__end__\"]]:\n        turn, draft = state[\"messages\"][state[\"turn\"]:], state[\"messages\"][-1]\n        if draft.text == SORRY:\n            return Command(goto=END)\n        tool_msgs = [m for m in turn if m.type == \"tool\"]\n        used_account = any(m.name not in DOC_NAMES and m.status == \"success\" for m in tool_msgs)\n        text, feedback = finish(turn[0].text, draft.text, state[\"hits\"], [m.text for m in tool_msgs],\n                                used_account, state[\"checked\"], [])\n        if feedback:\n            return Command(goto=\"agent\", update={\"messages\": [HumanMessage(feedback)], \"checked\": True})\n        return Command(goto=END, update={\"messages\": [AIMessage(text, id=draft.id)]})   # same id replaces the draft\n\n    g = StateGraph(State)\n    for name, fn in [(\"route\", route_node), (\"agent\", agent_node), (\"approve\", approve_node),\n                     (\"tools\", tools_node), (\"check\", check_node)]:\n        g.add_node(name, fn)\n    g.add_edge(START, \"route\")\n    g.add_conditional_edges(\"agent\", after_agent, [\"approve\", \"tools\", \"check\"])\n    g.add_edge(\"approve\", \"tools\")\n    g.add_edge(\"tools\", \"agent\")\n    return g.compile(checkpointer=checkpointer)\n",
    "run": "uv run python -m lg.run"
   },
   {
@@ -365,7 +377,7 @@
   "answer": "A checkpointer saves the state, with the messages, after each node, under the thread_id of the config. On the next turn I send only the new message, and LangGraph loads the saved history. When the model asks for the payment tool, the approve node calls interrupt(), the run stops, and with SQLite the stop survives a restart. On resume I send Command(resume=...) on the same thread, and the approve node runs again from its first line, so it changes nothing before interrupt(), and the payment runs later in the tools node."
  },
  "recap": [
-  "A graph is state, nodes that return their changes, and edges that pick the next node.",
+  "A graph is state, nodes that return their changes, and edges that pick the next node. A reducer adds a new message to the old ones, and a key with no reducer gets the new value.",
   "The checkpointer saves the state after each node, for each thread_id: memory first, then SQLite or Postgres.",
   "interrupt() stops for approval, and Command(resume=...) continues. The node runs again from its first line.",
   "The approval check left the right table in 20 of 20 tries with yes and 20 of 20 with no, across a restart. Count rows, not chat messages.",
@@ -405,6 +417,17 @@
    ],
    "answer": 3,
    "why": "In this graph, each node run is one step: 1 for route and 4 for each round of agent, tools, agent and check. That makes 9, as in our run."
+  },
+  {
+   "q": "A node of your graph returns {\"messages\": [one new message]}. Why does the chat still have all the old messages?",
+   "options": [
+    "The key has a reducer that adds the new message to the old list",
+    "Each node returns the full list, with all the old messages in it",
+    "LangGraph never replaces a value that is already in the state",
+    "The checkpointer writes the old messages back after each node"
+   ],
+   "answer": 0,
+   "why": "`MessagesState` brings a reducer for `messages`, and it adds. A key with no reducer, such as `approved`, gets the returned value in place of the old one."
   }
  ],
  "deeper": {
