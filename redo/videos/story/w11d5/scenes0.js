@@ -35,13 +35,13 @@
       + T.g('nw', loose('#DCE5F2') + T.g('nc', loose(d.c.clay)) + T.g('ng', loose(d.c.green)) + T.t(x + 22, ny + 29, 'Do not pay my<br>internet bill<br>on its own', 24.5, { b: 1, lh: 1.3 }) + lab('b1', '#B24A31', 'cancel', '#FFFFFF') + lab('b2', '#FFFFFF', 'autopay', '#23614A'), x + w / 2, ny + 76);
   };
   sc = k.scr({ id: 'o1', open: 1, pair: 'cu2-garden', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your app', sad: [5, '@wrong'], three: [0], off: [7, '@fine'], cue: { want: ['Turn autopay off', [3, '@not']], got: ['To the payment team', [4, '@wrong']] }, panel: panel,
-    chat: [{ from: 'Your app', it: ['How can I help?'], on: [1, '@customers'] }, { me: ['Do not pay my', 'internet bill', 'on its own.'], on: [3, '@not'] }, { from: 'Your app', it: ['The payment team', 'has your message.'], think: [4, '@model'], on: [4, '@wrong'] }, { bad: 'Paid again', on: [5, '@again'] }] });
+    chat: [{ from: 'Your app', it: ['How can I help?'], on: [1, '@customers'] }, { me: ['Do not pay my', 'internet bill', 'on its own.'], on: [3, '@not'] }, { from: 'Your app', it: ['The payment team', 'has your message.'], think: [4, '@model'], on: [4, '@wrong'] }, { bad: 'Paid again', on: [5, '@leaves'] }] });
   OLD.forEach(function (_, i) { sc.play('m' + i, { o: 0 }, [[2, '@messages', { o: 1 }, 380, 100 - i * 280]]); });
   sc.play('e0', {}, [[2, '@zero', { o: 0 }, 160]]); sc.play('e1', { o: 0 }, [[2, '@zero', { o: 1 }, 260, -120], [8, '@train', { o: 0 }, 160]]); sc.play('e2', { o: 0 }, [[8, '@train', { o: 1 }, 260, -160]]);
   // the new message looks for its place: it goes up to the practice messages, finds none, and comes back
   sc.play('ns', {}, [[3, '@customer', { o: 0 }, 160]]); sc.play('nw', { in: 1 }, [[3, '@customer', {}, 320, -140], [4, '@practice', { y: -92 }, 620], [4, '@words', { y: 0 }, 560]]);
-  sc.play('nc', { o: 0 }, [[4, '@picks', { o: 1 }, 260], [8, '@train', { o: 0 }, 200]]); sc.play('ng', { o: 0 }, [[8, '@train', { o: 1 }, 260]]);
-  sc.play('b1', { o: 0, s: .8 }, [[4, '@wrong', { o: 1, s: 1 }, 260], [6, '@heart', { s: 1.06 }, 200], [6, '@heart', { s: 1 }, 260, -300], [8, '@train', { o: 0 }, 160]]); sc.play('b2', { o: 0 }, [[8, '@train', { o: 1 }, 260, -160]]);
+  sc.play('nc', { o: 0 }, [[4, '@picks', { o: 1 }, 260], [7, '@fine', { o: 0 }, 200]]); sc.play('ng', { o: 0 }, [[8, '@train', { o: 1 }, 260]]);
+  sc.play('b1', { o: 0, s: .8 }, [[4, '@wrong', { o: 1, s: 1 }, 260], [6, '@heart', { s: 1.06 }, 200], [6, '@heart', { s: 1 }, 260, -300], [7, '@fine', { o: 0 }, 160]]); sc.play('b2', { o: 0 }, [[8, '@train', { o: 1 }, 260, -160]]);
   sc.play('h1', {}, [[3, '@customer', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[3, '@customer', { o: 1 }, 260, -160], [6, '@learned', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@learned', { o: 1 }, 260, -160], [8, '@train', { o: 0 }, 160]]); sc.play('h4', { o: 0 }, [[8, '@train', { o: 1 }, 260, -160]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['Fine-tuning'], ['Train a ready model again,', 'with your own examples'], { on: 7, wait: '@fine+300' }, '@train', 92) + t.promise(92, 400, [['Train on a laptop', '@train'], ['When to stop', '@when'], ['How to test it', '@how#2']], 8) };

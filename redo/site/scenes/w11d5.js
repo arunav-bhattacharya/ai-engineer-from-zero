@@ -21,8 +21,8 @@
   var learn = function (d) { return [['sm', 'msg', d], ['mh', 'back', d + 900]]; };
   var MAP = [
     { src: rows, mid: add, hub: model, right: test(9), low: ['docs', 'Long prompt', {}], links: chain, hot: [['lh'], ['sm', 'mh'], []], hi: [['low'], ['src', 'mid'], ['right']],
-      notes: [[0, 'low', '110 tokens, each call', 'danger', null, '110 tokens'], [1, 'src', '192 rows', 'violet']], says: [[2, 'These stay out.']], go: [[['lh', 'heavy']], learn(0), []],
-      label: 'A long prompt of 110 tokens goes to the small model with each call. Olivia wants to train an adapter with 192 rows, and 48 test rows stay out.' },
+      notes: [[0, 'low', 'about 100 tokens, each call', 'danger', null, 'about 100 tokens'], [1, 'src', '192 rows', 'violet']], says: [[2, 'These stay out.']], go: [[['lh', 'heavy']], learn(0), []],
+      label: 'A long prompt with about 100 tokens of rules goes to the small model with each call. Olivia wants to train an adapter with 192 rows, and 48 test rows stay out.' },
     { src: rows, mid: add, hub: model, right: test(9), low: ['gpu', 'GPU of her Mac', {}], links: chain, hot: [['lh'], [], ['sm', 'mh']], hi: [['low', 'hub'], ['hub'], ['mid']],
       notes: [[0, 'low', 'has room for it', 'mint'], [0, 'hub', '4-bit, 1.7 GB', 'violet', 0], [1, 'hub', 'stays frozen', 'sand'], [2, 'mid', 'less than 1%', 'mint']], go: [[['lh', 'mine']], [], learn(0)],
       label: 'The small model takes 1.7 GB and fits on the Mac. Its weights stay frozen, and only the adapter learns from the training rows.' },

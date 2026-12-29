@@ -28,9 +28,11 @@
   ]
  ],
  "limits": [
-  "A clerk can tell you why a letter went into a tray. The model gives only the label."
+  "A clerk can tell you why a letter went into a tray. The model gives only the label.",
+  "The twelve and two tokens of step 8, the number line of step 10 and the ten messages of step 14 are made-up examples (labs/w11/loss_steps.py). In a real training, nobody knows the best value of a number. The program only calculates the direction and the size of the step.",
+  "The lowest validation loss of our run, 0.101 at step 25, is in the log on the page. A label can have several tokens, and the loss is the mean for one token."
  ],
- "poster": "10.4",
+ "poster": "13.4",
  "say": {
   "MLX": "M L X",
   "LoRA": "Lora"
@@ -57,32 +59,42 @@
   "where": [
    2,
    8,
-   9,
-   13,
-   14
+   11,
+   17,
+   18
   ],
   "job": [
    8,
-   9,
-   13,
-   14
+   11,
+   17,
+   18
   ],
   "when": [
-   15
+   19
   ],
   "dos": [
-   16
+   20
   ],
   "hard": {
    "what the training changes": [
     7
    ],
-   "two losses": [
-    9,
+   "what the settings do": [
+    8,
     10
    ],
+   "two losses": [
+    11,
+    13
+   ],
+   "what a loss says": [
+    12
+   ],
+   "why the two losses separate": [
+    14
+   ],
    "the form of the prompt": [
-    11
+    15
    ]
   }
  },
@@ -112,7 +124,7 @@
    "lines": [
     "Olivia is a developer, and her support bot gives each message one of six labels.",
     "For this, the bot sends the rules for the labels to a large model, with each message.",
-    "These rules have one hundred and ten tokens, small pieces of text. Each one costs time and money.",
+    "These rules have about one hundred tokens, small pieces of text. Each one costs time and money.",
     "Her idea: train the six labels into a small open model. Then one line is enough as a prompt.",
     "But she knows the danger: a perfect training can hide a bad model. So she needs a plan."
    ]
@@ -173,15 +185,62 @@
   },
   {
    "title": "The full job: one settings file",
-   "picture": "The file intent_lora.yaml in the editor. The lines for the model, the label, the steps and the learning rate light up one after the other.",
+   "picture": "The file intent_lora.yaml in the editor. The lines for the model and the folder light up, then mask_prompt. Beside it one example with 14 tokens: 12 of the customer in grey, 2 of the label in blue. Only the two blue ones get a grade.",
    "lines": [
     "The tool for the training is MLX, a library for the chip of a Mac.",
     "Olivia writes the settings into one file. It names the model and the folder with the messages.",
     "One line says: grade only the label that the model writes. The text of the customer is not graded.",
+    "Why? Say that a message has twelve tokens, and its label has two.",
+    "If the training grades all fourteen, most of the practice goes into the words of the customer.",
+    "But the bot must never write these words. It must write only the label."
+   ],
+   "more": {
+    "4": 0.4,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "A step, and a batch",
+   "picture": "The lines batch_size: 4 and iters: 100 in the editor. Four messages go into the model together, four errors come out, and their mean moves the adapter one time. A counter: 192 messages in groups of 4 are 48 steps.",
+   "lines": [
+    "The next two lines say how long the training runs.",
     "One step shows four messages to the model.",
-    "With one hundred steps, the model sees each message about two times.",
-    "And the learning rate is the size of each small change."
-   ]
+    "This group of four is called a batch. The adapter changes one time after each batch.",
+    "Why four, and not one? One strange message alone can push the adapter in a wrong direction.",
+    "With four, the training takes the mean of four errors, so one of them counts less.",
+    "One hundred ninety-two messages in groups of four make forty-eight steps.",
+    "With one hundred steps, the model sees each message about two times."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "How large is one step?",
+   "picture": "The line learning_rate in the editor. A number line with the start 0 and the best value 10. Rate one half: 0, 5, 7.5. Rate one hundredth: 0, 0.1, it nearly stands still. Rate three: 0, 30, -30, 90, red sign.",
+   "lines": [
+    "And the learning rate is the size of each small change.",
+    "In “How models are trained”, the step was as large as the error. This setting multiplies it.",
+    "Take one number of the adapter. It is zero, and its best value is ten. So the error is ten.",
+    "With a learning rate of one half, the first step is five. Then the error is only five.",
+    "So the next step is two and a half, and the number comes nearer each time.",
+    "With one hundredth, the first step is zero point one. After one hundred steps, it is not there.",
+    "Now try a learning rate of three. Where does the number land?",
+    "Three times ten is thirty. So it jumps far over the ten, and now the error is twenty.",
+    "The next step is sixty, back to minus thirty. Each jump is larger, and the training breaks.",
+    "So the rate must be small. In this file, it is zero point zero zero zero two."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.5,
+    "6": 0.8,
+    "7": 1.8,
+    "8": 0.7,
+    "9": 0.9
+   }
   },
   {
    "title": "The full job: watch two numbers",
@@ -195,6 +254,28 @@
    ]
   },
   {
+   "title": "What does a loss say?",
+   "picture": "A ladder: the chance of the right label at the left, the loss at the right. 100% and 0, 50% and 0.7, 25% and 1.4, far below 1% and 4.6. Then the lowest validation loss of the run, 0.1, points to 90%.",
+   "lines": [
+    "What does a loss say? It looks only at the chance that the model gives to the right label.",
+    "If the right label has one hundred percent, the loss is zero.",
+    "Each time this chance gets two times smaller, the loss grows by zero point seven.",
+    "So fifty percent gives zero point seven. What does twenty-five percent give?",
+    "One point four. And one percent gives four point six.",
+    "So a sure and right answer costs almost nothing. A sure and wrong one costs very much.",
+    "The function behind this has the name logarithm.",
+    "Our lowest validation loss was zero point one. So the right label had about ninety percent."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 1.8,
+    "5": 0.8,
+    "6": 0.7,
+    "8": 0.9
+   }
+  },
+  {
    "title": "Stop at step twenty-five",
    "picture": "Two rows of solid columns for the steps 25, 50, 75 and 100. The lowest column of the second row turns green, the later ones turn to clay.",
    "lines": [
@@ -204,6 +285,30 @@
     "This is overfitting, and you see it only if you look at both numbers.",
     "Olivia trains again with only twenty-five steps, because the first run saved no copy from there."
    ]
+  },
+  {
+   "title": "Why one falls and the other one rises",
+   "picture": "Ten new messages as columns. Early: each 80%, loss 0.2. Later: nine columns at 99%, loss almost 0, and one at 1%, loss 4.6, in clay. The mean goes from 0.2 to 0.5. Beside it the practice messages: all at 99%, loss 0.01.",
+   "lines": [
+    "But how can one loss fall, and the other one rise, in the same training?",
+    "Take ten new messages. Early in the training, each right label has eighty percent.",
+    "This is a loss of about zero point two for each one, so the mean is also zero point two.",
+    "Later, nine right labels have ninety-nine percent. Their loss is almost zero.",
+    "But with the last message, the model is wrong. Its right label has only one percent.",
+    "Its loss is four point six. Divide this by ten messages, and the mean is almost zero point five.",
+    "So nine messages got better, and still the mean went up.",
+    "The model is now surer than before, also about its mistake.",
+    "And the practice messages? It knows all of them by heart, so their loss still falls."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 0.5,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.7,
+    "8": 0.6
+   }
   },
   {
    "title": "The same form in the test",
@@ -287,5 +392,6 @@
     "Write ten real messages for it. Then write the same wishes in other words: this is your test."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

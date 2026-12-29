@@ -1,0 +1,13 @@
+uv run mlx_lm.lora -c intent_lora.yaml --train
+
+uv run mlx_lm.fuse \
+    --model mlx-community/Qwen3.5-2B-4bit \
+    --adapter-path adapters/intent25 \
+    --save-path models/intent-bot --dequantize
+
+uv run mlx_lm.server --model models/intent-bot \
+    --chat-template-args '{"enable_thinking": false}'
+
+ADAPTER=adapters/intent25 uv run python eval_adapter.py
+
+SERVER=mlx uv run python eval_served.py

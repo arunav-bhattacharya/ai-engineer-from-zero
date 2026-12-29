@@ -3,7 +3,7 @@
  "title": "Build: small fine-tune",
  "form": "one-video",
  "lead": "Olivia trains a small model to label customer messages. It makes no mistake on its training messages. Then a customer asks for the same thing in other words, and the label is wrong. The model learned its rows by heart.",
- "minutes": 45,
+ "minutes": 55,
  "goal": "By the end, you can train a LoRA adapter on your Mac, score it on held-out data against your baseline, and serve the fused model.",
  "guess": {
   "q": "Your adapter scores 100% on the 192 training messages. What does that tell you about real use?",
@@ -23,7 +23,7 @@
   },
   {
    "term": "Iteration",
-   "plain": "One training step on one batch of rows. mlx-lm counts training in iterations."
+   "plain": "One training step on one batch of rows. The model changes one time after each batch. mlx-lm counts training in iterations."
   },
   {
    "term": "Held-out set",
@@ -43,11 +43,11 @@
   },
   {
    "term": "Loss",
-   "plain": "A score for the distance between the guesses of the model and the right tokens. Lower is better, and training lowers it."
+   "plain": "A score for one answer. It is 0 if the model gives the right token a chance of 100%, and it grows as this chance falls. Lower is better."
   },
   {
    "term": "Overfitting",
-   "plain": "The model memorizes the training rows. The score on new rows gets worse, and the training loss still falls."
+   "plain": "The model memorizes the training rows. The loss on new rows rises, and the training loss still falls."
   }
  ],
  "sections": [
@@ -82,7 +82,7 @@
     1,
     6
    ],
-   "still": "6.95"
+   "still": "6.97"
   },
   {
    "h": "Train on your Mac",
@@ -104,6 +104,7 @@
     "title": "Run 50 training steps and watch the loss",
     "minutes": 6,
     "steps": [
+     "Save `w11/intent_lora.yaml` from [The code](#code).",
      "Run `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 50 --adapter-path adapters/try50`.",
      "During the run, open Activity Monitor and choose Window, GPU History.",
      "Compare the `Trainable parameters` line with your count from w11d4.",
@@ -116,12 +117,12 @@
     7,
     7
    ],
-   "still": "7.9"
+   "still": "7.97"
   },
   {
    "h": "Settings for the run",
    "q": "Which settings does the run use?",
-   "body": "The file `w11/intent_lora.yaml` holds the settings of the run. They follow w11d4 and [the LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md):\n\n| Setting | What it does |\n|---|---|\n| `data: ft_data` | Points at a folder with `train.jsonl`, `valid.jsonl` and `test.jsonl` |\n| `mask_prompt: true` | Puts the loss on the last message only, the label. Training never grades a copy of the question |\n| `num_layers: -1` | Adapts every layer. The default is the last 16 |\n| `rank: 16`, `scale: 2.0` | mlx-lm calls alpha / r the `scale`, so this is r=16 with alpha=32 |\n| `dropout: 0.05` | Hides a random 5% of the inputs of the adapter at each step, so the adapter memorizes less |\n| `learning_rate: 2.0e-4` | The size of each nudge, 0.0002. This is about 10 times the rate of a full fine-tune |\n| `iters: 100`, `batch_size: 4` | Shows 400 rows to the model, about two epochs of 192. mlx-lm counts training in steps |\n| `max_seq_length: 256` | Caps each row at 256 tokens. Our rows are short. Training cuts a longer row |\n\nThe update grows with both the rate and the scale, so change them together.\n\nmlx-lm also applies the chat template of the model to the `messages` of each row. The template turns the list into the one text that the model reads. Marker tokens show where each message starts and who speaks.",
+   "body": "The file `w11/intent_lora.yaml` holds the settings of the run. They follow w11d4 and [the LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md):\n\n| Setting | What it does |\n|---|---|\n| `data: ft_data` | Points at a folder with `train.jsonl`, `valid.jsonl` and `test.jsonl` |\n| `mask_prompt: true` | Puts the loss on the last message only, the label. Training never grades a copy of the question |\n| `num_layers: -1` | Adapts every layer. The default is the last 16 |\n| `rank: 16`, `scale: 2.0` | mlx-lm calls alpha / r the `scale`, so this is r=16 with alpha=32 |\n| `dropout: 0.05` | Hides a random 5% of the inputs of the adapter at each step, so the adapter memorizes less |\n| `learning_rate: 2.0e-4` | The size of each nudge, 0.0002. This is about 10 times the rate of a full fine-tune |\n| `iters: 100`, `batch_size: 4` | Shows 400 rows to the model, about two epochs of 192. mlx-lm counts training in steps |\n| `max_seq_length: 256` | Caps each row at 256 tokens. Our rows are short. Training cuts a longer row |\n\nThree of these lines need a reason.\n\n**Grade only the label.** Say that a message has 12 tokens, and its label has 2. If the training grades all 14, then 12 of 14 grades go to the words of the customer. That is 86% of the practice. But the bot never writes these words. With `mask_prompt: true`, only the 2 tokens of the label get a grade.\n\n**Four messages for one step.** In one step, the model reads a batch of 4 messages and gets 4 errors. The training takes their mean, and then it moves the adapter one time. One message alone can be strange, and it can push the adapter in a wrong direction. In a batch of 4, its error counts only for a quarter. So 192 messages in groups of 4 make 48 steps, and this is one epoch.\n\n**The size of a step.** The learning rate multiplies each move. Take one number of the adapter. It starts at 0, and its best value is 10. So the error is 10, and the move is the rate times the error. With a rate of 0.5, the first move is 0.5 × 10 = 5. Now the error is 5, so the next move is 2.5. This is the number after three moves, with four rates:\n\n```text\nrate  start  1st   2nd   3rd\n0.01    0    0.1   0.2   0.3\n0.5     0    5     7.5   8.75\n2       0   20     0    20\n3       0   30   −30    90\n```\n\n- With 0.01, the number is only at 6.3 after 100 steps.\n- With 2, it jumps over the 10 and back, again and again.\n- With 3, each jump is larger than the one before, and the training breaks.\n\nCheck the last row by hand. After the first step, the number is 30, so the error is 10 − 30 = −20. The move is 3 × −20 = −60, and 30 − 60 = −30.\n\nIn a real training, nobody knows the best value. The program calculates only the direction and the size of the move (w02d8). Its errors have another size than ours, so you cannot compare 0.0002 with the rates of this example. The rule stays the same: too small is slow, and too large breaks the training. The scale also multiplies the effect of the adapter, so change the rate and the scale together.\n\nmlx-lm also applies the chat template of the model to the `messages` of each row. The template turns the list into the one text that the model reads. Marker tokens show where each message starts and who speaks.",
    "refs": [
     {
      "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
@@ -152,14 +153,14 @@
    "next": "The loss falls with each step. When do you stop?",
    "steps": [
     8,
-    8
+    10
    ],
-   "still": "8.95"
+   "still": "10.97"
   },
   {
    "h": "Stop at the right step",
    "q": "The loss falls with each step. When do you stop?",
-   "body": "Read the log of the run in this order:\n\n1. Find the lines with `val`. They come every 25 steps, because of `steps_per_eval: 25`.\n2. Find the lowest number. In our run it was 0.101, at step 25. At step 50 it was 0.243.\n3. Look at the train loss of the same steps. When it falls and the `val` number rises, the run overfits.\n\nThe config of this lesson overfits on purpose, so that you see this one time. Now keep the adapter from near step 25. You can do this in two ways:\n\n- Train again into a new folder: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 25 --adapter-path adapters/intent25`. The next parts use this folder.\n- Add `--save-every 25` to keep a checkpoint at each validation step. This config keeps checkpoints only at steps 50 and 100.\n\nA checkpoint such as `0000025_adapters.safetensors` lands in the adapter folder. To score it, copy it into a new folder as `adapters.safetensors`, together with `adapter_config.json`.",
+   "body": "Stop where the loss on new messages is lowest. The log shows two losses. `train_loss` comes from the practice messages. `val` comes from the 48 validation rows, with wording that the training never shows.\n\n**What a loss says.** The loss looks only at the chance that the model gives to the right label:\n\n```text\nchance   loss\n100%     0\n 90%     0.1\n 50%     0.7\n 25%     1.4\n 12.5%   2.1\n  1%     4.6\n```\n\nEach time the chance gets two times smaller, the loss grows by 0.7. The function is the logarithm with a minus sign: −ln(0.5) = 0.7. The logarithm of a number below 1 is below zero, so the minus sign makes the loss a positive number. So a sure and right answer costs almost nothing, and a sure and wrong answer costs much. Our lowest `val` was 0.101. That is a chance of about 90% for the right label. A label can have several tokens, and then the loss is the mean for one token.\n\n**Why one loss falls and the other one rises.** Take ten new messages, with made-up numbers. Early in the training, each right label has a chance of 80%. Later, nine have 99%. For the last message, the model is wrong, and its right label has only 1%:\n\n```text\nearly  10 × 0.22 =  2.2\n       2.2 ÷ 10  =  0.22\n\nlater   9 × 0.01 =  0.09\n        1 × 4.6  =  4.6\n       4.69 ÷ 10 =  0.47\n```\n\nNine messages got better, and still the mean went up. The model is surer than before, also about its mistake. On the practice messages, it makes no mistake. All of them are at 99%, so their loss is 0.01 and it still falls. This effect has the name overfitting.\n\nThe loss does not count right labels. In the example, nine of ten are still right. So use the loss to choose the step, and count the labels in the next part.\n\n**Read the log** of the run in this order:\n\n1. Find the lines with `val`. They come every 25 steps, because of `steps_per_eval: 25`.\n2. Find the lowest number. In our run it was 0.101, at step 25. At step 50 it was 0.243.\n3. Look at the train loss of the same steps. When it falls and the `val` number rises, the run overfits.\n\nThe config of this lesson overfits on purpose, so that you see this one time. Now keep the adapter from near step 25. You can do this in two ways:\n\n- Train again into a new folder: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 25 --adapter-path adapters/intent25`. The next parts use this folder.\n- Add `--save-every 25` to keep a checkpoint at each validation step. This config keeps checkpoints only at steps 50 and 100.\n\nA checkpoint such as `0000025_adapters.safetensors` lands in the adapter folder. To score it, copy it into a new folder as `adapters.safetensors`, together with `adapter_config.json`.",
    "refs": [
     {
      "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
@@ -169,15 +170,26 @@
    ],
    "next": "Which score shows that the adapter works?",
    "steps": [
-    9,
-    10
+    11,
+    14
    ],
-   "still": "10.95"
+   "still": "14.97",
+   "try": {
+    "title": "Two mistakes in ten messages",
+    "minutes": 4,
+    "steps": [
+     "Take ten new messages. Eight right labels have 99%, and two have 1%. On paper, calculate the mean loss.",
+     "Save `w11/loss_steps.py` from [The code](#code). Run `uv run python w11/loss_steps.py`, and compare it with the two blocks above.",
+     "In the program, change `[0.99] * 9 + [0.01]` to `[0.99] * 8 + [0.01] * 2`. Run it again, and read the line that starts with `later:`.",
+     "Put the old numbers back."
+    ],
+    "expect": "On paper: 8 × 0.01 + 2 × 4.6 = 9.3, and 9.3 ÷ 10 = 0.93. The line `later:` now ends with `mean loss 0.93`. Its words still say \"nine times\", because the program does not change them. One more mistake doubles the loss. Eight sure and right answers cannot hide it."
+   }
   },
   {
    "h": "Score it like training",
    "q": "Which score shows that the adapter works?",
-   "body": "Score the adapter that you kept. If you use the full run of 100 steps, you score the overfitted one, and that is a good comparison. There are two ways to score:\n\n- `uv run mlx_lm.lora -c w11/intent_lora.yaml --test` prints the test loss and the perplexity. Perplexity is the loss as a count of choices: 1 means sure of every token, and 4 means as torn as a pick among 4. Both numbers move with every small gain.\n- `ADAPTER=adapters/intent25 uv run python w11/eval_adapter.py` labels each test row and prints the accuracy. Without `ADAPTER`, it scores `adapters/intent`, the full run. You report this number. The script always picks the most likely next token (greedy decoding), so the runs repeat.\n\n**Score only held-out rows, with the same system line and chat template as training.**\n\nA different template catches most people. Qwen3.5 can think: it writes hidden reasoning inside `<think>` tags before its answer, and mlx-lm turns this on by default. So a plain `apply_chat_template` call ends the prompt with an open `<think>` tag. But every training row had an empty, closed `<think></think>` block right before its label. The model then sees a shape that it never trained on, and it can write reasoning instead of a label. For this reason, the script passes `enable_thinking=False`. [Becker and Husain](https://parlance-labs.com/education/fine_tuning_course/workshop_1.html) describe the usual signs of a mismatch: the model rambles, or it goes off-topic.\n\nCompare three numbers on the same 48 rows:\n\n- the base model alone (`ADAPTER=none`)\n- your prompted baseline from w11d3\n- the base plus the adapter\n\nThe test set is small and built from templates. So treat a gap of one or two rows as noise. One row is about 2 points of accuracy.",
+   "body": "Score the adapter that you kept. If you use the full run of 100 steps, you score the overfitted one, and that is a good comparison. There are two ways to score:\n\n- `uv run mlx_lm.lora -c w11/intent_lora.yaml --test` prints the test loss and the perplexity. Perplexity is the loss as a count of choices: 1 means sure of every token, and 4 means as torn as a pick among 4. A pick among 4 is a chance of 25%, so its loss is 1.4. Both numbers move with every small gain.\n- `ADAPTER=adapters/intent25 uv run python w11/eval_adapter.py` labels each test row and prints the accuracy. Without `ADAPTER`, it scores `adapters/intent`, the full run. You report this number. The script always picks the most likely next token (greedy decoding), so the runs repeat.\n\n**Score only held-out rows, with the same system line and chat template as training.**\n\nA different template catches most people. Qwen3.5 can think: it writes hidden reasoning inside `<think>` tags before its answer, and mlx-lm turns this on by default. So a plain `apply_chat_template` call ends the prompt with an open `<think>` tag. But every training row had an empty, closed `<think></think>` block right before its label. The model then sees a shape that it never trained on, and it can write reasoning instead of a label. For this reason, the script passes `enable_thinking=False`. [Becker and Husain](https://parlance-labs.com/education/fine_tuning_course/workshop_1.html) describe the usual signs of a mismatch: the model rambles, or it goes off-topic.\n\nCompare three numbers on the same 48 rows:\n\n- the base model alone (`ADAPTER=none`)\n- your prompted baseline from w11d3\n- the base plus the adapter\n\nThe test set is small and built from templates. So treat a gap of one or two rows as noise. One row is about 2 points of accuracy.",
    "refs": [
     {
      "title": "When and Why to Fine Tune an LLM (Dan Becker and Hamel Husain)",
@@ -194,6 +206,7 @@
     "title": "Break the template on purpose",
     "minutes": 5,
     "steps": [
+     "Save `w11/eval_adapter.py` from [The code](#code).",
      "If you did not train the full run yet, train it now: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`.",
      "Run `uv run python w11/eval_adapter.py`, and write down the score.",
      "In `w11/eval_adapter.py`, in the function `label()`, change `enable_thinking=False` to `enable_thinking=True`. Run it again.",
@@ -203,10 +216,10 @@
    },
    "next": "The adapter wins. How does the bot use it?",
    "steps": [
-    11,
-    12
+    15,
+    16
    ],
-   "still": "11.95"
+   "still": "16.97"
   },
   {
    "h": "Fuse, serve, score again",
@@ -236,16 +249,17 @@
      "Fuse: `uv run mlx_lm.fuse --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent25 --save-path models/intent-bot --dequantize`.",
      "In a second terminal tab, start `uv run mlx_lm.server --model models/intent-bot --chat-template-args '{\"enable_thinking\": false}'`.",
      "Ask it once: `curl -s localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{\"messages\": [{\"role\": \"system\", \"content\": \"Label this bill-pay message.\"}, {\"role\": \"user\", \"content\": \"Has the water bill been paid yet?\"}], \"max_tokens\": 12}'`.",
+     "Save `w11/eval_served.py` from [The code](#code).",
      "Score the served copy: `SERVER=mlx uv run python w11/eval_served.py`."
     ],
     "expect": "`fuse` prints `Loading pretrained model` and `Dequantizing model`. `models/intent-bot` holds `config.json`, the `.safetensors` weights and the tokenizer files. The curl reply is JSON with `\"model\": \"default_model\"`, and its message content is the label, here `payment_status`. `eval_served.py` prints `mlx default_model: N/48 ...` with the same N as `eval_adapter.py` for `adapters/intent25`."
    },
    "next": "The bot of Olivia now reads text with a model of its own. But customers also send photos of bills, and they call. In w11d6, you give a model images and audio.",
    "steps": [
-    13,
-    17
+    17,
+    21
    ],
-   "still": "13.95"
+   "still": "21.97"
   }
  ],
  "analogy": "Training a small model on intents is like training a new clerk in a mail room to sort letters into six trays:\n\n- You show the clerk a pile of sorted letters.\n- Then you test the clerk on letters from senders that the clerk never saw.\n- A clerk who only memorized the practice pile is no help.\n\nThe analogy breaks in one place. A clerk can tell you why a letter went to a tray. The model gives only the label.",
@@ -303,6 +317,12 @@
    "title": "w11/fine_tune.sh",
    "src": "# w11/fine_tune.sh: w11d5 from start to finish. Run the steps one at a time, from the repo root.\n# One-time setup (w11d2 did it): uv add \"mlx-lm[train]\"\n# Mac only: mlx-lm needs Apple silicon. On Linux or WSL (the dev container), use w11/colab/train_lora.py (see w11/README.md).\n\n# 1. Train. Prints the loss every 10 steps and the validation loss every 25.\nuv run mlx_lm.lora -c w11/intent_lora.yaml --train\n\n# The validation loss is lowest near step 25, and then it rises. So train again, and stop there.\nuv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 25 --adapter-path adapters/intent25\n\n# 2. Score it: the test loss from mlx-lm, then accuracy on the 48 held-out rows.\nuv run mlx_lm.lora -c w11/intent_lora.yaml --test --adapter-path adapters/intent25\nADAPTER=none uv run python w11/eval_adapter.py        # the base model alone\nuv run python w11/eval_adapter.py                     # base + the full run of 100 steps, to compare\nADAPTER=adapters/intent25 uv run python w11/eval_adapter.py   # base + the adapter that you keep\n\n# 3. Try one message by hand.\nuv run mlx_lm.generate --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent25 \\\n  --system-prompt \"Label this bill-pay message.\" --prompt \"Has the water bill been paid yet?\" \\\n  --chat-template-config '{\"enable_thinking\": false}' --max-tokens 12\n\n# 4. Fuse the adapter into a plain model folder (about 4 GB in bf16).\nuv run mlx_lm.fuse --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent25 \\\n  --save-path models/intent-bot --dequantize\n\n# 5a. Serve it with mlx-lm (an OpenAI-compatible API on 127.0.0.1:8080), and score the served copy.\nuv run mlx_lm.server --model models/intent-bot --chat-template-args '{\"enable_thinking\": false}'\nSERVER=mlx uv run python w11/eval_served.py           # in a second terminal tab\n\n# 5b. Or serve it with Ollama, and score that copy.\nollama create intent-bot -f w11/Modelfile\nollama run intent-bot --think=false \"Has the water bill been paid yet?\"\nSERVER=ollama uv run python w11/eval_served.py\n",
    "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "w11/loss_steps.py",
+   "src": "# w11/loss_steps.py\n\"\"\"What a loss says, why one loss rises while the other falls, and the size of a step. Made-up numbers.\nRun: uv run python w11/loss_steps.py\n\"\"\"\nimport math\n\n\ndef loss(share):\n    \"\"\"The loss for one answer: 0 for a share of 100%, and 0.7 more each time the share is halved.\"\"\"\n    return -math.log(share) + 0.0      # + 0.0 turns -0.0 into 0.0\n\n\ndef mean_loss(shares):\n    return sum(map(loss, shares)) / len(shares)\n\n\ndef walk(rate, steps, goal=10.0, number=0.0):\n    \"\"\"One number moves to its best value. Each step is the distance times the learning rate.\"\"\"\n    way = [number]\n    for _ in range(steps):\n        number += rate * (goal - number)\n        way.append(number)\n    return way\n\n\nif __name__ == \"__main__\":\n    for share in (1, 0.9, 0.5, 0.25, 0.125, 0.01):\n        print(f\"share {share:6.1%}: loss {loss(share):.1f}\")\n    early, late = [0.8] * 10, [0.99] * 9 + [0.01]\n    print(f\"early: ten times 80%               mean loss {mean_loss(early):.2f}\")\n    print(f\"later: nine times 99%, one time 1% mean loss {mean_loss(late):.2f}\")\n    print(f\"practice messages, all 99%         mean loss {mean_loss([0.99] * 10):.2f}\")\n    for rate in (0.5, 0.01, 3):\n        print(f\"learning rate {rate}: {walk(rate, 3)}\")\n    print(f\"learning rate 0.01, after 100 steps: {walk(0.01, 100)[-1]:.1f}\")\n    print(\"steps for 192 messages in groups of 4:\", 192 // 4, \"  messages in 100 steps:\", 100 * 4)\n",
+   "run": "uv run python w11/loss_steps.py"
   }
  ],
  "kotlin": "Training stays in Python on your Mac, and the JVM calls the result. `mlx_lm.server` speaks the OpenAI API. So the OpenAI extension of Quarkus LangChain4j can point at `http://localhost:8080/v1`. After `ollama create intent-bot`, the Ollama extension works too, with `quarkus.langchain4j.ollama.chat-model.model-id=intent-bot`. A LangChain4j AI service then returns the label:\n\n```kotlin\n@RegisterAiService\ninterface IntentRouter {\n    @SystemMessage(\"Label this bill-pay message.\")   // same line as training\n    fun label(@UserMessage message: String): String\n}\n\n```\n\nCheck the reply against the six labels in Kotlin before you route on it. For a team pipeline, run training as a Temporal activity that sends a heartbeat with the current step. Promote the adapter only when the held-out eval beats the baseline. Check the current Quarkus LangChain4j docs for the exact names.",
@@ -337,7 +357,7 @@
  "recap": [
   "mlx-lm trains LoRA on the Apple GPU. A 4-bit base model makes it QLoRA.",
   "The data is a folder of chat JSONL: train, valid and test, with one `messages` list per line.",
-  "Start with rank 16, scale 2.0 (alpha 32), every layer, a learning rate of 2e-4 and about two epochs.",
+  "Start with rank 16, scale 2.0 (alpha 32), every layer, a learning rate of 2e-4 and about two epochs. Then keep the step with the lowest validation loss.",
   "Score only held-out rows, with the same system line and chat template as training, and thinking off.",
   "Compare the base, the prompted baseline and the adapter on the same rows.",
   "Fuse to serve. `mlx_lm.server` uses the template of the model. Ollama 0.40 imports the fused folder, but not adapters."
@@ -375,6 +395,17 @@
    ],
    "answer": 1,
    "why": "Two rows out of 48 is within the noise for a small test set built from templates."
+  },
+  {
+   "q": "The training loss is 0.01, and the validation loss went from 0.2 to 0.5. What happened, and which saved step do you take?",
+   "options": [
+    "The model learns the rows by heart. Take the step where the validation loss was 0.2",
+    "The run is not at its end yet. Train on until the validation loss is also 0.01, and take that",
+    "The validation rows are wrong. Take the last step, because its training loss is lowest",
+    "The learning rate is too small. Take no step, and train again with a larger rate"
+   ],
+   "answer": 0,
+   "why": "The training rows are almost at 99%, so they teach nothing new. On new wording, the model became surer about its mistakes, and each such mistake costs much."
   }
  ],
  "deeper": {
@@ -435,7 +466,7 @@
    {
     "t": "A long prompt, each time",
     "sec": 0,
-    "b": "Olivia's bot sends 110 tokens of label rules with each call. She wants to train a small add-on, the adapter, with 192 labeled messages. 48 test rows stay out of the training.",
+    "b": "Olivia's bot sends about 100 tokens of label rules with each call. She wants to train a small add-on, the adapter, with 192 labeled messages. 48 test rows stay out of the training.",
     "c": [
      "insight",
      "Key idea",
