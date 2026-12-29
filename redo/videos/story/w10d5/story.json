@@ -32,11 +32,13 @@
   ]
  ],
  "limits": [
-  "The assistant knows when a case is too hard. A small model often does not. Steps 4 and 8 say it.",
+  "The assistant knows when a case is too hard. A small model often does not. Steps 6 and 10 say it.",
   "The choir and its questions are examples. All replies and counts are real runs on our computer (small: qwen3.5:4b, large: qwen3.5:9b, temperature 0).",
-  "The cost uses the measured tokens and the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026). The dollars for a month are for 10,000 questions a day."
+  "The cost uses the measured tokens and the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026). The dollars for a month are for 10,000 questions a day.",
+  "Steps 3 and 4 use the rounded averages of the real test, 329 tokens in and 25 out, and the example prices of the lesson (labs/w10/price_steps.py). The rounded numbers give 272 dollars, the exact ones 273.",
+  "The ten questions and the points of step 12 are made up. In the real test, 7 of 24 questions went to the large model: 3 by the rule and 4 after NOT SURE. Their answers had 53 tokens on average, the other ones 14."
  ],
- "poster": "7.5",
+ "poster": "9.5",
  "say": {},
  "fine": [
   "routing",
@@ -52,38 +54,46 @@
    1
   ],
   "analogy": [
-   3,
-   4
+   5,
+   6
   ],
   "job": [
-   6,
-   9,
-   10,
-   11
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "where": [
-   12,
+   8,
+   11,
+   13,
    14
   ],
+  "when": [
+   18
+  ],
+  "dos": [
+   19
+  ],
+  "where": [
+   15,
+   17
+  ],
   "hard": {
+   "where the bill comes from": [
+    2,
+    3,
+    4
+   ],
    "why the model matters more than the prompt": [
-    2
+    4
    ],
    "what makes a question hard for a small model": [
-    5
+    7
    ],
    "why NOT SURE is not enough": [
-    7,
-    8
+    9,
+    10
    ],
    "why the bill hides a wrong answer": [
-    9
+    11
+   ],
+   "why a few hard questions make the bill": [
+    12
    ]
   }
  },
@@ -108,16 +118,62 @@
   },
   {
    "title": "What does one answer cost?",
-   "picture": "Olivia, the trace of one question with its tokens, and two price tags. A token of the large model costs 20 times more.",
+   "picture": "Olivia, and the trace of one question with its tokens: 329 in, 25 out. The page with the facts lights up as the largest part of the input. The two price tags come in the next step.",
    "lines": [
     "Olivia is a developer in this team, and she starts with the price of one question.",
     "A model counts text in tokens, small pieces of text, and each token has a price.",
     "Every request has two parts: the tokens that go in, and the tokens that come out.",
     "Her log shows an average: three hundred twenty-nine tokens in, and twenty-five out.",
-    "Most of the input is the page with the facts of the choir. It goes in each time.",
-    "And a token of the large model costs twenty times as much as a token of the small one.",
-    "So the choice of the model changes the bill more than a shorter prompt."
+    "Most of the input is the page with the facts of the choir. It goes in each time."
    ]
+  },
+  {
+   "title": "The price of one question",
+   "picture": "A small bill with two rows. Tokens in: 329 x 2 = 658. Tokens out: 25 x 10 = 250. Under them the sum: 908 millionths of a dollar, less than a tenth of a cent. The two prices stand above it: $2 and $10 for one million tokens.",
+   "lines": [
+    "One token has a very small price, so the price list counts in millions.",
+    "With the large model, one million tokens in cost two dollars. One million out cost ten dollars.",
+    "So one token in costs two millionths of a dollar, and one token out costs ten.",
+    "Each token costs the same, so you multiply: the number of tokens, times the price of one.",
+    "First the tokens in: three hundred twenty-nine times two is six hundred fifty-eight.",
+    "Then the tokens out: twenty-five times ten is two hundred fifty.",
+    "Add the two: nine hundred eight millionths of a dollar for one question.",
+    "That is less than a tenth of a cent. So why is the bill so high?"
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.7,
+    "5": 0.6,
+    "6": 0.6,
+    "7": 1.0,
+    "8": 1.2
+   }
+  },
+  {
+   "title": "From one question to the bill",
+   "picture": "10,000 questions a day, 30 days: 300,000. The bill of the large model: $272. Then two ways to a smaller bill: half the tokens in gives 329 + 250 = 579, $174. The small model gives $14. Two arrows, one short and one long.",
+   "lines": [
+    "Because the app gets ten thousand questions a day. In thirty days, that is three hundred thousand.",
+    "One million questions cost nine hundred eight dollars. We have three tenths of a million.",
+    "That is two hundred seventy-two dollars. With the exact averages, it is two hundred seventy-three.",
+    "Now Olivia makes the page shorter, and only half of the tokens go in. What does a question cost?",
+    "The tokens in now cost three hundred twenty-nine, and the tokens out still two hundred fifty.",
+    "Together, that is five hundred seventy-nine.",
+    "So the bill falls to one hundred seventy-four dollars.",
+    "And a token of the large model costs twenty times as much as a token of the small one.",
+    "Divide the full bill by twenty, and you get about fourteen dollars.",
+    "So the choice of the model changes the bill more than a shorter prompt."
+   ],
+   "more": {
+    "1": 0.7,
+    "2": 0.6,
+    "3": 0.8,
+    "4": 1.7,
+    "5": 0.4,
+    "6": 0.7,
+    "7": 0.7,
+    "9": 0.9
+   }
   },
   {
    "title": "The front desk of the animal doctor",
@@ -203,6 +259,33 @@
     "The router costs forty-three percent, and two wrong answers come through.",
     "The bill shows only the first number. The test shows both."
    ]
+  },
+  {
+   "title": "Why not only five percent?",
+   "picture": "Ten question cards. Seven go to the small model: 7 x 5 = 35 points. Two go up by the rule: 200. One pays both: 105. The bar fills to 340 of 1,000. The piece of the three that went up is almost the full bar. Then the real test: 43 percent, and the length of the answers, 53 and 14 tokens. Small note: example.",
+   "lines": [
+    "The small model costs five percent. So why does the router cost so much more? Take ten questions.",
+    "Say that a large answer costs one hundred points, and a small one costs five.",
+    "With only the large model, ten answers cost one thousand points.",
+    "With the router, seven questions stay small. Seven times five is thirty-five.",
+    "The rule sends two questions up. That is two hundred.",
+    "One more is not sure, so you pay both models. That is one hundred five.",
+    "Add the three: three hundred forty of one thousand. So you pay thirty-four percent.",
+    "Three questions went up, and they make almost all of the bill.",
+    "In the real test, seven of twenty-four went up, and they also got the longest answers.",
+    "This is why the real number is forty-three. So look at each question that goes up without a need."
+   ],
+   "more": {
+    "1": 0.8,
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.4,
+    "6": 0.6,
+    "7": 1.0,
+    "8": 0.6,
+    "9": 0.6
+   }
   },
   {
    "title": "A mistake makes the rule better",
@@ -301,5 +384,6 @@
     "Send them to a small model and to a large one. Which ones does the small one get wrong?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

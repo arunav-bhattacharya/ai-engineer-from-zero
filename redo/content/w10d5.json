@@ -44,7 +44,7 @@
   {
    "h": "One price for each question",
    "q": "Does each question need an expensive model?",
-   "body": "Many questions of singers are easy, such as the time of the rehearsal. Olivia, a developer of the app, wants to know what the large model costs for them.\n\nWork out the price of a question first. Take a question with 1,500 input tokens and 200 output tokens. On Sonnet 5.5, input costs $2 per million tokens, and output costs $10:\n\n- input: 1,500 x $2 / 1,000,000 = $0.003\n- output: 200 x $10 / 1,000,000 = $0.002\n\nThis question costs half a cent. The rule is `cost = input tokens x input price + output tokens x output price`. The w10d1 tracer records both counts, and `cost_report.py` prices them on each model. Run it before you change anything, so you can show the saving later.\n\nThese are example prices per million tokens, from [Claude's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) in October 2026. Check the page before you plan:\n\n| Model | Input | Output |\n|---|---|---|\n| Haiku 5.5, prompts up to 100K tokens | $0.10 | $0.50 |\n| Haiku 5.5, prompts over 100K tokens | $0.50 | $2.50 |\n| Sonnet 5.5 and 5.6 | $2 | $10 |\n| Opus 5.5 and 5.6 | $4 | $20 |\n| Fable 5.2 | $8 | $40 |\n| Fable 5.1 | $10 | $50 |\n\nOpus costs 40 times more than Haiku per token, and Fable 5.1 costs 100 times more. No shorter prompt saves that much, so choose the model first. Cached tokens count toward the 100K limit of Haiku too.\n\nOn [the OpenAI models page](https://developers.openai.com/api/docs/models), GPT-6.2 Sol costs $2 and $10, and GPT-6 Luna costs $0.10 and $0.50. Local models through Ollama cost nothing per token. They are weaker, and they cost you hardware and time.\n\nThree faults make a cost report wrong:\n\n- Added totals: in a Claude stream, the usage in each `message_delta` event is the total so far. Take the last value, and do not add them up ([Claude streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)).\n- One call of many: an agent that calls four tools one after the other makes five model calls. The model runs once before each tool, and once for the answer. Price the whole trace.\n- One average: a cheap FAQ and an expensive statement summary need two numbers. Measure each feature.",
+   "body": "Many questions of singers are easy, such as the time of the rehearsal. Olivia, a developer of the app, wants to know what the large model costs for them.\n\n**The price of one question.** The log of the app shows an average of 329 tokens in and 25 tokens out. The price list of the large model says $2 for a million tokens in, and $10 for a million tokens out. So one token in costs 2 millionths of a dollar, and one token out costs 10 millionths. Each token costs the same, so multiply, and then add:\n\n```text\ntokens in    329 × 2  = 658\ntokens out    25 × 10 = 250\none question            908\n```\n\nOne question costs 908 millionths of a dollar. This is less than a tenth of a cent, so why is the bill high?\n\n**From one question to the bill.** The app gets 10,000 questions a day. In 30 days, this is 300,000, or 0.3 million. A million questions cost $908, so the bill is 0.3 × 908 = $272. Now change one thing at a time:\n\n| The change | One question | One month |\n|---|---|---|\n| None | 908 | $272 |\n| Half of the tokens in | 329 + 250 = 579 | $174 |\n| The small model, 20 times cheaper | 908 ÷ 20 = 45 | $14 |\n\nA shorter prompt makes only one of the two rows smaller. The other model makes both smaller, so choose the model first. The table in part 4 says $273, because it uses the exact averages.\n\nThe rule is `cost = tokens in × price in + tokens out × price out`. The w10d1 tracer records both counts, and `cost_report.py` prices them on each model. Run it before you change anything, so you can show the saving later.\n\nThese are example prices per million tokens, from [Claude's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) in October 2026. Check the page before you plan:\n\n| Model | Input | Output |\n|---|---|---|\n| Haiku 5.5, prompts up to 100K tokens | $0.10 | $0.50 |\n| Haiku 5.5, prompts over 100K tokens | $0.50 | $2.50 |\n| Sonnet 5.5 and 5.6 | $2 | $10 |\n| Opus 5.5 and 5.6 | $4 | $20 |\n| Fable 5.2 | $8 | $40 |\n| Fable 5.1 | $10 | $50 |\n\nOpus costs 40 times more than Haiku per token, and Fable 5.1 costs 100 times more. Cached tokens count toward the 100K limit of Haiku too.\n\nOn [the OpenAI models page](https://developers.openai.com/api/docs/models), GPT-6.2 Sol costs $2 and $10, and GPT-6 Luna costs $0.10 and $0.50. Local models through Ollama cost nothing per token. They are weaker, and they cost you hardware and time.\n\nThree faults make a cost report wrong:\n\n- Added totals: in a Claude stream, the usage in each `message_delta` event is the total so far. Take the last value, and do not add them up ([Claude streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)).\n- One call of many: an agent that calls four tools one after the other makes five model calls. The model runs once before each tool, and once for the answer. Price the whole trace.\n- One average: a cheap FAQ and an expensive statement summary need two numbers. Measure each feature.",
    "refs": [
     {
      "title": "Pricing (Claude docs)",
@@ -68,13 +68,15 @@
     }
    ],
    "try": {
-    "title": "Work out the 40x yourself",
-    "minutes": 3,
+    "title": "Price one question on paper",
+    "minutes": 6,
     "steps": [
-     "Save `w10/price_models.py` below and run `uv run python w10/price_models.py`.",
-     "Set `TOKENS_IN = 120_000`, add a row `\"Haiku 5.5 over 100K\": (0.50, 2.50)`, and run it again."
+     "On paper: the answers get longer, from 25 to 100 tokens. What does one question cost on the large model now?",
+     "Save `w10/router.py` and `w10/price_steps.py` from the Code section.",
+     "In `w10/price_steps.py`, change `TOKENS_IN, TOKENS_OUT = 329, 25` to `329, 100`. Run `uv run python w10/price_steps.py`, and compare. Then put the 25 back.",
+     "Save `w10/price_models.py` below, and run `uv run python w10/price_models.py`. It prices a longer question on four models."
     ],
-    "expect": "`Haiku 5.5  $0.00025 a question  1x`, Sonnet 20x, Opus 40x and Fable 100x. With 120,000 input tokens, the higher Haiku tier costs 5x the base rate, which is still a quarter of Sonnet's price.",
+    "expect": "658 + 100 × 10 = 1,658 millionths of a dollar. The program prints `large                      1658.0 millionths a question, $497 a month`. The bill was $272 before, so long answers are expensive. The last program prints `Haiku 5.5            $0.00025 a question      1x Haiku`, then 20x for Sonnet, 40x for Opus and 100x for Fable.",
     "code": {
      "lang": "python",
      "title": "w10/price_models.py",
@@ -85,9 +87,9 @@
    "next": "Who decides which model gets the question?",
    "steps": [
     1,
-    2
+    4
    ],
-   "still": "2.98"
+   "still": "4.97"
   },
   {
    "h": "Two questions on the phone",
@@ -99,17 +101,17 @@
     "minutes": 5,
     "steps": [
      "Pull the large local model once: `ollama pull qwen3.5:9b` (about 7 GB).",
-     "Save `w10/router.py` from the Code section and run `uv run python w10/router.py`.",
+     "Run `uv run python w10/router.py`. You saved this file in part 1.",
      "Compare the dollar column of the first rehearsal line and the \"Why must I pay 13 dollars\" line."
     ],
     "expect": "The rehearsal question goes to `[small]` for a tiny fraction of a cent. The \"why\" question goes straight to `[large]`. In our runs, it cost 30 to 90 times more, because Sonnet's prices are 20x and its answer is longer."
    },
    "next": "What if the small model gets a question that is too hard?",
    "steps": [
-    3,
-    6
+    5,
+    8
    ],
-   "still": "6.98"
+   "still": "8.97"
   },
   {
    "h": "The way up",
@@ -127,7 +129,7 @@
     "title": "A rule, NOT SURE and the budget decide which model answers",
     "lead": "One question through the router of `router.py`.",
     "caption": "The order of the checks in `ask()` of `w10/router.py`. When the daily budget is spent, both ways to the strong model close.",
-    "why": "The film shows the two ways to the large model. Only the figure shows that a spent budget closes both."
+    "why": "The video shows the two ways to the large model. Only the figure shows that a spent budget closes both."
    },
    "try": {
     "title": "Read the concert line",
@@ -140,15 +142,15 @@
    },
    "next": "A wrong answer can sound sure. How do you find it?",
    "steps": [
-    7,
-    8
+    9,
+    10
    ],
-   "still": "8.98"
+   "still": "10.97"
   },
   {
    "h": "Check the easy ones too",
    "q": "A wrong answer can sound sure. How do you find it?",
-   "body": "Send questions with known answers through each policy, and count what goes wrong. This page has two such tests, and their numbers do not compare.\n\nThe test of the video is a real run. We sent 24 questions of singers to `qwen3.5:4b` and `qwen3.5:9b`. The cost uses the measured tokens and the example prices of Haiku 5.5 and Sonnet 5.5:\n\n| Policy | Cost | Wrong | Right | Not sure |\n|---|---|---|---|---|\n| Small only | 5 ($14) | 4 | 18 | 2 |\n| Large only | 100 ($273) | 0 | 22 | 2 |\n| Router | 43 ($117) | 2 | 21 | 1 |\n| Router with two more words | 49 ($135) | 0 | 22 | 2 |\n\nThe cost is 100 for large only. The dollars are the bill for 30 days, with 10,000 questions a day. The average question had 329 input tokens, and the large model wrote 25 tokens.\n\nBoth wrong answers of the router were about the age of a child. So the rule got the words \"child\" and \"daughter\". Now the family with three children gets the right answer. For the daughter of 14, the large model says NOT SURE, so Olivia must answer.\n\nThese words come from mistakes in the same 24 questions, so the 0 is not a result for new questions. To prove a rule, use questions that it never saw, as in w10d13.\n\nThe test that you run is `w10/size_routing.py`. It has twelve questions of singers, and its models are scripted: the script fixes each answer, and the times are examples. Its large model has a time limit of 6 seconds:\n\n| Policy | Right | Wrong | Escalations | Time-outs | $ per 1,000 | Seconds per question |\n|---|---|---|---|---|---|---|\n| Small only | 7 of 12 | 3 | 0 | 0 | 0.22 | 0.8 |\n| Large only | 10 of 12 | 0 | 0 | 2 | 6.00 | 3.5 |\n| Router | 9 of 12 | 1 | 2 | 2 | 2.67 | 2.4 |\n\nThe scripted test shows two more things:\n\n- \"My daughter is 14. What does she pay for the concert?\" is hard, but it has no rule word. The small model answers it, sure and wrong. Only a test with known answers finds this.\n- A time limit protects the wait of the user, but a time-out still costs the call.\n\nAfter each change of the rule, run your eval suite with the router on, and compare the pass rate of each tier.",
+   "body": "Send questions with known answers through each policy, and count what goes wrong. This page has two such tests, and their numbers do not compare.\n\nThe test of the video is a real run. We sent 24 questions of singers to `qwen3.5:4b` and `qwen3.5:9b`. The cost uses the measured tokens and the example prices of Haiku 5.5 and Sonnet 5.5:\n\n| Policy | Cost | Wrong |\n|---|---|---|\n| Small only | 5 ($14) | 4 of 24 |\n| Large only | 100 ($273) | 0 |\n| Router | 43 ($117) | 2 of 24 |\n| Router with two more words | 49 ($135) | 0 |\n\nThe other answers are right, or the model said NOT SURE. The router said it one time, and the other three said it two times. The cost is 100 for large only. The dollars are the bill for 30 days, with 10,000 questions a day. The average question had 329 input tokens, and the large model wrote 25 tokens.\n\n**Why does the router not cost 5?** Take ten questions. Say that a large answer costs 100 points, and a small one costs 5. With only the large model, ten answers cost 1,000 points. The router sends them like this:\n\n| The questions | Points |\n|---|---|\n| 7 stay on the small model | 7 × 5 = 35 |\n| 2 go up by the rule | 2 × 100 = 200 |\n| 1 is not sure, so it pays both | 5 + 100 = 105 |\n| Sum | 340 of 1,000 = 34% |\n\nThe three questions that went up cost 305 of the 340 points. So the share of these questions makes the bill. In the real test, 7 of 24 went up, and they also got the longest answers. This is why the router costs 43 there. To pay less, read the questions that go up, and find the ones that are easy.\n\nBoth wrong answers of the router were about the age of a child. So the rule got the words \"child\" and \"daughter\". Now the family with three children gets the right answer. For the daughter of 14, the large model says NOT SURE, so Olivia must answer.\n\nThese words come from mistakes in the same 24 questions, so the 0 is not a result for new questions. To prove a rule, use questions that it never saw, as in w10d13.\n\nThe test that you run is `w10/size_routing.py`. It has twelve questions of singers, and its models are scripted: the script fixes each answer, and the times are examples. Its large model has a time limit of 6 seconds:\n\n| Policy | Right | Wrong | Escalations | Time-outs | $ per 1,000 | Seconds per question |\n|---|---|---|---|---|---|---|\n| Small only | 7 of 12 | 3 | 0 | 0 | 0.22 | 0.8 |\n| Large only | 10 of 12 | 0 | 0 | 2 | 6.00 | 3.5 |\n| Router | 9 of 12 | 1 | 2 | 2 | 2.67 | 2.4 |\n\nThe scripted test shows two more things:\n\n- \"My daughter is 14. What does she pay for the concert?\" is hard, but it has no rule word. The small model answers it, sure and wrong. Only a test with known answers finds this.\n- A time limit protects the wait of the user, but a time-out still costs the call.\n\nAfter each change of the rule, run your eval suite with the router on, and compare the pass rate of each tier.",
    "refs": [],
    "try": {
     "title": "Route twelve questions three ways",
@@ -168,10 +170,10 @@
    },
    "next": "The right model answers. Where does money still go?",
    "steps": [
-    9,
-    11
+    11,
+    14
    ],
-   "still": "9.98"
+   "still": "14.97"
   },
   {
    "h": "Do not pay two times",
@@ -212,10 +214,10 @@
    },
    "next": "The router saves about half, and a limit protects each day. In w10d6, you put such a bot behind an API, so that other programs can call it.",
    "steps": [
-    12,
-    17
+    15,
+    20
    ],
-   "still": "13.98"
+   "still": "20.97"
   }
  ],
  "analogy": "Model routing is like the front desk of an animal doctor. A man takes the call and asks two questions. A dog with long claws goes to the assistant, and a dog that cannot walk normally goes to the doctor, whose hour costs much more. When the assistant sees a red paw, she stops and calls the doctor. That is the escalation. The picture breaks at this point. The assistant knows when a case is too hard for her, but a small model often answers a hard question wrong and sounds sure. So you need a test that also checks the easy answers.",
@@ -260,6 +262,12 @@
   },
   {
    "lang": "python",
+   "title": "w10/price_steps.py",
+   "src": "# w10/price_steps.py\n# The price of one question by hand, the bill of a month, and the share of a router.\n# Tokens: the average of 24 real questions. Prices: the example prices of w10/router.py, dollars for a million tokens.\n#   uv run python w10/price_steps.py\nfrom w10.router import PRICES\n\nTOKENS_IN, TOKENS_OUT = 329, 25\nQUESTIONS = 10_000 * 30                  # in one month\n\n\ndef question(tokens_in, tokens_out, tier):\n    \"\"\"In millionths of a dollar: a price of 2 dollars for a million tokens is 2 millionths for one token.\"\"\"\n    price_in, price_out = PRICES[tier]\n    return tokens_in * price_in + tokens_out * price_out\n\n\ndef month(millionths):\n    return millionths * QUESTIONS / 1e6\n\n\ndef router_points(small, rule, not_sure, large_price=100, small_price=5):\n    \"\"\"small: the small model answers. rule: straight to the large one. not_sure: both models, so both prices.\"\"\"\n    return small * small_price + rule * large_price + not_sure * (small_price + large_price)\n\n\nif __name__ == \"__main__\":\n    print(\"in\", TOKENS_IN * 2, \"+ out\", TOKENS_OUT * 10, \"=\", question(TOKENS_IN, TOKENS_OUT, \"large\"), \"millionths of a dollar\")\n    for name, t_in, tier in ((\"large\", TOKENS_IN, \"large\"), (\"large, half the tokens in\", TOKENS_IN / 2, \"large\"),\n                             (\"small\", TOKENS_IN, \"small\")):\n        one = question(t_in, TOKENS_OUT, tier)\n        print(f\"{name:26} {one:6.1f} millionths a question, ${month(one):.0f} a month\")\n    print(\"ten questions, only large:\", router_points(0, 10, 0), \"points\")\n    print(\"7 small, 2 by the rule, 1 not sure:\", router_points(7, 2, 1), \"points\")\n    print(\"5 small, 5 by the rule:\", router_points(5, 5, 0), \"points\")\n",
+   "run": "uv run python w10/price_steps.py"
+  },
+  {
+   "lang": "python",
    "title": "w10/cost_report.py",
    "src": "# w10/cost_report.py: read the w10/traces.jsonl from w10d1, show where the tokens go, and price them on each model.\n# Run: uv run python w10/cost_report.py\nimport json\nfrom collections import defaultdict\n\nfrom w10.tracer import PRICES, TRACE_FILE\n\nREQUESTS_PER_DAY = 10_000      # your expected traffic, for a rough monthly projection\n\nrows = defaultdict(lambda: {\"calls\": 0, \"in\": 0, \"out\": 0})\nrequests = set()\nfor line in open(TRACE_FILE, encoding=\"utf-8\"):\n    span = json.loads(line)\n    requests.add(span[\"trace_id\"])          # one trace = one user request\n    a = span[\"attributes\"]\n    if a.get(\"gen_ai.operation.name\") == \"chat\":\n        r = rows[a.get(\"gen_ai.request.model\", \"unknown\")]\n        r[\"calls\"] += 1\n        r[\"in\"] += a.get(\"gen_ai.usage.input_tokens\", 0)\n        r[\"out\"] += a.get(\"gen_ai.usage.output_tokens\", 0)\n\nprint(f\"{len(requests)} requests in the trace file\")\nfor model, r in rows.items():\n    print(f\"  {model}: {r['calls']} calls, {r['in']} input tokens, {r['out']} output tokens\")\n\ntok_in = sum(r[\"in\"] for r in rows.values()) / max(len(requests), 1)     # average per request\ntok_out = sum(r[\"out\"] for r in rows.values()) / max(len(requests), 1)\nprint(f\"\\nper request: {tok_in:.0f} input + {tok_out:.0f} output tokens. The same tokens on each model:\")\nfor model, (p_in, p_out) in PRICES.items():\n    per_request = (tok_in * p_in + tok_out * p_out) / 1_000_000\n    print(f\"  {model:18} ${per_request:.6f} a request, about ${per_request * REQUESTS_PER_DAY * 30:,.2f} a month\")\n",
    "run": "uv run python w10/cost_report.py"
@@ -292,24 +300,24 @@
   "answer": "First I measure tokens and cost per feature from the traces, so I know where the money goes. The biggest lever is which model answers, so I route easy questions to a cheap model and escalate when it is unsure. Then I cache the stable start of the prompt and send work that can wait to the Batch API. I run the eval suite with routing on and compare pass rates per tier, and I set caps so nothing runs away."
  },
  "recap": [
-  "Cost per call is input tokens times input price plus output tokens times output price.",
+  "Cost per question is tokens in × price in + tokens out × price out. Multiply by the questions of a month to see the bill.",
   "Model choice is the biggest lever: Opus 5.5 costs 40 times more per token than Haiku 5.5.",
-  "Route easy questions to a cheap model, escalate when unsure, and check quality per tier.",
+  "Route easy questions to a cheap model, and check quality per tier. The questions that go up make most of the bill.",
   "Cache the stable start of the prompt, and batch work that can wait, for half price.",
   "Cap tokens, agent turns and daily spend, and know how each cap fails.",
   "Never retry a spend-cap 429 in a loop; it will not recover on its own."
  ],
  "check": [
   {
-   "q": "A Claude stream sends three `message_delta` events with output token counts of 12, 40 and 85. How many output tokens did the reply use?",
+   "q": "A small answer costs 5 points, and a large one costs 100. Your rule sends half of the questions to the large model. What part of the full bill do you pay?",
    "options": [
-    "137",
-    "85",
-    "12",
-    "About 46, the average"
+    "About 5%, because the small model answers the other half",
+    "About 53%, because the large half makes most of the bill",
+    "About 25%, because half of the questions cost half of the bill",
+    "About 95%, because each question pays for both of the models"
    ],
    "answer": 1,
-   "why": "The usage in those events is cumulative, so the last value is the total."
+   "why": "Take ten questions: 5 × 5 + 5 × 100 = 525 points, and only the large model costs 1,000. So the router saves money only on the questions that stay small."
   },
   {
    "q": "Your router moved 70% of traffic to the cheap model, and the bill fell by half. What do you check next?",

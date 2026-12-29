@@ -29,7 +29,7 @@
     var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [108, 238, 368, 498];
     P.forEach(function (r, i) {
       var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[7], now: [r[7]], wait: r[8] };
-      s += u.num(112, y + 47, i + 1, { on: i ? 1 : 0, now: [r[5]], wait: 300 + i * 250 });
+      s += u.num(112, y + 47, i + 1, { on: r[5], now: [r[5]], wait: 0 });
       s += u.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[5], wait: r[6] });
       s += t.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10] || GREEN) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: t.bold }), KP(Object.assign({}, g, { now: [] })));
       s += u.duo(RX, y, RW, r[3], r[4], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[7], wait: r[9] });

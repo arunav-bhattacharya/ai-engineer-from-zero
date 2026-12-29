@@ -21,299 +21,377 @@ The way out is model routing: easy questions go to the small model, hard ones to
 00:00:34.420 --> 00:00:39.836
 In this video, you build and test a router, so you pay less and know which answers are wrong.
 
-00:00:42.036 --> 00:00:46.491
+00:00:42.036 --> 00:00:46.870
 Olivia is a developer in this team, and she starts with the price of one question.
 
-00:00:47.191 --> 00:00:52.773
+00:00:47.570 --> 00:00:53.243
 A model counts text in tokens, small pieces of text, and each token has a price.
 
-00:00:53.473 --> 00:00:58.323
+00:00:53.943 --> 00:00:58.219
 Every request has two parts: the tokens that go in, and the tokens that come out.
 
-00:00:59.023 --> 00:01:04.376
+00:00:58.919 --> 00:01:03.602
 Her log shows an average: three hundred twenty-nine tokens in, and twenty-five out.
 
-00:01:05.076 --> 00:01:09.769
+00:01:04.302 --> 00:01:08.551
 Most of the input is the page with the facts of the choir. It goes in each time.
 
-00:01:10.469 --> 00:01:15.332
+00:01:10.751 --> 00:01:15.597
+One token has a very small price, so the price list counts in millions.
+
+00:01:16.297 --> 00:01:21.603
+With the large model, one million tokens in cost two dollars. One million out cost ten dollars.
+
+00:01:22.903 --> 00:01:27.059
+So one token in costs two millionths of a dollar, and one token out costs ten.
+
+00:01:28.459 --> 00:01:33.284
+Each token costs the same, so you multiply: the number of tokens, times the price of one.
+
+00:01:33.984 --> 00:01:38.361
+First the tokens in: three hundred twenty-nine times two is six hundred fifty-eight.
+
+00:01:39.661 --> 00:01:43.371
+Then the tokens out: twenty-five times ten is two hundred fifty.
+
+00:01:44.671 --> 00:01:48.808
+Add the two: nine hundred eight millionths of a dollar for one question.
+
+00:01:50.508 --> 00:01:54.258
+That is less than a tenth of a cent. So why is the bill so high?
+
+00:01:57.658 --> 00:02:03.299
+Because the app gets ten thousand questions a day. In thirty days, that is three hundred thousand.
+
+00:02:04.699 --> 00:02:09.998
+One million questions cost nine hundred eight dollars. We have three tenths of a million.
+
+00:02:11.298 --> 00:02:17.416
+That is two hundred seventy-two dollars. With the exact averages, it is two hundred seventy-three.
+
+00:02:18.916 --> 00:02:24.283
+Now Olivia makes the page shorter, and only half of the tokens go in. What does a question cost?
+
+00:02:26.683 --> 00:02:32.221
+The tokens in now cost three hundred twenty-nine, and the tokens out still two hundred fifty.
+
+00:02:33.321 --> 00:02:35.655
+Together, that is five hundred seventy-nine.
+
+00:02:37.055 --> 00:02:39.300
+So the bill falls to one hundred seventy-four dollars.
+
+00:02:40.700 --> 00:02:44.738
 And a token of the large model costs twenty times as much as a token of the small one.
 
-00:01:16.032 --> 00:01:19.843
+00:02:45.438 --> 00:02:48.899
+Divide the full bill by twenty, and you get about fourteen dollars.
+
+00:02:50.499 --> 00:02:53.245
 So the choice of the model changes the bill more than a shorter prompt.
 
-00:01:22.043 --> 00:01:25.247
+00:02:55.445 --> 00:02:58.648
 Olivia knows this problem from the doctor of her dog.
 
-00:01:25.947 --> 00:01:29.771
+00:02:59.348 --> 00:03:03.172
 When she calls, a man at the front desk asks two short questions.
 
-00:01:30.471 --> 00:01:35.872
+00:03:03.872 --> 00:03:09.273
 A dog with long claws goes to the assistant. A dog with a bad leg goes to the doctor.
 
-00:01:36.572 --> 00:01:41.222
+00:03:09.973 --> 00:03:14.623
 Sometimes the assistant sees a red paw. Then she stops, and she calls the doctor.
 
-00:01:41.922 --> 00:01:46.769
+00:03:15.323 --> 00:03:20.170
 And each week, the doctor looks at some easy cases again, to find what nobody saw.
 
-00:01:48.969 --> 00:01:52.113
+00:03:22.370 --> 00:03:25.514
 The app gets the same desk, and it is called a router.
 
-00:01:52.813 --> 00:01:56.231
+00:03:26.214 --> 00:03:29.632
 It is a few lines of code between the app and the models.
 
-00:01:56.931 --> 00:02:00.716
+00:03:30.332 --> 00:03:34.117
 The assistant is the small model, and the doctor is the large one.
 
-00:02:01.416 --> 00:02:06.906
+00:03:34.817 --> 00:03:40.308
 When the small model is not sure, the question goes up. This is called escalation.
 
-00:02:07.606 --> 00:02:11.358
+00:03:41.008 --> 00:03:44.760
 The weekly look of the doctor becomes a test with known answers.
 
-00:02:12.058 --> 00:02:17.690
+00:03:45.460 --> 00:03:51.092
 But a small model often does not see its own mistake, so the app needs this test even more.
 
-00:02:19.890 --> 00:02:22.090
+00:03:53.292 --> 00:03:55.492
 What makes a question hard for a small model?
 
-00:02:22.790 --> 00:02:25.567
+00:03:56.192 --> 00:03:58.968
 The first question is: when does the rehearsal start?
 
-00:02:26.267 --> 00:02:30.505
+00:03:59.668 --> 00:04:03.906
 The answer is in one line of the page, and both models say seven.
 
-00:02:31.205 --> 00:02:36.212
+00:04:04.606 --> 00:04:09.613
 The second question comes from a student: why must I pay thirteen dollars this month?
 
-00:02:36.912 --> 00:02:42.006
+00:04:10.313 --> 00:04:15.407
 The page has no line for this. The model must take two lines, and put them together.
 
-00:02:42.706 --> 00:02:47.635
+00:04:16.107 --> 00:04:21.036
 The large model does it: ten dollars for a student, and three because the payment was late.
 
-00:02:48.335 --> 00:02:53.226
+00:04:21.736 --> 00:04:26.627
 The small model takes a wrong line. It says: twelve dollars are for a lost book.
 
-00:02:55.426 --> 00:02:58.322
+00:04:28.827 --> 00:04:31.724
 Olivia writes a rule that finds such questions.
 
-00:02:59.022 --> 00:03:02.175
+00:04:32.424 --> 00:04:35.576
 It looks for three words: why, compare and explain.
 
-00:03:02.875 --> 00:03:06.656
+00:04:36.276 --> 00:04:40.057
 It also looks for a long text, and for two question marks in one message.
 
-00:03:07.356 --> 00:03:10.717
+00:04:40.757 --> 00:04:44.118
 One sign is enough, and the question goes to the large model.
 
-00:03:11.417 --> 00:03:15.454
+00:04:44.818 --> 00:04:48.855
 The question about the rehearsal has no sign, so the small model answers it.
 
-00:03:16.154 --> 00:03:18.835
+00:04:49.555 --> 00:04:52.236
 The student asks why, and this is a sign.
 
-00:03:19.535 --> 00:03:23.335
+00:04:52.936 --> 00:04:56.736
 No model works for this decision, so the rule itself costs nothing.
 
-00:03:25.535 --> 00:03:30.619
+00:04:58.936 --> 00:05:04.020
 A rule does not find every hard question. So the small model gets a way up.
 
-00:03:31.319 --> 00:03:35.566
+00:05:04.720 --> 00:05:08.967
 Its prompt says: if you are not sure, say not sure.
 
-00:03:36.266 --> 00:03:39.524
+00:05:09.667 --> 00:05:12.925
 A singer asks: can I come at seven thirty for the concert?
 
-00:03:40.224 --> 00:03:45.346
+00:05:13.625 --> 00:05:18.747
 The small model says: not sure. The code looks for these two words in each answer.
 
-00:03:46.046 --> 00:03:51.056
+00:05:19.447 --> 00:05:24.457
 Then it sends the question to the large model, and the answer is no: come at six.
 
-00:03:51.756 --> 00:03:55.742
+00:05:25.157 --> 00:05:29.143
 You pay both models for this question, so this must happen only for a few of them.
 
-00:03:57.942 --> 00:04:01.334
+00:05:31.343 --> 00:05:34.736
 Now look at the question of the mother again, with this router.
 
-00:04:02.034 --> 00:04:06.390
+00:05:35.436 --> 00:05:39.791
 It has no why and no compare, so the rule sends it to the small model.
 
-00:04:07.090 --> 00:04:12.332
+00:05:40.491 --> 00:05:45.734
 The small model reads: children under twelve pay nothing. The daughter is fourteen.
 
-00:04:13.032 --> 00:04:18.337
+00:05:46.434 --> 00:05:51.738
 But it begins with: she pays nothing. Some lines later, the same answer says the opposite.
 
-00:04:19.037 --> 00:04:23.335
+00:05:52.438 --> 00:05:56.736
 It never says that it is not sure. So the answer goes out, and the mother reads it.
 
-00:04:24.035 --> 00:04:27.875
+00:05:57.436 --> 00:06:01.276
 The router saves money, but it cannot tell you which answers are wrong.
 
-00:04:30.075 --> 00:04:34.232
+00:06:03.476 --> 00:06:07.633
 So Olivia writes a test: twenty-four questions of singers, each with its right answer.
 
-00:04:34.932 --> 00:04:39.145
+00:06:08.333 --> 00:06:12.546
 She runs them three times: only small, only large, and with the router.
 
-00:04:39.845 --> 00:04:44.761
+00:06:13.246 --> 00:06:18.162
 The small model costs five percent of the large one, but four of its answers are wrong.
 
-00:04:45.461 --> 00:04:50.024
+00:06:18.862 --> 00:06:23.425
 The large model gives no wrong answer. Two times, it says that it is not sure.
 
-00:04:50.724 --> 00:04:54.461
+00:06:24.125 --> 00:06:27.863
 The router costs forty-three percent, and two wrong answers come through.
 
-00:04:55.161 --> 00:04:58.258
+00:06:28.563 --> 00:06:31.660
 The bill shows only the first number. The test shows both.
 
-00:05:00.458 --> 00:05:04.899
+00:06:33.860 --> 00:06:39.760
+The small model costs five percent. So why does the router cost so much more? Take ten questions.
+
+00:06:41.260 --> 00:06:45.577
+Say that a large answer costs one hundred points, and a small one costs five.
+
+00:06:46.777 --> 00:06:50.203
+With only the large model, ten answers cost one thousand points.
+
+00:06:51.503 --> 00:06:56.197
+With the router, seven questions stay small. Seven times five is thirty-five.
+
+00:06:57.497 --> 00:07:00.146
+The rule sends two questions up. That is two hundred.
+
+00:07:01.246 --> 00:07:05.653
+One more is not sure, so you pay both models. That is one hundred five.
+
+00:07:06.953 --> 00:07:11.922
+Add the three: three hundred forty of one thousand. So you pay thirty-four percent.
+
+00:07:13.622 --> 00:07:16.476
+Three questions went up, and they make almost all of the bill.
+
+00:07:17.776 --> 00:07:22.247
+In the real test, seven of twenty-four went up, and they also got the longest answers.
+
+00:07:23.547 --> 00:07:28.483
+This is why the real number is forty-three. So look at each question that goes up without a need.
+
+00:07:30.683 --> 00:07:35.124
 Which two questions went wrong? Olivia reads them, one after the other.
 
-00:05:05.599 --> 00:05:09.936
+00:07:35.824 --> 00:07:40.160
 One is about the daughter of fourteen years, and one about a family with three children.
 
-00:05:10.636 --> 00:05:15.435
+00:07:40.860 --> 00:07:45.659
 Both need the age of a child, so the rule gets two more words: child and daughter.
 
-00:05:16.135 --> 00:05:21.263
+00:07:46.359 --> 00:07:51.487
 She runs all questions again. Now no answer is wrong, and the cost is forty-nine percent.
 
-00:05:21.963 --> 00:05:26.331
+00:07:52.187 --> 00:07:56.555
 For the daughter, the large model also says: not sure. Then a person answers the mother.
 
-00:05:27.031 --> 00:05:32.254
+00:07:57.255 --> 00:08:02.479
 But the two words come from this same test. So Olivia also needs new questions each month.
 
-00:05:34.454 --> 00:05:39.069
+00:08:04.679 --> 00:08:09.293
 Olivia opens a pull request, and she puts a table into it, with the bill for one month.
 
-00:05:39.769 --> 00:05:44.046
+00:08:09.993 --> 00:08:14.270
 Only the large model: two hundred seventy-three dollars, and no wrong answer.
 
-00:05:44.746 --> 00:05:48.507
+00:08:14.970 --> 00:08:18.731
 Only the small one: fourteen dollars, and four wrong answers.
 
-00:05:49.207 --> 00:05:53.431
+00:08:19.431 --> 00:08:23.655
 The new router: one hundred thirty-five dollars, and no wrong answer in this test.
 
-00:05:54.131 --> 00:05:58.078
+00:08:24.355 --> 00:08:28.302
 Her teammate sees the cost and the answers in one place, and approves the change.
 
-00:05:58.778 --> 00:06:03.034
+00:08:29.002 --> 00:08:33.259
 The questions stay in the project. Each new mistake becomes one more question.
 
-00:06:05.234 --> 00:06:09.627
+00:08:35.459 --> 00:08:39.852
 The change is approved. But where does such a router run? You have two choices.
 
-00:06:10.327 --> 00:06:14.648
+00:08:40.552 --> 00:08:44.873
 With one app, a function in your own code is enough. Olivia does this.
 
-00:06:15.348 --> 00:06:20.202
+00:08:45.573 --> 00:08:50.427
 With many apps, put a gateway in front of the models, such as LiteLLM.
 
-00:06:20.902 --> 00:06:26.167
+00:08:51.127 --> 00:08:56.392
 A gateway is a small server. All apps send their requests to it, and it calls the models.
 
-00:06:26.867 --> 00:06:31.269
+00:08:57.092 --> 00:09:01.493
 One file lists the models, and one place counts the cost of each app.
 
-00:06:31.969 --> 00:06:35.754
+00:09:02.193 --> 00:09:05.978
 But the test stays your job, because a gateway does not know the right answers.
 
-00:06:37.954 --> 00:06:42.991
+00:09:08.178 --> 00:09:13.216
 The right model answers now, but you can still pay again and again for the same work.
 
-00:06:43.691 --> 00:06:46.787
+00:09:13.916 --> 00:09:17.012
 Before a concert, many singers ask: when do we come?
 
-00:06:47.487 --> 00:06:51.864
+00:09:17.712 --> 00:09:22.089
 Store the first answer in a cache, and the next singer gets it without a model.
 
-00:06:52.564 --> 00:06:56.748
+00:09:22.789 --> 00:09:26.972
 But never store an answer about one person, such as: what do I owe?
 
-00:06:57.448 --> 00:07:03.288
+00:09:27.672 --> 00:09:33.512
 The page of facts goes in each time. Many providers charge less for a long start that repeats.
 
-00:07:03.988 --> 00:07:07.587
+00:09:34.212 --> 00:09:37.811
 And work that can wait until tomorrow often costs half the price.
 
-00:07:09.787 --> 00:07:13.899
+00:09:40.011 --> 00:09:44.123
 One danger stays: a program with a fault can ask all night.
 
-00:07:14.599 --> 00:07:18.897
+00:09:44.823 --> 00:09:49.121
 So the router adds up the cost of the day, and Olivia sets a limit.
 
-00:07:19.597 --> 00:07:23.288
+00:09:49.821 --> 00:09:53.512
 At eighty percent, she gets a message, and she can look for the reason.
 
-00:07:23.988 --> 00:07:27.420
+00:09:54.212 --> 00:09:57.645
 At one hundred percent, the way to the large model closes.
 
-00:07:28.120 --> 00:07:33.674
+00:09:58.345 --> 00:10:03.899
 In our run, the student then asked again. The small model answered, and it was wrong again.
 
-00:07:34.374 --> 00:07:37.612
+00:10:04.599 --> 00:10:07.837
 So the limit protects your money. It does not protect the answers.
 
-00:07:39.812 --> 00:07:43.193
+00:10:10.037 --> 00:10:13.417
 When is a router worth the work? Ask three questions.
 
-00:07:43.893 --> 00:07:47.899
+00:10:14.117 --> 00:10:18.124
 Is your bill small? Then take one good model, and do something else.
 
-00:07:48.599 --> 00:07:52.841
+00:10:18.824 --> 00:10:23.065
 Does a small model answer all your test questions? Then use only this one.
 
-00:07:53.541 --> 00:07:57.441
+00:10:23.765 --> 00:10:27.665
 Are many questions easy, and a few hard? Then build a router.
 
-00:07:58.141 --> 00:08:02.412
+00:10:28.365 --> 00:10:32.636
 And if a wrong answer can hurt a person, always send this topic to the large model.
 
-00:08:04.612 --> 00:08:06.920
+00:10:34.836 --> 00:10:37.144
 Do measure the tokens before you change anything.
 
-00:08:07.620 --> 00:08:10.882
+00:10:37.844 --> 00:10:41.106
 Do start with a simple rule, and read what it gets wrong.
 
-00:08:11.582 --> 00:08:14.460
+00:10:41.806 --> 00:10:44.685
 Do show the cost and the wrong answers together.
 
-00:08:15.160 --> 00:08:18.419
+00:10:45.385 --> 00:10:48.643
 Do test again when a model or a price changes.
 
-00:08:19.119 --> 00:08:23.157
+00:10:49.343 --> 00:10:53.381
 Do not hope that a small model always says when it is not sure.
 
-00:08:23.857 --> 00:08:26.399
+00:10:54.081 --> 00:10:56.623
 Do not store answers about one person.
 
-00:08:27.099 --> 00:08:30.098
+00:10:57.323 --> 00:11:00.322
 Do not celebrate a smaller bill before you read the answers.
 
-00:08:32.298 --> 00:08:33.766
+00:11:02.522 --> 00:11:03.990
 So this is the whole picture.
 
-00:08:34.466 --> 00:08:37.968
+00:11:04.690 --> 00:11:08.192
 A question first goes to the cache, and then to the router.
 
-00:08:38.668 --> 00:08:44.789
+00:11:08.892 --> 00:11:15.014
 Easy ones go to the small model, hard ones to the large one, and unsure answers go up.
 
-00:08:45.489 --> 00:08:48.868
+00:11:15.714 --> 00:11:19.092
 A limit protects the day, and a test protects the answers.
 
-00:08:49.568 --> 00:08:50.824
+00:11:19.792 --> 00:11:21.049
 Now it is your turn.
 
-00:08:51.724 --> 00:08:56.063
+00:11:21.749 --> 00:11:26.087
 Take twenty real questions of your app, and write down the right answers.
 
-00:08:56.763 --> 00:09:01.891
+00:11:26.787 --> 00:11:31.915
 Send them to a small model and to a large one. Which ones does the small one get wrong?
