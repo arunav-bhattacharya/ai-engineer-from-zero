@@ -77,12 +77,12 @@
     1,
     4
    ],
-   "still": "4.6"
+   "still": "4.97"
   },
   {
    "h": "Read the Agent Card",
    "q": "How does your coordinator learn what that agent can do?",
-   "body": "Before the first call, your coordinator reads the Agent Card. It is a small JSON file that the agent serves at a fixed path: `/.well-known/agent-card.json`. It does for an agent what an OpenAPI file does for a web API: it lists what you can call.\n\nA card holds these fields ([spec](https://a2a-protocol.org/latest/specification/)). The last column is the card of the help agent:\n\n| Field | What it says | Help agent |\n|---|---|---|\n| `name`, `description`, `version` | Who the agent is, and its own release number | `billpay-help`, `1.0.0` |\n| `supportedInterfaces` | The URL, the binding (message style) and the protocol version | `https://help.example.com/a2a`, JSON-RPC, 1.0 |\n| `capabilities` | If it streams, and if it sends push notifications | It streams |\n| `skills` | What it can do, with example requests | Bill-pay policy questions, such as \"Is there a fee if I pay by debit card?\" |\n| `securitySchemes`, `securityRequirements` | How a caller must log in | A bearer token, a secret string that you send with each request |\n| `signatures` | An optional proof that nobody changed the card | |\n\nThe binding is JSON-RPC, gRPC or HTTP+JSON. gRPC is the remote-call system of Google, with compact binary messages.\n\nA card has two versions. Its `version` is the release of the agent, such as `1.0.0`. The `protocolVersion` is the A2A spec that it speaks, such as `1.0`. Clients also send an `A2A-Version` header on every request.\n\nClients find a card on the well-known path of the host, in a registry of agents, or from a card URL in the config. The spec asks servers to send `Cache-Control` and an `ETag` header. An ETag is a fingerprint of the current card. So a client can keep its copy, and skip the download when nothing changed.",
+   "body": "Before the first call, your coordinator reads the Agent Card. It is a small JSON file that the agent serves at a fixed path: `/.well-known/agent-card.json`. It does for an agent what an OpenAPI file does for a web API: it lists what you can call.\n\nA card holds these fields ([spec](https://a2a-protocol.org/latest/specification/)). The last column is the card of the help agent:\n\n| Field | What it says | Help agent |\n|---|---|---|\n| `name`, `description`, `version` | Who the agent is, and its own release number | `help_agent`, `1.0.0` |\n| `supportedInterfaces` | The URL, the binding (message style) and the protocol version | `https://help.example.com/a2a`, JSON-RPC, 1.0 |\n| `capabilities` | If it streams, and if it sends push notifications | It streams |\n| `skills` | What it can do, with example requests | Bill-pay policy questions, such as \"Is there a fee if I pay by debit card?\" |\n| `securitySchemes`, `securityRequirements` | How a caller must log in | A bearer token, a secret string that you send with each request |\n| `signatures` | An optional proof that nobody changed the card | |\n\nThe binding is JSON-RPC, gRPC or HTTP+JSON. gRPC is the remote-call system of Google, with compact binary messages.\n\nA card has two versions. Its `version` is the release of the agent, such as `1.0.0`. The `protocolVersion` is the A2A spec that it speaks, such as `1.0`. Clients also send an `A2A-Version` header on every request.\n\nClients find a card on the well-known path of the host, in a registry of agents, or from a card URL in the config. The spec asks servers to send `Cache-Control` and an `ETag` header. An ETag is a fingerprint of the current card. So a client can keep its copy, and skip the download when nothing changed.",
    "refs": [
     {
      "title": "A2A specification (latest)",
@@ -110,12 +110,12 @@
     5,
     5
    ],
-   "still": "5.6"
+   "still": "5.97"
   },
   {
    "h": "One task, start to end",
    "q": "What comes back after you send a message?",
-   "body": "Usually a task comes back, and you follow it to its end. The whole protocol has four nouns:\n\n| Noun | What it is | It has |\n|---|---|---|\n| Message | One turn | A role (user or agent), an id and a list of parts |\n| Task | The unit of work | An id, a state and a history |\n| Part | One piece of content | Text, raw bytes, a URL to a file, or JSON data |\n| Artifact | An output of a task, such as an answer | Parts |\n\nFor example, the first reply can be the task `t-81` in the state `WORKING`. A later `GetTask` for `t-81` returns `COMPLETED` and one artifact.\n\nA very simple agent can reply with a plain message and keep no state. Most agents reply with a task. It moves through these states:\n\n- `SUBMITTED`, then `WORKING`: the agent accepted the task, then started it.\n- `INPUT_REQUIRED`: the agent needs more from you, such as an answer to a question.\n- `INPUT_REQUIRED` ends when you send the next message with the same task id, such as `{\"messageId\": \"m-2\", \"taskId\": \"t-81\", \"role\": \"ROLE_USER\", \"parts\": [{\"text\": \"Germany\"}]}`. We did not run this message.\n- `AUTH_REQUIRED`: the agent needs a credential, or the approval of a person, first.\n- `COMPLETED`, `FAILED`, `CANCELED` or `REJECTED`: the end states.\n\nYou get the result in one of four ways:\n\n| Way | How |\n|---|---|\n| Wait | `SendMessage` returns when the task ends or needs input |\n| Stream | `SendStreamingMessage` keeps the connection open and sends events with Server-Sent Events (SSE), one long HTTP response |\n| Get a call | A push notification is a POST from the agent to your webhook, a web address on your side |\n| Poll | Ask with `GetTask` |\n\nMany blog posts still show the 0.3 names, such as `message/send` and a `kind` field. Version 1.0 renamed the methods and removed `kind` ([what is new in 1.0](https://a2a-protocol.org/latest/whats-new-v1/)).",
+   "body": "Usually a task comes back, and you follow it to its end. Follow one question of Kate.\n\n**You send a message, and it has parts.** A message says who speaks (the user or the agent), and it has an id. The content is in a list of parts:\n\n```json\n{\"messageId\": \"m-1\",\n \"role\": \"ROLE_USER\",\n \"parts\": [\n   {\"text\": \"Is there a fee?\"}\n ]}\n```\n\nWhy a list, and not one text? A customer can also send a photo of a bill, and a photo is not text. So each thing gets its own part: text, raw bytes, a URL to a file, or JSON data. The other agent sees the kind of each part, and it knows how to read it.\n\n**You get a task, and its result is an artifact.** A task is the unit of work. For example, the reply is the task `t-81` in the state `COMPLETED`. The artifact of the help agent has two parts: the text for Kate, and the sources as JSON data.\n\nWhy does the result have its own name? A task can hold more texts than the answer:\n\n| A text in the task | Where it is | For Kate? |\n|---|---|---|\n| \"Which country do you pay from?\" | A message of the agent | No, not as an answer |\n| \"Yes, a debit card payment costs $3.\" | An artifact | Yes |\n\nIf your code takes the last text that it finds, it can send a question to Kate as the answer. So look at the state first, and then read only the artifact.\n\nA very simple agent can also reply with a plain message and keep no state. A task moves through these states:\n\n- `SUBMITTED`, then `WORKING`: the agent accepted the task, then started it.\n- `INPUT_REQUIRED`: the agent needs more from you, such as an answer to a question.\n- `INPUT_REQUIRED` ends when you send the next message with the same task id, such as `{\"messageId\": \"m-2\", \"taskId\": \"t-81\", \"role\": \"ROLE_USER\", \"parts\": [{\"text\": \"Germany\"}]}`. We did not run this message.\n- `AUTH_REQUIRED`: the agent needs a credential, or the approval of a person, first.\n- `COMPLETED`, `FAILED`, `CANCELED` or `REJECTED`: the end states.\n\nYou get the result in one of four ways:\n\n| Way | How |\n|---|---|\n| Wait | `SendMessage` returns when the task ends or needs input |\n| Stream | `SendStreamingMessage` keeps the connection open and sends events with Server-Sent Events (SSE), one long HTTP response |\n| Get a call | A push notification is a POST from the agent to your webhook, a web address on your side |\n| Poll | Ask with `GetTask` |\n\nMany blog posts still show the 0.3 names, such as `message/send` and a `kind` field. Version 1.0 renamed the methods and removed `kind` ([what is new in 1.0](https://a2a-protocol.org/latest/whats-new-v1/)).",
    "refs": [
     {
      "title": "A2A specification (latest)",
@@ -138,10 +138,11 @@
     "minutes": 5,
     "steps": [
      "Run the first command below, and copy the `id` of the task.",
-     "Paste it into the second command, and run it.",
+     "In this reply, find `artifacts` and `history`. Which of the two has the answer for the customer?",
+     "Paste the id of the task into the second command, and run it.",
      "Run the third command. It uses the old 0.3 method name and no `A2A-Version` header."
     ],
-    "expect": "The first reply is a task in `TASK_STATE_COMPLETED`, with the answer in an artifact and the internal tool call of ADK in `history`. `GetTask` returns the same task. The 0.3 call also works and answers with `kind` fields, because the SDK keeps a 0.3 mode for older callers.",
+    "expect": "The first reply is a task in `TASK_STATE_COMPLETED`, with the answer in `artifacts`. In `history`, you see the internal tool call of ADK, which is not for the customer. `GetTask` returns the same task. The 0.3 call also works and answers with `kind` fields, because the SDK keeps a 0.3 mode for older callers.",
     "code": {
      "lang": "bash",
      "title": "SendMessage, GetTask, and a 0.3 call",
@@ -153,14 +154,14 @@
     "title": "A task can wait for you, or stop in one of four end states",
     "lead": "The states of one A2A task.",
     "caption": "The states of A2A 1.0. On the wire, each state has the prefix `TASK_STATE_`.",
-    "why": "The film shows six states. This is the full list, with the approval state and the paths between them."
+    "why": "The video shows seven states. This is the full list, with the approval state and the paths between them."
    },
    "next": "How do you put your own agent behind this protocol?",
    "steps": [
     6,
-    8
+    9
    ],
-   "still": "7.6"
+   "still": "9.97"
   },
   {
    "h": "Wrap your own agent, and share it",
@@ -196,10 +197,10 @@
    },
    "next": "The call now crosses a network. What can go wrong?",
    "steps": [
-    9,
-    11
+    10,
+    12
    ],
-   "still": "11.5"
+   "still": "12.97"
   },
   {
    "h": "Tokens and timeouts",
@@ -221,18 +222,19 @@
     "title": "Time out a remote A2A call",
     "minutes": 5,
     "steps": [
+     "Predict: the caller stops after 0.5 seconds, and it tries one more time. How many runs does the server log for one question?",
      "With the help server open, run `HELP_AGENT_TOKEN=change-me HELP_TIMEOUT_S=0.5 uv run python -m mas.remote_help`.",
      "Watch the terminal of the server for a few seconds after the caller gives up.",
      "Run it once more with `HELP_AGENT_TOKEN=wrong` and no timeout."
     ],
-    "expect": "The caller prints the fallback text and `A2AClientTimeoutError('Client Request timed out')`. The server logs two `\"path\": \"/\"` lines with that trace id. Each one takes seconds and ends after the caller left, so the retry ran the work twice. The wrong token gets the fallback with a 401, and no retry."
+    "expect": "Two runs. The caller prints the fallback text and `A2AClientTimeoutError('Client Request timed out')`. The server logs two `\"path\": \"/\"` lines with that trace id. Each one takes seconds and ends after the caller left, so the retry ran the work twice. The wrong token gets the fallback with a 401, and no retry."
    },
    "next": "A2A adds parts that you must run. When is that worth it?",
    "steps": [
-    12,
-    14
+    13,
+    15
    ],
-   "still": "13.6"
+   "still": "15.97"
   },
   {
    "h": "When to use A2A, and dos and don’ts",
@@ -262,10 +264,10 @@
    },
    "next": "You now have each part: a loop, a graph, a team and a remote agent. In w09d7, you see all the parts in one path.",
    "steps": [
-    15,
-    17
+    16,
+    18
    ],
-   "still": "17.6"
+   "still": "18.97"
   }
  ],
  "analogy": "An MCP tool call works like a drill: you press the button, and the hole is there. An A2A call works like a job for a plumber. You read his business card for skills and contact details. You give him a job, and the job gets a number. He works for days, and he can ask you a question under that number. At the end, he delivers the finished job. You check his badge at the door, and you tell him only what the job needs. The picture breaks in two places. A real plumber remembers your past jobs and signs a contract. A remote agent knows only what its task holds, and no protocol can promise what its model does.",
@@ -362,7 +364,7 @@
   "MCP connects an agent to its tools. A2A connects an agent to another agent, which another team can own.",
   "A2A 1.0 shipped in March 2026, with 1.0.1 as the latest. It now lives in the Agentic AI Foundation, next to MCP.",
   "The Agent Card says what an agent does, where to call it and how to log in.",
-  "Work is a task with states. Results come back as artifacts made of parts: you wait, you stream or you get a webhook call.",
+  "Work is a task with states. You send a message made of parts, and the result comes back as an artifact. Read only the artifact as the answer.",
   "The A2A helpers of ADK, `to_a2a` and `RemoteA2aAgent`, work but are experimental. The A2A Python SDK wraps any Python agent.",
   "Check auth in your own code, retry only safe calls, version the card, pass a trace id and send only what the job needs."
  ],

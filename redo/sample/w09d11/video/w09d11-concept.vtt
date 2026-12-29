@@ -99,248 +99,260 @@ The security part says how to log in: with a token, a secret text in each reques
 00:02:48.108 --> 00:02:52.754
 The other team gave him this token. Only one question is open: how long does it take?
 
-00:02:54.954 --> 00:02:57.254
+00:02:54.954 --> 00:02:57.018
 Now Daniel sends the first message.
 
-00:02:57.954 --> 00:03:04.201
+00:02:57.718 --> 00:03:04.875
 A message says who speaks, and it has one or more parts. Here one part is the text of Kate.
 
-00:03:04.901 --> 00:03:08.084
+00:03:06.275 --> 00:03:11.421
+Why parts? A question can come with a photo of a bill, and a photo is not text.
+
+00:03:12.121 --> 00:03:15.767
+So each thing gets its own part, and the other agent knows how to read it.
+
+00:03:18.367 --> 00:03:21.653
 The reply is not only a text. It is a task.
 
-00:03:08.784 --> 00:03:12.480
+00:03:22.353 --> 00:03:26.340
 The task has an id, and it has a state: completed.
 
-00:03:13.180 --> 00:03:17.179
+00:03:27.640 --> 00:03:32.017
 The answer is in an artifact: that is the name for a result of a task.
 
-00:03:17.879 --> 00:03:21.907
+00:03:33.517 --> 00:03:38.870
+Why a name for the result? A task can also have questions from the agent, and other messages.
+
+00:03:39.570 --> 00:03:45.223
+Your code must not send such a question to Kate as the answer. So it reads only the artifact.
+
+00:03:46.423 --> 00:03:50.546
 Here it has two parts: the text for Kate, and the sources as data.
 
-00:03:24.107 --> 00:03:29.926
+00:03:52.746 --> 00:03:58.565
 Why a task, and not only a text? Because work can take minutes, or even days.
 
-00:03:30.626 --> 00:03:34.007
+00:03:59.265 --> 00:04:02.646
 First the state is submitted: the agent has the work.
 
-00:03:34.707 --> 00:03:38.194
+00:04:03.346 --> 00:04:06.833
 Then it is working: the agent looks into its help pages.
 
-00:03:38.894 --> 00:03:41.920
+00:04:07.533 --> 00:04:10.559
 At the end, it is completed, and the result is there.
 
-00:03:42.620 --> 00:03:46.775
+00:04:11.259 --> 00:04:15.414
 But the agent can also need more from you, for example: which country do you pay from?
 
-00:03:47.475 --> 00:03:51.185
+00:04:16.114 --> 00:04:19.824
 Then the state is input required, and the task stops until you answer.
 
-00:03:51.885 --> 00:03:56.273
+00:04:20.524 --> 00:04:24.912
 Your answer goes to the same task, with the same id, and the work goes on.
 
-00:03:56.973 --> 00:04:02.660
+00:04:25.612 --> 00:04:31.299
 A task can also end as failed, canceled or rejected, so your code must look at the state.
 
-00:04:04.860 --> 00:04:07.925
+00:04:33.499 --> 00:04:36.564
 How does Daniel wait for the end? He has a choice.
 
-00:04:08.625 --> 00:04:12.231
+00:04:37.264 --> 00:04:40.870
 For a short task, he sends the message and waits for the reply.
 
-00:04:12.931 --> 00:04:18.584
+00:04:41.570 --> 00:04:47.223
 For a task of some minutes, he can read a stream: the agent sends each new state.
 
-00:04:19.384 --> 00:04:24.783
+00:04:48.023 --> 00:04:53.422
 For a task of some hours, he closes the connection, and he asks again later with the id.
 
-00:04:25.483 --> 00:04:27.984
+00:04:54.122 --> 00:04:56.623
 This request has the name get task.
 
-00:04:28.684 --> 00:04:34.219
+00:04:57.323 --> 00:05:02.858
 The other agent can also call back: it sends a request to his server when the task changes.
 
-00:04:34.919 --> 00:04:37.682
+00:05:03.558 --> 00:05:06.321
 Questions about fees are short, so he takes the first way.
 
-00:04:39.882 --> 00:04:45.843
+00:05:08.521 --> 00:05:14.482
 Daniel puts the card, the message and the wait into one function with the old name: ask agent.
 
-00:04:46.543 --> 00:04:51.569
+00:05:15.182 --> 00:05:20.208
 It looks at the state of the task, and it returns the text and the sources, as before.
 
-00:04:52.269 --> 00:04:56.338
+00:05:20.908 --> 00:05:24.977
 So the coordinator changes in one line only, the import.
 
-00:04:57.038 --> 00:04:59.822
+00:05:25.677 --> 00:05:28.461
 The billing agent and the rest of the app see no difference.
 
-00:05:00.522 --> 00:05:05.345
+00:05:29.161 --> 00:05:33.984
 Daniel sends only the question: no account number, and no old messages of Kate.
 
-00:05:06.045 --> 00:05:09.531
+00:05:34.684 --> 00:05:38.170
 Kate asks again, and now she gets the answer and the help page behind it.
 
-00:05:11.731 --> 00:05:17.497
+00:05:40.370 --> 00:05:46.136
 Now the other side: what did the other team do? Daniel looks, because soon he must share an agent.
 
-00:05:18.197 --> 00:05:22.799
+00:05:46.836 --> 00:05:51.438
 They put a small server around the help agent, and the agent itself stays as it is.
 
-00:05:23.499 --> 00:05:26.918
+00:05:52.138 --> 00:05:55.557
 One class takes the request and calls the function of the agent.
 
-00:05:27.618 --> 00:05:31.708
+00:05:56.257 --> 00:06:00.347
 One helper reports the states: working, then the artifact, then completed.
 
-00:05:32.408 --> 00:05:35.885
+00:06:01.047 --> 00:06:04.524
 With the agent library of Google, one line of code does this.
 
-00:05:36.585 --> 00:05:41.175
+00:06:05.224 --> 00:06:09.814
 Its A2A part is still an experiment, so test it well before customers use it.
 
-00:05:43.375 --> 00:05:47.734
+00:06:12.014 --> 00:06:16.373
 But do not share an agent exactly as you use it inside your app.
 
-00:05:48.434 --> 00:05:54.273
+00:06:17.073 --> 00:06:22.912
 The help agent had two tools: one for the help pages, and one for the bills of a user.
 
-00:05:54.973 --> 00:05:59.940
+00:06:23.612 --> 00:06:28.579
 With such an agent on a server, each caller with the token can ask for these bills.
 
-00:06:00.640 --> 00:06:03.920
+00:06:29.279 --> 00:06:32.559
 So the shared version keeps only the search in the help pages.
 
-00:06:04.620 --> 00:06:07.409
+00:06:33.259 --> 00:06:36.048
 Also read one full reply before you share.
 
-00:06:08.109 --> 00:06:12.727
+00:06:36.748 --> 00:06:41.366
 In our test, the reply of the Google library had more in it than the answer.
 
-00:06:13.427 --> 00:06:17.570
+00:06:42.066 --> 00:06:46.209
 It also showed which tool the agent used, and what this tool gave back.
 
-00:06:19.770 --> 00:06:21.658
+00:06:48.409 --> 00:06:50.297
 The next point is the login.
 
-00:06:22.358 --> 00:06:27.173
+00:06:50.997 --> 00:06:55.812
 The card says that a caller needs a token, but this is only information.
 
-00:06:27.873 --> 00:06:31.936
+00:06:56.512 --> 00:07:00.575
 If your code does not look at the token, everybody can call your agent.
 
-00:06:32.636 --> 00:06:35.154
+00:07:01.275 --> 00:07:03.793
 So check it in your own code, for each request.
 
-00:06:35.854 --> 00:06:41.190
+00:07:04.493 --> 00:07:09.829
 A request with the wrong token gets the number four hundred one, and no work starts.
 
-00:06:41.890 --> 00:06:45.466
+00:07:10.529 --> 00:07:14.105
 Give each calling team its own token, so that you can take one away.
 
-00:06:47.666 --> 00:06:50.812
+00:07:16.305 --> 00:07:19.451
 Back to the open question, the time. It has a trap.
 
-00:06:51.512 --> 00:06:55.543
+00:07:20.151 --> 00:07:24.182
 The coordinator waits twenty seconds, and then it stops its wait.
 
-00:06:56.243 --> 00:06:58.309
+00:07:24.882 --> 00:07:26.948
 What happens to the work on the other server?
 
-00:06:59.009 --> 00:07:02.201
+00:07:27.648 --> 00:07:30.840
 It goes on, because a timeout ends only your wait.
 
-00:07:02.901 --> 00:07:07.813
+00:07:31.540 --> 00:07:36.452
 Then the code sends the same message again, and the same work starts a second time.
 
-00:07:08.513 --> 00:07:10.985
+00:07:37.152 --> 00:07:39.624
 We tested this with a very short time limit.
 
-00:07:11.685 --> 00:07:15.852
+00:07:40.324 --> 00:07:44.491
 The caller had already given up, but the server did the work two times.
 
-00:07:18.052 --> 00:07:22.143
+00:07:46.691 --> 00:07:50.782
 Two times the same work: is this bad? It depends on the work.
 
-00:07:22.843 --> 00:07:27.811
+00:07:51.482 --> 00:07:56.450
 To read a help page two times costs a little money, and nobody gets hurt.
 
-00:07:28.511 --> 00:07:32.290
+00:07:57.150 --> 00:08:00.929
 A payment, an order or an email two times is a real problem.
 
-00:07:32.990 --> 00:07:38.177
+00:08:01.629 --> 00:08:06.816
 So before you try again, use the task id, and ask for the state of the first task.
 
-00:07:38.877 --> 00:07:41.613
+00:08:07.516 --> 00:08:10.252
 Is it still working? Then wait, or cancel it.
 
-00:07:42.313 --> 00:07:46.252
+00:08:10.952 --> 00:08:14.891
 But a caller that waits for the end can lose the connection before it gets the id.
 
-00:07:46.952 --> 00:07:52.887
+00:08:15.591 --> 00:08:21.526
 So for long work, send the message with return immediately: the id comes first, then the work.
 
-00:07:55.087 --> 00:07:59.771
+00:08:23.726 --> 00:08:28.411
 Where do you need A2A in your own work? Ask three questions.
 
-00:08:00.471 --> 00:08:04.590
+00:08:29.111 --> 00:08:33.230
 Are both agents in the same program? Then call a function, as before.
 
-00:08:05.290 --> 00:08:11.048
+00:08:33.930 --> 00:08:39.687
 Do you need one quick action, such as a search? Then use a tool, for example with an MCP server.
 
-00:08:11.748 --> 00:08:15.668
+00:08:40.387 --> 00:08:44.307
 Does another team or company own the agent, or does the work take long?
 
-00:08:16.368 --> 00:08:20.764
+00:08:45.007 --> 00:08:49.403
 Then use A2A, for example for a partner who checks a bill for two days.
 
-00:08:21.464 --> 00:08:26.507
+00:08:50.103 --> 00:08:55.146
 It is not free: you run a server and a token, and you read two logs after an error.
 
-00:08:28.707 --> 00:08:30.401
+00:08:57.346 --> 00:08:59.040
 Now some dos and don'ts.
 
-00:08:31.101 --> 00:08:36.289
+00:08:59.740 --> 00:09:04.928
 Do read the card first, and stop when the version of the agent is not the one you know.
 
-00:08:36.989 --> 00:08:40.224
+00:09:05.628 --> 00:09:08.863
 Do look at the state of the task before you use the answer.
 
-00:08:40.924 --> 00:08:44.281
+00:09:09.563 --> 00:09:12.920
 Do send only the text that the other agent needs.
 
-00:08:44.981 --> 00:08:51.100
+00:09:13.620 --> 00:09:19.739
 Do send one id for each question, a trace id, and write it into the logs of both servers.
 
-00:08:51.800 --> 00:08:55.625
+00:09:20.439 --> 00:09:24.264
 Do not trust a card for the login: check each token in your code.
 
-00:08:56.325 --> 00:08:59.982
+00:09:24.964 --> 00:09:28.621
 Do not try again before you know that a repeat is safe.
 
-00:09:00.682 --> 00:09:03.947
+00:09:29.321 --> 00:09:32.586
 Do not share an agent with more tools than its card promises.
 
-00:09:04.647 --> 00:09:09.109
+00:09:33.286 --> 00:09:37.748
 And do not use A2A inside one program: a function is easier.
 
-00:09:11.309 --> 00:09:13.795
+00:09:39.948 --> 00:09:42.434
 Look at the question of Kate one more time.
 
-00:09:14.495 --> 00:09:18.314
+00:09:43.134 --> 00:09:46.953
 The coordinator reads the card, and it sends a message with the token.
 
-00:09:19.014 --> 00:09:22.875
+00:09:47.653 --> 00:09:51.514
 The other server checks the token, and it makes a task with an id.
 
-00:09:23.575 --> 00:09:27.889
+00:09:52.214 --> 00:09:56.528
 The task goes from working to completed, and the artifact carries the answer back.
 
-00:09:28.589 --> 00:09:34.896
+00:09:57.228 --> 00:10:03.535
 Daniel tries again only for questions, because these are safe to repeat. He closes the issue.
 
-00:09:35.596 --> 00:09:40.412
+00:10:04.235 --> 00:10:09.051
 Now it is your turn: start the agent of the lab, and read its card with curl.
 
-00:09:41.112 --> 00:09:46.426
+00:10:09.751 --> 00:10:15.065
 Then send one message, set a very short time limit, and count the work in the log of the server.
