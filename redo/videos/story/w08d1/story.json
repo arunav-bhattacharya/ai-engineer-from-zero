@@ -32,12 +32,14 @@
   ]
  ],
  "limits": [
-  "The shoe shop is in steps 3 and 4, and step 6 looks back at it in one sentence. All other steps show software.",
-  "When a ticket gets no reply, a seller asks again. A model can invent the answer: step 12.",
+  "The shoe shop is in steps 4 and 5, and step 7 looks back at it in one sentence. All other steps show software.",
+  "When a ticket gets no reply, a seller asks again. A model can invent the answer: step 16.",
   "The bills are example data of the course. The answers and counts are real runs of qwen3.5:4b on our computer. The issue, the pull request and the failed test are examples.",
-  "The names of the formats (Claude, OpenAI, Ollama) and strict mode are only on the page."
+  "The names of the formats (Claude, OpenAI, Ollama) and strict mode are only on the page.",
+  "Step 9: qwen3.5:4b got its own request and the start of an empty result, as raw text through Ollama, and it wrote an invented result in 8 of 8 runs on our computer. In step 12, the second bill of the third call is an example.",
+  "Step 9: eight runs of labs/w08/no_stop.py (qwen3.5:4b, raw text, the field of the result is open and no server stops the model): an invented result in 8 of 8."
  ],
- "poster": "9.6",
+ "poster": "11.6",
  "say": {
   "BILL-1001": "bill one thousand one",
   "BILL-1002": "bill one thousand two"
@@ -71,33 +73,38 @@
   ],
   "job": [
    6,
-   10
+   13
   ],
   "when": [
-   16
+   19
   ],
   "dos": [
-   17
+   20
   ],
   "where": [
    2,
-   11
+   14
   ],
   "hard": {
    "the model writes a request and runs nothing": [
     6,
     7,
-    8
+    8,
+    10
    ],
-   "each call sends everything again": [
+   "why the model must stop": [
     9
    ],
+   "each call sends everything again": [
+    11,
+    12
+   ],
    "a lost result looks like a good answer": [
-    12,
-    13
+    15,
+    16
    ],
    "a right form can hold a wrong ID": [
-    15
+    18
    ]
   },
   "open": [
@@ -130,8 +137,8 @@
     "Alice is a developer, and her team builds an app that shows bills and pays them.",
     "This morning, this problem waits for her as an issue on GitHub.",
     "The customer asked for bill one thousand one, and the amount and the date were both false.",
-    "Alice asks a small model the same question twenty times.",
-    "Twelve times it invents an amount, and eight times it says that it cannot see the bill."
+    "Alice tells a small model: answer in one short sentence. Then she asks the same question twenty times.",
+    "Eleven times it invents an amount, and nine times it names no amount."
    ]
   },
   {
@@ -196,6 +203,50 @@
    ]
   },
   {
+   "title": "How can text ask for a tool?",
+   "picture": "The text that the model gets, and the next piece that it adds, two times. Without the description, the next piece is an amount. With the description, it is a small form: get_bill, BILL-1001. Then the end mark, and the form becomes two fields for the code: name and ID.",
+   "lines": [
+    "But a model can only write text. So how can it ask your code for something?",
+    "It writes one small piece after the other, and each time it adds a piece that is likely here.",
+    "Without the description, an answer with an amount is likely after this question.",
+    "With the description, other text is more likely: a small form.",
+    "The form has the name get bill, and the ID one thousand one. It is still only text.",
+    "The model saw many such forms in its training, so it knows how to write one.",
+    "After the form, it writes a mark that means: my part ends here.",
+    "The program that runs the model sees this mark, and it stops the model.",
+    "It reads the form, and it gives your code two fields: the name of the tool and the ID."
+   ],
+   "more": {
+    "1": 0.8,
+    "3": 0.5,
+    "4": 0.8,
+    "5": 0.7,
+    "7": 0.5,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "Why must the model stop?",
+   "picture": "The text up to the form, and an empty place after it. The place fills with an invented result, 54.32, with a red sign. Then back: the model stops at the form, the empty place stays open, and the true result comes from the code and the database, 84.20, with a green tick.",
+   "lines": [
+    "Why must the model stop at this place? Think of the text again.",
+    "What is the likely next text after a request?",
+    "A result, with an amount. And a model that goes on writes one.",
+    "But nobody looked into the database, so this amount is invented too.",
+    "We gave a small model this empty place, eight times. It wrote an invented result each time.",
+    "So the stop leaves this place empty for your code.",
+    "The model writes the request, and only your code writes the result."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 1.7,
+    "3": 0.9,
+    "4": 0.8,
+    "5": 0.8,
+    "6": 0.5
+   }
+  },
+  {
    "title": "Your code checks, then reads",
    "picture": "The request at the left, three checks one after the other in the middle, the database at the right. The row lights up only after the third tick.",
    "lines": [
@@ -219,6 +270,30 @@
     "It stops again, and this time it says end turn, so the answer is complete.",
     "So one question goes to the model two times, and your code works between them."
    ]
+  },
+  {
+   "title": "What goes into each call?",
+   "picture": "A list of messages that grows, and three calls below each other. Call one: 1 message, the question. Call two: 3 messages, question, request, result. Then the result alone, 84.20, with a question mark. Call three: 5 messages. The description stands beside each call.",
+   "lines": [
+    "Now count the messages. In the first call, your code sends one: the question.",
+    "The model replies with a request, and your code adds this request to the list.",
+    "Then it adds the result. So the second call has three messages: question, request and result.",
+    "The model just saw the first two. So why not send only the result?",
+    "Look at it alone: eighty-four twenty. The model does not know which bill this is, or who asked.",
+    "Only the messages before it give the number a meaning.",
+    "Now the model asks for a second bill, in a new request. How many messages has the third call?",
+    "Five: the three from before, the second request, and its result.",
+    "So each step with a tool adds two messages, and each call sends all of them again."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.9,
+    "4": 1.0,
+    "5": 0.8,
+    "6": 0.6,
+    "7": 1.8,
+    "8": 1.0
+   }
   },
   {
    "title": "The repair in the terminal",
@@ -336,5 +411,6 @@
     "Write three things for it: a function, a description, and a check of the user."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

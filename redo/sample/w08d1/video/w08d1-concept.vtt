@@ -21,335 +21,410 @@ The way out is tool calling: the model asks for a fact, and your code gets it.
 00:00:32.157 --> 00:00:37.766
 In this video, you see how the model asks, what your code checks, and when no call is necessary.
 
-00:00:39.966 --> 00:00:44.685
+00:00:39.966 --> 00:00:44.723
 Alice is a developer, and her team builds an app that shows bills and pays them.
 
-00:00:45.385 --> 00:00:48.642
+00:00:45.423 --> 00:00:49.185
 This morning, this problem waits for her as an issue on GitHub.
 
-00:00:49.342 --> 00:00:54.964
+00:00:49.885 --> 00:00:54.774
 The customer asked for bill one thousand one, and the amount and the date were both false.
 
-00:00:55.664 --> 00:00:59.154
-Alice asks a small model the same question twenty times.
+00:00:55.474 --> 00:01:01.477
+Alice tells a small model: answer in one short sentence. Then she asks the same question twenty times.
 
-00:00:59.854 --> 00:01:04.379
-Twelve times it invents an amount, and eight times it says that it cannot see the bill.
+00:01:02.177 --> 00:01:05.658
+Eleven times it invents an amount, and nine times it names no amount.
 
-00:01:06.579 --> 00:01:11.744
+00:01:07.858 --> 00:01:13.022
 The bill is in the database of the company, and the model never saw this database.
 
-00:01:12.444 --> 00:01:17.152
+00:01:13.722 --> 00:01:18.431
 It gets only the words of the customer, and it writes text that looks right.
 
-00:01:17.852 --> 00:01:21.072
+00:01:19.131 --> 00:01:22.350
 But the code of the app can read the database.
 
-00:01:21.772 --> 00:01:24.245
+00:01:23.050 --> 00:01:25.524
 So the model needs a way to ask the code.
 
-00:01:24.945 --> 00:01:29.483
+00:01:26.224 --> 00:01:30.762
 A tool is that way: a function in your code that the model can ask for.
 
-00:01:31.683 --> 00:01:33.923
+00:01:32.962 --> 00:01:35.202
 Alice knows this problem from a shoe shop.
 
-00:01:34.623 --> 00:01:39.309
+00:01:35.902 --> 00:01:40.588
 She needs a shoe in size thirty-eight, and it is in the stockroom, behind a door.
 
-00:01:40.009 --> 00:01:43.586
+00:01:41.288 --> 00:01:44.865
 The seller cannot see the shelves, and a good seller does not guess.
 
-00:01:44.286 --> 00:01:48.857
+00:01:45.565 --> 00:01:50.136
 So the seller writes a ticket: style two hundred seven, size thirty-eight.
 
-00:01:49.557 --> 00:01:52.212
+00:01:50.836 --> 00:01:53.491
 The ticket also has its own number, fourteen.
 
-00:01:52.912 --> 00:01:57.588
+00:01:54.191 --> 00:01:58.867
 A colleague in the stockroom checks the ticket and takes the box from the shelf.
 
-00:01:58.288 --> 00:02:01.979
+00:01:59.567 --> 00:02:03.258
 The box comes back with the number of the ticket, and Alice gets her shoe.
 
-00:02:04.179 --> 00:02:08.499
+00:02:05.458 --> 00:02:09.777
 An app works in the same way, so give each part its place.
 
-00:02:09.199 --> 00:02:12.319
+00:02:10.477 --> 00:02:13.598
 The seller is the model, because it talks to the customer.
 
-00:02:13.019 --> 00:02:18.066
+00:02:14.298 --> 00:02:19.345
 The ticket is a tool call: the model asks for one tool and gives the details.
 
-00:02:18.766 --> 00:02:21.892
+00:02:20.045 --> 00:02:23.171
 The colleague is your code, and the shelves are the database.
 
-00:02:22.592 --> 00:02:26.870
+00:02:23.871 --> 00:02:28.149
 The box is the tool result: the facts that your code sends back.
 
-00:02:27.570 --> 00:02:29.293
+00:02:28.849 --> 00:02:30.571
 From here on, look only at the app.
 
-00:02:31.493 --> 00:02:35.643
+00:02:32.771 --> 00:02:36.922
 Alice opens the code of the app and writes a normal Python function, get bill.
 
-00:02:36.343 --> 00:02:41.524
+00:02:37.622 --> 00:02:42.803
 It takes the ID of a bill, and it returns the bill from the database.
 
-00:02:42.224 --> 00:02:47.448
+00:02:43.503 --> 00:02:48.727
 The model never sees this code, so Alice also writes a description in three parts.
 
-00:02:48.148 --> 00:02:50.506
+00:02:49.427 --> 00:02:51.785
 The first part is the name: get bill.
 
-00:02:51.206 --> 00:02:54.730
+00:02:52.485 --> 00:02:56.009
 The second part says what the tool does, and when to use it.
 
-00:02:55.430 --> 00:03:00.218
+00:02:56.709 --> 00:03:01.497
 The third part is the input that the model must fill in: the ID of the bill.
 
-00:03:00.918 --> 00:03:04.226
+00:03:02.197 --> 00:03:05.505
 The app sends this description to the model together with each question.
 
-00:03:06.426 --> 00:03:12.013
+00:03:07.705 --> 00:03:13.292
 The customer asks the same question again, and now the model also gets the description.
 
-00:03:12.713 --> 00:03:15.113
+00:03:13.992 --> 00:03:16.392
 This time the model does not write an amount.
 
-00:03:15.813 --> 00:03:19.728
+00:03:17.092 --> 00:03:21.007
 It writes a request: get bill, with the ID from the question.
 
-00:03:20.428 --> 00:03:24.219
+00:03:21.707 --> 00:03:25.498
 The request also has its own number, like the ticket in the shoe shop.
 
-00:03:24.919 --> 00:03:29.501
+00:03:26.198 --> 00:03:30.780
 Then the model stops, and it says why: tool use, so it waits for a tool.
 
-00:03:30.201 --> 00:03:33.338
+00:03:31.480 --> 00:03:34.617
 The model ran nothing, and it still does not know the amount.
 
-00:03:35.538 --> 00:03:40.247
+00:03:36.817 --> 00:03:41.638
+But a model can only write text. So how can it ask your code for something?
+
+00:03:43.138 --> 00:03:48.190
+It writes one small piece after the other, and each time it adds a piece that is likely here.
+
+00:03:48.890 --> 00:03:53.450
+Without the description, an answer with an amount is likely after this question.
+
+00:03:54.650 --> 00:03:58.770
+With the description, other text is more likely: a small form.
+
+00:04:00.270 --> 00:04:06.082
+The form has the name get bill, and the ID one thousand one. It is still only text.
+
+00:04:07.482 --> 00:04:11.754
+The model saw many such forms in its training, so it knows how to write one.
+
+00:04:12.454 --> 00:04:16.442
+After the form, it writes a mark that means: my part ends here.
+
+00:04:17.642 --> 00:04:21.495
+The program that runs the model sees this mark, and it stops the model.
+
+00:04:22.795 --> 00:04:28.053
+It reads the form, and it gives your code two fields: the name of the tool and the ID.
+
+00:04:30.253 --> 00:04:34.003
+Why must the model stop at this place? Think of the text again.
+
+00:04:35.203 --> 00:04:38.133
+What is the likely next text after a request?
+
+00:04:40.533 --> 00:04:43.942
+A result, with an amount. And a model that goes on writes one.
+
+00:04:45.542 --> 00:04:49.219
+But nobody looked into the database, so this amount is invented too.
+
+00:04:50.719 --> 00:04:56.503
+We gave a small model this empty place, eight times. It wrote an invented result each time.
+
+00:04:58.003 --> 00:05:00.677
+So the stop leaves this place empty for your code.
+
+00:05:01.877 --> 00:05:05.539
+The model writes the request, and only your code writes the result.
+
+00:05:07.739 --> 00:05:12.448
 Your code gets the request, and it asks three questions before it does anything.
 
-00:03:40.947 --> 00:03:42.443
+00:05:13.148 --> 00:05:14.644
 Is this tool in the list?
 
-00:03:43.443 --> 00:03:45.199
+00:05:15.644 --> 00:05:17.401
 Is the input filled in correctly?
 
-00:03:45.899 --> 00:03:49.333
+00:05:18.101 --> 00:05:21.534
 Is this a bill of this customer, or a bill of another person?
 
-00:03:50.033 --> 00:03:54.525
+00:05:22.234 --> 00:05:26.726
 For this check, your code takes the customer from the login, and never from the model.
 
-00:03:55.225 --> 00:04:00.585
+00:05:27.426 --> 00:05:32.786
 All three answers are yes, so your code runs the function, and the function reads the database.
 
-00:04:01.285 --> 00:04:04.938
+00:05:33.486 --> 00:05:37.139
 It finds one row: eighty-four twenty, on the twenty-eighth of December.
 
-00:04:07.138 --> 00:04:11.323
+00:05:39.339 --> 00:05:43.525
 Your code sends this row back to the model, with the same number as the request.
 
-00:04:12.023 --> 00:04:14.090
+00:05:44.225 --> 00:05:46.291
 The model keeps nothing between two calls.
 
-00:04:14.790 --> 00:04:20.796
+00:05:46.991 --> 00:05:52.997
 So your code sends all of it again: question, description and request, and now also the result.
 
-00:04:21.496 --> 00:04:25.796
+00:05:53.697 --> 00:05:57.997
 Now the model can read the amount, and it writes the answer for the customer.
 
-00:04:26.496 --> 00:04:31.112
+00:05:58.697 --> 00:06:03.313
 It stops again, and this time it says end turn, so the answer is complete.
 
-00:04:31.812 --> 00:04:36.155
+00:06:04.013 --> 00:06:08.356
 So one question goes to the model two times, and your code works between them.
 
-00:04:38.355 --> 00:04:42.677
+00:06:10.556 --> 00:06:15.488
+Now count the messages. In the first call, your code sends one: the question.
+
+00:06:16.588 --> 00:06:20.829
+The model replies with a request, and your code adds this request to the list.
+
+00:06:21.529 --> 00:06:28.135
+Then it adds the result. So the second call has three messages: question, request and result.
+
+00:06:29.735 --> 00:06:33.378
+The model just saw the first two. So why not send only the result?
+
+00:06:35.078 --> 00:06:40.603
+Look at it alone: eighty-four twenty. The model does not know which bill this is, or who asked.
+
+00:06:42.103 --> 00:06:44.528
+Only the messages before it give the number a meaning.
+
+00:06:45.828 --> 00:06:51.084
+Now the model asks for a second bill, in a new request. How many messages has the third call?
+
+00:06:53.584 --> 00:06:56.908
+Five: the three from before, the second request, and its result.
+
+00:06:58.608 --> 00:07:02.953
+So each step with a tool adds two messages, and each call sends all of them again.
+
+00:07:05.153 --> 00:07:09.475
 Alice starts the new program in her terminal, with the question from the issue.
 
-00:04:43.377 --> 00:04:48.818
+00:07:10.175 --> 00:07:15.617
 The first reason is tool use, and under it stands the request with the ID of the bill.
 
-00:04:49.518 --> 00:04:54.360
+00:07:16.317 --> 00:07:21.159
 The second reason is end turn, and the answer has the right amount and the right date.
 
-00:04:55.060 --> 00:05:00.082
+00:07:21.859 --> 00:07:26.881
 One good run is no proof, so she asks the same question twenty times.
 
-00:05:00.782 --> 00:05:03.967
+00:07:27.581 --> 00:07:30.766
 Nineteen answers are right, and no run invents an amount.
 
-00:05:04.667 --> 00:05:08.812
+00:07:31.466 --> 00:07:35.611
 One run gives no answer, and in that case the app can ask again.
 
-00:05:09.512 --> 00:05:13.172
+00:07:36.311 --> 00:07:39.971
 She opens a pull request, the page that shows her change to the team.
 
-00:05:13.872 --> 00:05:18.106
+00:07:40.671 --> 00:07:44.905
 A teammate reads the three checks and says yes, and the team closes the issue.
 
-00:05:20.306 --> 00:05:24.061
+00:07:47.105 --> 00:07:50.860
 A coding assistant, such as Claude Code, works with tools too.
 
-00:05:24.761 --> 00:05:27.735
+00:07:51.560 --> 00:07:54.534
 Alice asks it: why does this test fail?
 
-00:05:28.435 --> 00:05:33.199
+00:07:55.234 --> 00:07:59.998
 The model cannot see her laptop, so it writes a request: run the tests.
 
-00:05:33.899 --> 00:05:37.908
+00:08:00.698 --> 00:08:04.707
 Claude Code is the program on her laptop, and it runs the command.
 
-00:05:38.608 --> 00:05:43.376
+00:08:05.407 --> 00:08:10.175
 The output goes back to the model as the result, and then the model asks for a file.
 
-00:05:44.076 --> 00:05:47.012
+00:08:10.875 --> 00:08:13.811
 Claude Code reads the file and sends back its text.
 
-00:05:47.712 --> 00:05:51.838
+00:08:14.511 --> 00:08:18.637
 So the model asks and the program does the work, the same as in the bill app.
 
-00:05:54.038 --> 00:05:57.507
+00:08:20.837 --> 00:08:24.306
 Next, a customer asks about two bills in one question.
 
-00:05:58.207 --> 00:06:02.769
+00:08:25.006 --> 00:08:29.568
 The model writes two requests in one reply, and each one has its own number.
 
-00:06:03.469 --> 00:06:08.226
+00:08:30.268 --> 00:08:35.025
 Your code runs both, and it sends back two results in one message.
 
-00:06:08.926 --> 00:06:11.746
+00:08:35.725 --> 00:08:38.545
 The number shows which result belongs to which request.
 
-00:06:12.446 --> 00:06:14.853
+00:08:39.245 --> 00:08:41.652
 So each request gets exactly one result.
 
-00:06:17.053 --> 00:06:19.293
+00:08:43.852 --> 00:08:46.092
 What happens if a result does not come back?
 
-00:06:19.993 --> 00:06:23.688
+00:08:46.792 --> 00:08:50.487
 The database can be too slow, or your code can have a bug.
 
-00:06:24.388 --> 00:06:29.064
+00:08:51.187 --> 00:08:55.863
 Alice leaves out both results on purpose, and she runs this test twenty times.
 
-00:06:29.764 --> 00:06:32.368
+00:08:56.563 --> 00:08:59.167
 In eight runs, the model invents the amounts.
 
-00:06:33.368 --> 00:06:38.179
+00:08:59.867 --> 00:09:04.678
 One answer says forty-five dollars and one hundred twenty dollars, and nothing in it looks wrong.
 
-00:06:38.879 --> 00:06:42.087
+00:09:05.378 --> 00:09:08.586
 The real amounts are eighty-four twenty and forty-one seventy-five.
 
-00:06:44.287 --> 00:06:47.970
+00:09:10.786 --> 00:09:14.469
 Sometimes the request is wrong, so your code does not run the tool.
 
-00:06:48.670 --> 00:06:51.789
+00:09:15.169 --> 00:09:18.288
 It still sends a result, and the words in it are important.
 
-00:06:52.489 --> 00:06:55.836
+00:09:18.988 --> 00:09:22.335
 Alice compares three versions, twenty runs for each.
 
-00:06:56.536 --> 00:07:01.671
+00:09:23.035 --> 00:09:28.170
 The first one says only that the input is wrong. The model invents an amount in six runs.
 
-00:07:02.371 --> 00:07:08.035
+00:09:28.870 --> 00:09:34.534
 The second one also says: call get bill again with the ID. Now it is four runs.
 
-00:07:08.735 --> 00:07:14.154
+00:09:35.234 --> 00:09:40.653
 The third one has the same words, and a rule for the model: if you have no result, say so.
 
-00:07:14.854 --> 00:07:17.919
+00:09:41.353 --> 00:09:44.418
 With this rule, the model invents nothing in twenty runs.
 
-00:07:20.119 --> 00:07:25.550
+00:09:46.618 --> 00:09:52.048
 One problem stays: a customer asks how much the water bill is, and gives no ID.
 
-00:07:26.250 --> 00:07:29.799
+00:09:52.748 --> 00:09:56.298
 In nine of twenty runs, the model asks the customer for the ID.
 
-00:07:30.499 --> 00:07:34.835
+00:09:56.998 --> 00:10:01.333
 In eleven runs, it guesses an ID, and only three guesses are the water bill.
 
-00:07:35.535 --> 00:07:41.007
+00:10:02.033 --> 00:10:07.506
 A wrong guess is still a real ID, and the customer owns this bill, so all checks say yes.
 
-00:07:41.707 --> 00:07:46.988
+00:10:08.206 --> 00:10:13.487
 So Alice adds a second tool, list bills: it gives the ID and the company of each bill.
 
-00:07:47.688 --> 00:07:51.222
+00:10:14.187 --> 00:10:17.721
 Now the model asks for the list first, and then for the water bill.
 
-00:07:51.922 --> 00:07:57.940
+00:10:18.421 --> 00:10:24.439
 In twenty new runs, seventeen answers are right, three runs give no answer, and no run guesses.
 
-00:08:00.140 --> 00:08:04.487
+00:10:26.639 --> 00:10:30.986
 Not every question needs a tool, so ask three questions first.
 
-00:08:05.187 --> 00:08:08.014
+00:10:31.686 --> 00:10:34.513
 Can the model answer from the text that it has?
 
-00:08:08.714 --> 00:08:14.191
+00:10:35.213 --> 00:10:40.690
 If yes, use no tool: it can translate a message or make a long text short by itself.
 
-00:08:14.891 --> 00:08:17.977
+00:10:41.390 --> 00:10:44.476
 Does your code already know which fact is necessary?
 
-00:08:18.677 --> 00:08:23.944
+00:10:45.176 --> 00:10:50.443
 If yes, your code reads it first and puts it into the prompt, the text that the model gets.
 
-00:08:24.644 --> 00:08:28.778
+00:10:51.143 --> 00:10:55.277
 Must the model choose what to look up, or start an action, such as a payment?
 
-00:08:29.478 --> 00:08:35.291
+00:10:55.977 --> 00:11:01.789
 Then use a tool, and remember its price: one more call to the model, and more text in each call.
 
-00:08:37.491 --> 00:08:41.942
+00:11:03.989 --> 00:11:08.441
 A tool gives a model access to real data, so follow a few rules.
 
-00:08:42.642 --> 00:08:47.000
+00:11:09.141 --> 00:11:13.499
 Check each request in your code, because the model can fill in a wrong ID.
 
-00:08:47.700 --> 00:08:52.734
+00:11:14.199 --> 00:11:19.233
 Send one result for each request, or the model can invent the missing one.
 
-00:08:53.434 --> 00:08:58.555
+00:11:19.933 --> 00:11:25.054
 When a tool fails, say what to do next, and the model can repair its request.
 
-00:08:59.255 --> 00:09:02.479
+00:11:25.754 --> 00:11:28.978
 Tell the model to say so when it has no result.
 
-00:09:03.179 --> 00:09:07.948
+00:11:29.678 --> 00:11:34.447
 Do not ask the model who the customer is, because only the login can prove it.
 
-00:09:08.648 --> 00:09:13.789
+00:11:35.147 --> 00:11:40.288
 Do not let a tool pay a bill before a person says yes, because money is hard to get back.
 
-00:09:14.489 --> 00:09:19.047
+00:11:40.988 --> 00:11:45.546
 Do not offer a tool that nobody needs, because its description goes with each call.
 
-00:09:19.747 --> 00:09:23.622
+00:11:46.246 --> 00:11:50.121
 And do not trust one good run, because the next one can be different.
 
-00:09:25.822 --> 00:09:27.716
+00:11:52.321 --> 00:11:54.215
 Look at the whole trip one more time.
 
-00:09:28.416 --> 00:09:32.278
+00:11:54.915 --> 00:11:58.777
 The app sends the question and the description of the tools to the model.
 
-00:09:32.978 --> 00:09:37.491
+00:11:59.477 --> 00:12:03.990
 The model writes a request, and your code checks it and runs the function.
 
-00:09:38.191 --> 00:09:42.638
+00:12:04.690 --> 00:12:09.137
 The result goes back with the same number, and the model writes the answer.
 
-00:09:43.338 --> 00:09:48.559
+00:12:09.837 --> 00:12:15.058
 Now open a project of your own, and find one fact that the model cannot know.
 
-00:09:49.259 --> 00:09:53.648
+00:12:15.758 --> 00:12:20.146
 Write three things for it: a function, a description, and a check of the user.
