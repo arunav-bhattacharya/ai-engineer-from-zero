@@ -15,8 +15,10 @@
 ## Where the comparison stops
 
 1. A layer also gives its result to the next layer, so a weak trace of page two can still arrive. Step 8 says it.
-2. Attention sinks have no partner in the hospital, so step 9 shows them as blocks.
+2. Attention sinks have no partner in the hospital, so step 11 shows them as blocks.
 3. The answer in step 1 is an example. The counts, the memory and the tests are real runs on our computer.
+4. The equal shares of step 9 and the scores of step 10 are made-up examples (labs/w11/window_memory.py). Each token also keeps its own numbers, so a real trace can be stronger or weaker.
+5. In step 13, one gigabyte has 1,024 megabytes, as on the page: 2,676 MB is 2.6, and 17,408 MB is 17.
 
 ## Steps
 
@@ -28,18 +30,21 @@
 | 4 | The clipboard at the bed |  | 27 s |
 | 5 | One person reads all pages |  | 22 s |
 | 6 | A window of four |  | 24 s |
-| 7 | What a window saves |  | 25 s |
-| 8 | A summary of a summary |  | 23 s |
-| 9 | The first tokens must stay |  | 21 s |
-| 10 | Count the global layers |  | 26 s |
-| 11 | One fact, three places |  | 32 s |
-| 12 | The limit of your own server |  | 35 s |
-| 13 | The repair and the pull request |  | 24 s |
-| 14 | When does a long text make sense? |  | 23 s |
-| 15 | Dos and don’ts |  | 35 s |
-| 16 | The whole path, and your turn |  | 31 s |
+| 7 | What a window saves |  | 29 s |
+| 8 | How does a fact get back so far? |  | 44 s |
+| 9 | How much of it arrives? |  | 47 s |
+| 10 | The first token takes the rest |  | 42 s |
+| 11 | The first tokens must stay |  | 15 s |
+| 12 | Count the global layers |  | 26 s |
+| 13 | Calculate the memory |  | 46 s |
+| 14 | One fact, three places |  | 32 s |
+| 15 | The limit of your own server |  | 39 s |
+| 16 | The repair and the pull request |  | 24 s |
+| 17 | When does a long text make sense? |  | 23 s |
+| 18 | Dos and don’ts |  | 35 s |
+| 19 | The whole path, and your turn |  | 31 s |
 
-Total: about 7:14.
+Total: about 9:52.
 
 ### 1. The rule that the app skips
 
@@ -111,26 +116,56 @@ Total: about 7:14.
 3. A window of four thousand tokens needs sixteen times less.
 4. The memory gets smaller too, because a window layer keeps only its last tokens.
 5. For this text, the small Gemma model needs two point six gigabytes, and not seventeen.
+6. Soon you calculate this yourself, with the settings of this model.
 
-### 8. A summary of a summary
+### 8. How does a fact get back so far?
 
-**Picture:** Three layers as slabs. Each one reaches a little further back, and the fact gets paler.
+**Picture:** Twelve tokens and three layers, one above the other. In layer one, a line from token 3 to token 6. In layer two, from 6 to 9. In layer three, from 9 to 12.
 
 1. Can a window model find page two at all? Sometimes, a trace of it arrives.
 2. Each layer gives its result to the next one, so the next layer reaches a little further back.
-3. In theory, the many layers together reach the start of a long text.
-4. But the fact arrives as a summary of a summary, and small details get lost.
+3. Do it with the window of four. The rule is in token three, and the question is in token twelve.
+4. In layer one, token six reads three, four, five and six. So it takes a part of the rule.
+5. In layer two, token nine reads token six. In layer three, token twelve reads token nine.
+6. So after three layers, something of token three is in token twelve.
+7. Each layer goes three tokens further back.
+8. In theory, the many layers together reach the start of a long text.
 
-### 9. The first tokens must stay
+### 9. How much of it arrives?
+
+**Picture:** The same path with three shares: 25 percent, then 6 percent, then 1.6 percent. The colour of the rule gets paler at each layer. Beside it, one line of a global layer goes from token 12 to token 3.
+
+1. But how much of the rule arrives? Take a simple example.
+2. Each token takes the same share from each of the four tokens that it reads.
+3. One of four is twenty-five percent. So token six has a quarter of the rule.
+4. Token nine takes a quarter of token six. A quarter of a quarter is about six percent.
+5. Token twelve takes a quarter again. What is left?
+6. Less than two percent. All the rest comes from other words.
+7. In a real model, the shares are not equal. But a small detail still gets weaker at each layer.
+8. So the fact arrives as a summary of a summary, and small details get lost.
+9. A global layer does not have this problem. Token twelve reads token three directly, in one step.
+
+### 10. The first token takes the rest
+
+**Picture:** Two rows of shares. With the first token: score 3 and four zeros, 83 percent and four times 4 percent. Without it: four zeros, four times 25 percent, with a red sign.
+
+1. A window has one more problem. Models look very often at the first tokens of a text.
+2. Why? In the lesson “Attention”, all shares of a token together are always one hundred percent.
+3. But often, a token needs almost nothing from the others. Then where do the shares go?
+4. To the first token. Here it has the score three, and four other tokens have the score zero.
+5. With softmax, the first token takes eighty-three percent. Each of the others gets only about four.
+6. Now a window drops the first token. The four others have equal scores. How much does each one get?
+7. Twenty-five percent. That is six times as much of words that nobody needs.
+
+### 11. The first tokens must stay
 
 **Picture:** Twelve tokens with the window at the end and two more tokens at the start. The rule in token three is still outside.
 
-1. A window has one more problem. Models look very often at the first tokens of a text.
-2. If a window drops them, the answers get very bad.
-3. Some servers always keep these first tokens. Their name is attention sinks.
-4. This keeps a long chat stable, but it does not keep the rule about dogs.
+1. If a window drops them, the answers get very bad.
+2. Some servers always keep these first tokens. Their name is attention sinks.
+3. This keeps a long chat stable, but it does not keep the rule about dogs.
 
-### 10. Count the global layers
+### 12. Count the global layers
 
 **Picture:** The config file of a model in the editor, and the output of a small program in the terminal.
 
@@ -140,7 +175,22 @@ Total: about 7:14.
 4. So five layers read all, and twenty-nine read only the window.
 5. An old Mistral model has no global layer. Its memory stays small, but no layer keeps page two.
 
-### 11. One fact, three places
+### 13. Calculate the memory
+
+**Picture:** Five tall blocks of 512 megabytes and twenty-nine very flat ones of 4 megabytes. The sums: 2,560 and 116, together 2,676. Beside it, thirty-four tall blocks: 17,408.
+
+1. Now calculate the memory for the thick book. One token needs four kilobytes in one layer.
+2. A window layer keeps one thousand twenty-four tokens. That is four megabytes.
+3. A global layer keeps the full book. That is one hundred twenty-eight times as many tokens.
+4. So it takes five hundred twelve megabytes.
+5. Five global layers take two thousand five hundred sixty megabytes.
+6. And twenty-nine window layers? Together, only one hundred sixteen.
+7. So that is about two point six gigabytes, and almost all of it is in the five global layers.
+8. And if all thirty-four layers are global? Then it is thirty-four times five hundred twelve.
+9. That is about seventeen gigabytes.
+10. So each more global layer costs half a gigabyte, for each user.
+
+### 14. One fact, three places
 
 **Picture:** The test file in the editor. A long contract as a strip, with the rule at the start, in the middle and at the end.
 
@@ -151,18 +201,19 @@ Total: about 7:14.
 5. The one with only window layers found the fact only at the end.
 6. The one with a global layer found it in all three places.
 
-### 12. The limit of your own server
+### 15. The limit of your own server
 
-**Picture:** The test in the terminal with only the last part of the contract, then with the full text. Two rows of three places.
+**Picture:** The test in the terminal with only the last part of the contract, then the setting for the context length of Ollama, and then the test with the full text. Two rows of three places.
 
 1. The model is only the first suspect. The second one is the limit of the server.
 2. With a small graphics memory, the normal setting of Ollama is only four thousand tokens.
 3. So Nina tests this case: she sends only the last part of the contract.
 4. The model misses the rule at the start and in the middle. It says: not mentioned.
 5. This is the wrong answer from the issue. So her server did cut the text.
-6. Then she sends the full text. The model reads thirty thousand tokens and finds the rule each time.
+6. She raises the setting with the name context length to thirty-two thousand tokens.
+7. Then she sends the full text. The model reads thirty thousand tokens and finds the rule each time.
 
-### 13. The repair and the pull request
+### 16. The repair and the pull request
 
 **Picture:** The change in the code, the number that the server reports, and the pull request.
 
@@ -172,7 +223,7 @@ Total: about 7:14.
 4. And the test with three places runs before each new version.
 5. A teammate reads the pull request and says yes, and Nina closes the issue.
 
-### 14. When does a long text make sense?
+### 17. When does a long text make sense?
 
 **Picture:** A list that fills row by row: the job at the left, the way at the right.
 
@@ -181,7 +232,7 @@ Total: about 7:14.
 3. The same text for many questions? Then put the text first, so the server can keep its work.
 4. And one short page needs nothing special.
 
-### 15. Dos and don’ts
+### 18. Dos and don’ts
 
 **Picture:** Two columns that fill row by row, four rules in each, each with its reason.
 
@@ -194,7 +245,7 @@ Total: about 7:14.
 7. Do not forget the limit of your own server.
 8. And do not send the full book for one small question.
 
-### 16. The whole path, and your turn
+### 19. The whole path, and your turn
 
 **Picture:** The path as blocks: the long text, window layers, a global layer, the test. Then a sheet with three tasks.
 

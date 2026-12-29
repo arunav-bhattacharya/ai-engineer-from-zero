@@ -49,5 +49,5 @@ print("Pairs at real sizes, window 4,096:")
 for n in (8_192, 32_768, 131_072):
     full, win = pairs_full(n), pairs_window(n, 4_096)
     print(f"  {n:7,} tokens: full {full:14,}  window {win:13,}  ({full / win:4.1f}x less work)")
-print(f"\nReach: each window layer looks back {W} tokens, so {W} x layers after a stack.")
-print("Mistral 7B: 4,096 x 32 layers = 131,072 tokens, in theory.")
+print(f"\nReach: a window of {W} is the token itself and {W - 1} before it, so each layer goes {W - 1} tokens further back.")
+print("Mistral 7B: 4,095 x 32 layers = 131,040 tokens, in theory.")

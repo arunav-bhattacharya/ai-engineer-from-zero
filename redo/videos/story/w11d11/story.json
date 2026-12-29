@@ -29,8 +29,10 @@
  ],
  "limits": [
   "A layer also gives its result to the next layer, so a weak trace of page two can still arrive. Step 8 says it.",
-  "Attention sinks have no partner in the hospital, so step 9 shows them as blocks.",
-  "The answer in step 1 is an example. The counts, the memory and the tests are real runs on our computer."
+  "Attention sinks have no partner in the hospital, so step 11 shows them as blocks.",
+  "The answer in step 1 is an example. The counts, the memory and the tests are real runs on our computer.",
+  "The equal shares of step 9 and the scores of step 10 are made-up examples (labs/w11/window_memory.py). Each token also keeps its own numbers, so a real trace can be stronger or weaker.",
+  "In step 13, one gigabyte has 1,024 megabytes, as on the page: 2,676 MB is 2.6, and 17,408 MB is 17."
  ],
  "poster": "6.9",
  "fine": [
@@ -51,20 +53,20 @@
    5
   ],
   "job": [
-   11,
-   12,
-   13
+   14,
+   15,
+   16
   ],
   "when": [
-   14
+   17
   ],
   "dos": [
-   15
+   18
   ],
   "where": [
    2,
-   10,
-   13
+   12,
+   16
   ],
   "hard": {
    "why a long text is so much work": [
@@ -74,15 +76,21 @@
     4,
     6
    ],
-   "what the first tokens do": [
+   "why an old fact arrives too weak": [
+    8,
     9
    ],
-   "how to read the config": [
-    10
+   "what the first tokens do": [
+    10,
+    11
+   ],
+   "how to read the config, and what it costs": [
+    12,
+    13
    ],
    "how to test what a model finds": [
-    11,
-    12
+    14,
+    15
    ]
   },
   "open": [
@@ -170,25 +178,83 @@
     "In one layer, full attention needs eight point six billion reads.",
     "A window of four thousand tokens needs sixteen times less.",
     "The memory gets smaller too, because a window layer keeps only its last tokens.",
-    "For this text, the small Gemma model needs two point six gigabytes, and not seventeen."
-   ]
+    "For this text, the small Gemma model needs two point six gigabytes, and not seventeen.",
+    "Soon you calculate this yourself, with the settings of this model."
+   ],
+   "more": {
+    "5": 0.5
+   }
   },
   {
-   "title": "A summary of a summary",
-   "picture": "Three layers as slabs. Each one reaches a little further back, and the fact gets paler.",
+   "title": "How does a fact get back so far?",
+   "picture": "Twelve tokens and three layers, one above the other. In layer one, a line from token 3 to token 6. In layer two, from 6 to 9. In layer three, from 9 to 12.",
    "lines": [
     "Can a window model find page two at all? Sometimes, a trace of it arrives.",
     "Each layer gives its result to the next one, so the next layer reaches a little further back.",
-    "In theory, the many layers together reach the start of a long text.",
-    "But the fact arrives as a summary of a summary, and small details get lost."
-   ]
+    "Do it with the window of four. The rule is in token three, and the question is in token twelve.",
+    "In layer one, token six reads three, four, five and six. So it takes a part of the rule.",
+    "In layer two, token nine reads token six. In layer three, token twelve reads token nine.",
+    "So after three layers, something of token three is in token twelve.",
+    "Each layer goes three tokens further back.",
+    "In theory, the many layers together reach the start of a long text."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.7,
+    "5": 0.7,
+    "6": 0.8,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "How much of it arrives?",
+   "picture": "The same path with three shares: 25 percent, then 6 percent, then 1.6 percent. The colour of the rule gets paler at each layer. Beside it, one line of a global layer goes from token 12 to token 3.",
+   "lines": [
+    "But how much of the rule arrives? Take a simple example.",
+    "Each token takes the same share from each of the four tokens that it reads.",
+    "One of four is twenty-five percent. So token six has a quarter of the rule.",
+    "Token nine takes a quarter of token six. But only a quarter of token six is the rule. So take a quarter of a quarter: about six percent.",
+    "Token twelve takes a quarter again. What is left?",
+    "Less than two percent. All the rest comes from other words.",
+    "In a real model, the shares are not equal. But a small detail still gets weaker at each layer.",
+    "So the fact arrives as a summary of a summary, and small details get lost.",
+    "A global layer does not have this problem. Token twelve reads token three directly, in one step."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 1.6,
+    "6": 1.0,
+    "8": 0.5
+   }
+  },
+  {
+   "title": "The first token takes the rest",
+   "picture": "Two rows of shares. With the first token: score 3 and four zeros, 83 percent and four times 4 percent. Without it: four zeros, four times 25 percent, with a red sign.",
+   "lines": [
+    "A window has one more problem. Models look very often at the first tokens of a text.",
+    "Why? In the lesson “Attention”, all shares of a token together are always one hundred percent.",
+    "But often, a token needs almost nothing from the others. Then where do the shares go?",
+    "To the first token. Here it has the score three, and four other tokens have the score zero.",
+    "With softmax, the first token takes eighty-three percent. Each of the others gets only about four.",
+    "Now a window drops the first token. The four others have equal scores. How much does each one get?",
+    "Twenty-five percent. That is six times as much of words that nobody needs."
+   ],
+   "more": {
+    "1": 0.4,
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.9,
+    "6": 1.7,
+    "7": 1.0
+   }
   },
   {
    "title": "The first tokens must stay",
    "picture": "Twelve tokens with the window at the end and two more tokens at the start. The rule in token three is still outside.",
    "lines": [
-    "A window has one more problem. Models look very often at the first tokens of a text.",
-    "If a window drops them, the answers get very bad.",
+    "If a window drops the first tokens, the answers get very bad.",
     "Some servers always keep these first tokens. Their name is attention sinks.",
     "This keeps a long chat stable, but it does not keep the rule about dogs."
    ]
@@ -205,6 +271,32 @@
    ]
   },
   {
+   "title": "Calculate the memory",
+   "picture": "Five tall blocks of 512 megabytes and twenty-nine very flat ones of 4 megabytes. The sums: 2,560 and 116, together 2,676. Beside it, thirty-four tall blocks: 17,408.",
+   "lines": [
+    "Now calculate the memory for the thick book. One token needs four kilobytes in one layer.",
+    "A window layer keeps one thousand twenty-four tokens. That is four megabytes.",
+    "A global layer keeps the full book. How many times more is this? Divide the tokens of the book by the tokens of the window: one hundred twenty-eight.",
+    "So it takes five hundred twelve megabytes.",
+    "Five global layers take two thousand five hundred sixty megabytes.",
+    "And twenty-nine window layers? Together, only one hundred sixteen.",
+    "So that is about two point six gigabytes, and almost all of it is in the five global layers.",
+    "And if all thirty-four layers are global? Then it is thirty-four times five hundred twelve.",
+    "That is about seventeen gigabytes.",
+    "So each more global layer costs half a gigabyte, for each user."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.8,
+    "7": 0.8,
+    "9": 0.8
+   }
+  },
+  {
    "title": "One fact, three places",
    "picture": "The test file in the editor. A long contract as a strip, with the rule at the start, in the middle and at the end.",
    "lines": [
@@ -218,15 +310,19 @@
   },
   {
    "title": "The limit of your own server",
-   "picture": "The test in the terminal with only the last part of the contract, then with the full text. Two rows of three places.",
+   "picture": "The test in the terminal with only the last part of the contract, then the setting for the context length of Ollama, and then the test with the full text. Two rows of three places.",
    "lines": [
     "The model is only the first suspect. The second one is the limit of the server.",
     "With a small graphics memory, the normal setting of Ollama is only four thousand tokens.",
     "So Nina tests this case: she sends only the last part of the contract.",
     "The model misses the rule at the start and in the middle. It says: not mentioned.",
     "This is the wrong answer from the issue. So her server did cut the text.",
+    "She raises the setting with the name context length to thirty-two thousand tokens.",
     "Then she sends the full text. The model reads thirty thousand tokens and finds the rule each time."
-   ]
+   ],
+   "more": {
+    "6": 0.4
+   }
   },
   {
    "title": "The repair and the pull request",
@@ -276,5 +372,6 @@
     "Ask for it each time, and compare."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

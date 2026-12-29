@@ -3,7 +3,7 @@
  "title": "Long context without quadratic cost",
  "form": "one-video",
  "lead": "A customer asks a contract app if a dog is allowed in the flat. The contract fits into the model, but the app does not find the rule on page two. The answer is wrong, and no error comes.",
- "minutes": 40,
+ "minutes": 55,
  "goal": "By the end, you can count the work of full and window attention, size the KV cache from a config, and test recall.",
  "guess": {
   "q": "You double the context from 64k to 128k tokens. How much more work does full attention do in the prefill?",
@@ -42,7 +42,7 @@
   {
    "h": "The cost of looking back",
    "q": "The contract fits into the model. What makes a long text so much work?",
-   "body": "The number on a model card, such as 32k, is a limit for the input. It is not a promise about the answer. To see why, count the work of attention.\n\nIn causal attention (w02d5), each token scores itself and every earlier token. Each score is one query-key pair, the \"read\" of the video. For N tokens, it is N × (N + 1) / 2, so twice the tokens gives almost 4 times the pairs. At 131,072 tokens, one head in one layer scores about 8.6 billion pairs.\n\nTwo costs grow in different ways:\n\n| Phase | What it reads | How the cost grows |\n|---|---|---|\n| Prefill | The whole prompt at once | With the square of the length |\n| Decode | The whole KV cache in each step | Work and memory grow in a straight line |\n\nFlashAttention (w11d10) keeps the N × N matrix out of GPU main memory, but it still computes every pair. Fewer trips to memory do not give fewer pairs.",
+   "body": "The number on a model card, such as 32k, is a limit for the input. It is not a promise about the answer. To see why, count the work of attention.\n\nIn causal attention (w02d5), each token scores itself and every earlier token. Each score is one query-key pair, the \"read\" of the video. The first token reads 1, the second reads 2, and so on. So 12 tokens need 1 + 2 + ... + 12 = 78 pairs, and 24 tokens need 300. For N tokens, it is N × (N + 1) / 2, so twice the tokens gives almost 4 times the pairs. At 131,072 tokens, one head in one layer scores about 8.6 billion pairs.\n\nTwo costs grow in different ways:\n\n| Phase | What it reads | How the cost grows |\n|---|---|---|\n| Prefill | The whole prompt at once | With the square of the length |\n| Decode | The whole KV cache in each step | Work and memory grow in a straight line |\n\nFlashAttention (w11d10) keeps the N × N matrix out of GPU main memory, but it still computes every pair. Fewer trips to memory do not give fewer pairs.",
    "refs": [
     {
      "title": "Generating long sequences with sparse transformers (Child et al.)",
@@ -70,7 +70,7 @@
   {
    "h": "A window of recent tokens",
    "q": "How can each token do less work?",
-   "body": "A token does less work when it reads fewer keys. A pattern with fewer keys is sparse attention, and the simplest one is a sliding window: each token reads only the last W tokens.\n\nThe pairs are then about N × W, so the work grows in a straight line. The figure shows this as a mask. Each row is a query token, and a mark in a column means that the query reads that key.\n\nA fixed window also fixes the size of the cache. [Mistral 7B](https://arxiv.org/abs/2310.06825) uses a window of 4,096 tokens in all 32 layers, with a rolling buffer cache of W slots. The keys and values of token i go into slot i mod W, so a new token replaces the oldest one. The paper reports two gains:\n\n- At 32k tokens, the cache needs 8 times less memory, with no loss of quality.\n- At 16k tokens with W = 4,096, attention runs 2 times faster.\n\nThe price is reach. In row 12 of the window mask, the first eight columns are empty.",
+   "body": "A token does less work when it reads fewer keys. A pattern with fewer keys is sparse attention, and the simplest one is a sliding window: each token reads only the last W tokens.\n\nCount it for 12 tokens and a window of 4. The first three tokens read 1, 2 and 3 tokens, and each of the other nine reads 4:\n\n```text\nfull    1 + 2 + ... + 12  = 78\nwindow  1 + 2 + 3 + 9 × 4 = 42\n```\n\nFor a long text, the pairs are about N × W, so the work grows in a straight line. The figure shows this as a mask. Each row is a query token, and a mark in a column means that the query reads that key.\n\nA fixed window also fixes the size of the cache. [Mistral 7B](https://arxiv.org/abs/2310.06825) uses a window of 4,096 tokens in all 32 layers, with a rolling buffer cache of W slots. The keys and values of token i go into slot i mod W, so a new token replaces the oldest one. The paper reports two gains:\n\n- At 32k tokens, the cache needs 8 times less memory, with no loss of quality.\n- At 16k tokens with W = 4,096, attention runs 2 times faster.\n\nThe price is reach. In row 12 of the window mask, the first eight columns are empty.",
    "refs": [
     {
      "title": "Mistral 7B (Jiang et al.)",
@@ -93,7 +93,7 @@
     "title": "A window cuts 78 pairs to 42, and the last token loses the first ones",
     "lead": "Each square is one earlier token that a token reads.",
     "caption": "The masks come from `w11/window_attention.py`, with 12 tokens. A dot is a token that the window skips.",
-    "why": "The film shows the window for one token. The two masks show it for all tokens at the same time."
+    "why": "The video shows the window for one token. The two masks show it for all tokens at the same time."
    },
    "next": "What can still reach page two when the window is short?",
    "steps": [
@@ -105,7 +105,7 @@
   {
    "h": "Reach past the window",
    "q": "What can still reach page two when the window is short?",
-   "body": "Layer 2 reads the outputs of layer 1, and each output already carries W tokens. So after k layers, information can move up to k × W tokens. The Mistral paper gives a theoretical span of about 131,000 tokens at the last layer: 4,096 × 32 layers. \n\nOther patterns reach further at the same cost:\n\n| Design | Its pattern | Result |\n|---|---|---|\n| [Sparse Transformers](https://arxiv.org/abs/1904.10509) | Strided patterns | The cost fell to O(n √n), for tens of thousands of steps |\n| [Longformer](https://arxiv.org/abs/2004.05150) | A window, and global attention on a few chosen tokens, such as a question | A dilated window, with gaps between the keys, reaches further with no extra work |\n| [BigBird](https://arxiv.org/abs/2007.14062) | A window, a few global tokens and random keys | Keeps the power of full attention, with a proof. Sequences up to 8 times longer on similar hardware |\n| [DeepSeek-V3.2-Exp](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) | The model itself picks the keys for each query | DeepSeek reports better long-context speed with almost the same output quality |\n\nLongformer and BigBird were mostly for encoder models, such as BERT, which read a text but do not write one. Chat models used these patterns less, because decode with a KV cache needs a simple, regular pattern.\n\nIn the lab, the tokens count from 0. With a window of 4, the last of 12 tokens reads back to token 8. With a gap of 2, it reads tokens 11, 9, 7 and 5, and the mask has only 36 pairs.\n\nA window cache that drops the first tokens fails, as the [StreamingLLM paper](https://arxiv.org/abs/2309.17453) shows. When the text grows past the cache size, the output quality falls apart. Models give large attention scores to the first few tokens, even when those tokens have no meaning. The softmax turns the scores into weights with a sum of 1. It must put all of its weight somewhere, and the model learned to put the extra weight there. These are the attention sinks.\n\nThe paper tested models that learned with full attention, such as Llama 2. Mistral 7B learned with its window from the start.\n\nStreamingLLM keeps the keys and values of the first 4 tokens, plus a recent window of 1,020. This restores the quality. The authors report stable output up to 4 million tokens, and up to 22.2 times the speed of a window that recomputes its cache. In the lab, a window of 4 with 2 sinks has 57 pairs, 15 more than the plain window.\n\nSo do not use a sink cache as a memory. A chat server with sinks can talk for hours, and it still cannot quote the third message.",
+   "body": "The other layers can carry a fact further back, but most of the fact gets lost on the way.\n\n**How far back?** Take a window of 4. The rule about dogs is in token 3, and the question is in token 12. One layer is not enough, because token 12 reads only tokens 9 to 12. But each layer gives its result to the next one:\n\n```text\nlayer 1  token 6 reads 3 to 6\nlayer 2  token 9 reads 6 to 9\nlayer 3  token 12 reads 9 to 12\n```\n\nToken 6 takes a part of the rule, token 9 takes a part of token 6, and token 12 takes a part of token 9. Each layer goes 3 tokens further back: the window minus the token itself. So k layers go (W - 1) × k tokens back. For Mistral 7B, this is 4,095 × 32, about 131,000 tokens. The paper gives the same number, and it calls it theoretical.\n\n**How much arrives?** Take a simple example. Each token takes the same share from the four tokens that it reads, so 25% from each one:\n\n```text\ntoken 6    25% of the rule\ntoken 9    25% of 25%   = 6.25%\ntoken 12   25% of 6.25% = 1.6%\n```\n\nThe other 98.4% comes from other words. In a real model, the shares are not equal, and each token also keeps its own numbers. So the trace can be stronger or weaker. But it goes through many steps, and small details get lost. A layer with full attention does not have this problem: token 12 reads token 3 directly.\n\n**The first tokens hold the rest.** A window has one more problem. All shares of a token together are always 100% (w02d5). But often, a token needs almost nothing from the others. Then models put the shares on the first tokens of the text. Say that the first token has the score 3, and four other tokens have the score 0. Softmax gives this:\n\n```text\n         e^score  share\ntoken 1       20  20 ÷ 24 = 83%\n4 others  1 each   1 ÷ 24 =  about 4%\nsum           24\n```\n\nNow a window drops token 1. The four others have equal scores, so each one gets 1 ÷ 4 = 25%. That is six times as much of words that nobody needs.\n\nThe [StreamingLLM paper](https://arxiv.org/abs/2309.17453) measured this. When the text grows past the size of the cache, the output quality falls apart. The first tokens have the name **attention sinks**, and they get large scores even when they have no meaning. The paper tested models that learned with full attention, such as Llama 2. Mistral 7B learned with its window from the start.\n\nStreamingLLM keeps the keys and values of the first 4 tokens, plus a recent window of 1,020. This restores the quality. The authors report stable output up to 4 million tokens. It is up to 22.2 times as fast as a window that recomputes its cache.\n\nSo do not use a sink cache as a memory. A chat server with sinks can talk for hours, and it still cannot quote the third message.\n\n**Other patterns** reach further at the same cost:\n\n| Design | Its pattern | Result |\n|---|---|---|\n| [Sparse Transformers](https://arxiv.org/abs/1904.10509) | Strided patterns | The cost fell to O(n √n), for tens of thousands of steps |\n| [Longformer](https://arxiv.org/abs/2004.05150) | A window, and global attention on a few chosen tokens, such as a question | A dilated window, with gaps between the keys, reaches further with no extra work |\n| [BigBird](https://arxiv.org/abs/2007.14062) | A window, a few global tokens and random keys | Keeps the power of full attention, with a proof. Sequences up to 8 times longer on similar hardware |\n| [DeepSeek-V3.2-Exp](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) | The model itself picks the keys for each query | DeepSeek reports better long-context speed with almost the same output quality |\n\nLongformer and BigBird were mostly for encoder models, such as BERT, which read a text but do not write one. Chat models used these patterns less, because decode with a KV cache needs a simple, regular pattern.",
    "refs": [
     {
      "title": "Longformer: the long-document transformer (Beltagy et al.)",
@@ -124,28 +124,28 @@
     }
    ],
    "try": {
-    "title": "Read the other two masks",
-    "minutes": 5,
+    "title": "Five layers on paper, then two more masks",
+    "minutes": 8,
     "steps": [
-     "Run `uv run python w11/window_attention.py`.",
-     "Read the dilated window mask in the output.",
-     "Find the oldest key that the last row reads in the plain window.",
-     "Find the oldest key that the last row reads in the dilated window.",
-     "Read the last mask, a window with 2 sinks. Count the extra pairs that the sinks add."
+     "On paper, take a window of 4, five layers and equal shares. How far back can the last token reach, and how much of that token arrives?",
+     "Save `w11/window_memory.py` from The code. Run `uv run python w11/window_memory.py`, and compare the line with `5 layers`.",
+     "In the last lines of the file, change `[3, 0, 0, 0, 0]` to `[2, 0, 0, 0, 0]`. Predict: does the first token get more or less than 83%? Run it, and put the 3 back.",
+     "Run `uv run python w11/window_attention.py`. In the dilated mask, find the oldest token that the last row reads. This program counts from 0.",
+     "Read the last mask, a window with 2 sinks. Count the pairs that the sinks add."
     ],
-    "expect": "With a window of 4, the last token reads back to token 8. The dilated window with a gap of 2 reads back to token 5. It has 36 pairs in total, fewer than the 42 of the plain window. The window of 4 with 2 sinks has 57 pairs, 15 more than the plain window. Rows 5 to 11 also read tokens 0 and 1, and row 4 also reads token 0."
+    "expect": "Five layers reach 5 × 3 = 15 tokens back. The share is 25% five times in a row, and the program prints `0.1% arrives`. With the score 2, e to the power is 7.4. So the first token gets 7.4 ÷ 11.4 = 65%, and each other token gets 9%. With a window of 4 and a gap of 2, the last token reads back to token 5, and not only to token 8. The dilated mask has 36 pairs, and the plain window has 42. The window with 2 sinks has 57 pairs, 15 more than the plain window."
    },
    "next": "Which part of a model keeps the full text?",
    "steps": [
     8,
-    9
+    11
    ],
-   "still": "9.97"
+   "still": "11.97"
   },
   {
    "h": "Window layers, global layers",
    "q": "Which part of a model keeps the full text?",
-   "body": "Many new open models mix both kinds of layers. Only the global layers keep every token in the KV cache. The mix is different in each model:\n\n| Model | Its layers |\n|---|---|\n| [Gemma 3](https://arxiv.org/abs/2503.19786) | 5 local layers for each global layer, with a window of 1,024 tokens |\n| [gpt-oss](https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json) | Window layers and full layers in turns, with a window of 128 tokens. GQA with 64 query heads and 8 KV heads |\n| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json) | 8 full layers and 24 linear-attention layers, which keep a fixed-size state instead of a KV cache |\n| [Mistral 7B v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1/raw/main/config.json) | A window in all 32 layers |\n\nThe Gemma 3 report says that a global-only design spends 60% extra memory on the KV cache. With 1 global layer for each 3 local layers, that extra falls below 15%.\n\nA config file tells you the long-context cost before you download a model. Look for `sliding_window`, `sliding_window_pattern` and `layer_types`.\n\n**Count the global layers in the config, because they set how the KV cache grows.**",
+   "body": "Many new open models mix both kinds of layers. Only the global layers keep every token in the KV cache. The mix is different in each model:\n\n| Model | Its layers |\n|---|---|\n| [Gemma 3](https://arxiv.org/abs/2503.19786) | 5 local layers for each global layer, with a window of 1,024 tokens |\n| [gpt-oss](https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json) | Window layers and full layers in turns, with a window of 128 tokens. GQA with 64 query heads and 8 KV heads |\n| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json) | 8 full layers and 24 linear-attention layers, which keep a fixed-size state instead of a KV cache |\n| [Mistral 7B v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1/raw/main/config.json) | A window in all 32 layers |\n\n**Calculate it for a thick book.** Take Gemma 3 4B and a text of 131,072 tokens. Its config has 34 layers and a window of 1,024 tokens. Only each sixth layer is global, so 5 layers are global and 29 have a window. In one layer, one token needs 2 lists × 4 KV heads × 256 numbers × 2 bytes = 4,096 bytes, or 4 KiB (w11d10). So multiply the tokens that one layer keeps by 4:\n\n```text\nwindow    1,024 × 4 =   4,096\nglobal  131,072 × 4 = 524,288\n```\n\nThese are KiB. Divide by 1,024: a window layer needs 4 MiB, and a global layer needs 512 MiB. Now add all layers, in MiB:\n\n```text\n5 global    5 × 512 =  2,560\n29 window  29 × 4   =    116\nsum                    2,676\n\n34 global  34 × 512 = 17,408\n```\n\nSo this model needs 2.6 GiB for one user, and not 17 GiB. Almost all of it is in the five global layers. One more global layer in place of a window layer costs 508 MiB more, for each user.\n\nThe Gemma 3 report says that a global-only design spends 60% extra memory on the KV cache. With 1 global layer for each 3 local layers, that extra falls below 15%.\n\nA config file tells you the long-context cost before you download a model. Look for `sliding_window`, `sliding_window_pattern` and `layer_types`.\n\n**Count the global layers in the config, because they set how the KV cache grows.**",
    "refs": [
     {
      "title": "Gemma 3 technical report",
@@ -159,32 +159,33 @@
     }
    ],
    "try": {
-    "title": "Size four designs",
-    "minutes": 4,
+    "title": "One more global layer",
+    "minutes": 6,
     "steps": [
-     "Save `w11/long_context_kv.py` from The code.",
-     "Run `uv run python w11/long_context_kv.py`.",
+     "On paper, change one window layer of Gemma 3 4B to a global layer: 6 global and 28 window. How many MiB does the text of 131,072 tokens need now?",
+     "Run `uv run python w11/window_memory.py`, and compare the third line with your number.",
+     "Save `w11/long_context_kv.py` from The code, and run `uv run python w11/long_context_kv.py`.",
      "Compare the 128k column for Llama 3.1 8B and Gemma 3 4B."
     ],
-    "expect": "At 128k tokens, Llama 3.1 8B needs 16,384 MiB for one request. Gemma 3 4B needs 2,676 MiB, and 17,408 MiB with all layers global. Mistral 7B v0.1 stays at 512 MiB at any length."
+    "expect": "6 × 512 + 28 × 4 = 3,184 MiB, and the program prints `6 global, 28 window: 3,184 MB`. Its MB is the MiB of this page. In the second program, at 128k tokens, Llama 3.1 8B needs 16,384 MiB for one request. Gemma 3 4B needs 2,676 MiB, and 17,408 MiB with all layers global. Mistral 7B v0.1 stays at 512 MiB at any length."
    },
    "next": "How do you know that your app finds page two?",
    "steps": [
-    10,
-    10
+    12,
+    13
    ],
-   "still": "10.97"
+   "still": "13.97"
   },
   {
    "h": "One fact, three places",
    "q": "How do you know that your app finds page two?",
-   "body": "Put a known fact at the start, in the middle and at the end of a long prompt, and ask for it each time. `recall_test.py` does this with a contract of 1,150 lines that it makes itself.\n\nThese are our results with `qwen3.5:4b`, one run for each place:\n\n| What the model gets | Tokens read | Start, middle, end |\n|---|---|---|\n| The full contract | 30,645 | found, found, found |\n| Only the last part | about 5,430 | missed, missed, found |\n\nThis model has 8 full layers of 32, so it can reach page two when the server lets it. Its other 24 layers keep only a small state of a fixed size.\n\n**Two different faults give the same wrong answer.** Look at the number of tokens that the server read:\n\n1. The number is much too small: the server cut the text. Make the limit of the server larger, and count the memory first with `long_context_kv.py`.\n2. The number is right, and only the end is found: the model does not reach the start. Use a model with global layers, or a search (w05d1).\n\nThe normal limit of Ollama depends on the graphics memory. [Its docs](https://docs.ollama.com/context-length) give three steps:\n\n| Graphics memory | Normal context length |\n|---|---|\n| Below 24 GiB | 4k tokens |\n| 24 to 48 GiB | 32k tokens |\n| 48 GiB or more | 256k tokens |\n\nYou change it with `num_ctx` in the request, or with `OLLAMA_CONTEXT_LENGTH` for the full server. Then let the app compare the size of the text with the number that comes back:\n\n```python\ndef check_read(text, read):\n    # a token has about 3 to 4 characters\n    # so 8 finds only a large cut\n    if read < len(text) / 8:\n        raise RuntimeError(f\"the server read only {read} tokens\")\n```\n\nThe Kotlin note shows the same test through LangChain4j.",
+   "body": "Put a known fact at the start, in the middle and at the end of a long prompt, and ask for it each time. `recall_test.py` does this with a contract of 1,150 lines that it makes itself.\n\nThese are our results with `qwen3.5:4b`, one run for each place:\n\n| What the model gets | Tokens read | Start, middle, end |\n|---|---|---|\n| The full contract | 30,645 | found, found, found |\n| Only the last part | about 5,430 | missed, missed, found |\n\nThis model has 8 full layers of 32, so it can reach page two when the server lets it. Its other 24 layers keep only a small state of a fixed size.\n\n**The same test with two very small models.** `tiny_windows.py` trains both in 2 to 5 minutes. The text has 64 tokens: letters, one digit, and a question mark as the last token. At the question mark, the model must name the digit. With a window of 8, a token reads itself and 7 tokens back, so two window layers reach 14 tokens back. A digit at the start is 61 tokens away, one in the middle 31, and one at the end 3.\n\n| Right of 1,000 texts | Start | Middle | End |\n|---|---|---|---|\n| Only window layers | 109 | 99 | 1,000 |\n| One window layer, one global layer | 1,000 | 1,000 | 1,000 |\n\nThere are ten digits, so a guess is right in about 100 of 1,000 texts. At the start and in the middle, the first model can only guess.\n\n**Two different faults give the same wrong answer.** Look at the number of tokens that the server read:\n\n1. The number is much too small: the server cut the text. Make the limit of the server larger, and count the memory first with `long_context_kv.py`.\n2. The number is right, and only the end is found: the model does not reach the start. Use a model with global layers, or a search (w05d1).\n\nThe normal limit of Ollama depends on the graphics memory. [Its docs](https://docs.ollama.com/context-length) give three steps:\n\n| Graphics memory | Normal context length |\n|---|---|\n| Below 24 GiB | 4k tokens |\n| 24 to 48 GiB | 32k tokens |\n| 48 GiB or more | 256k tokens |\n\nYou change it with `num_ctx` in the request, or with `OLLAMA_CONTEXT_LENGTH` for the full server. Then let the app compare the size of the text with the number that comes back:\n\n```python\ndef check_read(text, read):\n    # a token has about 3 to 4 characters\n    # so 8 finds only a large cut\n    if read < len(text) / 8:\n        raise RuntimeError(f\"the server read only {read} tokens\")\n```\n\nThe Kotlin note shows the same test through LangChain4j.",
    "next": "Must the full text go into the prompt?",
    "steps": [
-    11,
-    13
+    14,
+    16
    ],
-   "still": "13.97",
+   "still": "16.97",
    "refs": [
     {
      "title": "Context length (Ollama docs)",
@@ -207,10 +208,10 @@
    "h": "When to send the full text",
    "q": "Must the full text go into the prompt?",
    "steps": [
-    14,
-    14
+    17,
+    17
    ],
-   "still": "14.97",
+   "still": "17.97",
    "body": "Look at the question, not at the size of the document:\n\n| The job | What goes in | The reason |\n|---|---|---|\n| Write a summary of a contract | The full text | Each page can matter |\n| Compare two versions | Both texts, one section at a time | Short parts are easy to check |\n| Find the rule about dogs | The two or three pages that a search returns | Less work, and you see the source |\n| Answer 50 questions about one contract | The full text first, then the question | The start stays the same, so its cache works again (w03d6) |\n| Answer from 10,000 contracts | A search, always | No context is large enough |\n\nAn example with numbers: a search that returns three pages sends about 2,000 tokens, not 30,000. At a price for each token, that is 15 times less for each question.\n\nA search can fail too. It can return the wrong page. So keep the same test: ask for a fact from the start, the middle and the end.",
    "refs": [],
    "try": {
@@ -229,10 +230,10 @@
    "h": "Dos and don’ts",
    "q": "Which mistakes make a long prompt a problem?",
    "steps": [
-    15,
-    16
+    18,
+    19
    ],
-   "still": "15.97",
+   "still": "19.97",
    "body": "Look for these places in your code:\n\n| Do | How |\n|---|---|\n| Put the question after the text | Anthropic measured answers that were up to 30% better in [its tests](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |\n| Ask for a quote before the answer | Then code can search the quote in the text |\n| Log the size of each prompt | A sudden small number shows a cut |\n| Plan the memory for parallel requests | Four users with 128k tokens on Gemma 3 4B need 4 × 2.6 GiB |\n\n| Do not | What to do |\n|---|---|\n| Accept \"not mentioned\" as a proof | Say to the user: \"I did not find it\", and show the pages that you read |\n| Put the full chat into each request | Keep the last messages and a short summary |\n| Test with the same fact each time | Use a new name and number, so that the model cannot guess |\n| Choose a model by its largest number | Compare recall at your length |",
    "refs": [],
    "next": "You can now read the memory and the reach of a model from its config. In w11d7, you put the lessons of this section in one path."
@@ -270,8 +271,14 @@
   {
    "lang": "python",
    "title": "w11/window_attention.py",
-   "src": "# w11/window_attention.py\n\"\"\"Draw and count attention patterns: full causal, sliding window, dilated window, window plus sinks.\nRun: uv run python w11/window_attention.py\n     uv run python w11/window_attention.py --tokens 16 --window 6\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nN = arg(\"--tokens\", 12)          # tokens in the small drawing\nW = arg(\"--window\", 4)           # keys each query reads in a window layer\nSINKS = 2                        # first tokens that every query also reads\n\n\ndef patterns(n, w):\n    q, k = np.indices((n, n))                     # q: query position, k: key position\n    causal = k <= q\n    window = causal & (q - k < w)\n    return {\n        \"full causal\": causal,\n        f\"window {w}\": window,\n        f\"dilated window {w}, gap 2\": causal & ((q - k) % 2 == 0) & (q - k < 2 * w),\n        f\"window {w} + {SINKS} sinks\": window | (causal & (k < SINKS)),\n    }\n\n\nfor name, mask in patterns(N, W).items():\n    print(f\"{name}: {mask.sum()} query-key pairs\")\n    for row in mask:\n        print(\"   \" + \" \".join(\"x\" if cell else \".\" for cell in row))\n    print()\n\n\ndef pairs_full(n):\n    return n * (n + 1) // 2\n\n\ndef pairs_window(n, w):\n    return n * w - w * (w - 1) // 2               # the first w - 1 rows are shorter\n\n\nprint(\"Pairs at real sizes, window 4,096:\")\nfor n in (8_192, 32_768, 131_072):\n    full, win = pairs_full(n), pairs_window(n, 4_096)\n    print(f\"  {n:7,} tokens: full {full:14,}  window {win:13,}  ({full / win:4.1f}x less work)\")\nprint(f\"\\nReach: each window layer looks back {W} tokens, so {W} x layers after a stack.\")\nprint(\"Mistral 7B: 4,096 x 32 layers = 131,072 tokens, in theory.\")\n",
+   "src": "# w11/window_attention.py\n\"\"\"Draw and count attention patterns: full causal, sliding window, dilated window, window plus sinks.\nRun: uv run python w11/window_attention.py\n     uv run python w11/window_attention.py --tokens 16 --window 6\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nN = arg(\"--tokens\", 12)          # tokens in the small drawing\nW = arg(\"--window\", 4)           # keys each query reads in a window layer\nSINKS = 2                        # first tokens that every query also reads\n\n\ndef patterns(n, w):\n    q, k = np.indices((n, n))                     # q: query position, k: key position\n    causal = k <= q\n    window = causal & (q - k < w)\n    return {\n        \"full causal\": causal,\n        f\"window {w}\": window,\n        f\"dilated window {w}, gap 2\": causal & ((q - k) % 2 == 0) & (q - k < 2 * w),\n        f\"window {w} + {SINKS} sinks\": window | (causal & (k < SINKS)),\n    }\n\n\nfor name, mask in patterns(N, W).items():\n    print(f\"{name}: {mask.sum()} query-key pairs\")\n    for row in mask:\n        print(\"   \" + \" \".join(\"x\" if cell else \".\" for cell in row))\n    print()\n\n\ndef pairs_full(n):\n    return n * (n + 1) // 2\n\n\ndef pairs_window(n, w):\n    return n * w - w * (w - 1) // 2               # the first w - 1 rows are shorter\n\n\nprint(\"Pairs at real sizes, window 4,096:\")\nfor n in (8_192, 32_768, 131_072):\n    full, win = pairs_full(n), pairs_window(n, 4_096)\n    print(f\"  {n:7,} tokens: full {full:14,}  window {win:13,}  ({full / win:4.1f}x less work)\")\nprint(f\"\\nReach: a window of {W} is the token itself and {W - 1} before it, so each layer goes {W - 1} tokens further back.\")\nprint(\"Mistral 7B: 4,095 x 32 layers = 131,040 tokens, in theory.\")\n",
    "run": "uv run python w11/window_attention.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/window_memory.py",
+   "src": "# w11/window_memory.py\n\"\"\"What a window saves, how a fact walks back through the layers, and what a lost first token does.\nRun: uv run python w11/window_memory.py\n\"\"\"\nfrom math import exp\n\nKB_PER_TOKEN = 4                       # Gemma 3 4B: 2 lists x 4 heads x 256 numbers x 2 bytes, in one layer\nWINDOW, GLOBAL_LAYERS, WINDOW_LAYERS = 1_024, 5, 29\n\n\ndef layer_mb(tokens):\n    return tokens * KB_PER_TOKEN // 1024\n\n\ndef model_mb(tokens, global_layers=GLOBAL_LAYERS, window_layers=WINDOW_LAYERS):\n    return global_layers * layer_mb(tokens) + window_layers * layer_mb(min(tokens, WINDOW))\n\n\ndef reach(window, layers):\n    \"\"\"How many tokens back a stack of window layers can reach. Each token also reads itself.\"\"\"\n    return (window - 1) * layers\n\n\ndef arrives(window, layers):\n    \"\"\"Our example: each token takes the same share of all the tokens in its window.\"\"\"\n    return (1 / window) ** layers\n\n\ndef shares(scores):\n    powers = [exp(s) for s in scores]\n    return [p / sum(powers) for p in powers]\n\n\nif __name__ == \"__main__\":\n    text = 131_072\n    print(f\"one layer: global {layer_mb(text)} MB, window {layer_mb(WINDOW)} MB\")\n    print(f\"5 global {5 * layer_mb(text):,} MB + 29 window {29 * layer_mb(WINDOW)} MB = {model_mb(text):,} MB\")\n    print(f\"6 global, 28 window: {model_mb(text, 6, 28):,} MB; all 34 global: {model_mb(text, 34, 0):,} MB\")\n    for layers in (1, 2, 3, 5):\n        print(f\"window 4, {layers} layers: {reach(4, layers)} tokens back, {arrives(4, layers):.1%} arrives\")\n    print(\"with the first token:\", [f\"{s:.0%}\" for s in shares([3, 0, 0, 0, 0])])\n    print(\"without it:          \", [f\"{s:.0%}\" for s in shares([0, 0, 0, 0])])\n",
+   "run": "uv run python w11/window_memory.py"
   },
   {
    "lang": "python",
@@ -284,6 +291,12 @@
    "title": "w11/recall_test.py",
    "src": "# w11/recall_test.py\n\"\"\"One fact in three places of a long text. Does the model find it?\nRun: uv run python w11/recall_test.py               (the full text)\n     uv run python w11/recall_test.py --last 4096    (only about the last 4,096 tokens, like a small limit)\n\"\"\"\nimport json\nimport random\nimport sys\nimport urllib.request\n\nMODEL = \"qwen3.5:4b\"\nLAST = int(sys.argv[sys.argv.index(\"--last\") + 1]) if \"--last\" in sys.argv else None   # None: send all\nRULE = \"The tenant must not keep dogs in the flat.\"\nASK = \"\\n\\nQuestion: can the tenant keep a dog? Answer yes, no or not mentioned, and quote the rule.\"\nPLACES = {\"start\": 0.03, \"middle\": 0.5, \"end\": 0.97}\nTOPICS = [\"rent\", \"heating\", \"windows\", \"the cellar\", \"the bicycle room\", \"keys\", \"noise\", \"the garden\", \"waste\", \"repairs\"]\nVERBS = [\"The landlord explains\", \"The tenant reports\", \"The office answers questions about\", \"Both sides agree on the dates for\"]\n\n\ndef contract(place, clauses=1150):\n    \"\"\"A fake contract of about 30,000 tokens, with the rule at one place.\"\"\"\n    random.seed(7)\n    lines = [f\"{i}. {random.choice(VERBS)} {random.choice(TOPICS)} within {random.randint(2, 30)} days, in writing, by letter {i}.\"\n             for i in range(1, clauses + 1)]\n    lines.insert(int(clauses * PLACES[place]), RULE)\n    return \"\\n\".join(lines)\n\n\ndef ask(text):\n    if LAST:\n        text = text[-LAST * 4:]          # about 4 characters for each token\n    body = {\"model\": MODEL, \"stream\": False, \"think\": False, \"options\": {\"num_ctx\": 32_768, \"temperature\": 0, \"num_predict\": 60},\n            \"messages\": [{\"role\": \"user\", \"content\": text + ASK}]}\n    req = urllib.request.Request(\"http://localhost:11434/api/chat\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=600) as r:\n        d = json.load(r)\n    return d[\"message\"][\"content\"], d.get(\"prompt_eval_count\")\n\n\nif __name__ == \"__main__\":\n    for place in PLACES:\n        answer, read = ask(contract(place))\n        found = \"not keep dogs\" in answer.lower()\n        print(f\"{place:7} {'found' if found else 'MISSED':7} tokens read: {read}  {answer[:70]!r}\", flush=True)\n",
    "run": "uv run python w11/recall_test.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/tiny_windows.py",
+   "src": "# w11/tiny_windows.py\n\"\"\"Train two very small models, and ask both for one digit in a short text.\n\nModel A has two window layers. Model B has one window layer and one global layer.\nThe text has 64 tokens: random letters, one digit, and a question mark at the end.\nThe digit stands at the start, in the middle or near the end. The model must name it.\nA guess is right in about 100 of 1,000 texts, because there are ten digits.\n\nRun: uv run python w11/tiny_windows.py      (2 to 5 minutes, no model download)\n\"\"\"\nimport torch\nimport torch.nn.functional as F\nfrom torch import nn\n\nLENGTH, WINDOW, WIDTH, HEADS = 64, 8, 64, 2\nLETTERS, ASK, VOCAB = 26, 36, 37            # tokens 0-9: digits, 10-35: letters, 36: the question mark\nPLACES = {\"start\": 2, \"middle\": 32, \"end\": 60}\n\n\ndef texts(n, place=None):\n    \"\"\"n random texts with one digit at `place` (None: anywhere). Returns the texts and the digits.\"\"\"\n    x = torch.randint(10, 10 + LETTERS, (n, LENGTH))\n    x[:, -1] = ASK\n    digit = torch.randint(0, 10, (n,))\n    at = torch.full((n,), place) if place is not None else torch.randint(0, LENGTH - 1, (n,))\n    x[torch.arange(n), at] = digit\n    return x, digit\n\n\ndef reads(window):\n    \"\"\"Which token may read which one? A token reads itself and the tokens before it, at most `window` in all.\"\"\"\n    back = torch.arange(LENGTH)[:, None] - torch.arange(LENGTH)[None, :]\n    return (back >= 0) & (back < (window or LENGTH))\n\n\nclass Layer(nn.Module):\n    def __init__(self, window):\n        super().__init__()\n        self.register_buffer(\"mask\", reads(window))\n        self.qkv, self.out = nn.Linear(WIDTH, 3 * WIDTH), nn.Linear(WIDTH, WIDTH)\n        self.mlp = nn.Sequential(nn.Linear(WIDTH, 4 * WIDTH), nn.GELU(), nn.Linear(4 * WIDTH, WIDTH))\n        self.n1, self.n2 = nn.LayerNorm(WIDTH), nn.LayerNorm(WIDTH)\n\n    def forward(self, x):\n        b = x.shape[0]\n        q, k, v = (t.view(b, LENGTH, HEADS, -1).transpose(1, 2) for t in self.qkv(self.n1(x)).chunk(3, -1))\n        a = F.scaled_dot_product_attention(q, k, v, attn_mask=self.mask)\n        x = x + self.out(a.transpose(1, 2).reshape(b, LENGTH, WIDTH))\n        return x + self.mlp(self.n2(x))\n\n\nclass Tiny(nn.Module):\n    def __init__(self, windows):\n        super().__init__()\n        self.token, self.place = nn.Embedding(VOCAB, WIDTH), nn.Embedding(LENGTH, WIDTH)\n        self.layers = nn.Sequential(*[Layer(w) for w in windows])\n        self.head = nn.Linear(WIDTH, 10)\n\n    def forward(self, x):\n        return self.head(self.layers(self.token(x) + self.place(torch.arange(LENGTH)))[:, -1])\n\n\ndef train(windows, steps=1500, batch=128):\n    torch.manual_seed(1)\n    model = Tiny(windows)\n    opt = torch.optim.Adam(model.parameters(), lr=1e-3)\n    for _ in range(steps):\n        x, digit = texts(batch)\n        loss = F.cross_entropy(model(x), digit)\n        opt.zero_grad()\n        loss.backward()\n        opt.step()\n    return model\n\n\nif __name__ == \"__main__\":\n    torch.set_num_threads(2)\n    print(f\"{LENGTH} tokens, window {WINDOW}: two window layers reach {2 * (WINDOW - 1)} tokens back\")\n    print(f\"{'right of 1,000':<36}\" + \"\".join(f\"{p:>9}\" for p in PLACES))\n    for name, windows in {\"Only window layers\": [WINDOW, WINDOW], \"One window layer, one global layer\": [WINDOW, None]}.items():\n        model = train(windows)\n        torch.manual_seed(2)\n        with torch.no_grad():\n            right = [int((model(x).argmax(-1) == digit).sum()) for x, digit in (texts(1000, at) for at in PLACES.values())]\n        print(f\"{name:<36}\" + \"\".join(f\"{r:>9,}\" for r in right), flush=True)\n",
+   "run": "uv run python w11/tiny_windows.py"
   }
  ],
  "kotlin": "A model card that says 128k context tells you what fits. It does not tell you what the model finds. Test recall at several depths with your own documents. This test puts one fact at 5%, 50% and 95% of a long filler text. Then it asks for the fact each time, through the `ChatModel` of LangChain4j:\n\n```kotlin\nfun needlePrompts(filler: List<String>, fact: String, question: String): Map<Int, String> =\n    listOf(5, 50, 95).associateWith { pct ->\n        val at = filler.size * pct / 100\n        val doc = (filler.take(at) + fact + filler.drop(at)).joinToString(\"\\n\")\n        \"$doc\\n\\nAnswer from the text only. $question\"\n    }\n\nfun runNeedleTest(model: ChatModel, filler: List<String>) {\n    val fact = \"The late fee for account 4417 is 23 dollars.\"   // fake data\n    needlePrompts(filler, fact, \"What is the late fee for account 4417?\").forEach { (pct, prompt) ->\n        val answer = model.chat(prompt)\n        println(\"depth $pct%: ${if (\"23\" in answer) \"found\" else \"missed\"}\")\n    }\n}\n```\n\nRun it at the context length that you plan to use. A window model can pass at 95% and miss at 5%.",
@@ -315,7 +328,7 @@
  "recap": [
   "Full attention reads N × (N + 1) / 2 pairs, so twice the tokens gives about 4 times the work.",
   "A sliding window reads W keys per token. The work and the cache no longer grow with the context.",
-  "Window layers pass information through the stack: up to k × W tokens after k layers, in theory.",
+  "Window layers pass information through the stack: up to k × (W - 1) tokens after k layers. With equal shares and a window of 4, only 1.6% of a token arrives after three layers.",
   "Hybrid models mix window layers and global layers. Count the global layers in the config to size the cache.",
   "A window cache must keep a few attention sinks, the first tokens, or the quality collapses.",
   "Test recall at several depths. A model that fits 128k tokens can still miss a fact at the start."
@@ -330,7 +343,7 @@
     "Without any limit in theory"
    ],
    "answer": 1,
-   "why": "Each layer reaches back one window, and the layers stack: 4,096 × 32 = 131,072 tokens. In practice, detail fades over many hops."
+   "why": "Each layer goes one window further back, minus the token itself: 4,095 × 32 is about 131,000 tokens. In practice, detail fades over many hops."
   },
   {
    "q": "Gemma 3 has 5 local layers for each global layer. Which layers grow their KV cache with the context length?",
@@ -353,6 +366,17 @@
    ],
    "answer": 3,
    "why": "Models put large attention on the first tokens. When the server keeps those 4 tokens, the window cache works again, with no new training."
+  },
+  {
+   "q": "A model has a window of 4 tokens, five layers and no global layer. Each token takes equal shares. How far back can the last token reach, and how much of that token arrives?",
+   "options": [
+    "20 tokens back, and about 0.1% arrives",
+    "3 tokens back, and about 25% arrives",
+    "15 tokens back, and about 0.1% arrives",
+    "15 tokens back, and about 5% arrives"
+   ],
+   "answer": 2,
+   "why": "Each layer goes 3 tokens further back, so five layers reach 15. The share is 25% of 25%, five times in a row, and that is about 0.1%."
   }
  ],
  "deeper": {
