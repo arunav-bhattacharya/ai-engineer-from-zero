@@ -12,7 +12,7 @@
   // step 2: the ticket, the call, the real reply of qwen3.5:4b to a prompt with only the names of the labels
   S[2] = function () {
     var s = '', X = 96, R = 590, RW = 594, x = 96;
-    s += w4.win(X, 108, 440, 176, 'Ticket 11', 'chat', { on: 0, now: ['1@tickets', '5@stolen'] }) + w4.txt(X + 24, 204, 'Someone changed the email on my', { on: 0 }) + w4.txt(X + 24, 240, 'account ... now I can\'t log in.', { on: 0 });
+    s += w4.win(X, 108, 440, 176, 'Ticket 11', 'ticket', { on: 0, now: ['1@tickets', '5@stolen'] }) + w4.txt(X + 24, 204, 'Someone changed the email on my', { on: 0 }) + w4.txt(X + 24, 240, 'account ... now I can\'t log in.', { on: 0 });
     s += w4.who('Helen', 200, 470, 1.7, { on: 0, now: ['1@helen'] });
     s += w4.ide(R, 108, RW, 160, 'classify.py', { on: 0, now: ['2@program'] }) + w4.src(R + 12, 186, RW - 24, 1, 'reply = ' + C.f('chat') + '(ticket, system=NAMES)', { on: 0, now: ['2@sends'] }) + w4.src(R + 12, 228, RW - 24, 2, 'data = json.' + C.f('loads') + '(reply)', { on: 0, now: ['2@json'] });
     s += w4.ar('M548,196 H566', [578, 196], { on: 2, wait: '@sends' }) + w4.term(R, 300, RW, 200, 'Terminal: the reply', { on: 2, wait: '@json' });
@@ -24,8 +24,8 @@
   // step 3: the boxes of the opening. The ticket can go into two of them
   S[3] = function () {
     var s = '', TR = { rx: -8, ry: -14 }, GA = Object.assign({ x: 762, y: 400 }, TR), GB = Object.assign({ x: 1048, y: 400 }, TR), up = function (x, y) { return Object.assign({ x: x, y: y, z: 60 }, TR); }, MID = up(905, 190), IN = v.on(GA, { x: 0, y: 34, z: -20 });
-    s += w4.win(96, 108, 470, 176, 'Ticket 11', 'chat', { on: 0, now: ['1@ticket'] }) + w4.txt(120, 204, 'Someone changed the email on my', { on: 0, now: [] }) + w4.txt(120, 240, 'account ... now I can\'t log in.', { on: 0 });
-    s += v.scene(v.glass('u3a', 230, 176, '', { d: 84, r: 22, e: 7 }) + v.glass('u3b', 230, 176, '', { d: 84, r: 22, e: 7 }) + v.solid('u3n', 'account access', 212, 48, 'slate', { d: 22, fs: 24, r: 14 }) + v.solid('u3m', 'fraud', 212, 48, 'slate', { d: 22, fs: 24, r: 14 }) + v.solid('u3t', 'Ticket 11', 186, 72, 'blue', { d: 46, fs: 25 }) + v.solid('u3x', 'Ticket 11', 186, 72, 'clay', { d: 46, fs: 25 }), { on: 0 }, 'u3c', k.cam3);
+    s += w4.win(96, 108, 470, 176, 'Ticket 11', 'ticket', { on: 0, now: ['1@ticket'] }) + w4.txt(120, 204, 'Someone changed the email on my', { on: 0, now: [] }) + w4.txt(120, 240, 'account ... now I can\'t log in.', { on: 0 });
+    s += v.scene(v.glass('u3a', 230, 176, '', { d: 84, r: 22, e: 7 }) + v.glass('u3b', 230, 176, '', { d: 84, r: 22, e: 7 }) + v.solid('u3n', 'account access', 212, 48, 'slate', { d: 22, fs: 24, r: 14 }) + v.solid('u3m', 'fraud', 212, 48, 'slate', { d: 22, fs: 24, r: 14 }) + v.solid('u3t', k.signed('ticket', 'Ticket 11', 28), 186, 72, 'blue', { d: 46, fs: 25 }) + v.solid('u3x', k.signed('ticket', 'Ticket 11', 28), 186, 72, 'clay', { d: 46, fs: 25 }), { on: 0 }, 'u3c', k.cam3);
     s += w4.ide(96, 320, 470, 220, 'prompt: only the names', { on: 4, now: ['4@prompt'], wait: '@prompt' }) + ['Categories: payment_failed,', 'duplicate_charge, autopay,', 'account_access, fees, fraud,', 'general'].map(function (q, i) { return w4.src(108, 398 + i * 38, 446, 0, q, { on: 4, wait: L(4, '@names') + i * 90 }); }).join('');
     s += w4.tag('Exactly one label', 905, 604, { on: 3, now: ['3@one'], wait: '@one' }) + w4.tag('No rule: a guess', 331, 604, { on: 5, now: ['5@guess'], wait: '@guess' });
     var g5 = L(5, '@guess');
@@ -38,7 +38,7 @@
   S[4] = function () {
     var s = W.desk(G, A(['1@desk', '6@helper']), Object.assign({ id: 'boy4' }, N(2, '@boy', ['4@he', '6@boy'], '6@quiet')), A(['1@helen']));
     s += k.part(k.label(134, 512, 'Helen', t.at(G, -84, -26, -3)), A(['1@helen'])) + t.tag('Front desk of the school', 590, 604, A(['1@desk'])) + k.part(k.label(0, 560, 'Headache', [268, 384], { left: 214, from: [268, 540] }), N(2, '@headache', ['6@headache']));
-    s += t.ltag('Fell on his head', 214, 612, N(4, '@fell'));
+    s += t.ltag('Fell on his head', 214, 612, N(4, '@fell')) + k.part(k.label(0, 116, 'New helper', [417, 214], { left: 470, from: [500, 136] }), N(6, '@helper', []));
     s += W.quiet(Q1, A(['3@quiet', '6@quiet'])) + t.tag('Sick child: quiet room', 980, 366, A(['3@quiet', '6@quiet'])) + W.clinic(Q2, A(['5@doctor'])) + t.tag('Accident: doctor', 980, 632, A(['5@doctor']));
     s += t.ar('M590,300 C680,290 740,262 812,250', [824, 248], O(6, '@sends'), RED, { a: -14 }) + t.badge(706, 240, 0, O(6, '@quiet')) + t.thing('Pupil', Q1, -30, -40, O(6, '@quiet'), Object.assign({}, W.BOY), 24);
     // the boy walks to the desk at his word
@@ -47,7 +47,7 @@
   S[5] = function () {
     var g = { x: 306, y: 330, f: 1.0 }, s = W.desk(g, A(['2@helper', '3@helper']), A(['1@fall']), 0);
     s += t.paper(560, 118, 624, 130, 'Rule of the school', PLUM, N(1, '@rule', ['4@written'])) + t.b(586, 216, 'After a fall on the head, the doctor wins.', O(1, '@after'));
-    s += t.tag('No guess', 306, 510, N(2, '@guess'));
+    s += t.tag('No guess', 306, 510, N(2, '@guess')) + k.part(k.label(0, 112, 'Helper', [357, 218], { left: 428, from: [446, 132] }), A(['2@helper', '3@helper']));
     s += t.b(560, 318, 'At the school', A()) + t.b(920, 318, 'In your program', A());
     s += [['The helper', 'Classifier', 3, '@helper', '@classifier'], ['The two places', 'Two labels', 3, '@places', '@labels'], ['The written rule', 'Tie-break rule', 4, '@written', '@tie']].map(function (q, i) { var y = 364 + i * 76; return t.ltag(q[0], 560, y, A([q[2] + q[3]])) + t.h(790, 900, y, O(q[2], q[4])) + t.ltag(q[1], 920, y, N(q[2], q[4])); }).join('');
     s += t.b(920, 574, 'With fraud: fraud', O(4, '@prompt')) + t.b(560, 574, 'After a fall: the doctor', O(4, '@written'));
@@ -74,7 +74,7 @@
     return { s: s, go: k.d3(5, [['u7a', [[0, GA]]], ['u7b', [[4, GB, 'drop', L(4, '@second') - 100, 700]]]].concat(A7.map(function (P, i) { return ['u7t' + i, i === 10 ? [[0, P], [3, P, 'hop', L(3, '@gold')]] : [[2, P, 'drop', t2 + i * 55, 520, 0, 110]]]; }), B7.map(function (P, i) { return ['u7e' + i, [[4, P, 'drop', t4 + i * 60, 520, 0, 110]]]; }))) };
   };
   S[8] = function () {
-    var s = t.box(96, 112, 250, 'Your script', 'code', A(['1@script'])) + t.b(420, 150, '1. Find the labels', O(2, '@finds')) + t.b(700, 150, '2. Are they allowed?', O(3, '@checks'));
+    var s = w4.block(96, 112, 220, 60, 'Your script', '#DCE5F4', '#8DA3C4', A(['1@script']), 'source') + t.b(420, 150, '1. Find the labels', O(2, '@finds')) + t.b(700, 150, '2. Are they allowed?', O(3, '@checks'));
     s += t.code(96, 200, 700, 'Reply 1', [[' ' + tok.c('&lt;think&gt; ... &lt;/think&gt;'), 0, 0], ['{' + tok.s('"category"') + ': ' + tok.s('"fraud"') + ', ' + tok.s('"priority"') + ': ' + tok.s('"high"') + '}', 0, 0, ['2@labels']]], A()) + t.line('M122,286 H420', O(2, '@drops'), RED, 0, 3) + part(text(560, 294, 'notes: dropped', { s: 'fill:#C9D3E6' }), KP(O(2, '@drops'))) + t.badge(836, 326, 1, O(3, '@allowed')) + t.ltag('Both allowed', 866, 326, N(3, '@allowed'));
     s += t.code(96, 382, 700, 'Reply 2', [['{' + tok.s('"category"') + ': ' + tok.s('"stolen account"') + ', ...}', 0, 0, ['4@invents']]], A(), 40)  + t.ltag('Invented: wrong', 866, 440, N(4, '@wrong'));
     s += t.code(96, 520, 700, 'Reply 3', [['Sure! This looks like fraud.', 0, 0, ['5@cannot']]], A(), 40)  + t.ltag('No labels: wrong', 866, 578, N(5, '@wrong'));
@@ -82,10 +82,11 @@
   };
   // step 9: two real runs on the twenty tickets. Categories: 18 of 20 each
   S[9] = function () {
+    k.dir = 'tickets';
     var s = '', X = 96, W = 1088, MA = [10, 12], MB = [12, 18], row = function (y, n, miss, b, w, q) { return w4.txt(X, y + 8, n, { on: b, wait: w }, t.B) + k.cells(330, y, 20, 20, function (i) { return miss.indexOf(i) >= 0 ? 'bad' : 'ok'; }, { on: b, wait: q, step: 30 }, 32, 37) + w4.txt(1184, y + 8, '18 of 20', { on: b, wait: q }, { a: 'end', s: bold }); };
-    s += w4.term(X, 108, W, 226, 'Terminal: 20 test tickets', { on: 0, now: ['1@runs'] }) + w4.cmd(X + 12, 190, W - 24, '$ uv run python classifier/classify.py names-v0 zero-v1', { on: 0, now: ['1@script'] }) + w4.cmd(X + 12, 238, W - 24, 'names-v0      category  90%  ...', { on: 2, now: ['2@eighteen', '5@same'], wait: '@eighteen' }) + w4.cmd(X + 12, 286, W - 24, 'zero-v1       category  90%  ...', { on: 4, now: ['4@eighteen', '5@same'], wait: '@eighteen' });
+    s += w4.term(X, 108, W, 226, 'Terminal: 20 test tickets', { on: 0, now: ['1@runs'] }) + w4.typ('ty9', X + 12, 190, W - 24, '$ uv run python classifier/classify.py names-v0 zero-v1', { on: 1, now: ['1@script'], wait: 0 }, 120, 45) + w4.cmd(X + 12, 238, W - 24, 'names-v0      category  90%  ...', { on: 2, now: ['2@eighteen', '5@same'], wait: '@eighteen' }) + w4.cmd(X + 12, 286, W - 24, 'zero-v1       category  90%  ...', { on: 4, now: ['4@eighteen', '5@same'], wait: '@eighteen' });
     s += row(414, 'Only the names', MA, 2, '@old', '@eighteen') + row(484, 'With the rules', MB, 4, '@rules', '@eighteen');
-    s += part(label(0, 570, 'Accuracy: the share of right answers', null, { left: X }), { on: 3, now: ['3@accuracy'], wait: '@share' }) + part(label(0, 570, 'The same score?', null, { right: 1184 }), { on: 5, now: ['5@same'], wait: '@same' }) + w4.note(X, 632, 'Real runs of qwen3.5:4b on our computer', { on: 2, wait: '@eighteen' });
-    return { s: s };
+    s += part(label(0, 570, 'Accuracy: the share of right answers', null, { left: X }), { on: 3, now: ['3@accuracy'], wait: '@share' }) + part(label(0, 570, 'The same score?', null, { right: 1184 }), { on: 5, now: ['5@same'], wait: '@same' }) + w4.note(X, 632, 'Real runs of qwen3.5:4b on our computer, shortened', { on: 2, wait: '@eighteen' });
+    return k.typed({ s: s }, 5);
   };
 })();

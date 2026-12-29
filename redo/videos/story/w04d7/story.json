@@ -21,7 +21,8 @@
  ],
  "limits": [
   "A helper learns from his mistakes. The classifier changes only when somebody changes the prompt.",
-  "The tickets and the bill app are made up. The replies and the scores are real runs of qwen3.5:4b on our computer."
+  "The tickets and the bill app are made up. The replies and the scores are real runs of qwen3.5:4b on our computer.",
+  "The classifier that is right for 8 of 10 tickets is made up (labs/w04/ticket_luck.py). The counts of 100 tests are the calculated chances, and each ticket stands alone. A real run of 100 tests gives slightly other counts."
  ],
  "poster": "10.9",
  "fine": [
@@ -50,18 +51,18 @@
   ],
   "job": [
    9,
-   13
+   16
   ],
   "where": [
    2,
-   14,
-   15
+   17,
+   18
   ],
   "when": [
-   15
+   18
   ],
   "dos": [
-   16
+   19
   ],
   "hard": {
    "two labels fit one text": [
@@ -77,8 +78,8 @@
     10
    ],
    "a small gap can be luck": [
-    12,
-    13
+    13,
+    16
    ]
   }
  },
@@ -230,14 +231,88 @@
   },
   {
    "title": "Is one ticket better?",
-   "picture": "Two rows of twenty tickets. Then the range of the score: wide with 20, narrow with 400.",
+   "picture": "Two rows of twenty tickets, eighteen right and nineteen right. Then a big field with thousands of tickets, and a frame takes only twenty of them.",
    "lines": [
     "Nineteen with examples, and eighteen with only the rules: is one more ticket really better?",
     "Nobody knows yet, because the test is small.",
     "With twenty tickets, one ticket is five points.",
-    "A score of eighty percent really means a value between about sixty-two and ninety-eight percent.",
-    "With four hundred tickets, the range is much smaller, from about seventy-six to eighty-four."
-   ]
+    "But Helen counted each ticket correctly. So why is the score not exact?",
+    "The app gets thousands of tickets, and the test has only twenty of them.",
+    "With twenty other tickets, the same program gets another score."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 1.5,
+    "5": 0.4,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Start with only two tickets",
+   "picture": "A field with 100 sets of two tickets. First 80 sets have a right first ticket. Of these 80, 64 have a right second one: score 100%. The other 36 sets turn grey and clay: 32 with 50%, 4 with 0%.",
+   "lines": [
+    "In our example, a classifier is really right for eight of ten tickets: eighty percent.",
+    "Test it with only two tickets, and do this one hundred times, always with new tickets.",
+    "In eighty of the one hundred tests, the first ticket is right.",
+    "Of these eighty, eight of ten also have the second ticket right. That is sixty-four.",
+    "So sixty-four tests show a score of one hundred percent. That is too good.",
+    "In the other thirty-six tests, at least one ticket is wrong, and the score is lower.",
+    "Not one of these tests shows the true value, eighty percent.",
+    "Each test counts correctly. Only the tickets are different, and this is luck."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.9,
+    "5": 0.7,
+    "6": 0.7,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "The same luck with twenty",
+   "picture": "100 sets of twenty as a hill of small blocks, from 12 to 20 right. 22 blocks stand at 16. The right end, 18 or more, has 21 blocks. The left end, 15 or fewer, has 37. Then the scores 18 and 15 stand beside the same program.",
+   "lines": [
+    "Now take twenty tickets, as Helen did. Eight of ten means sixteen right.",
+    "A small program calculates one hundred such tests for the same classifier.",
+    "Exactly sixteen comes only in about twenty-two of them.",
+    "Eighteen or more comes in about twenty-one. The classifier looks better than it is.",
+    "And fifteen or fewer comes in about thirty-seven.",
+    "So one test gives eighteen, and the next one gives fifteen. Did the classifier get worse?",
+    "You cannot know it from these two numbers. The same classifier often gives both.",
+    "With twenty tickets, its score lies mostly between about sixty-two and ninety-eight percent.",
+    "About ninety-six of the one hundred tests of our classifier are in this range."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.6,
+    "6": 1.8,
+    "7": 0.9,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "More tickets, less luck",
+   "picture": "The range of the score, wide with 20 tickets, from 62 to 98, and narrow with 400, from 76 to 84. The mark at 90 percent lies inside the first range and outside the second one.",
+   "lines": [
+    "What helps? More tickets, because then lucky and unlucky ones balance each other better.",
+    "With twenty tickets, two lucky answers more make ninety percent.",
+    "With four hundred, ninety percent needs forty lucky answers more. This almost never happens.",
+    "With four hundred tickets, the range is much smaller, from about seventy-six to eighty-four.",
+    "So one more right ticket of twenty proves nothing.",
+    "Helen can use the prompt with examples, but she cannot say yet that it is better."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.8,
+    "4": 0.7,
+    "5": 0.6
+   }
   },
   {
    "title": "What real tickets need",
@@ -293,5 +368,6 @@
     "Then change one rule, and run the test again."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

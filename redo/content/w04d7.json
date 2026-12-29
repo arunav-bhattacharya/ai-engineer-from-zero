@@ -1,7 +1,7 @@
 {
  "id": "w04d7",
  "title": "Build: ticket classifier",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can build a ticket classifier with JSON output, write tie-break rules for its labels, and measure on 20 labeled tickets which prompt catches each fraud case.",
  "guess": {
   "q": "The classification guide of Anthropic started with a simple prompt that scored 0.74 on test tickets. Which change gave the biggest jump?",
@@ -57,7 +57,7 @@
     1,
     3
    ],
-   "still": "3.9"
+   "still": "3.97"
   },
   {
    "h": "Rules decide the label",
@@ -96,7 +96,7 @@
     4,
     6
    ],
-   "still": "6.95"
+   "still": "6.97"
   },
   {
    "h": "Test with known answers",
@@ -133,7 +133,7 @@
     7,
     9
    ],
-   "still": "9.9"
+   "still": "9.97"
   },
   {
    "h": "Count fraud alone",
@@ -150,7 +150,7 @@
     10,
     11
    ],
-   "still": "10.95",
+   "still": "11.97",
    "try": {
     "title": "Feed the parser bad replies",
     "minutes": 2,
@@ -184,20 +184,22 @@
     12,
     12
    ],
-   "still": "12.95"
+   "still": "12.97"
   },
   {
    "try": {
-    "title": "How big is the noise?",
-    "minutes": 2,
+    "title": "How far can luck move a score?",
+    "minutes": 6,
     "steps": [
-     "Save the snippet as `w04/classifier/noise.py`.",
-     "Run it. It needs no model, only arithmetic."
+     "On paper: another classifier is really right for 9 of 10 tickets. You test it 100 times with two tickets. How many tests show 100%, and how many show 0%?",
+     "Save `w04/ticket_luck.py` from the Code section. Run `uv run python w04/ticket_luck.py`, and compare its lines with the tables above.",
+     "Change `RIGHT = 0.8` to `RIGHT = 0.9`, and run it again. Compare the first block with your paper. Then put 0.8 back.",
+     "Save the snippet below as `w04/classifier/noise.py`, and run it. Both programs need no model."
     ],
-    "expect": "`20 tickets: one ticket =  5.0 points, 80% really means about 62% to 98%`. At 100 tickets the range shrinks to about 72% to 88%, and at 400 to about 76% to 84%. A gap of one ticket on 20 is well inside the noise.",
+    "expect": "On paper: 81 tests show 100%, and 1 test shows 0%. With 0.9, the program prints the same: `2 right, score 100%: 81 sets`, then 18 sets with 50% and 1 set with 0%. Then `noise.py` prints `20 tickets: one ticket =  5.0 points, the score is mostly 62% to 98%`. At 100 tickets the range shrinks to about 72% to 88%, and at 400 to about 76% to 84%.",
     "code": {
      "title": "w04/classifier/noise.py",
-     "src": "# w04/classifier/noise.py\n# How big a gap can be luck? A rough 95 percent range for an accuracy measured on n tickets.\nimport math\n\nACCURACY = 0.80  # example: the classifier gets 80 percent right\nfor n in (20, 100, 400):\n    margin = 1.96 * math.sqrt(ACCURACY * (1 - ACCURACY) / n)  # normal approximation\n    print(f\"{n:3} tickets: one ticket = {100 / n:4.1f} points, 80% really means about \"\n          f\"{ACCURACY - margin:.0%} to {min(1, ACCURACY + margin):.0%}\")\n",
+     "src": "# w04/classifier/noise.py\n# How big a gap can be luck? A rough 95 percent range for an accuracy measured on n tickets.\nimport math\n\nACCURACY = 0.80  # example: the classifier gets 80 percent right\nfor n in (20, 100, 400):\n    margin = 1.96 * math.sqrt(ACCURACY * (1 - ACCURACY) / n)  # normal approximation\n    print(f\"{n:3} tickets: one ticket = {100 / n:4.1f} points, the score is mostly \"\n          f\"{ACCURACY - margin:.0%} to {min(1, ACCURACY + margin):.0%}\")\n",
      "lang": "python",
      "run": "uv run python w04/classifier/noise.py"
     }
@@ -214,10 +216,10 @@
    "next": "What does the classifier still need before real tickets arrive?",
    "steps": [
     13,
-    13
+    16
    ],
-   "still": "13.95",
-   "body": "You cannot say it from 20 tickets. If the true accuracy is 80 percent, a test of this size gives a value from about 62 to 98 percent. The range shows how far the draw of the 20 tickets alone can move the score. Put your own accuracy into the snippet `noise.py`, and it calculates the range for you.\n\nThree moves make a small gap clearer:\n\n1. Run each prompt two times. We did it with `fixed-v1`: in the first run, ticket 16 got the priority high, and in the second run medium. A ticket that flips tells you nothing about the prompt.\n2. Compare ticket by ticket. One repaired miss that you understand is worth more than one point.\n3. Add more tickets of the kind that you care about, such as ten more fraud cases.\n\nIf the gap stays small, take the cheaper prompt. The rules alone are the shortest one, and they caught each fraud ticket."
+   "still": "16.97",
+   "body": "You cannot say it from 20 tickets. The script counted each ticket correctly, but the app gets thousands of tickets, and the test has only 20 of them. With 20 other tickets, the same prompt can get another score. This part of a score is luck, and another name for it is noise.\n\n**Start with only two tickets.** In our example, a classifier is really right for 8 of 10 tickets, so 80%. We test it 100 times, each time with two new tickets:\n\n```text\nfirst ticket right\n8 of 10 × 100 = 80 tests\nboth right, so the score is 100%\n8 of 10 ×  80 = 64 tests\n\nfirst ticket wrong\n2 of 10 × 100 = 20 tests\nboth wrong, so the score is 0%\n2 of 10 ×  20 =  4 tests\n\none right, one wrong: 50%\n(80 − 64) + (20 − 4) = 32 tests\n```\n\nSo 64 of the 100 tests say \"perfect\", and 4 say \"useless\". No test shows the true value, 80%. The classifier was the same each time, and only the tickets were different.\n\n**The same with 20 tickets.** Now 16 right answers are the true value. The calculation is the same, but right and wrong answers can come in many more orders. `w04/ticket_luck.py` counts all the orders for you:\n\n| Right answers of 20 | Tests, of 100 |\n|---|---|\n| Exactly 16 | about 22 |\n| 18 or more | about 21 |\n| 15 or fewer | about 37 |\n\nThe other 20 or so tests have 17 right answers.\n\nOne test gives 18, and the next one gives 15. Did the classifier get worse? You cannot know it, because the same classifier often gives both. In 96 of the 100 tests, the score is between 13 and 19 right answers. A common formula, in `noise.py` in the box below, gives nearly the same range: from about 62 to 98 percent.\n\n**Why do more tickets help?** Lucky and unlucky tickets balance each other better in a large test. Compare the true value of our classifier, 80%, with a lucky score of 90%:\n\n| Tickets | 80% | 90% |\n|---|---|---|\n| 20 | 16 right | 18 right |\n| 400 | 320 right | 360 right |\n\nWith 20 tickets, two lucky answers are enough for 90%, and two come often. With 400 tickets, it takes forty. Forty almost never come together: the program prints 0.0000000 for them. With 400 tickets, the range is only from about 76 to 84 percent.\n\nSo one more right ticket of 20 proves nothing. Three moves make a small gap clearer:\n\n1. Run each prompt two times. We did it with `fixed-v1`: in the first run, ticket 16 got the priority high, and in the second run medium. A ticket that flips tells you nothing about the prompt.\n2. Compare ticket by ticket. Both prompts got the same 20 tickets, so look only at the ones where the two answers differ. One repaired miss that you understand is worth more than one point.\n3. Add more tickets of the kind that you care about, such as ten more fraud cases.\n\nIf the gap stays small, take the cheaper prompt. The rules alone are the shortest one, and they caught each fraud ticket."
   },
   {
    "h": "From test to service",
@@ -263,10 +265,10 @@
    },
    "next": "When is a model with a prompt the right tool for this job?",
    "steps": [
-    14,
-    14
+    17,
+    17
    ],
-   "still": "14.95"
+   "still": "17.97"
   },
   {
    "h": "When to use a classifier",
@@ -280,10 +282,10 @@
    ],
    "next": "The retrieved prompt searched 14 examples for each ticket. The same idea works for thousands of pages: find the right text first, then ask the model. In w05d1, you see when that is the right choice.",
    "steps": [
-    15,
-    17
+    18,
+    20
    ],
-   "still": "15.95",
+   "still": "20.97",
    "body": "Choose the tool by the text and by your data:\n\n| Your case | Use |\n|---|---|\n| The log line has an error code | An `if` or a regular expression |\n| Ten thousand labeled emails, and an answer in milliseconds | A trained model, such as logistic regression on embeddings |\n| Free text, only 20 labeled tickets, and categories that change | A model with rules in the prompt |\n\n[The ticket routing guide of Anthropic](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) names the same signs for a language model: little labeled data, categories that change, and text where the meaning decides.\n\nThen keep these habits in the code:\n\n| Do this | How |\n|---|---|\n| Version each prompt | A new name in `PROMPTS`, such as `zero-v2`, and a commit |\n| Stop a release that misses fraud | A test in CI that fails below 3 of 3 |\n| Keep the raw replies | The JSONL file of each run |\n\nAnd avoid these:\n\n| Avoid | Because |\n|---|---|\n| Real customer tickets in the repo | Names, card numbers and emails are private data. Use made-up texts |\n| A new model and a new prompt in one run | You cannot see which one moved the score |\n| An empty `except` around `json.loads` | A bad reply disappears, and nobody sees it |"
   }
  ],
@@ -330,6 +332,12 @@
    "src": "# w04/classifier/classify.py\n# Run each prompt on the 20 tickets and score it against the gold labels.\n# Run: uv run python w04/classifier/classify.py                     (the three prompts with rules)\n#      uv run python w04/classifier/classify.py names-v0 zero-v1    (without rules and with rules)\n#      uv run python w04/classifier/classify.py zero-v1 fixed-v1    (skip the one that needs embeddings)\n#      LLM_PROVIDER=claude uv run python w04/classifier/classify.py\nimport json\nimport re\nimport sys\nimport time\nfrom pathlib import Path\nfrom llm import chat, PROVIDER\nfrom w04.classifier.tickets import TICKETS\nfrom w04.classifier.ticket_prompts import CATEGORIES, PRIORITIES, PROMPTS\n\nHERE = Path(__file__).parent  # result logs go next to this script\n\n\ndef parse(reply):\n    \"\"\"Return a dict with allowed labels, or None if the reply is unusable.\"\"\"\n    text = re.sub(r\"<think>.*?</think>\", \"\", reply or \"\", flags=re.S)\n    match = re.search(r\"\\{.*\\}\", text, re.S)\n    if not match:\n        return None\n    try:\n        data = json.loads(match.group(0))\n    except json.JSONDecodeError:\n        return None\n    if data.get(\"category\") not in CATEGORIES or data.get(\"priority\") not in PRIORITIES:\n        return None\n    return data\n\n\ndef run(version, build):\n    s = {\"category\": 0, \"priority\": 0, \"both\": 0, \"bad\": 0, \"fraud_caught\": 0, \"secs\": 0.0}\n    with open(HERE / f\"results_{version}.jsonl\", \"w\") as log:\n        for tid, text, gold_cat, gold_pri in TICKETS:\n            system, messages = build(text)\n            start = time.time()\n            reply = chat(messages, system=system, temperature=0)  # llm.py sends temperature only to the local model\n            s[\"secs\"] += time.time() - start\n            data = parse(reply) or {\"category\": None, \"priority\": None}\n            cat_ok, pri_ok = data[\"category\"] == gold_cat, data[\"priority\"] == gold_pri\n            s[\"bad\"] += data[\"category\"] is None\n            s[\"category\"] += cat_ok\n            s[\"priority\"] += pri_ok\n            s[\"both\"] += cat_ok and pri_ok\n            s[\"fraud_caught\"] += gold_cat == \"fraud\" and cat_ok\n            if not (cat_ok and pri_ok):\n                print(f\"  [{version}] #{tid} got {data['category']}/{data['priority']}, want {gold_cat}/{gold_pri}\")\n            log.write(json.dumps({\"prompt\": version, \"provider\": PROVIDER, \"id\": tid,\n                                  \"reply\": reply, \"gold\": [gold_cat, gold_pri]}) + \"\\n\")\n    return s\n\n\ndef main():\n    chosen = sys.argv[1:] or [p for p in PROMPTS if p != \"names-v0\"]\n    n = len(TICKETS)\n    n_fraud = sum(1 for row in TICKETS if row[2] == \"fraud\")\n    results = {version: run(version, PROMPTS[version]) for version in chosen}\n    print(f\"\\nprovider: {PROVIDER}, tickets: {n}\")\n    for version, s in results.items():\n        print(f\"{version:13} category {s['category'] / n:4.0%}  priority {s['priority'] / n:4.0%}  \"\n              f\"both {s['both'] / n:4.0%}  fraud caught {s['fraud_caught']}/{n_fraud}  \"\n              f\"bad JSON {s['bad']}  avg secs {s['secs'] / n:4.1f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
    "lang": "python",
    "run": "uv run python w04/classifier/classify.py"
+  },
+  {
+   "title": "w04/ticket_luck.py",
+   "lang": "python",
+   "src": "# w04/ticket_luck.py\n# How far can luck alone move a score? The classifier is really right for 8 of 10 tickets. This number is made up.\n# Run: uv run python w04/ticket_luck.py\nfrom math import comb\n\nRIGHT = 0.8\n\n\ndef exactly(k, tickets):\n    \"\"\"The chance for exactly k right answers: the chance of one such order, times the number of orders.\"\"\"\n    return comb(tickets, k) * RIGHT ** k * (1 - RIGHT) ** (tickets - k)\n\n\ndef between(low, high, tickets):\n    return sum(exactly(k, tickets) for k in range(low, high + 1))\n\n\nif __name__ == \"__main__\":\n    print(\"100 sets of 2 tickets\")\n    for k in (2, 1, 0):\n        print(f\"  {k} right, score {k / 2:.0%}: {100 * exactly(k, 2):.0f} sets\")\n    print(\"100 sets of 20 tickets\")\n    for name, low, high in ((\"exactly 16\", 16, 16), (\"18 or more\", 18, 20), (\"15 or fewer\", 0, 15), (\"14 or fewer\", 0, 14),\n                            (\"from 13 to 19\", 13, 19)):\n        print(f\"  {name}: {100 * between(low, high, 20):.0f} sets\")\n    print(f\"400 tickets, 90 percent or more: {between(360, 400, 400):.7f} of all sets\")\n    print(f\"400 tickets, from 76 to 84 percent: {between(304, 336, 400):.0%} of all sets\")\n",
+   "run": "uv run python w04/ticket_luck.py"
   }
  ],
  "kotlin": "In Quarkus LangChain4j, let the return type do the JSON work. Enums limit the labels, and the framework maps the reply into the data class.\n\n```kotlin\nenum class Category { PAYMENT_FAILED, DUPLICATE_CHARGE, AUTOPAY, ACCOUNT_ACCESS, FEES, FRAUD, GENERAL }\nenum class Priority { HIGH, MEDIUM, LOW }\ndata class TicketLabel(val category: Category, val priority: Priority, val reason: String)\n\n@RegisterAiService\ninterface TicketClassifier {\n    @SystemMessage(fromResource = \"prompts/ticket-classifier-fixed-v1.txt\")\n    @UserMessage(\"<ticket>{ticket}</ticket>\")\n    fun classify(ticket: String): TicketLabel\n}\n```\n\nLeave the JSON line out of the prompt file. Quarkus adds the schema itself, and single braces in the file clash with Qute. A LangChain4j output guardrail can reject a bad reply and ask again, and Quarkus retries up to 3 times by default. The scoring loop becomes a JUnit test over the 20 tickets. It checks accuracy, and it checks that the classifier catches every fraud ticket. Check the current Quarkus LangChain4j docs for guardrails and enum handling.",
@@ -358,7 +366,7 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 to 4 sentences how you compared the prompts, and what the scores can and cannot tell you. Mention the gold labels and the size of the test set.",
-  "answer": "I ran three prompts on the same 20 tickets with the same model and rules, so only the examples changed. The script parsed each reply and compared it with gold labels that a person chose, and it counted fraud tickets on their own. With 20 tickets, one ticket is 5 points, so a gap of one or two tickets can be noise. The scores tell me where to look, and the misses tell me what to fix."
+  "answer": "I ran three prompts on the same 20 tickets with the same model and rules, so only the examples changed. The script parsed each reply and compared it with gold labels that a person chose, and it counted fraud tickets on their own. With 20 tickets, one ticket is 5 points, so luck alone can make a gap of one, two or three tickets. The scores tell me where to look, and the misses tell me what to fix."
  },
  "recap": [
   "A classifier is a prompt with fixed, well-defined labels and a JSON reply.",
@@ -366,7 +374,7 @@
   "Parse defensively, and treat any label outside the set as a failure.",
   "Two prompts with the same accuracy can differ on the dangerous label, so print fraud caught in each run.",
   "Read the misses before the score. Some misses are label bugs.",
-  "Twenty tickets is a smoke test. Small gaps can be noise."
+  "Twenty tickets is a smoke test. A classifier that is right for 8 of 10 tickets can get 18 of 20 and then 15 of 20, by luck alone."
  ],
  "check": [
   {
@@ -401,6 +409,17 @@
    ],
    "answer": 0,
    "why": "Valid JSON is not enough, because a label outside your set breaks the routing downstream."
+  },
+  {
+   "q": "A classifier gets 18 of 20 tickets right. A week later, the same program gets 15 of 20 on new tickets. Did it get worse?",
+   "options": [
+    "Yes, because it lost three tickets, and that is 15 points",
+    "Yes, but only if the new tickets have the same categories",
+    "You cannot say it, because luck alone often makes such a gap",
+    "No, because a program that did not change always scores the same"
+   ],
+   "answer": 2,
+   "why": "Take a classifier that is really right for 8 of 10 tickets. It gets 18 or more in about 21 of 100 tests, and 15 or fewer in about 37. Only more tickets can answer the question."
   }
  ],
  "deeper": {
