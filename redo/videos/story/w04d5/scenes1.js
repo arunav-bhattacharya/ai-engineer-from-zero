@@ -9,8 +9,8 @@
     s += w.who('Sam', 150, 330, 1.5, { on: 0, now: ['1@sam', '6@sam'] }) + w.phone(252, 104, 290, { on: 0, now: ['1@customer'] }, { h: 300, name: 'Support' }) + w.chat(252, 104, 290, [{ me: 1, t: 'I cannot log in to the app at all.', o: { on: 1, now: ['2@ticket'], wait: '@wrote' } }]);
     s += w.ide(X, 112, W, 226, 'The reply of the model', { on: 3, now: ['3@model'], wait: '@model' }) + w.src(X + 8, y(0), W - 16, 1, '{', { on: 3, wait: '@fields' }) + w.src(X + 8, y(1), W - 16, 2, '  ' + J('issue', 'Unable to log into app at all', 1), { on: 3, now: ['3@issue'], wait: '@issue' }) + w.src(X + 8, y(2), W - 16, 3, '  ' + J('amount', 'unknown', 1), { on: 3, now: ['3@amount', '4@unknown'], wait: '@amount' });
     s += w.src(X + 8, y(3), W - 16, 4, '  ' + J('reference', 'app'), { on: 3, now: ['3@number'], off: '4@app', wait: '@payment', cls: 'code dark plain' }) + w.src(X + 8, y(3), W - 16, 4, '  ' + J('reference', 'app'), { on: 4, now: ['4@app'], wait: '@app' }, 'del') + w.src(X + 8, y(4), W - 16, 5, '}', { on: 3, wait: '@fields' });
-    s += w.term(X, 366, W, 112, 'Log of the app', { on: 5, now: ['5@log'], wait: '@log' }) + w.cmd(X + 8, 428, W - 16, 'alarm written   form: ok', { on: 5, wait: '@calls' }) + w.cmd(X + 8, 458, W - 16, 'errors: 0', { on: 5, now: ['5@error'], wait: '@error' });
-    s += w.win(252, 504, 932, 126, 'Settings: the prompt for alarms', 'code', { on: 6, now: ['6@settings'], wait: '@prompt' }) + w.txt(276, 602, 'Write an alarm from this ticket ...', { on: 6, wait: '@text' }) + w.txt(1160, 602, 'History: none', { on: 6, wait: '@history' }, { a: 'end', s: BR.s });
+    s += w.term(X, 366, W, 112, 'Log of the app, an example', { on: 5, now: ['5@log'], wait: '@log' }) + w.cmd(X + 8, 428, W - 16, 'alarm written   form: ok', { on: 5, wait: '@calls' }) + w.cmd(X + 8, 458, W - 16, 'errors: 0', { on: 5, now: ['5@error'], wait: '@error' });
+    s += w.win(252, 504, 932, 126, 'Settings: the prompt for alarms', 'settings', { on: 6, now: ['6@settings'], wait: '@prompt' }) + w.txt(276, 602, 'Write an alarm from this ticket ...', { on: 6, wait: '@text' }) + w.txt(1132, 602, 'History: none', { on: 6, wait: '@history' }, { a: 'end', s: BR.s });
     return { s: s, dy: -4 };
   };
 
@@ -48,7 +48,7 @@
   // step 6: each part of the kitchen gets its partner
   S[6] = function () {
     var s = '', Y = 112, H = 128, P = [['Card on the fridge', 'Sam cooks with it', 'The live version', 'The app sends this prompt', 1, '@card', '@live'], ['The second card', 'It has the number four', 'A new version', 'A copy with its own number', 2, '@second', '@version'], ['Bread, rolls and pizza', 'All three from one dough', 'The golden set', 'Saved cases, run after each change', 3, '@bread', '@golden'], ['The drawer', 'The old card stays there', 'Your repo', 'git keeps each old text', 4, '@drawer', '@repo']];
-    P.forEach(function (p, i) { var y = Y + i * H; s += d.duo(96, y, 440, p[0], p[1], { on: i ? p[4] : 0, now: [p[4] + p[5]], wait: p[5] }, '#C79C8C', {}, { c: 'k' }) + w.ar('M552,' + (y + 47) + ' H656', [668, y + 47], { on: p[4], wait: p[6] }) + d.duo(684, y, 500, p[2], p[3], { on: p[4], now: [p[4] + p[6]], wait: p[6] }, NAVY); });
+    P.forEach(function (p, i) { var y = Y + i * H; s += d.duo(96, y, 440, p[0], p[1], { on: i ? p[4] : 0, now: [p[4] + p[5]], wait: p[5] }, '#C79C8C', {}, { c: 'k' }) + w.ar('M552,' + (y + 47) + ' H656', [668, y + 47], { on: p[4], wait: p[6] }) + k.duoI(['prompt', 'prompt', 'test', 'branch'][i], 684, y, 500, p[2], p[3], { on: p[4], now: [p[4] + p[6]], wait: p[6] }); });
     return { s: s };
   };
 
@@ -60,7 +60,7 @@
     s += w.note(X, 536, 'Shortened. The full file is on the page', { on: 2, wait: '@file' });
     // a frame of glass with room for the two parts
     s += w.txt(GX, 126, 'The finished prompt', { on: 3, wait: '@finished' }, { a: 'middle', s: h.B.s });
-    s += v.scene(v.shade('b7u', 420, 60, .16) + v.solid('b7r', 'Fixed rules', 292, 150, 'violet', { d: 50, fs: 27, sub: 'version 3' }) + v.solid('b7t', 'The ticket', 292, 88, 'sky', { d: 50, fs: 27 }) + v.solid('b7e', 'empty', 200, 60, 'clay', { d: 34, fs: 28 }) + v.glass('b7w', 336, 292, '', { d: 74, r: 26, e: 8 }), { on: 2, wait: 0 }, 'b7c', [2600, '75% 40%']);
+    s += v.scene(v.shade('b7u', 420, 60, .16) + v.solid('b7r', 'Fixed rules', 292, 150, 'violet', { d: 50, fs: 27, sub: 'version 3' }) + v.solid('b7t', k.signed('ticket', 'The ticket', 30), 292, 88, 'sky', { d: 50, fs: 27 }) + v.solid('b7e', 'empty', 200, 60, 'clay', { d: 34, fs: 28 }) + v.glass('b7w', 336, 292, '', { d: 74, r: 26, e: 8 }), { on: 2, wait: 0 }, 'b7c', [2600, '75% 40%']);
     s += w.ltag('first', 1112, 250, { on: 4, now: ['4@first'], wait: '@first' }) + w.ltag('last', 1112, 376, { on: 4, now: ['4@last'], wait: '@last' });
     s += w.chip(744, 522, 440, 'ValueError: ticket is empty', { on: 5, off: 6, wait: '@stops' }) + w.chip(744, 506, 440, 'ValueError: ticket is empty', { on: 6, wait: 0 }) + w.pr(744, 540, 440, 104, 'A clearer rule', 41, { on: 6, now: ['6@pull'], wait: '@visible' }) + w.txt(768, 626, 'ticket_summary.py', { on: 6, wait: '@visible' }) + w.txt(1160, 626, '1 line changed', { on: 6, wait: '@visible' }, { a: 'end', s: GR.s });
     var at = function (y, m) { return v.on(P, Object.assign({ x: 0, y: y, z: -14 }, m)); }, RY = -56, TY = 74, OUT = { x: 846, y: 474, z: 30, rx: 0, ry: 0, rz: 0, s: .72 };
@@ -102,14 +102,15 @@
 
   // step 9: a hole in the prompt
   S[9] = function () {
+    k.dir = 'app';
     var s = '', X = 760, W = 424;
     s += v.scene(v.shade('b9u', 620, 60, .16) + plate('b9p') + '<div class="a" id="b9h" style="left:' + -SL.l[2] / 2 + 'px;top:' + -SL.l[3] / 2 + 'px;width:' + SL.l[2] + 'px;height:' + SL.l[3] + 'px;border-radius:14px;border:4px solid #CF6D57;box-sizing:border-box"></div>' + v.solid('b9t', 'I cannot log in', SL.t[2] - 14, SL.t[3] - 10, 'sky', { d: 18, fs: 24 }), { on: 0 }, 'b9c', [2600, '30% 42%']);
     s += w.txt(96, 126, 'One slot has no value', { on: 1, now: [], wait: '@forgets' }, BR);
-    s += w.ar('M700,250 H828', [840, 250], { on: 2, wait: '@gets' }, RED) + w.net(930, 250, .8, 'n9', { on: 2, now: ['2@model'], wait: '@model' }, 'Model') + w.ltag('No error', 1032, 250, { on: 2, now: ['2@error'], wait: '@error' });
-    s += w.term(X, 392, W, 146, 'Terminal', { on: 3, now: ['3@code'], wait: '@code' }) + w.cmd(X + 8, 456, W - 16, '$ python fill_template.py', { on: 3, wait: '@look' }) + w.cmd(X + 8, 488, W - 16, 'ValueError: unfilled', { on: 4, now: ['4@stops'], wait: '@stops' }, 1) + w.cmd(X + 8, 518, W - 16, "slots: ['language']", { on: 4, now: ['4@language'], wait: '@names' }, 1);
-    s += d.duo(96, 532, 580, 'Look for empty slots before the call', 'A loud error is better than a strange prompt', { on: 3, now: ['3@empty'], wait: '@empty' }, '#7FA487', { on: 5, wait: '@loud' }) + w.note(X, 572, 'The real error of the code on the page', { on: 4, wait: '@names' });
+    s += w.ar('M700,250 H850', [862, 250], { on: 2, wait: '@gets' }, RED) + k.llm(930, 250, 1, 'n9', { on: 2, now: ['2@model'], wait: '@model' }) + w.ltag('No error', 1032, 250, { on: 2, now: ['2@error'], wait: '@error' });
+    s += w.term(X, 392, W, 146, 'Terminal', { on: 3, now: ['3@code'], wait: '@code' }) + w.typ('ty9', X + 8, 456, W - 16, '$ python fill_template.py', { on: 3, wait: '@code' }, L(3, '@look', 0), 45) + w.cmd(X + 8, 488, W - 16, 'ValueError: unfilled', { on: 4, now: ['4@stops'], wait: '@stops' }, 1) + w.cmd(X + 8, 518, W - 16, "slots: ['language']", { on: 4, now: ['4@language'], wait: '@names' }, 1);
+    s += d.duo(96, 532, 580, 'Look for empty slots before the call', 'A loud error is better than a strange prompt', { on: 3, now: ['3@empty', '5@loud'], wait: '@empty' }, '#7FA487', { on: 4, wait: '@stops' }) + w.note(X, 572, 'The last line of the real error', { on: 4, wait: '@names' });
     var hp = inP(SL.l, { z: 10 });
     function rest(n) { v.move('b9p', false, [[0, PL]]); name('b9pn', false); name('b9pm', true); v.move('b9u', false, [[0, { x: 390, y: 490 }]]); v.move('b9t', false, [[0, inP(SL.t)]]); v.move('b9h', false, [[0, n >= 1 ? hp : NONE]]); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); if (mv) { var a = Math.max(20, L(1, '@forgets', 0)); v.move('b9h', true, [[0, inP(SL.l, { z: 90, s: 1.3, o: 0 })], [a, inP(SL.l, { z: 90, s: 1.3, o: 0 }), v.OUT], [a + 500, hp]]); } }, 2: function (mv) { rest(2); if (mv) k.pulse('n9', mv, [L(2, '@model', 0)]); }, 3: function () { rest(3); }, 4: function (mv) { rest(4); if (mv) { var a = Math.max(20, L(4, '@language', 0)); v.move('b9h', true, [[0, hp], [a, hp, v.OUT], [a + 260, inP(SL.l, { z: 40, s: 1.12 }), v.IO], [a + 700, hp]]); } }, 5: function () { rest(5); } } };
+    return k.typed({ s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); if (mv) { var a = Math.max(20, L(1, '@forgets', 0)); v.move('b9h', true, [[0, inP(SL.l, { z: 90, s: 1.3, o: 0 })], [a, inP(SL.l, { z: 90, s: 1.3, o: 0 }), v.OUT], [a + 500, hp]]); } }, 2: function () { rest(2); }, 3: function () { rest(3); }, 4: function (mv) { rest(4); if (mv) { var a = Math.max(20, L(4, '@language', 0)); v.move('b9h', true, [[0, hp], [a, hp, v.OUT], [a + 260, inP(SL.l, { z: 40, s: 1.12 }), v.IO], [a + 700, hp]]); } }, 5: function () { rest(5); } } }, 5);
   };
 })();
