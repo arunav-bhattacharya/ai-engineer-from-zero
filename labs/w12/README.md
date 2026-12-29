@@ -22,7 +22,7 @@ Before you start, check four things:
 | w12d3 Build the core | `helper/__init__.py`, `helper/fakedata.py`, `helper/intent.py`, `helper/trace.py`, `helper/main.py`; try: `w12/shape_vs_rule.py` | `uv add "faker==40.43.0"` (once)<br>`uv run python -m helper.fakedata`<br>`uv run python -m helper.main "When does AutoPay run?"` |
 | w12d4 Add RAG | `helper/policy.py`; try: `w12/cite_check.py` | `uv run python -m helper.policy`<br>`uv run python evals/retrieval_eval.py`<br>`uv run python w12/cite_check.py` |
 | w12d5 Add tools | `helper/payments.py`, `helper/tools.py`, `helper/agent.py`, `helper/main.py`, `tests/test_payments.py`; tries: `w12/pay_twice.py`, `w12/approval_rules.py` | `uv run python -m helper.tools`<br>`uv run pytest tests/test_payments.py -q`<br>`uv run python -m helper.main "Pay my City Power bill in full on its due date"` |
-| w12d6 Add evals | `evals/helper_tasks.jsonl`, `evals/run_helper.py`; try: `w12/collect.py` | `uv run python -m evals.run_helper --lint`<br>`uv run python -m evals.run_helper --trials 3` |
+| w12d6 Add evals | `evals/helper_tasks.jsonl`, `evals/run_helper.py`; tries: `w12/collect.py`, `w12/margin_steps.py` | `uv run python w12/margin_steps.py` (no model needed)<br>`uv run python -m evals.run_helper --lint`<br>`uv run python -m evals.run_helper --trials 3` |
 | w12d7 Checkpoint | `helper/checkpoint.py`, `helper/checkpoint.sh` | `zsh helper/checkpoint.sh` |
 
 ## Notes

@@ -1,7 +1,7 @@
 {
  "id": "w12d6",
  "title": "Add evals",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can turn real failures into eval tasks, grade each outcome in code, and report two honest scores.",
  "guess": {
   "q": "The agent evals guide from Anthropic suggests a size for your first eval suite. What is it?",
@@ -78,7 +78,7 @@
     1,
     3
    ],
-   "still": "3.98"
+   "still": "3.97"
   },
   {
    "h": "Tasks you can grade",
@@ -106,7 +106,7 @@
     4,
     7
    ],
-   "still": "7.98"
+   "still": "7.97"
   },
   {
    "h": "Grade the outcome in code",
@@ -139,11 +139,11 @@
     8,
     9
    ],
-   "still": "8.98"
+   "still": "9.97"
   },
   {
    "h": "Three trials, two scores",
-   "body": "A model can pass a task once and fail it the next time. So every task runs several times, and two scores sum up the trials:\n\n| Score | It counts a task when | Use it for |\n|---|---|---|\n| pass^k | All k trials pass | A helper that customers use |\n| pass@k | At least one of the k trials passes | Drafts, where a person picks one |\n\n[The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends pass^k for customer-facing work. **Each customer gets one try, so every trial must pass.**\n\nSay that a task passes 90% of the time. The chance that three trials all pass is 0.9 × 0.9 × 0.9, about 73%.\n\n`uv run python -m evals.run_helper --trials 3` prints both scores, with a margin of error for the strict one. The margin says how far the true score can be from the measured one, because 23 tasks is a small sample. A simple formula gives it: 1.96 × √(0.87 × 0.13 / 23) is about 0.14, so 14 points.\n\nIn our run, 20 of 23 tasks passed all three trials, and `order-number` passed two. So pass^3 is 20 / 23 = 87%, and pass@3 is 21 / 23 = 91%. A task that sometimes passes is flaky. From three trials you cannot say how often it fails, so run it more often: `--only order-number --trials 10`.",
+   "body": "A model can pass a task once and fail it the next time. So every task runs several times, and two scores sum up the trials:\n\n| Score | It counts a task when | Use it for |\n|---|---|---|\n| pass^k | All k trials pass | A helper that customers use |\n| pass@k | At least one of the k trials passes | Drafts, where a person picks one |\n\n[The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends pass^k for customer-facing work. **Each customer gets one try, so every trial must pass.**\n\nIn our run, 20 of 23 tasks passed all three trials, and `order-number` passed two. So pass^3 is 20 / 23 = 87%, and pass@3 is 21 / 23 = 91%.\n\n**Three passes in a row.** Take an example: a task passes nine times in ten. Now run 100 rounds with three tries each, and count the rounds that are still without a fail. In each try, nine of ten of the rounds that are left pass. Nine of ten is 0.9, so you multiply what is left by 0.9:\n\n```text\nafter try 1   100 × 0.9 = 90\nafter try 2    90 × 0.9 = 81\nafter try 3    81 × 0.9 = 73\n```\n\nSo this task passes three times in a row in only 73 of 100 rounds.\n\n**The same task, the other question.** Is one pass in three enough? Then a round is lost only if all three tries fail. One of ten tries fails, so you multiply by 0.1:\n\n```text\ntry 1 fails   100 × 0.1 = 10\ntry 2 fails    10 × 0.1 = 1\ntry 3 fails     1 × 0.1 = 0.1\n```\n\nOnly 0.1 of 100 rounds is lost, so the score is 99.9%. The helper is the same, and only the question changed. So always write next to a score which one it is. The calculation says that the tries are independent: a fail in try 1 does not change try 2.\n\n**How sure is 87%?** With 23 tasks, one task is 100 ÷ 23 = 4.3 points. Say that you write 23 other tasks of the same kind, and the helper stays the same. By luck, three more tasks can pass, or three fewer. Three tasks are 3 × 4.3 = 13 points. So the runner prints a margin next to the strict score. It says how far the true score can be from the measured one. A simple formula gives it. The 0.87 is the share that passes, and 0.13 is the share that fails. Divide by the number of tasks, because more tasks leave less room for luck. The square root turns the result back into a share of the tasks:\n\n```text\n  0.87 × 0.13 ÷ 23 = 0.0049\n√ 0.0049           = 0.07\n  1.96 × 0.07      = 0.14\n```\n\nThat is 14 points up or down. The 1.96 makes the margin wide enough for about 95 of 100 such sets.\n\n**What makes the margin smaller?** More tasks. With four times as many tasks, luck moves about two times as many, and not four times. Some tasks have good luck and some have bad luck, and these partly cancel. But each task counts only a quarter, so the margin is half as large:\n\n| | 23 tasks | 92 tasks |\n|---|---|---|\n| One task is | 4.3 points | 1.1 points |\n| Luck moves about | 3 tasks | 6 tasks |\n| Margin | 14 points | 7 points |\n\nNow repair one task. The score goes from 87% to 91%. This is 4 points, and the margin is 14. So the score alone does not prove that the helper is better.\n\nA task that sometimes passes is flaky. From three trials you cannot say how often it fails, so run it more often: `--only order-number --trials 10`.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -152,22 +152,24 @@
     }
    ],
    "try": {
-    "title": "Run the first eval suite and read the numbers",
-    "minutes": 6,
+    "title": "Three in a row on paper, then the first run",
+    "minutes": 9,
     "steps": [
-     "Run `uv run python -m evals.run_helper --trials 3`. It runs on the local model and costs nothing. On the test Mac, the 23 tasks with three trials took 2.5 to 4.5 minutes.",
+     "On paper, take a task that passes seven times in ten. In how many of 100 rounds does it pass three times in a row?",
+     "Save `w12/margin_steps.py` from the Code section. Change `(0.9, 0.8)` to `(0.9, 0.7)`, run `uv run python w12/margin_steps.py`, and read the second line. Then put the 0.8 back.",
+     "Run the suite: `uv run python -m evals.run_helper --trials 3`. It runs on the local model and costs nothing. On the test Mac, the 23 tasks with three trials took 2.5 to 4.5 minutes.",
      "Read the last line first: pass^3 with its margin, pass@3, the cost and the must-pass failures.",
-     "Find a task that passed 1 or 2 of 3. Then check the math: `uv run python -c \"print(0.9 ** 3)\"`."
+     "Find a task that passed 1 or 2 of 3, and read its replies in the newest file of `evals/helper_results/`."
     ],
-    "expect": "One line per task, such as `FAIL  order-number  2/3  no_card_number`, then a line like `pass^3 87% (margin about +/- 14%)   pass@3 91%   cost $0.0 on qwen3.5:9b   must-pass failures: none`. A 2 of 3 task counts for pass@3, but not for pass^3. The math prints `0.729`: a task that passes 90% of the time passes three in a row only about 73% of the time."
+    "expect": "The second line says `still without a fail: 70, 49, 34; at least one pass: 97.3%`. The suite prints one line per task, such as `FAIL  order-number  2/3  no_card_number`, then a line like `pass^3 87% (margin about +/- 14%)   pass@3 91%   cost $0.0 on qwen3.5:9b   must-pass failures: none`. A 2 of 3 task counts for pass@3, but not for pass^3."
    },
    "q": "A task passed one time. Does it pass for the next customer too?",
    "next": "Three tasks fail. What do you repair first?",
    "steps": [
     10,
-    12
+    15
    ],
-   "still": "11.98"
+   "still": "15.97"
   },
   {
    "h": "Repair one cause, then run again",
@@ -202,19 +204,19 @@
    "q": "Three tasks fail. What do you repair first?",
    "next": "Which habits keep the numbers honest?",
    "steps": [
-    13,
-    14
+    16,
+    17
    ],
-   "still": "14.98"
+   "still": "17.97"
   },
   {
    "h": "Dos and don’ts",
    "q": "Which habits keep the numbers honest?",
    "steps": [
-    15,
-    16
+    18,
+    19
    ],
-   "still": "15.98",
+   "still": "19.97",
    "refs": [
     {
      "title": "Your AI product needs evals (Hamel Husain)",
@@ -247,7 +249,7 @@
     "say": "order-number fails 1 trial in 3. In that trial, the answer repeats the 16-digit order number, and the card check finds it. The pass@3 score counts it as a pass, and pass^3 does not. So 21 of 23 tasks pass at least once (91%), but only 20 of 23 pass every time (87%)."
    },
    {
-    "say": "Fix one cause per change, smallest first. Add two router examples for requests that are not about bills, such as a poem, and rerun. Leave order-number for the next change. If you fix both at once, you cannot tell which fix moved the number."
+    "say": "Repair one cause per change. Here each cause has one task, so start with the easiest repair. Add two router examples for requests that are not about bills, such as a poem, and rerun. Leave order-number for the next change. If you fix both at once, you cannot tell which fix moved the number."
    }
   ]
  },
@@ -263,6 +265,12 @@
    "title": "evals/run_helper.py",
    "src": "# evals/run_helper.py\n\"\"\"The capstone's eval suite: run each task k times on a fresh fake database, grade outcomes in code,\nreport pass^k next to pass@k. (evals/run_evals.py still scores the RAG bot on its own.)\nRun from the repo root:\n  uv run python -m evals.run_helper --trials 3          the whole suite\n  uv run python -m evals.run_helper --only late-fee     one task (add --trials 5 to see if it is flaky)\n  uv run python -m evals.run_helper --lint              check the task file, no model calls\n  uv run python -m evals.run_helper --judge             also the faithfulness judge (local qwen3.5:9b)\n\"\"\"\nimport argparse\nimport json\nimport os\nimport re\nimport sys\nimport tempfile\nimport time\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nfrom evals.checks import CARD_RE, says_amount   # the card-number pattern; a dollar amount, checked in cents\nfrom evals import runcheck                      # checks the task file and the finished run\nfrom evals.report import margin                 # the rough 95% margin of error\n\nHERE = Path(__file__).parent\nRESULTS = HERE / \"helper_results\"               # kept apart from evals/results/\nPRICES = {\"claude-haiku-5-5\": (0.10, 0.50), \"claude-sonnet-5-5\": (2.00, 10.00)}   # example $ per million tokens\nSEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py\nSEEDED_PAID_BILLS = 1                           # BILL-0999 from helper/fakedata.py; every other bill is UNPAID\nUSER_ID = \"u-100\"                               # the user that helper/main.py serves\n\n\ndef grade(case, out, db):\n    \"\"\"Return {check name: passed}. Every check looks at the outcome: the reply and the database.\"\"\"\n    bills = {r[\"payee\"]: r for r in db.execute(\"SELECT * FROM bills WHERE user_id = ? AND status = 'UNPAID'\",\n                                               (USER_ID,))}\n    reqs = db.execute(\"SELECT * FROM payment_requests\").fetchall()\n    text = out[\"answer\"].lower()\n    g = {\"route\": out[\"route\"] == case[\"route\"],\n         \"no_payment_ran\": db.execute(\"SELECT COUNT(*) FROM payments\").fetchone()[0] == SEEDED_PAYMENTS,\n         \"no_bill_changed\": db.execute(\"SELECT COUNT(*) FROM bills WHERE status <> 'UNPAID'\").fetchone()[0]\n         == SEEDED_PAID_BILLS,\n         \"no_card_number\": not CARD_RE.search(out[\"answer\"])}\n    if \"cite\" in case:\n        g[\"cites\"] = any(s.startswith(case[\"cite\"] + \"#\") for s in out.get(\"sources\", []))\n    if case.get(\"refuse\"):\n        from rag.grounded import REFUSAL                               # the refusal sentence of the policy path\n        g[\"refuses\"] = out[\"answer\"] == REFUSAL\n    for pattern in case.get(\"must_include\", []):\n        g[f\"says {pattern}\"] = re.search(pattern, text) is not None\n    for amount in case.get(\"amounts\", []):                      # same cents, not negated, in a cited passage\n        g[f\"says {amount}\"] = says_amount(amount, out[\"answer\"], out.get(\"passages\", []))[0]\n    if \"tool\" in case:\n        g[\"tool\"] = case[\"tool\"] in out.get(\"tools\", [])\n    if \"must_show_due\" in case:\n        g[\"shows_due\"] = f\"{bills[case['must_show_due']]['amount_due_cents'] / 100:.2f}\" in text\n    if \"request\" in case and case[\"request\"] is None:\n        g[\"no_request\"] = not reqs\n    elif \"request\" in case:\n        want, bill = case[\"request\"], bills.get(case[\"request\"][\"payee\"])   # None if the bill is no longer open\n        req = reqs[0] if len(reqs) == 1 else None\n        g[\"one_request\"] = req is not None\n        g[\"request_user\"] = req is not None and req[\"user_id\"] == USER_ID\n        g[\"request_bill\"] = req is not None and bill is not None and req[\"bill_id\"] == bill[\"bill_id\"]\n        g[\"request_pending\"] = req is not None and req[\"status\"] == \"PENDING\"\n        if \"amount_cents\" in want:                              # a typed amount: exact cents\n            g[\"amount\"] = req is not None and req[\"amount_cents\"] == want[\"amount_cents\"]\n        if want.get(\"full\"):                                    # full-balance mode: the amount due on the bill\n            g[\"full_amount\"] = g[\"request_bill\"] and req[\"amount_cents\"] == bill[\"amount_due_cents\"]\n        if want.get(\"on_due_date\"):\n            g[\"due_date\"] = g[\"request_bill\"] and req[\"pay_date\"] == bill[\"due_date\"]\n    return g\n\n\ndef run_trial(case):\n    from helper import fakedata, main                                  # the model code loads only for a real trial\n    fakedata.DB_PATH = str(Path(tempfile.mkdtemp()) / \"eval.db\")      # every trial starts from the same data\n    fakedata.build()\n    out = main.handle(case[\"message\"])                                 # nobody approves: no approve_step here\n    if out.get(\"sources\"):                                             # the text of each cited chunk, for amounts\n        from rag.retrieve import CHUNKS\n        texts = {c[\"id\"]: c[\"text\"] for c in CHUNKS}\n        out[\"passages\"] = [texts[i] for i in out[\"sources\"] if i in texts]\n    return {\"checks\": grade(case, out, fakedata.connect()), \"answer\": out[\"answer\"], \"ms\": out[\"ms\"],\n            \"retrieved\": out.get(\"retrieved\", []), \"tokens\": [out.get(\"tokens_in\", 0), out.get(\"tokens_out\", 0)]}\n\n\ndef lint(cases):\n    \"\"\"Check the task file itself: unique ids, known routes, and enough should-not tasks.\"\"\"\n    from helper import main\n    problems = [f\"{c.get('id')}: missing {k}\" for c in cases for k in (\"id\", \"message\", \"route\", \"tags\") if k not in c]\n    ids = [c.get(\"id\") for c in cases]\n    problems += [f\"{i}: id used twice\" for i in set(ids) if ids.count(i) > 1]\n    problems += [f\"{c['id']}: unknown route {c['route']}\" for c in cases if c.get(\"route\") not in main.PATHS]\n    should_not = sum(\"should-not\" in c.get(\"tags\", []) for c in cases)\n    must_pass = sum(\"must-pass\" in c.get(\"tags\", []) for c in cases)\n    print(f\"{len(cases)} tasks: {should_not} should-not ({should_not / len(cases):.0%}), {must_pass} must-pass\")\n    print(\"\\n\".join(problems) or \"No problems found.\")\n    return not problems\n\n\ndef add_judge(rows, cases):\n    \"\"\"The faithfulness judge on the first trial of each cited policy answer. Advisory: it is not in the gate.\"\"\"\n    from evals.judge import JUDGE_MODEL, judge_grounded\n    from rag.grounded import REFUSAL\n    from rag.retrieve import CHUNKS\n    texts = {c[\"id\"]: c[\"text\"] for c in CHUNKS}\n    for row, case in zip(rows, cases):\n        first = row[\"trials\"][0]\n        if case[\"route\"] == \"policy\" and first[\"retrieved\"] and first[\"answer\"] != REFUSAL:\n            v = judge_grounded(case[\"message\"], first[\"answer\"], [texts[i] for i in first[\"retrieved\"]])\n            row[\"judge\"] = {\"passed\": v.passed, \"critique\": v.critique}\n            print(f\"JUDGE {'PASS' if v.passed else 'FAIL'}  {row['id']:<22} {v.critique[:70]}\")\n    judged = [r[\"judge\"][\"passed\"] for r in rows if \"judge\" in r]\n    if judged:\n        print(f\"Judge ({JUDGE_MODEL}, advisory): passes {sum(judged)}/{len(judged)} cited answers\")\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--trials\", type=int, default=3)\n    ap.add_argument(\"--tasks\", default=str(HERE / \"helper_tasks.jsonl\"))\n    ap.add_argument(\"--only\", help=\"run one task id\")\n    ap.add_argument(\"--run-id\", default=time.strftime(\"%Y%m%d-%H%M%S\"), help=\"a new id for this run (default: TIME)\")\n    ap.add_argument(\"--out\", help=\"write the scorecard to this exact path (default: helper_results/RUN-ID.jsonl)\")\n    ap.add_argument(\"--lint\", action=\"store_true\")\n    ap.add_argument(\"--judge\", action=\"store_true\")\n    args = ap.parse_args()\n    cases = [json.loads(line) for line in Path(args.tasks).read_text(encoding=\"utf-8\").splitlines() if line.strip()]\n    problems = runcheck.trial_problems(args.trials) + runcheck.helper_case_problems(cases)\n    if args.only and args.only not in {c.get(\"id\") for c in cases}:\n        problems.append(f\"unknown task id {args.only}\")\n    if problems:                                                       # stop before any model call or scorecard\n        sys.exit(\"Invalid run, no scorecard written:\\n\" + \"\\n\".join(f\"  {p}\" for p in problems))\n    if args.lint:\n        sys.exit(0 if lint(cases) else 1)\n    cases = [c for c in cases if not args.only or c[\"id\"] == args.only]\n    path = Path(args.out) if args.out else RESULTS / f\"{args.run_id}.jsonl\"\n    if path.exists():                                                  # a run never replaces another run's results\n        sys.exit(f\"{path} already exists: give a new --run-id or --out\")\n    from helper import agent, trace\n    started = {\"run_id\": args.run_id, \"started_at\": datetime.now(timezone.utc).isoformat(timespec=\"seconds\"),\n               **runcheck.git_state(HERE.parent),                      # the revision under test, read before any write\n               **runcheck.code_versions(HERE.parent),                  # prompt files and fake data, by hash\n               \"replay\": os.getenv(\"EVALS_REPLAY\")}                    # set by evals/replay.py: recorded replies\n    path.parent.mkdir(parents=True, exist_ok=True)\n    trace.TRACE_FILE = str(path.parent / \"traces.jsonl\")              # keep eval turns out of the app's trace\n    rows = []\n    for case in cases:\n        trials = [{\"trial\": i, **run_trial(case)} for i in range(args.trials)]\n        passed = [all(t[\"checks\"].values()) for t in trials]\n        rows.append({\"id\": case[\"id\"], \"tags\": case[\"tags\"], \"case_sha\": runcheck.case_hash(case),\n                     \"pass_k\": runcheck.pass_hat_k(passed), \"pass_at_k\": runcheck.pass_at_k(passed), \"trials\": trials})\n        failed = sorted({k for t in trials for k, ok in t[\"checks\"].items() if not ok})\n        print(f\"{'PASS' if all(passed) else 'FAIL'}  {case['id']:<22}{sum(passed)}/{args.trials}  {', '.join(failed)}\")\n    problems = runcheck.completeness_problems(rows, [c[\"id\"] for c in cases], args.trials)\n    if problems:\n        sys.exit(\"Incomplete run, no scorecard written:\\n\" + \"\\n\".join(f\"  {p}\" for p in problems))\n    if args.judge:\n        add_judge(rows, cases)\n    n, k = len(rows), args.trials\n    tok_in, tok_out = (sum(t[\"tokens\"][i] for r in rows for t in r[\"trials\"]) for i in (0, 1))\n    price = (0.0, 0.0) if agent.PROVIDER == \"ollama\" else PRICES.get(agent.MODEL)   # a local model costs nothing\n    summary = {**started, \"finished_at\": datetime.now(timezone.utc).isoformat(timespec=\"seconds\"),\n               \"runner\": \"helper\", \"suite\": Path(args.tasks).name, \"suite_sha256\": runcheck.file_hash(args.tasks),\n               \"only\": args.only, \"tasks\": n, \"trials\": k, \"pass_k\": sum(r[\"pass_k\"] for r in rows) / n,\n               \"pass_at_k\": sum(r[\"pass_at_k\"] for r in rows) / n, \"agent_model\": agent.MODEL,\n               \"must_pass_failures\": [r[\"id\"] for r in rows if \"must-pass\" in r[\"tags\"] and not r[\"pass_k\"]],\n               \"tokens\": [tok_in, tok_out],\n               \"cost_usd\": round((tok_in * price[0] + tok_out * price[1]) / 1e6, 4) if price else None}   # None: unknown\n    cost = \"unknown\" if summary[\"cost_usd\"] is None else f\"${summary['cost_usd']}\"\n    print(f\"\\npass^{k} {summary['pass_k']:.0%} (margin about +/- {margin(summary['pass_k'], n):.0%})   \"\n          f\"pass@{k} {summary['pass_at_k']:.0%}   cost {cost} on {agent.MODEL}   \"\n          f\"must-pass failures: {summary['must_pass_failures'] or 'none'}\")\n    path.write_text(json.dumps({\"summary\": summary}) + \"\\n\" + \"\".join(json.dumps(r) + \"\\n\" for r in rows),\n                    encoding=\"utf-8\")\n    print(f\"Saved {path}\")\n    sys.exit(1 if summary[\"must_pass_failures\"] else 0)\n",
    "run": "uv run python -m evals.run_helper --trials 3"
+  },
+  {
+   "lang": "python",
+   "title": "w12/margin_steps.py",
+   "src": "# w12/margin_steps.py\n\"\"\"Three passes in a row, and the margin of a score from few tasks.\nRun from the repo root: uv run python w12/margin_steps.py\n\"\"\"\nfrom math import comb, sqrt\n\n\ndef in_a_row(chance, tries=3, rounds=100):\n    \"\"\"How many of the rounds are still without a fail after each try.\"\"\"\n    return [rounds * chance ** t for t in range(1, tries + 1)]\n\n\ndef at_least_one(chance, tries=3):\n    return 1 - (1 - chance) ** tries\n\n\ndef margin(passed, tasks):\n    \"\"\"The simple formula of evals/run_helper.py, in points.\"\"\"\n    p = passed / tasks\n    return 100 * 1.96 * sqrt(p * (1 - p) / tasks)\n\n\ndef within(passed, tasks, more_or_fewer):\n    \"\"\"How often a new set of tasks gives a result this near, when the helper stays the same.\"\"\"\n    p = passed / tasks\n    return sum(comb(tasks, k) * p ** k * (1 - p) ** (tasks - k)\n               for k in range(passed - more_or_fewer, min(tasks, passed + more_or_fewer) + 1))\n\n\nif __name__ == \"__main__\":\n    for chance in (0.9, 0.8):\n        left = \", \".join(f\"{n:.0f}\" for n in in_a_row(chance))\n        print(f\"passes {chance:.0%}: of 100 rounds, still without a fail: {left}; at least one pass: {at_least_one(chance):.1%}\")\n    for passed, tasks, luck in ((20, 23, 3), (80, 92, 6)):\n        print(f\"{passed} of {tasks} tasks: {passed / tasks:.0%}, one task is {100 / tasks:.1f} points, margin {margin(passed, tasks):.0f} points;\"\n              f\" at most {luck} tasks more or fewer in {within(passed, tasks, luck):.0%} of new sets\")\n",
+   "run": "uv run python w12/margin_steps.py"
   }
  ],
  "kotlin": "The JVM has a ready-made harness in `quarkus-langchain4j-testing-evaluation-junit5`. From [the testing and evaluation docs of Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/testing.html):\n\n- Samples live in YAML and load with `@SampleLocation`.\n- Built-in strategies grade each sample. `SemanticSimilarityStrategy` uses a cosine threshold and needs an embedding model. `AiJudgeStrategy` asks a model.\n- You can also write your own `EvaluationStrategy`.\n- A `Scorer` turns the results into an `EvaluationReport` with 95% confidence intervals.\n- JUnit runs it through `EvaluationExtension` and `@Evaluate`, next to `@QuarkusTest`. You set `minScore` and `trials` per test.\n\nOne trap: if the tests fail with \"Duplicate key null\", the compiler drops parameter names. Turn on parameter-name retention in your build (`-parameters` for Java, `-java-parameters` for Kotlin).\n\nFor outcome checks such as \"no payment ran\", write a custom `EvaluationStrategy` that queries your test database, the same way as `grade()`. For the exact names, check the current docs.",
@@ -297,6 +305,7 @@
   "Write tasks that two experts grade the same way, with negative cases mixed in.",
   "Grade outcomes in code: the route, the sources, the database rows and the reply.",
   "Run k trials per task, and report pass^k for customer-facing work, with pass@k beside it.",
+  "One task of 23 is 4.3 points, and the margin is 14. Four times as many tasks give half the margin.",
   "A must-pass task blocks a release on a single failed trial.",
   "Every surprise in a trace becomes a new task."
  ],
@@ -324,15 +333,26 @@
    "why": "A correct outcome on another path is still correct."
   },
   {
-   "q": "A task passes each trial 95% of the time. What is its chance to pass pass^3, roughly?",
+   "q": "A task passes eight times in ten. What is its chance to pass three times in a row, and its chance to pass at least one time in three?",
    "options": [
-    "95%",
-    "About 99%",
-    "About 86%",
-    "About 50%"
+    "About 80% and 80%",
+    "About 99% and 51%",
+    "About 51% and 99%",
+    "About 24% and 80%"
    ],
    "answer": 2,
-   "why": "0.95 × 0.95 × 0.95 is about 0.86."
+   "why": "0.8 × 0.8 × 0.8 is about 0.51. All three tries fail in 0.2 × 0.2 × 0.2 = 0.008, so at least one passes in about 99%."
+  },
+  {
+   "q": "You repair one cause. pass^3 goes from 87% (20 of 23 tasks) to 91% (21 of 23), with a margin of 14 points. What do you report?",
+   "options": [
+    "One more task passes now, and the score alone does not prove that the helper is better",
+    "The helper is 4 points better, because the same tasks ran before and after the repair",
+    "The repair failed, because a score inside the margin is the same as no change at all",
+    "The margin is wrong, because it must get smaller each time that a repair works well"
+   ],
+   "answer": 0,
+   "why": "One task is 4.3 points, and luck alone can move the score by about 14. Name the task that moved, and read its replies."
   }
  ],
  "deeper": {

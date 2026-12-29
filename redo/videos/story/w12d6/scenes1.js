@@ -70,7 +70,7 @@
 
   // step 8: what is there after one trial
   S[8] = function () {
-    var s = '', P = { x: 640, y: 236, rx: -12, ry: -4 }, W = 226, N = [['a', 'Route', 'violet', '@route', 2, 'account'], ['b', 'Reply', 'sky', '@reply', 2, 'the right page'], ['c', '1 request', 'slate', '@one', 4, 'waits for a yes'], ['e', '0 payments', 'mint', '@no', 5, 'nobody said yes']], pos = function (i) { return v.on(P, { x: (i - 1.5) * (W + 12), y: 6, z: -28 }); };
+    var s = '', P = { x: 640, y: 236, rx: -12, ry: -4 }, W = 226, N = [['a', 'Route', 'violet', '@route', 2, 'as in the task'], ['b', 'Reply', 'sky', '@reply', 2, 'the right page'], ['c', '1 request', 'slate', '@one', 4, 'waits for a yes'], ['e', '0 payments', 'mint', '@no', 5, 'nobody said yes']], pos = function (i) { return v.on(P, { x: (i - 1.5) * (W + 12), y: 6, z: -28 }); };
     s += w.txt(130, 118, 'After one trial', { on: 1, wait: '@after' }, B) + v.scene(v.shade('h8f', 900, 80, .14) + v.glass('h8w', 1010, 176, '', { d: 88, r: 34, e: 10 }) + N.map(function (n) { return v.solid('h8' + n[0], n[1], W, 104, n[2], { d: 46, fs: 30, r: 16, sub: n[5] }); }).join(''), { on: 0 }, 'h8z', [2600, '50% 40%']);
     s += N.map(function (n, i) { return w.ok(290 + i * 240, 364, { on: n[4], wait: L(n[4], n[3], 500) }); }).join('') + w.ltag('The database', 640, 398, { on: 3, now: ['3@database'], wait: '@database' });
     var X = 96, Z = 700, f = C.f, q = C.s, T = [[q('"route"') + ': out[' + q('"route"') + '] == case[' + q('"route"') + '],', 2, '@route', ['2@route']], [q('"one_request"') + ': ' + f('len') + '(reqs) == 1,', 4, '@one', ['4@one', '4@cents']], [q('"no_payment_ran"') + ': payments == before,', 5, '@payment', ['5@payment']]];

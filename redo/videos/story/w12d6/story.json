@@ -25,7 +25,9 @@
  ],
  "limits": [
   "A driver learns with each try. The model does not: it can fail with no cause that you can see. Step 5 says it.",
-  "The labels and groups in steps 2 and 3 are examples. The scores are from one real run with a small local model."
+  "The labels and groups in steps 2 and 3 are examples. The scores are from one real run with a small local model.",
+  "The task of steps 12 and 13, which passes nine times in ten, is an example (labs/w12/margin_steps.py). The sums say that each try is independent.",
+  "The other set of tasks in step 14 is an example: with the same helper, a new set is at most three tasks away in about 98 of 100 cases."
  ],
  "poster": "10.3",
  "say": {},
@@ -162,20 +164,86 @@
    ]
   },
   {
-   "title": "How sure is this number?",
-   "picture": "Three solid blocks with ninety percent each, and what is left after three in a row. Then the margin of the score.",
+   "title": "Three passes in a row",
+   "picture": "One hundred small tiles, one for each round. After try one, 10 turn to clay and 90 stay. After try two, 81 stay. After try three, 73 stay.",
    "lines": [
     "How hard is it to pass three times in a row? Look at an example.",
     "Take a task that passes nine times in ten.",
-    "Three passes in a row then happen only about seventy-three times in a hundred.",
-    "And twenty-three tasks are a small set. So the program prints a margin: how far it can be off.",
+    "Now run this task in one hundred rounds, with three tries in each round.",
+    "Try one passes in ninety rounds. The other ten rounds are already lost.",
+    "Try two passes in nine of ten of these ninety. That is eighty-one rounds.",
+    "Try three passes in nine of ten of these eighty-one. About seventy-three are left.",
+    "So a task that looks good in one try is not so good for three customers in a row."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.9,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "The same task, two questions",
+   "picture": "The same hundred tiles for the other question. After try one, 10 rounds have no pass. After try two, 1. After try three, not one is left. Two numbers beside each other: 73 and almost 100.",
+   "lines": [
+    "Now take the first question for the same task: is one pass in three enough?",
+    "This goes wrong only if all three tries fail.",
+    "Try one fails in ten of the one hundred rounds. In how many of them does try two fail too?",
+    "One of ten, so only one round is left. And in this round, try three will probably pass.",
+    "So the same task gets almost one hundred percent here, and seventy-three with the strict question.",
+    "The helper is the same. Only the question changed. So always say which score you report."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 1.7,
+    "4": 0.9,
+    "5": 0.9
+   }
+  },
+  {
+   "title": "How sure is this number?",
+   "picture": "Twenty-three tiles, 20 green and 3 clay: 87 percent. One tile is about 4 points. Then a second set of 23 tiles with 17 green ones, and a third set with all 23 green. Below, the margin: 14 points up or down.",
+   "lines": [
+    "Now look at the score itself. Kate has twenty-three tasks, and twenty of them pass each time.",
+    "Which share is this? Divide twenty by twenty-three: it is eighty-seven percent. And what is one task worth? One divided by twenty-three is about four points.",
+    "Now say that Kate writes twenty-three other tasks of the same kind. The helper does not change.",
+    "By luck, three more can pass, or three fewer. Three tasks are thirteen points.",
+    "So the program prints a margin: how far the score can be off.",
     "Here it is about fourteen points up or down. So one point more is not yet a success."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "What makes the margin smaller?",
+   "picture": "Two scales side by side. 23 tasks: one task is 4 points, margin 14. 92 tasks: one task is 1 point, margin 7. The mark of 91 percent stands inside the first margin.",
+   "lines": [
+    "What makes the margin smaller? More tasks. Take four times as many: ninety-two.",
+    "Now one task is worth only about one point.",
+    "Before, luck moved three tasks. Does it move twelve now? No. Good luck and bad luck partly cancel, so it moves only about six.",
+    "But each one counts less, so the margin is only about seven points.",
+    "So four times as many tasks give only half the margin.",
+    "And if Kate repairs one task, her score goes from eighty-seven to ninety-one percent.",
+    "Is this a success? With this margin, she cannot say it yet."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.5
+   }
   },
   {
    "title": "Read the result, then repair one thing",
    "picture": "The terminal with the real result, and the three causes next to it.",
    "lines": [
+    "This command runs all twenty-three tasks, three times each.",
     "Kate reads the result from the bottom. No task that must pass has failed. This is good.",
     "Then she looks at the two tasks that failed each time. One asked for a poem: a wrong route.",
     "One asked about Bitcoin. The reply said no, but the check wants one exact sentence.",
@@ -241,13 +309,13 @@
    2,
    3,
    6,
-   13
+   16
   ],
   "when": [
-   14
+   17
   ],
   "dos": [
-   15
+   18
   ],
   "where": [
    6,
@@ -261,12 +329,16 @@
    ],
    "why three trials": [
     10,
-    11,
-    12
+    13
+   ],
+   "how sure a score is": [
+    14,
+    15
    ],
    "when the helper must not act": [
     7
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }

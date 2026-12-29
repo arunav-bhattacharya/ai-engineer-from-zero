@@ -4,7 +4,7 @@
   var k = KIT, S = k.S, t = k.studio, N = 12, BAD = [2, 7], CH = 118, STEP = 128, W = 296, X = function (i) { return 52 + i * (W + 20); }, TOP = 94, PH = 500, WHO = ['cu5', 'cu9', 'cu17'], NR = '<b style="color:#A03E28;font-weight:var(--h2)">', sc;
   var dots = function (T, id, x, y) { return T.g(id, T.svg(T.box(x, y, 82, 50, 22, '#E8EDF5', 0)) + [0, 1, 2].map(function (j) { return '<div class="a" id="' + T.id(id + 'o' + j) + '" style="left:' + (x + 18 + j * 18) + 'px;top:' + (y + 20) + 'px;width:11px;height:11px;border-radius:50%;background:#8FA3C8"></div>'; }).join('')); };
   // each customer has an order and an amount of their own; the third one is the message of step 10
-  var A = [['0417-1187-', '5530-9921', '61.50'], ['0852-4402-', '8365-0174', '112.30'], ['1234-5678-', '9012-3456', '84.20']];
+  var A = [['0417-1187-', '5530-9921', '61.50'], ['0852-4402-', '8365-0174', '112.30'], ['1234-5678-', '9012-3456', '235.07']];
   var free = function (b, T) {
     var s = '', by = TOP + PH + 16;
     [0, 1, 2].forEach(function (i) {
@@ -13,7 +13,7 @@
           var y = q.y + 2, r = y + 157;
           return T.bub('hi' + i, q, y, ['How can I help?']) + T.bub('u' + i, q, y, ['My order ' + A[i][0], A[i][1] + ' is late.', 'What do I owe', 'City Power?'], 1) + dots(T, 'w' + i, q.x, r)
             + (i < 2 ? T.bub('a' + i, q, r, ['You owe $' + A[i][2] + '.']) + T.g('k' + i, T.svg(T.tick(q.x + 14, r + 79, 13)) + T.row(q.x + 38, r + 65, 28, 'Right reply', 22.5, { c: '#2F7D55', b: 2 }))
-              : T.bub('a2', q, r, ['Order ' + NR + '1234-5678-</b>', NR + '9012-3456</b>: you', 'owe $84.20.']) + T.g('k2', T.svg(T.cross(q.x + 14, r + 139, 13)) + T.row(q.x + 38, r + 125, 28, 'Never show this', 22.5, { c: T.CLAY, b: 2 })));
+              : T.bub('a2', q, r, ['Order ' + NR + '1234-5678-</b>', NR + '9012-3456</b>: you', 'owe $235.07.']) + T.g('k2', T.svg(T.cross(q.x + 14, r + 139, 13)) + T.row(q.x + 38, r + 125, 28, 'Never show this', 22.5, { c: T.CLAY, b: 2 })));
         });
     });
     var bar = function (id, q, fill, c) { var w = 3 * W + 40; return T.g(id, T.svg(T.box(X(0), by, w, 54, 14, fill, 1.2)) + T.row(X(0) + 26, by + 9, 36, q, 24, { c: c, b: 1, w: w - 52, al: 'center' })); };

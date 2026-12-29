@@ -180,89 +180,155 @@ The difference is one task: the order number.
 00:05:01.747 --> 00:05:06.171
 A customer gets only one try. So for customers, Kate reports the strict score.
 
-00:05:08.371 --> 00:05:12.119
+00:05:08.371 --> 00:05:12.281
 How hard is it to pass three times in a row? Look at an example.
 
-00:05:12.819 --> 00:05:16.202
+00:05:12.981 --> 00:05:15.906
 Take a task that passes nine times in ten.
 
-00:05:16.902 --> 00:05:21.166
-Three passes in a row then happen only about seventy-three times in a hundred.
+00:05:16.606 --> 00:05:20.896
+Now run this task in one hundred rounds, with three tries in each round.
 
-00:05:21.866 --> 00:05:27.290
-And twenty-three tasks are a small set. So the program prints a margin: how far it can be off.
+00:05:21.996 --> 00:05:26.491
+Try one passes in ninety rounds. The other ten rounds are already lost.
 
-00:05:27.990 --> 00:05:33.683
+00:05:27.991 --> 00:05:33.032
+Try two passes in nine of ten of these ninety. That is eighty-one rounds.
+
+00:05:34.632 --> 00:05:39.386
+Try three passes in nine of ten of these eighty-one. About seventy-three are left.
+
+00:05:41.086 --> 00:05:45.115
+So a task that looks good in one try is not so good for three customers in a row.
+
+00:05:47.315 --> 00:05:51.701
+Now take the first question for the same task: is one pass in three enough?
+
+00:05:52.401 --> 00:05:55.173
+This goes wrong only if all three tries fail.
+
+00:05:56.273 --> 00:06:01.578
+Try one fails in ten of the one hundred rounds. In how many of them does try two fail too?
+
+00:06:03.978 --> 00:06:09.379
+One of ten, so only one round is left. And in this round, try three will probably pass.
+
+00:06:10.979 --> 00:06:16.397
+So the same task gets almost one hundred percent here, and seventy-three with the strict question.
+
+00:06:17.997 --> 00:06:22.971
+The helper is the same. Only the question changed. So always say which score you report.
+
+00:06:25.171 --> 00:06:30.844
+Now look at the score itself. Kate has twenty-three tasks, and twenty of them pass each time.
+
+00:06:31.544 --> 00:06:42.102
+Which share is this? Divide twenty by twenty-three: it is eighty-seven percent. And what is one task worth? One divided by twenty-three is about four points.
+
+00:06:43.402 --> 00:06:49.303
+Now say that Kate writes twenty-three other tasks of the same kind. The helper does not change.
+
+00:06:50.403 --> 00:06:55.377
+By luck, three more can pass, or three fewer. Three tasks are thirteen points.
+
+00:06:56.877 --> 00:06:59.861
+So the program prints a margin: how far the score can be off.
+
+00:07:00.961 --> 00:07:05.842
 Here it is about fourteen points up or down. So one point more is not yet a success.
 
-00:05:35.883 --> 00:05:41.143
+00:07:08.042 --> 00:07:13.071
+What makes the margin smaller? More tasks. Take four times as many: ninety-two.
+
+00:07:14.271 --> 00:07:16.883
+Now one task is worth only about one point.
+
+00:07:18.083 --> 00:07:26.343
+Before, luck moved three tasks. Does it move twelve now? No. Good luck and bad luck partly cancel, so it moves only about six.
+
+00:07:27.443 --> 00:07:30.771
+But each one counts less, so the margin is only about seven points.
+
+00:07:32.271 --> 00:07:35.161
+So four times as many tasks give only half the margin.
+
+00:07:36.461 --> 00:07:40.721
+And if Kate repairs one task, her score goes from eighty-seven to ninety-one percent.
+
+00:07:41.921 --> 00:07:44.602
+Is this a success? With this margin, she cannot say it yet.
+
+00:07:46.802 --> 00:07:50.150
+This command runs all twenty-three tasks, three times each.
+
+00:07:50.850 --> 00:07:55.815
 Kate reads the result from the bottom. No task that must pass has failed. This is good.
 
-00:05:41.843 --> 00:05:46.920
+00:07:56.515 --> 00:08:01.258
 Then she looks at the two tasks that failed each time. One asked for a poem: a wrong route.
 
-00:05:47.620 --> 00:05:52.952
+00:08:01.958 --> 00:08:06.715
 One asked about Bitcoin. The reply said no, but the check wants one exact sentence.
 
-00:05:53.652 --> 00:05:59.154
+00:08:07.415 --> 00:08:12.981
 Here, the check can be wrong, not the helper. So she reads the reply before she changes code.
 
-00:05:59.854 --> 00:06:04.259
+00:08:13.681 --> 00:08:18.645
 And she repairs only one cause, then she runs again. So she sees which change helped.
 
-00:06:06.459 --> 00:06:08.170
+00:08:20.845 --> 00:08:22.557
 When does Kate run her evals?
 
-00:06:08.870 --> 00:06:14.274
+00:08:23.257 --> 00:08:28.660
 On each change, only the eight tasks that must pass. Code grades them, so this is fast.
 
-00:06:14.974 --> 00:06:19.245
+00:08:29.360 --> 00:08:33.632
 Each night, all tasks with three trials, and she keeps the result to compare.
 
-00:06:19.945 --> 00:06:25.027
+00:08:34.332 --> 00:08:39.414
 Each week, a person reads some real conversations. Tests find only what you thought of.
 
-00:06:25.727 --> 00:06:27.799
+00:08:40.114 --> 00:08:42.185
 Each surprise becomes a new task.
 
-00:06:28.499 --> 00:06:33.557
+00:08:42.885 --> 00:08:47.943
 If you only try an idea for a day, you do not need all this. Read ten replies yourself.
 
-00:06:35.757 --> 00:06:38.159
+00:08:50.143 --> 00:08:52.545
 Do take your tasks from real failures.
 
-00:06:38.859 --> 00:06:42.310
+00:08:53.245 --> 00:08:56.697
 Do write down the right result, so that two people agree.
 
-00:06:43.010 --> 00:06:46.983
+00:08:57.397 --> 00:09:01.369
 Do run each task three times, and report the strict score.
 
-00:06:47.683 --> 00:06:50.619
+00:09:02.069 --> 00:09:05.006
 Do add tasks where the helper must not act.
 
-00:06:51.319 --> 00:06:53.613
+00:09:05.706 --> 00:09:08.000
 Do not grade the way. Grade the result.
 
-00:06:54.313 --> 00:06:56.564
+00:09:08.700 --> 00:09:10.950
 Do not keep the database from the last trial.
 
-00:06:57.264 --> 00:07:01.023
+00:09:11.650 --> 00:09:15.410
 And do not trust a judge model before you compare it with your own labels.
 
-00:07:03.223 --> 00:07:05.072
+00:09:17.610 --> 00:09:19.458
 Look at the whole picture one more time.
 
-00:07:05.772 --> 00:07:10.100
+00:09:20.158 --> 00:09:24.487
 Real replies show you the failures, and each failure becomes a task.
 
-00:07:10.800 --> 00:07:15.745
+00:09:25.187 --> 00:09:30.131
 Each task runs three times. Code looks at the result, and you get a score with a margin.
 
-00:07:16.445 --> 00:07:19.698
+00:09:30.831 --> 00:09:34.084
 Now run the evals of this lesson, with three trials.
 
-00:07:20.398 --> 00:07:24.037
+00:09:34.784 --> 00:09:38.423
 Find a task that passes only one or two times, and read its replies.
 
-00:07:24.737 --> 00:07:28.644
+00:09:39.123 --> 00:09:43.030
 Then repair one cause, run again, and write down both scores.
