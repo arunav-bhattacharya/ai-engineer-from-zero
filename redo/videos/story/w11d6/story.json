@@ -24,10 +24,11 @@
   ]
  ],
  "limits": [
-  "The person at the counter says that the print is too small. The model writes a number, and nothing warns you. Step 5 says it.",
-  "The counts come from the drawn bill of the lab and one local model. The limit of the size is different for other photos and models."
+  "The person at the counter says that the print is too small. The model writes a number, and nothing warns you. Step 6 says it.",
+  "The counts come from the drawn bill of the lab and one local model. The limit of the size is different for other photos and models.",
+  "The height of the digits in step 10 comes from the drawn bill (labs/w11/digit_size.py): 30 pixels at a width of 900. The three and five rows are the smallest drawing of a nine, and other fonts need more. A real photo with noise needs more pixels too."
  ],
- "poster": "3.5",
+ "poster": "4.5",
  "say": {
   "JSON": "J S O N"
  },
@@ -68,9 +69,31 @@
     "A language model reads tokens, small units of input, and you pay for each one.",
     "A photo has no words. So a part of the model cuts it into small squares.",
     "It turns each square into a list of numbers, and that is one token.",
-    "For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high.",
-    "So a photo of one thousand by one thousand pixels costs about one thousand three hundred tokens."
+    "For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high."
    ]
+  },
+  {
+   "title": "What does one photo cost?",
+   "picture": "A photo of 1,000 x 1,000 pixels. One row fills with squares: 1,000 / 28 = 35.7, and the last square stands half outside, so 36. Then 36 rows: about 1,300 tokens. Beside it the photo with 500 x 500 pixels: 18 x 18 = 324, a quarter.",
+   "lines": [
+    "You can calculate the price before you send a photo. Take one thousand by one thousand pixels.",
+    "How many squares fit into one row? Divide its length by the side of a square: one thousand divided by twenty-eight is thirty-five point seven.",
+    "A part of a square costs a full token. So one row has thirty-six squares.",
+    "The photo is as high as it is wide, so it also has thirty-six rows. Multiply the two.",
+    "So a photo of one thousand by one thousand pixels costs about one thousand three hundred tokens.",
+    "Now make the photo half as wide and half as high. Does it cost one half?",
+    "One row has eighteen squares now, and only eighteen rows are left.",
+    "So it costs three hundred twenty-four tokens. That is one quarter, because both sides got shorter."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "4": 0.5,
+    "5": 0.9,
+    "6": 1.8,
+    "7": 0.5,
+    "8": 1.0
+   }
   },
   {
    "title": "A poster on many sheets",
@@ -129,9 +152,34 @@
    ]
   },
   {
-   "title": "A wrong amount looks right",
-   "picture": "The terminal with the real answers at one hundred pixels, and the check of the form that finds nothing.",
+   "title": "Why does it break so suddenly?",
+   "picture": "One digit of the bill, very large, on a grid of pixels. At 900 pixels: 30 rows. At 150: 5 rows, a 9 with a ring and a tail. At 100: 3 rows, and the 0 and the 9 beside each other look almost the same, red sign.",
    "lines": [
+    "Why does it break so suddenly? Look at one digit of the bill.",
+    "The bill of our test is nine hundred pixels wide. One digit on it is thirty pixels high.",
+    "One hundred and fifty pixels is six times smaller. So the digit is only five pixels high.",
+    "At one hundred pixels, it is nine times smaller. How high is the digit now?",
+    "Only about three pixels. Can you draw a nine with three rows?",
+    "A nine has a ring and a tail. The ring needs three rows: its top, its hole and its bottom.",
+    "The tail needs two more. So five rows are enough for a nine, but three rows are not.",
+    "With three rows, a zero and a nine look almost the same. So the model guesses.",
+    "So look at the height of the smallest digit, and not only at the width of the photo."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.7,
+    "4": 1.8,
+    "5": 1.5,
+    "6": 0.6,
+    "7": 0.7,
+    "8": 0.8
+   }
+  },
+  {
+   "title": "A wrong amount looks right",
+   "picture": "The terminal with the command MAX_EDGE=100, the real answers at one hundred pixels, and the check of the form that finds nothing.",
+   "lines": [
+    "In this command, max edge is one hundred. So the photo becomes one hundred pixels wide.",
     "Look at the nine wrong answers. One of them says eighty-four dollars and twenty-nine cents.",
     "Each one is good JSON with a number. No answer is null, although the question asks for it.",
     "So a check of the form finds nothing.",
@@ -236,40 +284,45 @@
    1
   ],
   "analogy": [
-   4,
-   5
+   5,
+   6
   ],
   "job": [
    2,
-   8,
    9,
-   10,
-   13
-  ],
-  "when": [
+   11,
+   12,
    15
   ],
+  "when": [
+   17
+  ],
   "dos": [
-   16
+   18
   ],
   "where": [
-   7,
-   10,
-   11
+   8,
+   12,
+   13
   ],
   "hard": {
    "how a model sees a photo": [
     3,
-    6
+    7
    ],
-   "a wrong value in the right form": [
-    8,
-    9,
+   "why half the size is a quarter of the price": [
+    4
+   ],
+   "why a small photo breaks suddenly": [
     10
    ],
+   "a wrong value in the right form": [
+    9,
+    12
+   ],
    "card numbers in a call": [
-    12,
-    13
+    14,
+    15
    ]
   }
  },
@@ -278,5 +331,6 @@
   "nothing",
   "something",
   "thing"
- ]
+ ],
+ "terminal": "zsh"
 }

@@ -3,7 +3,7 @@
  "title": "Images and audio as input",
  "form": "one-video",
  "lead": "A customer sends a photo of a bill. The app makes it very small, the model misreads one digit, and the app pays a wrong amount. In this lesson, you read photos and calls, and you check each value.",
- "minutes": 55,
+ "minutes": 65,
  "goal": "By the end, you can read a bill image with a local model, check each value, and turn a call into masked text.",
  "guess": {
   "q": "You shrink the fake bill to 100 pixels wide and ask the local vision model for the amount due. The bill shows $84.20. What comes back?",
@@ -42,7 +42,7 @@
   {
    "h": "A photo becomes tokens",
    "q": "A customer sends a photo of a bill. What does the model see?",
-   "body": "It sees tokens, and you pay for each one. A phone photo of a paper bill has 4032 by 3024 pixels, and the app must turn it into the right amount, $84.20. A vision encoder, a part of the model, makes the tokens in three steps:\n\n1. Cut the image into small squares, called patches.\n2. Turn each patch into a vector: a list of numbers, like the vector of a text token.\n3. Pass the vectors to the language model, next to the tokens of your text.\n\nA 28 by 28 patch of colour pixels is 28 × 28 × 3 = 2,352 numbers. Learned weights turn them into one vector of the size that the language model reads. Those weights come from training on images with paired text.\n\nFor Claude, each patch is 28 by 28 pixels and costs one token. [The vision docs of Claude](https://platform.claude.com/docs/en/build-with-claude/vision) give the formula: tokens = ⌈width / 28⌉ × ⌈height / 28⌉, with each division rounded up. A 1000 by 1000 image costs 36 × 36 = 1,296 tokens.\n\nA big image shrinks first, and it keeps its shape. The limits depend on the model:\n\n- Standard tier: a long edge of 1,568 pixels and 1,568 tokens at most.\n- High-resolution tier, for Claude 4.7 and later models: 2,576 pixels and 4,784 tokens at most.\n\nThe Claude 5.5 models of the course use the high-resolution tier. There, this photo shrinks to 2212 by 1659 and costs 4,740 tokens. On a standard-tier model, it costs 1,564 tokens.\n\nEach model has its own patch size, so count the tokens of your model. On our test Mac, `qwen3.5:4b` counted 506 tokens for the 900 by 560 fake bill: about one token for each 32 by 32 pixels. A 4032 by 3024 photo of the bill counted 11,846 tokens.",
+   "body": "It sees tokens, and you pay for each one. A phone photo of a paper bill has 4032 by 3024 pixels, and the app must turn it into the right amount, $84.20. A vision encoder, a part of the model, makes the tokens in three steps:\n\n1. Cut the image into small squares, called patches.\n2. Turn each patch into a vector: a list of numbers, like the vector of a text token.\n3. Pass the vectors to the language model, next to the tokens of your text.\n\nA 28 by 28 patch of colour pixels is 28 × 28 × 3 = 2,352 numbers. Learned weights turn them into one vector of the size that the language model reads. Those weights come from training on images with paired text.\n\nFor Claude, each patch is 28 by 28 pixels and costs one token. [The vision docs of Claude](https://platform.claude.com/docs/en/build-with-claude/vision) give the formula: tokens = ⌈width / 28⌉ × ⌈height / 28⌉, with each division rounded up.\n\n**The price by hand.** Take a photo of 1,000 by 1,000 pixels:\n\n```text\none row  1,000 ÷ 28 = 35.7  →  36\nrows     1,000 ÷ 28 = 35.7  →  36\ntokens       36 × 36 = 1,296\n```\n\nA part of a square costs a full token, so you round up. Now make both sides half as long. 500 ÷ 28 is 17.9, so there are 18 squares in a row and 18 rows. That is 18 × 18 = 324 tokens, one quarter of the price. Both sides are half as long, and half of a half is a quarter.\n\nA big image shrinks first, and it keeps its shape. The limits depend on the model:\n\n- Standard tier: a long edge of 1,568 pixels and 1,568 tokens at most.\n- High-resolution tier, for Claude 4.7 and later models: 2,576 pixels and 4,784 tokens at most.\n\nThe Claude 5.5 models of the course use the high-resolution tier. There, this photo shrinks to 2212 by 1659 and costs 4,740 tokens. On a standard-tier model, it costs 1,564 tokens.\n\nEach model has its own patch size, so count the tokens of your model. On our test Mac, `qwen3.5:4b` counted 506 tokens for the 900 by 560 fake bill: about one token for each 32 by 32 pixels. A 4032 by 3024 photo of the bill counted 11,846 tokens.",
    "refs": [
     {
      "title": "Vision (Claude docs)",
@@ -61,28 +61,30 @@
     }
    ],
    "try": {
-    "title": "Price one of your own screenshots",
-    "minutes": 4,
+    "title": "Price a photo before you send it",
+    "minutes": 6,
     "steps": [
+     "On paper, calculate the tokens for 700 by 500 pixels. Then do it again for 701 by 500.",
+     "Save `w11/image_tokens.py` from [The code](#code). Run `uv run python w11/image_tokens.py 700 500`, and then `uv run python w11/image_tokens.py 701 500`.",
      "Take a screenshot with Cmd+Shift+4. The file goes to your Desktop.",
      "Read its size: `sips -g pixelWidth -g pixelHeight ~/Desktop/Screenshot*.png | tail -2`.",
      "Run `uv run python w11/image_tokens.py <width> <height>` with your two numbers."
     ],
-    "expect": "Two lines, one for each tier. A full Retina screenshot of 2880 by 1800 gives `sent as 1388x868, 1,550 tokens` on the standard tier and `sent as 2419x1512, 4,698 tokens` on the high-resolution tier. The script makes no model call, so the numbers are the same on each Mac."
+    "expect": "700 ÷ 28 is exactly 25, so the first photo costs 25 × 18 = 450 tokens. With one more pixel, a row needs 26 squares, so the second photo costs 26 × 18 = 468 tokens. For each photo, the script prints two lines, one for each tier. A full Retina screenshot of 2880 by 1800 gives `sent as 1388x868, 1,550 tokens` on the standard tier and `sent as 2419x1512, 4,698 tokens` on the high-resolution tier. The script makes no model call, so the numbers are the same on each Mac."
    },
    "fig": {
     "id": "patch",
     "title": "A phone photo shrinks to fit the tier, and its 79 × 60 patches cost 4,740 tokens",
     "lead": "One 4032 × 3024 photo on a Claude 5.5 model, from the file to the bill.",
     "caption": "Source: the formula and the limits of the vision docs of Claude, computed with `w11/image_tokens.py`. The same photo costs 1,564 tokens on a standard-tier model.",
-    "why": "the two sizes of the photo and the number of squares; the film shows only the price"
+    "why": "the two sizes of the photo and the number of squares; the video shows only the price"
    },
    "next": "How do you send the photo with a question?",
    "steps": [
     1,
-    6
+    7
    ],
-   "still": "6.98"
+   "still": "7.97"
   },
   {
    "h": "First the image, then ask",
@@ -109,6 +111,7 @@
     "title": "Caption the fake bill, then read it",
     "minutes": 4,
     "steps": [
+     "Save `w11/make_bill.py` and `w11/read_bill.py` from [The code](#code).",
      "Run `uv run python w11/make_bill.py`, then `open w11/bill.png`.",
      "Run `ollama run qwen3.5:4b --think=false ./w11/bill.png \"Describe this image in one sentence.\" </dev/null`.",
      "Run `uv run python w11/read_bill.py w11/bill.png`."
@@ -117,15 +120,15 @@
    },
    "next": "How small can the photo be?",
    "steps": [
-    7,
-    7
+    8,
+    8
    ],
-   "still": "7.98"
+   "still": "8.97"
   },
   {
    "h": "A small photo fails quietly",
    "q": "How small can the photo be?",
-   "body": "We tested two pictures: a phone photo of the bill on a desk, 4032 by 3024 pixels, and the drawn bill of `make_bill.py`, 900 by 560.\n\n**The phone photo.** A long edge of 1000 pixels was enough, and it was fast. Shrink an image before you send it, because the wait grows faster than the tokens. We put the fake bill on a desk in a 4032 by 3024 photo, and sent it to `qwen3.5:4b` at four sizes. Each run used a new image, so no cache helped:\n\n| Long edge | Tokens | First reply |\n|---|---|---|\n| 1000 px | 765 | 1.9 to 2.9 s |\n| 1568 px | 1,865 | 6.7 to 6.8 s |\n| 2576 px | 4,852 | 23.2 to 23.7 s |\n| 4032 px | 11,896 | 1 of 5 tries, 76.8 s |\n\nAt full size, the local runner stopped with a GPU error in 4 of 5 tries. A crop to the bill, shrunk to 1000 px, cost 672 tokens and read each field right.\n\n**The drawn bill.** A picture that is too small fails quietly. We shrank it and asked 10 times at each size. Down to 150 px, each answer was right. At 100 px, the amount was right in 1 of 10 runs, and no answer had a null. The model wrote 84.29, 94.3 or 54.93 in the right shape. `qwen3.5:9b` wrote 84.29 in 10 of 10 runs, so two answers that agree prove nothing.\n\nA tiny image also saves no more tokens. At 300 px and below, the local model counted 79 tokens for the image. The script shows 129, because the question adds 50. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/vision) name the same risk: Claude can misread low-quality, rotated or very small images under 200 pixels. Our rotated bill read right in 10 of 10 runs on both local models.",
+   "body": "We tested two pictures: a phone photo of the bill on a desk, 4032 by 3024 pixels, and the drawn bill of `make_bill.py`, 900 by 560.\n\n**The phone photo.** A long edge of 1000 pixels was enough, and it was fast. Shrink an image before you send it, because the wait grows faster than the tokens. We put the fake bill on a desk in a 4032 by 3024 photo, and sent it to `qwen3.5:4b` at four sizes. Each run used a new image, so no cache helped:\n\n| Long edge | Tokens | First reply |\n|---|---|---|\n| 1000 px | 765 | 1.9 to 2.9 s |\n| 1568 px | 1,865 | 6.7 to 6.8 s |\n| 2576 px | 4,852 | 23.2 to 23.7 s |\n| 4032 px | 11,896 | 1 of 5 tries, 76.8 s |\n\nAt full size, the local runner stopped with a GPU error in 4 of 5 tries. A crop to the bill, shrunk to 1000 px, cost 672 tokens and read each field right.\n\n**The drawn bill.** A picture that is too small fails quietly. We shrank it and asked 10 times at each size. Down to 150 px, each answer was right. At 100 px, the amount was right in 1 of 10 runs, and no answer had a null. The model wrote 84.29, 94.3 or 54.93 in the right shape. `qwen3.5:9b` wrote 84.29 in 10 of 10 runs, so two answers that agree prove nothing.\n\n**Why does it break so suddenly?** Look at one digit, and not at the full bill. On the drawn bill, a digit is 30 pixels high. A smaller bill has smaller digits:\n\n```text\nwidth   divide by   digit height\n900         1          30 px\n150         6           5 px\n100         9           3.3 px\n```\n\nA 9 has a ring and a tail. The ring needs three rows: its top, its hole and its bottom. The tail needs about two more. So five rows are enough, and three are not. This is what the program `w11/digit_size.py` gets for a 0 and a 9. A larger number is a darker pixel, and a dot is an empty one:\n\n```text\n6 times smaller   9 times smaller\n   0        9        0      9\n. 1 1 .  . 1 1 .   2 3 1  2 3 1\n2 4 4 2  3 3 3 2   3 . 3  3 2 3\n4 . . 4  5 . 1 4   3 2 2  2 3 2\n5 . . 5  2 4 4 5   1 2 .  1 1 .\n3 2 2 3  3 2 3 2\n. 3 3 .  1 3 2 .\n```\n\nThe left digits touch six rows, and not five, because a digit does not start exactly at the edge of a pixel. So its first and last rows are pale. The right ones touch four rows for the same reason.\n\nOn the left, the 0 has a clear hole, and the 9 has a ring and a tail. On the right, both are one grey spot. The model has almost nothing to tell them apart, so it writes a likely digit.\n\nThe five rows are a rule for a first idea, and not an exact limit. At 120 px, a digit is only 4 pixels high, and our model still read it. Grey pixels carry a part of the form. A real photo has noise and shadows, so it needs more pixels. Look at the height of the smallest digit that you need, and stay far above the limit.\n\n**The price of a tiny photo.** A tiny image also saves no more tokens. At 300 px and below, the local model counted 79 tokens for the image. The script shows 129, because the question adds 50. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/vision) name the same risk: Claude can misread low-quality, rotated or very small images under 200 pixels. Our rotated bill read right in 10 of 10 runs on both local models.",
    "refs": [
     {
      "title": "Vision (Claude docs)",
@@ -135,36 +138,38 @@
    ],
    "try": {
     "title": "Shrink until it breaks",
-    "minutes": 4,
+    "minutes": 7,
     "steps": [
-     "Run `MAX_EDGE=150 uv run python w11/read_bill.py w11/bill.png`.",
-     "Run it again with `MAX_EDGE=100`, three times.",
+     "On paper, calculate the height of a digit when the bill is 180 pixels wide. Do you expect the right amount?",
+     "Save `w11/digit_size.py` from [The code](#code). Change `(900, 300, 150, 100)` to `(900, 180, 150, 100)`, and run `uv run python w11/digit_size.py`.",
+     "Now ask the model at that size: `MAX_EDGE=180 uv run python w11/read_bill.py w11/bill.png`.",
+     "Run it with `MAX_EDGE=100`, three times.",
      "At each size, compare the amount and the due date with the bill."
     ],
-    "expect": "At 150 px, `sent at (150, 93)` and the right JSON. At 100 px, `sent at (100, 62)` and `input tokens: 129`. One of our runs gave `{'biller': 'CITY POWER CO (FAKE)', 'due_date': '2035-12-20', 'amount_due': 864.29}` and then `needs a person to check: nothing`. Your wrong values can be different. The check line stays the same."
+    "expect": "900 ÷ 180 is 5, and 30 ÷ 5 = 6. The program prints `bill 180 pixels wide: divided by 5, a digit is 6.0 pixels high`. That is more than five rows, and our run gave the right amount, $84.20. At 100 px, `sent at (100, 62)` and `input tokens: 129`. One of our runs gave `{'biller': 'CITY POWER CO (FAKE)', 'due_date': '2035-12-20', 'amount_due': 864.29}` and then `needs a person to check: nothing`. Your wrong values can be different. The check line stays the same."
    },
    "fig": {
     "id": "shrink",
     "title": "At 100 pixels the model still answers, and the amount is right in 1 run of 10",
     "lead": "The fake bill at five sizes: how often `qwen3.5:4b` read $84.20.",
     "caption": "Source: 10 runs at each size on our test Mac, through the Ollama chat API with JSON output. No run gave a null, also when the amount was wrong.",
-    "why": "all five sizes with ten runs each; the film shows two of them"
+    "why": "all five sizes with ten runs each; the video shows two of them"
    },
    "next": "The answer has the right form, and the amount is wrong. What stops the payment?",
    "steps": [
-    8,
-    9
+    9,
+    11
    ],
-   "still": "9.98"
+   "still": "11.97"
   },
   {
    "h": "Compare before the money moves",
    "q": "The answer has the right form, and the amount is wrong. What stops the payment?",
    "steps": [
-    10,
-    10
+    12,
+    12
    ],
-   "still": "10.98",
+   "still": "12.97",
    "next": "Customers also call. How does a model hear them?",
    "refs": [
     {
@@ -210,6 +215,7 @@
     "title": "Transcribe a fake call",
     "minutes": 6,
     "steps": [
+     "Save `w11/transcribe.py` from [The code](#code).",
      "Run `ffmpeg -version`. If it fails, run `brew install ffmpeg`.",
      "Make the call: `say -v Daniel --file-format=WAVE --data-format=LEI16@16000 -o w11/call.wav \"Hi, I want to stop autopay on my phone bill. My card is 4 1 1 1, 1 1 1 1, 1 1 1 1, 1 1 1 1.\"`",
      "Run `uv run python w11/transcribe.py w11/call.wav`. The first run downloads the model, 1.6 GB.",
@@ -222,14 +228,14 @@
     "title": "Two masks left digits in most card transcripts, and a count of digits left none",
     "lead": "32 Whisper transcripts of synthetic card calls: how many kept more than the last 4 digits?",
     "caption": "Source: 8 macOS voices, 2 ways to read the card, with and without the context prompt, on our test Mac. The Luhn check comes from `w10/pii.py`; a dropped digit breaks it.",
-    "why": "three masks side by side, also the Luhn check that the film does not name"
+    "why": "three masks side by side, also the Luhn check that the video does not name"
    },
    "next": "How long does a customer wait for a spoken reply?",
    "steps": [
-    11,
-    13
+    13,
+    15
    ],
-   "still": "13.98"
+   "still": "15.97"
   },
   {
    "h": "One turn of a voice bot",
@@ -251,6 +257,7 @@
     "title": "Time one voice turn on your Mac",
     "minutes": 5,
     "steps": [
+     "Save `w11/voice_turn.py` from [The code](#code). It uses `w11/transcribe.py` too.",
      "Make `w11/call.wav` with the box above, if it is not there.",
      "Run `uv run python w11/voice_turn.py w11/call.wav`. Your Mac speaks the reply.",
      "Run it again with `--quiet` at the end, and find the slowest stage."
@@ -262,23 +269,23 @@
     "title": "One turn waits for three stages in a row, and a fresh process adds the load of Whisper",
     "lead": "The seconds of one voice turn on our test Mac, stage by stage.",
     "caption": "Source: `w11/voice_turn.py` with whisper-large-v3-turbo, `qwen3.5:4b` and `say -o`. The warm turn ran in one process after a first turn; the fresh one is a new process.",
-    "why": "the slow first turn next to the warm one; the film shows only the warm one"
+    "why": "the slow first turn next to the warm one; the video shows only the warm one"
    },
    "next": "Which rules hold for photos and for calls?",
    "steps": [
-    14,
-    14
+    16,
+    16
    ],
-   "still": "14.98"
+   "still": "16.97"
   },
   {
    "h": "Dos and don’ts",
    "q": "Which rules hold for photos and for calls?",
    "steps": [
-    15,
-    17
+    17,
+    19
    ],
-   "still": "16.98",
+   "still": "19.97",
    "refs": [
     {
      "title": "Vision (Claude docs)",
@@ -354,6 +361,12 @@
    "title": "w11/voice_turn.py",
    "src": "# w11/voice_turn.py\n# One voice-agent turn on your Mac, timed stage by stage: speech to text, the model, text to speech.\n# Needs mlx-whisper (see transcribe.py), the Ollama app, and the `say` command of macOS. No key, no cost.\n#   uv run python w11/voice_turn.py w11/call.wav            your Mac speaks the reply\n#   uv run python w11/voice_turn.py w11/call.wav --quiet    makes the sound file, plays nothing\nimport os\nimport subprocess\nimport sys\nimport tempfile\nimport time\n\nimport llm\nfrom w11.transcribe import mask_cards, transcribe\n\nSYSTEM = \"You are a bill-payment support agent. Reply in one short sentence. Never repeat card numbers.\"\n\n\ndef turn(path, hear=transcribe, think=llm.chat, speak=None):\n    \"\"\"Run the three stages one after another. Returns the masked transcript, the reply and the seconds of each stage.\"\"\"\n    t0 = time.perf_counter()\n    heard = mask_cards(hear(path))                                              # 1. speech to text, then the mask\n    t1 = time.perf_counter()\n    reply = think([{\"role\": \"user\", \"content\": heard}], system=SYSTEM, max_tokens=60).strip()   # 2. the model\n    t2 = time.perf_counter()\n    (speak or say_to_file)(reply)                                               # 3. text to speech\n    t3 = time.perf_counter()\n    return heard, reply, {\"speech to text\": t1 - t0, \"model\": t2 - t1, \"speech\": t3 - t2, \"total\": t3 - t0}\n\n\ndef say_to_file(text):\n    out = os.path.join(tempfile.gettempdir(), \"voice_turn_reply.aiff\")\n    subprocess.run([\"say\", \"-o\", out, text], check=True)                       # the time until the sound is ready\n\n\nif __name__ == \"__main__\":\n    path = next((a for a in sys.argv[1:] if not a.startswith(\"--\")), \"w11/call.wav\")\n    heard, reply, secs = turn(path)\n    print(\"heard:\", heard)\n    print(\"reply:\", reply)\n    print(\", \".join(f\"{k} {v:.1f} s\" for k, v in secs.items()))\n    if \"--quiet\" not in sys.argv:\n        subprocess.run([\"afplay\", os.path.join(tempfile.gettempdir(), \"voice_turn_reply.aiff\")], check=True)\n",
    "run": "uv run python w11/voice_turn.py w11/call.wav --quiet"
+  },
+  {
+   "lang": "python",
+   "title": "w11/digit_size.py",
+   "src": "# w11/digit_size.py\n\"\"\"How many pixels are left for one digit of the drawn bill, when the photo gets smaller? No model.\nRun: uv run python w11/digit_size.py        (needs w11/bill.png: uv run python w11/make_bill.py)\n\"\"\"\nfrom PIL import Image, ImageDraw\n\nBILL_WIDTH, FONT_SIZE = 900, 40      # the same as in w11/make_bill.py\n\n\ndef digit_box(digit):\n    \"\"\"Width and height of one digit on the full bill, in pixels.\"\"\"\n    draw = ImageDraw.Draw(Image.new(\"L\", (100, 100)))\n    left, top, right, bottom = draw.textbbox((10, 10), digit, font_size=FONT_SIZE)\n    return right - left, bottom - top\n\n\ndef height_at(width, digit=\"0\"):\n    \"\"\"The height of the digit when the full bill is this many pixels wide.\"\"\"\n    return digit_box(digit)[1] * width / BILL_WIDTH\n\n\ndef small(digit, factor):\n    \"\"\"The digit after the bill is made `factor` times smaller, as rows of darkness from 0 to 9.\"\"\"\n    size = 9 * 8                     # can be divided by 6 and by 9\n    img = Image.new(\"L\", (size, size), 255)\n    ImageDraw.Draw(img).text((18, 18), digit, fill=0, font_size=FONT_SIZE)\n    img = img.resize((size // factor, size // factor), Image.BICUBIC)\n    rows = [[(255 - img.getpixel((x, y))) * 9 // 255 for x in range(img.width)] for y in range(img.height)]\n    return [r for r in rows if max(r) > 0]\n\n\nif __name__ == \"__main__\":\n    print(\"one digit on the full bill:\", digit_box(\"0\"), digit_box(\"9\"))\n    for width in (900, 300, 150, 100):\n        print(f\"bill {width} pixels wide: divided by {BILL_WIDTH / width:.0f}, a digit is {height_at(width):.1f} pixels high\")\n    for factor in (6, 9):\n        for digit in \"09\":\n            print(f\"\\nthe digit {digit}, {factor} times smaller:\")\n            for row in small(digit, factor):\n                print(\"  \" + \" \".join(str(v) if v else \".\" for v in row))\n",
+   "run": "uv run python w11/digit_size.py"
   }
  ],
  "kotlin": "LangChain4j puts images and audio in the same `UserMessage` as text. Its content types are `TextContent`, `ImageContent`, `AudioContent`, `VideoContent` and `PdfFileContent` ([LangChain4j docs](https://docs.langchain4j.dev/tutorials/chat-and-language-models)). `ImageContent.from(base64, \"image/png\")` takes base64 and a MIME type. The modalities of each provider are in the comparison table of its integrations page.\n\n```kotlin\nval msg = UserMessage.from(\n    ImageContent.from(base64Png, \"image/png\"),          // image first\n    TextContent.from(\"Read this bill. Reply with JSON: biller, due_date, amount_due.\"),\n)\nval reply = model.chat(msg).aiMessage().text()\n```\n\nRun the same checks in Kotlin: parse the JSON, check its shape, and compare the amount with the record before any payment.",
@@ -377,12 +390,12 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 or 4 sentences how a model reads a bill image, what it costs, and how you check it.",
-  "answer": "A vision encoder cuts the image into patches and turns each patch into a vector that the language model reads next to the question. Claude counts one token for each 28 by 28 patch after it shrinks a big image, so a phone photo costs up to 4,784 tokens on current models. On our local model a full photo was slow or failed, and a tiny image gave a wrong amount in the right shape. So we crop and shrink first, and we compare the amount with the record of the biller before any payment."
+  "answer": "A vision encoder cuts the image into patches and turns each patch into a vector that the language model reads next to the question. Claude counts one token for each 28 by 28 patch after it shrinks a big image, so a phone photo costs up to 4,784 tokens on current models. On our local model a full photo was slow or failed, and a tiny image gave a wrong amount in the right shape, because a digit had only three rows of pixels. So we crop and shrink first, and we compare the amount with the record of the biller before any payment."
  },
  "recap": [
-  "An image becomes patches and then tokens. Claude counts one token for each 28 by 28 patch, after it shrinks the image to its tier.",
+  "An image becomes patches and then tokens. Claude counts one token for each 28 by 28 patch, after it shrinks the image to its tier. Half the width and half the height cost a quarter.",
   "Send the image block first and the question second. The same request goes to the local model and, with your key, to Claude.",
-  "Shrink and crop first: a full photo took 11,896 tokens on the local model and failed in 4 of 5 tries. A tiny image gives wrong values in the right shape.",
+  "Shrink and crop first, but look at the height of the smallest digit: under about 5 pixels, a 0 and a 9 look the same. The model then gives a wrong value in the right shape.",
   "Whisper on your Mac transcribed a 10-second call in about 1 s once loaded. A mask must count digits, because Whisper writes a spoken 4 as \"for\".",
   "A voice turn adds its stages in a row: 2.7 to 3.1 s on our test Mac with the models loaded. Mask transcripts before the model or a log."
  ],
@@ -419,6 +432,17 @@
    ],
    "answer": 3,
    "why": "A value from an image can be wrong in the right shape. At 100 px, `qwen3.5:9b` gave 84.29 in 10 of 10 runs, so two answers that agree are no proof."
+  },
+  {
+   "q": "A bill is 1,800 by 1,120 pixels, and its digits are 30 pixels high. At which width is a digit only 5 pixels high, and what does this size cost on Claude?",
+   "options": [
+    "150 pixels, and 6 × 4 = 24 tokens",
+    "300 pixels, and 11 × 7 = 77 tokens",
+    "900 pixels, and 33 × 20 = 660 tokens",
+    "360 pixels, and 13 × 8 = 104 tokens"
+   ],
+   "answer": 1,
+   "why": "Divide both sides by 6, because 30 ÷ 6 = 5. The bill is then 300 by 187 pixels, so it has 11 squares in a row and 7 rows. This is the limit for a clean picture, so send a real photo much larger."
   }
  ],
  "deeper": {
