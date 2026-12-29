@@ -6,6 +6,7 @@ KIT.cues = {"3": [[2, "zero", "bad", "0", 1], [3, "thirty", "good", "37", 1], [4
  "7": [[3, "half", "bad", "2.5 seconds", 1]],
  "8": [[1, "line", "bad", "Requests wait in a line", 0], [2, "late", "bad", "Late first word", 0], [3, "slow", "bad", "Each later word is slow", 0], [5, "know", "bad", "You do not know which one", 1]],
  "9": [[4, "ten", "bad", "One long text can take", 1]],
- "10": [[3, "four", "bad", "4,352 MiB", 1], [5, "less", "good", "756 MiB", 1], [6, "nineteen", "good", "19 customers", 1]],
- "11": [[3, "stops", "bad", "January 14, 2027##2", 1], [5, "updates", "bad", "But the updates are your", 0]],
- "12": [[4, "stops", "bad", "Step 45: it stops", 0], [6, "only", "good", "Only 5 steps run again", 1], [1, "stop", "bad", "The computer can stop", 0]]};
+ "11": [[5, "four", "bad", "over 4 GB", 1], [10, "less", "good", "under 1 GB", 1]],
+ "12": [[7, "nineteen", "good", "19 customers, and not 3", 1]],
+ "13": [[3, "stops", "bad", "January 14, 2027##2", 1], [5, "updates", "bad", "But the updates are your", 0]],
+ "14": [[4, "stops", "bad", "Step 45: it stops", 0], [6, "only", "good", "Only 5 steps run again", 1], [1, "stop", "bad", "The computer can stop", 0]]};

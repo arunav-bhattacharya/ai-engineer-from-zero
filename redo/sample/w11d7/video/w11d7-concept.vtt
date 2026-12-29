@@ -141,104 +141,161 @@ So one customer with a very long text can take the place of ten others.
 00:04:19.751 --> 00:04:24.503
 Add both: the model one time, and the notes for each customer at the same time.
 
-00:04:26.703 --> 00:04:31.135
+00:04:26.703 --> 00:04:30.813
 You can calculate the notes by hand. The numbers are in the settings file of the model.
 
-00:04:31.835 --> 00:04:36.840
-The page shows the formula. We take one small model and a very long text.
+00:04:31.913 --> 00:04:37.945
+We take one small model. For each token, a layer keeps two lists: the key and the value.
 
-00:04:37.540 --> 00:04:42.061
+00:04:39.045 --> 00:04:43.332
+One list has four parts, with two hundred fifty-six numbers in each part.
+
+00:04:44.032 --> 00:04:47.142
+Four times this is one thousand twenty-four numbers.
+
+00:04:48.642 --> 00:04:52.352
+Each number takes two bytes. So one list takes about two thousand bytes.
+
+00:04:53.652 --> 00:04:55.855
+The two lists together take about four thousand.
+
+00:04:57.355 --> 00:05:00.442
+This is four kilobytes, for one token in one layer.
+
+00:05:02.642 --> 00:05:07.110
+Now one customer sends a very long text: about thirty-two thousand tokens.
+
+00:05:08.210 --> 00:05:14.140
+How much is this for one layer? Multiply the tokens by four kilobytes: one hundred twenty-eight megabytes.
+
+00:05:15.640 --> 00:05:20.276
+The model has thirty-four layers, and each one needs the same. So multiply.
+
+00:05:21.376 --> 00:05:23.859
+That is about four thousand three hundred fifty megabytes.
+
+00:05:25.359 --> 00:05:29.798
 If each layer keeps notes on the full text, one customer needs more than four gigabytes.
 
-00:04:42.761 --> 00:04:46.669
+00:05:30.998 --> 00:05:34.901
 But most layers of this model keep only the last part of the text, a window.
 
-00:04:47.369 --> 00:04:49.908
+00:05:35.601 --> 00:05:41.111
+Here, five layers keep the full text. Five times one hundred twenty-eight is six hundred forty.
+
+00:05:42.511 --> 00:05:47.712
+The other twenty-nine keep only the last thousand tokens. That is four megabytes for each layer.
+
+00:05:49.012 --> 00:05:53.889
+Twenty-nine times four is one hundred sixteen. The sum is seven hundred fifty-six megabytes.
+
+00:05:55.489 --> 00:05:57.752
 Then one customer needs less than one gigabyte.
 
-00:04:50.608 --> 00:04:55.417
+00:05:59.952 --> 00:06:04.856
+Now the card. It has twenty-four gigabytes, and the numbers of the model take eight point six.
+
+00:06:05.556 --> 00:06:12.662
+The rest is for the notes: fifteen point four gigabytes. In the megabytes of our calculation, that is about fourteen thousand seven hundred.
+
+00:06:13.962 --> 00:06:18.768
+First, each layer keeps the full text. One customer needs four thousand three hundred fifty.
+
+00:06:19.468 --> 00:06:21.601
+How many times does this fit into the rest?
+
+00:06:24.001 --> 00:06:27.482
+Three times. For a fourth customer, the room is too small.
+
+00:06:29.082 --> 00:06:34.013
+With the windows, one customer needs seven hundred fifty-six. This fits nineteen times.
+
+00:06:35.613 --> 00:06:40.058
 On a card with twenty-four gigabytes, nineteen customers fit, and not three.
 
-00:04:57.617 --> 00:05:01.395
+00:06:41.258 --> 00:06:45.801
+A real server also needs some memory for itself. So plan with a little less.
+
+00:06:48.001 --> 00:06:51.779
 The third screen is the page of the vendor with the planned shutdowns.
 
-00:05:02.095 --> 00:05:06.031
+00:06:52.479 --> 00:06:56.415
 Each line has the name of a model, a date, and the new name.
 
-00:05:06.731 --> 00:05:12.786
+00:06:57.115 --> 00:07:03.170
 Olivia looks for the names in her code. The model of her label job stops too, in January.
 
-00:05:13.486 --> 00:05:19.169
+00:07:03.870 --> 00:07:09.554
 She writes the date down. And from now on, a small test looks at the list each week.
 
-00:05:19.869 --> 00:05:25.342
+00:07:10.254 --> 00:07:15.726
 A model on your own computer does not stop on such a date. But then the updates are your work.
 
-00:05:27.542 --> 00:05:33.063
+00:07:17.926 --> 00:07:23.448
 If we train our own model, one more thing can go wrong. The computer can stop in the night.
 
-00:05:33.763 --> 00:05:37.880
+00:07:24.148 --> 00:07:28.265
 The run saves a file at every twenty steps. This is a checkpoint.
 
-00:05:38.580 --> 00:05:43.507
+00:07:28.965 --> 00:07:33.892
 It also sends a sign of life with the name of the last file. This is a heartbeat.
 
-00:05:44.207 --> 00:05:46.519
+00:07:34.592 --> 00:07:36.904
 At step forty-five, the computer stops.
 
-00:05:47.219 --> 00:05:52.164
+00:07:37.604 --> 00:07:42.549
 The next try reads the last sign, loads the file of step forty, and goes on.
 
-00:05:52.864 --> 00:05:55.932
+00:07:43.249 --> 00:07:46.316
 So only five steps run again, and not all of them.
 
-00:05:58.132 --> 00:06:00.925
+00:07:48.516 --> 00:07:51.309
 You get this question in each team that pays for a model.
 
-00:06:01.625 --> 00:06:05.779
+00:07:52.009 --> 00:07:56.164
 Must the data stay in your house? Then test an open model first.
 
-00:06:06.479 --> 00:06:12.311
+00:07:56.864 --> 00:08:02.696
 Do you send millions of small, equal jobs? Then a small model of your own can be cheaper.
 
-00:06:13.011 --> 00:06:18.894
+00:08:03.396 --> 00:08:09.279
 Do you need the best answers for hard questions? Then stay with the vendor, and watch the dates.
 
-00:06:19.594 --> 00:06:24.651
+00:08:09.979 --> 00:08:15.035
 Many teams do both: the small job on their own model, and the hard one at the vendor.
 
-00:06:26.851 --> 00:06:31.603
+00:08:17.235 --> 00:08:21.987
 Keep the same test for all models, because only then can you compare them.
 
-00:06:32.303 --> 00:06:37.137
+00:08:22.687 --> 00:08:27.521
 Read the license of an open model, because some of them have limits for large companies.
 
-00:06:37.837 --> 00:06:41.753
+00:08:28.221 --> 00:08:32.137
 Keep the old version of your own model, because you want to go back in one minute.
 
-00:06:42.453 --> 00:06:46.943
+00:08:32.837 --> 00:08:37.328
 Do not train to teach facts, because the facts change, and the model does not.
 
-00:06:47.643 --> 00:06:53.164
+00:08:38.028 --> 00:08:43.548
 Do not buy a larger computer before you measure, because the cause can be a long prompt.
 
-00:06:53.864 --> 00:06:58.465
+00:08:44.248 --> 00:08:48.849
 Do not use a model name in ten places, because one day you must change it.
 
-00:07:00.665 --> 00:07:02.364
+00:08:51.049 --> 00:08:52.748
 Now Olivia writes half a page.
 
-00:07:03.064 --> 00:07:06.793
+00:08:53.448 --> 00:08:57.178
 One: our own model gets forty of forty-eight labels right.
 
-00:07:07.493 --> 00:07:11.941
+00:08:57.878 --> 00:09:02.325
 Two: with a short prompt, the first word comes after nine hundredths of a second.
 
-00:07:12.641 --> 00:07:18.396
+00:09:03.025 --> 00:09:08.781
 Three: the model of the vendor stops in January. So the label job moves to our own model before.
 
-00:07:19.096 --> 00:07:23.916
+00:09:09.481 --> 00:09:14.301
 Now it is your turn. Close the lesson, and write these three lines for your own app.
 
-00:07:24.616 --> 00:07:27.577
+00:09:15.001 --> 00:09:17.962
 If one number is missing, you know which screen to open.

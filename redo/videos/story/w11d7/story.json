@@ -25,7 +25,8 @@
   ]
  ],
  "limits": [
-  "A doctor can ask you how you feel. A server only answers with numbers that you record."
+  "A doctor can ask you how you feel. A server only answers with numbers that you record.",
+  "In steps 10 to 12, the units are those of the page: one kilobyte is 1,024 bytes. The free 15.4 GB of the card are 14,687 of these megabytes (labs/w11/fit_steps.py)."
  ],
  "poster": "6.6",
  "fine": [
@@ -41,17 +42,17 @@
   ],
   "where": [
    2,
-   13
+   15
   ],
   "job": [
    2,
-   12
+   14
   ],
   "when": [
-   13
+   15
   ],
   "dos": [
-   14
+   16
   ],
   "hard": {
    "facts or habits": [
@@ -62,10 +63,10 @@
    ],
    "notes for each customer": [
     9,
-    10
+    12
    ],
    "a checkpoint and a heartbeat": [
-    12
+    14
    ]
   }
  },
@@ -177,16 +178,71 @@
    ]
   },
   {
-   "title": "Do it by hand",
-   "picture": "The formula as blocks, then two results for the same text: 4,352 and 756.",
+   "title": "The notes on one token",
+   "picture": "The formula as blocks, for one layer: 4 parts with 256 numbers are 1,024; times 2 bytes is 2,048; two lists, key and value, are 4,096 bytes.",
    "lines": [
     "You can calculate the notes by hand. The numbers are in the settings file of the model.",
-    "The page shows the formula. We take one small model and a very long text.",
+    "We take one small model. For each token, a layer keeps two lists: the key and the value.",
+    "One list has four parts, with two hundred fifty-six numbers in each part.",
+    "Four times this is one thousand twenty-four numbers.",
+    "Each number takes two bytes. So one list takes about two thousand bytes.",
+    "The two lists together take about four thousand.",
+    "This is four kilobytes, for one token in one layer."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "4": 0.8,
+    "5": 0.6,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "The notes on a long text",
+   "picture": "Thirty-four equal blocks of 128 megabytes, together 4,352. Then twenty-nine of them shrink to 4 megabytes each: 640 plus 116 is 756.",
+   "lines": [
+    "Now one customer sends a very long text: about thirty-two thousand tokens.",
+    "How much is this for one layer? Multiply the tokens by four kilobytes: one hundred twenty-eight megabytes.",
+    "The model has thirty-four layers, and each one needs the same. So multiply.",
+    "That is about four thousand three hundred fifty megabytes.",
     "If each layer keeps notes on the full text, one customer needs more than four gigabytes.",
     "But most layers of this model keep only the last part of the text, a window.",
-    "Then one customer needs less than one gigabyte.",
-    "On a card with twenty-four gigabytes, nineteen customers fit, and not three."
-   ]
+    "Here, five layers keep the full text. Five times one hundred twenty-eight is six hundred forty.",
+    "The other twenty-nine keep only the last thousand tokens. That is four megabytes for each layer.",
+    "Twenty-nine times four is one hundred sixteen. The sum is seven hundred fifty-six megabytes.",
+    "Then one customer needs less than one gigabyte."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.5,
+    "7": 0.7,
+    "8": 0.6,
+    "9": 0.9
+   }
+  },
+  {
+   "title": "Divide the free memory",
+   "picture": "A tray of glass, the card. The model takes 8.6 of 24 gigabytes. In the rest, 14,700 megabytes, three large blocks fit, and then nineteen small ones.",
+   "lines": [
+    "Now the card. It has twenty-four gigabytes, and the numbers of the model take eight point six.",
+    "The rest is for the notes: fifteen point four gigabytes. In the megabytes of our calculation, that is about fourteen thousand seven hundred.",
+    "First, each layer keeps the full text. One customer needs four thousand three hundred fifty.",
+    "How many times does this fit into the rest?",
+    "Three times. For a fourth customer, the room is too small.",
+    "With the windows, one customer needs seven hundred fifty-six. This fits nineteen times.",
+    "On a card with twenty-four gigabytes, nineteen customers fit, and not three.",
+    "A real server also needs some memory for itself. So plan with a little less."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 1.7,
+    "5": 0.9,
+    "6": 0.9,
+    "7": 0.5
+   }
   },
   {
    "title": "Screen three: the shutdown list",

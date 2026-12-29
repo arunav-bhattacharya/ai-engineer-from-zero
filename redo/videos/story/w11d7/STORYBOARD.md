@@ -14,6 +14,7 @@
 ## Where the comparison stops
 
 1. A doctor can ask you how you feel. A server only answers with numbers that you record.
+2. In steps 10 to 12, the units are those of the page: one kilobyte is 1,024 bytes. The free 15.4 GB of the card are 14,687 of these megabytes (labs/w11/fit_steps.py).
 
 ## Steps
 
@@ -28,14 +29,16 @@
 | 7 | Screen two: the wait times |  | 29 s |
 | 8 | Each stage has its own repair |  | 28 s |
 | 9 | How many customers fit? |  | 29 s |
-| 10 | Do it by hand |  | 32 s |
-| 11 | Screen three: the shutdown list |  | 30 s |
-| 12 | The training that must not start again |  | 31 s |
-| 13 | Do you need a model of your own? |  | 29 s |
-| 14 | Dos and don'ts |  | 35 s |
-| 15 | Half a page for the manager |  | 30 s |
+| 10 | The notes on one token |  | 33 s |
+| 11 | The notes on a long text |  | 49 s |
+| 12 | Divide the free memory |  | 42 s |
+| 13 | Screen three: the shutdown list |  | 30 s |
+| 14 | The training that must not start again |  | 31 s |
+| 15 | Do you need a model of your own? |  | 29 s |
+| 16 | Dos and don'ts |  | 35 s |
+| 17 | Half a page for the manager |  | 30 s |
 
-Total: about 7:37.
+Total: about 9:10.
 
 ### 1. The model that is gone
 
@@ -129,18 +132,47 @@ Total: about 7:37.
 4. So one customer with a very long text can take the place of ten others.
 5. Add both: the model one time, and the notes for each customer at the same time.
 
-### 10. Do it by hand
+### 10. The notes on one token
 
-**Picture:** The formula as blocks, then two results for the same text: 4,352 and 756.
+**Picture:** The formula as blocks, for one layer: 4 parts with 256 numbers are 1,024; times 2 bytes is 2,048; two lists, key and value, are 4,096 bytes.
 
 1. You can calculate the notes by hand. The numbers are in the settings file of the model.
-2. The page shows the formula. We take one small model and a very long text.
-3. If each layer keeps notes on the full text, one customer needs more than four gigabytes.
-4. But most layers of this model keep only the last part of the text, a window.
-5. Then one customer needs less than one gigabyte.
-6. On a card with twenty-four gigabytes, nineteen customers fit, and not three.
+2. We take one small model. For each token, a layer keeps two lists: the key and the value.
+3. One list has four parts, with two hundred fifty-six numbers in each part.
+4. Four times this is one thousand twenty-four numbers.
+5. Each number takes two bytes. So one list takes about two thousand bytes.
+6. The two lists together take about four thousand.
+7. This is four kilobytes, for one token in one layer.
 
-### 11. Screen three: the shutdown list
+### 11. The notes on a long text
+
+**Picture:** Thirty-four equal blocks of 128 megabytes, together 4,352. Then twenty-nine of them shrink to 4 megabytes each: 640 plus 116 is 756.
+
+1. Now one customer sends a very long text: about thirty-two thousand tokens.
+2. Four kilobytes for each token are one hundred twenty-eight megabytes, for one layer.
+3. The model has thirty-four layers, and each one needs the same. So multiply.
+4. That is about four thousand three hundred fifty megabytes.
+5. If each layer keeps notes on the full text, one customer needs more than four gigabytes.
+6. But most layers of this model keep only the last part of the text, a window.
+7. Here, five layers keep the full text. Five times one hundred twenty-eight is six hundred forty.
+8. The other twenty-nine keep only the last thousand tokens. That is four megabytes for each layer.
+9. Twenty-nine times four is one hundred sixteen. The sum is seven hundred fifty-six megabytes.
+10. Then one customer needs less than one gigabyte.
+
+### 12. Divide the free memory
+
+**Picture:** A tray of glass, the card. The model takes 8.6 of 24 gigabytes. In the rest, 14,700 megabytes, three large blocks fit, and then nineteen small ones.
+
+1. Now the card. It has twenty-four gigabytes, and the numbers of the model take eight point six.
+2. The rest is for the notes: fifteen point four gigabytes. In the megabytes of our calculation, that is about fourteen thousand seven hundred.
+3. First, each layer keeps the full text. One customer needs four thousand three hundred fifty.
+4. How many times does this fit into the rest?
+5. Three times. For a fourth customer, the room is too small.
+6. With the windows, one customer needs seven hundred fifty-six. This fits nineteen times.
+7. On a card with twenty-four gigabytes, nineteen customers fit, and not three.
+8. A real server also needs some memory for itself. So plan with a little less.
+
+### 13. Screen three: the shutdown list
 
 **Picture:** The page of the vendor with dates, and the search in the code that finds the old name.
 
@@ -150,7 +182,7 @@ Total: about 7:37.
 4. She writes the date down. And from now on, a small test looks at the list each week.
 5. A model on your own computer does not stop on such a date. But then the updates are your work.
 
-### 12. The training that must not start again
+### 14. The training that must not start again
 
 **Picture:** 3D: a track with forty-five blocks. Files are saved at step twenty and forty. At forty-five the track breaks, and the run goes on from forty.
 
@@ -161,7 +193,7 @@ Total: about 7:37.
 5. The next try reads the last sign, loads the file of step forty, and goes on.
 6. So only five steps run again, and not all of them.
 
-### 13. Do you need a model of your own?
+### 15. Do you need a model of your own?
 
 **Picture:** Three questions, each with yes and what to do.
 
@@ -171,7 +203,7 @@ Total: about 7:37.
 4. Do you need the best answers for hard questions? Then stay with the vendor, and watch the dates.
 5. Many teams do both: the small job on their own model, and the hard one at the vendor.
 
-### 14. Dos and don'ts
+### 16. Dos and don'ts
 
 **Picture:** Two columns: do and do not, each line with its reason.
 
@@ -182,7 +214,7 @@ Total: about 7:37.
 5. Do not buy a larger computer before you measure, because the cause can be a long prompt.
 6. Do not use a model name in ten places, because one day you must change it.
 
-### 15. Half a page for the manager
+### 17. Half a page for the manager
 
 **Picture:** The page that Olivia writes: three lines with a number each, one decision, one date.
 

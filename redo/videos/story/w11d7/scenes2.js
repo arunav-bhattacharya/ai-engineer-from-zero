@@ -1,5 +1,5 @@
-/* Steps 9 to 15: the memory of the card, the notes by hand, the shutdown list, the crash of a training, when, dos and don'ts, half a page.
-   Gemma 3 4B with 32,768 tokens: 4,352 MiB if all 34 layers keep all of it, 756 MiB with its windows. Card: 24 GB, weights about 8.6 GB in 16 bits. The dates: the deprecations page of OpenAI. */
+/* Steps 9 and 13 to 17 (10 to 12: scenes3.js): the memory of the card, the shutdown list, the crash of a training, when, dos and don'ts, half a page.
+   The dates: the deprecations page of OpenAI. */
 (function () {
   var k = KIT, S = k.S, t = k.g, v = k.studio, w = k.work, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd;
 
@@ -15,18 +15,9 @@
     return { s: s, dy: 6, go: d.go };
   };
 
-  // step 10: the notes by hand
-  S[10] = function () {
-    var s = '', X = 96, bar = function (y, n, c, tx, sub, val, b, wd, now) { return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 14) + '" width="1068" height="66" rx="10"/>' + text(X + 28, y + 12, tx, B) + text(X + 28, y + 40, sub, t.GREY) + '<rect x="470" y="' + (y + 2) + '" width="500" height="34" rx="17" fill="#EEF2F9"/><rect x="470" y="' + (y + 2) + '" width="' + n + '" height="34" rx="17" fill="' + c + '"/>' + text(1160, y + 27, val, { a: 'end', s: 'font-weight:650' }), KP({ on: b, now: now, wait: wd })); };
-    s += t.ide(X, 106, 1088, 122, 'config.json and a pencil', { on: 1, now: ['1@hand', '1@settings'], wait: 0 }) + t.src(X + 12, 194, 1064, 0, '"num_hidden_layers": ' + C.n('34') + ',  "num_key_value_heads": ' + C.n('4') + ',  "head_dim": ' + C.n('256'), { on: 1, off: '2@formula', now: ['1@numbers'], wait: '@numbers' }) + t.src(X + 12, 194, 1064, 0, 'notes = ' + C.n('2') + ' × layers × heads × head size × bytes × tokens', { on: 2, now: ['2@formula'], wait: '@formula' });
-    s += t.paper(X, 248, 1088, 216, 'Notes for one customer, with 32,768 tokens', NAVY, { on: 2, now: [], wait: '@long' }) + bar(326, 480, '#DDA08F', 'Each layer: the full text', '34 layers', '4,352 MiB', 3, '@four', ['3@four']) + bar(398, 83, '#8CC7A4', 'Most layers: a window', '5 full, 29 with 1,024 tokens', '756 MiB', 5, '@less', ['5@less']);
-    s += t.duo(X, 486, 532, 'A window', 'Only the last part of the text', { on: 4, now: ['4@window'], wait: '@last' }, '#8DA3C4', 0, { on: 4, wait: '@part' }) + k.duoI('gpu', 652, 486, 532, 'A card with 24 GB', '19 customers, and not 3', { on: 6, now: ['6@nineteen'], wait: '@card' }, t.G, { on: 6, wait: '@nineteen' });
-    s += t.note(1184, 614, 'Gemma 3 4B in 16 bits, weights 8.6 GB. Calculated, with no other needs', { on: 6, wait: '@card' }, 'end');
-    return { s: s, dy: 0 };
-  };
 
-  // step 11: the list of the vendor, and the search in the code
-  S[11] = function () {
+  // step 13: the list of the vendor, and the search in the code
+  S[13] = function () {
     k.dir = 'bill-app';
     var s = '', X = 96, W = 1088, CC = [X + 30, X + 430, X + 730];
     s += t.grid(X, 106, W, 52, 62, CC, [['The page of the vendor', { on: 1, wait: '@page' }], ['It stops', { on: 1, wait: '@shutdowns' }], ['New name', { on: 2, wait: '@new' }]], [
@@ -39,8 +30,8 @@
     return k.typed({ s: s, dy: 0 }, 5);
   };
 
-  // step 12: the track with its files, and the crash
-  S[12] = function () {
+  // step 14: the track with its files, and the crash
+  S[14] = function () {
     var T = { rx: -11 }, X0 = 130, U = 20.6, at = function (n, y, m) { return Object.assign({ x: X0 + n * U, y: y, z: 0 }, T, m); }, items = [], i, s = '';
     for (i = 0; i < 9; i++) items.push({ k: 's' + i, t: (i + 1) * 5, w: 90, h: 58, c: 'white', c2: i === 8 ? 'clay' : 'sky', f: { d: 34, r: 14, fs: 24 }, at: at(i * 5 + 2.5, 300), path: [[0], i === 8 ? [4, 'hop', L(4, '@stops', 0), 760, 0, 1] : [2, 'hop', L(2, '@run', 0) + i * 170, 560, 0, 1]] });
     [20, 40].forEach(function (n, j) { items.push({ k: 'f' + j, t: 'File ' + n, w: 150, h: 60, c: 'mint', f: { d: 32, r: 16, fs: 25 }, at: at(n - 2.5, 196), up: 90, path: [[2, 'drop', L(2, '@twenty', 0) + j * 600, 680]].concat(j ? [[5, 'hop', L(5, '@loads', 0)]] : []) }); });
@@ -53,16 +44,16 @@
     return { s: s, dy: 4, go: d.go };
   };
 
-  // step 13: when
-  S[13] = function () {
+  // step 15: when
+  S[15] = function () {
     var s = '', A = [['Must the data stay with you?', 'Bank or health data', 'Yes', 'Test an open model first', 'On your own computer', 2, 2, '@house', '@open', '@test'], ['Millions of small, equal jobs?', 'Labels for messages', 'Yes', 'A small model of your own', 'It can be cheaper', 3, 3, '@small', '@model', '@cheaper'], ['The best answers, hard cases?', 'A long contract', 'Yes', 'Stay with the vendor', 'And watch the dates', 4, 4, '@hard', '@vendor', '@dates']]; A.n0 = 2;
     s += t.duo(420, 250, 440, 'A team that pays for a model', 'Do we need our own?', { on: 0, off: 2, now: ['1@question', '1@team'] }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@pays' });
     s += t.ask3(A, 0) + t.duo(146, 498, 1038, 'Many teams do both', 'The small job on their own model, the hard one at the vendor', { on: 5, now: ['5@both'], wait: '@both' }, '#8E9F66', 0, { on: 5, wait: '@small' });
     return { s: s, dy: 6 };
   };
 
-  // step 14: dos and don'ts
-  S[14] = function () {
+  // step 16: dos and don'ts
+  S[16] = function () {
     return { s: t.dos([
       ['Keep one test for all models', 'Only then can you compare', 1, '@test', '@because'],
       ['Read the license', 'Some have limits', 2, '@license', '@because'],
@@ -72,8 +63,8 @@
       ['Use a model name in ten places', 'One day you must change it', 6, '@ten', '@because']]), dy: 30 };
   };
 
-  // step 15: the half page
-  S[15] = function () {
+  // step 17: the half page
+  S[17] = function () {
     var s = '', X = 96, W = 1088;
     s += t.paper(X, 110, W, 330, 'The label job: do we need our own model?', NAVY, { on: 1, now: ['1@page'], wait: 0 });
     [['1. How good?', '40 of 48 labels right', 2, '@forty', 'test'], ['2. How fast?', 'First word after 0.09 seconds, with a short prompt', 3, '@hundredths', 'clock'], ['3. How long?', 'The model of the vendor stops in January', 4, '@stops', 'schedule']].forEach(function (q, i) { s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (182 + i * 58) + '" width="' + (W - 28) + '" height="50" rx="9"/>' + k.known(q[4], X + 40, 207 + i * 58, 32) + text(X + 68, 215 + i * 58, q[0], B) + text(X + 290, 215 + i * 58, q[1]), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })); });
