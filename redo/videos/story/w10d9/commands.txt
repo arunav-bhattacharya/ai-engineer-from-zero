@@ -1,0 +1,9 @@
+uv run python gate.py main.jsonl now.jsonl
+
+uv run python smoke.py "$URL"
+
+gcloud run services update-traffic billpay-bot \
+    --region us-central1 --to-revisions "$PREVIOUS=100"
+
+gcloud run deploy billpay-bot \
+    --image "$IMAGE" --region us-central1

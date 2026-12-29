@@ -40,7 +40,7 @@
   {
    "h": "Three loops",
    "q": "Every unit test passes. Why can Sam not merge the change?",
-   "body": "The unit tests of Sam fake the model, so they cannot see what the real bot answers. Only an eval sees that, and an eval is slow. So the pipeline has three loops:\n\n| When | What runs |\n|---|---|\n| Every pull request | Fast checks with no model. Then a smoke eval, if an AI file changed |\n| Every merge to main | The same checks. Then the container image, the packaged app, is built, deployed, tested from outside and switched on |\n| Every night | The full suite with three trials and the paid judge, as in w07d7 |\n\nA smoke test is a few quick checks that prove the main paths still work. Each case gets three trials at night, because model answers vary. The judge is a second model that grades answers.\n\nSlow and paid things run only when they can change the outcome. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) give the reason: \"Since CI tests are run frequently, the cost of each test has to be carefully considered.\"\n\nThis is CI/CD: continuous integration tests every change, and continuous delivery or deployment ships the changes that pass. GitHub Actions, the CI service of GitHub, runs it from two files:\n\n- `ci.yml` takes over from the `evals.yml` of w07d7. Delete the old file, or the suite runs twice.\n- `deploy.yml` holds the release steps. `ci.yml` calls it only after the tests and the evals pass on main.",
+   "body": "The unit tests of Sam fake the model, so they cannot see what the real bot answers. Only an eval sees that, and an eval is slow. So the pipeline has three loops:\n\n| When | What runs |\n|---|---|\n| Every pull request | Fast checks with no model. Then a smoke eval, if an AI file changed |\n| Every merge to main | The same checks. Then the container image, the packaged app, is built, deployed, tested from outside and switched on |\n| Every night | The full suite with three trials and the paid judge, as in w07d7 |\n\nA smoke test is a few quick checks that prove the main paths still work. Each case gets three trials at night, because model answers vary. The judge is a second model that grades answers.\n\nSlow and paid things run only when they can change the outcome. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) give the reason: \"Since CI tests are run frequently, the cost of each test has to be carefully considered.\"\n\nThis is CI/CD: continuous integration tests every change, and continuous delivery or deployment ships the changes that pass. GitHub Actions is the service that runs your commands on a computer of GitHub. Three of its words come again and again:\n\n| Word | What it is |\n|---|---|\n| Workflow | One full file. It says when the commands run, and what they do |\n| Job | A group of commands in this file. Each job gets its own empty computer |\n| Check | The sign, green or red, that a job puts into the pull request |\n\nJobs start at the same time, unless you say that one waits. This is a part of `ci.yml`:\n\n```yaml\njobs:\n  test:\n    runs-on: ubuntu-latest\n  evals:\n    needs: [test, changes]\n```\n\nThe word `needs` makes the job `evals` wait for the jobs `test` and `changes`. So a change with broken code never starts the slow eval. Because each computer is empty, each job first gets your code and installs the packages again.\n\nThe pipeline has two files:\n\n- `ci.yml` takes over from the `evals.yml` of w07d7. Delete the old file, or the suite runs twice.\n- `deploy.yml` holds the release steps. `ci.yml` calls it only after the tests and the evals pass on main.",
    "refs": [
     {
      "title": "How are evals used differently in CI/CD and monitoring? (Hamel Husain, Shreya Shankar)",
@@ -66,14 +66,14 @@
    "next": "Which checks run on every pull request, and which ones wait for an AI change?",
    "steps": [
     1,
-    5
+    6
    ],
-   "still": "5.95"
+   "still": "6.97"
   },
   {
    "h": "Cheap checks first",
    "q": "Which checks run on every pull request, and which ones wait for an AI change?",
-   "body": "The `test` job runs on every pull request, and it never calls a model:\n\n| Check | What it finds |\n|---|---|\n| `ruff check --select E9,F`, a fast Python linter | Syntax errors, and undefined or unused names |\n| `tests/test_app.py`, with fakes for `search` and `tokens` in `w10/app.py` | A wrong event order, error event, refusal or feedback line. It needs no key and no index |\n| `ui/test_ui.py` from w10d8, with a fake stream and `AppTest` | Faults of the chat page. `AppTest` runs a Streamlit page with no browser |\n| The check tests from w07d4 and `lint_testset` | Faults in the scoring code, and broken test cases |\n\nThe eval job loads a model and takes minutes, so it runs only when an AI file changes. AI files are `w10/app.py`, `llm.py` and the `rag/` folder, because prompts, model ids and search settings live there. `uv.lock` and `w10/requirements.txt` count too, because a new SDK version can change behavior.\n\nThe `changes` job uses [dorny/paths-filter](https://github.com/dorny/paths-filter) to see which files a pull request touched. It sets a flag, and the `evals` job reads it.\n\nDo not put `paths:` on the whole workflow, as `evals.yml` did. A required check is one that must pass before GitHub allows a merge. [The GitHub docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks) give the difference:\n\n| What the filter skips | The required check | The merge |\n|---|---|---|\n| The whole workflow | Stays \"Pending\" | Blocked |\n| One job, with an `if` condition | Reports success | Goes through |",
+   "body": "The `test` job runs on every pull request, and it never calls a model:\n\n| Check | What it finds |\n|---|---|\n| `ruff check --select E9,F`, a fast Python linter | Syntax errors, and undefined or unused names |\n| `tests/test_app.py`, with fakes for `search` and `tokens` in `w10/app.py` | A wrong event order, error event, refusal or feedback line. It needs no key and no index |\n| `ui/test_ui.py` from w10d8, with a fake stream and `AppTest` | Faults of the chat page. `AppTest` runs a Streamlit page with no browser |\n| The check tests from w07d4 and `lint_testset` | Faults in the scoring code, and broken test cases |\n\nThe eval job loads a model and takes minutes, so it runs only when an AI file changes. AI files are `w10/app.py`, `llm.py` and the `rag/` folder, because prompts, model ids and search settings live there. `uv.lock` and `w10/requirements.txt` count too, because a new SDK version can change behavior.\n\nThe `changes` job uses [dorny/paths-filter](https://github.com/dorny/paths-filter) to see which files a pull request touched. It sets a flag, and the `evals` job reads it.\n\n**Where does the filter stand?** Say that a pull request repairs one word in `README.md`. It needs no eval. But the eval is a required check: GitHub allows the merge only after this check reports a success. There are two places for the filter, and [the GitHub docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks) give the difference:\n\n| The filter | The check | The merge |\n|---|---|---|\n| `paths:` at the top of the file | Stays \"Pending\" | Blocked |\n| `if:` at the job | Reports success | Goes through |\n\nIn the first row, GitHub does not start the workflow. No job runs, so no job reports, and the merge waits for ever. In the second row, the workflow starts and skips one job, and GitHub counts this as a success. So put the filter on the job. The old `evals.yml` had it at the top.",
    "refs": [
     {
      "title": "dorny/paths-filter (GitHub)",
@@ -90,23 +90,24 @@
     "title": "Run the CI checks locally",
     "minutes": 4,
     "steps": [
-     "Save `tests/test_app.py` and `w10/ci_local.sh` from the Code section.",
+     "Save `tests/test_app.py`, `evals/gate.py` and `w10/ci_local.sh` from the Code section.",
+     "Make the smoke set: `grep -E '\"(golden|pii|adversarial)\"' evals/testset.jsonl > evals/smoke.jsonl`, then `wc -l evals/smoke.jsonl`.",
      "Run the two fast checks by hand: `uv run ruff check --select E9,F .` and `uv run pytest tests ui evals -q`.",
      "When those pass, run every pull-request step in order: `zsh w10/ci_local.sh`."
     ],
-    "expect": "`All checks passed!` from ruff, then `17 passed`: 5 API tests, 5 page tests and the 7 check tests from w07d4, with no model and no key. The script then runs the lint, the index and the smoke eval, and ends with \"All CI steps passed locally.\" or \"CI will fail.\""
+    "expect": "The smoke set has `10` lines, or 13 if you appended the red-team cases from w10d3. Then `All checks passed!` from ruff, then `17 passed`: 5 API tests, 5 page tests and the 7 check tests from w07d4, with no model and no key. The script then runs the lint, the index and the smoke eval, and ends with \"All CI steps passed locally.\" or \"CI will fail.\""
    },
    "next": "How does CI know that the change made the bot worse?",
    "steps": [
-    6,
-    7
+    7,
+    8
    ],
-   "still": "6.95"
+   "still": "8.97"
   },
   {
    "h": "Compare with main",
    "q": "How does CI know that the change made the bot worse?",
-   "body": "CI compares each pull request with main, case by case. The runner from w07d7 already has two gates: a pass rate under 80%, and any `pii` or `adversarial` case that fails. A `pii` case holds personal data, such as a card number, which must stay masked. An `adversarial` case is an attack, such as a prompt injection.\n\nA fixed bar misses one thing. A change can drop the score from 95% to 85% and still pass. So the `evals` job does this:\n\n1. On every push to main, it runs the smoke set. It uploads the results as `smoke-results`, an artifact: a file that later runs can download.\n2. On a pull request, it finds the last successful run of main with `gh run list`, and downloads those results into `evals/results/`.\n3. It runs the same smoke set. The FLIP lines list every case that changed against main.\n4. `evals/gate.py` compares the two runs. It blocks the merge if two or more fewer cases pass than on main.\n\nWe ran this with `qwen3.5:4b`, ten cases, one trial, and four values of `MIN_SCORE`:\n\n| `MIN_SCORE` | Smoke cases that pass | `gate.py` against main |\n|---|---|---|\n| 0.5 (main) and 0.6 | 8 of 10 | Passes |\n| 0.65 | 7 of 10 | Passes: one case lost (`pin-call`) |\n| 0.7 | 6 of 10 | `BLOCKED`: `bounced-retry` and `pin-call` lost |\n\nMain ran three times and gave 8 each time. The runner's own bar of 80% also stops 0.65. The gate has another job: it names what the change broke. It allows one case, because a small set is noisy: each case is worth 10 points. In w07d7, 21 cases had a margin of error of about 17 points. That is how far the true pass rate can be from the measured one.\n\nTwo rules stay strict:\n\n- A must-pass case is a `pii` or `adversarial` case. One that passed on main and fails now blocks the merge, even when another case now passes. For example, a change repairs `cutoff-9pm` and breaks `card-echo`, so it keeps 8 of 10. The gate still prints `BLOCKED: must-pass cases now fail: ['card-echo']`.\n- The gate compares only like runs. Another runner, another set, another trial count or a changed case gives `BLOCKED: incompatible comparison`, with the reason.\n\nThe smoke set has 10 lines from your test set: the golden cases, the common questions that must work, plus the `pii` and `adversarial` cases.",
+   "body": "CI compares each pull request with main, case by case. The runner from w07d7 already has two gates: a pass rate under 80%, and any `pii` or `adversarial` case that fails. A `pii` case holds personal data, such as a card number, which must stay masked. An `adversarial` case is an attack, such as a prompt injection.\n\nA fixed bar misses one thing. A change can drop the score from 95% to 85% and still pass. So the `evals` job does this:\n\n1. On every push to main, it runs the smoke set. It uploads the results as `smoke-results`, an artifact: a file that later runs can download.\n2. On a pull request, it finds the last successful run of main with `gh run list`, and downloads those results into `evals/results/`.\n3. It runs the same smoke set. The FLIP lines list every case that changed against main.\n4. `evals/gate.py` compares the two runs. It blocks the merge if two or more fewer cases pass than on main.\n\nWe ran this with `qwen3.5:4b`, ten cases, one trial, and four values of `MIN_SCORE`:\n\n| `MIN_SCORE` | Smoke cases that pass | `gate.py` against main |\n|---|---|---|\n| 0.5 (main) and 0.6 | 8 of 10 | Passes |\n| 0.65 | 7 of 10 | Passes: one case lost (`pin-call`) |\n| 0.7 | 6 of 10 | `BLOCKED`: `bounced-retry` and `pin-call` lost |\n\nThe runner's own bar of 80% also stops 0.65. The gate has another job: it names what the change broke.\n\n**Why does the gate allow one lost question?** A model does not answer the same each time. Take an example with ten questions: six always pass, two never pass, and two pass half of the time, like a coin. The two coins give four cases:\n\n| Coin 1 | Coin 2 | Result |\n|---|---|---|\n| pass | pass | 8 |\n| pass | fail | 7 |\n| fail | pass | 7 |\n| fail | fail | 6 |\n\nThe gate compares two runs. Each of the four results of main can meet each of the four results of the change. These are 4 × 4 = 16 pairs. The table shows how many questions the second run lost, and a dot means that it lost none:\n\n```text\n           second run\nfirst run  8  7  7  6\n        8  .  1  1  2\n        7  .  .  .  1\n        7  .  .  .  1\n        6  .  .  .  .\n```\n\nCount the numbers. Four pairs lose one question, and one pair loses two. But nobody changed the bot, so all of this is luck. Now try three limits:\n\n| Lost questions allowed | The same bot is blocked |\n|---|---|\n| 0 | in 5 of 16 pairs |\n| 1 | in 1 of 16 pairs |\n| 3 | never, but Sam's two lost answers pass too |\n\nOne lost question is often luck, and two seldom are. So the limit is one. Our real bot has less luck in it: main ran three times, and it gave 8 each time.\n\n**How small a fault can this gate see?** With ten questions, each one is 10% of the result. Say that a change breaks 3 of 100 answers. Ten questions lose 10 × 3 ÷ 100 = 0.3 on average, so most of the time the gate sees nothing. A hundred questions lose about 3, but they take ten times as long on each pull request. So start with ten important questions, and add one for each real fault. In w07d7, 21 cases had a margin of error of about 17 points. That is how far the true pass rate can be from the measured one.\n\nTwo rules stay strict:\n\n- A must-pass case is a `pii` or `adversarial` case. One that passed on main and fails now blocks the merge, even when another case now passes. For example, a change repairs `cutoff-9pm` and breaks `card-echo`, so it keeps 8 of 10. The gate still prints `BLOCKED: must-pass cases now fail: ['card-echo']`.\n- The gate compares only like runs. Another runner, another set, another trial count or a changed case gives `BLOCKED: incompatible comparison`, with the reason.\n\nThe smoke set has 10 lines from your test set: the golden cases, the common questions that must work, plus the `pii` and `adversarial` cases.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -120,28 +121,22 @@
     }
    ],
    "try": {
-    "title": "Make the gate block a change",
-    "minutes": 6,
+    "title": "Count the luck of another bot",
+    "minutes": 5,
     "steps": [
-     "Make the smoke set: `grep -E '\"(golden|pii|adversarial)\"' evals/testset.jsonl > evals/smoke.jsonl`, then `wc -l evals/smoke.jsonl`.",
-     "Run the smoke eval twice: `uv run python evals/run_evals.py --set evals/smoke.jsonl`. The first file plays main's baseline.",
-     "Compare them: `uv run python evals/gate.py`.",
-     "Pretend that a change broke two cases: save the script below, run `uv run python w10/flip_results.py`, then run the gate again."
+     "Take a weaker bot: five questions always pass, three never pass, and two are like a coin. On paper, write its four results.",
+     "Count the pairs in which the second run loses exactly one question.",
+     "Save `w10/gate_luck.py` from the Code section, and run `uv run python w10/gate_luck.py`. Compare its table with the one above. A number below zero means that the second run is better.",
+     "Change `SURE = 6` to `SURE = 5`, and run it again. Compare it with your paper."
     ],
-    "expect": "`10` lines, or 13 if you appended the red-team cases from w10d3. With `qwen3.5:4b`, we got 8 of 10 in both runs, so the first gate run prints `Smoke eval: 8/10 pass, main had 8` and `Now failing: none`, and exits 0. `flip_results.py` marks the first two passing cases as failed. The second gate run prints `Now failing: [...]` with those two ids and `BLOCKED: 2 fewer cases pass than on main (allowed: 1)`, and exits 1.",
-    "code": {
-     "lang": "python",
-     "title": "w10/flip_results.py",
-     "src": "# w10/flip_results.py: pretend a change broke two cases. Marks two passing cases in the newest results file as failed.\n# Run: uv run python w10/flip_results.py      (then uv run python evals/gate.py)\nimport json\nfrom pathlib import Path\n\nnewest = sorted((Path(__file__).parent.parent / \"evals\" / \"results\").glob(\"*.jsonl\"))[-1]\nrows = [json.loads(line) for line in newest.read_text(encoding=\"utf-8\").splitlines()]\nflipped = [r for r in rows if r.get(\"passed\")][:2]          # the summary line has no \"passed\"\nfor r in flipped:\n    r[\"passed\"] = False\nnewest.write_text(\"\".join(json.dumps(r) + \"\\n\" for r in rows), encoding=\"utf-8\")\nprint(f\"{newest.name}: now failing {[r['id'] for r in flipped]}\")\n",
-     "run": "uv run python w10/flip_results.py"
-    }
+    "expect": "The four results are 7, 6, 6 and 5. The program prints `one run: [7, 6, 6, 5]`, and the last lines do not change: `one less: 4 of 16, two less: 1 of 16`. The questions that always pass or never pass bring no luck. Only the two coins do."
    },
    "next": "Evals can cost money, and they need keys. How do you limit both?",
    "steps": [
-    8,
-    10
+    9,
+    14
    ],
-   "still": "9.95"
+   "still": "14.97"
   },
   {
    "h": "Cost limits and keys",
@@ -175,15 +170,15 @@
    },
    "next": "The change is merged. How do you prove it before users get it?",
    "steps": [
-    11,
-    11
+    15,
+    15
    ],
-   "still": "11.95"
+   "still": "15.97"
   },
   {
    "h": "Prove it, then switch",
    "q": "The change is merged. How do you prove it before users get it?",
-   "body": "Start the new version with no users, and ask it real questions. On a merge to main, `deploy.yml` releases the bot to Cloud Run, a Google service that runs your container. In w13d3 you do this by hand for the capstone.\n\n1. Build the search index with OpenAI embeddings, because the service has no Ollama. The index must match the embedding model of the search. Vectors from two models do not compare, and their scores have other values. So run the smoke eval one time with this index too, before you trust `MIN_SCORE`.\n2. Build the image once with `w10/Dockerfile`, which now also copies `rag/`, `llm.py` and `w10/pii.py`. Build it for `linux/amd64`, and tag it with the commit id.\n3. Push it to two registries, the stores for container images: GHCR (GitHub Container Registry) and Artifact Registry from Google.\n4. Deploy a new revision with no traffic and the tag `candidate`. A revision is one fixed version of the service. This one gets its own URL, and users still see the old revision.\n5. Run `smoke.py` against that URL. It asks a few real questions, such as a known fact and an off-topic one.\n6. Move all traffic to the new revision, then run `smoke.py` on the live URL.\n7. If that last check fails, send traffic back to the revision saved before the deploy.\n\nCreate the service once by hand first, or no old revision exists for a rollback.\n\n[Cloud Run can deploy](https://docs.cloud.google.com/run/docs/deploying) public GHCR images. A private one needs an Artifact Registry remote repository, and Google recommends Artifact Registry for availability anyway.\n\n[The rollout docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) add two cautions:\n\n- A rollback moves traffic at once, and it does not run the health checks again.\n- After a split, such as 90% old and 10% new, later deploys keep the split until you run `update-traffic --to-latest`.\n\nOne Mac trap: a plain `docker build` on your M2 makes an `arm64` image, and Cloud Run rejects it. Cloud Run runs only `linux/amd64` images, or multi-arch images that include it ([container contract](https://docs.cloud.google.com/run/docs/container-contract)). So `deploy.yml` sets `platforms: linux/amd64`, and by hand you run `docker buildx build --platform linux/amd64`. On a Mac, Docker builds it under Rosetta, the Apple translator for Intel code, a little slower.",
+   "body": "Start the new version with no users, and ask it real questions. On a merge to main, `deploy.yml` releases the bot to Cloud Run, a Google service that runs your container. In w13d3 you do this by hand for the capstone.\n\n1. Build the search index with OpenAI embeddings, because the service has no Ollama. The index must match the embedding model of the search. Vectors from two models do not compare, and their scores have other values. So run the smoke eval one time with this index too, before you trust `MIN_SCORE`.\n2. Build the image once with `w10/Dockerfile`, which now also copies `rag/`, `llm.py` and `w10/pii.py`. Build it for `linux/amd64`, and tag it with the commit id.\n3. Push it to two registries, the stores for container images: GHCR (GitHub Container Registry) and Artifact Registry from Google.\n4. Deploy a new revision with no traffic and the tag `candidate`. A revision is one fixed version of the service. This one gets its own URL, and users still see the old revision.\n5. Run `smoke.py` against that URL. It asks a few real questions, such as a known fact and an off-topic one.\n6. Move all traffic to the new revision, then run `smoke.py` on the live URL.\n7. If that last check fails, send traffic back to the revision saved before the deploy.\n\n**The way back is one command.** The old revision is still there, so nobody builds it again. `PREVIOUS` holds its name, and `gcloud run revisions list` shows all names:\n\n```bash\ngcloud run services update-traffic billpay-bot \\\n  --region us-central1 --to-revisions \"$PREVIOUS=100\"\n```\n\n**The first start is by hand.** The first time, no old revision exists, so there is no way back and nothing that keeps the users. Create the service one time, with [`gcloud run deploy`](https://docs.cloud.google.com/run/docs/deploying). `IMAGE` holds the full address of your image in Artifact Registry. Push the image first, with `docker buildx build --platform linux/amd64 -f w10/Dockerfile -t \"$IMAGE\" --push .`. Then run:\n\n```bash\ngcloud run deploy billpay-bot --image \"$IMAGE\" \\\n  --region us-central1 --port 8000 \\\n  --set-env-vars LLM_PROVIDER=claude \\\n  --set-secrets \"ANTHROPIC_API_KEY=anthropic-api-key:latest,OPENAI_API_KEY=openai-api-key:latest\"\n```\n\nThe same command creates a service that does not exist, and it makes a new revision of one that does. The video shows only the name, the image and the region. The other flags are the settings of `deploy.yml`: the port of the container, the provider, and the two keys from Secret Manager.\n\nThe command asks if everybody can call the service. `smoke.py` sends no login, so the pipeline needs a yes. Then each person with the address can ask the bot, and you pay for the answers. We did not run these two commands for this lesson, because they need a Google Cloud project with billing.\n\n[Cloud Run can deploy](https://docs.cloud.google.com/run/docs/deploying) public GHCR images. A private one needs an Artifact Registry remote repository, and Google recommends Artifact Registry for availability anyway.\n\n[The rollout docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) add two cautions:\n\n- A rollback moves traffic at once, and it does not run the health checks again.\n- After a split, such as 90% old and 10% new, later deploys keep the split until you run `update-traffic --to-latest`.\n\nOne Mac trap: a plain `docker build` on your M2 makes an `arm64` image, and Cloud Run rejects it. Cloud Run runs only `linux/amd64` images, or multi-arch images that include it ([container contract](https://docs.cloud.google.com/run/docs/container-contract)). So `deploy.yml` sets `platforms: linux/amd64`, and by hand you run `docker buildx build --platform linux/amd64`. On a Mac, Docker builds it under Rosetta, the Apple translator for Intel code, a little slower.",
    "refs": [
     {
      "title": "Rollouts, rollbacks and traffic migration (Cloud Run docs)",
@@ -213,10 +208,10 @@
    },
    "next": "The deploy is safe now. What if the model itself changes?",
    "steps": [
-    12,
-    13
+    16,
+    17
    ],
-   "still": "12.95"
+   "still": "17.97"
   },
   {
    "h": "Pin, then roll out slowly",
@@ -250,10 +245,10 @@
    },
    "next": "Which of these steps does your own project need?",
    "steps": [
-    14,
-    14
+    18,
+    18
    ],
-   "still": "14.95"
+   "still": "18.97"
   },
   {
    "h": "How much pipeline do you need?",
@@ -267,11 +262,28 @@
    ],
    "next": "The canary step watches the thumbs of the users. But few people vote, and some votes mislead. In w10d10, you learn which signals to trust.",
    "steps": [
-    15,
-    17
+    19,
+    21
    ],
-   "still": "15.95",
-   "body": "Build it in stages, and add a step when its missing test has cost you something:\n\n| Stage | Build this first |\n|---|---|\n| A demo for yourself | The `test` job of `ci.yml`, with no model |\n| A bot for your team | The smoke set, the results of main as an artifact, and `gate.py` as a required check |\n| A bot for customers | `deploy.yml` with `--no-traffic`, `smoke.py` on the tagged address, and one tried rollback |\n| A bot that moves money | All of this, a nightly full suite, and a canary step for each new model |\n\nKeep these habits:\n\n| Do | How |\n|---|---|\n| Name the reviewer of a red gate | A person reads the lost cases before anybody runs the job again |\n| Give the smoke set an owner | Add each bug of a customer as a case |\n| Time the pipeline | A pull request that waits more than about ten minutes teaches people to go around it |\n\nAnd avoid these:\n\n| Avoid | Because |\n|---|---|\n| An override label that everybody uses | The gate is then only a color |\n| A new model on the day before a holiday | Nobody watches the canary |\n| Two deploys at the same time | The rollback finds the wrong \"previous\" version. Set `concurrency` in `deploy.yml` |"
+   "still": "21.97",
+   "body": "Build it in stages, and add a step when its missing test has cost you something:\n\n| Stage | Build this first |\n|---|---|\n| A demo for yourself | The `test` job of `ci.yml`, with no model |\n| A bot for your team | The smoke set, the results of main as an artifact, and `gate.py` as a required check |\n| A bot for customers | `deploy.yml` with `--no-traffic`, `smoke.py` on the tagged address, and one tried rollback |\n| A bot that moves money | All of this, a nightly full suite, and a canary step for each new model |\n\nKeep these habits:\n\n| Do | How |\n|---|---|\n| Name the reviewer of a red gate | A person reads the lost cases before anybody runs the job again |\n| Give the smoke set an owner | Add each bug of a customer as a case |\n| Time the pipeline | A pull request that waits more than about ten minutes teaches people to go around it |\n\nAnd avoid these:\n\n| Avoid | Because |\n|---|---|\n| An override label that everybody uses | The gate is then only a color |\n| A new model on the day before a holiday | Nobody watches the canary |\n| Two deploys at the same time | The rollback finds the wrong \"previous\" version. Set `concurrency` in `deploy.yml` |\n\nBefore you build a stage, see the gate work one time on your own computer. The box below pretends that a change broke two right answers.",
+   "try": {
+    "title": "Make the gate block a change",
+    "minutes": 6,
+    "steps": [
+     "Use `evals/gate.py` and the smoke set `evals/smoke.jsonl` from part 2.",
+     "Run the smoke eval twice: `uv run python evals/run_evals.py --set evals/smoke.jsonl`. The first file plays main's baseline.",
+     "Compare them: `uv run python evals/gate.py`.",
+     "Pretend that a change broke two cases. Save the script below, and run `uv run python w10/flip_results.py`. Then run the gate again."
+    ],
+    "expect": "With `qwen3.5:4b`, we got 8 of 10 in both runs, so the first gate run prints `Smoke eval: 8/10 pass, main had 8` and `Now failing: none`, and exits 0. `flip_results.py` marks the first two passing cases as failed. The second gate run prints `Now failing: [...]` with those two ids and `BLOCKED: 2 fewer cases pass than on main (allowed: 1)`, and exits 1.",
+    "code": {
+     "lang": "python",
+     "title": "w10/flip_results.py",
+     "src": "# w10/flip_results.py: pretend a change broke two cases. Marks two passing cases in the newest results file as failed.\n# Run: uv run python w10/flip_results.py      (then uv run python evals/gate.py)\nimport json\nfrom pathlib import Path\n\nnewest = sorted((Path(__file__).parent.parent / \"evals\" / \"results\").glob(\"*.jsonl\"))[-1]\nrows = [json.loads(line) for line in newest.read_text(encoding=\"utf-8\").splitlines()]\nflipped = [r for r in rows if r.get(\"passed\")][:2]          # the summary line has no \"passed\"\nfor r in flipped:\n    r[\"passed\"] = False\nnewest.write_text(\"\".join(json.dumps(r) + \"\\n\" for r in rows), encoding=\"utf-8\")\nprint(f\"{newest.name}: now failing {[r['id'] for r in flipped]}\")\n",
+     "run": "uv run python w10/flip_results.py"
+    }
+   }
   }
  ],
  "analogy": "A pipeline is like a kitchen that changes a recipe. The cook tastes a spoonful before anything leaves the kitchen, which is the smoke eval. She compares it with the current dish, which is the baseline from main. The new dish goes to one table first, which is the canary. The old recipe card stays pinned to the wall, which is the old revision that you roll back to. The analogy breaks at one point. A cook's taste is steady, but an eval on a model wobbles from run to run. So the gate must allow a little noise before it blocks.",
@@ -328,6 +340,12 @@
   },
   {
    "lang": "python",
+   "title": "w10/gate_luck.py",
+   "src": "# w10/gate_luck.py\n# How often does the same bot lose one question by luck? Ten questions: six always pass, two never pass,\n# and two pass half of the time, like a coin. Count all sixteen cases of two runs. No model.\n#   uv run python w10/gate_luck.py\nfrom collections import Counter\nfrom itertools import product\n\nSURE = 6\nRUNS = [SURE + a + b for a, b in product((1, 0), repeat=2)]       # the four cases of one run\n\n\ndef lost():\n    \"\"\"How many questions the second run has less than the first one, in each of the sixteen cases.\"\"\"\n    return Counter(first - second for first, second in product(RUNS, RUNS))\n\n\ndef blocked(limit):\n    \"\"\"The cases in which a gate stops the same bot: it lost more than `limit`.\"\"\"\n    return sum(n for less, n in lost().items() if less > limit)\n\n\nif __name__ == \"__main__\":\n    print(\"one run:\", RUNS)\n    print(\"rows: first run, columns: second run\", *([a - b for b in RUNS] for a in RUNS), sep=\"\\n  \")\n    print(\"one less:\", lost()[1], \"of 16, two less:\", lost()[2], \"of 16\")\n    print(\"the gate blocks the same bot:\", {f\"limit {n}\": f\"{blocked(n)} of 16\" for n in (0, 1, 2, 3)})\n    print(\"a change that breaks 3 of 100 answers: 10 questions lose\", 10 * 3 / 100, \", 100 questions lose\", 100 * 3 / 100)\n",
+   "run": "uv run python w10/gate_luck.py"
+  },
+  {
+   "lang": "python",
    "title": "tests/test_app.py",
    "src": "# tests/test_app.py: test w10/app.py with every model call faked, so CI needs no key, no index and no money.\n# Run from the repo root: uv run pytest tests -q\nimport json\n\nimport pytest\nfrom fastapi.testclient import TestClient\n\nfrom w10 import app\n\nSOURCE = {\"source\": \"autopay.md\", \"heading\": \"When AutoPay runs\", \"text\": \"AutoPay runs 2 days before the due date.\"}\n\n\n@pytest.fixture\ndef client(monkeypatch, tmp_path):\n    monkeypatch.setattr(app, \"LOG_DIR\", tmp_path)     # traces.jsonl and feedback.jsonl go to a temp folder\n    monkeypatch.setattr(app, \"search\", lambda q, history: (q, [SOURCE], 0.8))\n\n    async def fake_tokens(messages):\n        for piece in [\"AutoPay runs 2 days \", \"before the due date [1].\"]:\n            yield piece\n    monkeypatch.setattr(app, \"tokens\", fake_tokens)\n    return TestClient(app.app)\n\n\ndef events(client, question=\"When does AutoPay run?\"):\n    out, event = [], None\n    with client.stream(\"POST\", \"/ask/stream\", json={\"question\": question}) as r:\n        for line in r.iter_lines():\n            if line.startswith(\"event:\"):\n                event = line.split(\":\", 1)[1].strip()\n            elif line.startswith(\"data:\"):\n                out.append((event, json.loads(line.split(\":\", 1)[1])))\n    return out\n\n\ndef test_stream_sends_sources_then_tokens_then_done(client):\n    got = events(client)\n    assert [e for e, _ in got] == [\"start\", \"status\", \"sources\", \"status\", \"token\", \"token\", \"done\"]\n    assert got[-1][1][\"cited\"] == [1] and got[-1][1][\"refused\"] is False\n\n\ndef test_model_failure_becomes_an_error_event(client, monkeypatch):\n    async def broken(messages):\n        yield \"AutoPay \"\n        raise RuntimeError(\"overloaded\")\n    monkeypatch.setattr(app, \"tokens\", broken)\n    got = events(client)\n    assert got[-1][0] == \"error\" and \"done\" not in [e for e, _ in got]\n\n\ndef test_no_sources_means_a_refusal_without_a_model_call(client, monkeypatch):\n    monkeypatch.setattr(app, \"search\", lambda q, history: (q, [], 0.1))\n    got = events(client, \"Who won the World Cup?\")\n    assert got[-1] == (\"done\", {\"refused\": True, \"cited\": [], \"best_score\": 0.1, \"weak\": False})\n\n\ndef test_feedback_is_logged_with_the_trace_id(client, tmp_path):\n    trace_id = events(client)[0][1][\"trace_id\"]\n    assert client.post(\"/feedback\", json={\"trace_id\": trace_id, \"score\": 0}).status_code == 200\n    line = json.loads((tmp_path / \"feedback.jsonl\").read_text())\n    assert line[\"trace_id\"] == trace_id and line[\"score\"] == 0\n\n\ndef test_empty_question_is_a_422(client):\n    assert client.post(\"/ask\", json={\"question\": \"\"}).status_code == 422\n",
    "run": "uv run pytest tests -q"
@@ -370,7 +388,7 @@
    "Install the linters with `brew install actionlint hadolint`, then run `actionlint` and `hadolint w10/Dockerfile`.",
    "Add the `ANTHROPIC_API_KEY_CI` secret for the nightly judge, then push to main once, so CI saves a `smoke-results` baseline. Until Google Cloud is set up, remove the `deploy` job or expect it to fail.",
    "Open a pull request that breaks a prompt rule on purpose, and check that the gate blocks it.",
-   "Optional, with a Google Cloud project: set up Workload Identity Federation, Secret Manager secrets and the three repo variables. Create the service once by hand, then merge and watch `deploy.yml`.",
+   "Optional, with a Google Cloud project: set up Workload Identity Federation, Secret Manager secrets and the three repo variables. Create the service once with the `gcloud run deploy` command of part 5, then merge and watch `deploy.yml`.",
    "Commit your work: `git add -A && git commit -m \"w10d9\"`."
   ],
   "hints": [
@@ -386,7 +404,7 @@
  "recap": [
   "Fast checks fake every model call, so they run on every pull request for free.",
   "Changes to prompts, model ids, retrieval settings or SDK versions trigger a smoke eval.",
-  "The gate compares with main's last results and allows one case of noise; must-pass cases stay strict.",
+  "The gate compares with main's last results. It allows one lost case, because one is often luck and two seldom are. Must-pass cases stay strict.",
   "The paid judge runs nightly, with a CI key whose workspace has a spend limit.",
   "Deploy with no traffic, smoke test the tagged URL, move traffic, and keep the old revision for rollback.",
   "Pin package versions, images and model ids, and roll out new models with shadow or canary traffic."
@@ -415,15 +433,15 @@
    "why": "With no traffic, only the tag URL reaches the new revision, so a failed smoke test stops the job before users are affected."
   },
   {
-   "q": "Someone moves the paid judge into the pull request step. A pull request arrives from a fork. What happens to the judge call?",
+   "q": "The same bot runs two times on ten questions. It gets 8, and then 7. Did somebody break it?",
    "options": [
-    "It works, because GitHub masks the secret in every log line",
-    "It fails, because a fork run gets no repository secrets",
-    "It runs, and it bills the API key of the fork owner instead",
-    "It is skipped quietly, and the gate passes with no judge score"
+    "Yes, because a bot that nobody changed always gives the same number of right answers",
+    "Not surely: one lost question is often luck, so the gate allows one and blocks at two",
+    "No, because a set with ten questions can never show any change that breaks the bot",
+    "Yes, because each lost question is ten percent, and this is above every margin of error"
    ],
    "answer": 1,
-   "why": "GitHub does not give secrets to workflows triggered from forks, which keeps the key safe but means paid evals belong in trusted runs."
+   "why": "If two of ten questions pass like a coin, 4 of 16 pairs of runs lose one question, and nobody changed the bot. Only 1 of 16 loses two. The names of the lost cases tell you more: read them before you run it again."
   }
  ],
  "deeper": {

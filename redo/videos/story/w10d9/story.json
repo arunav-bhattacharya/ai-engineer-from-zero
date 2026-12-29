@@ -25,13 +25,16 @@
  ],
  "limits": [
   "The taste of a cook is steady, but a model changes its answers from run to run. So the gate allows one lost question.",
-  "The runs with ten questions are real, with qwen3.5:4b on our computer. The deploy steps follow the files of the lesson, and we did not run them against Google Cloud for this film."
+  "The runs with ten questions are real, with qwen3.5:4b on our computer. The deploy steps follow the files of the lesson, and we did not run them against Google Cloud for this film.",
+  "The two questions that pass like a coin are made up (labs/w10/gate_luck.py). The real main gave 8 of 10 in all three runs.",
+  "The command gcloud run deploy of step 17 is the form of the Google documentation. The page says only to create the service once by hand, so it needs this command too."
  ],
- "poster": "9.4",
+ "poster": "10.4",
  "fine": [
   "passing",
   "ceiling",
-  "morning"
+  "morning",
+  "readme"
  ],
  "say": {},
  "view": {
@@ -46,29 +49,42 @@
    5
   ],
   "job": [
-   6,
-   13
+   7,
+   17
   ],
   "where": [
-   15
+   19
   ],
   "when": [
-   15
+   19
   ],
   "dos": [
-   16
+   20
   ],
   "hard": {
    "tests with a fake model": [
     2
    ],
+   "what a workflow, a job and a check are": [
+    6
+   ],
+   "why the filter stands at the job": [
+    8
+   ],
    "compare with main": [
-    8,
-    9
+    9,
+    10
+   ],
+   "why one lost question is allowed": [
+    11,
+    12
+   ],
+   "how small a fault ten questions show": [
+    13
    ],
    "a new version without customers": [
-    12,
-    13
+    16,
+    17
    ]
   }
  },
@@ -134,6 +150,26 @@
    ]
   },
   {
+   "title": "What is a workflow, and what is a job?",
+   "picture": "The file ci.yml in the editor. A frame around the full file: workflow. Inside it three blocks: test, changes, evals, each one a job with its own small computer. The line needs: [test, changes] draws an arrow. At the right the pull request with one sign for each job.",
+   "lines": [
+    "GitHub Actions is a service that runs your commands on a computer of GitHub.",
+    "The file says when they run, for example on each pull request, and what they do.",
+    "The full file is called a workflow.",
+    "The commands in it stand in groups. Such a group is a job, and it gets its own empty computer.",
+    "In the file of Sam, one job runs the fast tests, and another job runs the eval.",
+    "A job can wait for another one. So the eval starts only after the fast tests pass.",
+    "At the end, each job puts a sign into the pull request, green or red. This sign is a check."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.9,
+    "4": 0.8,
+    "6": 0.5,
+    "7": 0.8
+   }
+  },
+  {
    "title": "The cheap gate first",
    "picture": "The first job with no model. Then the filter reads the changed files, and the eval starts.",
    "lines": [
@@ -146,14 +182,25 @@
   },
   {
    "title": "A trap in the filter",
-   "picture": "Two filters. One skips the whole workflow, and the merge stays blocked. One skips a job, and the merge is open.",
+   "picture": "Two times the same file. Left: the filter is at the top of the file, the full workflow is grey, the check has a yellow dot, and the merge stays closed. Right: the filter is at the job evals, only this job is grey, the check has a green sign, and the merge is open.",
    "lines": [
     "One trap waits in this filter.",
     "In GitHub, you can say that a check must pass before a merge.",
-    "If the filter skips the whole workflow, this check gives no result, and the merge stays blocked.",
-    "If the filter skips only one job, the check counts as a success.",
+    "This is a required check, and here the eval is one.",
+    "Now Sam repairs one word in the readme file. The eval is not needed, so a filter must skip it.",
+    "First way: the filter stands at the top of the file, and GitHub does not start the workflow.",
+    "Then no job runs, and no job gives a sign. The merge waits for a sign that never comes.",
+    "Second way: the filter stands at the eval job. The workflow starts, and it skips only this job.",
+    "GitHub counts a skipped job as a success. So the check stops nothing, and the merge is open.",
     "So put the filter on the job, and never on the whole workflow."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.7,
+    "4": 0.5,
+    "6": 0.9,
+    "8": 0.8
+   }
   },
   {
    "title": "Compare with main",
@@ -179,6 +226,74 @@
    ]
   },
   {
+   "title": "How often is one lost question luck?",
+   "picture": "Ten squares: six always green, two always red, two with a coin. The four cases of the two coins: 8, 7, 7, 6. Then a table of four by four: the first run down, the second run across. Small note: example.",
+   "lines": [
+    "Why is the limit one, and not zero or three? Take an example with ten questions.",
+    "Six of them always pass, and two never pass.",
+    "The last two pass half of the time, like a coin that you throw.",
+    "Throw both coins. Four cases can come, and each one comes equally often.",
+    "Both pass, and the bot gets eight. Only the first one passes, or only the second one: seven.",
+    "None of the two passes, and the bot gets six.",
+    "So the same bot gets one time eight, two times seven, and one time six.",
+    "Now the gate compares two runs. Each of the four cases can meet each of the four.",
+    "Four times four is sixteen pairs."
+   ],
+   "more": {
+    "1": 0.7,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.6,
+    "6": 0.5,
+    "7": 0.9,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "Count the sixteen pairs",
+   "picture": "The table of four by four, first run 8, 7, 7, 6 down and second run 8, 7, 7, 6 across. The four fields with one less light up blue, the one field with two less lights up clay. Then the three limits: 0 blocks 5 of 16, 1 blocks 1 of 16, 3 blocks none.",
+   "lines": [
+    "In how many pairs does the second run have exactly one less?",
+    "From eight to seven: one eight meets two sevens. That is two pairs.",
+    "From seven to six: two sevens meet one six. That is two pairs again.",
+    "So four of sixteen pairs lose one question, and nobody changed the bot.",
+    "Two less is only from eight to six. That is one pair of sixteen.",
+    "With the limit zero, the gate blocks five of sixteen pairs, and all five are only luck.",
+    "With the limit three, it does not see that Sam lost two answers.",
+    "So one is a good limit here: one lost question is often luck, and two seldom are.",
+    "Our real bot has less luck in it: on main, it got eight in each of three runs."
+   ],
+   "more": {
+    "1": 1.6,
+    "2": 0.6,
+    "3": 0.6,
+    "4": 1.0,
+    "5": 0.8,
+    "6": 0.7,
+    "7": 0.6,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "How small a fault can the gate see?",
+   "picture": "Two trays: ten squares and one hundred squares. A change breaks three percent. In the tray of ten nothing changes. In the tray of one hundred, three squares turn to clay. Under them the time: 1 and 10. Then one new square comes into the small tray.",
+   "lines": [
+    "With ten questions, each question is ten percent of the result.",
+    "Now a change breaks three of one hundred answers. What does the gate see with ten questions?",
+    "Three percent of ten is less than one question. So most of the time, it sees nothing.",
+    "With one hundred questions, the same change loses about three, and now you can see it.",
+    "But one hundred questions also take ten times as long, on each pull request.",
+    "So start with ten important ones, and add one question for each real fault that you find."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 1.6,
+    "3": 0.9,
+    "4": 0.7,
+    "5": 0.5
+   }
+  },
+  {
    "title": "Some questions must always pass",
    "picture": "Two trays: ten squares with two locks. A gain does not pay for a lost safety case. The real line: must-pass cases now fail.",
    "lines": [
@@ -202,24 +317,36 @@
   },
   {
    "title": "Test it with no customers",
-   "picture": "Two versions as blocks. All customers stand at the old one. The script asks the new one through its own address. Then the customers move.",
+   "picture": "Two versions as blocks inside a frame with the name Cloud Run. All customers stand at the old one. The script asks the new one through its own address. Then the customers move.",
    "lines": [
     "Next, Sam tries a smaller change of the number, all gates are green, and he merges it.",
     "Now the pipeline starts the new version next to the old one.",
+    "Both run on Cloud Run, a service of Google that runs your app in a container.",
+    "Cloud Run calls each version a revision, and it keeps the old ones.",
     "The new version has its own address, but all customers still use the old one.",
     "A small script asks the new version a few real questions.",
     "The answers are right, so the customers move to the new version, and the script asks again."
-   ]
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6
+   }
   },
   {
    "title": "The way back",
-   "picture": "The last check fails, and the customers go back to the old version. One command in the terminal.",
+   "picture": "The last check fails, and the customers go back to the old version. Two commands in the terminal: the rollback, gcloud run services update-traffic billpay-bot --to-revisions \"$PREVIOUS=100\", and the first start, gcloud run deploy billpay-bot --image \"$IMAGE\" --region us-central1.",
    "lines": [
     "If this last check fails, the customers go back to the old version at once.",
     "This is a rollback, and it is only one command, because the old version still runs.",
+    "The command says: update the traffic, and send all of it to the old revision.",
     "The first time, no old version exists, so start the service one time by hand.",
+    "For this first start, the command is gcloud run deploy, with the name of the bot and its image.",
     "And ship exactly what you tested: fix the version of the packages, of the image and of the model."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5
+   }
   },
   {
    "title": "A new model in four steps",
@@ -274,5 +401,6 @@
     "Then write down the command that brings your old version back."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
