@@ -1,0 +1,46 @@
+/* Steps 11, 12 and 14: the limit on a scale, the same limit on another scale, a key in the layer of an image */
+(function () {
+  var k = KIT, S = k.S, w = k.work, d = k.dn, g = k.g3, n = k.nums, KP = w.KP, part = k.part, text = k.text, L = g.L, B = g.B, C = k.tokd, RP = n.C.teal, WP = n.C.ochre, NO = { s: 'font-weight:650;fill:#8E4636' }, YES = { s: 'font-weight:650;fill:#4C7A57' };
+
+  // step 11: scores, and a limit between them
+  S[11] = function () {
+    var s = '', q = g.scale(112, 'The old model', { on: 0, now: ['1@old'] }), cx = [122, 440, 720, 900], y = function (r) { return 452 + r * 62; }, cell = function (c, r, t, o, f) { return part(text(cx[c], y(r) + 8.2, t, f), KP(o)); };
+    s += q.s + q.zones(.5, { on: 6, wait: '@separates' }) + q.page(.7, 'Right page', RP, { on: 5, now: ['5@right', '6@two'], wait: '@seven' }) + q.page(.35, 'Wrong page', WP, { on: 5, now: ['5@wrong', '6@two'], wait: '@three' }) + q.limit(.5, { on: 6, now: ['6@limit', '6@stands'], wait: '@five' });
+    // what the two ends of the scale mean
+    s += part(text(330, 300, 'Far in meaning', { c: 'k' }) + text(1130, 300, 'Near in meaning', { a: 'end', c: 'k' }), KP({ on: 2, now: [], wait: '@nearer' })) + w.ltag('Nearer to the question: a higher score', 96, 574, { on: 2, off: 3, now: ['2@higher'], wait: '@nearer' });
+    // a score for each page
+    s += part(text(96, 390, 'The pages of the help', B), KP({ on: 1, off: 4, wait: '@old' })) + [0, 1, 2, 3].map(function (i) { return g.item(96 + i * 276, 442, 190, 'document', 'Page ' + (i + 1), { on: 1, off: 4, wait: L(1, '@old', i * 110) }) + g.open(96 + i * 276 + 198, 442, 58, { on: 2, off: 4, now: ['2@score'], wait: L(2, '@each', i * 160) }); }).join('') + w.ltag('? = a score from 0 to 1', 96, 520, { on: 2, off: 4, now: ['2@score'], wait: '@score' });
+    s += d.duo(400, 494, 784, 'The rule', 'Best score under the limit: “I do not know”', { on: 3, off: 4, now: ['3@limit'], wait: '@limit' }, n.C.navy, { on: 3, off: 4, wait: '@says' });
+    // two kinds of questions
+    s += g.sheet(96, 352, 1088, 204, '', { on: 4, wait: 0 }) + part(['The question', 'Its best page', 'Score', 'What the helper says'].map(function (t, i) { return text(cx[i], 392, t, B); }).join('') + '<path class="rule" d="M116,410 H1164"/>', KP({ on: 4, wait: 0 }));
+    [['Has an answer in the help', 'Right page', '0.7', RP, '@why', '@seven', 'The answer', YES], ['Has no answer there', 'Wrong page', '0.35', WP, '@some', '@three', '“I do not know”', B]].forEach(function (r, i) { var a = L(4, r[4]); s += part('<rect class="hl" x="108" y="' + (y(i) - 28) + '" width="1064" height="56" rx="10"/>' + text(cx[0], y(i) + 8.2, r[0]), KP({ on: 4, now: i ? ['4@no'] : [], wait: a })) + cell(1, i, r[1], { on: 4, wait: i ? '@best' : a + 200 }, { s: 'font-weight:650;fill:' + (i ? '#7D5C28' : '#3F7274') }) + g.open(cx[2] - 6, y(i), 74, { on: 4, off: '5' + r[5], wait: i ? '@wrong' : a + 400 }, '?', 40) + part(n.chip(cx[2] - 6, y(i), 74, r[2], r[3], 40), KP({ on: 5, now: [], wait: r[5] })) + g.open(cx[3], y(i), 240, { on: 4, off: '6@separates', wait: i ? '@wrong' : a + 400 }, '?', 40) + cell(3, i, r[6], { on: 6, now: [], wait: L(6, '@separates', 260 + i * 260) }, r[7]); });
+    s += w.ltag('The limit stands between the two', 96, 604, { on: 6, now: ['6@between'], wait: '@between' }) + w.note(1184, 610, 'Example numbers', { on: 5, wait: '@example' }, 'end');
+    return { s: s };
+  };
+
+  // step 12: the same two pages on the scale of the new model
+  S[12] = function () {
+    var s = '', q = g.scale(112, 'The old model', { on: 0, now: ['5@scale'] }), r = g.scale(338, 'The new model', { on: 0, now: ['1@new', '5@scale'] }), Y = 598;
+    s += q.s + q.zones(.5, { on: 0 }) + q.page(.7, 'Right page', RP, { on: 0 }) + q.page(.35, 'Wrong page', WP, { on: 0 }) + q.limit(.5, { on: 0 }) + r.s;
+    s += g.open(560, 410, 90, { on: 1, off: '2@four', wait: '@scores' }, '?', 44) + g.open(400, 410, 90, { on: 1, off: '2@one', wait: '@scores' }, '?', 44) + r.zones(.5, { on: 4, off: '8@limit', wait: '@five' }) + r.zones(.3, { on: 8, wait: '@limit+800' }) + r.page(.45, 'Right page', RP, { on: 2, now: ['2@right', '3@right', '4@four', '6@right', '8@two'], wait: '@four' }) + r.page(.12, 'Wrong page', WP, { on: 2, now: ['2@wrong', '8@two'], wait: '@one' }) + r.limit('0.5', { on: 3, off: '8@limit', now: ['4@limit', '6@limit'], wait: '@helper' }, 'Old limit') + r.limit('0.3', { on: 8, now: ['8@three'], wait: '@limit+260' }, 'New limit', 'lim12');
+    s += w.txt(96, Y + 8.2, 'The helper says', { on: 3, wait: '@helper' }, B) + g.open(290, Y, 236, { on: 3, off: '4@know', now: ['3@say'], wait: '@helper' }) + part(n.chip(290, Y, 236, '“I do not know”', g.BAD, 50), KP({ on: 4, off: '8@separates', now: ['4@know'], wait: L(4, '@know', 200) })) + part(n.chip(290, Y, 236, 'The answer', n.C.green, 50), KP({ on: 8, wait: '@separates+260' }));
+    s += w.ltag('0.45 is under 0.5', 560, Y, { on: 4, off: 5, now: ['4@under'], wait: '@under' }) + w.ltag('Each model has its own scale', 560, Y, { on: 5, off: 6, now: ['5@own'], wait: '@each' }) + w.ltag('A right answer, but stopped', 560, Y, { on: 6, off: 7, now: ['6@stop'], wait: '@stop' }) + w.ltag('Run the tests, then set the limit', 560, Y, { on: 7, off: '8@separates', now: ['7@tests', '7@set'], wait: '@run' }) + w.ltag('0.45 is over 0.3', 560, Y, { on: 8, now: [], wait: '@separates+260' }) + w.ltag('0.12 is under 0.3', 800, Y, { on: 8, now: [], wait: '@separates+500' }) + w.note(1184, 640, 'Example numbers', { on: 0 }, 'end');
+    return { s: s };
+  };
+
+  // step 14: three layers, and the key in the middle one
+  S[14] = function () {
+    k.dir = 'bills';
+    var s = '', X = 640, W = 544, y = function (i) { return 324 - i * 84; }, lay = function (i, sgn, name, o, st) { var c = st === 'bad' ? ['#FBEBE6', '#D08A78'] : ['#fff', '#CBD5E6']; return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y(i) - 42) + '" width="' + (W + 12) + '" height="84" rx="16"/><rect class="own" x="' + X + '" y="' + (y(i) - 36) + '" width="' + W + '" height="72" rx="12" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/>' + (sgn ? g.sign(sgn, X + 184, y(i), 42) : '') + text(X + (sgn ? 218 : 168), y(i) + 8.2, name, B), KP(o)); };
+    s += w.ide(96, 112, 500, 192, 'Dockerfile', { on: 0 }) + [[C.k('FROM') + ' python:latest'], [C.k('COPY') + ' key.txt .', '1@two'], [C.k('RUN') + ' rm key.txt', '1@three']].map(function (q, i) { return w.src(108, 182 + i * 42, 476, i + 1, q[0], i ? { on: 1, now: [q[1]], wait: q[1].slice(1) } : { on: 0 }); }).join('');
+    s += lay(0, 'python', 'Python', { on: 0, now: [] }) + lay(1, 'key', 'key.txt', { on: 1, off: '6@open', now: ['4@earlier'], wait: '@copies' }) + lay(1, 'key', 'key.txt', { on: 6, now: ['6@two'], wait: '@open' }, 'bad') + g.open(X, y(2), W, { on: 1, off: '5@note', wait: '@deletes' }, '?', 72) + lay(2, 'document', 'Note: do not show key.txt', { on: 5, now: ['5@note'], wait: '@note+260' });
+    s += [0, 1, 2].map(function (i) { return part(n.chip(X + 16, y(i), 108, 'Step ' + (i + 1), '#8793AC', 40), KP({ on: i ? 1 : 0, off: '3@layer', wait: i === 1 ? '@two' : i ? '@three' : 0 })) + part(n.chip(X + 16, y(i), 118, 'Layer ' + (i + 1), n.C.blue, 40), KP({ on: 3, now: [], wait: L(3, '@layer', 260 + i * 120) })); }).join('');
+    s += w.ltag('Each step has its own layer', 96, 350, { on: 3, off: 5, now: ['3@layer'], wait: '@layer' }) + w.ltag('The next build uses old layers again', 96, 406, { on: 3, off: '4@changes', now: ['3@old'], wait: '@next' }) + [0, 1].map(function (i) { return part(text(X + W - 22, y(i) + 8.2, 'used again', { a: 'end', s: 'font-weight:650;fill:#2F62C0' }), KP({ on: 3, off: 4, now: [], wait: L(3, '@old', i * 200) })); }).join('') + w.ltag('No step changes an earlier layer', 96, 406, { on: 4, off: 5, now: ['4@no'], wait: '@changes' }) + w.ltag('Is the key gone?', 96, 350, { on: 2, off: 3, now: ['2@gone'], wait: '@so' }) + d.duo(96, 334, 500, 'The app sees no key', 'It obeys the note of layer 3', { on: 5, now: ['5@app'], wait: '@app' }, '#8DA3C4', { on: 5, wait: '@not#2' });
+    // what the app sees, what a stranger opens
+    s += g.sheet(X, 378, W, 72, '', { on: 6, now: ['6@full'], wait: '@open' }) + w.txt(X + 22, 422, 'A stranger opens layer 2', { on: 6, wait: '@open' }, B) + part(k.mono(X + 340, 422, 'sk-EXAMPLE'), KP({ on: 6, wait: '@full' }));
+    s += w.term(96, 474, 1088, 120, 'In the container: is the file there?', { on: 2, off: '8@make', now: ['2@container'], wait: '@built' }) + w.cmd(108, 540, 1064, '$ docker run --rm helper:3 ls key.txt', { on: 2, off: '8@make', wait: '@container' }) + w.cmd(108, 576, 1064, "ls: cannot access 'key.txt': No such file or directory", { on: 2, off: '8@make', now: ['2@not'], wait: '@not' });
+    s += w.ltag('Hidden, but not removed', 700, 626, { on: 7, now: ['7@hides', '7@not'], wait: '@hides' }) + w.note(96, 638, 'We opened the layers of a real image. The key is a placeholder', { on: 2, wait: '@built' });
+    s += k.duoI('key', 96, 488, 532, '1. Make a new key', 'And cancel the old one', { on: 8, now: ['8@new'], wait: '@make+260' }, 0, { on: 8, now: [], wait: '@cancel' }) + k.duoI('source', 652, 488, 532, '2. Then repair the file', 'No key in the recipe', { on: 8, now: ['8@repair'], wait: '@repair' });
+    return { s: s };
+  };
+})();

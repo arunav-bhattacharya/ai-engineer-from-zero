@@ -1,7 +1,7 @@
 {
  "id": "w13d3",
  "title": "Deploy",
- "minutes": 45,
+ "minutes": 60,
  "goal": "By the end, you can ship the helper as a small container with no keys inside, deploy it, and prove from outside that it works.",
  "guess": {
   "q": "You put ENV ANTHROPIC_API_KEY=sk-... in a Dockerfile for a private image, then delete the line in the next commit. Is the key still exposed?",
@@ -18,6 +18,14 @@
   {
    "term": "Container image",
    "plain": "A sealed package of your app, its libraries and a small operating system, which runs the same everywhere."
+  },
+  {
+   "term": "Container",
+   "plain": "An image that runs. You can start many containers from one image, and each one has its own files."
+  },
+  {
+   "term": "Layer",
+   "plain": "The files that one step of a Dockerfile adds or changes. A later step cannot change an earlier layer."
   },
   {
    "term": "Multi-stage build",
@@ -64,12 +72,12 @@
     1,
     3
    ],
-   "still": "3.98"
+   "still": "3.97"
   },
   {
    "h": "Localhost is the container",
    "q": "The API works on the laptop. What breaks when it moves into a container?",
-   "body": "The local model is out of reach, because `localhost` inside a container is the container itself. `llm.py`, the model helper of the course, calls Ollama at `localhost:11434`. We ran both addresses from a container on a Mac with Docker Desktop:\n\n```text\n$ curl http://localhost:11434/api/version\ncurl: (7) Failed to connect to localhost port 11434 after 2 ms: Could not connect to server\n$ curl http://host.docker.internal:11434/api/version\n{\"version\":\"0.40.22\"}\n```\n\nThe second address works only on your own machine. The deployed container has no Ollama outside, and a GPU in the cloud costs far more than a demo is worth.\n\nSo the deployed service uses three hosted models:\n\n| Job | Model | Set by |\n|---|---|---|\n| Router and policy answers | `gpt-6-luna` | `LLM_PROVIDER=openai` |\n| Question embeddings | `text-embedding-3-small` | The model that built the index |\n| Account agent and screen | Claude Haiku 5.5 | `HELPER_AGENT=claude` |\n\nAn embedding turns a text into a list of numbers for its meaning. The numbers of two different models cannot be compared. So `rag/retrieve.py` always searches with the model that built the index, as `rag/index/meta.json` records. For this reason, the image builds its own index with OpenAI embeddings.\n\nA new embedding model also needs a new threshold, the limit from the video. If the best chunk scores below it, the helper refuses. A good match can score 0.7 on one model and 0.45 on another. Then a threshold of 0.5, which you tuned for `nomic-embed-text`, refuses fair questions.\n\nSo `policy.py` now reads the threshold from the environment: `week6.MIN_SCORE = float(os.getenv(\"HELPER_MIN_SCORE\", week6.MIN_SCORE))`. Before you deploy, run the eval suite with the hosted setup, as the task shows. Then set the threshold from the result. **Evaluate the configuration that you ship, not the one on your laptop.**",
+   "body": "In a container, `localhost` is the container itself, so the local model is out of reach. First see what a container is.\n\n**Try 1: copy only the code to a server.** The app does not start. The server does not have the right Python, the libraries or the help pages. So pack all of this together with the code. This package is an **image**. It lies on a disk like a file: it does not run, and it answers nobody.\n\n**The recipe.** A text file with the name `Dockerfile` says how to build the image. Each line is one step. Read this first recipe, but do not use it, because it has faults that a later part repairs:\n\n```dockerfile\nFROM python:latest\nCOPY . .\nRUN pip install -r requirements.txt\nCMD uvicorn helper.api:app --host 0.0.0.0\n```\n\n| Line | What it does |\n|---|---|\n| FROM | Starts from a finished image that has Python in it |\n| COPY | Copies your files into the image |\n| RUN | Runs a command now, during the build: it installs the libraries |\n| CMD | Does not run now. It says how the app starts later |\n\n`docker build` reads the recipe from the top, and the result is an image. `docker run` starts it.\n\n**A container is an image that runs.** You know this difference from a program: it is a file on your disk until you start it. Start the same image two times, and you have two containers. Each one has its own files. Delete one of them: the other one still runs, and the image does not change.\n\n**A host runs it for others.** When you close the laptop, your container is gone. So you send the image to a registry, a store for images. A host is a company that takes it from there, starts a container on its computers, and gives it a public address. The image is the same in both places, and only the computer is another one.\n\n**Now the problem.** On your laptop, the app and Ollama are on the same machine. `llm.py`, the model helper of the course, calls Ollama at `localhost:11434`. In a container, no Ollama runs at this address. We ran both addresses from a container on a Mac with Docker Desktop:\n\n```text\n$ curl http://localhost:11434/api/version\ncurl: (7) Failed to connect to localhost port 11434 after 2 ms: Could not connect to server\n$ curl http://host.docker.internal:11434/api/version\n{\"version\":\"0.40.22\"}\n```\n\nThe second address works only on your own machine. The deployed container has no Ollama outside, and a GPU in the cloud costs far more than a demo is worth.\n\nSo the deployed service uses three hosted models:\n\n| Job | Model | Set by |\n|---|---|---|\n| Router and policy answers | `gpt-6-luna` | `LLM_PROVIDER=openai` |\n| Question embeddings | `text-embedding-3-small` | The model that built the index |\n| Account agent and screen | Claude Haiku 5.5 | `HELPER_AGENT=claude` |\n\nAn embedding turns a text into a list of numbers for its meaning. The numbers of two different models cannot be compared. So `rag/retrieve.py` always searches with the model that built the index, as `rag/index/meta.json` records. For this reason, the image builds its own index with OpenAI embeddings.\n\n**A new embedding model needs a new limit.** The search gives each chunk a score. If the best score is under a limit, the helper says that it does not know. Why a limit? Some questions have no answer in the docs. Then even the best page is a wrong one. So the limit must stand between the score of a right page and the score of a wrong page. Take example numbers, with the right page and a wrong page:\n\n| | Old model | New model |\n|---|---|---|\n| Right page | 0.70 | 0.45 |\n| Wrong page | 0.35 | 0.12 |\n| Limit 0.5 | separates them | refuses both |\n| Limit 0.3 | lets both in | separates them |\n\nWith the new model, the right page is still far in front. But 0.45 is under 0.5, so the helper refuses a question that it can answer. The search is not worse. Each model has its own scale, so each one needs its own limit. Here, 0.3 is over 0.12 and under 0.45, so it separates the two pages again.\n\nSo `policy.py` now reads this limit, the threshold, from the environment: `week6.MIN_SCORE = float(os.getenv(\"HELPER_MIN_SCORE\", week6.MIN_SCORE))`. Before you deploy, run the eval suite with the hosted setup, as the task shows. Then set the limit from the result. **Evaluate the configuration that you ship, not the one on your laptop.**",
    "refs": [
     {
      "title": "Container runtime contract (Cloud Run docs)",
@@ -96,14 +104,14 @@
    "next": "The hosted models need keys. Where do the keys go, if not into the image?",
    "steps": [
     4,
-    8
+    12
    ],
-   "still": "6.98"
+   "still": "12.97"
   },
   {
    "h": "The key that did not go away",
    "q": "Where do the keys go, if not into the image?",
-   "body": "Not into the Dockerfile, also not for one day. A key in an image is public to everyone who can pull the image. [The Docker page on build secrets](https://docs.docker.com/build/building/secrets/) names two kinds of value that \"persist in the final image\":\n\n- `ARG`: a build argument, a value that you pass in at build time.\n- `ENV`: an environment variable that is set in the image.\n\nSo the keys take two other ways:\n\n- At build time, a secret mount shows a key to one instruction only. `--secret id=openai,env=OPENAI_API_KEY` gives your OpenAI key to the one `RUN` line that embeds the docs. In our test build, that line saw all 25 characters of a placeholder key. The next `RUN` line saw `None`, and the finished image had no key.\n\n```dockerfile\nRUN --mount=type=secret,id=openai,env=OPENAI_API_KEY python -m rag.ingest\n```\n\n- At run time, the host fills environment variables from its secret store. On Cloud Run, one flag does it: `--set-secrets OPENAI_API_KEY=openai-api-key:latest`.\n\nLeaks are common, and they live long. [The Hacker News report on a GitGuardian study](https://thehackernews.com/2026/03/the-state-of-secrets-sprawl-2026-9.html) counts about 29 million new hard-coded secrets on public GitHub in 2025. Of those, 1,275,105 belonged to AI services, up 81%. And 64% of the secrets that were valid in 2022 still worked four years later.\n\n**After a leak, rotate the key: make a new key and cancel the old one.**\n\nA cancelled key opens nothing, so the copies in old images and in the git history do no more harm. Then delete the old images.",
+   "body": "Not into the Dockerfile, also not for one day. A key in an image is public to everyone who can pull the image.\n\n**Repair 1: delete the line, and build again.**\n\nThe new image is clean, but the old image still has the key, and the git history has the line. [The Docker page on build secrets](https://docs.docker.com/build/building/secrets/) names two kinds of value that \"persist in the final image\":\n\n- `ARG`: a build argument, a value that you pass in at build time.\n- `ENV`: an environment variable that is set in the image.\n\n**Repair 2: copy the key as a file, and delete it in the next step.**\n\nDocker saves the files of each step on their own, as a **layer**:\n\n| Step | Its layer has |\n|---|---|\n| 1. `FROM python` | Python |\n| 2. `COPY key.txt .` | `key.txt`, with the key |\n| 3. `RUN rm key.txt` | A note: do not show `key.txt` |\n\nNo step changes the layer of an earlier step. The app looks at the layers from the top down, and the first entry for a file counts. It finds the note, so it does not see the file. But a stranger who has the image can open layer 2 alone, and there is the full key. We built such an image and opened its layers one by one. Layer 3 had only an empty marker for the deleted file.\n\nSo a delete in a later step hides the key, but it does not remove it.\n\n**After a leak, rotate the key: make a new key and cancel the old one.**\n\nA cancelled key opens nothing, so the copies in old images and in the git history do no more harm. Then delete the old images.\n\n**What works: the key never goes into a layer.** The keys take two other ways:\n\n- At build time, a secret mount shows a key to one instruction only. `--secret id=openai,env=OPENAI_API_KEY` gives your OpenAI key to the one `RUN` line that embeds the docs. In our test build, that line saw all 25 characters of a placeholder key. The next `RUN` line saw `None`, and the finished image had no key.\n\n```dockerfile\nRUN --mount=type=secret,id=openai,env=OPENAI_API_KEY python -m rag.ingest\n```\n\n- At run time, the host fills environment variables from its secret store. On Cloud Run, one flag does it: `--set-secrets OPENAI_API_KEY=openai-api-key:latest`.\n\nLeaks are common, and they live long. [The Hacker News report on a GitGuardian study](https://thehackernews.com/2026/03/the-state-of-secrets-sprawl-2026-9.html) counts about 29 million new hard-coded secrets on public GitHub in 2025. Of those, 1,275,105 belonged to AI services, up 81%. And 64% of the secrets that were valid in 2022 still worked four years later.",
    "refs": [
     {
      "title": "Building best practices (Docker docs)",
@@ -112,15 +120,16 @@
     }
    ],
    "try": {
-    "title": "Find the key in an old image",
-    "minutes": 5,
+    "title": "Look for a deleted key",
+    "minutes": 8,
     "steps": [
-     "Save the script below as `w13/old_key.sh`, and run it. The key in it is a placeholder.",
-     "Read the two outputs. Which image still has the key?",
+     "On paper: a recipe starts from Python, copies `key.txt`, copies `app.py`, and then deletes `key.txt`. Which files does the app see? In which layer does a stranger find the key?",
+     "Save `w13/layer_steps.py` from the Code section. In the list `STEPS`, add `(\"app.py\", \"code\"),` before `(\"key.txt\", None)`. Run `uv run python w13/layer_steps.py`, and compare. It needs no Docker.",
+     "Save the script below as `w13/old_key.sh`, and run `zsh w13/old_key.sh`. The key in it is a placeholder. Which image still has the key?",
      "Remove the two test images: `docker image rm old-key:demo no-key:demo`.",
-     "Check one image of your own: `docker image inspect IMAGE --format '{{json .Config.Env}}'`."
+     "Check one image of your own: `docker image inspect IMAGE --format '{{json .Config.Env}}'`. If you see a key of yours, cancel it. `GPG_KEY` is no secret: it is a public id that some Python images carry."
     ],
-    "expect": "`old image: sk-ant-EXAMPLE-NOT-A-REAL-KEY`, then `new image: no key`, then the line `ENV ANTHROPIC_API_KEY=...` from the history of the old image. The Dockerfile has no key any more, and the old image does not care.",
+    "expect": "The first program prints `the app sees: {'python': '3.13', 'app.py': 'code'}` and `a stranger finds (layer, text): [(2, 'sk-EXAMPLE')]`. The delete is step 4, and layer 2 does not change. The script prints `old image: sk-ant-EXAMPLE-NOT-A-REAL-KEY`, then `new image: no key`, then the line `ENV ANTHROPIC_API_KEY=...` from the history of the old image. The Dockerfile has no key any more, and the old image does not care.",
     "code": {
      "lang": "bash",
      "title": "w13/old_key.sh",
@@ -130,15 +139,15 @@
    },
    "next": "The keys are out. What else must stay out of the image?",
    "steps": [
-    9,
-    10
+    13,
+    15
    ],
-   "still": "9.98"
+   "still": "15.97"
   },
   {
    "h": "Four rules for the Dockerfile",
    "q": "What else must stay out of the image?",
-   "body": "Everything that the running program does not need. `helper/Dockerfile`, the recipe for the image, follows [the best practices of Docker](https://docs.docker.com/build/building/best-practices/):\n\n- Two stages. The first builds the search index from w05d6, and the second runs the app. The build tools and the uv binary never ship.\n- A pinned base image. A tag such as `latest` moves to new versions. So pin a patch version (`python:3.13.17-slim`). A digest, the hash of the exact image, is stricter, because it never changes.\n- An allow-list. `helper/Dockerfile.dockerignore` ignores everything, then lets in only `llm.py`, `rag/`, `helper/` and `w08/billpay_tools.py`. So `.env`, `helper/data/` and `.git` never reach the build.\n- A user that is not root, with a numeric id. So an attacker who breaks in gets no admin rights.\n- Frequent rebuilds with `--pull`, which gets the newest base image with its security patches.\n\nOne trap of the Mac comes from w10d9. An image holds machine code for one chip family. Your M2 builds `arm64`, for the chips of Apple, by default. Cloud Run, the Google Cloud service that runs an image and gives it a public URL, takes only `linux/amd64`, for Intel and AMD chips. So build with `docker buildx build --platform linux/amd64`. OrbStack or Docker Desktop runs those steps under Rosetta, the Apple translator for Intel code, a little slower.",
+   "body": "Everything that the running program does not need. Take the first recipe again, and repair it line by line. `helper/Dockerfile`, the recipe of this lesson, follows these rules and [the best practices of Docker](https://docs.docker.com/build/building/best-practices/):\n\n**1. An exact start.** `FROM python:latest` takes the newest Python on the day of the build. In some months, the same recipe can take a new version, and the app breaks. Nobody changed a line of the code. So pin a patch version (`python:3.13.17-slim`). A digest, the hash of the exact image, is stricter, because it never changes.\n\n**2. Only the files on a list.** `COPY . .` takes the full folder, also `.env` with the keys and `.git` with the history. The simplest repair is a list of the files that stay out. But next week a new private file comes, it is not on the list, and it slips in. So turn the list around. `helper/Dockerfile.dockerignore` ignores everything, then lets in only `llm.py`, `rag/`, `helper/` and `w08/billpay_tools.py`. Now a new file stays out until you name it.\n\n**3. Two stages.** The build needs tools, and the running app does not. With the tools, the image is larger, and an attacker who breaks in can use them. So the first stage builds the search index from w05d6. The second stage takes only this index and the code. Only the second stage becomes the image, so the uv binary never ships.\n\n**4. A user with few rights.** With no extra line, the program runs as `root`, the user who can change each file in the container. An attacker who breaks into the app is then `root` too. So the recipe names a user with a numeric id. This user can read the app, and can write only in the data folder.\n\nThese four rules are in the two files. The fifth one is an option of the build command: **the right chip**. An image holds machine code for one chip family, and it does not start on another one. Your M2 builds `arm64`, for the chips of Apple, by default. Cloud Run, the Google Cloud service that runs an image and gives it a public URL, takes only `linux/amd64`, for Intel and AMD chips. So build with `docker buildx build --platform linux/amd64`. OrbStack or Docker Desktop runs those steps under Rosetta, the Apple translator for Intel code, a little slower (w10d9).\n\n**The order of the lines saves time.** Docker keeps the layer of each step. At the next build, it uses an old layer again if the step and its files did not change. After the first changed step, it runs each later step again, because each step starts from the files that the steps before it left.\n\nThe first recipe copies all files, and then installs the libraries. So one changed line in `helper/api.py` makes Docker install all libraries again. `helper/Dockerfile` copies only `requirements.txt` first, installs, and then copies the code. We changed one code file in a small test build with three libraries, and built it in both orders:\n\n| Order | The install step after the change |\n|---|---|\n| Code first, then install | Runs again: 2.5 seconds |\n| `requirements.txt` first, then install, then code | `CACHED`: 0 seconds |\n\nRebuild often, with `--pull`. This gets the newest base image with its security patches.",
    "refs": [
     {
      "title": "Building best practices (Docker docs)",
@@ -170,10 +179,10 @@
    },
    "next": "The image is ready. Which host runs it for free?",
    "steps": [
-    11,
-    11
+    16,
+    20
    ],
-   "still": "11.98"
+   "still": "20.97"
   },
   {
    "h": "Which host?",
@@ -219,10 +228,10 @@
    },
    "next": "The host can run the image. How do you know that the live helper works?",
    "steps": [
-    12,
-    13
+    21,
+    22
    ],
-   "still": "13.6"
+   "still": "22.97"
   },
   {
    "h": "Two limits, one script, ten checks",
@@ -259,10 +268,10 @@
    },
    "next": "Do you need all of this for each app?",
    "steps": [
-    14,
-    15
+    23,
+    24
    ],
-   "still": "15.98"
+   "still": "24.97"
   },
   {
    "h": "Do you need all this?",
@@ -270,10 +279,10 @@
    "body": "Only the parts that fit the people who use it:\n\n| Who uses it | What you need |\n|---|---|\n| Someone who watches one time | A shared screen, and no server |\n| One person who tries a demo with test data | Image, passcode, two limits, smoke test |\n| Customers with their own data | All of that, and a login, a database outside the container and a pipeline (w10d9) |\n\nDos and don'ts, with the exact setting:\n\n- Do: put each key into Secret Manager, and map it with `--set-secrets`.\n- Do: set the monthly limit in the console of each model provider before you share the URL.\n- Do: write the time of a cold start into the README, from your own two `curl` calls.\n- Do not: use `ARG` or `ENV` for a key. `docker history --no-trunc` prints both.\n- Do not: keep data that you need in the container. Its disk goes with it.\n- Do not: count on the passcode as a login. Everybody who has it is the same user.",
    "next": "Kate has the link now. She reads the page of the project before she tries it. In w13d4, you write that README.",
    "steps": [
-    16,
-    18
+    25,
+    27
    ],
-   "still": "18.98"
+   "still": "27.97"
   }
  ],
  "analogy": "A cook packs a kitchen into a food truck, because the guests cannot come to the house:\n- the kitchen at home is your laptop\n- the packed truck is an image, the program with all that it needs\n- the open truck is a container, an image that runs\n- the place for the truck is the host\n\nThe key of the house stays at home, because the truck goes to places full of strangers. Where it breaks: one truck is one truck. An image makes copies in seconds, and each copy has all that is inside.",
@@ -303,7 +312,7 @@
     "lang": "text"
    },
    {
-    "say": "Notice what the linter cannot see. It flagged the ENV line because of the name of the variable. A key pasted into llm.py or a config file passes the lint. So `helper/ship_check.py` in w13d7 also scans every tracked file.",
+    "say": "Notice what the linter cannot see. It flagged the ENV line because of the name of the variable. A key pasted into llm.py or a config file passes the lint. And `COPY . .` also takes your `.env` file, but the linter does not know what is in your folder. So `helper/ship_check.py` in w13d7 also scans every tracked file.",
     "code": "",
     "lang": ""
    }
@@ -351,6 +360,12 @@
    "title": "helper/deploy.sh",
    "src": "# helper/deploy.sh: build the image on your Mac for Cloud Run, push it, deploy it, then smoke test it.\n# Run from the repo root: zsh helper/deploy.sh      (once before: zsh helper/gcp_setup.sh)\n# The deploy.yml from w10d9 automates these same steps in CI.\n# What you deploy is a demo, and the labels must say so:\n#   - HELPER_DEMO_KEY is one shared passcode, not a login. Everyone who has it acts as the same fake user (u-100)\n#     and sees the same bills, requests and payments. Change the secret when it spreads.\n#   - The database is disposable: fake data, rebuilt at every instance start, gone when the instance stops.\nset -euo pipefail\n: \"${HELPER_DEMO_KEY:?export the demo passcode in this shell first}\"   # the smoke test at the end sends it\nPROJECT=$(gcloud config get-value project)\nREGION=us-central1\nIMAGE=$REGION-docker.pkg.dev/$PROJECT/bots/bill-pay-helper:$(git rev-parse --short HEAD)\n\n# Cloud Run runs linux/amd64 images only. Your M2 builds arm64 by default, so ask for amd64 (it runs under\n# Rosetta, a little slower). The OpenAI key reaches the index step as a build secret, never as a layer.\ndocker buildx build --pull --platform linux/amd64 -f helper/Dockerfile \\\n  --secret id=openai,env=OPENAI_API_KEY -t \"$IMAGE\" --push .\n\n# One instance at most: the in-memory rate limit then covers every visitor, and the bill has a ceiling.\ngcloud run deploy bill-pay-helper --image \"$IMAGE\" --region \"$REGION\" \\\n  --service-account \"bill-pay-helper@$PROJECT.iam.gserviceaccount.com\" \\\n  --allow-unauthenticated --max-instances 1 --memory 1Gi \\\n  --set-secrets ANTHROPIC_API_KEY=anthropic-api-key:latest,OPENAI_API_KEY=openai-api-key:latest,HELPER_DEMO_KEY=helper-demo-key:latest\n\nURL=$(gcloud run services describe bill-pay-helper --region \"$REGION\" --format='value(status.url)')\necho \"Live at $URL  (shared-passcode demo: one fake user, fake data that resets at every start)\"\nuv run python helper/smoke.py \"$URL\"\n",
    "run": "zsh helper/deploy.sh"
+  },
+  {
+   "lang": "python",
+   "title": "w13/layer_steps.py",
+   "src": "# w13/layer_steps.py\n\"\"\"Why a delete in a later step does not remove a file from an image. A small model of the layers, with no Docker.\nRun from the repo root: uv run python w13/layer_steps.py\n\"\"\"\nGONE = object()                                   # the note of a later layer: do not show this file\n\n\ndef build(steps):\n    \"\"\"Each step is saved as its own layer. No step changes a layer that is already there.\"\"\"\n    return [{name: GONE if text is None else text} for name, text in steps]\n\n\ndef the_app_sees(image):\n    \"\"\"The running program looks from the top layer down. The first entry of a file counts.\"\"\"\n    files = {}\n    for layer in image:\n        files.update(layer)\n    return {name: text for name, text in files.items() if text is not GONE}\n\n\ndef a_stranger_finds(image, name):\n    \"\"\"A stranger opens each layer alone.\"\"\"\n    return [(number, layer[name]) for number, layer in enumerate(image, 1) if layer.get(name, GONE) is not GONE]\n\n\nSTEPS = [(\"python\", \"3.13\"), (\"key.txt\", \"sk-EXAMPLE\"), (\"key.txt\", None)]     # start, copy the key, delete it\n\nif __name__ == \"__main__\":\n    image = build(STEPS)\n    print(\"the app sees:\", the_app_sees(image))\n    print(\"a stranger finds (layer, text):\", a_stranger_finds(image, \"key.txt\"))\n",
+   "run": "uv run python w13/layer_steps.py"
   }
  ],
  "kotlin": "Quarkus builds the image for you. Add `quarkus-container-image-jib` (no Dockerfile needed) or use the generated `src/main/docker/Dockerfile.jvm`, then run `./mvnw install -Dquarkus.container-image.build=true`. Add `-Dquarkus.container-image.push=true` to push; the registry defaults to `docker.io` ([Quarkus container image guide](https://quarkus.io/guides/container-image)). For Cloud Run, push to Artifact Registry instead, and keep the image `linux/amd64`: Jib's `quarkus.jib.platforms` defaults to it, and a Docker build takes `quarkus.docker.buildx.platform`. For Java 25, the default base image of Jib is `ubi10/openjdk-25-runtime`.\n\n```properties\n# application.properties\nquarkus.container-image.group=your-name\nquarkus.container-image.name=bill-pay-helper\nquarkus.container-image.tag=1.0.0\n# Keys come from the host at run time. Never write a value here.\nquarkus.langchain4j.anthropic.api-key=${ANTHROPIC_API_KEY}\n\n```\n\nAdd `quarkus-smallrye-health` for `/q/health/live` and `/q/health/ready`, and let the readiness check ping Postgres. A 512 MB free instance is tight for a JVM app with LangChain4j. A native image or a heap cap such as `-XX:MaxRAMPercentage` can help; measure on the host, because this is judgment, not a tested number.\n\nPin your versions and write them in the README. On Maven Central (read December 2026):\n- [LangChain4j](https://repo1.maven.org/maven2/dev/langchain4j/langchain4j/maven-metadata.xml): 1.25.0 is the newest release.\n- [Quarkus LangChain4j](https://repo1.maven.org/maven2/io/quarkiverse/langchain4j/quarkus-langchain4j-core/maven-metadata.xml): 2.0.0 is the newest stable release. A new major version can change names, so read its release notes before you pin it.\n- [Temporal Java SDK](https://repo1.maven.org/maven2/io/temporal/temporal-sdk/maven-metadata.xml): 1.42.0 is the newest release.",
@@ -421,6 +436,17 @@
    ],
    "answer": 1,
    "why": "A secret mount exposes the token to one instruction only, and nothing of it stays in the image."
+  },
+  {
+   "q": "Step 2 of a Dockerfile copies a key file. Step 4 deletes it. Can a stranger who has the image still read the key?",
+   "options": [
+    "No, because the file is not there when the container runs",
+    "Yes, in the layer of step 2, because step 4 only hides the file",
+    "Yes, but only in the layer of step 4, where the delete happened",
+    "No, because Docker removes deleted files from all earlier layers"
+   ],
+   "answer": 1,
+   "why": "Each step is saved as its own layer, and no step changes an earlier one. The delete is only a note in layer 4. So cancel the key."
   }
  ],
  "deeper": {
@@ -505,7 +531,7 @@
    },
    {
     "t": "A host for free",
-    "sec": 3,
+    "sec": 4,
     "b": "Zoe needs a host, but old tutorials about free hosting are wrong now. Cloud Run is free up to a monthly limit, and it sleeps when nobody asks. Then the first visitor waits for a cold start, so the README must say so. Render is the free fallback, but the model calls are the real cost.",
     "c": [
      "tip",
@@ -515,7 +541,7 @@
    },
    {
     "t": "Prove it from outside",
-    "sec": 4,
+    "sec": 5,
     "b": "One script builds the image, sends it to the host, and starts one instance. Then a smoke test calls the live address, the way that Kate does. A fair question gets an answer with its source, and an attack gets no payment. When all ten checks pass, Kate gets the link.",
     "c": [
      "insight",

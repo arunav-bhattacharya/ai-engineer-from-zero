@@ -1,0 +1,31 @@
+curl -s localhost:8080/health
+
+curl -s localhost:8080/ready
+
+docker build -t helper:1 .
+
+docker run -d --name one helper:1
+
+docker run -d --name two helper:1
+
+docker rm -f one
+
+docker run --rm nginx:1.28 curl -s localhost:11434 || echo no answer
+
+docker run --rm nginx:1.28 curl -s host.docker.internal:11434
+
+docker build -t helper:2 .
+
+docker run helper:2 printenv | grep API
+
+docker run helper:1 printenv | grep API
+
+docker run --rm helper:3 ls key.txt
+
+docker build --platform linux/amd64 -t helper:5 .
+
+zsh helper/deploy.sh
+
+uv run python helper/smoke.py "$URL"
+
+docker image inspect helper:1 | grep -i api_key

@@ -26,9 +26,11 @@
  "limits": [
   "One truck is one truck. An image makes copies in seconds, and each copy has all that is inside.",
   "The names, the repo and the bills are examples. The Docker outputs and the ten checks are from real runs on a laptop, with a placeholder key. The course did not deploy to Cloud Run, so the terminal of the deploy shows the script and not a recorded run.",
-  "The scores in step eight are example numbers."
+  "The scores in steps 11 and 12 are example numbers.",
+  "The first Dockerfile of step 6 is the short recipe with faults from the page. The Dockerfile of the course is helper/Dockerfile, with all five rules.",
+  "Step 14 is a real run: an image with a copied and then deleted key file. The layers were opened one by one, and layer three had only an empty marker for the deleted file. labs/w13/layer_steps.py shows the same way with no Docker."
  ],
- "poster": "9.5",
+ "poster": "13.5",
  "say": {},
  "fine": [
   "during",
@@ -51,35 +53,50 @@
   ],
   "where": [
    2,
-   9,
-   14
+   6,
+   13,
+   23
   ],
   "job": [
-   9,
-   15
+   13,
+   24
   ],
   "when": [
-   16
+   25
   ],
   "dos": [
-   17
+   26
   ],
   "hard": {
-   "what localhost means": [
-    2,
+   "what an image is, and how it is built": [
+    5,
     6
    ],
-   "why a deleted key is still there": [
+   "what a container and a host are": [
+    7,
+    8
+   ],
+   "what localhost means": [
+    2,
     9
    ],
+   "why a new model needs a new limit": [
+    11,
+    12
+   ],
+   "why a deleted key is still there": [
+    13,
+    14
+   ],
    "how a key gets in without staying": [
-    10
+    15
+   ],
+   "what each rule of the recipe prevents": [
+    16,
+    20
    ],
    "why the first visitor waits": [
-    13
-   ],
-   "why a new model needs a new limit": [
-    8
+    22
    ]
   }
  },
@@ -103,10 +120,11 @@
   },
   {
    "title": "A link that only Zoe can open",
-   "picture": "The terminal of Zoe with a good answer, and the browser of Kate with an error for the same address.",
+   "picture": "The terminal of Zoe with two short questions, health and ready, and two good answers. Then the browser of Kate with an error for the same address.",
    "lines": [
     "Go back one day. The app is a helper: it answers questions about bills, and it can pay one.",
     "In her terminal, it answers at once. Its address is localhost, and this means: this machine.",
+    "On the screen, she asks two short questions: does the program run, and is its data loaded?",
     "Kate opens the same address on her own laptop, and the browser finds nothing.",
     "Of course: for Kate, this machine is the laptop of Kate.",
     "So the app needs a computer that is always on, with an address for everybody."
@@ -136,21 +154,79 @@
    ]
   },
   {
-   "title": "Each part in your app",
-   "picture": "A table of four pairs. Then a solid block, the image, and three containers that come out of it.",
+   "title": "What is an image?",
+   "picture": "The table with the first pair: the packed truck and the image. Before it, a server with only the code: Python, the libraries and the help pages are missing, with a red sign. Then all of them go into one solid block, the image.",
    "lines": [
     "Now each part gets its place. The kitchen at home is the laptop of Zoe.",
+    "First try: she copies only her code to a server. What is missing there?",
+    "The right Python, the libraries that the code uses, and the help pages. So the app does not start.",
+    "So she packs all of this together with the code.",
     "The packed truck is an image: the package from the start, with the program and all that it needs.",
+    "But an image only lies on a disk, like a file. It does not run, and it answers nobody."
+   ],
+   "more": {
+    "2": 1.6,
+    "3": 0.7,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "How do you build an image?",
+   "picture": "The first Dockerfile with four lines: FROM python:latest, COPY . . , RUN pip install -r requirements.txt, CMD uvicorn helper.api:app. Then the terminal: docker build -t helper:1 . Each line of the file becomes one step of the build, and the image helper:1 stands there.",
+   "lines": [
+    "To build an image, Zoe writes a recipe. This is a text file with the name Dockerfile.",
+    "Each line is one step. Line one starts from a finished image that has Python in it.",
+    "Line two copies her files into it. Line three installs the libraries.",
+    "The last line does not run now. It only says how the app starts later.",
+    "The program Docker does these steps. Zoe types docker build, and it reads the file from the top.",
+    "The result is an image, and she gives it the name helper one."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "3": 0.4,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is a container?",
+   "picture": "One solid block, the image. Two containers come out of it, each with its own files. The terminal: docker run helper:1, two times. One container goes away; the other one and the image stay.",
+   "lines": [
+    "Now the image must run. The command for this is docker run.",
     "The open truck is a container: an image that runs.",
+    "You know this difference: a program is a file on your disk, until you start it.",
+    "Start the same image two times, and you have two containers. Each one has its own files.",
+    "Delete one of them. The other one still runs, and the image does not change.",
+    "The database from the lesson “Set up your Mac” runs in a container too.",
+    "Docker does both jobs: it builds the image, and it starts the container."
+   ],
+   "more": {
+    "2": 0.8,
+    "4": 0.6,
+    "5": 0.6
+   }
+  },
+  {
+   "title": "What is a host?",
+   "picture": "A laptop with a container. The lid closes, and the container is gone. Then the way of the image: from the laptop to a store, from the store to the host. A container starts there, with an address, and the browser of Kate opens it.",
+   "lines": [
+    "But a container on the laptop does not help Kate. Zoe closes the laptop, and the app is gone.",
     "And the place for the truck is the host: a company that runs your image on its computers.",
-    "A tool with the name Docker builds the image and starts the container."
-   ]
+    "Zoe sends the image to a store for images. The host takes it from there, and starts a container.",
+    "It also gives the app an address that everybody can open.",
+    "So the image is the same in both places. Only the computer is another one."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 0.7,
+    "4": 0.5
+   }
   },
   {
    "title": "Localhost is inside the container",
    "picture": "A clear box, the container, with the app in it. The local model stands outside. A request turns around at the wall. The terminal shows both real answers.",
    "lines": [
-    "Zoe starts the first container on her laptop, and the helper gives no answer. Why?",
+    "Zoe asks the helper in its container a question, and she gets no answer. Why?",
     "At home, the helper asks a model on the same machine, so it calls localhost.",
     "But inside a container, this machine is the container itself.",
     "No model runs in there, so the call fails.",
@@ -170,30 +246,78 @@
    ]
   },
   {
-   "title": "A new model, a new limit",
-   "picture": "Two scales side by side. The same help page stands high on the old one and lower on the new one. The old limit cuts it off, and the limit moves down.",
+   "title": "What the limit does",
+   "picture": "One scale from 0 to 1, the old model. The right page stands at 0.7, a wrong page at 0.35. The limit at 0.5 stands between them. Small note: example numbers.",
    "lines": [
-    "The new search model brings a trap. A search gives each help page a score.",
+    "The new search model brings a trap. Look at the old one first.",
+    "A search gives each help page a score from zero to one: the nearer its meaning is to the question, the higher the score.",
     "If the best score is under a limit, the helper says: I do not know.",
-    "But each search model has its own scale. A good page can score high with one, low with another.",
+    "Why a limit? Some questions have no answer in the help pages. Then even the best page is wrong.",
+    "In our example, the right page gets zero point seven, and a wrong page gets zero point three five.",
+    "So Zoe sets the limit at zero point five. It stands between the two, and it separates them."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.7
+   }
+  },
+  {
+   "title": "A new model, a new limit",
+   "picture": "Two scales side by side. On the old one: 0.7 and 0.35, with the limit 0.5 between them. On the new one: 0.45 and 0.12, and the old limit stands above both. Then the limit of the new one moves down to 0.3, between the two.",
+   "lines": [
+    "Now the new model gives scores for the same two pages.",
+    "The right page gets zero point four five, and the wrong page gets zero point one two.",
+    "The right page is still far in front. But what does the helper say now?",
+    "I do not know. Zero point four five is under the limit of zero point five.",
+    "The search is not worse. But each search model has its own scale.",
     "So the old limit can stop a right answer.",
-    "So run your tests again with the new model, and then set the limit from the result."
-   ]
+    "So run your tests again with the new model, and then set the limit from the result.",
+    "Here, a limit of zero point three separates the two pages again."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 1.7,
+    "4": 0.9,
+    "5": 0.4,
+    "7": 0.4
+   }
   },
   {
    "title": "The key that did not go away",
    "picture": "The Dockerfile with a key, then without it. The old image as a stack, one block for each line of the recipe, with the key in one of them. The terminal prints the key.",
-   "more": {
-    "3": 2.3
-   },
    "lines": [
-    "Now the keys. The recipe for an image is a text file with the name Dockerfile.",
-    "Zoe writes the key into it. The next day, she deletes the line and builds again.",
+    "Now the keys. Look at the recipe again, the Dockerfile.",
+    "Zoe writes the key into it and makes an image. The next day, she deletes the line and builds again.",
     "Pause, and make a guess. Is the key safe now?",
     "No. The new image is clean. But Zoe starts the old one, and it prints the full key.",
-    "An image keeps each line of its recipe, also the line with the key. The code history has it too.",
+    "An image keeps each line of its recipe, also the line with the key. The code history has it too."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Can a later step delete the key?",
+   "picture": "An image as a stack of three layers. Layer one: Python. Layer two: the copied file with the key. Layer three: a small note, do not show this file. From the front, the app sees no file. Then layer two comes out alone, and the key is in it.",
+   "lines": [
+    "Zoe thinks of another repair. The key is in a file: step two copies it, and step three deletes it.",
+    "We built such an image. In the container, the file is not there. So is the key gone?",
+    "No. Docker saves the files of each step on their own, as a layer. So the next build can use old layers again, and it is faster.",
+    "And no step changes the layer of an earlier step.",
+    "Layer three has only a note: do not show this file. So the app does not see it.",
+    "But a stranger who has the image can open layer two alone. It has the full key.",
+    "So a delete in a later step hides the key, but it does not remove it.",
     "So make a new key at once, and cancel the old one. Then repair the file."
-   ]
+   ],
+   "more": {
+    "1": 0.3,
+    "2": 1.8,
+    "3": 0.4,
+    "4": 0.8,
+    "5": 0.5,
+    "6": 0.9,
+    "7": 0.5
+   }
   },
   {
    "title": "A key for one step only",
@@ -208,15 +332,89 @@
    ]
   },
   {
-   "title": "Four rules for the recipe",
-   "picture": "The Dockerfile in the editor. Four blocks land next to it, one for each rule.",
+   "title": "Rule one: an exact start",
+   "picture": "The first Dockerfile again. Line one: FROM python:latest turns to clay. A new line takes its place: FROM python:3.13.17-slim. Two builds with the word latest beside it: today and later, with two versions of Python.",
    "lines": [
-    "A good recipe has four more rules. Use two stages, so that the build tools stay behind.",
-    "Name the exact version of the image that you start from, because the latest one can change.",
+    "Now make the recipe better, one rule after the other. Look at line one, with the word latest.",
+    "It means: take the newest Python on the day of the build.",
+    "Today, the app works with it.",
+    "In some months, the same recipe can take a new Python, and the app breaks.",
+    "And nobody changed a line of the code.",
+    "So Zoe writes the full number of the version.",
+    "Name the exact version of the image that you start from, because the latest one can change."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6,
+    "6": 0.5
+   }
+  },
+  {
+   "title": "Rule two: only the files on a list",
+   "picture": "Line two of the Dockerfile: COPY . . The folder of Zoe with its files: the app, but also .env with keys, test data and the history. The new file .dockerignore: first a star, everything stays out, then !llm.py, !rag/, !helper/.",
+   "lines": [
+    "Line two copies her full folder. But what else is in this folder?",
+    "A file with her keys, her test data, and the history of the code.",
+    "First try: a list of the files that must stay out.",
+    "But next week, a new private file comes, and it is not on the list. So it slips in.",
+    "So Zoe turns the list around: everything stays out, and only the named files come in.",
     "Let in only the files on a list. Then a private file cannot slip in.",
-    "Run the program as a user with few rights, so a break-in does less damage.",
-    "One trap: a new Mac and most servers have different chips. So build for the chip of the server."
-   ]
+    "This list has its own small file, with the name docker ignore."
+   ],
+   "more": {
+    "1": 1.2,
+    "2": 0.6,
+    "4": 0.8,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "Rule three: two stages",
+   "picture": "The Dockerfile of the helper with two FROM lines. Stage one, with the tools, makes the numbers for the search. Only the numbers go over to stage two, which has the app. Stage one stays behind.",
+   "lines": [
+    "To build the app, Docker needs tools. The app that runs does not need them.",
+    "With these tools, the image is larger, and a stranger who breaks in can use them too.",
+    "So Zoe writes two stages into the recipe. Each one begins with its own first line.",
+    "Stage one has the tools, and it makes the numbers for the search.",
+    "From stage one, stage two takes only these numbers. Then it gets the code of the app, and the libraries that it needs to run.",
+    "Only stage two becomes the image. The tools stay behind."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Rule four: a user with few rights",
+   "picture": "The Dockerfile gets one more line: USER 10001. Above, a container with the user root: each file is open. Below, a container with the new user: the files of the app are closed for changes, only the data folder is open.",
+   "lines": [
+    "Who runs the program inside the container? With no extra line, it is the user root.",
+    "This user can change everything.",
+    "A stranger who breaks into the app is then root too, and can change each file in the container.",
+    "So one more line names another user.",
+    "This user can read the app, but can write only in the data folder.",
+    "Run the program as a user with few rights, so a break-in does less damage."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "5": 0.4
+   }
+  },
+  {
+   "title": "Rule five: the right chip",
+   "picture": "A new Mac with its chip, and a server with another one. The image for the Mac does not start on the server, with a red sign. Then the build command with --platform linux/amd64, and it starts. At the end, the five rules as a short list.",
+   "lines": [
+    "One trap: a new Mac and most servers have different chips. So build for the chip of the server.",
+    "Each chip knows only its own commands. So a program for one chip does not start on the other one.",
+    "This rule is no line in the recipe. It is an option of the build command, with the name platform.",
+    "So the five rules are: an exact start, a list of files, two stages, few rights, the right chip."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.5
+   }
   },
   {
    "title": "Which host?",
@@ -297,5 +495,6 @@
     "If you see a key there, cancel it today."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
