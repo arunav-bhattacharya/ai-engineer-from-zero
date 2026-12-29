@@ -2,7 +2,7 @@
  "slug": "w10d1-concept",
  "lesson": "w10d1",
  "title": "Tracing",
-  "style": 2,
+ "style": 2,
  "claim": "A wrong answer can look like a success, so record each step and read down to the first wrong one.",
  "idea": "Tom is a developer on call. Support says that the bot told a customer the late fee of last year, and the server log says OK. Tom opens the trace of this one answer, finds the first wrong step, and repairs it. He knows the way from a lamp: the web page said delivered, but he had no parcel, and the list of scans showed the reason.",
  "map": [
@@ -39,9 +39,10 @@
   "A parcel goes in one line, but a question can branch into steps inside other steps. The page says it.",
   "The shop, the towns and the times of the parcel are examples. The trace is a real run on our computer, with an old page that we put in on purpose.",
   "The windows of the ticket and of Phoenix are drawn in a simple form.",
-  "The week with the alerts is made-up data of the lab."
+  "The week with the alerts is made-up data of the lab.",
+  "The two customers and the numbers 41 and 52 of step 9 are made up (labs/w10/trace_tree.py). A real id is longer, such as cb2f341a26d9."
  ],
- "poster": "11.5",
+ "poster": "12.5",
  "say": {
   "Lakeside": "Lake side"
  },
@@ -52,7 +53,8 @@
   "evening",
   "morning",
   "nothing",
-  "something"
+  "something",
+  "searches"
  ],
  "steps": [
   {
@@ -171,6 +173,32 @@
    ]
   },
   {
+   "title": "Two customers at the same second",
+   "picture": "Eight lines in the order of time, all grey: two answers, two searches, two replies. Then each line gets a trace number, 41 blue or 52 sand, and the lines go apart into two groups. In the blue group each line gets its own number and the number of its parent, and the lines move to the right under line 1. Small note: example.",
+   "lines": [
+    "Now two customers ask at the same second. The bot searches two times, and it writes two replies.",
+    "In the order of time, the list now has: search, search, reply, reply. Whose search is the first?",
+    "Nobody can tell. So each question gets its own id at the start: here forty-one and fifty-two.",
+    "Each line keeps the id of its question. All lines with forty-one together are one trace.",
+    "But which line stands under which one? For this, each line also has a number of its own.",
+    "And it has the number of its parent: the line that was open when this step started.",
+    "The full answer is line one, and it has no parent.",
+    "The search is line three, and its parent is line one. So the tool draws it under the answer.",
+    "Now the search calls one more function. What is the parent of this new line?",
+    "It is line three, because the search was open. This is how single lines become a tree."
+   ],
+   "more": {
+    "2": 1.5,
+    "3": 0.7,
+    "4": 0.7,
+    "5": 0.4,
+    "6": 0.7,
+    "8": 0.6,
+    "9": 1.6,
+    "10": 0.8
+   }
+  },
+  {
    "title": "Where the traces live",
    "picture": "The bot at the left sends spans to a window of Phoenix. Below, first a laptop, then a server of the team. At the end the line of the bot log with the trace id.",
    "lines": [
@@ -232,7 +260,7 @@
     "The user asks when a payment will arrive, but the payment number is wrong.",
     "The tool does not find this payment, and it stops with an error.",
     "The model answers all the same.",
-    "In one of five runs, it said that the payment was posted today.",
+    "In one of five runs, it said that the payment will post after an identity check.",
     "The model invented this, and only the trace shows the error above it."
    ]
   },
@@ -314,8 +342,8 @@
   ],
   "where": [
    2,
-   9,
-   10
+   10,
+   11
   ],
   "hard": {
    "what a trace and a span are": [
@@ -324,29 +352,32 @@
    ],
    "how a mark writes a span": [
     8,
+    10
+   ],
+   "how single lines become one tree": [
     9
    ],
    "which step is the first wrong one": [
-    10,
-    11
+    11,
+    12
    ],
    "why a trace can hold a card number": [
-    14,
-    14
+    15
    ]
   },
   "job": [
-   10,
-   12
+   11,
+   13
   ],
   "when": [
-   16
+   17
   ],
   "dos": [
-   17
+   18
   ],
   "open": [
    1
   ]
- }
+ },
+ "terminal": "zsh"
 }

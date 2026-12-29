@@ -51,12 +51,12 @@
     1,
     6
    ],
-   "still": "2.97"
+   "still": "6.97"
   },
   {
    "h": "A trace is a tree",
    "q": "What does a record of every step look like?",
-   "body": "The record of one request is a **trace**. Each step in it is a **span**. These are the four spans of ticket 214 (a real run, with an old fee page in the docs):\n\n| Span | What the step does | Time |\n|---|---|---|\n| `invoke_agent answer` | The full answer, the parent of the other three | 2.8 s |\n| `chat qwen3.5:4b` | A model call writes the question again in clear words | 2.3 s |\n| `retrieval search` | The search finds the chunks that match | 0.02 s |\n| `chat qwen3.5:4b` | A second model call writes the reply | 0.5 s |\n\nThe status of all four spans is ok.\n\nEvery span records a name, a parent, a start, a duration and a status. A failed span also has an error type.\n\nWith most tracing libraries, your code opens a span when a step starts and closes it when the step ends. A span that opens while another one is open becomes its child. So the spans make a tree. All spans of one request share one trace id.\n\nThe span of a model call also has the model, the provider and the number of tokens in and out. It has the prompt and the reply only if you choose to record them.",
+   "body": "The record of one request is a **trace**. Each step in it is a **span**. These are the four spans of ticket 214 (a real run, with an old fee page in the docs):\n\n| Span | What the step does | Time |\n|---|---|---|\n| `invoke_agent answer` | The full answer, the parent of the other three | 2.8 s |\n| `chat qwen3.5:4b` | A model call writes the question again in clear words | 2.3 s |\n| `retrieval search` | The search finds the chunks that match | 0.02 s |\n| `chat qwen3.5:4b` | A second model call writes the reply | 0.5 s |\n\nThe status of all four spans is ok.\n\nEvery span records a name, a parent, a start, a duration and a status. A failed span also has an error type.\n\nWith most tracing libraries, your code opens a span when a step starts and closes it when the step ends. The spans make a tree: the full answer is at the top, and its steps stand under it. The next part shows how single lines become this tree.\n\nThe span of a model call also has the model, the provider and the number of tokens in and out. It has the prompt and the reply only if you choose to record them.",
    "refs": [
     {
      "title": "Phillip Carter on observability for LLMs (SE Radio 610)",
@@ -69,29 +69,30 @@
     "title": "The first model call takes most of the 2.8 seconds",
     "lead": "The four spans of this trace on one time line.",
     "caption": "The three child spans run inside `invoke_agent answer`, one after the other. The search is so short that its bar is only a thin line.",
-    "why": "the start and the length of each step on one time line; the film shows the times only as numbers in a table"
+    "why": "the start and the length of each step on one time line; the video shows the times only as numbers in a table"
    },
    "try": {
     "title": "See your first trace tree: a smaller bot with one tool",
-    "minutes": 4,
+    "minutes": 6,
     "steps": [
      "Start the Ollama app, and check that `qwen3.5:4b` is pulled (`make models`, from w00s).",
      "Save `w10/tracer.py` and `w10/trace_demo.py` from the Code section. Run `uv run python w10/trace_demo.py`.",
-     "Print the trees: `uv run python w10/trace_view.py`."
+     "Print the trees: `uv run python w10/trace_view.py`.",
+     "Find the line with an `error`, and look at the line after it. Did the run stop, or did the model answer all the same?"
     ],
-    "expect": "Two traces of three spans each. `invoke_agent answer` sits at the top, with `execute_tool get_payment_status` and `chat qwen3.5:4b` under it. The chat line shows tokens in and out and `$0.0`, because Ollama costs nothing per token."
+    "expect": "Two traces of three spans each. `invoke_agent answer` sits at the top, with `execute_tool get_payment_status` and `chat qwen3.5:4b` under it. The chat line shows tokens in and out and `$0.0`, because Ollama costs nothing per token. In one trace, the tool line says `error (KeyError)`, and the chat line after it still says `ok`. The model got no payment, and it answered all the same. Part 4 comes back to this trace."
    },
    "next": "How does your code write such a trace?",
    "steps": [
     7,
     7
    ],
-   "still": "7.98"
+   "still": "7.97"
   },
   {
    "h": "One mark for each step",
    "q": "How does your code write such a trace?",
-   "body": "In Python, the mark is a decorator, a line above a function that adds work before and after it:\n\n```python\n@traced(\"retrieval\")\ndef search(question):\n    return find_chunks(question)\n```\n\nPut `@traced(\"invoke_agent\")` above `answer` too, and call `search` inside it. One question now adds two lines to `w10/traces.jsonl` (a real run, shortened):\n\n```json\n{\"trace_id\": \"32d7d972fe12\", \"span_id\": \"9dca5bab\", \"parent_id\": \"cf959a41\", \n \"name\": \"retrieval search\", \"output\": \"late-fees.md\"}\n{\"trace_id\": \"32d7d972fe12\", \"span_id\": \"cf959a41\", \"parent_id\": null, \n \"name\": \"invoke_agent answer\", \"output\": \"I read late-fees.md\"}\n```\n\nBoth lines have the same `trace_id`. The `parent_id` of the search is the `span_id` of the answer, and this makes the tree. The search is the first line, because it ends first.\n\nTake the mark away, and the line is gone. The answer stays the same, so nobody sees that a step is missing.\n\nTake the names of your spans from OpenTelemetry (OTel), the open standard that most monitoring tools use. Its GenAI semantic conventions are agreed names for AI spans and their attributes. An attribute is a key-value field on a span, such as the model name. [Dash0 explains](https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained) their current shape:\n\n- A model call is a span named \"{operation} {model}\", such as `chat qwen3.5:4b`.\n- Agent steps have their own operation names, such as `execute_tool get_payment_status`.\n- A model span must carry `gen_ai.operation.name` and `gen_ai.provider.name`.\n- The model and the input and output token counts are recommended.\n\nEvery `gen_ai.*` name is still at \"Development\" status, so names can change. In June 2026 the conventions moved into [their own repo](https://github.com/open-telemetry/semantic-conventions-genai). The first release, [v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/CHANGELOG.md) of November 2026, renamed several metrics and attributes. So write down your version, and read the changelog before you upgrade. LangSmith and Langfuse still read older names too.\n\nThen choose a backend, the tool that stores and shows your traces. OTLP (OpenTelemetry Protocol) carries the spans to it.\n\n| Place | How to send | Know this |\n|---|---|---|\n| A JSONL file | `tracer.py` writes one JSON record per line | Enough for a laptop |\n| [Arize Phoenix](https://arize.com/docs/phoenix), open source | OTLP over HTTP to `http://localhost:6006/v1/traces` | It is in your `compose.yaml`, and `make up` starts it |\n| [Langfuse](https://langfuse.com/docs/opentelemetry/get-started), open source | OTLP over HTTP to `/api/public/otel` | The course uses Langfuse Cloud, because your own server takes six services |\n| [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry), from the LangChain team | Set `OTEL_EXPORTER_OTLP_ENDPOINT` to its `/otel` address | The API key goes in the `x-api-key` header |\n\nPhoenix shows its page at `http://localhost:6006`. The `openinference.project.name` attribute [names the project](https://www.arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) of your spans. Since version 15.10, Phoenix [converts `gen_ai.*` names](https://arize.com/docs/phoenix/release-notes/05-2026/05-15-2026-otel-semconv-conversion) into its own, so it shows the model and the token counts with no extra code.\n\n[Langfuse has strict rules](https://langfuse.com/docs/opentelemetry/get-started):\n\n- It takes OTLP over HTTP only. An exporter is the part of the SDK that sends spans out. One that uses gRPC, a binary protocol, sends nothing that Langfuse can read.\n- Basic auth is built from your public and secret keys.\n- Send the header `x-langfuse-ingestion-version: 4`, or traces can arrive up to 10 minutes late.\n- It has no Java SDK, so a JVM app sends plain OTLP.\n\n`otel_trace.py` uses the real OpenTelemetry SDK and sends spans to your local Phoenix. With three Langfuse variables, they go to Langfuse instead.\n\nLast, write the trace id into the log of the bot, next to each answer. Then support can copy it into a ticket. Inside an open span, the OpenTelemetry SDK gives you the id:\n\n```python\nfrom opentelemetry import trace\n\nctx = trace.get_current_span().get_span_context()\nprint(\"trace_id=\" + trace.format_trace_id(ctx.trace_id))\n```\n\nThe line in the log then has all that support needs:\n\n```out\n11:55:57  POST /chat   200 OK   2.8 s   trace_id=cb2f341a26d9\n```",
+   "body": "In Python, the mark is a decorator, a line above a function that adds work before and after it:\n\n```python\n@traced(\"retrieval\")\ndef search(question):\n    return find_chunks(question)\n```\n\n**Which lines belong together?** Two customers ask in the same second. In the order of time, the tool gets these lines:\n\n```text\nanswer\nanswer\nwrite the question again\nwrite the question again\nsearch\nsearch\nwrite the reply\nwrite the reply\n```\n\nWhose search is the first one? Nobody can tell. So each question gets its own id at the start, for example 41 and 52, and each line keeps the id of its question. This is the **trace id**. All lines with 41 together are one trace.\n\n**Which line stands under which one?** For this, each line also has a number of its own and the number of its parent. The parent is the line that was open when this step started. These are the lines of trace 41:\n\n| Line | Parent | Step |\n|---|---|---|\n| 1 | none | answer |\n| 2 | 1 | write the question again |\n| 3 | 1 | search |\n| 4 | 1 | write the reply |\n\nLines 2, 3 and 4 have the parent 1, so they stand under the answer. Now the search calls one more function, which reads a file. The search is open at this moment, so the parent of the new line is 3:\n\n```text\n1 answer\n   2 write the question again\n   3 search\n      5 read a file\n   4 write the reply\n```\n\nA real trace has the same three things, with long random ids. Put `@traced(\"invoke_agent\")` above `answer` too, and call `search` inside it. One question now adds two lines to `w10/traces.jsonl` (a real run, shortened):\n\n```json\n{\"trace_id\": \"32d7d972fe12\", \"span_id\": \"9dca5bab\", \"parent_id\": \"cf959a41\", \n \"name\": \"retrieval search\", \"output\": \"late-fees.md\"}\n{\"trace_id\": \"32d7d972fe12\", \"span_id\": \"cf959a41\", \"parent_id\": null, \n \"name\": \"invoke_agent answer\", \"output\": \"I read late-fees.md\"}\n```\n\nBoth lines have the same `trace_id`. The `parent_id` of the search is the `span_id` of the answer. The search is the first line, because it ends first.\n\nTake the mark away, and the line is gone. The answer stays the same, so nobody sees that a step is missing.\n\nTake the names of your spans from OpenTelemetry (OTel), the open standard that most monitoring tools use. Its GenAI semantic conventions are agreed names for AI spans and their attributes. An attribute is a key-value field on a span, such as the model name. [Dash0 explains](https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained) their current shape:\n\n- A model call is a span named \"{operation} {model}\", such as `chat qwen3.5:4b`.\n- Agent steps have their own operation names, such as `execute_tool get_payment_status`.\n- A model span must carry `gen_ai.operation.name` and `gen_ai.provider.name`.\n- The model and the input and output token counts are recommended.\n\nThese names can still change, so write down the version that you use.\n\nThen choose a backend, the tool that stores and shows your traces. OTLP (OpenTelemetry Protocol) carries the spans to it.\n\n| Place | How to send | Know this |\n|---|---|---|\n| A JSONL file | `tracer.py` writes one JSON record per line | Enough for a laptop |\n| [Arize Phoenix](https://arize.com/docs/phoenix), open source | OTLP over HTTP to `http://localhost:6006/v1/traces` | It is in your `compose.yaml`, and `make up` starts it |\n| [Langfuse](https://langfuse.com/docs/opentelemetry/get-started), open source | OTLP over HTTP to `/api/public/otel` | The course uses Langfuse Cloud, because your own server takes six services |\n| [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry), from the LangChain team | Set `OTEL_EXPORTER_OTLP_ENDPOINT` to its `/otel` address | The API key goes in the `x-api-key` header |\n\nPhoenix shows its page at `http://localhost:6006`. The `openinference.project.name` attribute [names the project](https://www.arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) of your spans. Since version 15.10, Phoenix [converts `gen_ai.*` names](https://arize.com/docs/phoenix/release-notes/05-2026/05-15-2026-otel-semconv-conversion) into its own, so it shows the model and the token counts with no extra code.\n\n`otel_trace.py` uses the real OpenTelemetry SDK and sends spans to your local Phoenix. With three Langfuse variables, they go to Langfuse instead.\n\nLast, write the trace id into the log of the bot, next to each answer. Then support can copy it into a ticket. Inside an open span, the OpenTelemetry SDK gives you the id:\n\n```python\nfrom opentelemetry import trace\n\nctx = trace.get_current_span().get_span_context()\nprint(\"trace_id=\" + trace.format_trace_id(ctx.trace_id))\n```\n\nThe line in the log then has all that support needs:\n\n```out\n11:55:57  POST /chat   200 OK   2.8 s   trace_id=cb2f341a26d9\n```",
    "refs": [
     {
      "title": "OpenTelemetry GenAI semantic conventions explained (Dash0)",
@@ -110,31 +111,28 @@
     }
    ],
    "try": {
-    "title": "Read the names, then open a trace in Phoenix",
-    "minutes": 9,
+    "title": "Draw the tree from its lines",
+    "minutes": 6,
     "steps": [
-     "Print the newest model span as tidy JSON: `grep '\"name\": \"chat ' w10/traces.jsonl | tail -1 | uv run python -m json.tool`.",
-     "Check the span name against the \"{operation} {model}\" pattern.",
-     "Find the attribute that is not a GenAI convention name.",
-     "Start the containers if they are not running: `make up`.",
-     "Add the SDK: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http`.",
-     "Save `w10/otel_trace.py`, then run `uv run python w10/otel_trace.py`.",
-     "Open http://localhost:6006, click the `billpay-bot` project, then the newest trace.",
-     "Click the `chat qwen3.5:4b` span and find the model name and the token counts."
+     "Save `w10/trace_tree.py` from the Code section, and look at the list `LINES`. Each line has the trace, its number, its parent and a name.",
+     "On paper, take only the lines of trace 52, and draw their tree.",
+     "Run `uv run python w10/trace_tree.py`, and compare the part \"trace 52\" with your paper.",
+     "In the last line, find `(41, 5, 3, \"read a file\")`, and change the 3 to 1. Predict where this step stands now.",
+     "Run the program again. Then put the 3 back."
     ],
-    "expect": "The span name is `chat qwen3.5:4b`. Five `gen_ai.*` attributes: the operation, the provider, the model and two token counts. `cost_usd` is the tracer's own field, so no backend will know what it means. In Phoenix: a `billpay-bot` project with one trace of two spans. Phoenix marks the parent as an AGENT span and the child as an LLM span, with `llm.model_name` and token counts converted from your `gen_ai.*` attributes. No prompt text appears, because this file never records it."
+    "expect": "Trace 52 has the same tree as trace 41, because the two ids keep the customers apart. After the change, `5 read a file` is no longer under the search. It stands under the answer, next to the other steps, because its parent is now line 1. One wrong parent gives a wrong picture of the work."
    },
    "next": "Every span says ok. How do you find the mistake?",
    "steps": [
     8,
-    9
+    10
    ],
-   "still": "9.98"
+   "still": "10.97"
   },
   {
    "h": "Find the first wrong step",
    "q": "Every span says ok. How do you find the mistake?",
-   "body": "Start from the trace id. In Phoenix, [a link with the trace id](https://arize.com/docs/phoenix/tracing/how-to-tracing/advanced/constructing-urls) opens the page of this trace:\n\n```text\nhttp://localhost:6006/redirects/traces/YOUR_TRACE_ID\n```\n\nRead the trace from the top, and ask three questions:\n\n1. Which span went wrong first? Later spans often only inherit the mistake.\n2. What did that span receive? Good chunks with a bad answer point at the prompt. Bad chunks point at the search.\n3. Where did the time and the tokens go?\n\nIn this trace, the second step is the first wrong one:\n\n| Step | In and out | Right? |\n|---|---|---|\n| Write the question again | `what's the late fee now?` → \"What is the current late fee?\" | Yes |\n| Search | \"What is the current late fee?\" → `late-fees-2025.md`, with $25 | No, the page is old |\n| Write the reply | The page with $25 → \"The late fee is $25 …\" | It did its job |\n\nThe first \"No\" is the place of the repair. In your bot from `rag/`, it takes three commands:\n\n```bash\nrm rag/docs/late-fees-2025.md\nuv run python -m rag.ingest\nuv run python -m rag.hybrid \"What is the current late fee?\"\n```\n\n(The course docs have no old fee page. To practice, copy `late-fees.md` to this name and change the fee.) The last command must show `late-fees.md` at the top. If a \"No\" stands at the reply and all lines above say \"Yes\", change the prompt.\n\nA span can also have the status `error`, and the request still says 200. This is our second real trace, for a payment number that does not exist:\n\n| Span | Status |\n|---|---|\n| `invoke_agent answer` | ok |\n| `execute_tool get_payment_status` | error: `KeyError` |\n| `chat qwen3.5:4b` | ok |\n\nWe ran it 5 times. One answer gave a date for a payment that is not there. So search your traces for `error` spans under an `ok` answer.\n\n`trace_view.py` prints a trace in one place. Hamel Husain suggests such a simple viewer of your own.",
+   "body": "Start from the trace id. In Phoenix, [a link with the trace id](https://arize.com/docs/phoenix/tracing/how-to-tracing/advanced/constructing-urls) opens the page of this trace:\n\n```text\nhttp://localhost:6006/redirects/traces/YOUR_TRACE_ID\n```\n\nRead the trace from the top, and ask three questions:\n\n1. Which span went wrong first? Later spans often only inherit the mistake.\n2. What did that span receive? Good chunks with a bad answer point at the prompt. Bad chunks point at the search.\n3. Where did the time and the tokens go?\n\nIn this trace, the second step is the first wrong one:\n\n| Step | In and out | Right? |\n|---|---|---|\n| Write the question again | `what's the late fee now?` → \"What is the current late fee?\" | Yes |\n| Search | \"What is the current late fee?\" → `late-fees-2025.md`, with $25 | No, the page is old |\n| Write the reply | The page with $25 → \"The late fee is $25 …\" | It did its job |\n\nThe first \"No\" is the place of the repair. In your bot from `rag/`, it takes three commands:\n\n```bash\nrm rag/docs/late-fees-2025.md\nuv run python -m rag.ingest\nuv run python -m rag.hybrid \"What is the current late fee?\"\n```\n\n(The course docs have no old fee page. To practice, copy `late-fees.md` to this name and change the fee.) In the video, the new page is also missing in the folder. So Tom copies it in, before he builds the index again. The last command must show `late-fees.md` at the top. If a \"No\" stands at the reply and all lines above say \"Yes\", change the prompt.\n\nA span can also have the status `error`, and the request still says 200. This is our second real trace, for a payment number that does not exist:\n\n| Span | Status |\n|---|---|\n| `invoke_agent answer` | ok |\n| `execute_tool get_payment_status` | error: `KeyError` |\n| `chat qwen3.5:4b` | ok |\n\nWe ran it 5 times. One answer said: \"It will post once you verify your identity.\" No tool said this, so the model invented it. Your answers will differ from ours. So search your traces for `error` spans under an `ok` answer.\n\n`trace_view.py` prints a trace in one place. Hamel Husain suggests such a simple viewer of your own.",
    "refs": [
     {
      "title": "Constructing URLs: open a trace by its id (Phoenix docs)",
@@ -143,21 +141,23 @@
     }
    ],
    "try": {
-    "title": "Find the first step that went wrong",
-    "minutes": 3,
+    "title": "Open a trace in Phoenix",
+    "minutes": 7,
     "steps": [
-     "Run `uv run python w10/trace_view.py` and find the trace with an `error`.",
-     "Look at the span after the error. Did the run stop, or did the model answer anyway?",
-     "Open that chat span's line in `w10/traces.jsonl` and read its `input` and `output`."
+     "Start the containers if they are not up: `make up`.",
+     "Add the SDK: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http`.",
+     "Save `w10/otel_trace.py`, then run `uv run python w10/otel_trace.py`.",
+     "Open http://localhost:6006, click the `billpay-bot` project, then the newest trace.",
+     "Click the `chat qwen3.5:4b` span. Find the model name and the token counts."
     ],
-    "expect": "`execute_tool get_payment_status ... error (KeyError)`, then `chat qwen3.5:4b ... ok`. The input says `unknown payment id`, and the model still answered, often with a made-up date. An HTTP log shows only a fast 200."
+    "expect": "Phoenix shows a `billpay-bot` project with one trace of two spans. Phoenix marks the parent as an AGENT span and the child as an LLM span, with `llm.model_name` and token counts converted from your `gen_ai.*` attributes. No prompt text appears, because this file never records it."
    },
    "next": "A trace can save every word. Which words must stay out?",
    "steps": [
-    10,
-    13
+    11,
+    14
    ],
-   "still": "11.98"
+   "still": "14.97"
   },
   {
    "h": "Cover the text first",
@@ -186,10 +186,10 @@
    },
    "next": "Nobody reads thousands of traces. When do you open one?",
    "steps": [
-    14,
-    14
+    15,
+    15
    ],
-   "still": "14.98"
+   "still": "15.97"
   },
   {
    "h": "Count first, then read",
@@ -224,10 +224,10 @@
    },
    "next": "When do you open a trace, and when is something simpler enough?",
    "steps": [
-    15,
-    15
+    16,
+    16
    ],
-   "still": "15.98"
+   "still": "16.97"
   },
   {
    "h": "When a trace helps",
@@ -247,10 +247,10 @@
    },
    "next": "A trace shows a bad request after it happened. In w10d2, you put checks before and after the model call, so the bot can stop one in time.",
    "steps": [
-    16,
-    18
+    17,
+    19
    ],
-   "still": "16.98"
+   "still": "19.97"
   }
  ],
  "analogy": "At home, Tom had the same kind of problem with a lamp. The web page of the parcel says delivered, but he has no parcel. He reads the scans from the top. The first scan already says: on the way to the town where he lived before. So the driver did nothing wrong. The old address was still in his account.\n\nThe parcel is one request, and the full list of scans is the trace. Each scan is a span, with a time and a place. The word delivered is the status 200 OK. You read the spans in order to find the first step that went wrong.\n\nThe analogy breaks in one place. A parcel moves in one line, while a trace is a tree: one request can branch into several model calls and tools.",
@@ -307,6 +307,12 @@
   },
   {
    "lang": "python",
+   "title": "w10/trace_tree.py",
+   "src": "# w10/trace_tree.py\n# How a tool makes trees from single lines: the trace id finds the lines of one question, the parent id finds the place.\n#   uv run python w10/trace_tree.py\n# (trace, number of the line, number of its parent, name), in the order of time. Made-up lines of two customers.\nLINES = [(41, 1, None, \"answer\"), (52, 1, None, \"answer\"), (41, 2, 1, \"write the question again\"),\n         (52, 2, 1, \"write the question again\"), (52, 3, 1, \"search\"), (41, 3, 1, \"search\"),\n         (41, 4, 1, \"write the reply\"), (52, 4, 1, \"write the reply\")]\n\n\ndef one_trace(lines, trace):\n    return [line for line in lines if line[0] == trace]\n\n\ndef tree(lines, parent=None, depth=0):\n    \"\"\"The lines whose parent is `parent`, each one with its own children under it.\"\"\"\n    rows = []\n    for _, number, above, name in lines:\n        if above == parent:\n            rows += [\"   \" * depth + f\"{number} {name}\"] + tree(lines, number, depth + 1)\n    return rows\n\n\nif __name__ == \"__main__\":\n    print(\"by time:\", \", \".join(name for *_, name in LINES))\n    for trace in (41, 52):\n        print(f\"trace {trace}\", *tree(one_trace(LINES, trace)), sep=\"\\n  \")\n    print(\"a function inside the search\", *tree(one_trace(LINES, 41) + [(41, 5, 3, \"read a file\")]), sep=\"\\n  \")\n",
+   "run": "uv run python w10/trace_tree.py"
+  },
+  {
+   "lang": "python",
    "title": "w10/otel_trace.py",
    "src": "# w10/otel_trace.py: the same idea with the real OpenTelemetry SDK. Sends spans to Phoenix on your Mac.\n# Needs: make up (Phoenix at http://localhost:6006) and\n#        uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http\n# Run:   uv run python w10/otel_trace.py          (CONSOLE=1 prints spans; LANGFUSE_HOST=... sends to Langfuse)\nimport base64\nimport os\n\nfrom openai import OpenAI\nfrom opentelemetry import trace\nfrom opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter\nfrom opentelemetry.sdk.resources import Resource\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter, SimpleSpanProcessor\n\nimport llm\n\nMODEL = \"qwen3.5:4b\"\nPHOENIX = \"http://localhost:6006/v1/traces\"     # the Phoenix container from compose.yaml (OTLP over HTTP)\nLANGFUSE_HOST = os.getenv(\"LANGFUSE_HOST\")      # your Langfuse Cloud URL, if you want spans there instead\n\n# Phoenix files spans under the project named in this resource attribute.\nprovider = TracerProvider(resource=Resource.create({\"service.name\": \"billpay-bot\",\n                                                    \"openinference.project.name\": \"billpay-bot\"}))\nif os.getenv(\"CONSOLE\") == \"1\":\n    provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))\nelif LANGFUSE_HOST:\n    keys = f\"{os.environ['LANGFUSE_PUBLIC_KEY']}:{os.environ['LANGFUSE_SECRET_KEY']}\"\n    exporter = OTLPSpanExporter(                       # OTLP over HTTP: Langfuse does not take gRPC\n        endpoint=f\"{LANGFUSE_HOST}/api/public/otel/v1/traces\",\n        headers={\"Authorization\": \"Basic \" + base64.b64encode(keys.encode()).decode(),\n                 \"x-langfuse-ingestion-version\": \"4\"})  # without it, traces can show up minutes later\n    provider.add_span_processor(BatchSpanProcessor(exporter))\nelse:\n    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=PHOENIX)))\ntrace.set_tracer_provider(provider)\ntracer = trace.get_tracer(\"billpay-bot\")\nclient = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\n\n\ndef chat(messages):\n    with tracer.start_as_current_span(f\"chat {MODEL}\") as span:    # \"{operation} {model}\"\n        span.set_attribute(\"gen_ai.operation.name\", \"chat\")\n        span.set_attribute(\"gen_ai.provider.name\", \"ollama\")\n        span.set_attribute(\"gen_ai.request.model\", MODEL)\n        resp = client.chat.completions.create(model=MODEL, messages=messages, reasoning_effort=\"none\")\n        span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n        return resp.choices[0].message.content    # the text is not recorded: content capture is opt-in\n\n\ndef answer(question):\n    with tracer.start_as_current_span(\"invoke_agent billpay-helper\") as span:\n        span.set_attribute(\"gen_ai.operation.name\", \"invoke_agent\")\n        return chat([{\"role\": \"system\", \"content\": \"You help users of a fake bill-payment app. Be brief.\"},\n                     {\"role\": \"user\", \"content\": question}])\n\n\nif __name__ == \"__main__\":\n    print(answer(\"When does AutoPay run?\"))\n    provider.shutdown()      # send any spans still waiting in the batch\n",
    "run": "uv run python w10/otel_trace.py   (make up first; LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY send to Langfuse instead)"
@@ -349,7 +355,7 @@
   "Save the trace id with each answer, so a ticket leads to its trace.",
   "Read one trace top-down to find the first step that went wrong. Repair this step, and add a test.",
   "The OpenTelemetry GenAI names are still at Development status, so link the repo and check the docs.",
-  "Langfuse takes OTLP over HTTP only, and wants the ingestion version header.",
+  "The trace id keeps the lines of one question together. The parent id says which line stands under which one.",
   "Content capture copies personal data (PII) into traces, so mask first or leave it off.",
   "Dashboard judge pass rate, refusals, errors, latency, cost and feedback, and alert on change from a baseline."
  ],
@@ -377,20 +383,20 @@
    "why": "A large, sudden quality drop after a model change is drift; traces show what changed and the eval suite measures it."
   },
   {
-   "q": "A Quarkus service sends spans to Langfuse with an OTLP gRPC exporter, and no traces appear. What is the most likely fix?",
+   "q": "Two customers ask your bot in the same second. How does the trace tool keep their steps apart?",
    "options": [
-    "Switch the exporter to OTLP over HTTP",
-    "Turn on prompt capture in the exporter",
-    "Use a bigger model for the traced calls",
-    "Add more spans to each request"
+    "Each line has the trace id of its question, so the tool takes only the lines with the same id",
+    "It sorts the lines by their start time, and it gives every second line to the second customer",
+    "It reads the text of each step, and it puts the lines with the same topic into one common tree",
+    "It waits until the first question has its answer, and only then it opens the second trace"
    ],
    "answer": 0,
-   "why": "Langfuse accepts OTLP over HTTP only, so a gRPC exporter sends nothing it can read."
+   "why": "The order of time mixes the two questions, and both searches have the same name. Only the trace id says which question a line belongs to. The parent id then gives the place of the line in the tree."
   }
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Here is an interview question you will meet: \"How do you trace an LLM feature in production?\" A strong answer has four parts.\n1. One parent span per request, and a child span for each step inside it.\n2. Standard attributes on every model span, such as the model and the token counts.\n3. Prompt text only after masking, or not at all, because traces copy what users type.\n4. A habit of reading traces for error analysis, with metrics used only to alert.\n\nAdd that the GenAI names are still at Development status. That one sentence shows you know the area moves.\n\nNext, streaming. For a streamed reply, the total duration hides what users feel. The time to first chunk shows it. A reply that takes 6 seconds but starts in 400 milliseconds feels fast. One that sits silent for 3 seconds feels broken. Track both numbers for streamed endpoints (w10d6).\n\nThen, volume. At real traffic you may not keep every trace. Sampling means keeping only a share of them. A common rule is to keep every trace that errored or tripped a guardrail, plus a small share of the rest. LLM traces are much larger than normal ones once text is captured. So ask your platform team what sampling and retention already exist before you turn capture on.\n\nFinally, compare traces with Temporal, which you know well. A workflow's event history already records each activity and its retries, in order. If your model calls run as activities (w09d5), the history tells you what happened and when. The trace adds what the history lacks:\n- tokens and model names\n- latency per model call\n- a view across services that are not part of the workflow\n\nMany teams use both and join them with the workflow id, set as an attribute on the root span.\n\nTo see OpenTelemetry instrumentation for LLM libraries in action, watch [Nir Gazit's OpenLLMetry talk](https://www.youtube.com/watch?v=KVgbERRPU4M). For an older but still useful view from the observability side, listen to [Phillip Carter on SE Radio](https://se-radio.net/?p=8834).\n\nFor alert limits, borrow from SRE practice. [Google's SRE workbook](https://sre.google/workbook/alerting-on-slos/) alerts on burn rate: how fast you use up an error budget. For a 99.9% target over 30 days, it pages when the burn rate is 14.4 over one hour, which spends 2% of the budget. It also pages at 6 over six hours, and opens a ticket at 1 over three days. Each alert also needs a short window, about a twelfth as long, so it stops soon after the problem ends. The same idea works for a quality target, such as 95% judge passes. Use it once you have enough traffic."
+  "body": "Here is an interview question you will meet: \"How do you trace an LLM feature in production?\" A strong answer has four parts.\n1. One parent span per request, and a child span for each step inside it.\n2. Standard attributes on every model span, such as the model and the token counts.\n3. Prompt text only after masking, or not at all, because traces copy what users type.\n4. A habit of reading traces for error analysis, with metrics used only to alert.\n\nAdd that the GenAI names are still at Development status. That one sentence shows you know the area moves.\n\nNext, streaming. For a streamed reply, the total duration hides what users feel. The time to first chunk shows it. A reply that takes 6 seconds but starts in 400 milliseconds feels fast. One that sits silent for 3 seconds feels broken. Track both numbers for streamed endpoints (w10d6).\n\nThen, volume. At real traffic you may not keep every trace. Sampling means keeping only a share of them. A common rule is to keep every trace that errored or tripped a guardrail, plus a small share of the rest. LLM traces are much larger than normal ones once text is captured. So ask your platform team what sampling and retention already exist before you turn capture on.\n\nFinally, compare traces with Temporal, which you know well. A workflow's event history already records each activity and its retries, in order. If your model calls run as activities (w09d5), the history tells you what happened and when. The trace adds what the history lacks:\n- tokens and model names\n- latency per model call\n- a view across services that are not part of the workflow\n\nMany teams use both and join them with the workflow id, set as an attribute on the root span.\n\nTo see OpenTelemetry instrumentation for LLM libraries in action, watch [Nir Gazit's OpenLLMetry talk](https://www.youtube.com/watch?v=KVgbERRPU4M). For an older but still useful view from the observability side, listen to [Phillip Carter on SE Radio](https://se-radio.net/?p=8834).\n\nFor alert limits, borrow from SRE practice. [Google's SRE workbook](https://sre.google/workbook/alerting-on-slos/) alerts on burn rate: how fast you use up an error budget. For a 99.9% target over 30 days, it pages when the burn rate is 14.4 over one hour, which spends 2% of the budget. It also pages at 6 over six hours, and opens a ticket at 1 over three days. Each alert also needs a short window, about a twelfth as long, so it stops soon after the problem ends. The same idea works for a quality target, such as 95% judge passes. Use it once you have enough traffic.\n\n**Check the names of one span.** Print the newest model span of your traces: `grep '\"name\": \"chat ' w10/traces.jsonl | tail -1 | uv run python -m json.tool`. Five attributes start with `gen_ai.`: the operation, the provider, the model and two token counts. `cost_usd` is a field of our tracer, so no trace tool knows what it means.\n\nEvery `gen_ai.*` name is still at \"Development\" status, so names can change. In June 2026 the conventions moved into [their own repo](https://github.com/open-telemetry/semantic-conventions-genai). The first release, [v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/CHANGELOG.md) of November 2026, renamed several metrics and attributes. So write down your version, and read the changelog before you upgrade. LangSmith and Langfuse still read older names too.\n\n[Langfuse has strict rules](https://langfuse.com/docs/opentelemetry/get-started):\n\n- It takes OTLP over HTTP only. An exporter is the part of the SDK that sends spans out. One that uses gRPC, a binary protocol, sends nothing that Langfuse can read.\n- Basic auth is built from your public and secret keys.\n- Send the header `x-langfuse-ingestion-version: 4`, or traces can arrive up to 10 minutes late.\n- It has no Java SDK, so a JVM app sends plain OTLP."
  },
  "sources": [
   {
