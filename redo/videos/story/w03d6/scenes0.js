@@ -49,6 +49,6 @@
   sc.play('ca', { o: 0 }, [[6, '@caching', { o: 1 }, 300, -500]]);
   sc.play('h0', {}, [[3, '@first', { o: 0 }, 160, 200]]); sc.play('h1', { o: 0 }, [[3, '@first', { o: 1 }, 250], [6, '@cost', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[6, '@caching', { o: 1 }, 300]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 60, ['Cost,', 'latency,', 'caching'], ['What you pay, how long you wait,', 'and how to keep finished work'], { on: 6, wait: '@cost+300' }, '@latency', 96) + t.promise(92, 500, [['What you pay for', '@pay'], ['How a cache cuts the price', '@cache'], ['What breaks it', '@breaks']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 60, ['Cost,', 'latency,', 'caching'], ['What you pay, how long you wait,', 'and how to keep finished work'], { on: 6, wait: '@cost+800' }, '@latency', 96) + t.promise(92, 500, [['What you pay for', '@pay'], ['How a cache cuts the price', '@cache'], ['What breaks it', '@breaks']], 7) };
   };
 })();
