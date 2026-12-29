@@ -24,16 +24,19 @@
   ]
  ],
  "limits": [
-  "Glasses change the light before the eye. An adapter works inside each layer."
+  "Glasses change the light before the eye. An adapter works inside each layer.",
+  "The small layer in the steps 6 to 11 and 16 has made-up numbers (labs/w11/lora_steps.py). The numbers of A and B are written by hand, and a real training finds them. LoRA also multiplies the second way with a fixed strength. The film leaves this out, and the page says it.",
+  "The results of step 17 are real runs of labs/w11/lora_toy.py with rank 1, 2 and 4."
  ],
  "say": {
   "LoRA": "Lora",
   "QLoRA": "Q Lora"
  },
  "fine": [
-  "training"
+  "training",
+  "multiply"
  ],
- "poster": "7.4",
+ "poster": "11.4",
  "view": {
   "open": [
    1
@@ -44,33 +47,45 @@
   ],
   "where": [
    2,
-   15
+   21
   ],
   "job": [
    2,
-   13
+   19
   ],
   "when": [
-   15
+   21
   ],
   "dos": [
-   16
+   22
   ],
   "hard": {
    "why a full training is so large": [
     3
    ],
-   "a second way through the layer": [
+   "what a layer calculates": [
     6
    ],
-   "a column times a row": [
+   "why not a second large grid": [
     7
    ],
+   "what A and B do": [
+    8,
+    9
+   ],
+   "a second way through the layer": [
+    10
+   ],
+   "a column times a row": [
+    11,
+    12
+   ],
    "rank": [
-    11
+    16,
+    17
    ],
    "keep or merge": [
-    14
+    20
    ]
   }
  },
@@ -138,26 +153,141 @@
    ]
   },
   {
-   "title": "A second way through the layer",
-   "picture": "3D: a large block, the grid of weights, and beside it a narrow way through two thin plates A and B. Two streams meet at a plus.",
+   "title": "What one layer does",
+   "picture": "A very small layer: a grid of 4 x 4 weights in glass (rows 2 0 0 0, 1 1 0 2, 0 3 1 0, 1 0 2 1). The list 1, 0, 1, 1 goes in. The second row lights up: 1 + 0 + 0 + 2 = 3. Then the list 2, 3, 1, 4 comes out.",
    "lines": [
     "Where do the new numbers go? A model has many layers, and each layer has a large grid of weights.",
     "The text arrives as a list of numbers. The grid makes a new list from it.",
-    "LoRA adds a narrow second way beside the grid. It has two thin grids, A and B.",
+    "Look at a very small layer. Four numbers go in, and four numbers come out.",
+    "So its grid has four rows with four weights each. These are sixteen weights.",
+    "The list of our text is one, zero, one, one.",
+    "Take the second row of the grid. Its weights are one, one, zero, two.",
+    "Each weight says how much its number counts. So multiply the two lists place by place. You get one, zero, zero and two.",
+    "All four numbers together make one output, so add them. The sum is three, and this is the second output.",
+    "Each other row does the same. So the outputs are two, three, one and four."
+   ],
+   "more": {
+    "4": 0.4,
+    "6": 0.5,
+    "7": 0.6,
+    "8": 0.9,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "First try: a second grid",
+   "picture": "The outputs 2, 3, 1, 4, and the second one must be 7. The frozen grid is locked. A second grid of the same size comes beside it, a plus joins the results, and 7 comes out. But it has 16 new numbers, and the note blocks stand on each of them, red sign.",
+   "lines": [
+    "Now the training. In our example, the second output must be seven, and not three.",
+    "The other outputs are right. So four is missing, and only at this place.",
+    "But the weights are frozen. So the new numbers must stand beside the grid.",
+    "First try: put a second grid of the same size beside it, and add the two results.",
+    "“One decoder block, with shapes” has the same idea: add, and the old result is not lost.",
+    "This gives the seven. But the second grid has sixteen new numbers, as many as the frozen one.",
+    "In a real model, these are again two billion numbers, and each one needs its notes.",
+    "So nothing gets smaller. We need the same correction with fewer numbers."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.4,
+    "6": 0.7,
+    "7": 0.6,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "One row asks, one column answers",
+   "picture": "The list 1, 0, 1, 1 meets the row A: 1, 0, 1, 0. The products 1, 0, 1, 0 add up to 2 points. The 2 goes to the column B: 0, 2, 0, 0, and 0, 4, 0, 0 comes out. At the plus: 3 + 4 = 7.",
+   "lines": [
+    "LoRA makes the second way very thin. Its first part, A, is only one row: one, zero, one, zero.",
+    "Multiply this row with the list of the text, and add. What do you get?",
+    "One plus zero, plus one, plus zero. That is two.",
+    "So A asks one question: how much of this pattern is in the text? Here, the answer is two points.",
+    "But one number is not enough, because the layer has four outputs.",
+    "So the second part, B, is one column. It says what each output gets for one point.",
+    "In our example, this column is zero, two, zero, zero.",
+    "Two points times two is four. So the second output gets four more, and the others get nothing.",
+    "Three from the frozen grid, plus four, is seven. This is the number that we want."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 1.8,
+    "3": 0.8,
+    "4": 0.7,
+    "7": 0.5,
+    "8": 0.8,
+    "9": 1.0
+   }
+  },
+  {
+   "title": "Why two parts?",
+   "picture": "First B alone: each text gets the same 0, 2, 0, 0, red sign. Then A and B with another text, 0, 1, 0, 1: the row A gives 0 points, the column gives 0, 0, 0, 0, and the outputs of the frozen grid stay as they are, green sign.",
+   "lines": [
+    "Why does LoRA need both parts? Take one of them away.",
+    "A alone gives only one number, and it does not say which output must change.",
+    "B alone adds the same numbers to each text, also to a text about another topic.",
+    "Take such a text: zero, one, zero, one. At the two places where A looks, it has a zero.",
+    "So A gives zero points. Zero times each number of the column is zero, and nothing changes.",
+    "So A decides when something changes, and B decides what changes."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.5,
+    "5": 0.9,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "A second way through the layer",
+   "picture": "3D: a large block, the grid of weights, and beside it a narrow way through two thin plates A and B. Two streams meet at a plus. At the start, B is all zeros. Then the training moves small numbers in A and B, and the large block stays closed.",
+   "lines": [
+    "LoRA adds a narrow second way beside the grid. A and B are its two thin grids.",
     "The same list goes both ways. At the end, the layer adds the two results.",
-    "At the start, B is full of zeros. So the second way adds nothing, like the empty frame."
-   ]
+    "At the start, B is full of zeros. So the second way adds nothing, like the empty frame.",
+    "Then the training moves the numbers in A and B a little after each group of examples.",
+    "In the lesson “How models are trained”, you saw such a step: a larger error gives a larger step."
+   ],
+   "more": {
+    "3": 0.6
+   }
   },
   {
    "title": "Eight numbers fill sixteen places",
-   "picture": "3D: a column of four blocks and a row of four blocks. Their products fill a grid of sixteen blocks.",
+   "picture": "3D: the column 0, 2, 0, 0 and the row 1, 0, 1, 0. Their products fill a grid of sixteen places: only the second row has numbers, 2, 0, 2, 0. The text 1, 0, 1, 1 goes through it: 4 at the second output.",
    "lines": [
     "How can two thin grids correct a large one? Look at a small case with sixteen places.",
     "Take the thinnest form of A and B: one row and one column. These are eight numbers.",
-    "Multiply each number of the column with each number of the row. Now all sixteen places are full.",
+    "The row says how many points each place gives. The column says what each output gets for one point. So multiply each number with each. This gives sixteen numbers.",
+    "Our column has only one number above zero: the two, at the second place.",
+    "So only the second row of the new grid gets something: two, zero, two, zero.",
+    "Send our text through this row: two plus zero, plus two, plus zero. That is four again.",
+    "So the thin way does the same as a change in the large grid.",
+    "And it needs only eight numbers for sixteen places."
+   ],
+   "more": {
+    "3": 0.6,
+    "5": 0.7,
+    "6": 0.9,
+    "7": 0.5
+   }
+  },
+  {
+   "title": "The same in a real layer",
+   "picture": "The small grid grows to 4,096 x 4,096, almost 17 million places. Beside it stands one row and one column, together about 8,000 numbers. Then eight such pairs, 65,000 numbers, a thin line beside the large grid.",
+   "lines": [
+    "Eight and not sixteen is only one half. But look at a real layer.",
+    "About four thousand numbers go in, and as many come out. Each output has four thousand weights.",
     "In a real layer, the grid has almost seventeen million places.",
-    "With eight rows in A and eight columns in B, LoRA keeps only sixty-five thousand numbers for it."
-   ]
+    "One row and one column are only about eight thousand numbers together.",
+    "One such pair is often not enough. So take eight of them.",
+    "With eight rows in A and eight columns in B, LoRA keeps only sixty-five thousand numbers for it.",
+    "So the larger the layer is, the more you save."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.6,
+    "6": 0.9
+   }
   },
   {
    "title": "Start the training",
@@ -194,12 +324,36 @@
    ]
   },
   {
+   "title": "Two changes with one pair",
+   "picture": "The small layer again. Wanted: a 2 at output two under input one, and a 1 at output four under input three. One pair, row 1, 0, 1, 0 and column 0, 2, 0, 1, fills four places: two green, two red. Then two pairs, each fills one right place, green sign.",
+   "lines": [
+    "One question is still open: how many pairs do you need? Go back to the small layer.",
+    "Now it needs two changes. The first number of the text must add two to the second output.",
+    "And the third number of the text must add one to the fourth output.",
+    "First try: only one pair. Its row must look at both numbers: one, zero, one, zero.",
+    "Its column must change both outputs: zero, two, zero, one.",
+    "Now multiply the column with the row. How many places of the grid get a number?",
+    "Four places. But we wanted only two, so two are wrong.",
+    "The reason: one pair has only one question. So each point changes both outputs.",
+    "Now take two pairs, one for each change. Each pair fills only its own right place.",
+    "So two changes that are independent need two pairs."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.4,
+    "6": 1.8,
+    "7": 0.9,
+    "8": 0.6,
+    "9": 0.8
+   }
+  },
+  {
    "title": "How large must it be?",
    "picture": "3D: pairs of a column and a row. Under them the results of rank one, two and four.",
    "lines": [
     "How thick must A and B be? The number of their pairs, one column with one row, is the rank.",
     "Rank one can learn one kind of change. Rank two can learn two kinds.",
-    "We made a small task that needs two kinds of change.",
+    "We also trained it, with a larger layer and a task that needs two kinds of change.",
     "With rank one, half of the error stays. With rank two, it goes to zero.",
     "Rank four also gets to zero, but it keeps two times as many numbers.",
     "So more rank than the task needs does not help. It only gives more room."
@@ -275,5 +429,6 @@
     "Then you see how much one pair can learn."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
