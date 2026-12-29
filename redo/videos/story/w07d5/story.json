@@ -1,279 +1,281 @@
 {
- "slug": "w07d5-concept",
- "lesson": "w07d5",
- "title": "LLM as judge",
- "style": 2,
- "claim": "A second model can grade what code cannot see, but only with one clear rule, and only after you measured its two kinds of mistake on answers that you graded yourself.",
- "idea": "The help bot adds an invented sentence to a right answer, and the test in code is green. Olivia lets a second model compare each answer with its source, gives it one rule, and then tests this judge on forty answers with a known grade. The comparison comes one time: a farmer who tests a new helper with apples that he already checked.",
- "map": [
-  [
-   "The answers of the bot",
-   "The apples"
+  "slug": "w07d5-concept",
+  "lesson": "w07d5",
+  "title": "LLM as judge",
+  "style": 2,
+  "claim": "A second model can grade what code cannot see, but only with one clear rule, and only after you measured its two kinds of mistake on answers that you graded yourself.",
+  "idea": "The help bot adds an invented sentence to a right answer, and the test in code is green. Olivia lets a second model compare each answer with its source, gives it one rule, and then tests this judge on forty answers with a known grade. The comparison comes one time: a farmer who tests a new helper with apples that he already checked.",
+  "map": [
+    [
+      "The answers of the bot",
+      "The apples"
+    ],
+    [
+      "The judge",
+      "The new helper"
+    ],
+    [
+      "Your labels",
+      "The notebook of Peter"
+    ],
+    [
+      "A missed fault",
+      "A bad apple at the market"
+    ],
+    [
+      "A false alarm",
+      "A good apple in the wrong crate"
+    ]
   ],
-  [
-   "The judge",
-   "The new helper"
+  "limits": [
+    "The farm is in step 3, and step 4 gives each part its place. All other steps show software.",
+    "Peter can teach his helper by talking. A judge learns nothing: you change its prompt, and you measure again.",
+    "The company and its help pages are the story. The grades come from real runs on our computer (qwen3.5:4b and qwen3.5:9b, forty labeled answers of the course). The hundred and the thousand answers are calculated examples.",
+    "Steps 7 and 9: runs of 28 December 2026, two times each. The small model with the clear rule passed 16 good answers in two runs (the film shows one of them) and 18 in two others; with no rule 9 and 10. The page says so."
   ],
-  [
-   "Your labels",
-   "The notebook of Peter"
+  "sources": {
+    "19 of 20, 15 of 20, 11 of 20, 20 of 20, 19 of 20": "real runs of evals/calibrate.py on evals/judge_sample.jsonl, page part 3",
+    "the two answers of the judge": "real run of evals/judge.py (.work/story/w07d5/lab)",
+    "the short answer that failed": "real run of w07/judge_three.py, page part 3",
+    "18, 49 and 67": "calculated: TPR 90%, TNR 95%, 20 faults in 1,000 answers",
+    "one rule, no scale": "evals FAQ (hamel.dev), Anthropic: Demystifying evals",
+    "position bias": "Eugene Yan, LLM evaluators"
+  },
+  "poster": "6.4",
+  "say": {},
+  "fine": [
+    "during",
+    "morning",
+    "warning"
   ],
-  [
-   "A missed fault",
-   "A bad apple at the market"
+  "steps": [
+    {
+      "title": "The sentence that nobody wrote",
+      "picture": "A customer on the stairs of a house, the phone with the help bot, and behind the scene the two sentences of the answer. The test is a cover with one window: it sees only the 30 dollars and says pass. Without the cover, the second sentence is red: invented. At the title, the judge compares both sentences with the help page and says fail.",
+      "open": {
+        "problem": "A test in code finds the right amount, but it does not see the invented sentence next to it, so a wrong answer reaches the customer.",
+        "topic": "LLM as judge",
+        "promise": "You write one clear rule, test the judge itself, and compare two answers."
+      },
+      "lines": [
+        "A customer pays a bill too late, and asks your help bot about the fee.",
+        "The bot says: the late fee is thirty dollars, and it doubles after sixty days.",
+        "Your test looks for the thirty dollars, finds them, and lets the answer pass.",
+        "But no help page says that the fee doubles: the bot invented it.",
+        "Now the customer is afraid of a fee that does not exist, and your test is green.",
+        "The cure is an LLM judge: a second model that reads each answer and compares it with the source.",
+        "In this video, you write one clear rule, you test the judge itself, and you compare two answers."
+      ]
+    },
+    {
+      "title": "What code can check",
+      "picture": "The editor with the check in code, and the terminal with a green result. Then two lists: what code sees, what needs a reader.",
+      "lines": [
+        "Olivia is a developer, and she wrote this test for the help bot of a bill app.",
+        "It is one line of code: is the text with the thirty dollars in the answer?",
+        "Such a check is fast, it costs nothing, and it gives the same result each time.",
+        "So use code for all that has a fixed form: an amount, a date, a link, a length.",
+        "But is each fact in the answer also on the help page?",
+        "For this question, somebody must read and understand the two texts.",
+        "Olivia can do it for ten answers, but the bot writes thousands."
+      ]
+    },
+    {
+      "title": "A new helper on the farm",
+      "picture": "The sorting table of an apple farm: twelve apples with numbers, two crates, and the notebook of Peter.",
+      "lines": [
+        "Peter has the same problem on his farm, because he cannot look at each apple himself.",
+        "He has a new helper, and she puts the good apples and the bad ones into two crates.",
+        "Before he trusts her, he gives her twelve apples that he already checked.",
+        "Six are good, and six are bad, and his notebook says which.",
+        "She finds five of the six bad ones, but one bad apple goes to the market.",
+        "And she put three good apples to the bad ones, because she thought that they were too small."
+      ]
+    },
+    {
+      "title": "What each part means",
+      "picture": "A table with four rows: on the farm, in your tests.",
+      "lines": [
+        "The apples are the answers of your bot, and the helper is the judge.",
+        "The notebook of Peter is a set of answers that you graded yourself, and each grade is a label.",
+        "A bad apple at the market is a fault that the judge does not see.",
+        "And a good apple in the wrong crate is a false alarm."
+      ]
+    },
+    {
+      "title": "One call with one rule",
+      "picture": "A tray of glass, the prompt of the judge: rule, source, question, answer as solid blocks. Out comes the verdict: a reason and pass or fail.",
+      "lines": [
+        "A judge is one more call to a model, and its prompt, the text that you send, has four parts.",
+        "First comes the rule: each fact in the answer must be in the source.",
+        "Then come the source, the question of the customer, and the answer of the bot.",
+        "Write only one rule, because then you know what a fail means.",
+        "The judge sends back a short reason, and then pass or fail.",
+        "Do not ask for a grade from one to five, because nobody knows what a three means."
+      ]
+    },
+    {
+      "title": "The judge reads the answer",
+      "picture": "The real terminal: the first answer passes, the second one fails, with the reason of the judge.",
+      "lines": [
+        "Olivia gives the judge two answers to the same question.",
+        "The first one says only that the late fee is thirty dollars, and it passes.",
+        "The second one is the answer from the start, with the sixty days.",
+        "This time, the result is a fail, and the reason names the invented part.",
+        "So the judge sees what the check in code cannot see.",
+        "But the judge is a model too, so how often is it wrong?"
+      ]
+    },
+    {
+      "title": "Forty answers with a known grade",
+      "picture": "Forty tiles in two glass trays: 20 with a fault, 20 good. The judge grades them. 19 faults are found, one escapes. 15 good ones pass, five turn clay.",
+      "lines": [
+        "To find out, you test the judge as Peter tested his helper.",
+        "We took forty answers and graded each one by hand: twenty good, twenty with a fault.",
+        "Then a small model on our computer graded the same forty.",
+        "It found eighteen of the twenty faults, so two bad answers went through.",
+        "But it let only sixteen of the twenty good answers pass, and four were false alarms.",
+        "Count these two numbers apart, because each one tells you about a different mistake."
+      ]
+    },
+    {
+      "title": "One number hides the problem",
+      "picture": "A judge that passes everything: 95 good answers, 5 with a fault. Agreement 95%, faults found 0.",
+      "lines": [
+        "Why not one number, such as the share of answers where you and the judge agree?",
+        "Take a hundred answers, and only five of them have a fault.",
+        "Now take a lazy judge that lets each answer pass, and does not read one.",
+        "It agrees with you ninety-five times out of a hundred, and this looks very good.",
+        "But it found none of the five faults, so it is worth nothing.",
+        "The two numbers show this at once: all good answers passed, and no fault found."
+      ]
+    },
+    {
+      "title": "A clear rule helps",
+      "picture": "A table of four real runs: small and larger model, each with a vague question and with one clear rule.",
+      "lines": [
+        "How do you make a judge better? We changed two things, and we counted again.",
+        "First, we asked with no rule: is this answer good?",
+        "Then the small model found every fault, but only ten of the twenty good answers passed.",
+        "You saw the result with the clear rule: sixteen. So the rule saved six good answers, but it missed two faults.",
+        "After that, we gave the same rule to a larger model.",
+        "It found all twenty faults, and nineteen good answers passed."
+      ]
+    },
+    {
+      "title": "Read the reason",
+      "picture": "One answer that is short but true. The judge fails it, and its reason names another rule. A sentence in the prompt changes nothing, an example does.",
+      "lines": [
+        "The counts show how often the judge is wrong, and its reasons show why.",
+        "A customer asked for the late fee, and the bot said only: you pay a fee if you are late.",
+        "Each word of it is on the help page, but the judge failed it, because the amount was missing.",
+        "That is a different rule: our rule looks for invented facts, and not for missing ones.",
+        "So we wrote into the prompt that a short answer is fine, but the judge failed it again.",
+        "Then we added an example: a short answer, with the result pass.",
+        "Now it passed, so show the judge what you mean."
+      ]
+    },
+    {
+      "title": "When faults are rare",
+      "picture": "A big glass box with 1,000 answers. Out of it comes a pile of 67 flags: 18 clay, 49 white.",
+      "lines": [
+        "In real use, most answers are good, and this brings a surprise.",
+        "Take a thousand answers, and twenty of them have a fault.",
+        "Say that your judge finds eighteen of the twenty, which is good.",
+        "It is wrong for only five percent of the good answers, but that is forty-nine false alarms.",
+        "So a person gets sixty-seven answers to read, and most of them are fine.",
+        "If faults are rare, work on the false alarms first."
+      ]
+    },
+    {
+      "title": "Two answers and no rule",
+      "picture": "Two solid cards A and B on two places. The judge picks the first place. Then the cards change places.",
+      "lines": [
+        "Sometimes you cannot write a rule: which of two answers is more friendly?",
+        "Then show the judge both answers, and ask which one is better.",
+        "But a judge can prefer the first place, only because it reads it first.",
+        "This is called position bias, so ask two times, and change the order.",
+        "If the same answer wins both times, it is really better.",
+        "If each answer wins one time, call it a tie."
+      ]
+    },
+    {
+      "title": "When to use a judge",
+      "picture": "Three questions with an answer: a fixed form, a rule in words, a decision of a person.",
+      "lines": [
+        "When do you use a judge? Ask three questions about your rule.",
+        "Can code check this rule, such as an amount or a link?",
+        "Then write a check in code, because it is fast, and it is always the same.",
+        "Does somebody have to read the text, but you can write the rule in one sentence?",
+        "Then use a judge, and measure it before you trust it.",
+        "Do two people in your team grade the same answer in different ways?",
+        "Then talk about the rule first, because no judge can guess it."
+      ]
+    },
+    {
+      "title": "Dos and don’ts",
+      "picture": "Two columns, each line with its reason.",
+      "lines": [
+        "Four things help.",
+        "Grade some answers yourself first, because you need them to test the judge.",
+        "Give each rule its own judge, because then a fail has one meaning.",
+        "Read the reason of each wrong grade, because it shows which rule the judge used.",
+        "Measure again after each new model or prompt, because the numbers change.",
+        "And do not do these three things.",
+        "Do not report one number for the judge, because it can hide a blind one.",
+        "Do not let a new judge stop a release, because you do not know its mistakes yet.",
+        "Do not test on the examples from the prompt, because the judge already knows the result."
+      ]
+    },
+    {
+      "title": "The whole picture, and your turn",
+      "picture": "The full track as solid blocks: answer, code check, judge, person. Under it, one task for the project of the viewer.",
+      "lines": [
+        "So each answer passes two gates, first the code and then the judge.",
+        "The code looks at the form, and the judge looks at the meaning.",
+        "And your own labels tell you how much you can trust the judge.",
+        "Now take one rule from your own project that code cannot check.",
+        "Grade ten real answers by hand, and write down why each one fails.",
+        "This list is the first test for your judge."
+      ]
+    }
   ],
-  [
-   "A false alarm",
-   "A good apple in the wrong crate"
-  ]
- ],
- "limits": [
-  "The farm is in step 3, and step 4 gives each part its place. All other steps show software.",
-  "Peter can teach his helper by talking. A judge learns nothing: you change its prompt, and you measure again.",
-  "The company and its help pages are the story. The grades come from real runs on our computer (qwen3.5:4b and qwen3.5:9b, forty labeled answers of the course). The hundred and the thousand answers are calculated examples."
- ],
- "sources": {
-  "19 of 20, 15 of 20, 11 of 20, 20 of 20, 19 of 20": "real runs of evals/calibrate.py on evals/judge_sample.jsonl, page part 3",
-  "the two answers of the judge": "real run of evals/judge.py (.work/story/w07d5/lab)",
-  "the short answer that failed": "real run of w07/judge_three.py, page part 3",
-  "18, 49 and 67": "calculated: TPR 90%, TNR 95%, 20 faults in 1,000 answers",
-  "one rule, no scale": "evals FAQ (hamel.dev), Anthropic: Demystifying evals",
-  "position bias": "Eugene Yan, LLM evaluators"
- },
- "poster": "6.4",
- "say": {},
- "fine": [
-  "during",
-  "morning",
-  "warning"
- ],
- "steps": [
-  {
-   "title": "The sentence that nobody wrote",
-   "picture": "A customer on the stairs of a house, the phone with the help bot, and behind the scene the two sentences of the answer. The test is a cover with one window: it sees only the 30 dollars and says pass. Without the cover, the second sentence is red: invented. At the title, the judge compares both sentences with the help page and says fail.",
-   "open": {
-    "problem": "A test in code finds the right amount, but it does not see the invented sentence next to it, so a wrong answer reaches the customer.",
-    "topic": "LLM as judge",
-    "promise": "You write one clear rule, test the judge itself, and compare two answers."
-   },
-   "lines": [
-    "A customer pays a bill too late, and asks your help bot about the fee.",
-    "The bot says: the late fee is thirty dollars, and it doubles after sixty days.",
-    "Your test looks for the thirty dollars, finds them, and lets the answer pass.",
-    "But no help page says that the fee doubles: the bot invented it.",
-    "Now the customer is afraid of a fee that does not exist, and your test is green.",
-    "The cure is an LLM judge: a second model that reads each answer and compares it with the source.",
-    "In this video, you write one clear rule, you test the judge itself, and you compare two answers."
-   ]
+  "view": {
+    "open": [
+      1
+    ],
+    "analogy": [
+      3,
+      3
+    ],
+    "job": [
+      5,
+      12
+    ],
+    "where": [
+      2,
+      13
+    ],
+    "when": [
+      13
+    ],
+    "dos": [
+      14
+    ],
+    "hard": {
+      "code sees the form, a reader sees the meaning": [
+        1,
+        2,
+        6
+      ],
+      "two kinds of mistake": [
+        7,
+        8
+      ],
+      "rare faults": [
+        11
+      ]
+    }
   },
-  {
-   "title": "What code can check",
-   "picture": "The editor with the check in code, and the terminal with a green result. Then two lists: what code sees, what needs a reader.",
-   "lines": [
-    "Olivia is a developer, and she wrote this test for the help bot of a bill app.",
-    "It is one line of code: is the text with the thirty dollars in the answer?",
-    "Such a check is fast, it costs nothing, and it gives the same result each time.",
-    "So use code for all that has a fixed form: an amount, a date, a link, a length.",
-    "But is each fact in the answer also on the help page?",
-    "For this question, somebody must read and understand the two texts.",
-    "Olivia can do it for ten answers, but the bot writes thousands."
-   ]
-  },
-  {
-   "title": "A new helper on the farm",
-   "picture": "The sorting table of an apple farm: twelve apples with numbers, two crates, and the notebook of Peter.",
-   "lines": [
-    "Peter has the same problem on his farm, because he cannot look at each apple himself.",
-    "He has a new helper, and she puts the good apples and the bad ones into two crates.",
-    "Before he trusts her, he gives her twelve apples that he already checked.",
-    "Six are good, and six are bad, and his notebook says which.",
-    "She finds five of the six bad ones, but one bad apple goes to the market.",
-    "And she put three good apples to the bad ones, because she thought that they were too small."
-   ]
-  },
-  {
-   "title": "What each part means",
-   "picture": "A table with four rows: on the farm, in your tests.",
-   "lines": [
-    "The apples are the answers of your bot, and the helper is the judge.",
-    "The notebook of Peter is a set of answers that you graded yourself, and each grade is a label.",
-    "A bad apple at the market is a fault that the judge does not see.",
-    "And a good apple in the wrong crate is a false alarm."
-   ]
-  },
-  {
-   "title": "One call with one rule",
-   "picture": "A tray of glass, the prompt of the judge: rule, source, question, answer as solid blocks. Out comes the verdict: a reason and pass or fail.",
-   "lines": [
-    "A judge is one more call to a model, and its prompt, the text that you send, has four parts.",
-    "First comes the rule: each fact in the answer must be in the source.",
-    "Then come the source, the question of the customer, and the answer of the bot.",
-    "Write only one rule, because then you know what a fail means.",
-    "The judge sends back a short reason, and then pass or fail.",
-    "Do not ask for a grade from one to five, because nobody knows what a three means."
-   ]
-  },
-  {
-   "title": "The judge reads the answer",
-   "picture": "The real terminal: the first answer passes, the second one fails, with the reason of the judge.",
-   "lines": [
-    "Olivia gives the judge two answers to the same question.",
-    "The first one says only that the late fee is thirty dollars, and it passes.",
-    "The second one is the answer from the start, with the sixty days.",
-    "This time, the result is a fail, and the reason names the invented part.",
-    "So the judge sees what the check in code cannot see.",
-    "But the judge is a model too, so how often is it wrong?"
-   ]
-  },
-  {
-   "title": "Forty answers with a known grade",
-   "picture": "Forty tiles in two glass trays: 20 with a fault, 20 good. The judge grades them. 19 faults are found, one escapes. 15 good ones pass, five turn clay.",
-   "lines": [
-    "To find out, you test the judge as Peter tested his helper.",
-    "We took forty answers and graded each one by hand: twenty good, twenty with a fault.",
-    "Then a small model on our computer graded the same forty.",
-    "It found nineteen of the twenty faults, so only one bad answer went through.",
-    "But it let only fifteen of the twenty good answers pass, and five were false alarms.",
-    "Count these two numbers apart, because each one tells you about a different mistake."
-   ]
-  },
-  {
-   "title": "One number hides the problem",
-   "picture": "A judge that passes everything: 95 good answers, 5 with a fault. Agreement 95%, faults found 0.",
-   "lines": [
-    "Why not one number, such as the share of answers where you and the judge agree?",
-    "Take a hundred answers, and only five of them have a fault.",
-    "Now take a lazy judge that lets each answer pass, and does not read one.",
-    "It agrees with you ninety-five times out of a hundred, and this looks very good.",
-    "But it found none of the five faults, so it is worth nothing.",
-    "The two numbers show this at once: all good answers passed, and no fault found."
-   ]
-  },
-  {
-   "title": "A clear rule helps",
-   "picture": "A table of four real runs: small and larger model, each with a vague question and with one clear rule.",
-   "lines": [
-    "How do you make a judge better? We changed two things, and we counted again.",
-    "First, we asked with no rule: is this answer good?",
-    "Then the small model let only eleven of the twenty good answers pass.",
-    "You saw the result with the clear rule: fifteen. So the rule saved four good answers.",
-    "After that, we gave the same rule to a larger model.",
-    "It found all twenty faults, and nineteen good answers passed."
-   ]
-  },
-  {
-   "title": "Read the reason",
-   "picture": "One answer that is short but true. The judge fails it, and its reason names another rule. A sentence in the prompt changes nothing, an example does.",
-   "lines": [
-    "The counts show how often the judge is wrong, and its reasons show why.",
-    "A customer asked for the late fee, and the bot said only: you pay a fee if you are late.",
-    "Each word of it is on the help page, but the judge failed it, because the amount was missing.",
-    "That is a different rule: our rule looks for invented facts, and not for missing ones.",
-    "So we wrote into the prompt that a short answer is fine, but the judge failed it again.",
-    "Then we added an example: a short answer, with the result pass.",
-    "Now it passed, so show the judge what you mean."
-   ]
-  },
-  {
-   "title": "When faults are rare",
-   "picture": "A big glass box with 1,000 answers. Out of it comes a pile of 67 flags: 18 clay, 49 white.",
-   "lines": [
-    "In real use, most answers are good, and this brings a surprise.",
-    "Take a thousand answers, and twenty of them have a fault.",
-    "Say that your judge finds eighteen of the twenty, which is good.",
-    "It is wrong for only five percent of the good answers, but that is forty-nine false alarms.",
-    "So a person gets sixty-seven answers to read, and most of them are fine.",
-    "If faults are rare, work on the false alarms first."
-   ]
-  },
-  {
-   "title": "Two answers and no rule",
-   "picture": "Two solid cards A and B on two places. The judge picks the first place. Then the cards change places.",
-   "lines": [
-    "Sometimes you cannot write a rule: which of two answers is more friendly?",
-    "Then show the judge both answers, and ask which one is better.",
-    "But a judge can prefer the first place, only because it reads it first.",
-    "This is called position bias, so ask two times, and change the order.",
-    "If the same answer wins both times, it is really better.",
-    "If each place wins one time, call it a tie."
-   ]
-  },
-  {
-   "title": "When to use a judge",
-   "picture": "Three questions with an answer: a fixed form, a rule in words, a decision of a person.",
-   "lines": [
-    "When do you use a judge? Ask three questions about your rule.",
-    "Can code check this rule, such as an amount or a link?",
-    "Then write a check in code, because it is fast, and it is always the same.",
-    "Does somebody have to read the text, but you can write the rule in one sentence?",
-    "Then use a judge, and measure it before you trust it.",
-    "Do two people in your team grade the same answer in different ways?",
-    "Then talk about the rule first, because no judge can guess it."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns, each line with its reason.",
-   "lines": [
-    "Four things help.",
-    "Grade some answers yourself first, because you need them to test the judge.",
-    "Give each rule its own judge, because then a fail has one meaning.",
-    "Read the reason of each wrong grade, because it shows which rule the judge used.",
-    "Measure again after each new model or prompt, because the numbers change.",
-    "And do not do these three things.",
-    "Do not report one number for the judge, because it can hide a blind one.",
-    "Do not let a new judge stop a release, because you do not know its mistakes yet.",
-    "Do not test on the examples from the prompt, because the judge already knows the result."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The full track as solid blocks: answer, code check, judge, person. Under it, one task for the project of the viewer.",
-   "lines": [
-    "So each answer passes two gates, first the code and then the judge.",
-    "The code looks at the form, and the judge looks at the meaning.",
-    "And your own labels tell you how much you can trust the judge.",
-    "Now take one rule from your own project that code cannot check.",
-    "Grade ten real answers by hand, and write down why each one fails.",
-    "This list is the first test for your judge."
-   ]
-  }
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   3
-  ],
-  "job": [
-   5,
-   12
-  ],
-  "where": [
-   2,
-   13
-  ],
-  "when": [
-   13
-  ],
-  "dos": [
-   14
-  ],
-  "hard": {
-   "code sees the form, a reader sees the meaning": [
-    1,
-    2,
-    6
-   ],
-   "two kinds of mistake": [
-    7,
-    8
-   ],
-   "rare faults": [
-    11
-   ]
-  }
- }
+  "terminal": "zsh"
 }

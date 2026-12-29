@@ -31,7 +31,7 @@
   /* rates · chart. Claim: count the two kinds of mistake apart. Reason: 40 results in two groups, and the share in each group is the idea. The accent is the mistakes. */
   function rates(phone) {
     var s = K.size(phone), kids = [], n = 10, g = phone ? 28 : 34, x0 = s.C - (n - 1) * g / 2, r = g * 0.4;
-    [['20 answers with a fault', 19, 'the judge found 19', 'TPR 95%', 'peach'], ['20 good answers', 15, 'the judge passed 15', 'TNR 75%', 'mint']].forEach(function (row, k) {
+    [['20 answers with a fault', 18, 'the judge found 18', 'TPR 90%', 'peach'], ['20 good answers', 16, 'the judge passed 16', 'TNR 80%', 'mint']].forEach(function (row, k) {
       var top = 14 + k * (2 * g + 84);
       kids.push(K.mid(s.C, top + 8, row[0], { strong: true }));
       for (var i = 0; i < 20; i++) {
@@ -41,7 +41,7 @@
       }
       var yl = top + 24 + 2 * g + 16; kids.push(O.note(x0 - r, yl, row[2]), O.note(x0 + (n - 1) * g + r, yl, row[3], { anchor: 'end', strong: true }));
     });
-    return { svg: O.svg(s.W, 14 + 2 * (2 * g + 84) - 14, 'Forty labeled answers as tiles. In the first group, 20 answers have a fault: the judge found 19 and missed 1, so TPR is 95 percent. In the second group, 20 answers are good: the judge passed 15 and failed 5, so TNR is 75 percent. The mistakes have a cross.', kids), legend: null };
+    return { svg: O.svg(s.W, 14 + 2 * (2 * g + 84) - 14, 'Forty labeled answers as tiles. In the first group, 20 answers have a fault: the judge found 18 and missed 2, so TPR is 90 percent. In the second group, 20 answers are good: the judge passed 16 and failed 4, so TNR is 80 percent. The mistakes have a cross.', kids), legend: null };
   }
 
   /* flags · chart. Claim: when faults are rare, most flags are false alarms. Reason: four counts, and the share in each bar is the idea. The accent is the false alarms. */
@@ -63,7 +63,7 @@
         kids.push(O.tag(cx, top + 146, 'B wins, in the ' + (first === 'B' ? 'first' : 'second') + ' place', { tone: 'good' }));
       } };
     }
-    return K.panels(phone, [call('CALL 1', 'A', 'B'), call('CALL 2', 'B', 'A')], 'Two calls for one question. In call 1, answer A is first and answer B is second, and B wins. In call 2, B is first and A is second, and B wins again. B wins in both places, so B is the better answer. With one win for each place, the result is a tie.');
+    return K.panels(phone, [call('CALL 1', 'A', 'B'), call('CALL 2', 'B', 'A')], 'Two calls for one question. In call 1, answer A is first and answer B is second, and B wins. In call 2, B is first and A is second, and B wins again. B wins in both places, so B is the better answer. With one win for each answer, the result is a tie.');
   }
 
   /* length · compare. Claim: the same fact, with and without extra text. Reason: one answer in two versions. The accent is the extra text. */

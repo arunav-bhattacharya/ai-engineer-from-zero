@@ -61,8 +61,8 @@
     }
     if (s === 1) {
       note('sw', '20 good, 20 bad', 'violet', 0); note('se', 'grades by hand', 'sand', 0);
-      if (at(1)) note('ne', '19 of 20 faults', 'mint', 1, at(2) ? 1 : 0);
-      if (at(2)) note('ne', '15 of 20 good', 'danger', 2, 0);
+      if (at(1)) note('ne', '18 of 20 faults', 'mint', 1, at(2) ? 1 : 0);
+      if (at(2)) note('ne', '16 of 20 good', 'danger', 2, 0);
       if (now(1)) { go('in', 'a', 'back'); go('out', 'r', 'mine', { delay: 1200 }); } if (now(2)) go('out', 'r', 'mine');
     }
     if (s === 2) {
@@ -102,7 +102,7 @@
       if (now(0)) { go('in', 'a', 'back'); go('out', 'r', 'mine', { delay: 1200 }); } if (now(1)) { go('in', 'a', 'back'); go('sw', 'p', 'msg'); go('out', 'r', 'mine', { delay: 1200 }); } if (now(2)) go('pe', 'm', 'mine');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[step].t + '. ' +
-      ['An answer has the right fee and an invented sentence. A code check passes it. A judge compares it with the help page and fails it.', 'A person labels 40 answers. The judge finds 19 of 20 faults, and it passes 15 of 20 good answers.',
+      ['An answer has the right fee and an invented sentence. A code check passes it. A judge compares it with the help page and fails it.', 'A person labels 40 answers. The judge finds 18 of 20 faults, and it passes 16 of 20 good answers.',
         'The prompt of the judge gets one clear rule and one example. A true answer with no amount fails first, and then it passes.', 'Of 1,000 answers, 20 have a fault. The judge fails 18 of them and 49 good answers, and Olivia reads all 67.',
         'The judge compares answer A and answer B two times, and the order changes. The same winner both times wins.', 'The judge compares a short answer with a long one, and it chooses the short one 31 of 36 times.',
         'The judge gets one rule, the help text, the question and the answer. It sends back a reason and the verdict fail.', 'A code check fits an amount or a link. A judge fits a rule in words. If the team has no shared rule, it talks about the rule first.'][s] };
