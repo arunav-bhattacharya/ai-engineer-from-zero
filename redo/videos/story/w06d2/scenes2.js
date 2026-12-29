@@ -13,18 +13,20 @@
   }
   var DONE = { q: z, a: z };
 
-  // step 11: the pool in the terminal, and the choice of the model
-  S[11] = function () {
+  // step 13: the pool in the terminal, and the choice of the model
+  S[13] = function () {
+    k.dir = 'bot';
     var s = list([{ now: ['2@pool'], q: [2, '@pool'], a: [3, '@six'] }, { now: ['4@which'], q: [4, '@which'], a: [6, '@call'] }, {}, {}]);
-    s += w.term(PX, 106, PW, 248, 'Terminal', { on: 2, now: ['2@prints'], wait: '@prints' }) + [['$ python emma_pool.py', 2, '@prints'], ['  4  R23', 2, '@first'], ['     ---- the model reads only the 4 texts above', 2, '@first'], ['  5  R01', 2, '@first'], ['  6  R11   <-- the right text', 3, '@six']].map(function (q, i) { return w.cmd(PX + 12, 178 + i * 37, PW - 24, q[0], { on: q[1], now: i === 4 ? ['3@six'] : [], wait: q[2] }); }).join('');
+    s += w.term(PX, 106, PW, 248, 'Terminal', { on: 2, now: ['2@prints'], wait: '@one' }) + w.typ('ty13', PX + 12, 178, PW - 24, '$ uv run python emma_pool.py', { on: 2, wait: '@one' }, L(2, '@prints', 0) - 850, 42) + ['', ['  4  R23', 2, '@twenty'], ['     ---- the model reads only the 4 texts above', 2, '@twenty'], ['  5  R01', 2, '@twenty'], ['  6  R11   <-- the right text', 3, '@six']].map(function (q, i) { return i === 0 ? '' : w.cmd(PX + 12, 178 + i * 37, PW - 24, q[0], { on: q[1], now: i === 4 ? ['3@six'] : [], wait: q[2] }); }).join('');
     s += w.card(PX, 376, PW, ['The search is good enough', 'The order is not'], { on: 3, now: ['3@search', '3@order'], wait: '@search' }, GREEN);
     s += w.card(PX, 484, 302, ['Messages, no chat', '6 seconds are fine'], { on: 5, now: ['5@messages', '5@seconds'], wait: '@messages' }, NAVY) + w.card(PX + 316, 484, 302, ['qwen3.5:4b', '20 texts in one call'], { on: 6, now: ['6@model', '6@call'], wait: '@model' }, GREEN);
+    s += w.note(PX + PW, 612, 'Real output, shortened', { on: 2, wait: '@twenty' }, 'end');
     s += part(label(0, 590, 'Goal: the right text in the first 4', null, { left: LX }), { on: 1, now: ['1@first'], wait: '@first' });
-    return { s: s, dy: 2 };
+    return k.typed({ s: s, dy: 2 }, 6);
   };
 
-  // step 12: the new line in the code, and the way back to the old order
-  S[12] = function () {
+  // step 14: the new line in the code, and the way back to the old order
+  S[14] = function () {
     var s = list([DONE, DONE, { now: ['1@where'], q: [1, '@where'], a: [1, '@between'] }, { now: ['4@late', '4@broken'], q: [4, '@what'], a: [5, '@old'] }]), l = function (y, i, a, o, c) { return w.src(PX + 12, y, PW - 24, i, a, o, c); };
     s += w.ide(PX, 106, PW, 196, 'answer.py', { on: 0 }, 'the support bot') + l(180, 14, 'pool = hybrid(question, k=' + C.n('20') + ')', { on: 0, now: ['1@search', '2@twenty'] }) + l(216, 15, 'best = pool[:' + C.n('4') + ']', { on: 0, now: [] , off: '3@function' }, 'del') + l(216, 15, 'best = rerank_llm(question, pool, top=' + C.n('4') + ')', { on: 3, now: ['3@function', '3@best'], wait: '@function' }, 'add') + l(252, 16, 'prompt = build_prompt(question, best)', { on: 0, now: ['1@prompt'] });
     s += w.ide(PX, 326, PW, 230, 'rerank.py', { on: 4, now: [], wait: 0 }, 'plan B') + l(400, 31, C.k('try') + ':', { on: 4, wait: 0 }) + l(434, 32, '    scores = read_scores(reply)', { on: 4, now: ['4@reply'], wait: '@reply' }) + l(468, 33, C.k('except') + ' (ValueError, TimeoutError):', { on: 4, now: ['4@late', '4@broken'], wait: '@late' }) + l(502, 34, '    ' + C.k('return') + ' pool[:top]', { on: 5, now: ['5@old'], wait: '@old' }, 'add');
@@ -32,19 +34,20 @@
     return { s: s, dy: 2 };
   };
 
-  // step 13: the pull request with two numbers
-  S[13] = function () {
+  // step 15: the pull request with two numbers
+  S[15] = function () {
     var s = '', X = 254, W = 930;
     s += w.who('Sam', 150, 330, 2, { on: 0, now: ['1@sam', '5@sam'] });
-    s += w.term(X, 106, W, 112, 'Terminal', { on: 1, now: ['1@runs'], wait: '@runs' }) + w.cmd(X + 12, 182, W - 24, '20 questions, without and with the second step ... done', { on: 1, now: ['1@two'], wait: '@without' });
-    s += w.pr(X, 238, W, 216, 'Read the 20 found texts again', 231, { on: 2, now: ['2@pull'], wait: '@pull' }) + w.row(X, 332, W, 'Right text in the first 4', '13 of 20  →  18 of 20', { on: 3, now: ['3@first', '3@eighteen'], wait: '@first' }, w.G) + w.row(X, 380, W, 'Time for each answer', '+ 6 s', { on: 4, now: ['4@second', '4@six'], wait: '@second' }, w.BAD) + w.approved(X + 20, 422, 'Leo approved these changes', { on: 6, wait: '@live' });
+    s += w.card(X, 114, W, ['20 questions, two times', 'Without the second step, and with it'], { on: 1, now: ['1@runs', '1@two', '1@with'], wait: '@runs' }, NAVY);
+    s += w.pr(X, 238, W, 216, 'Read the 20 found texts again', 231, { on: 2, now: ['2@pull'], wait: '@pull' }) + w.row(X, 332, W - 28, 'Right text in the first 4', '13 of 20  →  18 of 20', { on: 3, now: ['3@first', '3@eighteen'], wait: '@first' }, w.G) + w.row(X, 380, W - 28, 'Time for each answer', '+ 6 s', { on: 4, now: ['4@second', '4@six'], wait: '@second' }, w.BAD) + w.approved(X + 20, 422, 'Leo approved these changes', { on: 6, wait: '@live' });
+    s += part('<rect x="' + (X + W - 134) + '" y="250" width="122" height="32" rx="16" fill="#8250DF"/>' + k.real.pull(X + W - 114, 266, '#fff') + '<text x="' + (X + W - 99) + '" y="273" style="font-size:20px;fill:#fff;font-weight:600">Merged</text>', KP({ on: 6, wait: L(6, '@live', 0) + 500 }));      // approved, then merged
     s += w.comment(X, 474, 454, 'leo', [['Worth the wait?', '', { on: 5, wait: '@worth' }]], { on: 5, now: ['5@teammate'], wait: '@teammate' }) + w.comment(X + 476, 474, 454, 'sam', [['Yes: these are messages, no chat', '', { on: 5, wait: '@messages' }]], { on: 5, now: ['5@yes'], wait: '@messages' });
     s += part(label(0, 606, 'The customer gets the right reason', null, { left: X }), { on: 6, now: ['6@customer'], wait: '@customer' });
     return { s: s, dy: 2 };
   };
 
-  // step 14: four questions, each with its answer
-  S[14] = function () {
+  // step 16: four questions, each with its answer
+  S[16] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, H = 122;
     [['The right text is not in the first 20', 'The search does not find it', 'Repair the search', 'A new order does not help', 2, '@not', '@repair', NAVY], ['It is there, but after place 4', 'For example at place 6', 'Add a reranker', 'This is its case', 3, '@pool', '@reranker', GREEN], ['It is in the first 4 already', 'The model gets it', 'Leave it out', 'Save the time', 4, '@already', '@leave', NAVY], ['Your users wait in a chat', 'Some seconds are too long', 'A small cross-encoder', 'Not a chat model', 5, '@users', '@small', GREEN]].forEach(function (r, i) {
       var y = 112 + i * H, b = i ? 1 : 0, g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
@@ -53,8 +56,8 @@
     return { s: s, dy: 8 };
   };
 
-  // step 15: two columns. Each rule has its reason under it
-  S[15] = function () {
+  // step 17: two columns. Each rule has its reason under it
+  S[17] = function () {
     var s = '', W = 532, X = [85, 652], Y = 116, HD = 56, H = 138, D = [['Do', '#E3EFE3', [['Print the pool first', 'A lost text stays lost', 2, '@print', '@lost'], ['Test with your own questions', 'Sometimes the new order is worse', 3, '@test', '@worse'], ['Set a time limit', 'The old order is always ready', 4, '@set', '@old']]],
       ['Do not', '#F6E9E3', [['Read the points as a percent', 'They only put texts in order', 5, '@read', '@order'], ['Make the pool very large', 'Each text takes more time', 6, '@make', '@time'], ['Send private texts without a yes', 'Ask your company first', 7, '@send', '@company']]]];
     D.forEach(function (c, j) {
@@ -67,8 +70,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 16: the line, the second step, and the four places
-  S[16] = function () {
+  // step 18: the line, the second step, and the four places
+  S[18] = function () {
     var s = '', G = { x: 560, y: 246, rx: -10, ry: -14 }, H = { x: 886, y: 246, rx: -10, ry: -14 }, IX = [0, 1, 2, 3, 4, 5, 6, 7], A = function (i, m) { return Object.assign({ x: 112 + i * 40, y: 246, rx: -10, ry: -34 }, m); }, Z = function (p, m) { return Object.assign(v.on(H, { x: -93 + p * 62, y: 0, z: -26 }), m); }, TO = { 5: 0, 0: 1, 4: 2, 1: 3 };
     s += part(label(252, 364, '20 found texts'), { on: 2, now: ['2@twenty'], wait: '@twenty' }) + part(label(560, 388, 'Second step'), { on: 2, now: ['2@second'], wait: '@second' }) + part(label(886, 364, 'The best 4'), { on: 3, now: ['3@best'], wait: '@best' }) + part(label(1124, 364, 'Answer'), { on: 3, now: ['3@answer'], wait: '@answer' });
     s += part('<g transform="translate(1124 250) scale(.6)">' + k.net('m16') + '</g>', KP({ on: 3, wait: '@model' })) + w.ar('M1042,250 H1056', [1066, 250], { on: 3, wait: '@model' });

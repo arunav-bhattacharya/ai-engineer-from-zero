@@ -1,7 +1,7 @@
 {
  "id": "w06d2",
  "title": "Reranking",
- "minutes": 40,
+ "minutes": 50,
  "goal": "By the end, you can add a second step to a search, choose the model for it, and tell when it does not help.",
  "guess": {
   "q": "The right chunk for a question sits at rank 35 of hybrid search. You rerank the top 20 with a strong cross-encoder. What happens?",
@@ -52,7 +52,7 @@
     1,
     2
    ],
-   "still": "1.4",
+   "still": "2.97",
    "try": {
     "title": "Find the right text",
     "minutes": 3,
@@ -68,7 +68,7 @@
   {
    "h": "Why the first order is rough",
    "q": "Why does a good search put the right text only at place 6?",
-   "body": "Hybrid search from w06d1 has two parts, and neither of them reads the question next to the text:\n\n- BM25 counts equal words. The question says \"40 dollars\" and \"take\", and R11 says \"amount\" and \"approved\". The two texts share almost no important word.\n- Vector search compares two vectors. One vector stands for the full chunk, so it cannot point at the one sentence that this question needs.\n\nThe model behind the vectors is a bi-encoder. Its strength is that it can do most of the work ahead of time. For 50,000 chunks, you run it one time for each chunk on the day of the import, and one time for each new question.\n\nSo the fast search has one job: recall. It must bring the right chunk into the list, and the place in the list is less important.",
+   "body": "Hybrid search from w06d1 has two parts, and neither of them reads the question next to the text:\n\n- BM25 counts equal words. The question says \"40 dollars\" and \"take\", and R11 says \"amount\" and \"approved\". The two texts share almost no important word.\n- Vector search compares two vectors. One vector stands for the full chunk, so it cannot point at the one sentence that this question needs.\n\nThe model behind the vectors is a bi-encoder. Its strength is that it can do most of the work ahead of time. For 50,000 chunks, you run it one time for each chunk on the day of the import, and one time for each new question.\n\n**Change one number.** Take two customers. Only the last number is different:\n\n```text\n1  I agreed to 40 dollars, but\n   you tried to take 60.\n2  I agreed to 40 dollars, but\n   you tried to take 40.\n```\n\nCustomer 1 has a wrong amount and needs R11. For customer 2, the amount is right, so R11 does not fit. We measured what the fast search makes of this:\n\n| Measure | Result |\n|---|---|\n| Equal words | 10 of 11 |\n| Similarity of the two vectors, 1 is the best | 0.97 |\n| Place of R11 for customer 1 | 6 |\n| Place of R11 for customer 2 | 6 |\n\nEach question becomes one vector for all its words, so one changed number moves this vector only a little. Two vectors that are almost the same get almost the same list. To see that 40 and 60 do not agree, and that R11 is about this, a model must read the question next to the text.\n\nSo the fast search has one job: recall. It must bring the right chunk into the list, and the place in the list is less important.",
    "refs": [
     {
      "title": "Orion Weller: optimizing retrieval with reasoning models (annotated talk)",
@@ -78,15 +78,27 @@
    ],
    "steps": [
     3,
-    5
+    6
    ],
-   "still": "5.6",
-   "next": "What does a model see when it reads both together?"
+   "still": "6.97",
+   "next": "What does a model see when it reads both together?",
+   "try": {
+    "title": "Change one number in the question",
+    "minutes": 4,
+    "steps": [
+     "A third customer writes: \"I agreed to 40 dollars, but you tried to take 400.\" On paper, count how many of the 11 words are the same as for customer 1. Predict: is R11 far from place 6?",
+     "Copy `one_number.py` from The code, and save it as `w06/one_number.py`. It uses the index from w06d1 and the local embedding model.",
+     "Run `uv run python w06/one_number.py`, and find the similarity and the two places.",
+     "In the second question of `QUESTIONS`, change the last `40` to `400`. Run it again, and compare.",
+     "Put the 40 back."
+    ],
+    "expect": "First, the program prints `Similarity of the two questions: 0.97` and `R11 at place 6` for both. With 400, again 10 of 11 words are the same. In our run, the similarity is 0.94, and R11 stays at place 6. The amount is ten times as large, and the place does not change. If the program prints `No index yet`, run `uv run python -m rag.ingest` first."
+   }
   },
   {
    "h": "Read both together",
    "q": "What does a model see when it reads both together?",
-   "body": "A cross-encoder gets the question and the chunk in one input, and it returns one score for the pair. Search teams call the full shape retrieve, then rerank:\n\n| | Bi-encoder (fast search) | Cross-encoder (reranker) |\n|---|---|---|\n| Reads | The question alone, each chunk alone | The question and one chunk together |\n| Gives | One vector for each text | One score for the pair |\n| Model runs for one question | 1 | 1 for each chunk in the pool |\n\nThe last row is the reason for the pool. [A Redis guide](https://redis.io/blog/top-reranking-models-rag-accuracy.md), which cites the sentence-transformers docs, gives the scale for 10,000 sentences. With the hardware of that example, a cross-encoder needs about 65 hours to score every pair, because there are about 50 million pairs. A bi-encoder embeds the 10,000 sentences in about 5 seconds.\n\nTwo numbers control the shape. In `rag/rerank.py` they are `POOL = 20` and `TOP = 4`:\n\n- A pool of 4 with 4 out only changes the order of the same 4 chunks.\n- A larger pool is more likely to hold the answer, but each extra chunk costs time.\n- If `TOP` is too small, a second chunk that the answer needs can drop out.",
+   "body": "A cross-encoder gets the question and the chunk in one input, and it returns one score for the pair. Now each word of the question can meet each word of the chunk, with attention (w02d5). R11 says: \"The amount or the date is not the one that you approved.\" For customer 1, 40 and 60 are two amounts, so the text fits. For customer 2, 40 and 40 are the same, so it does not fit.\n\n**Can means can, not does.** A small model can miss this difference. We gave R11 and each question to `qwen3.5:4b`, and asked for 0 to 10 points. Customer 1 got 6 or 7 points, and customer 2 got 5 or 6, so the two are almost the same. So test your own model with a pair of questions like these.\n\nSearch teams call the full shape retrieve, then rerank:\n\n| | Bi-encoder (fast search) | Cross-encoder (reranker) |\n|---|---|---|\n| Reads | The question alone, each chunk alone | The question and one chunk together |\n| Gives | One vector for each text | One score for the pair |\n| Model runs for one question | 1 | 1 for each chunk in the pool |\n\n**Why not read all the texts this way?** The second step needs the question, so it cannot do its work before. And it runs one time for each text. The chat model in our test needs about one second for one short text:\n\n```text\n    20 × 1 s =     20 s\n10,000 × 1 s = 10,000 s\n10,000 s ÷ 3,600 = 2.8 hours\n```\n\nThe customer waits 2.8 hours, and the next question starts from zero. The fast search made the vectors of all texts one time, before any question came. So the fast search goes first, and the slow step reads only the pool that it keeps.\n\nA small cross-encoder is much faster than a chat model, but the shape of the cost is the same. [A Redis guide](https://redis.io/blog/top-reranking-models-rag-accuracy.md), which cites the sentence-transformers docs, compares all pairs of 10,000 sentences. A cross-encoder needs about 65 hours for these 50 million pairs. A bi-encoder embeds the 10,000 sentences in about 5 seconds.\n\nTwo numbers control the shape. In `rag/rerank.py` they are `POOL = 20` and `TOP = 4`:\n\n- A pool of 4 with 4 out only changes the order of the same 4 chunks.\n- A larger pool is more likely to hold the answer, but each extra chunk costs time.\n- If `TOP` is too small, a second chunk that the answer needs can drop out.",
    "refs": [
     {
      "title": "Redis: top reranking models for RAG accuracy",
@@ -95,19 +107,21 @@
     }
    ],
    "steps": [
-    6,
-    7
+    7,
+    9
    ],
-   "still": "6.4",
+   "still": "9.97",
    "try": {
-    "title": "Score pairs with a cross-encoder",
-    "minutes": 5,
+    "title": "Calculate the wait, then score pairs",
+    "minutes": 8,
     "steps": [
+     "You have 2,000 help texts, and the model needs one second for each one. On paper, calculate the wait in minutes and in hours.",
+     "In the last loop of `w06/one_number.py`, change `10_000` to `2_000`. Run `uv run python w06/one_number.py --llm`, and compare the last line with your paper.",
      "Install the library once: `uv add \"sentence-transformers>=6.2\"`. It pulls in PyTorch, so give it some time.",
      "Save this snippet as `w06/cross_peek.py`, and run `uv run python w06/cross_peek.py`.",
      "Run `uv run python w06/emma_pool.py --cross`. Write down the place of R11 and the seconds."
     ],
-    "expect": "`loaded in ... on mps:0` or similar (the Apple GPU), then three scores. The R02 chunk scores far above the others. These scores are raw model outputs, so negative numbers are normal. The first run is slower, because it downloads the model. For step 3 we have no result to compare: your run is the measure.",
+    "expect": "On paper: 2,000 ÷ 60 = 33 minutes, or 0.6 hours. The program prints `2,000 s = 0.6 hours`. With `--llm`, it also prints the points of the chat model for the two customers. In our runs, customer 1 got 6 or 7, and customer 2 got 5 or 6. The cross-encoder prints `loaded in ... on mps:0` or similar (the Apple GPU), then three scores. The R02 chunk scores far above the others. These scores are raw model outputs, so negative numbers are normal. The first run is slower, because it downloads the model. For the last step, we have no result to compare: your run is the measure.",
     "code": {
      "lang": "python",
      "title": "w06/cross_peek.py",
@@ -134,10 +148,10 @@
     }
    ],
    "steps": [
-    8,
-    8
+    10,
+    10
    ],
-   "still": "8.7",
+   "still": "10.97",
    "try": {
     "title": "See the new order",
     "minutes": 3,
@@ -145,7 +159,7 @@
      "Run `uv run python w06/emma_pool.py --llm`. The chat model now gives points to the 20 texts.",
      "Compare the place of R11 in the two lists."
     ],
-    "expect": "R11 moves from place 6 to place 1. In our run it got 8 points, and 18 of the 20 texts got 0. R24 also got 8. With equal points, the old order counts, so R11 stays in front. In the video R11 gets 9, because there the model reads one text at a time."
+    "expect": "R11 moves from place 6 to place 1. In one run it got 8 points, R24 also got 8, and the other 18 texts got 0. With equal points, the old order counts, so R11 stays in front. In a later run R11 got 7, and all the others got 0. In the video R11 gets 9, because there the model reads one text at a time."
    },
    "next": "What does the user pay for the better order?"
   },
@@ -166,16 +180,16 @@
     }
    ],
    "steps": [
-    9,
-    9
+    11,
+    11
    ],
-   "still": "9.5",
+   "still": "11.97",
    "next": "The new order is good and fast. When can it still not help?"
   },
   {
    "h": "Not in the pool",
    "q": "The new order is good and fast. When can it still not help?",
-   "body": "**A reranker cannot move up a chunk that is not in the pool.** Before you change the reranker, print the pool for the question that failed:\n\n`uv run python w06/pool_peek.py \"your question\" right-doc.md`\n\nIf the right chunk is missing, look at these three places, in this order:\n\n1. The chunk itself: is the sentence cut in two, or does its title stand in another chunk (w05d2)?\n2. The search: does the question use other words than the text? Then write the question again first (w06d3).\n3. The size of the pool: try `POOL = 50`, and measure the extra seconds.\n\nA pool that is too small gives no error. The reranker returns 4 chunks in each case, also when all of them have 0 points.",
+   "body": "**A reranker cannot move up a chunk that is not in the pool.** So first print the pool for the question that failed:\n\n`uv run python w06/pool_peek.py \"your question\" right-doc.md`\n\nIf the right chunk is not there, look at these three places, in this order:\n\n1. The chunk itself: is the sentence cut in two, or does its title stand in another chunk (w05d2)?\n2. The search: does the question use other words than the text? Then write the question again first (w06d3).\n3. The size of the pool: try `POOL = 50`, and measure the extra seconds.\n\nA pool that is too small gives no error. The reranker returns 4 chunks in each case, also when all of them have 0 points.",
    "refs": [
     {
      "title": "Redis: top reranking models for RAG accuracy",
@@ -184,10 +198,10 @@
     }
    ],
    "steps": [
-    10,
-    10
+    12,
+    12
    ],
-   "still": "10.3",
+   "still": "12.97",
    "try": {
     "title": "Make the pool too small",
     "minutes": 2,
@@ -195,14 +209,14 @@
      "Run `uv run python w06/emma_pool.py --llm --pool 5`.",
      "Look for R11 in the two lists."
     ],
-    "expect": "R11 is in neither list. In our run, each of the 5 texts got 0 points, but the bot still gets 4 of them. No error tells you that the answer is not there."
+    "expect": "R11 is in neither list. In our run, each of the 5 texts got 0 points, so their order did not change, but the bot still gets 4 of them. No error tells you that the answer is not there."
    },
    "next": "Where does the new step go in your code?"
   },
   {
    "h": "Put it into your bot",
    "q": "Where does the new step go in your code?",
-   "body": "Change the slice into a call, and keep everything after it as it is. `rerank_llm()` sends all 20 texts in one call:\n\n```diff\n pool = hybrid(question, k=20)\n-best = pool[:4]\n+best = rerank_llm(question, pool, top=4)\n prompt = build_prompt(question, best)\n```\n\n`rerank_llm()` in `rag/rerank.py` already has a plan B for a broken reply. Each text gets a score by its old place, so the order does not change:\n\n```python\ntry:\n    raw = json.loads(re.search(r\"\\{.*\\}\", reply, re.S).group(0))\n    scores = [float(raw[f\"p{i}\"]) for i in range(len(hits))]\nexcept (AttributeError, ValueError, KeyError, TypeError):\n    scores = [-i for i in range(len(hits))]\n```\n\nIt has no time limit. In your own app, set one on the client that calls the model, for example `OpenAI(timeout=10)`. Then catch the timeout, and use the old order.\n\nFor the pull request, write a table with two rows: the questions with the right text in the first 4, and the seconds for each answer. Add the name of the model and the date. When someone changes the model later, they can run the same test and compare.",
+   "body": "Change the slice into a call, and keep everything after it as it is. `rerank_llm()` sends all 20 texts in one call:\n\n```diff\n pool = hybrid(question, k=20)\n-best = pool[:4]\n+best = rerank_llm(question, pool, top=4)\n prompt = build_prompt(question, best)\n```\n\n`rerank_llm()` in `rag/rerank.py` already has a plan B for a broken reply. Each text gets a score by its old place, so the order does not change:\n\n```python\ntry:\n    raw = json.loads(re.search(r\"\\{.*\\}\", reply, re.S).group(0))\n    scores = [float(raw[f\"p{i}\"]) for i in range(len(hits))]\nexcept (AttributeError, ValueError, KeyError, TypeError):\n    scores = [-i for i in range(len(hits))]\n```\n\nIt has no time limit. In your own app, set one on the client that calls the model, for example `OpenAI(timeout=10)`. Then catch the timeout, and use the old order.\n\nFor the pull request, write a table with two rows. They are the questions with the right text in the first 4, and the seconds for each answer. Add the name of the model and the date. When someone changes the model later, they can run the same test and compare.",
    "refs": [
     {
      "title": "Voyage AI: rerankers",
@@ -211,10 +225,10 @@
     }
    ],
    "steps": [
-    11,
-    13
+    13,
+    15
    ],
-   "still": "12.5",
+   "still": "15.97",
    "try": {
     "title": "Break the chat model reranker",
     "minutes": 4,
@@ -244,10 +258,10 @@
     }
    ],
    "steps": [
-    14,
-    16
+    16,
+    18
    ],
-   "still": "15.7",
+   "still": "18.97",
    "next": "The bot now gives the right reason. But what if the customer only asks \"and what about the fee?\" That question alone gives a search almost nothing. In w06d3, you repair it."
   }
  ],
@@ -295,6 +309,12 @@
   },
   {
    "lang": "python",
+   "title": "w06/one_number.py",
+   "src": "# w06/one_number.py\n\"\"\"Two customers, and only one number is different. Can the fast search see it?\nNeeds the index of rag/ and the local embedding model, the same as w06/emma_pool.py.\nRun: uv run python w06/one_number.py          (the fast search, and the time for all texts)\n     uv run python w06/one_number.py --llm    (the chat model reads the question and the text together)\n\"\"\"\nimport math\nimport sys\n\nQUESTIONS = [\"I agreed to 40 dollars, but you tried to take 60.\",\n             \"I agreed to 40 dollars, but you tried to take 40.\"]\nPROMPT = (\"Question of a customer: {question}\\n\\nHelp text: {text}\\n\\n\"\n          \"How well does this help text answer the question? Give 0 to 10 points. Reply with the number only.\")\n\n\ndef similarity(a, b):\n    \"\"\"Cosine similarity: multiply in pairs, add, divide by the two lengths.\"\"\"\n    return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))\n\n\ndef seconds_for(texts, seconds_per_text=1):\n    \"\"\"The second step reads each text one time, after the question comes.\"\"\"\n    return texts * seconds_per_text\n\n\nif __name__ == \"__main__\":\n    from emma_pool import HITS, RIGHT, fast_search\n    from llm import chat, embed\n    from rag.hybrid import PROVIDER, QUERY_PREFIX\n\n    one, two = embed([QUERY_PREFIX + q for q in QUESTIONS], provider=PROVIDER)\n    print(f\"Similarity of the two questions: {similarity(one, two):.2f}\")\n    right = next(h[\"text\"] for h in HITS if h[\"id\"] == RIGHT)\n    for question in QUESTIONS:\n        place = [h[\"id\"] for h in fast_search(question)].index(RIGHT) + 1\n        print(f\"{question}\\n  fast search: {RIGHT} at place {place}\")\n        if \"--llm\" in sys.argv:\n            message = PROMPT.format(question=question, text=right)\n            print(\"  chat model, points:\", chat([{\"role\": \"user\", \"content\": message}], temperature=0).strip())\n    for texts in (20, 10_000):\n        print(f\"{texts:6,} texts, one second each: {seconds_for(texts):6,} s = {seconds_for(texts) / 3600:.1f} hours\")\n",
+   "run": "uv run python w06/one_number.py"
+  },
+  {
+   "lang": "python",
    "title": "w06/pool_peek.py",
    "src": "# w06/pool_peek.py\n\"\"\"Where does the right chunk sit in a wide pool? Print hybrid's top 20 and mark the expected doc.\nRun: uv run python w06/pool_peek.py \"Can I get my money back if a payment fails?\" failed-payments.md\n\"\"\"\nimport sys\n\nfrom rag.hybrid import hybrid\n\nquestion = sys.argv[1] if len(sys.argv) > 1 else \"Can I get my money back if a payment fails?\"\ndoc = sys.argv[2] if len(sys.argv) > 2 else \"failed-payments.md\"\nfor rank, h in enumerate(hybrid(question, k=20), 1):\n    mark = \"<-- right doc\" if h[\"source\"] == doc else \"\"\n    cut = \"   ---- the model sees only the 4 above this line\" if rank == 4 else \"\"\n    print(f\"{rank:2}  {h['id']:26} {mark}{cut}\")\n",
    "run": "uv run python w06/pool_peek.py"
@@ -332,7 +352,7 @@
  "recap": [
   "For the model, place 6 is the same as not found, because it reads only the first 4.",
   "Take about 20 chunks fast, read them again with care, and send 4.",
-  "A bi-encoder reads the two texts apart. A cross-encoder reads them together, so it must wait for the question.",
+  "A bi-encoder reads the two texts apart, so one changed number is almost lost. A cross-encoder reads them together, so it can see the number, and it must wait for the question.",
   "A score puts the texts of one question in order. It is not a percent.",
   "Print the pool first, and keep the hybrid order if the reranker fails."
  ],
@@ -347,6 +367,17 @@
    ],
    "answer": 3,
    "why": "Chunk vectors depend only on the chunk. A cross-encoder score depends on the question and the chunk together."
+  },
+  {
+   "q": "A customer writes \"you tried to take 40\" in place of \"take 60\". Which step can see what this changes, and why?",
+   "options": [
+    "The fast search, because the new number gives a very different vector",
+    "The second step, because it reads the question and the text together",
+    "Both steps, because each one compares the two amounts with R11",
+    "No step, because models cannot read numbers in a question"
+   ],
+   "answer": 1,
+   "why": "One vector stands for the full question, so one number changes it only a little: the similarity is 0.97. A model that reads both together can compare 40 and 60 with the text. A small model can still miss it, so test yours."
   },
   {
    "q": "For the question about 40 and 60 dollars, R11 gets 9 points and R24 gets 8. What can you safely say?",

@@ -18,7 +18,7 @@
     sc.play('n' + i, { in: 1 }, [[2, '@searches', {}, 300, -900 - i * 110]]);
     sc.play('p' + i, { in: 1 }, [[2, '@searches', {}, 300, -900 - i * 110]].concat(i ? [] : [[2, '@sounds', { x: 14 }, 260], [2, '@right', { x: 0 }, 260, -300]]).concat(i === 5 ? [[6, '@better', { x: 14 }, 220, 300], [6, '@better', { y: -5 * H }, 700, 60], [6, '@order', { x: 0 }, 220]] : [[6, '@better', { y: H }, 700, 60]]));
   });
-  sc.fade('c0', 0, [[3, '@wrong', 1]]); sc.fade('c5', 0, [[4, '@reason', 1]]);
+  sc.fade('c0', 0, [[3, '@wrong', 1], [6, '@reranking', 0]]); sc.fade('c5', 0, [[4, '@reason', 1]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Reranking'], ['A second step reads the pages', 'and finds a better order'], { on: 6, wait: '@reranking+300' }, '@reads', 104) + t.promise(92, 400, [['Add the second step', '@add'], ['Test it', '@test'], ['When it cannot help', '@cannot']], 7) };
   };

@@ -99,194 +99,254 @@ But neither part reads the question and the text together, so the order is rough
 00:02:48.043 --> 00:02:52.403
 A model that reads the two apart has the name bi-encoder. Bi means two.
 
-00:02:54.603 --> 00:03:00.225
+00:02:54.603 --> 00:03:00.203
+What does the fast search miss? Take two customers, and change only one number.
+
+00:03:00.903 --> 00:03:05.394
+The first one writes: I agreed to forty dollars, but you tried to take sixty.
+
+00:03:06.094 --> 00:03:10.592
+The second one writes: I agreed to forty dollars, but you tried to take forty.
+
+00:03:11.892 --> 00:03:15.682
+So the first one has a wrong amount, and for the second one, the amount is right.
+
+00:03:17.182 --> 00:03:22.022
+But almost all the words are the same. So the two vectors are almost the same too.
+
+00:03:23.222 --> 00:03:28.364
+We measured it: their similarity is zero point nine seven, and the best possible is one.
+
+00:03:29.964 --> 00:03:35.560
+So both get almost the same list. The text about a wrong amount is at place six in both.
+
+00:03:37.160 --> 00:03:41.630
+One vector stands for the full question, so one number changes it only a little.
+
+00:03:43.830 --> 00:03:48.722
 The second step puts the question and one text into the same model, at the same time.
 
-00:03:00.925 --> 00:03:06.239
+00:03:49.422 --> 00:03:54.931
+Now each word of the question can meet each word of the text. This is attention again.
+
+00:03:55.631 --> 00:04:01.143
 So it sees that forty and sixty fit the text: the amount is not the one that you approved.
 
-00:03:06.939 --> 00:03:11.735
+00:04:02.543 --> 00:04:07.561
+For the second customer, forty and forty are equal. So the same text does not fit.
+
+00:04:09.161 --> 00:04:13.548
 The model gives one number for the two: how well does this text answer this question?
 
-00:03:12.435 --> 00:03:16.422
+00:04:14.748 --> 00:04:19.529
 Such a model has the name cross-encoder, because it reads across both texts.
 
-00:03:17.122 --> 00:03:22.931
+00:04:20.829 --> 00:04:26.633
+But a small model can still miss this: in our test, both customers got almost the same points.
+
+00:04:27.333 --> 00:04:30.914
+So this step can see the difference, and you must test if your model does.
+
+00:04:33.114 --> 00:04:38.161
+This step reads more, so why do you not use it alone, for all the texts?
+
+00:04:39.461 --> 00:04:45.841
 It needs the question, so it cannot do its work before. And it must run one time for each text.
 
-00:03:25.131 --> 00:03:29.706
+00:04:46.541 --> 00:04:51.845
+The chat model of Sam needs about one second for one text. Say that you have ten thousand texts.
+
+00:04:54.145 --> 00:04:58.256
+How long does the customer wait? Ten thousand seconds, and that is almost three hours.
+
+00:04:59.956 --> 00:05:02.892
+And for the next question, all this work starts again.
+
+00:05:04.192 --> 00:05:07.979
+The fast search made its vectors one time, before any question came.
+
+00:05:09.279 --> 00:05:14.744
+So the fast search goes first, and the slow step reads only the twenty texts that it keeps.
+
+00:05:16.944 --> 00:05:21.520
 So you use both. The fast search goes through all texts, and it keeps twenty.
 
-00:03:30.406 --> 00:03:34.993
+00:05:22.220 --> 00:05:26.807
 The second step reads these twenty with care, and it gives each one points.
 
-00:03:35.693 --> 00:03:40.675
+00:05:27.507 --> 00:05:32.489
 Then the list gets a new order, and the right text moves from place six to place one.
 
-00:03:41.375 --> 00:03:45.010
+00:05:33.189 --> 00:05:36.824
 Now the first four go to the model, and the right text is with them.
 
-00:03:45.710 --> 00:03:51.063
+00:05:37.524 --> 00:05:42.876
 Rank means place, and re means again. So the name of this step is reranking.
 
-00:03:53.263 --> 00:03:58.705
+00:05:45.076 --> 00:05:50.519
 Sam tests it with a small chat model on his computer, because it can also read both together.
 
-00:03:59.405 --> 00:04:05.458
+00:05:51.219 --> 00:05:57.272
 The prompt has the question and one help text, and it says: give this text zero to ten points.
 
-00:04:06.158 --> 00:04:11.883
+00:05:57.972 --> 00:06:03.697
 He asks the bot five times. No old answer has the right reason, but all five new ones have it.
 
-00:04:12.583 --> 00:04:17.262
+00:06:04.397 --> 00:06:09.075
 Then he takes twenty questions, and he counts how often the right text is in the first four.
 
-00:04:17.962 --> 00:04:23.840
+00:06:09.775 --> 00:06:15.654
 The fast search alone has it there thirteen times. With the second step, it is nineteen times.
 
-00:04:24.540 --> 00:04:28.618
+00:06:16.354 --> 00:06:20.432
 But for one question, the right text falls from place one to place five.
 
-00:04:29.318 --> 00:04:31.719
+00:06:21.132 --> 00:06:23.533
 So the second step can also be wrong.
 
-00:04:33.919 --> 00:04:38.363
+00:06:25.733 --> 00:06:30.177
 The second step starts only after the question comes, so your user waits for it.
 
-00:04:39.063 --> 00:04:41.934
+00:06:30.877 --> 00:06:33.748
 The fast search takes less than a tenth of a second.
 
-00:04:42.634 --> 00:04:47.827
+00:06:34.448 --> 00:06:39.641
 The chat model reads twenty texts, one at a time, and this takes about twenty seconds.
 
-00:04:48.527 --> 00:04:54.098
+00:06:40.341 --> 00:06:45.911
 With all twenty texts in one call, it takes six seconds, and it is right eighteen times.
 
-00:04:54.798 --> 00:05:00.126
+00:06:46.611 --> 00:06:51.939
 A small cross-encoder is much faster: its makers list one thousand eight hundred texts a second.
 
-00:05:00.826 --> 00:05:04.759
+00:06:52.639 --> 00:06:56.573
 You can also rent one over the internet, but then your texts go to another company.
 
-00:05:06.959 --> 00:05:11.834
+00:06:58.773 --> 00:07:03.164
 The second step has one hard limit: it reads only what the first step gives it.
 
-00:05:12.534 --> 00:05:18.889
-Make the pool small, with only five texts. The right text at place six stays outside.
+00:07:03.864 --> 00:07:09.531
+Sam tries this with a command. The option llm says: the chat model gives the points.
 
-00:05:19.589 --> 00:05:24.137
-The second step puts the five in a new order, but none of them has the answer.
+00:07:10.231 --> 00:07:14.368
+The option pool five says: the fast search gives it only five texts.
 
-00:05:24.837 --> 00:05:28.243
+00:07:15.568 --> 00:07:18.201
+The right text at place six stays outside.
+
+00:07:19.601 --> 00:07:23.890
+The second step gives zero points to all five, because none of them has the answer.
+
+00:07:24.590 --> 00:07:28.499
 No error tells you this, and the model still gets four texts.
 
-00:05:28.943 --> 00:05:32.899
+00:07:29.199 --> 00:07:33.306
 So look at the pool first. If the right text is not there, repair the search.
 
-00:05:35.099 --> 00:05:38.794
+00:07:35.506 --> 00:07:39.201
 Back to the work. Sam wants the right text in the first four places.
 
-00:05:39.494 --> 00:05:44.854
+00:07:39.901 --> 00:07:45.260
 Question one: is the text in the pool? He prints the first twenty texts for this question.
 
-00:05:45.554 --> 00:05:50.641
+00:07:45.960 --> 00:07:51.048
 It is there, at place six. So the search is good enough, but the order is not.
 
-00:05:51.341 --> 00:05:54.691
+00:07:51.748 --> 00:07:55.098
 Question two: which model reads the twenty texts?
 
-00:05:55.391 --> 00:05:59.765
+00:07:55.798 --> 00:08:00.172
 His customers write messages, and they do not wait at the screen, so six seconds are fine.
 
-00:06:00.465 --> 00:06:05.077
+00:08:00.872 --> 00:08:05.484
 Sam takes the chat model that he already has, with all texts in one call.
 
-00:06:07.277 --> 00:06:12.420
+00:08:07.684 --> 00:08:12.827
 Question three: where does the new step go? It goes between the search and the prompt.
 
-00:06:13.120 --> 00:06:16.035
+00:08:13.527 --> 00:08:16.442
 The search now gives twenty texts, not four.
 
-00:06:16.735 --> 00:06:21.809
+00:08:17.142 --> 00:08:22.216
 The new function gets the question and the twenty texts, and it gives back the best four.
 
-00:06:22.509 --> 00:06:26.562
+00:08:22.916 --> 00:08:26.969
 Question four: what if the model is late, or its reply is broken?
 
-00:06:27.262 --> 00:06:30.261
+00:08:27.669 --> 00:08:30.668
 Then the bot uses the old order of the fast search.
 
-00:06:30.961 --> 00:06:35.094
+00:08:31.368 --> 00:08:35.500
 So the second step can make an answer better, but it can never stop an answer.
 
-00:06:37.294 --> 00:06:42.002
+00:08:37.700 --> 00:08:42.409
 Now Sam runs the twenty questions two times: without the second step, and with it.
 
-00:06:42.702 --> 00:06:47.065
+00:08:43.109 --> 00:08:47.472
 He opens a pull request, a page on GitHub that shows his change, with two numbers.
 
-00:06:47.765 --> 00:06:52.874
+00:08:48.172 --> 00:08:53.281
 The first number is the questions with the right text: thirteen before, eighteen with one call.
 
-00:06:53.574 --> 00:06:57.298
+00:08:53.981 --> 00:08:57.705
 The second number is the time: six seconds more for each answer.
 
-00:06:57.998 --> 00:07:02.669
+00:08:58.405 --> 00:09:03.075
 A teammate asks: is this worth the wait? For messages, Sam says yes.
 
-00:07:03.369 --> 00:07:06.184
+00:09:03.775 --> 00:09:06.591
 The change goes live, and the customer gets the right reason.
 
-00:07:08.384 --> 00:07:11.829
+00:09:08.791 --> 00:09:12.236
 When do you add a second step? Look where the right text is.
 
-00:07:12.529 --> 00:07:17.083
+00:09:12.936 --> 00:09:17.490
 Not in the first twenty? Repair the search, because a new order does not help.
 
-00:07:17.783 --> 00:07:21.508
+00:09:18.190 --> 00:09:21.915
 In the pool, but too low? This is the case for a reranker.
 
-00:07:22.208 --> 00:07:26.501
+00:09:22.615 --> 00:09:26.908
 Already in the first four? Leave the second step out, and save the time.
 
-00:07:27.201 --> 00:07:32.520
+00:09:27.608 --> 00:09:32.927
 And if your users wait in a chat, take a small cross-encoder, not a chat model.
 
-00:07:34.720 --> 00:07:36.826
+00:09:35.127 --> 00:09:37.233
 A few rules make this step safe.
 
-00:07:37.526 --> 00:07:41.843
+00:09:37.933 --> 00:09:42.250
 Print the pool first, because the second step cannot find a lost text.
 
-00:07:42.543 --> 00:07:46.594
+00:09:42.950 --> 00:09:47.000
 Test with your own questions, because sometimes the new order is worse.
 
-00:07:47.294 --> 00:07:52.055
+00:09:47.700 --> 00:09:52.462
 Set a time limit and keep the old order, so that each user gets an answer.
 
-00:07:52.755 --> 00:07:56.970
+00:09:53.162 --> 00:09:57.377
 Do not read the points as a percent, because they only put the texts in order.
 
-00:07:57.670 --> 00:08:01.336
+00:09:58.077 --> 00:10:01.743
 Do not make the pool very large, because each text takes more time.
 
-00:08:02.036 --> 00:08:06.224
+00:10:02.443 --> 00:10:06.631
 Do not send private texts to a rented model before your company says yes.
 
-00:08:08.424 --> 00:08:10.551
+00:10:08.831 --> 00:10:10.957
 Look at the whole picture one more time.
 
-00:08:11.251 --> 00:08:16.332
+00:10:11.657 --> 00:10:16.739
 The fast search takes twenty texts from thousands, and the second step reads them again.
 
-00:08:17.032 --> 00:08:20.402
+00:10:17.439 --> 00:10:20.809
 The best four go to the model, and it writes the answer.
 
-00:08:21.102 --> 00:08:25.783
+00:10:21.509 --> 00:10:26.190
 Reranking gives you a better order, but only for the texts that the search found.
 
-00:08:26.483 --> 00:08:31.391
+00:10:26.890 --> 00:10:31.797
 Now take ten real questions from your log, and print the first twenty texts for each one.
 
-00:08:32.091 --> 00:08:38.062
+00:10:32.497 --> 00:10:38.469
 Count how often the right text is there, but not in the first four. A new order can repair these.
