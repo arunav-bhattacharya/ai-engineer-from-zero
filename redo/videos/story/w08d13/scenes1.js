@@ -1,22 +1,23 @@
 /* Steps 2 to 8: the assistant and the tests, the wet spot, the names, the table of rounds, the two signs, the cause, the list. */
 (function () {
   var k = KIT, S = k.S, t = k.b13, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, text = k.text, draw = k.draw, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, X = 96, K = C2.k, f = C2.f, q = C2.s;
-  var red = function (s) { return '<tspan fill="#FF6B5E">' + s + '</tspan>'; };
+  var red = function (s) { return '<tspan fill="#FFA39A">' + s + '</tspan>'; };
   var L = function (b, y, d) { return Math.max(0, k.when(b, y, 0) + (d || 0)); }, PL = '#84749B', TE = '#5E9698', BL = '#8DA3C4', OL = '#8E9F66', RE = '#C07F6E', P = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -13, ry: -8 }; };
   var T5 = k.T5 = ['on_time', 'grace', 'normal', 'maximum', 'minimum'];
 
-  // step 2: the function, the tests and the message
+  // step 2: first her desk, then the app. The function, the tests and the message
   S[2] = function () {
     var s = '', W = 560;
-    s += w.who('Olivia', 937, 250, 1.55, { on: 0, now: ['1@olivia', '4@she'] });
-    s += w.ide(X, 108, W, 152, 'fees.py', { on: 2, now: ['2@function'], wait: '@assistant' }, 'Python') + w.src(X + 12, 194, W - 24, 1, K('def') + ' ' + f('late_fee') + '(amount, days_late):', { on: 2, wait: '@function' }) + w.src(X + 12, 234, W - 24, 2, '    ' + K('return') + ' amount * 0.1', { on: 2, wait: '@function' });
-    s += w.term(X, 284, W, 264, 'pytest', { on: 1, now: ['2@tests'], wait: '@loops' });
-    T5.forEach(function (n, i) { s += w.cmd(X + 12, 360 + i * 40, W - 24, (i < 4 ? red('FAILED  test_' + n) : 'PASSED  test_' + n), { on: 2, off: i === 0 || i === 4 ? '6@four' : undefined, now: i === 1 ? ['3@days'] : [], wait: L(2, '@four') + i * 80 }, i < 4 ? 1 : 0); });
-    s += w.cmd(X + 12, 360, W - 24, 'PASSED  test_on_time   ' + red('then FAILED again'), { on: 6, now: ['6@red'], wait: '@four' }, 1) + w.cmd(X + 12, 520, W - 24, red('FAILED  test_minimum') + '   then PASSED again', { on: 6, now: ['6@green'], wait: '@four' });
-    s += w.ltag('Two days late: no fee', 690, 352, { on: 3, now: ['3@days'], wait: '@days' });
-    // her assistant is Claude Code: the same dark terminal as in step 8
-    s += w.claude(690, 386, 494, 206, { on: 2, now: [], wait: '@assistant' }, { cwd: '~/bill-app', plain: 1 }) + w.ask(702, 526, 470, { on: 2, off: '4@four', wait: '@assistant' }) + w.you(702, 526, 470, '4 of 5 tests failed, fix it', { on: 4, now: ['4@fix'], wait: '@four' }) + w.did(702, 566, 470, 'Update', 'fees.py', { on: 5, now: ['5@guess'], wait: '@guess' });
-    s += w.ltag('No test, no rule: a guess', 690, 626, { on: 5, now: ['5@guess'], wait: '@names' }) + w.note(X, 588, 'A real run with a small local model', { on: 6, wait: '@after' });
+    s += w.who('Olivia', 937, 250, 1.55, { on: 0, now: ['1@olivia', '5@she'] });
+    s += h.duo(X, 150, W, 'First: a loop at her desk', 'An AI assistant repairs her code', { on: 1, off: 3, now: ['1@desk', '2@first'], wait: '@loops' }, PL, 0, { on: 1, off: 3, wait: '@desk' }) + w.ar('M' + (X + 60) + ',256 V288', [X + 60, 300], { on: 2, off: 3, wait: '@app' }, '#8793AC', { a: 90 }) + h.duo(X, 306, W, 'Then: the loop in the app of Sam', 'A model repairs the request for the bank', { on: 2, off: 3, now: ['2@app'], wait: '@app' }, BL, 0, { on: 2, off: 3, wait: '@sam' });
+    s += w.ide(X, 108, W, 152, 'fees.py', { on: 3, now: ['3@function'], wait: 0 }, 'Python') + w.src(X + 12, 194, W - 24, 1, K('def') + ' ' + f('late_fee') + '(amount, days_late):', { on: 3, wait: 0 }) + w.src(X + 12, 234, W - 24, 2, '    ' + K('return') + ' amount * 0.1', { on: 3, wait: 0 });
+    s += w.term(X, 284, W, 264, 'The five tests', { on: 3, now: ['3@tests'], wait: 0 });
+    T5.forEach(function (n, i) { s += w.cmd(X + 12, 360 + i * 40, W - 24, (i < 4 ? red('FAILED  test_' + n) : 'PASSED  test_' + n), { on: 3, off: i === 0 || i === 4 ? '7@four' : undefined, now: i === 1 ? ['4@days'] : [], wait: L(3, '@four') + i * 80 }, i < 4 ? 1 : 0); });
+    s += w.cmd(X + 12, 360, W - 24, 'PASSED  test_on_time   ' + red('then FAILED again'), { on: 7, now: ['7@red#2'], wait: '@four' }, 1) + w.cmd(X + 12, 520, W - 24, red('FAILED  test_minimum') + '   then PASSED again', { on: 7, now: ['7@green'], wait: '@four' });
+    s += w.ltag('Two days late: no fee', 690, 352, { on: 4, now: ['4@days'], wait: '@days' });
+    // her assistant is Claude Code: the same dark terminal as in step 10
+    s += w.claude(690, 386, 494, 206, { on: 3, now: [], wait: '@assistant' }, { cwd: '~/bill-app', plain: 1 }) + w.ask(702, 526, 470, { on: 3, off: '5@four', wait: '@assistant' }) + w.you(702, 526, 470, '4 of 5 tests failed, fix it', { on: 5, now: ['5@fix'], wait: '@four' }) + w.did(702, 566, 470, 'Update', 'fees.py', { on: 6, now: ['6@guess'], wait: '@guess' });
+    s += w.ltag('No test, no rule: a guess', 690, 626, { on: 6, now: ['6@guess'], wait: '@names' }) + w.note(X, 588, 'A real run with a small local model', { on: 7, wait: '@after' });
     return { s: s };
   };
 
@@ -43,7 +44,7 @@
     [['The builder', 'The model', 'it repairs', 2, '@builder', '@model', PL], ['The inspector', 'A check in code', 'such as your tests', 3, '@inspector', '@check', TE], ['A line on the list', 'A defect', 'one rule that fails', 4, '@line', '@defect', BL], ['The wet spot', 'It comes back', 'the loop is stuck', 5, '@wet', '@back', RE]].forEach(function (r, i) {
       var y = 200 + i * 92, z = { on: r[3], now: [r[3] + r[5]], wait: r[5] };
       s += w.card(X, y - 30, 380, [r[0]], { on: 0, now: [r[3] + r[4]] }, r[6]) + w.ar('M490,' + y + ' H564', [576, y], { on: r[3], wait: r[5] });
-      s += part('<rect class="hl" x="584" y="' + (y - 36) + '" width="606" height="72" rx="13"/><rect class="sheet" x="590" y="' + (y - 30) + '" width="594" height="60" rx="11"/>' + text(614, y + 8, r[1], B) + text(850, y + 8, r[2], { c: 'k' }), KP(z));
+      s += part('<rect class="hl" x="584" y="' + (y - 36) + '" width="606" height="72" rx="13"/><rect class="sheet" x="590" y="' + (y - 30) + '" width="594" height="60" rx="11"/>' + k.known(['llm', 'test', 'log', 'restart'][i], 620, y, 36, i === 3 ? { state: 'dead' } : 0) + text(650, y + 8, r[1], B) + text(876, y + 8, r[2], { c: 'k' }), KP(z));
     });
     s += w.ltag('He remembers his last visit', X, 578, { on: 6, now: ['6@remembers'], wait: '@remembers' }) + w.ltag('It knows only what you send', 590, 578, { on: 6, now: ['6@send'], wait: '@model' });
     return { s: s };
@@ -76,18 +77,18 @@
     return { s: s + D.s, go: D.all(7) };
   };
 
-  // step 7: the cause
-  S[7] = function () {
+  // step 9: the cause
+  S[9] = function () {
     var s = '', W = 1088;
-    s += w.who('Olivia', 200, 268, 1.8, { on: 0, now: ['1@olivia', '2@she'] }) + w.ltag('The loop stops', 330, 142, { on: 1, now: ['1@stops'], wait: '@stops' }) + w.txt(330, 216, 'What does the assistant know?', { on: 2, now: ['2@knows'], wait: '@looks' }, B);
+    s += w.who('Olivia', 200, 258, 1.65, { on: 0, now: ['1@olivia', '2@she'] }) + w.ltag('The loop stops', 330, 142, { on: 1, now: ['1@stops'], wait: '@stops' }) + w.txt(330, 216, 'What does the assistant know?', { on: 2, now: ['2@knows'], wait: '@looks' }, B);
     s += w.term(X, 336, W, 144, 'One red test', { on: 3, now: ['3@reads'], wait: '@reads' }) + w.cmd(X + 12, 410, W - 24, red('FAILED test_grace: late_fee(100, 2) gave 0.67, expected 0'), { on: 3, now: ['3@test'], wait: '@test' }, 1) + w.cmd(X + 12, 450, W - 24, '# rule: no fee up to 2 days late', { on: 3, now: ['3@days', '4@rule'], wait: '@days' });
     s += h.duo(X, 516, 530, 'In the test', 'the rule', { on: 4, now: ['4@test'], wait: '@rule' }, TE) + h.duo(654, 516, 530, 'In the message', '“fix it”', { on: 4, now: ['4@never', '5@message'], wait: '@assistant' }, RE);
     s += w.txt(790, 142, 'The model: not the problem', { on: 5, now: ['5@model'], wait: '@model' }) + w.txt(790, 190, 'The message: the problem', { on: 5, now: ['5@message'], wait: '@message' }, { s: w.bold + ';fill:' + BAD });
     return { s: s };
   };
 
-  // step 8: the list
-  S[8] = function () {
+  // step 10: the list
+  S[10] = function () {
     var s = '', W = 1088, U = W - 24, C = [4, 1, 0], I = [];
     // the same Claude Code as in step 2: one message with six lines, so one grey field behind all of them
     s += w.claude(X, 104, W, 366, { on: 0, now: ['1@message'] }, { cwd: '~/bill-app', plain: 1 }) + part('<rect x="' + (X + 12) + '" y="220" width="' + U + '" height="238" rx="4" fill="#33342F"/><path d="M' + (X + 25) + ',235 l6,6 l-6,6" fill="none" stroke="#9A9A96" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 0, cls: 'code dark' }));

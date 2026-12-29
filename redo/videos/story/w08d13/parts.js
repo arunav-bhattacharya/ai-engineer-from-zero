@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var A = { x: 366, y: 392, f: 1.32 }, at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  var RED = '#C07F6E', ROWS = ['Door does not close', 'Damp spot, bedroom wall', 'Broken tile', 'Loose socket', 'No signature for the gas'];
+  var RED = '#C07F6E', ROWS = ['Door does not close', 'Wet spot, bedroom wall', 'Broken tile', 'Loose socket', 'No signature for the gas'];
   var t = {
     B: B, bold: bold, KP: KP, at: at, A: A, RED: RED, ROWS: ROWS,
     room: function (o, g) { g = g || A; return part(draw('NewFlat', g.x, g.y, g.f), KP(o)); },

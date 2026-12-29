@@ -26,7 +26,8 @@
  "limits": [
   "A builder remembers his last visit. A model knows only what you send. Step 4 says it.",
   "The repair of the function is a real run of qwen3.5:4b on our Mac, with five tests. Your counts can be different.",
-  "The payment request is the lab of the page, and its counts are real runs too."
+  "The payment request is the lab of the page, and its counts are real runs too.",
+  "The other function of step 7 and the numbers of step 8 are examples (labs/w08/flat_rounds.py). The rule is the one of loop_progress.py of the lesson."
  ],
  "poster": "5.6",
  "say": {},
@@ -46,19 +47,19 @@
   ],
   "job": [
    5,
-   8,
-   9
+   10,
+   11
   ],
   "where": [
    2,
-   9,
-   13
+   11,
+   15
   ],
   "when": [
-   13
+   15
   ],
   "dos": [
-   14
+   16
   ],
   "hard": {
    "a name for each defect": [
@@ -67,15 +68,19 @@
    "two signs of a stuck loop": [
     6
    ],
-   "what the model did not know": [
+   "why two flat rounds": [
     7,
     8
    ],
+   "what the model did not know": [
+    9,
+    10
+   ],
    "a defect that only a person can close": [
-    11
+    13
    ],
    "three ways to end": [
-    12
+    14
    ]
   }
  },
@@ -103,12 +108,16 @@
    "picture": "The file with the function, the five tests, and the message of Olivia to Claude Code in the dark terminal.",
    "lines": [
     "Olivia is the developer of this app, and she knows such loops from her own desk.",
+    "So first you see a loop at her desk. The loop in the app of Sam comes after it.",
     "Four of her five tests are red, and an AI assistant repairs the function for late fees.",
     "The tests know the rules of the company, for example: a payment two days late has no fee.",
     "But she writes only: four of five tests failed, fix it.",
     "This names no test and no rule, so the assistant must guess.",
     "After five repairs, four tests are red again. One got green, but another one got red."
-   ]
+   ],
+   "more": {
+    "2": 0.6
+   }
   },
   {
    "title": "A wet spot on the wall",
@@ -159,6 +168,55 @@
    ]
   },
   {
+   "title": "Why two rounds, and not one?",
+   "picture": "Two rows of numbers. The loop of Olivia: 4, 4, 4. Another loop: 4 red tests by name. Repair one: one test gets green, another one gets red, so again 4. A stop sign after this one flat round, with a red sign. Then the row goes on: repair two, 1. With two flat rounds, only the loop of Olivia stops. Small note: example numbers.",
+   "lines": [
+    "Why does the rule wait for two rounds? First, try the simplest rule: stop after ten rounds.",
+    "The number of Olivia stays at four. So this rule pays for ten repairs that change nothing.",
+    "Next try: stop after the first flat round, a round in which the number does not go down.",
+    "Now take another function, also with four red tests.",
+    "The first repair makes one test green, but it breaks another one. So the number is four again.",
+    "This rule stops here. But is this loop really stuck?",
+    "Let it go on. The second repair makes three tests green, and only one stays red.",
+    "So one flat round proves little: a good repair and a new mistake can hide each other.",
+    "Two flat rounds are a better sign. The loop of Olivia stops, and this one goes on.",
+    "More rounds are possible too, but you pay for each one."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 0.5,
+    "5": 0.8,
+    "6": 1.6,
+    "7": 1.0,
+    "8": 0.8,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Find the stop yourself",
+   "picture": "A row of numbers comes in one by one: 5, 5, 3, 3, 3. Below it a counter of flat rounds: 1, then 0 again, 1, 2, and the stop sign after round four. Then a second row: 4, 2, 4, 3, with a line at the lowest number, two.",
+   "lines": [
+    "Now find the stop yourself. The numbers are five, five, three, three, three.",
+    "The first five is the start, before any repair. After which round does the loop stop?",
+    "Round one gives five again. That is one flat round, so the loop goes on.",
+    "Round two gives three. This is lower, so you count the flat rounds from zero again.",
+    "Round three is flat, and round four too. That makes two, so the loop stops after round four.",
+    "Always compare with the lowest number, and not with the round before.",
+    "Take the numbers four, two, four, three. Three is lower than four, so it looks better.",
+    "But the loop already had two. So the last two rounds brought nothing."
+   ],
+   "more": {
+    "1": 0.6,
+    "2": 2.2,
+    "3": 0.7,
+    "4": 0.8,
+    "5": 1.0,
+    "6": 0.6,
+    "7": 0.7
+   }
+  },
+  {
    "title": "Stop, and find the cause",
    "picture": "Olivia reads one red test in the terminal. The missing rule stands in the test, and not in the message.",
    "lines": [
@@ -202,7 +260,7 @@
     "It has the value that the check saw. The model wanted to pay on the third of January.",
     "And it has the rule, and a hint: pay on the first, because the bank needs two days.",
     "The model did not know this rule, so before, it had to guess.",
-    "With the records, one repair was enough: from five defects to one."
+    "With the records, one or two repairs were enough: from five defects to one."
    ]
   },
   {
@@ -268,5 +326,6 @@
     "Count the red tests after each round, and then send the list."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

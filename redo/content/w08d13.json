@@ -1,7 +1,7 @@
 {
  "id": "w08d13",
  "title": "Know when a repair loop is stuck",
- "minutes": 55,
+ "minutes": 60,
  "goal": "By the end, you can see when a repair loop is stuck, stop it, and send feedback that names each defect.",
  "guess": {
   "q": "Your repair loop has a cap of 10 rounds. After each round, the open defects are 5, 3, 3, 3. What do you do?",
@@ -28,6 +28,10 @@
    "plain": "A defect that was fixed in an earlier round and is open again."
   },
   {
+   "term": "Flat round",
+   "plain": "A round after which the count is not lower than the lowest count before it."
+  },
+  {
    "term": "Blocked",
    "plain": "An end state: the run needs access, information or an approval that only a person can give. It can resume."
   },
@@ -40,7 +44,7 @@
   {
    "h": "It is wrong, fix it",
    "q": "The app says \"fix it\". Does the next draft get better?",
-   "body": "The next draft can get better, but \"fix it\" does not help it. The lab `w08/loop_progress.py` shows it with the payment request for bill BILL-1002. The task gives the bill and the account. The check has six rules, and the first draft fails five of them:\n\n1. R1: no field is absent.\n2. R2: the amount is a whole number of cents.\n3. R3: the pay date is 2 days before the due date.\n4. R4: the memo has the bill id, in 30 characters or fewer.\n5. R5: the account is an id such as ACC-1001.\n6. R6: a person approves the payment. Only a person can fix this one.",
+   "body": "The next draft can get better, but \"fix it\" does not help it. The lab `w08/loop_progress.py` shows it with the payment request for bill BILL-1002. The task gives the bill and the account. The check has six rules, and the first draft fails five of them:\n\n1. R1: no field is absent.\n2. R2: the amount is a whole number of cents.\n3. R3: the pay date is at least 2 days before the due date.\n4. R4: the memo has the bill id, in 30 characters or fewer.\n5. R5: the account is an id such as ACC-1001.\n6. R6: a person approves the payment. Only a person can fix this one.",
    "refs": [
     {
      "title": "When can LLMs actually correct their own mistakes? (Kamoi and others, arXiv 2406.01297)",
@@ -52,7 +56,7 @@
     1,
     4
    ],
-   "still": "2.9",
+   "still": "4.97",
    "next": "How does the app see if the loop makes progress?"
   },
   {
@@ -70,7 +74,7 @@
     5,
     5
    ],
-   "still": "5.9",
+   "still": "5.97",
    "try": {
     "title": "Count the defects of each round",
     "minutes": 4,
@@ -86,7 +90,7 @@
   {
    "h": "When the loop is stuck",
    "q": "The count stops going down. When do you stop the loop?",
-   "body": "`repair()` stops on the first of these two signs:\n\n1. An id that was gone in an earlier round is open again.\n2. The count of the last 2 rounds is not lower than the best count before them.\n\nTake the counts 5, 3, 3, 3. The best count before the last 2 rounds is 3, and both of them are 3 too, so the loop stops. With 5, 3, 3, 2 it goes on. There is also a cap of 4 rounds, `MAX_ROUNDS`.\n\nWe gave `qwen3.5:4b` the one line of feedback, and ran it three times on the test Mac. This is the run of the video:\n\n```out\none line: fix it\n  round 0: 5 open  R2:amount_cents R3:pay_date R4:memo R5:from_account R6:approved_by\n  round 1: 3 open  R3:pay_date R4:memo R6:approved_by\n  round 2: 2 open  R4:memo R6:approved_by\n  round 3: 3 open  R3:pay_date R4:memo R6:approved_by  BACK: R3:pay_date\n  EXHAUSTED: stuck: R3:pay_date came back. Change the approach or ask a person\n```\n\nThe other two runs went 5, 3, 3, 3 and 5, 3, 2, 2, 2. Two runs stopped on a rule with rounds left in the budget. The third stopped on the flat count in round 4, the last round.\n\nResearch shows the same shape. We did not measure these numbers:\n\n- [SWE-agent](https://arxiv.org/html/2405.15793): 51.7% of runs had a failed edit. An edit fixed its problem in the end 90.5% of the time, but only 57.2% after one failed edit.\n- [Debugging Decay Index](https://arxiv.org/html/2506.18403v2): the abstract says that most models lose 60 to 80% of their debugging power in 2 to 3 attempts. The paper body has no separate data for that number.\n- [OpenHands StuckDetector](https://docs.openhands.dev/sdk/guides/agent-stuck-detector): it stops on the same action and result 4 times, the same action and error 3 times, or 6 times back and forth between two actions.\n- [Aider](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/coders/base_coder.py) stops after 3 rounds of lint or test fixes.\n\nMost SDKs give you only a cap on turns, so the progress check is your code.\n\nA coding assistant shows the same thing. We gave `qwen3.5:4b` a small function, `late_fee(amount, days_late)`, with five tests, four of them red. The feedback was only \"4 of 5 tests failed. Fix it.\" The model never learned a rule, so it tried formulas:\n\n| Round | The new formula | Red tests |\n|---|---|---|\n| start | `amount * 0.1` | 4 |\n| 1 and 2 | `amount * 0.1 * (days_late / 30)` | 4 |\n| 3 | The same, and 0 when the payment is not late | 4 |\n| 4 and 5 | `amount * 0.1` again for up to 30 days | 4 |\n\nIn round 4 it went back to the first formula, and `on_time` came back. Two more runs with \"fix it\" also ended with 4 and 5 red tests.\n\nThen we sent the list: the name of each red test, the value that came out, the right value and the rule. We ran it 3 times from the first formula:\n\n| Run | Red tests after each round |\n|---|---|\n| 1 | 4, 1, 0 |\n| 2 | 4, 0 |\n| 3 | 4, 1, 0 |\n\nZero red tests is not the end. In run 2, the code gives 5% only on day 3 and 10% on each later day. The five tests have no case for day 4 with a normal amount, so they do not see it. The list repaired what the tests know. **Read the changed lines, and add the test that is missing.**",
+   "body": "`repair()` stops on the first of these two signs:\n\n1. An id that was gone in an earlier round is open again.\n2. The last 2 rounds are flat. In a flat round, the count does not go below the lowest count so far.\n\nThere is also a cap of 4 rounds, `MAX_ROUNDS`.\n\n**Why two flat rounds?** Test three rules on two loops. The first number is the count before any repair:\n\n| Rule | Loop A: 4, 4, 4 and so on | Loop B: 4, 4, 1 |\n|---|---|---|\n| Stop after 10 rounds | Pays 10 repairs for nothing | Goes on |\n| Stop after 1 flat round | Stops after round 1 | Stops after round 1, too early |\n| Stop after 2 flat rounds | Stops after round 2 | Goes on, and gets to 1 |\n\nLoop B looks stuck after round 1, but it is not. The first repair made one test green and broke another one: 4 − 1 + 1 = 4. The second repair made three tests green: 4 − 3 = 1. So one flat round proves little, because a good repair and a new mistake can hide each other. Two flat rounds are a better sign, but no proof. You can also wait for three, and then you pay for one more repair.\n\n**Find the stop by hand.** Take the counts 5, 5, 3, 3, 3:\n\n| Count | Lowest before | Flat rounds |\n|---|---|---|\n| Start: 5 | none | 0 |\n| Round 1: 5 | 5 | 1 |\n| Round 2: 3 | 5 | 0 |\n| Round 3: 3 | 3 | 1 |\n| Round 4: 3 | 3 | 2, so stop |\n\nCompare with the lowest count, and not with the round before. With 4, 2, 4, 3, the last count is lower than the 4 before it, so it looks better. But the loop already had 2. Rounds 2 and 3 are both flat, and the loop stops after round 3.\n\nWe gave `qwen3.5:4b` the one line of feedback, and ran it three times on the test Mac. This is the run of the video:\n\n```out\none line: fix it\n  round 0: 5 open  R2:amount_cents R3:pay_date R4:memo R5:from_account R6:approved_by\n  round 1: 3 open  R3:pay_date R4:memo R6:approved_by\n  round 2: 2 open  R4:memo R6:approved_by\n  round 3: 3 open  R3:pay_date R4:memo R6:approved_by  BACK: R3:pay_date\n  EXHAUSTED: stuck: R3:pay_date came back. Change the approach or ask a person\n```\n\nThe other two runs went 5, 3, 3, 3 and 5, 3, 2, 2, 2. Two runs stopped on a rule with rounds left in the budget. The third stopped on the flat count in round 4, the last round.\n\nResearch shows the same shape. We did not measure these numbers:\n\n- [SWE-agent](https://arxiv.org/html/2405.15793): 51.7% of runs had a failed edit. An edit fixed its problem in the end 90.5% of the time, but only 57.2% after one failed edit.\n- [Debugging Decay Index](https://arxiv.org/html/2506.18403v2): the abstract says that most models lose 60 to 80% of their debugging power in 2 to 3 attempts. The paper body has no separate data for that number.\n- [OpenHands StuckDetector](https://docs.openhands.dev/sdk/guides/agent-stuck-detector): it stops on the same action and result 4 times, the same action and error 3 times, or 6 times back and forth between two actions.\n- [Aider](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/coders/base_coder.py) stops after 3 rounds of lint or test fixes.\n\nMost SDKs give you only a cap on turns, so the progress check is your code.\n\nA coding assistant shows the same thing. We gave `qwen3.5:4b` a small function, `late_fee(amount, days_late)`, with five tests, four of them red. The feedback was only \"4 of 5 tests failed. Fix it.\" The model never learned a rule, so it tried formulas:\n\n| Round | The new formula | Red tests |\n|---|---|---|\n| start | `amount * 0.1` | 4 |\n| 1 and 2 | `amount * 0.1 * (days_late / 30)` | 4 |\n| 3 | The same, and 0 when the payment is not late | 4 |\n| 4 and 5 | `amount * 0.1` again for up to 30 days | 4 |\n\nIn round 4 it went back to the first formula, and `on_time` came back. Two more runs with \"fix it\" also ended with 4 and 5 red tests.\n\nThen we sent the list: the name of each red test, the value that came out, the right value and the rule. We ran it 3 times from the first formula:\n\n| Run | Red tests after each round |\n|---|---|\n| 1 | 4, 1, 0 |\n| 2 | 4, 0 |\n| 3 | 4, 1, 0 |\n\nZero red tests is not the end. In run 2, the code gives 5% only on day 3 and 10% on each later day. The five tests have no case for day 4 with a normal amount, so they do not see it. The list repaired what the tests know. **Read the changed lines, and add the test that is missing.**",
    "refs": [
     {
      "title": "SWE-agent: agent-computer interfaces (arXiv 2405.15793)",
@@ -111,18 +115,20 @@
    ],
    "steps": [
     6,
-    7
+    9
    ],
-   "still": "6.7",
+   "still": "9.97",
    "try": {
-    "title": "Watch a loop get stuck",
-    "minutes": 5,
+    "title": "Find the stop, then watch a loop get stuck",
+    "minutes": 8,
     "steps": [
-     "Run `uv run python w08/loop_progress.py --ollama`.",
+     "On paper: the counts are 6, 4, 5, 3, 3, 4. After which round does the loop stop with one flat round, and after which with two?",
+     "Save `w08/flat_rounds.py` from the Code section. Change `[5, 5, 3, 3, 3]` to `[6, 4, 5, 3, 3, 4]`. Run `uv run python w08/flat_rounds.py`, and compare.",
+     "Now a real loop. Run `uv run python w08/loop_progress.py --ollama`.",
      "Read the block `one line: fix it`, and find the line that starts with `EXHAUSTED`.",
      "Run it two more times, and write down the counts of each run."
     ],
-    "expect": "Each one-line run ends with `EXHAUSTED: stuck`, with a defect that came back or with no drop for 2 rounds. Our three runs went 5 3 2 2 2, 5 3 2 3 and 5 3 3 3. A full run took 10.1 to 31.7 seconds on the test Mac."
+    "expect": "The program prints `one flat round: 2   two flat rounds: 5`. Round 3 brings a new lowest count, so the flat rounds start again from zero. In the real loop, each one-line run ends with `EXHAUSTED: stuck`, with a defect that came back or with no drop for 2 rounds. Our first three runs went 5 3 2 2 2, 5 3 2 3 and 5 3 3 3. Later runs went 5 2 2 3, 5 3 3 2 3 and 5 3 2 3. A full run took 10.1 to 31.7 seconds on the test Mac, and up to 2 minutes when the Mac had other work."
    },
    "fig": {
     "id": "stuck",
@@ -155,10 +161,10 @@
     }
    ],
    "steps": [
-    8,
-    10
+    10,
+    12
    ],
-   "still": "10.4",
+   "still": "12.97",
    "next": "Four defects are gone. Who repairs the last one?"
   },
   {
@@ -178,10 +184,10 @@
     }
    ],
    "steps": [
-    11,
-    11
+    13,
+    13
    ],
-   "still": "11.4",
+   "still": "13.97",
    "try": {
     "title": "Resume a blocked run",
     "minutes": 3,
@@ -196,7 +202,7 @@
   {
    "h": "Three ends of a run",
    "q": "When is a run done, and what do you do with its draft?",
-   "body": "Give the end a name in your code, so that no caller takes a stuck draft for a good one:\n\n| State | When | What to do |\n|---|---|---|\n| ACCEPTED | No defect is open | Ship the draft |\n| BLOCKED | Only blocking defects are open | Name the missing item, ask the person, and resume later |\n| EXHAUSTED | The rounds or the budget are used up, or the loop is stuck | Do not ship the last draft. Report the open defects |\n\nThe feedback decides which end you reach. We ran three kinds with `qwen3.5:4b`, 3 times each. The test Mac is a MacBook Pro with M2 Max and 32 GB, Ollama 0.40.22:\n\n| Feedback | Open per round | Fix calls | End state |\n|---|---|---|---|\n| one line | 5 3 2 2 2; 5 3 2 3; 5 3 3 3 | 4, 3 and 3 | EXHAUSTED, 3 of 3 |\n| fresh start | 5 3 3 3, each run | 3 in each run | EXHAUSTED, 3 of 3 |\n| defect list | 5 1, each run | 1 in each run | BLOCKED, 3 of 3 |\n\nA full run of the three kinds took 10.1 to 31.7 seconds, with other jobs on the Mac. The reasons for the counts:\n\n1. The task gives the bill and the account. So each kind fixed R2 and R5 in round 1: 41.75 dollars is 4175 cents, and the account is ACC-1001.\n2. The rules R3 and R4 are not in the task. A \"fix it\" does not say them, and a fresh start throws away all feedback. So those runs stayed at 2 or 3.\n3. The defect list named R3 and R4 with their hints. One call fixed all four, and the run stopped at the approval.\n\nA second set of 3 runs for each kind gave the same order, on `qwen3.5:4b` and on `qwen3.5:9b`. The defect list ended `BLOCKED` in 6 of 6 runs, after 1 or 2 fix calls. The other two kinds ended `EXHAUSTED` in 12 of 12 runs. So the larger model did not find R3 and R4 from one line either.\n\nUse the scripted fixer for the tests, because it gives the same result each time. One line gives 5 4 4, with a defect that came back. Fresh start gives 5 4 4 4, and the defect list gives 5 3 1.\n\nThe tools that you use have names for these states. We read their docs, and we did not run the SDKs for this lesson:\n\n| State | Names in the tools |\n|---|---|\n| accepted | Claude Agent SDK `success` with `is_error` false; A2A `TASK_STATE_COMPLETED`; GitHub `success` |\n| blocked | A2A `TASK_STATE_INPUT_REQUIRED`, `TASK_STATE_AUTH_REQUIRED`; GitHub `action_required`; no name in the three SDKs |\n| exhausted | Claude `error_max_turns`, `error_max_budget_usd`; OpenAI `MaxTurnsExceeded`; LangGraph `GraphRecursionError`; A2A `TASK_STATE_FAILED` |\n\nThe three SDKs are the Claude Agent SDK, the OpenAI Agents SDK and LangGraph. They have no blocked state, so your code adds it. A2A calls `INPUT_REQUIRED` an interrupted state, not a terminal state.",
+   "body": "Give the end a name in your code, so that no caller takes a stuck draft for a good one:\n\n| State | When | What to do |\n|---|---|---|\n| ACCEPTED | No defect is open | Ship the draft |\n| BLOCKED | Only blocking defects are open | Name the missing item, ask the person, and resume later |\n| EXHAUSTED | The rounds or the budget are used up, or the loop is stuck | Do not ship the last draft. Report the open defects |\n\nThe feedback decides which end you reach. We ran three kinds with `qwen3.5:4b`, 3 times each. The test Mac is a MacBook Pro with M2 Max and 32 GB, Ollama 0.40.22:\n\n| Feedback | Open per round | Fix calls | End state |\n|---|---|---|---|\n| one line | 5 3 2 2 2; 5 3 2 3; 5 3 3 3 | 4, 3 and 3 | EXHAUSTED, 3 of 3 |\n| fresh start | 5 3 3 3, each run | 3 in each run | EXHAUSTED, 3 of 3 |\n| defect list | 5 1, each run | 1 in each run | BLOCKED, 3 of 3 |\n\nA full run of the three kinds took 10.1 to 31.7 seconds, with other jobs on the Mac. The reasons for the counts:\n\n1. The task gives the bill and the account. So each kind fixed R2 and R5 in round 1: 41.75 dollars is 4175 cents, and the account is ACC-1001.\n2. The rules R3 and R4 are not in the task. A \"fix it\" does not say them, and a fresh start throws away all feedback. So those runs stayed at 2 or 3.\n3. The defect list named R3 and R4 with their hints. One call fixed all four, and the run stopped at the approval.\n\nIn three later runs with `qwen3.5:4b`, the defect list needed 2 fix calls: 5, 2, 1. The end was the same, `BLOCKED`.\n\nA second set of 3 runs for each kind gave the same order, on `qwen3.5:4b` and on `qwen3.5:9b`. The defect list ended `BLOCKED` in 6 of 6 runs, after 1 or 2 fix calls. The other two kinds ended `EXHAUSTED` in 12 of 12 runs. So the larger model did not find R3 and R4 from one line either.\n\nUse the scripted fixer for the tests, because it gives the same result each time. One line gives 5 4 4, with a defect that came back. Fresh start gives 5 4 4 4, and the defect list gives 5 3 1.\n\nThe tools that you use have names for these states. We read their docs, and we did not run the SDKs for this lesson:\n\n| State | Names in the tools |\n|---|---|\n| accepted | Claude Agent SDK `success` with `is_error` false; A2A `TASK_STATE_COMPLETED`; GitHub `success` |\n| blocked | A2A `TASK_STATE_INPUT_REQUIRED`, `TASK_STATE_AUTH_REQUIRED`; GitHub `action_required`; no name in the three SDKs |\n| exhausted | Claude `error_max_turns`, `error_max_budget_usd`; OpenAI `MaxTurnsExceeded`; LangGraph `GraphRecursionError`; A2A `TASK_STATE_FAILED` |\n\nThe three SDKs are the Claude Agent SDK, the OpenAI Agents SDK and LangGraph. They have no blocked state, so your code adds it. A2A calls `INPUT_REQUIRED` an interrupted state, not a terminal state.",
    "refs": [
     {
      "title": "How the agent loop works (Claude Agent SDK docs)",
@@ -225,10 +231,10 @@
     }
    ],
    "steps": [
-    12,
-    12
+    14,
+    14
    ],
-   "still": "12.6",
+   "still": "14.97",
    "try": {
     "title": "Compare the three kinds",
     "minutes": 6,
@@ -237,7 +243,7 @@
      "Copy the table at the end of each run.",
      "Run it again with `LLM_MODEL=qwen3.5:9b` at the start, if you have that model."
     ],
-    "expect": "Three tables. On the test Mac, the defect list ended `BLOCKED` after 1 fix call in 3 of 3 runs, and the other two kinds ended `EXHAUSTED`. Your counts can differ by one."
+    "expect": "Three tables. On the test Mac, the defect list ended `BLOCKED` after 1 or 2 fix calls, and the other two kinds ended `EXHAUSTED`. Your counts can differ by one or two."
    },
    "fig": {
     "id": "modes",
@@ -252,10 +258,10 @@
    "h": "When to use a loop, and dos and don’ts",
    "q": "Where do you use such a loop, and where not?",
    "steps": [
-    13,
-    15
+    15,
+    17
    ],
-   "still": "13.6",
+   "still": "17.97",
    "refs": [
     {
      "title": "Linting and testing (Aider docs)",
@@ -267,7 +273,7 @@
    "body": "Use a loop only where code can say yes or no. Without a check, the model grades itself, and more rounds do not help.\n\n| Your work | Check | Loop |\n|---|---|---|\n| A coding assistant repairs a function | Tests, a type check, a linter | Yes, 2 or 3 rounds |\n| A model fills a form or JSON | A schema and your own rules | Yes, with a defect list |\n| A summary, a letter, a design | Only the opinion of a reader | No, one draft and a person |\n| A job that waits for an approval | A record of the approval | No, ask the person first |\n\nFor a coding assistant, you are the progress check:\n\n1. After the second \"fix it\", stop. Read one red test yourself.\n2. Ask what the assistant cannot know: a rule of the company, a version, a file that it did not open.\n3. Send that rule with the name of the test. Write it into the project file too, such as `CLAUDE.md` or `AGENTS.md`.\n4. Start a new session when the old one is full of failed tries. Take the defect list with you.\n\nDo this:\n\n1. Log the ids of each round. A chart of the count shows you a bad hint in one minute.\n2. Give each rule its own id. A rule with two causes hides progress.\n3. Put a price on a round, and stop at the limit of money too.\n\nDo not do this:\n\n1. Do not raise the cap when a loop ends exhausted. Read the open defects first.\n2. Do not let the fixer change the tests or the check.\n3. Do not merge a repair because the count is zero. Read the changed lines, because a model can also delete a feature."
   }
  ],
- "analogy": "A repair loop is like the last days before you get the keys of a new flat. Sam buys a flat, and an inspector writes a list of the faults. The builder repairs, and the inspector counts the open lines again.\n\n- The builder is the model, and the inspector is the check in your code.\n- One line of the list is one defect record: the room, the rule, what is wrong, and what is right.\n- The damp spot is back under the new paint. That is a defect that comes back, so the inspector says stop.\n- The signature of the gas company is a line that only a person can close. The keys are the end state accepted.\n\nThe picture fails at one point. A builder remembers the last visit. A model remembers only what your code sends it.",
+ "analogy": "A repair loop is like the last days before you get the keys of a new flat. Sam buys a flat, and an inspector writes a list of the faults. The builder repairs, and the inspector counts the open lines again.\n\n- The builder is the model, and the inspector is the check in your code.\n- One line of the list is one defect record: the room, the rule, what is wrong, and what is right.\n- The wet spot is back under the new paint. That is a defect that comes back, so the inspector says stop.\n- The signature of the gas company is a line that only a person can close. The keys are the end state accepted.\n\nThe picture fails at one point. A builder remembers the last visit. A model remembers only what your code sends it.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -303,6 +309,12 @@
   },
   {
    "lang": "python",
+   "title": "w08/flat_rounds.py",
+   "src": "# w08/flat_rounds.py: after how many rounds with no better number does a repair loop stop?\n# The small case of the video \"Know when a repair loop is stuck\". Run: uv run python w08/flat_rounds.py   (no model, no key)\ndef stops_after(counts, patience=2):\n    \"\"\"counts[0] is the number before any repair. Returns the round of the stop, or None. The rule of loop_progress.py.\"\"\"\n    lowest, flat = counts[0], 0\n    for rnd, count in enumerate(counts[1:], 1):\n        flat = 0 if count < lowest else flat + 1\n        lowest = min(lowest, count)\n        if flat == patience:\n            return rnd\n    return None\n\n\nif __name__ == \"__main__\":\n    for name, counts in [(\"the loop of Olivia\", [4, 4, 4]), (\"one repaired, one broken\", [4, 4, 1]),\n                         (\"your turn\", [5, 5, 3, 3, 3]), (\"up and down\", [4, 2, 4, 3])]:\n        print(f\"{name:25} {counts}  one flat round: {stops_after(counts, 1)}   two flat rounds: {stops_after(counts)}\")\n",
+   "run": "uv run python w08/flat_rounds.py"
+  },
+  {
+   "lang": "python",
    "title": "tests/test_loop_progress.py",
    "src": "# tests/test_loop_progress.py\n\"\"\"The repair loop counts the open defects, sees a defect that comes back and a count that does not drop, and ends in\nACCEPTED, BLOCKED or EXHAUSTED. A scripted fixer, no network.\"\"\"\nimport pathlib\nimport sys\n\nW08 = str(pathlib.Path(__file__).parents[1] / \"w08\")\nsys.path.insert(0, W08)      # the labs of w08 import each other by name\nimport loop_progress as lp  # noqa: E402\nsys.path.remove(W08)         # w08/memory.py must not hide the package memory/\n\nGOOD = {**lp.FIRST, \"from_account\": \"ACC-1001\", \"amount_cents\": 4175, \"pay_date\": \"2026-12-30\", \"memo\": \"BILL-1002 water\"}\nquiet = {\"log\": lambda s: None}\n\n\ndef test_the_first_draft_has_four_defects_and_one_that_only_a_person_can_fix():\n    defects = lp.check(lp.FIRST)\n    assert [d.id for d in defects] == [\"R2:amount_cents\", \"R3:pay_date\", \"R4:memo\", \"R5:from_account\", \"R6:approved_by\"]\n    assert [d.blocking for d in defects] == [False] * 4 + [True]\n    assert all(d.location and d.evidence and d.fix_hint for d in defects)\n\n\ndef test_a_missing_field_is_a_defect():\n    draft = {k: v for k, v in GOOD.items() if k != \"memo\"}\n    assert \"R1:memo\" in [d.id for d in lp.check(draft)]\n\n\ndef test_the_defect_list_ends_blocked_and_does_not_invent_the_approval():\n    state, why, draft, counts = lp.repair(lp.scripted(), \"list\", **quiet)\n    assert state == \"BLOCKED\" and counts == [5, 3, 1]\n    assert \"approved_by\" in why and draft[\"approved_by\"] is None\n\n\ndef test_an_approval_from_a_person_turns_blocked_into_accepted():\n    state, _, _, counts = lp.repair(lp.scripted(), \"list\", {**GOOD, \"approved_by\": \"Anna\"}, approval=\"Anna\", **quiet)\n    assert state == \"ACCEPTED\" and counts == [0]\n\n\ndef test_an_invented_approval_is_still_blocked():\n    state, *_ = lp.repair(lp.scripted(), \"list\", {**GOOD, \"approved_by\": \"customer\"}, **quiet)\n    assert state == \"BLOCKED\"\n\n\ndef test_a_defect_that_comes_back_stops_the_loop():\n    state, why, _, counts = lp.repair(lp.scripted(), \"line\", **quiet)\n    assert state == \"EXHAUSTED\" and \"R2:amount_cents came back\" in why and counts == [5, 4, 4]\n\n\ndef test_no_drop_for_two_rounds_stops_the_loop_before_the_budget():\n    state, why, _, counts = lp.repair(lp.scripted(), \"fresh\", **quiet)\n    assert state == \"EXHAUSTED\" and \"no drop for 2 rounds\" in why and len(counts) == 4 < lp.MAX_ROUNDS + 1\n\n\ndef test_the_budget_ends_the_run_as_exhausted_and_not_accepted():\n    slow = lambda mode, draft, defects: {**draft, defects[0].location: GOOD[defects[0].location]}   # one fix each round\n    state, why, draft, _ = lp.repair(slow, \"list\", rounds=1, **quiet)\n    assert state == \"EXHAUSTED\" and why == \"1 rounds used, 4 defects open\" and lp.check(draft)\n\n\ndef test_the_list_prompt_holds_the_draft_and_each_field_of_a_defect():\n    text = lp.prompt(\"list\", lp.FIRST, lp.check(lp.FIRST)[:1])\n    assert '\"from_account\": \"checking\"' in text and all(k in text for k in [\"location\", \"evidence\", \"fix_hint\", \"blocking\"])\n    assert \"draft\" not in lp.prompt(\"fresh\", lp.FIRST, []).lower()\n"
   }
@@ -331,7 +343,7 @@
  },
  "recap": [
   "Count the open defects after each round, from a check in code, not from the model.",
-  "A defect that comes back, or no drop for 2 rounds, means stop. Change the approach or ask a person.",
+  "A defect that comes back, or 2 flat rounds, means stop. One flat round proves little, because a good repair and a new mistake can hide each other.",
   "Three end states: accepted ships, blocked asks and resumes, exhausted does not ship.",
   "Never fill a missing approval, key or fact. Name it, and stop.",
   "Send a defect list with id, location, rule, evidence, fix hint and blocking, plus the last draft.",
@@ -370,6 +382,17 @@
    ],
    "answer": 3,
    "why": "The model fixed what the task showed, such as cents and the account id. The house rules came only in the defect list."
+  },
+  {
+   "q": "The open defects are 5, 5, 3, 3, 3. The first number is the count before any repair, and the loop waits for two flat rounds. When does it stop?",
+   "options": [
+    "After round 4: rounds 3 and 4 are flat",
+    "After round 1: the count is still at 5",
+    "After round 2: two rounds are over now",
+    "After round 3: the count is 3 again"
+   ],
+   "answer": 0,
+   "why": "Round 1 is flat, but round 2 brings a lower count, so the flat rounds start again from zero. Then rounds 3 and 4 do not go below 3."
   }
  ],
  "deeper": {
