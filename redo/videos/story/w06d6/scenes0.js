@@ -4,7 +4,8 @@
   var k = KIT, S = k.S, t = k.studio, NAME = ['Rewriter', 'Filter', 'New search', 'Sorter', 'Gate 1', 'Gate 2'], BAD = 2, sc;
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y, D = T.dark, ln = function (id, v, q, c) { return T.cmd('t' + id, x, y + v, q, { c: c, z: 21 }); };
-    return ln('a', 0, '$ uv run pytest') + ln('b', 32, '6 passed', D.ok) + T.g('tc', ln('c1', 86, '$ uv run python -m') + ln('c2', 118, '&nbsp;&nbsp;rag.compare')) + ln('d', 162, '10 customer questions', '#fff')
+    // the prompt is there from the start, so the terminal is not empty while sentence 1 is spoken
+    return ln('p', 0, '<tspan fill="#3FD36B" font-weight="700">➜</tspan>') + T.g('ta0', ln('a', 0, '$ uv run pytest -q') + ln('b', 32, '6 passed in 6.16s', D.ok)) + T.g('tc', ln('c1', 72, '$ uv run python \\') + ln('c2', 104, '    -m rag.compare')) + T.g('td', ln('d0', 138, '(shortened)', D.dim) + ln('d1', 170, '10 customer questions', '#fff'))
       + T.card2('te', x, y + 210, w, 'Old bot: the right text', '0.90, near the top') + T.card2('tf', x, y + 300, w, 'New bot: the right text', '0.80, lower down', 'bad') + T.did('tg', x, y + 390, 'Answers go wrong', { bad: 1 }) + T.card2('th', x, y + 440, w, '6 changes at one time', 'Which one is it?');
   };
   // the panel has the shape of its topic: a mixing desk with six sliders, one for each new piece. Up = on
@@ -21,18 +22,20 @@
           + T.t(X(i), V(i) + (two ? 188 : 200), two ? 'New<br>search' : q, 22, { b: 1, w: cw, al: 'center', lh: 1.15 });
       }).join('');
   };
-  sc = k.scr({ id: 'd1', open: 1, pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', head: 'The new bot', panelFont: 'text', tag: 'Olivia, developer', sad: [3, '@lower'], three: [0], off: [5, '@one'], cue: { want: ['The new bot wins', [3, '@win']], got: ['Lower in the list', [3, '@lower']] }, ray: [1, '@olivia'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
-  [['b', 1, '@passed'], ['c', 2, '@together'], ['d', 2, '@same'], ['e', 3, '@bot'], ['f', 3, '@lower', 120], ['g', 3, '@answers'], ['h', 4, '@nobody']].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2], {}, 300, q[3] || 0]]); });
-  sc.play('h1', {}, [[4, '@same', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[4, '@same', { o: 1 }, 260, -180], [5, '@one', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[5, '@one', { o: 1 }, 260, -180]]);
+  k.dir = '';      // the window is narrow: the arrow alone
+  sc = k.scr({ id: 'd1', open: 1, pair: 'olivia-office', clean: 1, dark: 1, title: 'Terminal', head: 'The new bot', panelFont: 'text', tag: 'Olivia, developer', sad: [5, '@lower'], three: [0], off: [7, '@one'], cue: { want: ['The new bot wins', [5, '@win']], got: ['Lower in the list', [5, '@lower']] }, ray: [1, '@olivia'], x: 394, wide: 316, panelWidth: 322, shift: { x: 96 }, big: { x: 0 }, body: body, panel: panel });
+  [['a0', 2, '@command'], ['b', 2, '@green'], ['c', 4, '@second'], ['d', 4, '@counts'], ['e', 5, '@bot'], ['f', 5, '@lower', 120], ['g', 5, '@answers'], ['h', 6, '@nobody']].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2], {}, 300, q[3] || 0]]); });
+  sc.play('tp', {}, [[2, '@command', { o: 0 }, 200, 150]]);      // the command brings its own arrow
+  sc.play('h1', {}, [[6, '@same', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[6, '@same', { o: 1 }, 260, -180], [7, '@one', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[7, '@one', { o: 1 }, 260, -180]]);
   NAME.forEach(function (q, i) {
-    var ON = { y: -108 }, OFF = { y: 0 }, tryAt = [[5, '@same'], [5, '@before'], [6, '@find']][i];      // the first three are tried again, one after the other
-    sc.play('k' + i, {}, [[1, '@six', ON, 260, -i * 330], [5, '@way', OFF, 260, -i * 40]].concat(tryAt ? [[tryAt[0], tryAt[1], ON, 260]] : []).concat(i === BAD ? [[6, '@read', OFF, 260]] : []));
-    sc.fade('b' + i, 0, [[1, '@six', 1, 200, -i * 330 - 80], [4, '@nobody', 0, 240, -i * 90]]);
-    sc.fade('r' + i, 0, [[4, '@nobody', 1, 240, -i * 90], [5, '@way', 0, 220, -i * 40]].concat(i === BAD ? [[6, '@find', 1, 260, -120]] : []));
+    var ON = { y: -108 }, OFF = { y: 0 }, tryAt = [[7, '@same'], [7, '@before'], [8, '@find']][i];      // the first three are tried again, one after the other
+    sc.play('k' + i, {}, [[1, '@six', ON, 260, -i * 330], [7, '@way', OFF, 260, -i * 40]].concat(tryAt ? [[tryAt[0], tryAt[1], ON, 260]] : []).concat(i === BAD ? [[8, '@read', OFF, 260]] : []));
+    sc.fade('b' + i, 0, [[1, '@six', 1, 200, -i * 330 - 80], [6, '@nobody', 0, 240, -i * 90]]);
+    sc.fade('r' + i, 0, [[6, '@nobody', 1, 240, -i * 90], [7, '@way', 0, 220, -i * 40]].concat(i === BAD ? [[8, '@find', 1, 260, -120]] : []));
     sc.fade('g' + i, 0, tryAt && i !== BAD ? [[tryAt[0], tryAt[1], 1, 260, -120]] : []);
   });
-  sc.play('z' + BAD, { o: 0 }, [[6, '@read', { o: 1 }, 260]]);
+  sc.play('z' + BAD, { o: 0 }, [[8, '@read', { o: 1 }, 260]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['One change', 'at a time'], ['The same questions', 'before and after it'], { on: 5, wait: '@one+800' }, '@same', 104) + t.promise(92, 462, [['Compare two bots', '@compare'], ['Find the bad change', '@find'], ['Read a log', '@read']], 6) };
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['One change', 'at a time'], ['The same questions', 'before and after it'], { on: 7, wait: '@one+800' }, '@same', 104) + t.promise(92, 462, [['Compare two bots', '@compare'], ['Find the bad change', '@find'], ['Read a log', '@read']], 8) };
   };
 })();

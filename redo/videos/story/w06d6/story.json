@@ -86,7 +86,7 @@
  "steps": [
   {
    "title": "Better pieces, worse bot",
-   "picture": "Olivia at her desk. In her terminal, the small tests pass, and then the old and the new bot get the same ten questions: 0.90 for the old one, 0.80 for the new one. Behind the scene, the new bot with six switches, all on, and nobody knows which one is the reason. At the title, one after the other goes on, and the bad one is found.",
+   "picture": "Olivia at her desk. In her terminal, the small tests pass, and then the old and the new bot get the same ten questions: 0.90 for the old one, 0.80 for the new one. Behind the scene, the new bot with six switches, all on, and nobody knows which one is the reason. At the title, one after the other goes on, and the bad one is found. The command uv run pytest comes at its sentence, and the command uv run python -m rag.compare comes at its sentence, not before.",
    "open": {
     "problem": "Six new pieces go into a help bot, and each one passed its own test. Together, they put the right text lower than the old bot did, and nobody knows which piece is the reason.",
     "topic": "One change at a time",
@@ -94,7 +94,9 @@
    },
    "lines": [
     "Olivia builds a new help bot with six new pieces, and each piece passed its own test.",
+    "One command runs all these small tests, and each one is green.",
     "She puts all of them together. Then the old bot and the new bot get the same ten questions.",
+    "This comparison is a second command, and it counts how good each list is.",
     "The new bot must win. But it puts the right help text lower in the list, and answers go wrong.",
     "Six changes came at the same time, so nobody knows which one is the reason.",
     "The way out is one change at a time, with the same questions before and after it.",
@@ -151,21 +153,25 @@
     "Helen is a customer, and she asked until when she can pay. Now she types: and on weekends?",
     "The rewriter makes a full question from it: what about payment deadlines on weekends?",
     "The filter takes away the pages that a customer must not read.",
-    "Then the new search looks for the same words and for the same meaning, and it brings four texts.",
+    "Then the new search, a hybrid search, looks for the same words and for the same meaning, and it brings four texts.",
     "The texts come from the pages in small pieces, and such a piece is called a chunk."
    ]
   },
   {
    "title": "One gate before, one gate after",
-   "picture": "The first gate, the model, and the second gate. Two questions go through it: one gets an answer, one is refused.",
+   "picture": "The first gate, the model, and the second gate. Two questions go through it: one gets an answer, one is refused. At the last sentence, the full way stands in one picture, from left to right: rewriter, filter, new search, gate 1, sorter, model, gate 2, log. Each part lights up at its word.",
    "lines": [
     "Next comes the first gate: does one of these chunks have nearly the same meaning as the question?",
     "If not, the bot says that it does not know, and the model does no work.",
-    "If yes, the sorter, a second model, can sort the chunks again.",
+    "If yes, the sorter can sort the chunks again. This second model is also called a reranker.",
     "Then the model writes the answer, and it names the chunks that it used.",
     "The second gate checks these names, and a false name stops the answer.",
-    "At the end, the bot writes one line about this question into a log."
-   ]
+    "At the end, the bot writes one line about this question into a log.",
+    "So this is the full way: rewriter, filter, search, gate, sorter, model, second gate, and log."
+   ],
+   "more": {
+    "6": 0.5
+   }
   },
   {
    "title": "Two numbers for a search",
@@ -181,10 +187,11 @@
   },
   {
    "title": "The full job: both bots, ten questions",
-   "picture": "The terminal with the real result of the two searches, and two columns: 0.90 and 0.80.",
+   "picture": "The terminal with the real result of the two searches, and two columns: 0.90 and 0.80. Next to each search its kind: old = only meaning, new = same words and meaning.",
    "lines": [
     "Now Olivia writes ten questions, and for each one she notes the page with the answer.",
     "A small program gives them to both searches.",
+    "The old bot searches only by meaning, and the new one also looks for the same words.",
     "The hit rate is the same: both searches find the right page for all ten questions.",
     "But the second number falls, from zero point nine to zero point eight.",
     "For two questions, the right text moved from first place to second place.",
@@ -205,10 +212,11 @@
   },
   {
    "title": "Is the new search bad?",
-   "picture": "Two searches and the question about an overdue bill. Then the result of another test: 5 of 8 and 8 of 8.",
+   "picture": "Two searches and the question about an overdue bill. Then the result of another test: 5 of 8 and 8 of 8. A small note: the old bot is not in this test.",
    "lines": [
     "Is the new search a bad search? No, the result depends on your pages and your questions.",
     "The lesson has another test, with customers who use other words than the pages.",
+    "The old bot is not in this test: here, the other search looks only for the same words.",
     "One customer asks about an overdue bill, but the page says late.",
     "A search for the same words does not find this page.",
     "The new search also looks at the meaning, and it finds the page for eight of eight questions.",
@@ -235,7 +243,7 @@
     "First, she compares the question with the rewritten one: did it keep its meaning?",
     "Then she reads the chunks: did the right one come back, and did the answer name it?",
     "Then she looks at the note: did a gate stop the answer?",
-    "The last field is the time, so she also sees what each piece costs."
+    "The last field is the time, so she also sees how long the full answer took."
    ]
   },
   {
@@ -275,5 +283,6 @@
     "Then count: how many right texts are in the first four, and in which place?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
