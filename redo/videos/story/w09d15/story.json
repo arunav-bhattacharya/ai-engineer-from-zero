@@ -24,9 +24,11 @@
   ]
  ],
  "limits": [
-  "A laboratory test has a known quality. The reviewer has one only after you measure it."
+  "A laboratory test has a known quality. The reviewer has one only after you measure it.",
+  "The secret 7 and the text 12 are made up. The 100 changes with 10 faults are an example, calculated with the measured rates of step 14.",
+  "The toy signature shows only why both parts are needed. It is not safe, and step 8 says it."
  ],
- "poster": "6.6",
+ "poster": "8.6",
  "fine": [
   "seconds"
  ],
@@ -40,30 +42,36 @@
   ],
   "where": [
    3,
-   12
+   16
   ],
   "job": [
    2,
-   11
+   14
   ],
   "when": [
-   12
+   16
   ],
   "dos": [
-   13
+   17
   ],
   "hard": {
    "a signature": [
-    6
-   ],
-   "one ID for one commit": [
+    6,
+    7,
     8
    ],
+   "one ID for one commit": [
+    10
+   ],
    "a hunk and the number of a line": [
-    9
+    11
    ],
    "the wait after a crash": [
-    10
+    12
+   ],
+   "the false alarms": [
+    14,
+    15
    ]
   }
  },
@@ -130,15 +138,55 @@
   },
   {
    "title": "Who sent this message?",
-   "picture": "3D: one text and one secret go into a block, a signature comes out. One other character gives another signature. The false message is refused with 403.",
+   "picture": "The hook with its public address. Two tries as rows. Try one: the secret (a key) goes with the message, a log shows it, a stranger copies it: red cross. Try two: a code from the text alone, the stranger makes the same code: red cross. Then text and secret go together into one block.",
    "lines": [
     "The address of the hook is public. So a stranger can send a message too.",
     "That is why GitHub and the hook share a secret.",
+    "How does GitHub prove that it knows the secret? First try: it sends the secret with the message.",
+    "But who sees one such message, for example in a log, can copy the secret. This fails.",
+    "Second try: GitHub sends a short code, and it makes this code only from the text.",
+    "But the text is not secret. So a stranger can calculate the same code, and this fails too.",
+    "So the code needs both: the text and the secret. The secret itself is never in the message."
+   ],
+   "more": {
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "A signature, by hand",
+   "picture": "Two rows with small number tiles. Top row: 7 × 12 = 84, the last digit 4 goes out as the signature. Second row, a stranger changes the text: 7 × 13 = 91, last digit 1. The 4 of the stranger stands next to the 1 of the hook: red sign.",
+   "lines": [
+    "Do it one time with small numbers. The secret is seven, and the text is the number twelve.",
+    "Multiply them. Seven times twelve is eighty-four, and the last digit is four.",
+    "This four is the signature, and GitHub sends it with the text.",
+    "The hook also knows the seven. It calculates the same, and it gets four too. So the text is good.",
+    "Now a stranger changes the text to thirteen, and keeps the four. What does the hook get?",
+    "Seven times thirteen is ninety-one. The right signature is now one, so the hook refuses the four.",
+    "The stranger does not know the seven, and cannot calculate the right signature."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.6,
+    "5": 1.7,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "The real signature",
+   "picture": "The same two rows, now with the real text and a long code (sha256=757107ea...). One character of the text changes, and the full code changes. The false message is refused with 403.",
+   "lines": [
+    "This small example is too weak for real work: a person needs only ten tries to find a number that fits.",
+    "The real calculation makes a hash: a long code. Nobody can find the secret from this code.",
     "GitHub makes a signature from the secret and the exact text of the message.",
     "The hook makes the signature again, and it compares the two.",
     "One other character in the text, and the signature is completely different.",
     "The hook refuses such a message, and it does not use one word of it."
-   ]
+   ],
+   "more": {
+    "2": 0.5,
+    "5": 0.5
+   }
   },
   {
    "title": "The right sender, but is it safe?",
@@ -187,6 +235,22 @@
    ]
   },
   {
+   "title": "The full path in one picture",
+   "picture": "One map with three fields. Start: GitHub, hook. Keep: Temporal. Work: worker, Git, model. Each part has its sign and its name from its own step. A field lights up at its sentence, and one message moves along the arrows. At the end the report stands in front of Olivia.",
+   "lines": [
+    "Now all the parts in one picture, in the order of the work.",
+    "GitHub sends the message. The hook checks the signature, the project and the commit.",
+    "Then the hook starts the review with its ID, and it replies to GitHub at once.",
+    "Temporal keeps the job, and each step that is done.",
+    "The worker takes the job. It asks Git for the change, and it cuts the change into hunks.",
+    "The model reads one hunk and copies the faulty line. Code finds the number of this line.",
+    "At the end, the report is ready, and a person decides."
+   ],
+   "more": {
+    "7": 0.6
+   }
+  },
+  {
    "title": "Is this reader any good?",
    "picture": "A table with two models: faults found, false alarms.",
    "lines": [
@@ -194,9 +258,28 @@
     "She takes twelve changes with a known fault, and twelve good ones. Each one runs three times.",
     "With a fault in the change, the small model finds it in thirty-three of thirty-six runs. Good!",
     "But with a good change, it still reports a fault in twenty-eight of thirty-six runs: false alarms.",
-    "The larger model finds the fault in only nineteen runs, with two false alarms.",
-    "With so many false alarms, people soon ignore the reports. So Olivia takes the larger one."
+    "The larger model finds the fault in only nineteen runs, with two false alarms."
    ]
+  },
+  {
+   "title": "How many reports are real?",
+   "picture": "Our example: a field of 100 small squares, 10 with a fault, 90 good. Small model: 9 real reports in green, 70 false ones in clay, together 79. Below, the larger model: 5 real, 5 false, together 10. One number at the right of each: 1 of 9, 1 of 2.",
+   "lines": [
+    "Which one helps the team more? Count the reports that people must read.",
+    "In our example, the team makes one hundred changes, and ten of them have a fault.",
+    "The small model finds nine of the ten. That looks very good.",
+    "But the other ninety changes are good, and it reports a fault in about seventy of them.",
+    "Nine and seventy make seventy-nine reports. How many of them are real?",
+    "Only nine. So about one report in nine is real, and people soon ignore them all.",
+    "The larger model finds only five of the ten faults, and it gives five false alarms.",
+    "That makes ten reports, and each second one is real.",
+    "So Olivia takes the larger one. It misses faults, so people still read each change."
+   ],
+   "more": {
+    "5": 1.7,
+    "6": 0.8,
+    "8": 0.8
+   }
   },
   {
    "title": "When does an event start your agent?",
@@ -233,5 +316,6 @@
     "How many reviews do you see? The right answer is one."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

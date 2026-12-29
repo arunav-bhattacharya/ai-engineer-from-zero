@@ -14,7 +14,7 @@
       + T.svg(d.sheet(x, y, w, 5 * L + 20, '#fff', 30)) + line('l0', 0, CODE[0], '', 'none') + line('l1', 1, CODE[1], '−', '#EDF1F8', T.MUT) + line('l1b', 2, CODE[2], '−', '#EDF1F8', T.MUT) + line('l2', 3, CODE[3], '+', '#C6D9F6') + line('l2f', 3, CODE[3], '+', '#F6D5CB', T.CLAY) + line('l3', 4, CODE[4], '+', '#C6D9F6')
       + T.svg(C.map(function (c) { return '<circle cx="' + c + '" cy="' + cy + '" r="' + (R0 - 1) + '" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2" stroke-dasharray="9 8"/>'; }).join('')) + T.g('e2', T.t(C[2] - 60, cy - 27, 'One more<br>reader?', 22, { c: T.MUT, w: 120, al: 'center', lh: 1.24 }))
       + rd(0) + rd(1) + T.g('r2', T.svg(glass(2, T.BLUE, T.BLUE)) + T.g('se', see(2, '1', '#DCE6F6')) + name(2, T.BLUE), C[2], cy) + T.g('st', say(2, 'Starts now', T.BLUE))
-      + T.g('fo', see(2, '<span style="color:#B24A31;font-weight:var(--h2)">1</span>', '#F6D5CB') + T.svg(T.cross(C[2] + 50, cy - 50, 15)) + say(2, 'Skips a bill', T.CLAY));
+      + T.g('fo', see(2, '<span style="color:#B24A31;font-weight:var(--h2)">1</span>', '#F6D5CB') + T.svg(T.cross(C[2] + 50, cy - 50, 15)) + say(2, 'Fault found', '#23614A'));
   };
   // the page with the open bills: three names, one total, a button. After the payment the first bill is still open
   var body = function (b, T) {
