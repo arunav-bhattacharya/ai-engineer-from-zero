@@ -3,7 +3,7 @@
  "title": "KV cache blocks and FlashAttention by hand",
  "form": "one-video",
  "lead": "Leo asks his bill app a short question, and the app says: busy, please wait. But the memory of the server is almost empty. Somebody planned the longest possible text for each chat.",
- "minutes": 40,
+ "minutes": 55,
  "goal": "By the end, you can plan GPU memory from a model config, and explain how blocks and tiles cut wasted memory and slow memory trips.",
  "guess": {
   "q": "The vLLM paper measured older LLM servers that reserve KV memory for the longest possible reply. What share of that KV memory held real token data?",
@@ -64,12 +64,12 @@
   {
    "h": "The cost of one token",
    "q": "What is in this cache, and how large is it?",
-   "body": "For each token, each layer keeps a key and a value (w02d5). So one token needs:\n\n`2 × layers × KV heads × head size × bytes per number`\n\nFor the 70B model: 2 × 80 × 8 × 128 × 2 = 327,680 bytes, or 320 KiB. The first 2 stands for key and value, and the last 2 is the bytes of a 16-bit number.\n\nYou find the numbers in the `config.json` of the model. The head size is `hidden_size` divided by `num_attention_heads`, if the file has no `head_dim`.\n\n| Model | Layers, KV heads, head size | Cache for one token |\n|---|---|---|\n| Llama 3.1 8B | 32, 8, 128 | 128 KiB |\n| Llama 3 and 3.1 70B ([config](https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)) | 80, 8, 128 | 320 KiB |\n\nThe 70B model has 64 heads for the queries, but only 8 for keys and values: 8 query heads share one ([GQA](https://arxiv.org/abs/2305.13245)). Without this, a token needs 2,560 KiB.\n\nNow the plan for one GPU with 80 GB:\n\n| Part | Size |\n|---|---|\n| The weights in 4 bits ([Q4_K_M file](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF)) | 42.5 GB |\n| The server software (our estimate) | 5 GB |\n| The rest, for the cache | 32.5 GB, about 99,000 tokens |\n\n**Plan the memory as the weights plus the KV cache, and never the weights alone.**",
+   "body": "One token of this 70B model needs 327,680 bytes, about a third of a megabyte. First see why the server keeps so much, and then calculate the number.\n\n**Try 1: keep nothing.** Each new token compares itself with the tokens before it. For this, it needs two lists of numbers from each old token, the key and the value (w02d5). Take a text of 3 tokens and an answer of 3 tokens. Count the tokens that the model must calculate for each new token:\n\n```text\ntoken  keep nothing  keep lists\n1                 3           3\n2         3 + 1 = 4           1\n3         3 + 2 = 5           1\nsum              12           5\n```\n\n**Try 2: keep the lists.** An old token never looks at the tokens after it, so its key and its value do not change. Calculate them one time, and keep them. The work falls from 12 tokens to 5. For a text of 1,000 tokens and an answer of 100, it falls from 104,950 to 1,099.\n\nThis store is the **KV cache**: K for key, V for value. Its price is memory, and it grows with each token.\n\n**One token by hand.** In this model, a key has 8 parts, the KV heads. Each part has 128 numbers, the head size. Each number takes 2 bytes:\n\n```text\none key    8 × 128    =   1,024\nin bytes   1,024 × 2  =   2,048\n2 lists    2,048 × 2  =   4,096\n80 layers  4,096 × 80 = 327,680\n```\n\nThe last three lines are bytes. The 2 lists are the key and the value. You multiply by 80 because each layer keeps its own two lists. In one line, this is `2 × layers × KV heads × head size × bytes per number`. The result is 320 KiB.\n\nYou find the numbers in the `config.json` of the model. If the file has no `head_dim`, the head size is `hidden_size` divided by `num_attention_heads`.\n\n| Model | Layers, KV heads, head size | Cache for one token |\n|---|---|---|\n| Llama 3.1 8B | 32, 8, 128 | 128 KiB |\n| Llama 3 and 3.1 70B ([config](https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)) | 80, 8, 128 | 320 KiB |\n\nThe 70B model has 64 heads for the queries, but only 8 for keys and values: 8 query heads share one ([GQA](https://arxiv.org/abs/2305.13245)). Without this, a token needs 2,560 KiB.\n\n**How many tokens fit?** This is the plan for one GPU with 80 GB:\n\n| Part | Size |\n|---|---|\n| The weights in 4 bits ([Q4_K_M file](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF)) | 42.5 GB |\n| The server software (our estimate) | 5 GB |\n| The rest, for the cache | 32.5 GB |\n\nOne GB holds 1,000,000,000 ÷ 327,680 = 3,052 tokens. So 32.5 GB hold about 99,000 tokens, for all chats together. A chat of 1,500 tokens takes about half a GB.\n\n**Plan the memory as the weights plus the KV cache, and never the weights alone.**",
    "steps": [
     5,
-    5
+    8
    ],
-   "still": "5.97",
+   "still": "8.97",
    "refs": [
     {
      "title": "Llama 3 70B config.json",
@@ -83,14 +83,15 @@
     }
    ],
    "try": {
-    "title": "Size the cache of three models",
-    "minutes": 3,
+    "title": "Count the work, then size three models",
+    "minutes": 6,
     "steps": [
-     "Save `w11/kv_calc.py` from The code.",
-     "Run `uv run python w11/kv_calc.py`.",
+     "On paper, take a text of 4 tokens and an answer of 4 tokens. How many tokens does the model calculate if it keeps nothing, and how many if it keeps the lists?",
+     "Save `w11/cache_and_tiles.py` from The code. Near its end, change `(3, 3)` to `(4, 4)`, and run `uv run python w11/cache_and_tiles.py`. Compare the first line with your paper, and put `(3, 3)` back.",
+     "Save `w11/kv_calc.py` from The code, and run `uv run python w11/kv_calc.py`.",
      "Compare the KiB per token with GQA and with one KV head per query head."
     ],
-    "expect": "The script names Llama 3.1, which has the same shapes and a 128k context. Llama 3.1 8B needs 128 KiB per token, and 16 GiB for one request at 128k tokens. Llama 3.1 70B needs 320 KiB, 8 times less than the 2,560 KiB without GQA. OPT 13B has no GQA, so both of its numbers are 800 KiB."
+    "expect": "The first line is `text 4, answer 4: without a store 22 tokens, with a store 7`. The 22 is 4 + 5 + 6 + 7, and the 7 is 4 + 1 + 1 + 1. The script names Llama 3.1, which has the same shapes and a 128k context. Llama 3.1 8B needs 128 KiB per token, and 16 GiB for one request at 128k tokens. Llama 3.1 70B needs 320 KiB, 8 times less than the 2,560 KiB without GQA. OPT 13B has no GQA, so both of its numbers are 800 KiB."
    },
    "next": "99,000 tokens are a lot. Why did old servers take only 12 chats?"
   },
@@ -99,10 +100,10 @@
    "q": "99,000 tokens are a lot. Why did old servers take only 12 chats?",
    "body": "Old servers reserved the longest possible text for each chat, here 8,192 tokens. And 99,000 / 8,192 is 12.\n\nA usual chat of this app has 1,500 tokens. So 82% of its place stays empty until the chat ends, and nobody else can use it.\n\nThe [vLLM paper](https://arxiv.org/abs/2309.06180) names three kinds of waste:\n\n| Waste | What it is |\n|---|---|\n| Reserved | Places for tokens that can still come |\n| Internal | The answer ends early, and the rest of the place was never needed |\n| External | Gaps between the places, too small for a new chat |\n\nIn the servers that the paper measured, only 20.4% to 38.2% of the cache held real tokens.",
    "steps": [
-    6,
-    6
+    9,
+    9
    ],
-   "still": "6.97",
+   "still": "9.97",
    "refs": [
     {
      "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
@@ -125,12 +126,12 @@
   {
    "h": "One block at a time",
    "q": "How can a server give each chat only what it needs?",
-   "body": "The server cuts the cache into blocks of 16 tokens. A chat gets its next block only when its last one is full. This is PagedAttention, and your computer does the same with the memory of its programs.\n\nEach chat has a block table: its block number, and the place in the memory. To find token 37 of a chat:\n\n1. 37 divided by 16 is 2, and 5 is left. So it is in block 2, at position 5.\n2. The table says where block 2 is.\n\nA chat of 1,500 tokens takes 94 blocks, so 65 such chats fit, and not 12. The only waste is in the last block of each chat.\n\nChats with the same start can share blocks. The server counts how many tables point to a block. If a chat must write into a shared block, it gets its own copy first (copy-on-write, as in a `CopyOnWriteArrayList` in Java). In our lab, three answers share 3 blocks. After one new token each, two of them have a copy of the last block: 5 blocks, and not 9. So put the shared text at the start of your prompt, and the text of the customer after it. The prefix cache of w11d8 uses this too.\n\nThe paper measured what sharing saves:\n\n| Case | Saved cache |\n|---|---|\n| Many answers to one prompt | 6.1% to 9.8% |\n| Beam search | 37.6% to 55.2% |",
+   "body": "The server cuts the cache into blocks of 16 tokens. A chat gets its next block only when its last one is full. This is PagedAttention, and your computer does the same with the memory of its programs.\n\nEach chat has a block table: its block number, and the place in the memory. To find token 37 of a chat:\n\n1. One block holds 16 tokens, so divide by 16 to see how many full blocks come before it. 37 divided by 16 is 2, and 5 is left. Blocks 0 and 1 are full, so the token is in block 2, at position 5. All counts start at 0.\n2. The table says where block 2 is.\n\nA chat of 1,500 tokens takes 94 blocks, so 65 such chats fit, and not 12. The only waste is in the last block of each chat.\n\nChats with the same start can share blocks. The server counts how many tables point to a block. If a chat must write into a shared block, it gets its own copy first (copy-on-write, as in a `CopyOnWriteArrayList` in Java). In our lab, three answers share 3 blocks. After one new token each, two of them have a copy of the last block: 5 blocks, and not 9. So put the shared text at the start of your prompt, and the text of the customer after it. The prefix cache of w11d8 uses this too.\n\nThe paper measured what sharing saves:\n\n| Case | Saved cache |\n|---|---|\n| Many answers to one prompt | 6.1% to 9.8% |\n| Beam search | 37.6% to 55.2% |",
    "steps": [
-    7,
-    9
+    10,
+    12
    ],
-   "still": "9.97",
+   "still": "12.97",
    "refs": [
     {
      "title": "Paged attention (vLLM design docs)",
@@ -143,7 +144,7 @@
     "title": "The block table maps each block of a request to a place anywhere in memory",
     "lead": "Two requests that grow in turns. Token 37 of request A is in block 2.",
     "caption": "The places come from the classes of `w11/block_table.py`, with 16 tokens in each block. Token 37 is in slot 5.",
-    "why": "The film shows three chats. The figure shows the table of a chat next to the memory, with token 37."
+    "why": "The video shows three chats. The figure shows the table of a chat next to the memory, with token 37."
    },
    "try": {
     "title": "Change the block size",
@@ -162,10 +163,10 @@
    "q": "So blocks solve the problem. Why does Leo still wait?",
    "body": "Somebody took the wrong number from the start log. vLLM writes one line about the cache when it starts:\n\n```out\nGPU KV cache size: 99,168 tokens, Maximum concurrency for 8,192 tokens per request: 12.11x\n```\n\nThe words are from the source code of vLLM. The numbers are our calculation for the plan above. The line says: 12 chats fit, *if each one has 8,192 tokens*. It does not say that only 12 chats fit.\n\nThese are the settings around it:\n\n| Setting | What it does |\n|---|---|\n| `--max-model-len 8192` | The longest text of one chat. A longer one gets an error |\n| `--max-num-seqs 12` | How many chats run at the same time. This one makes Leo wait |\n| `--gpu-memory-utilization` | How much of the GPU memory vLLM takes |\n\nWith blocks, a high `--max-model-len` reserves nothing. It only allows long chats. But one chat with 32,768 tokens takes a third of this cache, so do not allow more than your app needs.",
    "steps": [
-    10,
-    10
+    13,
+    13
    ],
-   "still": "10.97",
+   "still": "13.97",
    "refs": [
     {
      "title": "vLLM: the source of the start line",
@@ -180,10 +181,10 @@
    "q": "What limit is right?",
    "body": "Measure it. We wrote a small scheduler with the cache of the plan. Each customer asks again after each answer, and a chat ends with 1,000 to 2,200 tokens. One step gives one new token to each running chat.\n\nWith 40 customers:\n\n| Setup | Cache taken | Mean wait |\n|---|---|---|\n| Reserve 8,192 for each chat | 99% | 730 steps |\n| Blocks, limit 12 | 17% | 730 steps |\n| Blocks, limit 40 | 57% | 1 step |\n\nWith 120 customers, not all fit. Now a calculated limit helps: 99,000 tokens / 1,500 tokens = 66.\n\n| Limit | Cache taken | Mean wait and pauses |\n|---|---|---|\n| 40 | 57%, the rest is free but not allowed | 664 steps, 0 pauses |\n| 66, calculated | 95% | 290 steps, 3 pauses |\n| 256, too high | 99% | 205 steps, 208 pauses |\n\nA pause has the name preemption. When no block is free, vLLM stops a chat, frees its blocks, and computes its text again later. So the user of this chat waits in the middle of an answer. [The vLLM docs](https://docs.vllm.ai/en/latest/configuration/optimization.html) say what helps if this comes often: more memory for the cache, or a lower limit.\n\nOur program has no GPU, and it counts steps, not seconds. In a real server, a step with 40 chats takes longer than a step with 12. So do it in this order:\n\n1. Read the usual length of your chats from your own logs.\n2. Divide the tokens of the cache by this length. This is your first limit.\n3. Test with real traffic, and read running, waiting, cache usage and preemptions.\n4. Look at the time for one token too. If it becomes too slow, go back.",
    "steps": [
-    11,
-    12
+    14,
+    15
    ],
-   "still": "12.97",
+   "still": "15.97",
    "refs": [
     {
      "title": "vLLM: preemption and what to do",
@@ -213,12 +214,12 @@
   {
    "h": "Read it in tiles",
    "q": "The chats fit now. How does the chip read so much cache for each token?",
-   "body": "So far, the lesson was about room. This part is about speed. The chip reads the cache in small tiles, and it never writes the full table of scores. Attention compares the tokens of a text with each other. For 32,768 tokens, one head in one layer needs a table of 2 GiB.\n\nThe old way writes this table to the large memory, and reads it back two times. FlashAttention computes one tile at a time in the small memory on the chip:\n\n| Memory of an A100 | Size | Speed |\n|---|---|---|\n| Large memory (HBM) | 40 to 80 GB | 1.5 to 2.0 TB/s |\n| Memory on the chip (SRAM) | 192 KB for each of 108 units | about 19 TB/s |\n\nFor each token, it keeps three values between the tiles: the largest score, the sum, and the output so far. It is like a sum of a long bill: you need the last subtotal, and not all the pages. The result is the same. In our lab, the largest difference was 8.6e-16, and the program held 0.25 MiB of scores, and not 4 MiB.\n\nThe [paper](https://arxiv.org/abs/2205.14135) reports a 7.6 times faster attention on GPT-2. Today, PyTorch and vLLM use such kernels for you. The name matters when a setting asks for it, as the small cache in Ollama does (w11d2).",
+   "body": "So far, the lesson was about room. This part is about speed. The chip computes attention in small tiles, so it never writes the full table of scores to the slow memory.\n\nThe table compares the tokens of a text with each other. For 32,768 tokens, one head in one layer needs a table of 2 GiB. The chip has two memories:\n\n| | Large memory (HBM) | On the chip (SRAM) |\n|---|---|---|\n| Size | 40 to 80 GB | 108 × 192 KB |\n| Speed | up to 2 TB/s | about 19 TB/s |\n\nThese are the numbers of an A100, and 108 × 192 KB is about 20 MB. The table does not fit into the fast one. The old way writes it to the large memory, and reads it back two times. Can the chip work with only a part of the table?\n\n**One row by hand.** One new token looks at four old tokens. The scores and values are a small example, and each value is only one number. First take e to the power of each score, as softmax does (w02d5). Then no number is negative, and a high score counts much more than a low one. This is the column \"e^s\". Then multiply by the value, because a token with a high number must give more of its value:\n\n```text\ntoken score  e^s value product\n1         3   20     1      20\n2         0    1     0       0\n3         0    1     1       1\n4         0    1     0       0\nsum           23            21\n```\n\nThe sum of the products is the mix. Divide it by the sum of the column \"e^s\". This gives each token its share of the whole: 20 of 23 for token 1, and 1 of 23 for each other token. The result is 21 ÷ 23 = 0.91.\n\n**Try 1: each half alone.** Say that the fast memory has room for two tokens. Such a part of the table is a tile. Calculate a result for each tile, and take the middle:\n\n```text\n           sum   mix   result\ntile 1      21    20     0.95\ntile 2       2     1     0.50\nmiddle                   0.73\n```\n\nThis is wrong: the right result is 0.91. Tile 2 has only low scores, but now it counts as much as tile 1. The division came too early.\n\n**Try 2: carry the sum and the mix.** Do not divide yet. Write the two numbers on a note, and add those of the next tile:\n\n```text\n               sum   mix\nafter tile 1    21    20\nafter tile 2    23    21\n```\n\nDivide one time, at the end: 21 ÷ 23 = 0.91. This is the result of the full row, and no tile saw all four scores. This way is **FlashAttention**.\n\n**Why a third number?** The note also keeps the largest score so far. A number with 16 bits ends at 65,504, and e to the power of 12 is already larger. So the program first subtracts the largest score from each score. Then no result is above 1. If a later tile has a larger score, the program corrects the sum and the mix by the same factor. The end result does not change.\n\nIn our lab with 1,024 tokens, the largest difference to the full table was 8.6e-16. The program held 0.25 MiB of scores, and not 4 MiB.\n\nThe [paper](https://arxiv.org/abs/2205.14135) reports a 7.6 times faster attention on GPT-2. Today, PyTorch and vLLM use such kernels for you. The name matters when a setting asks for it, as the small cache in Ollama does (w11d2).",
    "steps": [
-    13,
-    13
+    16,
+    20
    ],
-   "still": "13.97",
+   "still": "20.97",
    "refs": [
     {
      "title": "FlashAttention: Fast and memory-efficient exact attention with IO-awareness",
@@ -232,14 +233,15 @@
     }
    ],
    "try": {
-    "title": "Compute attention in tiles",
-    "minutes": 4,
+    "title": "Two tiles on paper, then 1,024 tokens",
+    "minutes": 8,
     "steps": [
-     "Save `w11/flash_tiles.py` from The code.",
-     "Run `uv run python w11/flash_tiles.py`.",
+     "On paper, put the high score at the end: scores 0, 0, 0, 3 and values 1, 0, 1, 0. Calculate the result with a note, and then with each tile alone.",
+     "In `w11/cache_and_tiles.py`, change `SCORES` from `[3, 0, 0, 0]` to `[0, 0, 0, 3]`. Run it, compare the last three lines with your paper, and put the old scores back.",
+     "Save `w11/flash_tiles.py` from The code, and run `uv run python w11/flash_tiles.py`.",
      "Run it again with `--tile 256`."
     ],
-    "expect": "The largest difference between naive and tiled attention is below 1e-15 with both tile sizes. With tiles of 64 keys, the tiled version holds 0.25 MiB of scores at a time instead of 4 MiB. At 131,072 tokens, the naive score matrix needs 32,768 MiB for one head."
+    "expect": "The note has the sum 23 and the mix 2, so the result is 0.09. Each tile alone gives 0.50 and 0.05, and the middle is 0.27, which is wrong. In the second program, the largest difference between naive and tiled attention is below 1e-15 with both tile sizes. With tiles of 64 keys, the tiled version holds 0.25 MiB of scores at a time instead of 4 MiB. At 131,072 tokens, the naive score matrix needs 32,768 MiB for one head."
    },
    "next": "Do you need all this for your work?"
   },
@@ -248,10 +250,10 @@
    "q": "Do you need all this for your work?",
    "body": "| Your work | What to do |\n|---|---|\n| You call a model of a company | Put the shared text first, and look at the price for cached tokens |\n| You run a model for yourself | Limit the context, so that the cache fits (w11d2) |\n| You run a server for many people | Watch the numbers of this lesson each day |\n\nFor the third case, this is the order of the questions when people wait:\n\n1. Is the cache almost full? If not, compare Running with `--max-num-seqs`. Are they equal? Then raise the limit. If Running is lower, look at the time for one token and at other settings.\n2. It is full. Are there many preemptions? Then lower the limit, or add memory.\n3. Are a few very long chats the reason? Then lower `--max-model-len`, or send less text.\n4. Is all of this right, and people still wait? Now a second GPU makes sense.\n\n**Read the log before you buy a GPU. A wrong limit can look like a missing chip.**",
    "steps": [
-    14,
-    16
+    21,
+    23
    ],
-   "still": "16.97",
+   "still": "23.97",
    "next": "The cache of one very long text is still large. Can a model read a long text with less work? This is w11d11."
   }
  ],
@@ -286,6 +288,12 @@
  "code": [
   {
    "lang": "python",
+   "title": "w11/cache_and_tiles.py",
+   "src": "# w11/cache_and_tiles.py\n\"\"\"Why a server keeps keys and values, what one token costs, and attention in two tiles by hand.\nRun: uv run python w11/cache_and_tiles.py\n\"\"\"\nfrom math import exp\n\nLAYERS, HEADS, NUMBERS, BYTES = 80, 8, 128, 2      # Llama 3.1 70B: heads for keys and values, 16-bit numbers\nFREE_BYTES = (80 - 42.5 - 5) * 1e9                 # memory, minus the model, minus the software\nSCORES, VALUES = [3, 0, 0, 0], [1, 0, 1, 0]        # our example: four old tokens, one number for each value\n\n\ndef tokens_calculated(text, answer, keep):\n    \"\"\"How many tokens the model calculates. Without a store, each new token starts again from the first one.\"\"\"\n    return text + answer - 1 if keep else sum(text + i for i in range(answer))\n\n\ndef bytes_per_token():\n    return 2 * LAYERS * HEADS * NUMBERS * BYTES    # 2: the key and the value\n\n\ndef note(scores, values):\n    \"\"\"The sum and the mix of one tile, not divided.\"\"\"\n    powers = [exp(s) for s in scores]\n    return sum(powers), sum(p * v for p, v in zip(powers, values))\n\n\ndef full(scores, values):\n    total, mix = note(scores, values)\n    return mix / total\n\n\ndef each_alone(scores, values, tile=2):\n    \"\"\"First try: divide in each tile, then take the middle.\"\"\"\n    parts = [full(scores[i:i + tile], values[i:i + tile]) for i in range(0, len(scores), tile)]\n    return parts, sum(parts) / len(parts)\n\n\ndef with_a_note(scores, values, tile=2):\n    \"\"\"Carry the sum and the mix from tile to tile, and divide one time at the end.\"\"\"\n    total = mix = 0\n    for i in range(0, len(scores), tile):\n        t, m = note(scores[i:i + tile], values[i:i + tile])\n        total, mix = total + t, mix + m\n    return mix / total\n\n\nif __name__ == \"__main__\":\n    for text, answer in ((3, 3), (1_000, 100)):\n        print(f\"text {text:,}, answer {answer}: without a store {tokens_calculated(text, answer, False):,} tokens, \"\n              f\"with a store {tokens_calculated(text, answer, True):,}\")\n    one = bytes_per_token()\n    print(f\"one list in one layer: {HEADS * NUMBERS:,} numbers, {HEADS * NUMBERS * BYTES:,} bytes\")\n    print(f\"one token: {one:,} bytes; one gigabyte holds {1e9 / one:,.0f} tokens; {FREE_BYTES / 1e9} GB hold {FREE_BYTES / one:,.0f}\")\n    print(f\"a chat of 1,500 tokens: {1_500 * one / 1e9:.2f} GB\")\n    print(f\"full table: sum {note(SCORES, VALUES)[0]:.0f}, mix {note(SCORES, VALUES)[1]:.0f}, result {full(SCORES, VALUES):.2f}\")\n    parts, middle = each_alone(SCORES, VALUES)\n    print(f\"each tile alone: {parts[0]:.2f} and {parts[1]:.2f}, the middle is {middle:.2f}\")\n    print(f\"with a note: {with_a_note(SCORES, VALUES):.2f}\")\n",
+   "run": "uv run python w11/cache_and_tiles.py"
+  },
+  {
+   "lang": "python",
    "title": "w11/kv_calc.py",
    "src": "# w11/kv_calc.py\n\"\"\"KV cache bytes per token, read from a model config.\nRun: uv run python w11/kv_calc.py                        (built-in configs)\n     uv run python w11/kv_calc.py w11/mistral.json       (any Hugging Face config.json)\n\"\"\"\nimport json\nimport sys\n\nCONFIGS = {   # fields copied from each model's config.json on Hugging Face\n    \"Llama 3.1 8B\": {\"num_hidden_layers\": 32, \"num_attention_heads\": 32, \"num_key_value_heads\": 8, \"hidden_size\": 4096},\n    \"Llama 3.1 70B\": {\"num_hidden_layers\": 80, \"num_attention_heads\": 64, \"num_key_value_heads\": 8, \"hidden_size\": 8192},\n    \"OPT 13B\": {\"num_hidden_layers\": 40, \"num_attention_heads\": 40, \"num_key_value_heads\": 40, \"hidden_size\": 5120},\n}\nBYTES = 2                        # bf16 or fp16\nCONTEXTS = [8_192, 32_768, 131_072]\n\n\ndef per_token(c):\n    \"\"\"Bytes of keys and values that one token adds, with GQA and with one KV head per query head.\"\"\"\n    c = c.get(\"text_config\", c)  # some configs nest the language model\n    heads = c[\"num_attention_heads\"]\n    kv_heads = c.get(\"num_key_value_heads\", heads)\n    head_dim = c.get(\"head_dim\") or c[\"hidden_size\"] // heads\n    layers = c[\"num_hidden_layers\"]\n    return 2 * layers * kv_heads * head_dim * BYTES, 2 * layers * heads * head_dim * BYTES\n\n\ndef show(name, c):\n    kv, full = per_token(c)\n    sizes = \"  \".join(f\"{n // 1024}k: {kv * n / 2**30:5.1f} GiB\" for n in CONTEXTS)\n    print(f\"{name:13} {kv / 1024:5.0f} KiB/token   one KV head per query head: {full / 1024:5.0f} KiB ({full // kv}x)\")\n    print(f\"{'':13} one request at {sizes}\")\n\n\nif len(sys.argv) > 1:\n    show(sys.argv[1].split(\"/\")[-1], json.load(open(sys.argv[1])))\nelse:\n    for name, c in CONFIGS.items():\n        show(name, c)\n",
    "run": "uv run python w11/kv_calc.py"
@@ -309,7 +317,7 @@
  "task": {
   "title": "Plan KV memory for a 70B service",
   "steps": [
-   "Save `w11/kv_calc.py`, `w11/block_table.py` and `w11/flash_tiles.py` from The code.",
+   "Save `w11/kv_calc.py` and `w11/block_table.py` from The code, if you do not have them.",
    "Save a real config: `curl -sL https://huggingface.co/mistralai/Mistral-7B-v0.1/raw/main/config.json -o w11/mistral.json`.",
    "Run `uv run python w11/kv_calc.py w11/mistral.json`. Check the result by hand with the formula.",
    "Copy the worked example into `w11/kv_plan.py`. Change the typical request to 3,000 tokens.",
@@ -328,11 +336,12 @@
   "answer": "Each token keeps a key and a value in every layer, so a 70B model needs 320 KiB per token in bf16. An old server reserves the maximum context for every request, and most of that memory stays empty. PagedAttention hands out 16-token blocks as the reply grows, so the waste is at most one block per request. With that, more than 5 times as many requests fit in the same memory."
  },
  "recap": [
+  "The server keeps the key and the value of each token, because they never change. Without this KV cache, it calculates them again for each new token.",
   "KV bytes per token = 2 × layers × KV heads × head size × bytes. Read the inputs from `config.json`.",
   "Llama 3 8B needs 128 KiB per token, and Llama 3 70B needs 320 KiB. GQA makes both much smaller.",
   "A place for the longest text wastes most of the cache. Blocks waste at most a part of the last block of each chat.",
   "A block table maps logical blocks to physical blocks. Shared blocks use reference counts and copy-on-write.",
-  "FlashAttention computes exact attention in tiles, so the N × N score matrix never goes to HBM.",
+  "FlashAttention works tile by tile and carries the sum and the mix. It divides one time at the end, so the result is exact.",
   "\"Maximum concurrency\" in the vLLM log is the worst case, and not the right value for `--max-num-seqs`."
  ],
  "check": [
@@ -368,6 +377,17 @@
    ],
    "answer": 3,
    "why": "FlashAttention is exact. It changes only the order of the work and the memory traffic, and the math stays the same."
+  },
+  {
+   "q": "FlashAttention works through two tiles. Tile 1 has the sum 10 and the mix 4. Tile 2 has the sum 30 and the mix 6. What is the result?",
+   "options": [
+    "0.30, the middle of 0.40 and 0.20",
+    "0.60, because 0.40 + 0.20 is 0.60",
+    "0.20, the result of the last tile",
+    "0.25, because 10 ÷ 40 is 0.25"
+   ],
+   "answer": 3,
+   "why": "Add the sums and the mixes first, and divide one time at the end: 10 ÷ 40 = 0.25. With an early division, tile 1 counts too much, because its sum is only a third of the other one."
   }
  ],
  "deeper": {

@@ -26,9 +26,12 @@
  "limits": [
   "Two clients of the archive never share a box, but two chats can share a block. Step 4 says it.",
   "The server is an example: Llama 3.1 70B with 4 bits (42.5 GB), 5 GB for the software, 80 GB of memory. The words of the log are from the source code of vLLM.",
-  "The waiting times and the pauses are a run of our small scheduler, with no GPU: 40 and 120 customers, 4,000 steps. A real step takes longer when more chats run."
+  "The waiting times and the pauses are a run of our small scheduler, with no GPU: 40 and 120 customers, 4,000 steps. A real step takes longer when more chats run.",
+  "The text of three tokens in step 5 and the scores and values of steps 17 to 19 are made-up examples (labs/w11/cache_and_tiles.py). Results are rounded. The values of the full row are for one new token and one head.",
+  "The third result of FlashAttention, the largest score, is only named. The program flash_tiles.py of the page uses it.",
+  "The sizes of the two memories are those of the A100 on the page of the lesson: 40 to 80 GB, and 192 KB for each of 108 units."
  ],
- "poster": "7.3",
+ "poster": "10.3",
  "say": {
   "KV": "K V",
   "seqs": "seeks"
@@ -44,42 +47,50 @@
   "back": [],
   "where": [
    2,
-   10,
-   11
+   13,
+   14
   ],
   "job": [
    2,
-   5,
-   10,
-   11,
-   12
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
+   13,
+   14,
    15
   ],
+  "when": [
+   21
+  ],
+  "dos": [
+   22
+  ],
   "hard": {
-   "what the KV cache holds and costs": [
-    5
+   "what the KV cache is for": [
+    5,
+    6
+   ],
+   "what one token costs": [
+    7,
+    8
    ],
    "why reserved memory stays empty": [
     3,
-    6
+    9
    ],
    "how blocks and the table work": [
-    7,
-    8,
-    9
+    10,
+    11,
+    12
    ],
    "what the start log means": [
     2,
-    10,
-    11
+    13,
+    14
    ],
    "why the limit cannot be endless": [
-    12
+    15
+   ],
+   "how tiles give the same result": [
+    16,
+    20
    ]
   }
  },
@@ -108,14 +119,19 @@
   },
   {
    "title": "Three numbers in the log",
-   "picture": "Emma, the terminal with the start command and the line with Running, Waiting and cache usage.",
+   "picture": "Emma, the terminal with the start command and the line with Running, Waiting and cache usage. The words vllm serve light up, then the number twelve at the end of the command.",
    "lines": [
     "Emma is the developer who runs this server. She reads its log.",
+    "The first line is her command. It starts vLLM, the program that lets the model answer many people.",
+    "The last number in it is a limit. It comes back later in this video.",
     "Twelve chats are running, and twenty-eight are waiting.",
     "The line also names a cache. Only seventeen percent of it is in use.",
     "So the memory has room, and still people wait. A larger chip does not help here.",
     "So first, Emma wants to know what lies in this cache."
-   ]
+   ],
+   "more": {
+    "3": 0.4
+   }
   },
   {
    "title": "One full shelf for each client",
@@ -138,16 +154,84 @@
    ]
   },
   {
-   "title": "What one token costs",
-   "picture": "The formula with its numbers from the config file, and the bar of the memory: model, software, cache.",
+   "title": "Why keep these lists?",
+   "picture": "A row of old tokens, each with its key and its value. A new token looks back at all of them. Then two rows: with no store, each new token takes 3, 4 and 5 tokens of work, together 12. With a store: 3, 1 and 1, together 5.",
    "lines": [
     "What lies in a block? A model reads text in small pieces, the tokens.",
-    "For each token, it keeps two lists of numbers that it needs again. This store is the KV cache.",
-    "How large is it for one token? Multiply five numbers, such as the layers of the model.",
-    "For this large model, one token needs about a third of a megabyte.",
+    "In the lesson “Attention”, each new token compares itself with the tokens before it.",
+    "For this, it needs two lists from each old token: the key and the value.",
+    "First try: keep nothing, and calculate all lists again for each new token.",
+    "Take a text of three tokens, and an answer of three tokens.",
+    "The first new token needs three tokens of work.",
+    "Now the text is one longer, so the second one needs four, and the third one needs five.",
+    "Three plus four plus five is twelve.",
+    "But the lists of an old token do not change. So calculate them one time, and keep them.",
+    "Then the first new token needs three, and each of the next two needs only one. That is five, and not twelve."
+   ],
+   "more": {
+    "3": 0.4,
+    "6": 0.5,
+    "7": 0.5,
+    "8": 1.0,
+    "9": 0.6,
+    "10": 1.0
+   }
+  },
+  {
+   "title": "The price is memory",
+   "picture": "Two bars for a text of 1,000 tokens and an answer of 100: 104,950 with no store, 1,099 with a store. Then the store as a box with the name KV cache, with key and value for each token.",
+   "lines": [
+    "Now a normal case: a text of one thousand tokens, and an answer of one hundred.",
+    "With no store, the model calculates about one hundred five thousand tokens.",
+    "With a store, it is about one thousand one hundred. So each server keeps these lists.",
+    "This store is the KV cache. The name comes from key and value.",
+    "But the store needs room, and it grows with each token. So how large is it for one token?"
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.9,
+    "4": 0.5
+   }
+  },
+  {
+   "title": "What one token costs",
+   "picture": "The calculation, row by row, with its numbers from the config file: 8 parts with 128 numbers are 1,024; times 2 bytes is 2,048; two lists are 4,096; 80 layers are 327,680 bytes.",
+   "lines": [
+    "Calculate it for this large model. The numbers are in its config file.",
+    "In one layer, a key has eight parts. The lesson “Attention” calls such a part a head.",
+    "Each part has one hundred twenty-eight numbers.",
+    "So one key has eight times as many: one thousand twenty-four numbers.",
+    "Each number takes two bytes. So one key takes about two thousand bytes.",
+    "The value has the same size. So the two lists take about four thousand bytes.",
+    "But this is only one layer. The model has eighty, and each layer keeps its own two lists.",
+    "Eighty times this is about three hundred thirty thousand bytes. This is why you multiply.",
+    "For this large model, one token needs about a third of a megabyte."
+   ],
+   "more": {
+    "1": 0.3,
+    "4": 0.7,
+    "5": 0.7,
+    "6": 0.7,
+    "7": 0.5,
+    "8": 0.9,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "How many tokens fit?",
+   "picture": "The bar of the memory: 80 gigabytes, with the model and the software. The rest is 32.5 gigabytes. One gigabyte holds about 3,000 tokens, so the rest holds about 99,000. A chat of 1,500 tokens is a small piece of half a gigabyte.",
+   "lines": [
     "The chip has eighty gigabytes of memory. The model and the software take almost forty-eight.",
-    "The rest holds about ninety-nine thousand tokens, for all chats together."
-   ]
+    "So about thirty-two gigabytes are left for the cache.",
+    "Three tokens take one megabyte. So one gigabyte holds a little more than three thousand tokens.",
+    "The rest holds about ninety-nine thousand tokens, for all chats together.",
+    "A chat of fifteen hundred tokens takes about half a gigabyte."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "4": 0.9
+   }
   },
   {
    "title": "Reserved, and never used",
@@ -176,7 +260,7 @@
    "picture": "The block table of chat A, the sum 37 / 16, and the slot in the block.",
    "lines": [
     "How does the server find a token again? Take token thirty-seven of a chat, and count from zero.",
-    "Divide it by sixteen. The result is two, and five is left.",
+    "How many full blocks come before it? Divide by sixteen. The result is two, and five is left.",
     "So it is in block two, at position five.",
     "The table says where block two really is: at place six.",
     "Your computer does the same for each program, with pages of memory."
@@ -229,16 +313,108 @@
    ]
   },
   {
-   "title": "The other half: read it fast",
-   "picture": "Two sizes of memory: a large table that goes to the slow memory, and small tiles that stay in the fast one.",
+   "title": "A table that does not fit",
+   "picture": "Two sizes of memory: a large slow one, and a small fast one beside the math units. The table of scores, two gigabytes, does not go into the small one. It goes to the large one and back.",
    "lines": [
     "Now the texts fit. But for each new token, the chip must also read them.",
     "To compare all tokens of a long text with each other, it makes a very large table.",
+    "For thirty-two thousand tokens, one such table takes two gigabytes.",
+    "And each head in each layer needs one.",
+    "The chip has two memories. The large one is slow. The other one is ten times faster.",
+    "But the fast one is very small: about twenty megabytes for the full chip.",
+    "So the table does not fit into it.",
     "The old way writes this table to the slow memory, and reads it back.",
+    "That costs time. Can the chip work with only a small part of the table?"
+   ],
+   "more": {
+    "3": 0.5,
+    "6": 0.6,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "One row of the table by hand",
+   "picture": "One row with four old tokens. Scores 3, 0, 0, 0. Below: 20, 1, 1, 1, and the sum 23. Below: the values 1, 0, 1, 0, and the mix 20 + 1 = 21. At the end 21 / 23 = 0.91. Small note: our example.",
+   "lines": [
+    "Take one row of this table: one new token looks at four old tokens.",
+    "The numbers are a small example of our own.",
+    "The four scores are three, zero, zero and zero.",
+    "From the lesson “Temperature”, you know the next step: e to the power of each score. So a high score counts much more than a low one.",
+    "Three gives about twenty, and zero gives one. The sum of the four results is twenty-three.",
+    "Now the values. Here, each value is only one number: one, zero, one, zero.",
+    "The result says how much its value counts. So multiply the two, and add. Twenty times one is twenty.",
+    "The third token gives one times one.",
+    "The two other tokens have the value zero, so they give nothing.",
+    "So the mix is twenty-one. Divide it by the sum, twenty-three, and you get zero point nine one."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 0.6,
+    "9": 0.7,
+    "10": 1.1
+   }
+  },
+  {
+   "title": "First try: each half alone",
+   "picture": "The row is cut into two tiles. Tile one: 20 / 21 = 0.95. Tile two: 1 / 2 = 0.5. The middle is 0.73, with a red sign, because the full row gave 0.91.",
+   "lines": [
+    "Now say that the fast memory has room for only two tokens. So cut the row into two parts.",
+    "Such a part is called a tile.",
+    "First try: calculate a result for each tile, and take the middle of the two results.",
+    "Tile one has the results twenty and one, so the sum is twenty-one. The mix is twenty.",
+    "Twenty divided by twenty-one is zero point nine five.",
+    "Tile two has one and one. The mix is one and the sum is two: zero point five.",
+    "The middle of the two is about zero point seven three.",
+    "But the right result was zero point nine one.",
+    "Why? Tile two has only low scores, but now it counts as much as tile one."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.4,
+    "5": 0.9,
+    "6": 0.9,
+    "7": 0.5,
+    "8": 1.0,
+    "9": 0.6
+   }
+  },
+  {
+   "title": "Do not divide too early",
+   "picture": "A small note beside the fast memory. After tile one: sum 21, mix 20. Tile one goes out, tile two comes in. The note changes: sum 23, mix 21. Only now the division: 0.91, with a green tick beside the full row.",
+   "lines": [
+    "So make one change: do not divide yet. Write the sum and the mix on a small note.",
+    "After tile one, the note says: sum twenty-one, mix twenty. Then tile one leaves the fast memory.",
+    "Tile two comes in. It adds two to the sum, and one to the mix.",
+    "Now the sum is twenty-three and the mix is twenty-one.",
+    "Divide one time, at the end. What do you get?",
+    "Zero point nine one, the same as for the full row.",
+    "So no tile must see all the scores. The note carries what the end needs."
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 0.8,
+    "4": 0.5,
+    "5": 1.7,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "The name: FlashAttention",
+   "picture": "The large table as many small tiles. One tile after the other goes through the fast memory. The note has three rows: sum, mix, largest score. The slow memory gets no table.",
+   "lines": [
+    "This way has the name FlashAttention.",
     "FlashAttention computes one tile of the table at a time, in a memory that is ten times faster.",
     "Between the tiles, it keeps only three small results. The end result is the same.",
+    "The first two are the sum and the mix. The third one is the largest score.",
+    "With it, the results of e to the power never become too large for the program.",
     "In most servers, this is already on. You only need to know its name."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.5
+   }
   },
   {
    "title": "Do you need this?",
@@ -277,5 +453,6 @@
     "Then multiply it by the usual length of your chats. How many fit into your memory?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
