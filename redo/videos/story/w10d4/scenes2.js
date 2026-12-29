@@ -1,42 +1,27 @@
-/* Steps 9 to 15: the check digit, its limits, the cut, the vault, what to hide, dos and don'ts, the whole picture */
+/* Steps 14 to 19: the limits of the check, the cut, the vault, what to hide, dos and don'ts, the whole picture */
 (function () {
   var k = KIT, S = k.S, t = k.so, f = k.f10, v = k.studio, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, mix = t.mix, nb = function (s) { return s.replace(/ /g, '\u00a0'); };
   var EDGE = '#8DA3C4', hop = function (q, a, h) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - (h || 18), z: (q.z || 0) + 36 }), v.IO], [a + 640, q]]; }, mid = { a: 'middle', s: w.bold };
   var CARD = '4111 1111 1111 1111', SH = '•••• 1111', DARK = ['#6B7893', '#46536E', '#36425C', '#232C42', '#FFFFFF'];
 
-  // step 9: the Luhn check, digit by digit
-  S[9] = function () {
-    var s = '', N1 = '4111111111111111'.split(''), V1 = [8, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1], html = '', list = [], xs = function (i) { return 254 + i * 58 + Math.floor(i / 4) * 12; }, at = function (i, y) { return { x: xs(i), y: y, z: 0, rx: -14, ry: -3 }; }, D3 = L(3, '@double', 0);
-    s += w.txt(96, 178, 'The card', { on: 0, now: ['1@card'] }, B) + w.txt(96, 298, 'Doubled', { on: 3, wait: '@double' }, B);
-    N1.forEach(function (d, i) {
-      var q = at(i, 170), r = at(i, 290), dbl = i % 2 === 0, dl = (15 - i) * 90; html += v.solid('g9a' + i, d, 50, 66, i === 15 ? 'violet' : 'sand', { d: 38, fs: 29, r: 12 }) + v.solid('g9b' + i, V1[i], 50, 66, dbl ? 'blue' : t.ICE, { d: 38, fs: 29, r: 12 });
-      var m = i === 15 ? { 1: function () { return hop(q, L(1, '@last', 0), 20); }, 3: function () { return hop(q, L(3, '@right', 0), 14); } } : { 1: function () { return hop(q, L(1, '@other', 0) + i * 55, 12); } }; if (i < 15 && dbl) m[3] = function () { return hop(q, D3 + dl, 12); };
-      list.push({ id: 'g9a' + i, at: function () { return q; }, m: m }, { id: 'g9b' + i, at: function (n) { return n > 2 && r; }, m: { 3: function () { return v.drop(r, D3 + dl + 120, 460, 90); }, 4: function () { return hop(r, L(4, '@add', 0) + i * 60, 12); } } });
-    });
-    s += v.scene(html, { on: 0 }, 'g9', [2600, '50% 35%']) + part(label(0, 112, 'Check digit', null, { right: 1184 }), { on: 1, now: ['1@last'], wait: '@last' }) + part(label(0, 112, 'The Luhn check', null, { left: 230 }), { on: 2, now: ['2@luhn'], wait: '@name' });
-    s += w.txt(96, 384, 'Blue: every second digit, doubled. Over nine? Subtract nine.', { on: 3, now: ['3@second', '4@subtract'], wait: '@second' });
-    s += [['The card', 'Sum 30', 'It ends in 0: the code hides it', 5, '@card', '@thirty', '@zero', GREEN], ['The order', 'Sum 64', 'It does not end in 0: it stays', 6, '@order', '@sixty', '@stays', NAVY]].map(function (r, i) { var y = 420 + i * 92; return part('<rect class="hl" x="90" y="' + (y - 6) + '" width="1100" height="90" rx="13"/><rect class="sheet" x="96" y="' + y + '" width="1088" height="78" rx="12"/><path d="M112,' + (y + 16) + ' v46" stroke="' + r[7] + '" stroke-width="4" stroke-linecap="round"/>' + text(134, y + 48, r[0], B), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })) + w.txt(330, y + 48, r[1], { on: r[3], now: [r[3] + r[5]], wait: r[5] }, B) + w.txt(560, y + 48, r[2], { on: r[3], now: [], wait: r[6] }); }).join('');
-    return { s: s, go: t.act(6, list) };
-  };
-
-  // step 10: what the check cannot do
-  S[10] = function () {
+  // step 14: what the check cannot do
+  S[14] = function () {
     var s = '', X = 96, W = 1088, YB = 192;
     s += part(k.paper(X, 104, W, 164, '100,000 random numbers', NAVY) , KP({ on: 0, now: ['1@check'] })) + w.txt(X + 28, 252, '10,056 pass the check', { on: 2, now: ['2@ten'], wait: '@one' }, w.BAD) + w.txt(X + 1060, 252, 'The others stay readable', { on: 3, now: ['3@fewer'], wait: '@fewer' }, { a: 'end', s: w.G.s });
-    s += [['Dots between the digits', '4111.1111.1111.1111', 4, '@dots'], ['In words', 'four one one one …', 4, '@words'], ['A name, an address', 'Zoe, Park Road', 5, '@names']].map(function (r, i) { var y = 290 + i * 72; return part('<rect class="hl" x="90" y="' + (y - 5) + '" width="1100" height="72" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="62" rx="12"/>' + text(X + 28, y + 40, r[0], B) + text(X + 400, y + 40, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })) + w.txt(X + 1060, y + 40, 'not found', { on: r[2], wait: L(r[2], r[3]) + 500 }, { a: 'end', s: w.BAD.s }); }).join('');
+    s += [['Dots between the digits', '4111.1111.1111.1111', 4, '@dots'], ['In words', 'four one one one …', 4, '@words'], ['A name, an address', 'Zoe, Park Road', 5, '@names']].map(function (r, i) { var y = 290 + i * 72; return part('<rect class="hl" x="90" y="' + (y - 5) + '" width="1100" height="72" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="62" rx="12"/>' + text(X + 28, y + 40, r[0], B) + text(X + 400, y + 40, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })) + w.txt(X + 1060, y + 40, 'not found', { on: r[2], wait: L(r[2], r[3]) + 300 }, { a: 'end', s: w.BAD.s }); }).join('');
     s += t.duo(X, 520, W, 'Test the mask with texts of your own', 'Count what it misses', { on: 6, now: ['6@test'], wait: '@test' }, GREEN, 0, { on: 6, wait: '@count' });
     // ten blocks for the random numbers: one of ten passes the check and turns to clay
     var html = '', list = []; for (var i = 0; i < 10; i++) (function (i) {
       var q = { x: X + 78 + i * 103.5, y: YB + 14, z: 0, rx: -14, ry: 0 }; html += v.solid('g10n' + i, '', 94, 34, 'mint', { d: 24, r: 9 }) + (i ? '' : v.solid('g10c', '', 94, 34, 'clay', { d: 24, r: 9 }));
-      list.push({ id: 'g10n' + i, at: function (n) { return n > 0 && (i || n < 2) && q; }, m: { 1: function () { return v.drop(q, L(1, '@tests', -300) + i * 80, 460, 60); }, 2: function () { return i ? [[0, q]] : t.goes(q, L(2, '@one', 0)); }, 3: function () { return hop(q, L(3, '@fewer', 0) + i * 60, 10); } } });
+      list.push({ id: 'g10n' + i, at: function (n) { return n > 0 && (i || n < 2) && q; }, m: { 1: function () { return v.drop(q, L(1, '@tests', -300) + i * 50, 460, 60); }, 2: function () { return i ? [[0, q]] : t.goes(q, L(2, '@one', 0)); }, 3: function () { return hop(q, L(3, '@fewer', 0) + i * 60, 10); } } });
       if (!i) list.push({ id: 'g10c', at: function (n) { return n > 1 && q; }, m: { 2: function () { var a = L(2, '@one', 0); return t.comes(q, a, [[a + 260, mix(q, { y: q.y - 12, z: 30 }), v.IO], [a + 640, q]]); } } });
     })(i);
     s += v.scene(html, { on: 0 }, 'g10', [2600, '50% 30%']);
     return { s: s, go: t.act(6, list) };
   };
 
-  // step 11: the blade comes before the mask, then after it
-  S[11] = function () {
+  // step 15: the blade comes before the mask, then after it
+  S[15] = function () {
     var s = '', Y1 = 214, Y2 = 446, D1 = '4111111111111111'.split(''), html = '', list = [], xs = function (i) { return 330 + i * 50 + Math.floor(i / 4) * 10; }, at = function (x, y) { return { x: x, y: y, z: 0, rx: -14, ry: -3 }; }, CUT = (xs(13) + xs(14)) / 2, BL = at(CUT, Y1 - 4), cut = L(3, '@cut', 0), UP = mix(BL, { y: Y1 - 66, s: .7 });
     html += v.solid('g11t', 'my card', 170, 66, t.ICE, { d: 40, fs: 28, r: 13 });
     D1.forEach(function (d, i) { var q = at(xs(i), Y1), F = { x: xs(i) + 60, y: Y1 + 86, z: 20, rx: 10, rz: i === 14 ? -10 : 12, s: .001 }; html += v.solid('g11d' + i, d, 44, 66, 'sand', { d: 40, fs: 28, r: 11 }) + (i < 14 ? v.solid('g11x' + i, d, 44, 66, 'clay', { d: 40, fs: 28, r: 11 }) : ''); list.push({ id: 'g11d' + i, at: function (n) { return i < 14 ? n < 5 && q : n < 3 && q; }, m: i < 14 ? { 5: function () { return t.goes(q, L(5, '@stay', 0) + i * 45); } } : { 3: function () { return [[0, q], [cut + 380, q, 'ease-in'], [cut + 700, mix(F, { s: .8, y: F.y - 30 }), 'ease-in'], [cut + 1100, F]]; } } }); if (i < 14) list.push({ id: 'g11x' + i, at: function (n) { return n > 4 && q; }, m: { 5: function () { var a = L(5, '@stay', 0) + i * 45; return t.comes(q, a, [[a + 320, mix(q, { z: 34 }), v.IO], [a + 640, q]]); } } }); });
@@ -51,8 +36,8 @@
     return { s: s, dy: -8, go: t.act(6, list) };
   };
 
-  // step 12: the vault, the token, and the agent with the key
-  S[12] = function () {
+  // step 16: the vault, the token, and the agent with the key
+  S[16] = function () {
     var s = '', X = 96, at = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -14, ry: -5 }; }, VA = at(330, 246), NU = v.on(VA, { x: 0, y: 34, z: 92 }), TK = at(800, 180), AG = at(1050, 320), KY = at(836, 320), OP = at(620, 320);
     s += v.scene(v.shade('g12g', 1080, 80, .1) + v.solid('g12v', '', 400, 216, 'slate', { d: 150, r: 26 }) + v.solid('g12n', CARD, 316, 62, 'sky', { d: 20, fs: 28, r: 14 }) + v.solid('g12x', CARD, 316, 62, 'clay', { d: 20, fs: 28, r: 14 }) + v.solid('g12t', 'tok_8f3a', 210, 74, 'mint', { d: 48, fs: 30, r: 16 }) + v.solid('g12a', k.signed('agent', 'Agent', 34), 180, 96, t.ICE, { d: 66, fs: 31, r: 18 }) + v.solid('g12k', k.signed('key', 'Key', 30), 120, 64, 'clay', { d: 40, fs: 30, r: 14 }), { on: 0 }, 'g12', [2400, '50% 40%']);
     s += part(label(330, 184, 'Vault: a locked database', null, { icon: 'secret' }), { on: 2, now: ['2@vault'], wait: '@vault' }) + w.ar('M552,196 C610,180 630,180 666,180', [680, 180], { on: 3, wait: '@code' }, GREEN) + part(label(0, 180, 'Token', null, { left: 932 }), { on: 3, now: ['3@token', '4@token'], wait: '@token' }) + w.ar('M764,320 H572', [558, 320], { on: 5, wait: '@tool' }, BAD, { a: 180 });
@@ -61,8 +46,8 @@
     return { s: s, go: t.act(6, [{ id: 'g12g', at: function () { return { x: 640, y: 372, z: -240 }; } }, { id: 'g12v', at: function () { return VA; } }, { id: 'g12n', at: function (n) { return n > 1 && n < 5 && NU; }, m: { 2: function () { return v.drop(NU, L(2, '@number', 0), 640, 130); }, 5: function () { return t.goes(NU, L(5, '@number', 0)); } } }, { id: 'g12x', at: function (n) { return n > 4 && NU; }, m: { 5: function () { var a = L(5, '@number', 0); return t.comes(NU, a, [[a + 400, mix(NU, { z: NU.z + 40 }), v.IO], [a + 800, NU]]); } } }, { id: 'g12t', at: function (n) { return n > 2 && TK; }, m: { 3: function () { return v.slide(TK, L(3, '@code', 0), 700, -220); }, 4: function () { return hop(TK, L(4, '@token', 0), 14); } } }, { id: 'g12a', at: function (n) { return n > 4 && AG; }, m: { 5: function () { return v.slide(AG, L(5, '@agents', 0), 640, 200); } } }, { id: 'g12k', at: function (n) { return n > 4 && KY; }, m: { 5: function () { return v.slide(KY, L(5, '@tool', 0), 640, 160); }, 6: function () { return hop(KY, L(6, '@key', 0), 16); } } }]) };
   };
 
-  // step 13: three questions from top to bottom, and the best choice at the right
-  S[13] = function () {
+  // step 17: three questions from top to bottom, and the best choice at the right
+  S[17] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [126, 296, 466], P = [
       ['Can the text have such data?', 'A card, an account, an email', 'Yes', 'Mask it at the entry', 'Before the first copy', 2, 3, '@card', '@mask', '@before', GREEN],
       ['Is the full number necessary?', 'For a payment, for example', 'Yes', 'One vault, and a token', 'The app gets only the token', 4, 5, '@need', '@vault', '@token', GREEN],
@@ -77,8 +62,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 14: two columns. Each rule has its reason under it
-  S[14] = function () {
+  // step 18: two columns. Each rule has its reason under it
+  S[18] = function () {
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112, D = [['Do', '#E3EFE3', [
       ['Search all files for a test card', 'You do not know each copy', 2, '@search', '@know'],
       ['Mask the answer too', 'A model can repeat it', 3, '@answer', '@repeat'],
@@ -100,8 +85,8 @@
     return { s: s, dy: 4 };
   };
 
-  // step 15: the path of the message, and the task
-  S[15] = function () {
+  // step 19: the path of the message, and the task
+  S[19] = function () {
     var s = '', X = 96, TY = 430, at = function (x, y) { return { x: x, y: y, z: 0, rx: -14, ry: -4 }; }, BL = [['m', 'Message', 'sky', 170, 78, 1, '@message', 190, 226], ['k', 'Mask', 'violet', 150, 126, 2, '@mask', 430, 226], ['p', 'Prompt ' + SH, DARK, 270, 48, 3, '@prompt', 720, 130], ['l', 'Log ' + SH, DARK, 270, 48, 3, '@log', 720, 194], ['t', 'Trace ' + SH, DARK, 270, 48, 3, '@trace', 720, 258], ['a', 'Answer ' + SH, DARK, 270, 48, 3, '@answer', 720, 322], ['v', 'Vault', 'slate', 200, 140, 4, '@vault', 1060, 226]];
     var SG = { m: 'message', k: 'guardrail', p: 'prompt', l: 'log', t: 'trace', a: 'answer', v: 'secret' };
     s += v.scene(v.shade('g15g', 1100, 60, .1) + BL.map(function (b) { return v.solid('g15' + b[0], k.signed(SG[b[0]], b[1], 28), b[3], b[4], b[2], { d: 46, fs: 26, r: 15 }); }).join(''), { on: 0 }, 'g15', [2600, '50% 30%']);

@@ -27,7 +27,9 @@
  "limits": [
   "The copy shop is in step 3, and step 4 gives each part its place. All other steps show software.",
   "Zoe sees each copy that she makes. An app makes copies that nobody sees, such as a log line.",
-  "The company is the story. The card number is a public test number. The counts come from real runs on our computer (qwen3.5:4b, w10/pii.py, w10/safe_chat.py)."
+  "The company is the story. The card number is a public test number. The counts come from real runs on our computer (qwen3.5:4b, w10/pii.py, w10/safe_chat.py).",
+  "The numbers with three digits (455, 456, 545) are made up (labs/w10/luhn_steps.py). A real card number has 13 to 19 digits.",
+  "The check finds each single wrong digit and most changes of two neighbours, but not 09 and 90. The page says it."
  ],
  "sources": {
   "8 copies, 10 of 10, 2 of 10": "real runs, page parts 1 and 2",
@@ -144,16 +146,104 @@
    ]
   },
   {
-   "title": "The last digit is a check",
-   "picture": "The digits of a card as solid blocks. Every second one is doubled, and the sum appears. Under it, the order number.",
+   "title": "First try: add all the digits",
+   "picture": "Three solid blocks with the digits 4, 5, 5, and their sum 14. A wrong digit: 4, 5, 6 gives 15 (green: the check sees it). Two digits change their places: 5, 4, 5 gives 14 again (red). Small note: example.",
    "lines": [
     "A card number has a check inside, because its last digit comes from the other digits.",
-    "The check has the name of the man who invented it: the Luhn check.",
+    "It is there for people, because people make mistakes when they type a long number.",
+    "Take a short number: four, five, five. The simplest check adds the digits, and gets fourteen.",
+    "A person types four, five, six. The sum is fifteen, so the check sees the mistake.",
+    "Another person changes two places, and types five, four, five. What is the sum?",
+    "Also fourteen. So the check does not see this mistake.",
+    "A simple sum forgets where a digit stands. So the place must count too."
+   ],
+   "more": {
+    "1": 0.6,
+    "3": 0.7,
+    "4": 0.7,
+    "5": 1.6,
+    "6": 0.9,
+    "7": 0.4
+   }
+  },
+  {
+   "title": "Second try: the place counts",
+   "picture": "The digits 4, 5, 5 again. A mark goes from the right to the left: 5 stays 5. The next 5 becomes 10, and then 1. The 4 stays 4. Sum 10. Under it 5, 4, 5: 5, 8, 5, sum 18. The two sums are different (green). Then the name.",
+   "lines": [
     "You start at the right, and you double every second digit.",
+    "In four, five, five, the last five stays five. The next five becomes ten. The four stays four.",
     "If a result is more than nine, you subtract nine, and then you add up all the digits.",
+    "Ten is more than nine. Ten minus nine is one.",
+    "Now add from the right: five plus one plus four is ten.",
+    "Now five, four, five. The last five stays, the four becomes eight, and the first five stays.",
+    "Five plus eight plus five is eighteen. The other number gave ten, so now the check sees it.",
+    "The check has the name of the man who invented it: the Luhn check."
+   ],
+   "more": {
+    "2": 0.7,
+    "4": 0.7,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 1.0,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "The last digit makes the sum good",
+   "picture": "The digits 4 and 5 and an empty place. 5 becomes 1, 4 stays 4, sum 5. A 5 comes into the empty place: 5 + 5 = 10, green. Then 4, 5, 6: 6 + 1 + 4 = 11, red. At the end the digits 0 to 9 with their results 0 2 4 6 8 1 3 5 7 9: each result is there one time.",
+   "lines": [
+    "But which sum is a good one? The rule is: the sum must end in zero.",
+    "So the bank first has four and five, and then it chooses the last digit.",
+    "The five is now the second digit from the right, so it becomes ten, and then one. The four stays.",
+    "One plus four is five. Which last digit makes this sum end in zero?",
+    "Five, because five plus five is ten. So the full number is four, five, five.",
+    "Now test four, five, six. Six plus one plus four is eleven, so this number is wrong.",
+    "And why minus nine? Without it, a zero gives zero, and a five gives ten. Both end in zero.",
+    "Then nobody sees a five that must be a zero. With minus nine, each digit gives its own result."
+   ],
+   "more": {
+    "1": 0.7,
+    "3": 0.6,
+    "4": 1.7,
+    "5": 1.0,
+    "6": 0.9,
+    "7": 0.5,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "The two numbers from the chat",
+   "picture": "The digits of a card as solid blocks. Every second one is doubled, and the sum appears. Under it, the order number.",
+   "lines": [
+    "The program does the same with the sixteen digits of the card: a four, and then fifteen ones.",
+    "Eight of the ones stay, and that is eight.",
+    "The other seven ones become two, and that is fourteen. And the four becomes eight.",
+    "Eight plus fourteen plus eight is thirty.",
     "For our card, the sum is thirty, and it ends in zero, so the code hides the number.",
     "For the order, the sum is sixty-four, so the number stays readable."
-   ]
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 0.7
+   }
+  },
+  {
+   "title": "One in ten passes by luck",
+   "picture": "The digits 4 and 5, and a wheel with 0 to 9 at the last place. Ten sums appear: 5, 6, 7, 8, 9, 10, 11, 12, 13, 14. Only the 10 is green: 455.",
+   "lines": [
+    "Take four and five one more time, and put any last digit behind them.",
+    "Four and five always give five. So a zero gives the sum five, a one gives six, and so on.",
+    "The ten sums go from five to fourteen. How many of them end in zero?",
+    "Only one, the ten. So one of ten random numbers passes by luck.",
+    "An order number also has a random last digit. So about one of ten looks like a card."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 1.6,
+    "4": 1.0,
+    "5": 0.5
+   }
   },
   {
    "title": "What the check cannot do",
@@ -243,17 +333,17 @@
   ],
   "job": [
    5,
-   12
+   16
   ],
   "where": [
    2,
-   13
+   17
   ],
   "when": [
-   13
+   17
   ],
   "dos": [
-   14
+   18
   ],
   "hard": {
    "the screen comes too late": [
@@ -261,14 +351,21 @@
     2,
     5
    ],
-   "a card or an order": [
-    8,
+   "why a sum alone is too weak": [
     9,
     10
    ],
-   "two ways back": [
+   "how the last digit makes a good number": [
     11,
     12
+   ],
+   "why one of ten passes by luck": [
+    13,
+    14
+   ],
+   "two ways back": [
+    15,
+    16
    ]
   }
  }

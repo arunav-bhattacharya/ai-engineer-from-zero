@@ -66,12 +66,12 @@
     1,
     4
    ],
-   "still": "2.98"
+   "still": "4.97"
   },
   {
    "h": "One mask at the entry",
    "q": "Each copy keeps the number. Where must the app hide it?",
-   "body": "Put the mask into the function that every message must go through, and not into each caller. In the lab, this is `safe_chat()`. It calls `mask_pii()` from `w10/pii.py`, which returns the new text and a count:\n\n```python\n>>> mask_pii(\"Mail sam@example.com about card 5555555555554444.\")\n('Mail [EMAIL] about card [CARD ending 4444].', 1)\n```\n\nThe count goes into the log. So you can see how often people type a card number, and you never store one.\n\nThese are the ten runs of the film for each version, with `qwen3.5:4b`:\n\n| Place | Mask only on the screen | Mask at the entry |\n|---|---|---|\n| Prompt, log, trace | 10 of 10 | 0 of 10 |\n| Answer | 2 of 10 | 0 of 10 |\n\n`safe_chat.py` has a second layer that costs nothing. A chat with a card number stays on the local model, also when the default is a paid API.",
+   "body": "Put the mask into the function that every message must go through, and not into each caller. In the lab, this is `safe_chat()`. It calls `mask_pii()` from `w10/pii.py`, which returns the new text and a count:\n\n```python\n>>> mask_pii(\"Mail sam@example.com about card 5555555555554444.\")\n('Mail [EMAIL] about card [CARD ending 4444].', 1)\n```\n\nThe count goes into the log. So you can see how often people type a card number, and you never store one.\n\nThese are the ten runs of the video for each version, with `qwen3.5:4b`:\n\n| Place | Mask only on the screen | Mask at the entry |\n|---|---|---|\n| Prompt, log, trace | 10 of 10 | 0 of 10 |\n| Answer | 2 of 10 | 0 of 10 |\n\n`safe_chat.py` has a second layer that costs nothing. A chat with a card number stays on the local model, also when the default is a paid API.",
    "refs": [],
    "try": {
     "title": "Keep a card turn on your Mac",
@@ -88,12 +88,12 @@
     5,
     7
    ],
-   "still": "7.98"
+   "still": "7.97"
   },
   {
    "h": "Which numbers to hide",
    "q": "A chat has many long numbers. Which ones are cards?",
-   "body": "`pii.py` finds runs of 13 to 19 digits, and it masks only the ones that pass the Luhn check. Hans Peter Luhn of IBM patented it in 1960 ([Wikipedia](https://en.wikipedia.org/wiki/Luhn_algorithm)). The code is short:\n\n```python\ndef luhn_ok(digits):\n    total = 0\n    for i, ch in enumerate(reversed(digits)):   # start at the right\n        d = int(ch)\n        if i % 2 == 1:                          # every second digit\n            d = d * 2 - 9 if d * 2 > 9 else d * 2\n        total += d\n    return total % 10 == 0\n```\n\nThe check finds each typo in one digit and most swaps of two neighbours. It misses a swap of 09 and 90. It is \"designed to protect against accidental errors, not malicious attacks\", says [the same article](https://en.wikipedia.org/wiki/Luhn_algorithm). So use it only to cut false positives.\n\nIt has three limits:\n\n- About one in ten random numbers passes: 10,056 of 100,000 in our test. So the code still masks some order numbers.\n- Anyone can make a number that passes, so a pass does not prove a real card.\n- The code misses `4111.1111.1111.1111` and a number in words. Add a dot to the pattern if your users write this way, and test again.\n\n[Presidio finds](https://presidio.dataprivacystack.org/supported_entities/) a `CREDIT_CARD` in the same way, with a pattern and a checksum on 12 to 19 digits.\n\n`pii.py` knows only cards and email addresses. For other data, such as an IBAN, a name or an address, add a pattern of your own, or use Presidio.",
+   "body": "Hide only the numbers with a card check inside. A rule such as \"hide each number with 16 digits\" also hides the order number of a customer. Then the support worker cannot find the order.\n\nIn a card number, the last digit comes from the other digits. This helps to find a typing mistake. Build such a check with a number of three digits, 455.\n\n**Try 1: add all the digits.**\n\n| A person types | Sum | Mistake found? |\n|---|---|---|\n| 455, the right number | 14 | |\n| 456, one wrong digit | 15 | yes |\n| 545, two digits changed places | 14 | no |\n\nA plain sum does not know where a digit stands. So the place must count.\n\n**Try 2: double every second digit.** Start at the right. If a result is more than 9, subtract 9. Then add:\n\n```text\n455, from the right\n5 stays                5\n5 × 2 = 10, 10 - 9 =   1\n4 stays                4\nsum                   10\n\n545, from the right\n5 stays                5\n4 × 2 =                8\n5 stays                5\nsum                   18\n```\n\nThe two sums are different now, so the check sees the mistake.\n\n**Which sum is good?** One that ends in 0. The bank first has 4 and 5, and they give 4 + 1 = 5. The last digit must bring this sum to 10, so it is a 5. The number 456 gives 6 + 1 + 4 = 11, so it is wrong. This is the **Luhn check**, from Hans Peter Luhn of IBM, who patented it in 1960 ([Wikipedia](https://en.wikipedia.org/wiki/Luhn_algorithm)).\n\n**Why minus 9?** Without it, a 0 gives 0, and a 5 gives 10. Both end in 0, so nobody sees a 5 in place of a 0. With minus 9, the digits 0 to 9 give 0, 2, 4, 6, 8, 1, 3, 5, 7, 9. Each result is there one time.\n\n`pii.py` finds runs of 13 to 19 digits, and it masks only the ones that pass:\n\n```python\ndef luhn_ok(digits):\n    total = 0\n    for i, ch in enumerate(reversed(digits)):   # start at the right\n        d = int(ch)\n        if i % 2 == 1:                          # every second digit\n            d = d * 2 - 9 if d * 2 > 9 else d * 2\n        total += d\n    return total % 10 == 0\n```\n\nThe test card has a 4 and fifteen ones. Eight ones stay: 8. Seven ones double: 14. The 4 doubles: 8. The sum is 30, so the code hides the number. The order number `1234567890123456` gives 64, and it stays readable.\n\n**Why does one in ten pass by luck?** Put each last digit from 0 to 9 behind 4 and 5. The ten sums go from 5 to 14, and only the 10 ends in 0. In our test, 10,056 of 100,000 random numbers passed. So the code still masks about one of ten order numbers.\n\nThe check has more limits:\n\n- It misses a swap of 09 and 90.\n- Anyone can make a number that passes, so a pass does not prove a real card.\n- The code misses `4111.1111.1111.1111` and a number in words. Add a dot to the pattern if your users write this way, and test again.\n- `pii.py` knows only cards and email addresses. For an IBAN, a name or an address, add a pattern, or use Presidio. [It finds](https://presidio.dataprivacystack.org/supported_entities/) a `CREDIT_CARD` in the same way.",
    "refs": [
     {
      "title": "Luhn algorithm (Wikipedia)",
@@ -107,26 +107,28 @@
     }
    ],
    "try": {
-    "title": "Measure how often Luhn passes by chance",
-    "minutes": 4,
+    "title": "Find the last digit on paper",
+    "minutes": 6,
     "steps": [
-     "Use `w10/pii.py` from the Code section.",
-     "Check three numbers: `uv run python -c 'from w10.pii import luhn_ok; print(luhn_ok(\"4111111111111111\"), luhn_ok(\"1234567890123456\"), luhn_ok(\"79927398713\"))'`.",
-     "Test 100,000 random 16-digit numbers: `uv run python -c 'import random; from w10.pii import luhn_ok; n = 100_000; print(sum(luhn_ok(str(random.randrange(10**15, 10**16))) for _ in range(n)) / n)'`."
+     "A bank has the digits 7 and 2. On paper, find the last digit that makes a good number.",
+     "Save `w10/luhn_steps.py` from the Code section. In its list `(\"455\", \"456\", \"545\")`, replace 456 with your number.",
+     "Replace 545 with the same number, but with the first two digits in the other order.",
+     "Run `uv run python w10/luhn_steps.py`, and read the first three lines.",
+     "Test 100,000 random numbers: `uv run python -c 'import random; from w10.pii import luhn_ok; n = 100_000; print(sum(luhn_ok(str(random.randrange(10**15, 10**16))) for _ in range(n)) / n)'`."
     ],
-    "expect": "`True False True`, then a share close to `0.1`. About one random order number in ten passes Luhn. So regex plus Luhn masks about a tenth of the innocent numbers that the regex alone blocks."
+    "expect": "The 2 becomes 4, and the 7 stays, so the sum is 11. The last digit is 9, because 11 + 9 = 20. The program prints `729 plain sum 18 | from the right [9, 4, 7] = 20 passes` and `279 plain sum 18 | from the right [9, 5, 2] = 16 fails`. The plain sum does not see the change, and the Luhn sum does. The last command prints a share near `0.1`."
    },
    "next": "The app hides the number. How much of it can stay?",
    "steps": [
     8,
-    10
+    14
    ],
-   "still": "10.98"
+   "still": "14.97"
   },
   {
    "h": "How many digits stay",
    "q": "The app hides the number. How much of it can stay?",
-   "body": "A model never needs more than the last four digits. Other systems keep more, and there two words are important. The film does not show them. Our short text `[CARD ending 1111]` does both: it hides the number, and the saved copy never has the other digits.\n\n| | Masking | Truncation |\n|---|---|---|\n| What it does | Hides digits when a number is shown | Removes digits from the stored copy, for good |\n| The full number | Still exists somewhere | Is gone from this copy |\n| The rule | PCI DSS, requirement 3.4.1 | PCI SSC FAQ 1091 |\n\nPCI DSS, the Payment Card Industry Data Security Standard, is the rulebook for each company that handles card numbers. Version 4.0.1 is in the [PCI SSC document library](https://www.pcisecuritystandards.org/document_library/).\n\nOn a screen, show at most the BIN and the last four digits, as in `411111******1111`. The BIN is the first 6 or 8 digits, and it names the bank that issued the card. For support screens, [one practitioner guide](https://oneuptime.com/blog/post/2026-09-24-mask-pan-admin-receipts-support/view) suggests less: the brand, the last four digits, and an internal id to look up the rest.\n\nThe rule for a stored copy is in [FAQ 1091](https://www.pcisecuritystandards.org/faqs/1091):\n\n- 16-digit numbers: remove at least 4 digits, and keep at most the first 8 and any other 4.\n- 15-digit numbers: remove at least 5 digits, and keep at most the first 6 and the last 4.\n\nThe FAQ also warns about two different forms of the same number. Say that one system keeps the first 8 and the last 4 digits. Another one keeps the first 6 and digits 9 to 12. Each copy follows the rule, but together they show all 16 digits. So use one form in all places.",
+   "body": "A model never needs more than the last four digits. Other systems keep more, and there two words are important. The video does not show them. Our short text `[CARD ending 1111]` does both: it hides the number, and the saved copy never has the other digits.\n\n| | Masking | Truncation |\n|---|---|---|\n| What it does | Hides digits when a number is shown | Removes digits from the stored copy, for good |\n| The full number | Still exists somewhere | Is gone from this copy |\n| The rule | PCI DSS, requirement 3.4.1 | PCI SSC FAQ 1091 |\n\nPCI DSS, the Payment Card Industry Data Security Standard, is the rulebook for each company that handles card numbers. Version 4.0.1 is in the [PCI SSC document library](https://www.pcisecuritystandards.org/document_library/).\n\nOn a screen, show at most the BIN and the last four digits, as in `411111******1111`. The BIN is the first 6 or 8 digits, and it names the bank that issued the card. For support screens, [one practitioner guide](https://oneuptime.com/blog/post/2026-09-24-mask-pan-admin-receipts-support/view) suggests less: the brand, the last four digits, and an internal id to look up the rest.\n\nThe rule for a stored copy is in [FAQ 1091](https://www.pcisecuritystandards.org/faqs/1091):\n\n- 16-digit numbers: remove at least 4 digits, and keep at most the first 8 and any other 4.\n- 15-digit numbers: remove at least 5 digits, and keep at most the first 6 and the last 4.\n\nThe FAQ also warns about two different forms of the same number. Say that one system keeps the first 8 and the last 4 digits. Another one keeps the first 6 and digits 9 to 12. Each copy follows the rule, but together they show all 16 digits. So use one form in all places.",
    "refs": [
     {
      "title": "PCI DSS, the standard itself, in the document library (PCI SSC)",
@@ -158,7 +160,7 @@
     "title": "Two truncated copies together give back all 16 digits",
     "lead": "One test card number, in two stored forms.",
     "caption": "Each copy alone follows the 16-digit rule of FAQ 1091. The marked digits are the ones that copy 1 removed.",
-    "why": "The film only names the rule of one short form. The figure shows how two different forms give back the full number."
+    "why": "The video only names the rule of one short form. The figure shows how two different forms give back the full number."
    },
    "next": "The mask works. Which cut brings the number back?"
   },
@@ -189,10 +191,10 @@
     }
    ],
    "steps": [
-    11,
-    11
+    15,
+    15
    ],
-   "still": "11.98",
+   "still": "15.97",
    "next": "The payment system still needs the full number. Who can read it?"
   },
   {
@@ -207,10 +209,10 @@
     }
    ],
    "steps": [
-    12,
-    12
+    16,
+    16
    ],
-   "still": "12.98",
+   "still": "16.97",
    "next": "Your own copies are clean. What do other companies keep?"
   },
   {
@@ -261,10 +263,10 @@
    },
    "next": "Which rules do you take into your project?",
    "steps": [
-    13,
-    13
+    17,
+    17
    ],
-   "still": "13.98"
+   "still": "17.97"
   },
   {
    "h": "When to mask, dos and don’ts",
@@ -279,10 +281,10 @@
    ],
    "next": "Your app now keeps the number out of its copies. But each answer still costs money. In w10d5, you measure this cost, and you cut it.",
    "steps": [
-    14,
-    15
+    18,
+    19
    ],
-   "still": "15.98"
+   "still": "19.97"
   }
  ],
  "analogy": "Two people send a bank statement to five landlords. Carl makes five copies first, and then he covers the account number on his own page. The five landlords already have it. Zoe takes the pen first, leaves the last four digits, and then makes her copies. The account number is the card number. The five copies are the prompt, the log and the trace, and the pen of Zoe is the mask at the entry. The picture breaks at one point. Zoe sees each copy that she makes, but an app makes copies that nobody sees, such as a log line. So search for them.",
@@ -330,6 +332,12 @@
    "title": "w10/safe_chat.py",
    "src": "# w10/safe_chat.py: mask first, then call the model, then mask the reply, then log only masked text.\n# Run: uv run python w10/safe_chat.py\nimport json\nimport time\nfrom pathlib import Path\n\nfrom llm import chat\nfrom w10.pii import mask_pii\n\nLOG = Path(__file__).parent / \"chat_log.jsonl\"\nSYSTEM = \"You help users of a fake bill-payment app. Card numbers appear masked, like [CARD ending 1234].\"\n\n\ndef safe_chat(user_text):\n    masked, cards = mask_pii(user_text)\n    # A second layer: if the user typed a card number, keep this turn on the local model anyway.\n    provider = \"ollama\" if cards else None\n    reply = chat([{\"role\": \"user\", \"content\": masked}], system=SYSTEM, provider=provider)\n    reply, _ = mask_pii(reply)          # mask the reply too, in case the model echoes something\n    with open(LOG, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps({\"ts\": round(time.time()), \"user\": masked, \"reply\": reply,\n                            \"cards_masked\": cards, \"provider\": provider or \"default\"}) + \"\\n\")\n    return reply\n\n\nif __name__ == \"__main__\":\n    print(safe_chat(\"Why was 4111-1111-1111-1111 charged twice this month?\"))\n    print(open(LOG, encoding=\"utf-8\").read())\n",
    "run": "uv run python w10/safe_chat.py"
+  },
+  {
+   "lang": "python",
+   "title": "w10/luhn_steps.py",
+   "src": "# w10/luhn_steps.py\n# The Luhn check by hand, with numbers of three digits. w10/pii.py does the same with card numbers.\n#   uv run python w10/luhn_steps.py\nCARD, ORDER = \"4111111111111111\", \"1234567890123456\"\n\n\ndef plain_sum(number):\n    \"\"\"First try: add all digits. The place of a digit does not count.\"\"\"\n    return sum(int(d) for d in number)\n\n\ndef luhn_parts(number):\n    \"\"\"From the right: keep a digit, double the next one, and so on. A result above nine loses nine.\"\"\"\n    parts = []\n    for place, digit in enumerate(reversed(number)):\n        value = int(digit) * (2 if place % 2 else 1)\n        parts.append(value - 9 if value > 9 else value)\n    return parts\n\n\ndef luhn_sum(number):\n    return sum(luhn_parts(number))\n\n\ndef passes(number):\n    return luhn_sum(number) % 10 == 0\n\n\nif __name__ == \"__main__\":\n    for number in (\"455\", \"456\", \"545\"):\n        print(number, \"plain sum\", plain_sum(number), \"| from the right\", luhn_parts(number), \"=\", luhn_sum(number),\n              \"passes\" if passes(number) else \"fails\")\n    print(\"doubled, minus nine above nine:\", [luhn_parts(f\"{d}0\")[1] for d in range(10)])\n    ends = {f\"45{d}\": luhn_sum(f\"45{d}\") for d in range(10)}\n    print(\"45 and any last digit:\", ends, \"->\", [n for n in ends if passes(n)])\n    for name, number in ((\"card\", CARD), (\"order\", ORDER)):\n        print(name, luhn_parts(number), \"=\", luhn_sum(number), \"passes\" if passes(number) else \"fails\")\n",
+   "run": "uv run python w10/luhn_steps.py"
   }
  ],
  "kotlin": "The JVM version has the same shape: mask at the edge, then keep traces clean.\n- An input guardrail can pass on a changed message with `successWith(...)` ([LangChain4j docs](https://docs.langchain4j.dev/tutorials/guardrails)), so it can return the masked text.\n- Keep the four `quarkus.langchain4j.tracing.include-*` switches false, or mask inside a `ChatModelSpanContributor`.\n- Mask in your log pipeline too, so a stray `log.info(request)` cannot write a full number.\n\nCheck the current LangChain4j docs for exact names.\n\n```kotlin\nfun luhnOk(digits: String): Boolean =\n    digits.reversed().mapIndexed { i, c ->\n        val d = c.digitToInt()\n        if (i % 2 == 1) (d * 2).let { if (it > 9) it - 9 else it } else d\n    }.sum() % 10 == 0\n\nprivate val candidate = Regex(\"\"\"(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)\"\"\")\n\nfun maskCards(text: String): String = candidate.replace(text) { m ->\n    val digits = m.value.filter(Char::isDigit)\n    if (luhnOk(digits)) \"[CARD ending ${digits.takeLast(4)}]\" else m.value\n}\n\n@ApplicationScoped\nclass MaskCards : InputGuardrail {          // dev.langchain4j.guardrail\n    override fun validate(userMessage: UserMessage): InputGuardrailResult =\n        successWith(maskCards(userMessage.singleText()))\n}\n\n```",
@@ -360,7 +368,7 @@
  "recap": [
   "Mask at the entry, before the prompt, the log or the trace makes a copy. A mask on the screen comes too late.",
   "Masking hides digits on a screen, and truncation removes them from a copy. The model needs at most the last four.",
-  "Luhn cuts false positives, but it is not security. Test the mask, and count what it misses.",
+  "The Luhn check doubles every second digit, and the sum must end in 0. One of ten random numbers passes, so test the mask, and count what it misses.",
   "Mask before you cut a text, and give no agent a detokenize tool.",
   "Know what each provider keeps: flagged content, Batch and Files have their own rules.",
   "PCI's AI guidance, as reported, wants a person to approve agent actions on cleartext card data.",
@@ -379,15 +387,15 @@
    "why": "Support work needs only enough to recognize the card, so brand plus last four, with an id to look up the rest, exposes the least."
   },
   {
-   "q": "A 16-digit order number in a message fails the Luhn check. What does `pii.py` do with it?",
+   "q": "The bank has the digits 4 and 5, and it adds 5 as the check digit. A customer types 456. What does the Luhn check say?",
    "options": [
-    "Leaves it as it is, because it is probably not a card",
-    "Masks it anyway, because any 16-digit number can be a card",
-    "Blocks the whole message and asks the user to retype it",
-    "Sends the message to the local model only, to be safe"
+    "The sum is 11, so it is wrong. Only one last digit of ten gives a good number",
+    "The sum is 15, so it is wrong. A plain sum of all the digits must be 14 for each card",
+    "The sum is 10, so it is good. The check cannot see a mistake in the last digit of a card",
+    "The sum is 11, so it is good. Each number with a sum of 10 or more passes the Luhn check"
    ],
    "answer": 0,
-   "why": "Luhn exists in the masker to tell card numbers from other long numbers, so a failing run is left alone."
+   "why": "From the right, 6 stays, 5 becomes 10 and then 1, and 4 stays. The sum 6 + 1 + 4 is 11. It does not end in 0. A random number has one good last digit of ten, so about one in ten passes by luck."
   },
   {
    "q": "An agent sees only vault tokens, never real card numbers, but it has a `detokenize` tool for refunds. How do you treat it, per the PCI SSC guidance as reported?",
