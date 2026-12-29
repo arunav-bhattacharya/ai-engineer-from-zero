@@ -22,6 +22,7 @@
       + leg('l0', 500, sq('#A9C4EE'), 'Help texts') + leg('l4', 544, sq('#D3D9E4'), 'Other data') + leg('l2', 588, sq('#fff', 1), 'Free') + leg('l1', 632, function (X, Y) { return sq('#EEF1F6')(X, Y) + '<path d="M' + (X - 8) + ' ' + (Y - 8) + 'l16 16m0 -16l-16 16" stroke="#A03E28" stroke-width="4" stroke-linecap="round"/>'; }, 'Deleted, but still there')
       + T.g('nw', T.svg(T.box(x, 589, w, 40, 10, '#F6D5CB', 1.2) + T.cross(x + 17, 609, 12)) + T.row(x + 46, 588, 42, 'No free part', 23, { b: 1, c: T.CLAY })) + T.g('cl', T.svg(T.box(x, 633, w, 40, 10, '#CFE8DF', 1.2) + T.tick(x + 17, 653, 12)) + T.row(x + 46, 632, 42, 'Live texts copied', 23, { b: 1 }));
   };
+  k.dir = 'card-app';
   sc = k.scr({ id: 'd1', open: 1, pair: 'grace-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Grace, developer', sad: [4, '@full'], three: [0], off: [5, '@vector'], cue: { want: ['More free space', [1, '@deletes']], got: ['The disk is full', [4, '@full']] }, ray: [1, '@disk'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 560, body: body, panel: panel });
   [['c2', 1, '@deletes'], ['c3', 2, '@done'], ['c4', 2, '@space'], ['c5', 3, '@corrects'], ['c6', 3, '@texts'], ['c7', 3, '@more'], ['c8', 4, '@app'], ['c9', 4, '@save']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
   // the disk turns, so that the next part stands below the head; the arm swings over it

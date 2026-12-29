@@ -4,7 +4,7 @@
  "title": "Inside a vector database",
  "style": 2,
  "claim": "A delete only leaves a mark. The space comes back when the database copies the live rows.",
- "idea": "Grace is the developer of the support app of a card company. She deletes 3,000 of 10,000 help texts because the disk is almost full, and the table keeps its size. The comparison comes one time: a paper member book, where a crossed-out line still takes its place until she copies the live lines. Then she counts the dead rows of her table, runs the cleanup and plans the full copy for the night.",
+ "idea": "Grace is the developer of the support app of a card company. She deletes 3,000 of 10,000 help texts because the disk is almost full, and the table keeps its size. The comparison comes one time: a paper member book, where a crossed-out line still takes its place until she copies the live lines. Three help texts with two links show why the row must stay for a time, and ten parts of one thousand rows show what a segment is. Then she counts the dead rows of her table, runs the cleanup and plans the full copy for the night.",
  "map": [
   [
    "A row: a short text and its vector",
@@ -33,9 +33,11 @@
  ],
  "limits": [
   "Grace stops when she finds a name, but a search in the database must visit each segment. Step 11 says it.",
-  "The sizes of the steps 1, 2 and 9 and the dead rows of step 8 come from one test on a laptop: Postgres 18 with pgvector 1.0.0, 10,000 rows with 768 random numbers each, and the automatic cleanup turned off. The steps 6, 7 and 10 come from a small program that only counts rows."
+  "The sizes of the steps 1, 2 and 9 and the dead rows of step 8 come from one test on a laptop: Postgres 18 with pgvector 1.0.0, 10,000 rows with 768 random numbers each, and the automatic cleanup turned off. The steps 6, 7 and 10 come from a small program that only counts rows.",
+  "The three texts of step 6 and the ten parts of step 7 are an example (labs/w05/delete_steps.py). A real row has many links, so a lost row does not always break the way.",
+  "The bytes of the steps 14 and 15 are a calculation (labs/w05/delete_steps.py, labs/w05/store_sizer.py): 768 numbers and 64 links of 4 bytes. They count only vectors and links, not the text, the log or the space for the copy."
  ],
- "poster": "7.5",
+ "poster": "9.5",
  "say": {},
  "fine": [
   "morning",
@@ -47,7 +49,8 @@
   "building",
   "meaning",
   "during",
-  "training"
+  "training",
+  "shrinking"
  ],
  "view": {
   "open": [
@@ -58,37 +61,44 @@
    4
   ],
   "job": [
-   8,
-   9
+   10,
+   11
   ],
   "when": [
-   14
+   18
   ],
   "dos": [
-   15
+   19
   ],
   "where": [
    2,
-   8,
-   9
+   10,
+   11
   ],
   "hard": {
-   "why a delete frees nothing": [
+   "why a delete only leaves a mark": [
     5,
     6
    ],
-   "when the copy runs": [
-    7
+   "what a segment is": [
+    7,
+    8
    ],
-   "the two cleanups of Postgres": [
+   "when the copy runs": [
     9
    ],
+   "the two cleanups of Postgres": [
+    11
+   ],
    "why a crash loses nothing": [
-    10
+    12
    ],
    "why a search needs RAM": [
-    11,
-    12
+    13,
+    15
+   ],
+   "all parts together": [
+    17
    ]
   }
  },
@@ -146,15 +156,69 @@
   },
   {
    "title": "The same in the database",
-   "picture": "Four rows: a line and a row, a page and a segment, the pen and a tombstone, the clean copy and compaction.",
+   "picture": "Three rows: a line in the book and a row, its list of numbers, and a mark on a row that stays in its place. Then a corrected text: the old row gets the mark, and a new row comes at the end. Small sign of Postgres: it does this too.",
    "lines": [
     "The database works in the same way.",
     "A line in the book is a row: one help text and its vector.",
     "A vector is a list of numbers that stands for the meaning of the text.",
-    "A page is a segment: many vector databases keep their rows in such parts, each with its own index.",
-    "A line through a name is a mark on a dead row, and this mark is called a tombstone.",
-    "And the copy onto clean pages is called compaction."
-   ]
+    "When Grace deletes a text, the database only puts a mark on its row.",
+    "The row stays in its place, but a search does not return it any more.",
+    "When she corrects a text, the old row gets a mark, and a new row comes at the end.",
+    "Her Postgres table works like this, and other databases for vectors do it too."
+   ],
+   "more": {
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "Why not take the row out at once?",
+   "picture": "Three cards in one line with two arrows: lost card, blocked card, new card. The question comes at the left. First try: the middle card goes away with its arrows, and the search stops at lost card (red sign). Then the middle card comes back in grey with a mark: the search goes over it to new card (green sign), and the result list has lost card and new card, not blocked card.",
+   "lines": [
+    "But why does the database not simply take the row out? Because the search needs its links.",
+    "The lesson Vector databases shows this: each row has links to a few rows that are close to it.",
+    "The search goes from neighbor to neighbor on these links. This set of links is the index.",
+    "Take three help texts: lost card, blocked card, and new card.",
+    "Lost card has a link to blocked card, and blocked card has a link to new card.",
+    "A customer needs a new card, and the search starts at lost card.",
+    "Now take the text blocked card out at once. Can the search still find new card?",
+    "No. The only way went over the row that is gone. The best text stays out, with no error.",
+    "With a mark, the row and its links stay. The search goes over it, and it finds new card.",
+    "It only leaves the marked row out of its result. Such a mark has the name tombstone.",
+    "To repair all the links costs work, so the database does it later, for many dead rows together."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.5,
+    "7": 1.7,
+    "8": 1.0,
+    "9": 0.8,
+    "10": 0.6
+   }
+  },
+  {
+   "title": "What is a segment?",
+   "picture": "One large block with 10,000 rows: a few dead rows in one corner, and the copy has to go through the full block (red sign, 10,000). Then the block is cut into ten parts of 1,000, each with its own small net of links. Only part three has dead rows, and only this part is copied (green sign, 1,000). New rows fall into the last, open part. At the end, the Postgres table stands next to it as one block, with the words: no segments.",
+   "lines": [
+    "The cleanup copies the live rows. Now think of ten thousand rows in one large part.",
+    "All the dead rows are in one corner, but the job must go through all ten thousand rows.",
+    "Now cut the rows into ten parts, with one thousand rows in each one.",
+    "Again, all the dead rows are in one place: part three. How many rows must the job look at?",
+    "Only one thousand, because the other nine parts stay as they are.",
+    "Such a part is called a segment, and it is like one page of the book.",
+    "Each segment has its own links. New rows go only into the last one, until it is full.",
+    "The copy of the live rows into a clean segment is called compaction.",
+    "Many vector databases have segments. Postgres has none: its table is one large part.",
+    "So first look at a database with segments, and then go back to the table of Grace."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 1.6,
+    "5": 0.9,
+    "6": 0.7,
+    "8": 0.7,
+    "9": 0.6
+   }
   },
   {
    "title": "Ten thousand rows",
@@ -182,11 +246,12 @@
   },
   {
    "title": "The full job: count the dead rows",
-   "picture": "The terminal with the live and the dead rows of the table, and the setting that a teammate turned off.",
+   "picture": "The terminal with the live and the dead rows of the table, and the setting that a teammate turned off. At the new sentence, a second query stands in front of the old row and still reads it.",
    "lines": [
     "Now to the table of Grace. Postgres has no segments, but a delete leaves dead rows there too.",
     "Postgres keeps a count of them, so one short query is enough.",
     "It shows seven thousand live rows and four thousand dead ones.",
+    "Postgres does not take them out at once, because another query can still read them.",
     "Postgres has a job that cleans up on its own, autovacuum, and it starts at about one fifth.",
     "So why did it not run? Its last date is empty, and Grace looks at the settings of the table.",
     "A teammate turned the job off for a large import, and nobody turned it on again."
@@ -229,16 +294,49 @@
    ]
   },
   {
-   "title": "How much RAM it needs",
-   "picture": "Four columns: 333, 102, 35 and 10 gigabytes, with the price of each one.",
+   "title": "What one row needs",
+   "picture": "One row lies open. First its vector: 768 small boxes, 4 bytes under each one, 768 x 4 = 3,072. Then its links: 64 lines, 64 x 4 = 256. Both numbers move together into 3,328 bytes. Then x 1 million = 3.3 GB, and x 100 million = 333 GB. Small note: only the vectors and the links.",
    "lines": [
     "Each jump goes to another place, so a search is fast when all points and links are in RAM.",
-    "For one hundred million texts, that is three hundred and thirty-three gigabytes.",
+    "How much RAM is that? Calculate one row first.",
+    "Its vector has seven hundred sixty-eight numbers, and each number takes four bytes.",
+    "So multiply: that is three thousand and seventy-two bytes.",
+    "The links need space too. In our calculation, each row has sixty-four links of four bytes.",
+    "Sixty-four times four is two hundred and fifty-six bytes.",
+    "Add the two results: one row needs three thousand three hundred and twenty-eight bytes.",
+    "Now multiply by your number of rows. One million texts need three point three gigabytes.",
+    "For one hundred million texts, that is three hundred and thirty-three gigabytes."
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.7,
+    "6": 0.6,
+    "7": 0.9,
+    "8": 0.8,
+    "9": 1.0
+   }
+  },
+  {
+   "title": "Smaller numbers, the same links",
+   "picture": "Two parts of one row as bars: the vector and the links. 4 bytes: 3,072 + 256. 1 byte: 768 + 256 = 1,024. 1 bit: 96 + 256 = 352. The bar of the links never gets shorter. Next to them the columns for 100 million texts: 333, 102, 35 and 10 gigabytes, with the price of each one.",
+   "lines": [
+    "The lesson Shrinking vectors makes each number smaller: one byte, and not four.",
+    "Now the vector needs only seven hundred sixty-eight bytes. And the links?",
+    "They stay at two hundred and fifty-six. Together, that is one thousand and twenty-four bytes.",
+    "Multiply this by the same one hundred million texts.",
     "Shorter numbers need only one hundred and two gigabytes, but the search misses a few more texts.",
+    "So the memory is about three times smaller, and not four times, because of the links.",
     "With only a zero or a one for each number, thirty-five gigabytes are enough.",
+    "Now a vector has only ninety-six bytes, so the links are the larger part.",
     "But then the search must check its best results again, with the full numbers from the disk.",
     "With the links on a fast disk, ten gigabytes are enough, but each search waits for this disk."
-   ]
+   ],
+   "more": {
+    "2": 1.5,
+    "3": 0.8,
+    "5": 0.8,
+    "6": 0.6
+   }
   },
   {
    "title": "More than one computer",
@@ -250,6 +348,24 @@
     "A copy of a shard on another computer is a replica.",
     "If one computer fails, the replica still gives the answer, but each copy needs its own memory."
    ]
+  },
+  {
+   "title": "All parts in one picture",
+   "picture": "Three fields side by side: write, search, clean. Write: a change goes into the log, then into the last segment. Search: a question goes to each shard, in each segment along the links, and the RAM holds points and links. Clean: a job looks at the dead share, copies the live rows into a new segment, and removes the old one. Behind all of it, a replica of the shard. The field that the voice names is bright.",
+   "lines": [
+    "Now you know all the parts, so put them in one picture with three fields: write, search and clean.",
+    "Write: each change goes into the write-ahead log first, and then into the last segment.",
+    "Search: the question goes to each shard, and in each segment it follows the links, in RAM.",
+    "It goes over the tombstones, but it does not return them.",
+    "Clean: a job looks for segments with many dead rows, and copies their live rows.",
+    "And a replica keeps all of this one more time, on another computer."
+   ],
+   "more": {
+    "1": 0.5,
+    "2": 0.5,
+    "4": 0.5,
+    "5": 0.5
+   }
   },
   {
    "title": "Which database do you need?",
@@ -288,5 +404,6 @@
     "Then ask two things: when did the last cleanup run, and is there free space for a copy?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
