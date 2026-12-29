@@ -72,233 +72,398 @@ The sister reads the ticks from the top, and she does not knit these rows again.
 00:02:11.010 --> 00:02:17.020
 Row sixty-four has no tick, so she takes the half row out, and she knits only this one again.
 
-00:02:19.220 --> 00:02:25.956
-Now the same in the program. The pattern is the workflow: code that says what comes next.
+00:02:19.220 --> 00:02:24.373
+Back to the payment program. What must Nina save, so that a new program can go on?
 
-00:02:26.656 --> 00:02:30.530
-One row is an activity: one call to the model, or one payment.
+00:02:26.073 --> 00:02:34.182
+The simplest try is one number: three steps are finished. The program asked the model, found the bill, and asked the model again.
 
-00:02:31.230 --> 00:02:36.181
-The ticks are the history: a list of the finished steps, and it does not lie in the program.
+00:02:35.482 --> 00:02:38.886
+Now the program stops, and a new one reads this number.
 
-00:02:36.881 --> 00:02:41.428
-The person with the needles is the worker: the program that does the steps.
+00:02:39.586 --> 00:02:43.401
+It goes to step four, and it asks the customer for a yes.
 
-00:02:42.128 --> 00:02:46.960
-One thing is different: a half row is still in the room, but half a payment can be out already.
+00:02:44.101 --> 00:02:46.809
+But a yes to which bill, and to how much money?
 
-00:02:49.160 --> 00:02:55.238
+00:02:49.009 --> 00:02:53.871
+The bill and the amount were results of earlier steps, and the number three does not say them.
+
+00:02:55.371 --> 00:02:57.052
+So one number is not enough.
+
+00:02:59.252 --> 00:03:02.894
+So she saves the result of each step, one line for each.
+
+00:03:03.594 --> 00:03:07.340
+Line one: she asked the model, and the model said: find the bill.
+
+00:03:08.440 --> 00:03:13.373
+Line two: the tool found the wool bill, ninety-six dollars and fifty cents.
+
+00:03:14.573 --> 00:03:18.501
+Line three: she asked the model again, and it said: pay this bill.
+
+00:03:19.701 --> 00:03:23.927
+Now the program stops, and a new one reads the three lines. What does it know?
+
+00:03:26.227 --> 00:03:30.057
+It knows the bill and the amount, and it knows which step comes next.
+
+00:03:31.557 --> 00:03:35.197
+This list of finished steps and their results has the name history.
+
+00:03:38.197 --> 00:03:42.841
+Where must this list be? In the memory of the program, a crash takes it too.
+
+00:03:44.241 --> 00:03:50.082
 Nina does not write this list by hand. She takes Temporal, an open source program for such runs.
 
-00:02:55.938 --> 00:03:00.886
-It has two sides. The server keeps the history, and the worker is her own program.
+00:03:50.782 --> 00:03:55.112
+Its main part is a server: a second program that runs apart from hers.
 
-00:03:01.586 --> 00:03:04.919
-She starts both on her computer, each in its own terminal.
+00:03:56.412 --> 00:03:58.888
+She starts it on her computer, in its own terminal.
 
-00:03:05.619 --> 00:03:09.233
-The worker does a step, and then it sends the result to the server.
+00:03:59.588 --> 00:04:04.342
+After each step, the server gets the result, and it writes one line into the history.
 
-00:03:09.933 --> 00:03:13.574
-So if the worker stops, all finished results are still on the server.
+00:04:05.542 --> 00:04:10.209
+If her own program stops, the server still runs, and it still has the list.
 
-00:03:15.774 --> 00:03:17.535
-Her code now has two parts.
+00:04:12.409 --> 00:04:16.123
+Which steps need a line in the history? Look for two signs.
 
-00:03:18.235 --> 00:03:24.294
-The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.
+00:04:17.323 --> 00:04:21.077
+A step reaches out of the program, to a model, a database or a bank.
 
-00:03:24.994 --> 00:03:31.474
-It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.
+00:04:21.777 --> 00:04:27.246
+And a second run is not the same: it can cost money, change something, or give another result.
 
-00:03:32.174 --> 00:03:36.715
+00:04:27.946 --> 00:04:30.717
+Nina puts each such step into its own function.
+
+00:04:31.417 --> 00:04:36.651
+Temporal calls this function an activity: one call to the model, or one payment.
+
+00:04:38.251 --> 00:04:42.251
 An activity does one thing in the outside world, and the server saves its result.
 
-00:03:37.415 --> 00:03:41.400
+00:04:44.451 --> 00:04:47.538
+Something must also decide which activity comes next.
+
+00:04:48.238 --> 00:04:52.021
+This is the loop of the agent, and Temporal calls it the workflow.
+
+00:04:53.621 --> 00:04:59.943
+The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.
+
+00:05:00.643 --> 00:05:06.599
+It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.
+
+00:05:07.699 --> 00:05:12.894
 So the rule is short: the workflow holds the order, and the activities do the work.
 
-00:03:43.600 --> 00:03:48.763
+00:05:14.394 --> 00:05:18.263
+In the lesson “Workflow or agent?”, a workflow is the opposite of an agent.
+
+00:05:19.363 --> 00:05:24.171
+Here the word means more: all code that holds the order of the steps, also the loop of an agent.
+
+00:05:26.371 --> 00:05:30.162
+The server only keeps the list. It never runs the code of Nina.
+
+00:05:30.862 --> 00:05:35.206
+For this, she starts one more program in a second terminal: the worker.
+
+00:05:36.806 --> 00:05:41.856
+The worker has her workflow and her activities, and it asks the server for work.
+
+00:05:42.556 --> 00:05:46.174
+The worker does a step, and then it sends the result to the server.
+
+00:05:47.274 --> 00:05:51.347
+So if the worker stops, all finished results are still on the server.
+
+00:05:52.047 --> 00:05:54.880
+And each new worker with the same code can take over.
+
+00:05:57.080 --> 00:06:03.089
+Think of the blanket again. The pattern is the workflow: code that says what comes next.
+
+00:06:03.789 --> 00:06:07.980
+One row is an activity: one call to the model, or one payment.
+
+00:06:08.680 --> 00:06:14.269
+The ticks are the history: a list of the finished steps, and it does not lie in the program.
+
+00:06:14.969 --> 00:06:18.913
+The person with the needles is the worker: the program that does the steps.
+
+00:06:19.613 --> 00:06:24.516
+One thing is different: a half row is still in the room, but half a payment can be out already.
+
+00:06:26.716 --> 00:06:31.879
 Now she makes the accident on purpose: she starts a payment, and the run waits for a yes.
 
-00:03:49.463 --> 00:03:53.856
+00:06:32.579 --> 00:06:36.972
 Then she stops the worker with force, and no program of hers runs now.
 
-00:03:54.556 --> 00:03:59.368
+00:06:37.672 --> 00:06:42.484
 She opens the web page of Temporal, and it says that the run is still open.
 
-00:04:00.068 --> 00:04:05.443
+00:06:43.184 --> 00:06:48.558
 She clicks on it and reads the history: what the model said, and which bill the tool found.
 
-00:04:06.143 --> 00:04:09.807
+00:06:49.258 --> 00:06:52.923
 Nothing is lost, and nothing goes on, because a worker is missing.
 
-00:04:12.007 --> 00:04:15.395
+00:06:55.123 --> 00:06:59.041
 She starts a new worker, and it runs the workflow code from the top.
 
-00:04:16.095 --> 00:04:21.918
+00:06:59.741 --> 00:07:06.574
+Why from the top, and not from the open step? Its variables are empty, and the code fills them.
+
+00:07:08.074 --> 00:07:13.650
+First, the code asks the model. The history has line one, so the code gets: find the bill.
+
+00:07:14.750 --> 00:07:19.284
+Then the code looks for the bill. Line two gives the wool bill and its amount.
+
+00:07:20.384 --> 00:07:24.422
+The code asks the model again. Line three gives: pay this bill.
+
+00:07:25.522 --> 00:07:29.242
+Now the code wants the yes of the customer. What does the history say?
+
+00:07:31.542 --> 00:07:36.968
+It has no line for this. So the step is open, and the worker waits here for the real yes.
+
+00:07:38.468 --> 00:07:43.548
 At each finished step, it gets the saved result from the server, and the step does not run again.
 
-00:04:22.618 --> 00:04:23.867
+00:07:44.248 --> 00:07:45.940
 This is called replay.
 
-00:04:24.567 --> 00:04:30.761
-We ran this test thirty times. In two of them, the model only asked a question and paid nothing.
+00:07:48.940 --> 00:07:54.584
+We ran this test thirty times. In seven of them, the model only asked a question and paid nothing.
 
-00:04:31.461 --> 00:04:35.969
-In the other twenty-eight, the new worker did not ask the model again before the decision.
+00:07:55.284 --> 00:08:00.085
+In the other twenty-three, the new worker did not ask the model again before the decision.
 
-00:04:36.669 --> 00:04:41.034
+00:08:00.785 --> 00:08:04.753
 This is important, because a model can give another answer the second time.
 
-00:04:43.234 --> 00:04:47.580
+00:08:06.953 --> 00:08:11.575
 Replay has one condition: the code must take the same way each time.
 
-00:04:48.280 --> 00:04:53.106
+00:08:12.275 --> 00:08:17.413
 We broke this on purpose: a run waited, and we added a new first step to the code.
 
-00:04:53.806 --> 00:04:57.995
+00:08:18.113 --> 00:08:23.386
+Line one of the history says: ask the model. But the new code first wants to run a tool.
+
+00:08:24.786 --> 00:08:29.790
+If the code takes line one all the same, the tool step gets the answer of the model.
+
+00:08:31.090 --> 00:08:34.043
+All later lines are then one step wrong too.
+
+00:08:34.743 --> 00:08:39.067
 Temporal compared the code with the history, and the worker stopped with an error.
 
-00:04:58.695 --> 00:05:02.320
+00:08:40.367 --> 00:08:44.457
 It paid nothing, and with the old code, the same run went on.
 
-00:05:03.020 --> 00:05:05.349
+00:08:45.157 --> 00:08:47.385
 So give new code only to new runs.
 
-00:05:06.049 --> 00:05:10.802
+00:08:49.585 --> 00:08:53.666
+The code can also change its way alone, with no new line from Nina.
+
+00:08:54.366 --> 00:09:00.434
+Say that it asks the clock: before six in the evening pay today, and after six pay tomorrow.
+
+00:09:01.734 --> 00:09:05.773
+The first run asks one minute before six. So it goes the way of today.
+
+00:09:06.973 --> 00:09:13.181
+Then the worker stops, and the replay asks again at five minutes past six. Which way comes now?
+
+00:09:15.481 --> 00:09:20.410
+The way of tomorrow. But the history has the step of today, so the two do not match.
+
+00:09:21.910 --> 00:09:26.650
+The clock of Temporal is different: in a replay, it gives the time of the first run again.
+
+00:09:27.950 --> 00:09:32.451
 The clock and random numbers also change the way, so take both from Temporal.
 
-00:05:13.002 --> 00:05:15.730
+00:09:34.651 --> 00:09:37.379
 But the history protects only the finished steps.
 
-00:05:16.430 --> 00:05:22.148
+00:09:38.079 --> 00:09:43.797
 Think of the payment: the worker sends the money, and it stops before it can send the result.
 
-00:05:22.848 --> 00:05:26.995
+00:09:44.497 --> 00:09:48.643
 The server sees an open step, and it does not know about the money.
 
-00:05:27.695 --> 00:05:33.181
+00:09:49.343 --> 00:09:54.830
 It waits until the time limit of this step is over, and then a worker gets the step again.
 
-00:05:33.881 --> 00:05:38.612
+00:09:55.530 --> 00:10:00.261
 So a step that was open can run two times, and this is the step that pays.
 
-00:05:40.812 --> 00:05:43.633
+00:10:02.461 --> 00:10:05.282
 The payment tool needs its own protection: a key.
 
-00:05:44.333 --> 00:05:50.597
+00:10:05.982 --> 00:10:12.246
 Nina makes it from the user, the bill, the amount and the payment day. It is the same each time.
 
-00:05:51.297 --> 00:05:56.901
+00:10:12.946 --> 00:10:18.550
 The tool looks for the key first, and it saves it with the payment. Payment services do this too.
 
-00:05:57.601 --> 00:06:02.562
+00:10:19.250 --> 00:10:24.211
 We stopped the worker after the payment. Without a key, the table had two rows.
 
-00:06:03.262 --> 00:06:07.059
+00:10:24.911 --> 00:10:28.708
 With the key, the tool found the first payment and sent its result back.
 
-00:06:07.759 --> 00:06:11.010
+00:10:29.408 --> 00:10:32.659
 The step ran two times, and the money went out one time.
 
-00:06:13.210 --> 00:06:17.834
+00:10:34.859 --> 00:10:39.483
 A customer does not always answer at once, so who waits for the yes?
 
-00:06:18.534 --> 00:06:23.781
+00:10:40.183 --> 00:10:45.430
 The server does. It keeps the wait and a time limit, and no worker must run.
 
-00:06:24.481 --> 00:06:28.015
+00:10:46.130 --> 00:10:49.664
 The yes comes as a message with the number of this one request.
 
-00:06:28.715 --> 00:06:32.653
+00:10:50.364 --> 00:10:54.302
 A yes with an old number is refused, and it does not go into the history.
 
-00:06:33.353 --> 00:06:37.324
+00:10:55.002 --> 00:10:58.973
 And no answer in twenty-four hours means no, so nothing is paid.
 
-00:06:39.524 --> 00:06:42.839
+00:11:01.173 --> 00:11:04.440
 Sometimes the worker is fine, but the model server is down.
 
-00:06:43.539 --> 00:06:49.793
+00:11:05.140 --> 00:11:10.745
+The simplest cure is one new try each second. In one minute, that is sixty tries.
+
+00:11:12.045 --> 00:11:17.320
+But if one hundred runs wait, the server gets six thousand requests, just when it starts again.
+
+00:11:18.820 --> 00:11:22.406
+So Temporal makes each wait two times as long as the wait before.
+
+00:11:23.106 --> 00:11:28.764
 Then Temporal tries the step again: after two seconds, then four, eight, sixteen, and then thirty.
 
-00:06:50.493 --> 00:06:55.529
-In our test, the worker reached the model again after about a minute, and the same run went on.
+00:11:30.064 --> 00:11:34.149
+Add the waits. Two and four are six, and eight more is fourteen.
 
-00:06:56.229 --> 00:07:00.917
+00:11:35.249 --> 00:11:40.766
+Sixteen more is thirty. The next wait has a limit of thirty seconds, so the sum is sixty.
+
+00:11:42.366 --> 00:11:45.336
+So it makes five tries in the first minute, and not sixty.
+
+00:11:46.536 --> 00:11:49.405
+For one hundred runs, that is five hundred requests.
+
+00:11:51.605 --> 00:11:54.306
+Why does the wait not grow for ever?
+
+00:11:55.806 --> 00:12:00.473
+With no limit, the next waits are about one minute, two minutes, and four minutes.
+
+00:12:01.173 --> 00:12:05.208
+The server can be back for a long time, and the run still waits.
+
+00:12:06.508 --> 00:12:10.999
+So Nina sets a limit: no wait is longer than thirty seconds.
+
+00:12:12.199 --> 00:12:17.830
+In our test, try seven reached the model after a minute and a half, and the same run went on.
+
+00:12:18.530 --> 00:12:23.289
 A request with a mistake does not get better with time, so her code stops it at once.
 
-00:07:01.617 --> 00:07:06.942
+00:12:23.989 --> 00:12:29.243
 And she switches off the retries in the model library, or each try here becomes three calls there.
 
-00:07:09.142 --> 00:07:13.425
+00:12:31.443 --> 00:12:35.726
 Nina opens a pull request with the workflow, the activities, and the key.
 
-00:07:14.125 --> 00:07:19.847
+00:12:36.426 --> 00:12:42.148
 Her test starts a payment, stops the worker, starts a new one, and counts the rows in the table.
 
-00:07:20.547 --> 00:07:24.950
+00:12:42.848 --> 00:12:47.251
 The count must be one, also when the worker stops after the money went out.
 
-00:07:25.650 --> 00:07:30.108
+00:12:47.951 --> 00:12:52.409
 Then comes the next deploy, and it stops the worker in the middle of a payment.
 
-00:07:30.808 --> 00:07:34.150
+00:12:53.109 --> 00:12:56.450
 The new worker takes over, and the customer pays one time.
 
-00:07:34.850 --> 00:07:36.034
+00:12:57.150 --> 00:12:58.334
 She closes the issue.
 
-00:07:38.234 --> 00:07:40.329
+00:13:00.534 --> 00:13:02.630
 Not each agent needs all of this.
 
-00:07:41.029 --> 00:07:46.983
+00:13:03.330 --> 00:13:09.284
 Does the job only read, and is it short? Then start it again. It costs some model calls.
 
-00:07:47.683 --> 00:07:51.933
+00:13:09.984 --> 00:13:14.233
 Does it pay, write, or send something? Then each of these steps needs a key.
 
-00:07:52.633 --> 00:07:57.258
+00:13:14.933 --> 00:13:19.559
 Does it wait for a person, or run for hours? Then it needs a saved history too.
 
-00:07:57.958 --> 00:08:03.360
+00:13:20.259 --> 00:13:25.660
 Temporal is one tool for this. Another one is LangGraph, which saves the state after each step.
 
-00:08:05.560 --> 00:08:09.157
+00:13:27.860 --> 00:13:31.457
 Do make each model call and each write its own activity.
 
-00:08:09.857 --> 00:08:14.323
+00:13:32.157 --> 00:13:36.624
 Do give each write a key, because an open step can run two times.
 
-00:08:15.023 --> 00:08:19.998
+00:13:37.324 --> 00:13:42.299
 Do set a time limit for each step, or the server waits too long for a dead worker.
 
-00:08:20.698 --> 00:08:25.146
+00:13:42.999 --> 00:13:47.447
 Do stop the worker on purpose, in a test, before a deploy does it.
 
-00:08:25.846 --> 00:08:29.558
+00:13:48.147 --> 00:13:51.859
 Do not call the model or the database from the workflow code.
 
-00:08:30.258 --> 00:08:35.271
+00:13:52.559 --> 00:13:57.572
 Do not put an API key into the input of a run, because the history keeps it.
 
-00:08:35.971 --> 00:08:39.469
+00:13:58.272 --> 00:14:01.769
 And do not change the order of the steps while old runs wait.
 
-00:08:41.669 --> 00:08:43.468
+00:14:03.969 --> 00:14:05.769
 Look at the whole picture one more time.
 
-00:08:44.168 --> 00:08:49.515
+00:14:06.469 --> 00:14:11.816
 The workflow decides, the worker does the steps, and the server keeps each result.
 
-00:08:50.215 --> 00:08:54.671
+00:14:12.516 --> 00:14:16.971
 After a crash, a new worker takes the saved results, and it goes on at the open step.
 
-00:08:55.371 --> 00:08:57.537
+00:14:17.671 --> 00:14:19.837
 And a key makes this open step safe.
 
-00:08:58.237 --> 00:09:01.007
+00:14:20.537 --> 00:14:23.308
 Now write down the steps of one program of yours.
 
-00:09:01.707 --> 00:09:07.060
+00:14:24.008 --> 00:14:29.360
 Then ask at each step: what happens if my program stops here, and starts again?

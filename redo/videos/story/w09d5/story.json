@@ -28,10 +28,11 @@
   ]
  ],
  "limits": [
-  "A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 5, 11 and 12 say it.",
-  "The issue, the customer and the deploy are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money."
+  "A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 11, 17 and 18 say it.",
+  "The issue, the customer and the deploy are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money.",
+  "The three lines of the history in steps 6 and 13 are a short form of a real run, which has 42 events. The clock of step 16 and the one hundred runs of step 20 are made-up examples (labs/w09/replay_steps.py). The waits 2, 4, 8, 16 and 30 seconds are the settings and the log of the lab."
  ],
- "poster": "6.5",
+ "poster": "10.5",
  "say": {},
  "fine": [
   "thing",
@@ -98,36 +99,122 @@
    ]
   },
   {
-   "title": "The same parts in the program",
+   "title": "First try: save one number",
+   "picture": "The four steps of the run, three with a tick. A small file holds only the number 3. The program stops, a new one reads the 3 and goes to step 4: ask for a yes. Its two fields, bill and amount, are empty (red).",
+   "lines": [
+    "Back to the payment program. What must Nina save, so that a new program can go on?",
+    "The simplest try is one number: three steps are finished. The program asked the model, found the bill, and asked the model again.",
+    "Now the program stops, and a new one reads this number.",
+    "It goes to step four, and it asks the customer for a yes.",
+    "But a yes to which bill, and to how much money?",
+    "The bill and the amount were results of earlier steps, and the number three does not say them.",
+    "So one number is not enough."
+   ],
+   "more": {
+    "1": 1.0,
+    "2": 0.6,
+    "5": 1.5,
+    "6": 0.8
+   }
+  },
+  {
+   "title": "Second try: save each result",
+   "picture": "A list fills row by row: 1 ask the model: find the bill. 2 find the bill: wool bill, $96.50. 3 ask the model: pay this bill. The program stops. A new one reads the three rows, and its empty fields get the bill and the amount (green). Then the name: history.",
+   "lines": [
+    "So she saves the result of each step, one line for each.",
+    "Line one: she asked the model, and the model said: find the bill.",
+    "Line two: the tool found the wool bill, ninety-six dollars and fifty cents.",
+    "Line three: she asked the model again, and it said: pay this bill.",
+    "Now the program stops, and a new one reads the three lines. What does it know?",
+    "It knows the bill and the amount, and it knows which step comes next.",
+    "This list of finished steps and their results has the name history."
+   ],
+   "more": {
+    "2": 0.4,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 1.6,
+    "6": 0.8,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "A server keeps the history",
+   "picture": "The list lies first in the program, and it falls out with it. Then it lies on the glass tray of a second program, the Temporal server, in its own terminal: $ temporal server start-dev. The program stops, and the list stays.",
+   "lines": [
+    "Where must this list be? In the memory of the program, a crash takes it too.",
+    "Nina does not write this list by hand. She takes Temporal, an open source program for such runs.",
+    "Its main part is a server: a second program that runs apart from hers.",
+    "She starts it on her computer, in its own terminal.",
+    "After each step, the server gets the result, and it writes one line into the history.",
+    "If her own program stops, the server still runs, and it still has the list."
+   ],
+   "more": {
+    "1": 0.7,
+    "3": 0.6,
+    "5": 0.5
+   }
+  },
+  {
+   "title": "What is an activity?",
+   "picture": "The four steps of the run. Two of them reach out of the program: the question to the model, and the payment. Each one becomes a block of its own with a result, and each result gets one line in the history. The name: activity.",
+   "lines": [
+    "Which steps need a line in the history? Look for two signs.",
+    "A step reaches out of the program, to a model, a database or a bank.",
+    "And a second run is not the same: it can cost money, change something, or give another result.",
+    "Nina puts each such step into its own function.",
+    "Temporal calls this function an activity: one call to the model, or one payment.",
+    "An activity does one thing in the outside world, and the server saves its result."
+   ],
+   "more": {
+    "1": 0.5,
+    "5": 0.9
+   }
+  },
+  {
+   "title": "What is a workflow?",
+   "picture": "The workflow in the editor: a loop with two calls to execute activity. The two activities stand next to it. At the end two small cards: fixed steps in the other lesson, all code of the run here.",
+   "lines": [
+    "Something must also decide which activity comes next.",
+    "This is the loop of the agent, and Temporal calls it the workflow.",
+    "The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.",
+    "It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.",
+    "So the rule is short: the workflow holds the order, and the activities do the work.",
+    "In the lesson “Workflow or agent?”, a workflow is the opposite of an agent.",
+    "Here the word means more: all code that holds the order of the steps, also the loop of an agent."
+   ],
+   "more": {
+    "2": 0.9,
+    "4": 0.4,
+    "5": 0.8,
+    "6": 0.4
+   }
+  },
+  {
+   "title": "What is a worker?",
+   "picture": "Two terminals: the server with the history, and the worker with the workflow and the activities. The server gives an open step to the worker, and the result goes back as a solid block. The worker stops, and the blocks stay.",
+   "lines": [
+    "The server only keeps the list. It never runs the code of Nina.",
+    "For this, she starts one more program in a second terminal: the worker.",
+    "The worker has her workflow and her activities, and it asks the server for work.",
+    "The worker does a step, and then it sends the result to the server.",
+    "So if the worker stops, all finished results are still on the server.",
+    "And each new worker with the same code can take over."
+   ],
+   "more": {
+    "2": 0.9,
+    "4": 0.4
+   }
+  },
+  {
+   "title": "The four parts, and the blanket",
    "picture": "A table with two columns: with the blanket, in the program.",
    "lines": [
-    "Now the same in the program. The pattern is the workflow: code that says what comes next.",
+    "Think of the blanket again. The pattern is the workflow: code that says what comes next.",
     "One row is an activity: one call to the model, or one payment.",
     "The ticks are the history: a list of the finished steps, and it does not lie in the program.",
     "The person with the needles is the worker: the program that does the steps.",
     "One thing is different: a half row is still in the room, but half a payment can be out already."
-   ]
-  },
-  {
-   "title": "A server that remembers",
-   "picture": "Two terminals, the server and the worker, and a glass tray on the server that keeps each result as a solid block.",
-   "lines": [
-    "Nina does not write this list by hand. She takes Temporal, an open source program for such runs.",
-    "It has two sides. The server keeps the history, and the worker is her own program.",
-    "She starts both on her computer, each in its own terminal.",
-    "The worker does a step, and then it sends the result to the server.",
-    "So if the worker stops, all finished results are still on the server."
-   ]
-  },
-  {
-   "title": "The code in two parts",
-   "picture": "The workflow in the editor with two calls to execute activity, and the two activities next to it.",
-   "lines": [
-    "Her code now has two parts.",
-    "The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.",
-    "It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.",
-    "An activity does one thing in the outside world, and the server saves its result.",
-    "So the rule is short: the workflow holds the order, and the activities do the work."
    ]
   },
   {
@@ -142,28 +229,76 @@
    ]
   },
   {
-   "title": "A new worker reads from the top",
-   "picture": "The tray of the server with three solid blocks. The new worker goes along, takes each result, and stops at the open place.",
+   "title": "Line by line to the open step",
+   "picture": "Left the code, right the three saved lines. A mark goes down both at the same time. Each line gives its result to the code: find the bill, wool bill $96.50, pay this bill. At the fourth step the history is empty, and the mark stops there.",
    "lines": [
     "She starts a new worker, and it runs the workflow code from the top.",
+    "Why from the top, and not from the open step? Its variables are empty, and the code fills them.",
+    "First, the code asks the model. The history has line one, so the code gets: find the bill.",
+    "Then the code looks for the bill. Line two gives the wool bill and its amount.",
+    "The code asks the model again. Line three gives: pay this bill.",
+    "Now the code wants the yes of the customer. What does the history say?",
+    "It has no line for this. So the step is open, and the worker waits here for the real yes.",
     "At each finished step, it gets the saved result from the server, and the step does not run again.",
-    "This is called replay.",
-    "We ran this test thirty times. In two of them, the model only asked a question and paid nothing.",
-    "In the other twenty-eight, the new worker did not ask the model again before the decision.",
+    "This is called replay."
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 0.4,
+    "4": 0.4,
+    "5": 0.4,
+    "6": 1.6,
+    "7": 0.8,
+    "9": 0.8
+   }
+  },
+  {
+   "title": "Thirty runs with a crash",
+   "picture": "Thirty small squares, one for each run. Two are grey: only a question. Twenty-eight are green: zero new questions to the model before the decision.",
+   "lines": [
+    "We ran this test thirty times. In seven of them, the model only asked a question and paid nothing.",
+    "In the other twenty-three, the new worker did not ask the model again before the decision.",
     "This is important, because a model can give another answer the second time."
    ]
   },
   {
    "title": "The same way each time",
-   "picture": "The history and the changed code side by side, and the real error.",
+   "picture": "The history and the changed code side by side. Line 1 of the history: call_llm. The first step of the new code: run_tool. The two do not match (red), and the real error comes.",
    "lines": [
     "Replay has one condition: the code must take the same way each time.",
     "We broke this on purpose: a run waited, and we added a new first step to the code.",
+    "Line one of the history says: ask the model. But the new code first wants to run a tool.",
+    "If the code takes line one all the same, the tool step gets the answer of the model.",
+    "All later lines are then one step wrong too.",
     "Temporal compared the code with the history, and the worker stopped with an error.",
     "It paid nothing, and with the old code, the same run went on.",
-    "So give new code only to new runs.",
+    "So give new code only to new runs."
+   ],
+   "more": {
+    "3": 0.7,
+    "4": 0.6,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "The clock can change the way",
+   "picture": "One line of code: before 18:00 pay today, else pay tomorrow. Two clocks: 17:59 leads to today, 18:05 to tomorrow. The history has the line for today (red). Then the clock of Temporal shows 17:59 in both runs (green). Small note: example.",
+   "lines": [
+    "The code can also change its way alone, with no new line from Nina.",
+    "Say that it asks the clock: before six in the evening pay today, and after six pay tomorrow.",
+    "The first run asks one minute before six. So it goes the way of today.",
+    "Then the worker stops, and the replay asks again at five minutes past six. Which way comes now?",
+    "The way of tomorrow. But the history has the step of today, so the two do not match.",
+    "The clock of Temporal is different: in a replay, it gives the time of the first run again.",
     "The clock and random numbers also change the way, so take both from Temporal."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.8,
+    "6": 0.6
+   }
   },
   {
    "title": "The open step",
@@ -200,15 +335,45 @@
    ]
   },
   {
-   "title": "When the model is down",
-   "picture": "The tries of one step on a line of time, with longer and longer waits.",
+   "title": "Why each wait gets longer",
+   "picture": "A line of time of one minute. First try: sixty small marks, one each second, and with 100 runs the counter shows 6,000. Then only five marks, at 2, 6, 14, 30 and 60 seconds, and the counter shows 500.",
    "lines": [
     "Sometimes the worker is fine, but the model server is down.",
+    "The simplest cure is one new try each second. In one minute, that is sixty tries.",
+    "But if one hundred runs wait, the server gets six thousand requests, just when it starts again.",
+    "So Temporal makes each wait two times as long as the wait before.",
     "Then Temporal tries the step again: after two seconds, then four, eight, sixteen, and then thirty.",
-    "In our test, the worker reached the model again after about a minute, and the same run went on.",
+    "Add the waits. Two and four are six, and eight more is fourteen.",
+    "Sixteen more is thirty. The next wait has a limit of thirty seconds, so the sum is sixty.",
+    "So it makes five tries in the first minute, and not sixty.",
+    "For one hundred runs, that is five hundred requests."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.8,
+    "5": 0.6,
+    "6": 0.4,
+    "7": 0.9,
+    "8": 0.5
+   }
+  },
+  {
+   "title": "Why the wait stops at thirty seconds",
+   "picture": "The waits as bars. With no limit: 32, 64, 128, 256 seconds. The server is back, and the run still waits (red). With the limit: 30, 30, 30. Then the real test: try 7 reaches the model.",
+   "lines": [
+    "Why does the wait not grow for ever?",
+    "With no limit, the next waits are about one minute, two minutes, and four minutes.",
+    "The server can be back for a long time, and the run still waits.",
+    "So Nina sets a limit: no wait is longer than thirty seconds.",
+    "In our test, try seven reached the model after a minute and a half, and the same run went on.",
     "A request with a mistake does not get better with time, so her code stops it at once.",
     "And she switches off the retries in the model library, or each try here becomes three calls there."
-   ]
+   ],
+   "more": {
+    "1": 0.8,
+    "3": 0.6,
+    "4": 0.5
+   }
   },
   {
    "title": "The full job: from issue to deploy",
@@ -268,36 +433,51 @@
   ],
   "job": [
    2,
-   6,
-   8,
+   7,
    12,
-   15
+   18,
+   22
   ],
   "when": [
-   16
+   23
   ],
   "dos": [
-   17
+   24
   ],
   "where": [
-   6,
    7,
-   8
+   8,
+   12
   ],
   "hard": {
    "where the finished steps are": [
-    3,
-    6
+    5,
+    6,
+    7
    ],
-   "replay": [
+   "an activity, a workflow, a worker": [
     8,
     9,
     10
    ],
+   "replay": [
+    12,
+    13,
+    14
+   ],
+   "the same way each time": [
+    15,
+    16
+   ],
    "the open step runs two times": [
-    11,
-    12
+    17,
+    18
+   ],
+   "why the wait gets longer and then stops": [
+    20,
+    21
    ]
   }
- }
+ },
+ "terminal": "zsh"
 }
