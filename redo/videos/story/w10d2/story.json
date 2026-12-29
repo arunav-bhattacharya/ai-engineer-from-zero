@@ -24,11 +24,13 @@
   ]
  ],
  "limits": [
-  "A bag cannot talk to the officer, but a message can talk to a guard model. Step 13 says it.",
+  "A bag cannot talk to the officer, but a message can talk to a guard model. Step 15 says it.",
   "The checks at the tool and of the answer have no partner at the airport. They are shown as software.",
-  "The bank, the payment and the customers are examples. The counts and times come from runs of small models on our computer."
+  "The bank, the payment and the customers are examples. The counts and times come from runs of small models on our computer.",
+  "The day with 1,000 messages and 10 bad ones, and the units of time, are examples (labs/w10/guard_count.py). The shares 11 of 30 and 4 of 30 are the real test. Half of its fair messages are difficult on purpose, and the rules stopped only such ones.",
+  "The real time for each fair message, large model alone and the row: 256 and 138, 248 and 127 milliseconds in two runs. In the third run, one slow call made it 285 and 222."
  ],
- "poster": "5.9",
+ "poster": "6.9",
  "fine": [
   "meaning",
   "morning",
@@ -43,41 +45,47 @@
  },
  "view": {
   "analogy": [
-   3,
-   4
+   4,
+   5
   ],
   "job": [
-   10,
-   11
+   12,
+   13
   ],
   "when": [
-   14
+   16
   ],
   "dos": [
-   15
+   17
   ],
   "where": [
    2,
-   7,
-   8,
-   9
+   9,
+   10,
+   11
   ],
   "hard": {
    "why a word list stops the wrong person": [
     1,
     2
    ],
+   "what a small share does on a normal day": [
+    3
+   ],
    "why cheap checks come first": [
-    5,
-    6
+    6,
+    7
+   ],
+   "when a second model saves time": [
+    8
    ],
    "why no filter can protect the data of a person": [
-    7,
-    13
+    9,
+    15
    ],
    "how to find the rule that stops good people": [
-    10,
-    11
+    12,
+    13
    ]
   },
   "open": [
@@ -114,6 +122,29 @@
     "Of the fair ones, they stop four.",
     "So a check makes two kinds of mistakes: it misses a bad message, or it stops a good one."
    ]
+  },
+  {
+   "title": "What the rules do on a normal day",
+   "picture": "A field of 1,000 small dots, ten of them dark: the bad messages. The rules stop 4 of the ten, and then 132 of the fair ones, which turn to clay. At the end two columns: 4 right stops and 132 wrong ones. Small note: example day, with the shares of the test.",
+   "lines": [
+    "Four of thirty sounds small. But what does this do on a normal day?",
+    "Say that one thousand messages come, and only ten of them are bad. Most customers are honest.",
+    "In the test, the rules found eleven of thirty bad ones.",
+    "Ten is a third of thirty, and a third of eleven is almost four. So of the ten bad messages, they find about four.",
+    "Now the fair ones. Nine hundred ninety messages are thirty-three groups of thirty.",
+    "In each group, the rules stop four. How many good customers is that?",
+    "Thirty-three times four is one hundred thirty-two.",
+    "So for four right stops, the chat refuses one hundred thirty-two good customers.",
+    "The test has many difficult messages, so a real day can be better. But count it in this way.",
+    "A small share of a very large group is still many people."
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.6,
+    "6": 1.6,
+    "7": 1.0,
+    "8": 0.9
+   }
   },
   {
    "title": "At the airport",
@@ -155,9 +186,33 @@
     "So behind the code, a small model reads the meaning of each message.",
     "It also makes mistakes: it stopped three of the thirty fair messages.",
     "So a larger model looks at these three, and it lets two of them go on.",
-    "This takes about half the time of a large model that reads each fair message.",
     "And of the thirty bad messages, the two models still stop twenty-eight."
    ]
+  },
+  {
+   "title": "When does the second model save time?",
+   "picture": "Bars of units. Large model alone: 30 x 2 = 60. In a row: 30 x 1 = 30, then 3 x 2 = 6 behind it, together 36. Then the number of stopped messages goes from 3 to 20: 30 + 40 = 70, longer than 60 (red). At the end the real time for each fair message: 0.25 and 0.13 seconds.",
+   "lines": [
+    "Is this row really faster than the large model alone? Calculate it for the thirty fair messages.",
+    "Say that the small model needs one unit of time for a message, and the large one needs two.",
+    "First, only the large model. It reads all thirty, and thirty times two is sixty.",
+    "Now the row. The small model reads all thirty, and thirty times one is thirty.",
+    "Then the large one reads only the three that stopped. Three times two is six.",
+    "Thirty plus six is thirty-six, and not sixty.",
+    "In two of our three real runs, the row needed only a little more than half the time.",
+    "Now say that the small model stops twenty of the thirty. What do you get?",
+    "Thirty plus forty is seventy. Now the row is slower than the large model alone.",
+    "So the row saves time only if the first model stops few messages."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.6,
+    "5": 0.5,
+    "6": 0.8,
+    "7": 0.6,
+    "8": 1.6,
+    "9": 1.0
+   }
   },
   {
    "title": "Who asks for this payment?",
@@ -172,11 +227,11 @@
   },
   {
    "title": "Wait for the check",
-   "picture": "Two time lines. In the first one, the check and the model start together, and the bill is paid before the stop. In the second one, the check comes first.",
+   "picture": "Two time lines. In the first one, the check and the model start together, and the bill is paid before the stop. In the second one, the check comes first. The app is the chat of the bank, as in all other steps.",
    "lines": [
     "Some libraries start the check and the model at the same time, because this is faster.",
     "In the library of OpenAI, this is the normal setting.",
-    "We tried this order in a bill app, with a message that asks for a payment with no approval.",
+    "We tried this order too. A message asks the chat for a payment with no approval.",
     "In ten of twenty runs, the bill was paid before the check said stop.",
     "With the check first, no bill was paid. So wait for the check before money moves."
    ]
@@ -217,13 +272,13 @@
    ]
   },
   {
-   "title": "An order looks like a card",
-   "picture": "An order number with sixteen digits hits the card check. A second rule tells it apart from a card.",
+   "title": "A transfer number looks like a card",
+   "picture": "The number of a transfer with sixteen digits, 1234 5678 9012 3456, hits the card check. A second rule tells it apart from a card.",
    "lines": [
     "A check in code can also be wrong.",
-    "A customer types an order number with sixteen digits, and asks where the order is.",
+    "A customer types the sixteen digits of a transfer, and asks where the money is.",
     "The check takes it for a card number, and it stops a good question.",
-    "Real card numbers follow a special rule, and most order numbers do not. Code can test it.",
+    "Real card numbers follow a special rule, and most other numbers do not. Code can test it.",
     "But first, somebody must see the mistake. So keep each good question that stops, as a test."
    ]
   },
@@ -277,5 +332,6 @@
     "Change this rule, and count again."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
