@@ -29,7 +29,7 @@
   // A step with typed lines gives its drawing through k.typed(drawing, number of its sentences)
   var Q = [];
   t.typ = function (id, x, y, w, s, o, at, ms) {
-    if (!LINES[s]) { miss(s); return ''; } var head = /^\$ /.test(s), raw = s.replace(/^\$ /, ''), pre = head ? (k.dir ? 4 + k.dir.length : 3) : raw.search(/\S/), n = raw.trim().length, cx = x + 12 + 12 * pre;
+    if (!LINES[s]) { miss(s); return ''; } var head = /^\$ /.test(s), raw = s.replace(/^\$ /, ''), pre = head ? (k.dir ? 4 + k.dir.length : 3) : raw.search(/\S/), n = raw.trim().replace(/&(lt|gt|amp|quot);/g, ' ').length, cx = x + 12 + 12 * pre;
     Q.push({ id: id, on: o.on, at: at, n: n, ms: ms || 45, hold: /\\$/.test(raw) ? 20 : 260 });      // hold: the cursor stays for a moment, but not when the command goes on in the next line
     return k.part(cmd(x, y, w, head ? PROMPT() : '') + '<clipPath id="' + id + 'c"><rect class="own" id="' + id + '" x="' + cx + '" y="' + (y - 18) + '" width="' + (12 * n + 4) + '" height="36"/></clipPath><g clip-path="url(#' + id + 'c)"><text class="mono term" xml:space="preserve" x="' + cx + '" y="' + (y + 7) + '">' + LINES[s].replace(/^ +/, '') + '</text></g><rect class="own" id="' + id + 'k" x="' + (cx + 1) + '" y="' + (y - 12) + '" width="10" height="24" fill="#E9EBEE" opacity="0"/>', Object.assign({ cls: 'code dark' }, o));
   };

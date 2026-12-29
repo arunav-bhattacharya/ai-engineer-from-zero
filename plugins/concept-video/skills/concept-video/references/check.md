@@ -130,8 +130,23 @@ A record that says "right, 0, 0, all ticked" for every film is a sign that nobod
 
 > You are the last person who looks at these films before they are made: LIST. Read `references/check.md` and `references/signs.md` of the skill concept-video first. For each film: `slides`, read every sheet, the seven points, repair, the record. Be strict, look at every picture, believe no earlier report. Change only `signs.txt`, `scenes*.js` and `parts*.js` of your films, never the words of `story.json`, the engine or the shared files. No render, no voice, no git. Two films at a time at most; what takes longer than two minutes goes into the background. Report one line for each film, then the sentences that need new words, in full, then faults of the tools.
 
+## Ask the checker for more than faults
+
+Four questions gave the best sentences of the round of 28 December 2026 (91 films with new words). Put them into the brief:
+
+1. **Calculate each number by hand**, also the ones that look simple. Would a viewer who counts the tiles, the columns or the tokens find another number?
+2. **Does the film say why each operation is done, before it is done?** If not: the old and the new sentence.
+3. **Where has a beginner the most trouble?** Name three places. For each one, the drawing shows the reason, or the voice gets a better sentence.
+4. **Which neighbour films use the same thing?** The same thing has the same name and the same number there (one film said 125 tokens for the rules, the next one 110; both were wrong).
+
+A count needs a saved output. If there is none, make the run again and save it, or the sentence goes out. Small models give other counts from run to run, so say "about", or name the range.
+
 ## Traps of the last rounds
 
+- **A changed sentence can empty a full step.** A thing that waits for a word that is not in the sentence any more never comes (`2, '@token'`, and the sentence has "tokens"). After each changed sentence, read the line `[err]` of `check`, and look at the slides of the step.
+- **A glass or a large plate that comes when other things already stand there comes from behind** (z minus). From the front (z plus 420), its back wall hid its own content for 0.4 seconds. When it goes, it goes back and fades; it does not fly up over a label and the title. A still picture never shows this: look with `motion`, and look at the finished film.
+- **Terminal lines "as the tool writes them" were wrong again and again.** Each command runs for real, or it stands without its output and says "shortened" or "output not shown".
+- **After the render, look at the finished film one more time:** short rows of pictures at each fast change, and the picture at the end of each new sentence. This found four faults that all checks before had passed. `render N` films only the repaired step.
 - **A font change is a change of all films.** Look at each code text, not at some slides: on 27 December 2026 the plain "a" of Maple Mono Normal was missing only in lines whose letters stand nearer, and he saw it on the first page.
 - **The frame check can take a movement for a flash** (a list that moves up by one line). Look at the frames one by one. When nothing is wrong, write the place into the list of known places. Do not film it again: it fails each time.
 - **A check that waits for the network has no end of its own.** Give each check a time limit and one more try, or one page holds all the others.

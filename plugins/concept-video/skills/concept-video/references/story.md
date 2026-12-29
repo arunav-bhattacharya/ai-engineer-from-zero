@@ -73,6 +73,23 @@ A definition tells the viewer what a thing is. He wants to see why it must exist
 
 Test: take one part out of the explanation. If nothing breaks, the film did not say why the part exists.
 
+**A calculation is an explanation too.** [Owner, 28 December 2026, about a film that had the right numbers] "The number calculation is still a bit rushed and little difficult to follow for some one new." "Why we are multiplying and calculating the score ... it all sounds more superficial, than actually understanding it ground up." "Don't worry about the length of the video ... They should be able to reason about the concept."
+
+- **The question comes before the operation.** The viewer hears why he multiplies, adds, divides or rounds, and then the operation. Each one has its reason:
+
+| Only the operation | With its reason |
+|---|---|
+| "One thousand divided by twenty-eight is thirty-five point seven." | "How many squares fit into one row? Divide its length by the side of a square: ..." |
+| "Multiply the two lists place by place." | "Each weight says how much its number counts. So multiply the two lists place by place." |
+| "Then add these four numbers." | "All four numbers together make one output, so add them." |
+| "Round it." | "The file keeps only whole numbers, so round it." |
+| "The point moves up again." | "They cost twice as much, so you need twice as many messages. The point moves up again." |
+
+- **Numbers for the head:** 1 is yes, 0 is no, one row of four, one hundred messages. The large real number comes after the small one, with the same steps.
+- **The result is a "?" first.** The viewer gets a moment to calculate it, then the number comes at its word.
+- **A result that surprises gets its cause.** "Does it move twelve now? No. Good luck and bad luck partly cancel, so it moves only about six."
+- **Length is free.** A film of 15 minutes that he understands is better than one of 8 that he must believe.
+
 | A definition | From first principles |
 |---|---|
 | "Each token has a query, a key and a value" | Compare what each word is: "it" finds itself and "was", not "card". What a word is and what it looks for are two facts, so it needs two lists. What it gives is a third one |
