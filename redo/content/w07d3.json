@@ -1,7 +1,7 @@
 {
  "id": "w07d3",
  "title": "Building a test set",
- "minutes": 45,
+ "minutes": 55,
  "goal": "By the end, you can turn a real failure into a test case, divide your cases into three sets, and give a score its margin.",
  "guess": {
   "q": "You run 200 cases and 6 fail, so the failure rate is 3%. Your target is under 5% failures. Did you show it?",
@@ -45,7 +45,7 @@
   },
   {
    "term": "Confidence interval",
-   "plain": "The range where the true rate probably lies, for the number of cases that you ran."
+   "plain": "The range where the true rate probably lies. More cases make it narrower."
   },
   {
    "term": "Twin case",
@@ -72,7 +72,7 @@
     1,
     3
    ],
-   "still": "3.98",
+   "still": "3.97",
    "try": {
     "title": "Change one detail, and ask again",
     "minutes": 3,
@@ -88,7 +88,7 @@
   {
    "h": "Three sets, three jobs",
    "q": "The bot knows only its twenty questions. How do you see that before a student does?",
-   "body": "Put your cases into three sets, and give each set one job:\n\n| Set | Its job | What you look at |\n|---|---|---|\n| Repair set | Change the bot | Each wrong answer |\n| Choice set | Choose between two versions | Only the score |\n| Holdout | Check the bot before a release | One result, on questions that nobody practiced |\n\nIn your project, a set is one file. The labs have two of them:\n\n1. `evals/testset.jsonl` is the repair set.\n2. `evals/holdout.jsonl` is the holdout. Put about a fifth of your cases into it now, before you repair anything.\n\nWhen you compare two versions, make a third file for the choice set. Let the script print only its score, and not the wrong answers. Then nobody reads them by accident.\n\nThe cases that you practice on cannot prove that you are ready.",
+   "body": "Put your cases into three sets, and give each set one job:\n\n| Set | Its job | What you look at |\n|---|---|---|\n| Repair set | Change the bot | Each wrong answer |\n| Choice set | Choose between two versions | Only the score |\n| Holdout | Check the bot before a release | One result, on questions that nobody practiced |\n\nIn your project, a set is one file. The labs have two of them:\n\n1. `evals/testset.jsonl` is the repair set.\n2. `evals/holdout.jsonl` is the holdout. Put about a fifth of your cases into it now, before you repair anything.\n\nWhen you compare two versions, make a third file for the choice set. Let the script print only its score, and not the wrong answers. Then nobody reads them by accident.\n\n**Why not use the choice set as the last test too?** Because you chose with it. Take ten versions of a bot that are all equally good. Each one is really right for 15 of 20 questions. We made this example up, so we know the truth.\n\nNow all ten take the choice set. Luck moves their scores a little: one version gets 14, another one 16. The luckiest one often gets 18, so you choose it. How often? The chance that one version gets 18 or more is about 9 of 100. So it stays below 18 with a chance of 0.91. For all ten to stay below, multiply 0.91 ten times:\n\n```text\none stays below 18       0.91\nall ten stay below 18    0.39\none or more get there    0.61\n```\n\nThe last number is 1 − 0.39. So in about 6 of 10 tests, the winner has 18 or more. Give this winner 20 new questions, and expect 15 again. The version was never better, only its luck was. The score that chose the winner is too good, so the last check needs questions that had no part in the choice. This is the holdout.\n\nThe cases that you practice on cannot prove that you are ready.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -98,10 +98,22 @@
    ],
    "steps": [
     4,
-    6
+    7
    ],
-   "still": "6.98",
-   "next": "A question alone is not a test. What do you write down?"
+   "still": "7.97",
+   "next": "A question alone is not a test. What do you write down?",
+   "try": {
+    "title": "Two versions in place of ten",
+    "minutes": 5,
+    "steps": [
+     "Copy `luck_steps.py` from The code, and save it as `w07/luck_steps.py`. It needs no model.",
+     "Run `uv run python w07/luck_steps.py`, and read the last line.",
+     "Now you compare only two equal versions. On paper, calculate the chance that the better score is 18 or more: 1 − 0.91 × 0.91.",
+     "In the last line of the program, change `best_of(10, 18)` to `best_of(2, 18)`. Run it again.",
+     "Put the 10 back."
+    ],
+    "expect": "First, the last line ends with `62% of the tests`. By hand you get 61%, because 0.91 is rounded. For two versions, 0.91 × 0.91 = 0.83, and 1 − 0.83 = 0.17. The program prints `17% of the tests` (the words \"Ten equal versions\" stay in the line). The more versions you compare, the more the best score flatters its version."
+   }
   },
   {
    "h": "What one case holds",
@@ -120,10 +132,10 @@
     }
    ],
    "steps": [
-    7,
-    9
+    8,
+    10
    ],
-   "still": "8.98",
+   "still": "10.97",
    "try": {
     "title": "Write the first four cases",
     "minutes": 4,
@@ -164,10 +176,10 @@
     }
    ],
    "steps": [
-    10,
-    10
+    11,
+    11
    ],
-   "still": "10.98",
+   "still": "11.97",
    "try": {
     "title": "Turn fail notes into cases, then draft more",
     "minutes": 8,
@@ -192,7 +204,7 @@
   {
    "h": "From the issue to the repair",
    "q": "The new case is in the repair set. How do you get from the issue to a repair?",
-   "body": "Run the new case before you repair anything. If it does not fail, the test does not see the fault. This is the real output with the old prompt:\n\n```\n$ uv run python run_tests.py\n20 of 21 right\nFAIL late-sunday\n  must include: 65\n  bot: You will receive 45 points for your\n  report.\n```\n\nThen change the text that the bot reads, not the one answer. The course page had this rule in one sentence:\n\n`A late report loses 10 points for each day that begins after the due time: a new day begins each day at 5 pm.`\n\nA small model must calculate the days here. In the new text, it only finds the right line. This is one of them:\n\n`A report sent on Sunday, morning or afternoon until 5 pm: minus 20 points.`\n\nThen the special lines go out of the prompt, and both versions run on both sets:\n\n| Version | Repair set | Choice set |\n|---|---|---|\n| Nine special lines | 20 of 21 | 15 of 20 |\n| Clear rule | 19 of 21 | 19 of 20 |\n\nThe repair set alone gives the wrong winner. Do the same in your project:\n\n1. Paste the user's question into a new case, and run the set. See it fail.\n2. Look for the cause in the text, the prompt or the search.\n3. Repair the cause, and run the whole set, not only the new case.\n\nSome limits of this example. The clear version also has a list for the exam rules, and a short instruction: compare or calculate first, then answer. An earlier version of the clear rule ran on the choice set before, so this set was a little less new. And one old case, a report sent on Monday at 9 am, was right in our first run and wrong in the next one. Even temperature 0 does not promise the same answer.",
+   "body": "Run the new case before you repair anything. If it does not fail, the test does not see the fault. This is the real output with the old prompt. The script `run_tests.py` belongs to the example project of Zoe, and it is not a file of your labs. You write your own runner, `evals/run_evals.py`, in w07d7.\n\n```\n$ uv run python run_tests.py\n20 of 21 right\nFAIL late-sunday\n  must include: 65\n  bot: You will receive 45 points for your\n  report.\n```\n\nThen change the text that the bot reads, not the one answer. The course page had this rule in one sentence:\n\n`A late report loses 10 points for each day that begins after the due time: a new day begins each day at 5 pm.`\n\nA small model must calculate the days here. In the new text, it only finds the right line. This is one of them:\n\n`A report sent on Sunday, morning or afternoon until 5 pm: minus 20 points.`\n\nThen the special lines go out of the prompt, and both versions run on both sets:\n\n| Version | Repair set | Choice set |\n|---|---|---|\n| Nine special lines | 20 of 21 | 15 of 20 |\n| Clear rule | 19 of 21 | 19 of 20 |\n\nThe repair set alone gives the wrong winner. Do the same in your project:\n\n1. Paste the user's question into a new case. Ask your bot this question with `evals/bot.py`, and see that the answer does not have the fact.\n2. Look for the cause in the text, the prompt or the search.\n3. Repair the cause. When you have your runner, run the whole set, not only the new case.\n\nSome limits of this example. The clear version also has a list for the exam rules, and a short instruction: compare or calculate first, then answer. An earlier version of the clear rule ran on the choice set before, so this set was a little less new. And one old case, a report sent on Monday at 9 am, was right in our first run and wrong in the next one. Even temperature 0 does not promise the same answer.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -201,16 +213,16 @@
     }
    ],
    "steps": [
-    11,
-    13
+    12,
+    14
    ],
-   "still": "13.98",
+   "still": "14.97",
    "next": "One version has a better score. Is the difference real?"
   },
   {
    "h": "Better, or only lucky?",
    "q": "One version has a better score. Is the difference real?",
-   "body": "A better score can be luck. A confidence interval is the range where the true rate probably lies. If you repeat the test with new questions many times, about 95 of 100 such intervals hold the true rate. The margin of error is half its width.\n\nA quick formula gives it: margin ≈ 2 × √(rate × (1 − rate) ÷ cases). The version with the special lines has 15 of 20 on the choice set, and that is 0.75. So the margin is 2 × √(0.75 × 0.25 ÷ 20) = 0.19, or 19 points. The true rate probably lies between 56% and 94%. For the clear rule, 95% gives 85% to 100%. Both ranges hold the values from 85% to 94%, so 20 cases cannot name a winner. We asked both versions 60 more questions:\n\n| Version | 20 cases | 80 cases |\n|---|---|---|\n| Nine special lines | 15, or 75% ± 19 points | 57, or 71% ± 10 points |\n| Clear rule | 19, or 95% ± 10 points | 75, or 94% ± 5 points |\n\nWith 80 cases, the lowest value of the clear rule is above the highest value of the other one. The number of cases sits under a square root, so 4 times the cases only halves the margin.\n\n[Eugene Yan](https://eugeneyan.com/writing/product-evals/) gives a case with a target. A test with 200 samples has a 3% defect rate, and its 95% interval is about 0.6% to 5.4%. That range crosses 5%, so you cannot claim that you are under a 5% target.\n\nStart small and grow. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) suggests 20 to 50 tasks to start, because early changes have big effects. The set that runs in CI (continuous integration, the automatic test run on every change) often grows to 100 cases or more.\n\nThe holdout came last, and the clear rule had 18 of 20 there. The choice set gave 19, so the two scores agree. The table shows how to read the holdout:\n\n| Choice set | Holdout | What it means |\n|---|---|---|\n| 19 of 20 | 18 of 20 | Release it |\n| 19 of 20 | 12 of 20 | Do not release it. The repairs fit only known questions |\n\nThe second line has example numbers.\n\nIn the pull request, put these things together: the new case, the changed text, and the scores of both versions. Write `Closes #8` in the description. Then [GitHub closes the issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue) when the pull request is merged into the default branch.",
+   "body": "A better score can be luck, because 20 other questions give another score. The clear rule has 19 of 20, and the special lines have 15. Is that enough?\n\n**How far does luck move a score?** Start with a bot whose quality you know. It is really right for three of four questions. In 20 questions, you expect 20 × 0.75 = 15 right answers. But one set of 20 has a few more easy questions, and another set has a few more hard ones. So you get 15, then 17, then 13. In 98 of 100 tests, the count is between 11 and 19. The bot did not change. Only luck moved the count, by about 4.\n\nA formula gives this number: 2 × √(cases × rate × (1 − rate)).\n\n```text\n20 × 0.75 × 0.25 = 3.75\n√3.75            = 1.94\n2 × 1.94         = 3.9 cases\n```\n\nWhy rate × (1 − rate)? A bot that is always right has the rate 1, so the product is 1 × 0 = 0. Luck cannot move its score. At a rate of 0.5, the product is the largest, and so is the luck. The 2 is a rounded 1.96. With it, about 95 of 100 tests stay inside. A count is a whole number, so 11 to 19 is a little wider than 3.9 up and down. That is why the count above says 98.\n\n**From a score to a range.** With your own bot, you have the opposite problem. You see 15 of 20, and you do not know the real quality. It can be a weaker bot with good luck, or a better bot with bad luck. So give the score the same room on both sides:\n\n```text\nscore    15 ÷ 20  = 75%\nluck     3.9 ÷ 20 = 19%\nlowest   75 − 19  = 56%\nhighest  75 + 19  = 94%\n```\n\nThis range is the confidence interval, and the 19 points are the margin of error. If you repeat the test with new questions many times, about 95 of 100 such ranges hold the true rate.\n\nFor the clear rule, the same calculation gives 85% to 100%. The quick formula is only rough near 100%: here it gives 105% as the highest value, so we stop at 100%. Both ranges hold the values from 85% to 94%. A bot that is right in 90% fits both scores, so 20 cases cannot name a winner.\n\n**Why four times the cases give half the range.** Take 80 questions as four groups of 20. In each group, luck is about 4 cases, up or down. The simplest guess is 4 × 4 = 16. But for 16, all four groups need good luck at the same time. Write + for good luck and − for bad luck. There are 2 × 2 × 2 × 2 = 16 possible ways:\n\n| Groups with good luck | Ways | Sum |\n|---|---|---|\n| 4 | 1 | +16 |\n| 3 | 4 | +8 |\n| 2 | 6 | 0 |\n| 1 | 4 | −8 |\n| 0 | 1 | −16 |\n\nIn 14 of the 16 ways, some good luck and bad luck cancel. Then the sum is 8 at most, up or down. The formula also gives about 8: 80 × 0.75 × 0.25 = 15, and 2 × √15 = 7.7. Now compare the shares:\n\n```text\n 4 of 20 = 20%\n 8 of 80 = 10%\n```\n\nThe luck in cases doubles, but the number of cases is four times as large. So its share is half. For 5%, you need four times 80: 320 cases.\n\n**80 cases decide.** We asked both versions 60 more questions:\n\n| Version | 20 cases | 80 cases |\n|---|---|---|\n| Special lines | 15: 75% ± 19 | 57: 71% ± 10 |\n| Clear rule | 19: 95% ± 10 | 75: 94% ± 5 |\n\nThe number after ± is the margin in points. With 80 cases, the lowest value of the clear rule is above the highest value of the other one. The ranges do not touch, so the choice is safe.\n\n[Eugene Yan](https://eugeneyan.com/writing/product-evals/) gives a case with a target. A test with 200 samples has a 3% defect rate, and its 95% interval is about 0.6% to 5.4%. That range crosses 5%, so you cannot claim that you are under a 5% target.\n\nStart small and grow. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) suggests 20 to 50 tasks to start, because early changes have big effects. The set that runs in CI (continuous integration, the automatic test run on every change) often grows to 100 cases or more.\n\nThe holdout came last, and the clear rule had 18 of 20 there. The choice set gave 19, so the two scores agree. The table shows how to read the holdout:\n\n| Choice set | Holdout | What it means |\n|---|---|---|\n| 19 of 20 | 18 of 20 | Release it |\n| 19 of 20 | 12 of 20 | Do not release it. The repairs fit only known questions |\n\nThe second line has example numbers.\n\nIn the pull request, put these things together: the new case, the changed text, and the scores of both versions. Write `Closes #8` in the description. Then [GitHub closes the issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue) when the pull request is merged into the default branch.",
    "refs": [
     {
      "title": "Product evals in three simple steps (Eugene Yan)",
@@ -229,19 +241,20 @@
     }
    ],
    "steps": [
-    14,
-    15
+    15,
+    19
    ],
-   "still": "15.98",
+   "still": "19.97",
    "try": {
-    "title": "Measure the error bars",
-    "minutes": 2,
+    "title": "Calculate a margin on paper first",
+    "minutes": 5,
     "steps": [
-     "Save `w07/margin.py` from the box below, and run `uv run python w07/margin.py`. It uses a pass rate of 80%.",
-     "Set `P = 0.75`, the rate of the special lines. Does the margin for 20 cases match the text?",
-     "Set `P = 0.95`, and run it again. Do the margins grow or shrink?"
+     "A bot has 10 of 20 right, so its rate is 0.5. On paper, calculate the margin in cases, 2 × √(20 × 0.5 × 0.5), and then as a share of 20.",
+     "Save `w07/margin.py` from the box below. Change `P = 0.8` to `P = 0.5`, and run `uv run python w07/margin.py`. Compare the first line with your paper.",
+     "Set `P = 0.95`, and run it again. Do the margins grow or shrink?",
+     "Set `P` back to 0.8."
     ],
-    "expect": "`20 cases at 80%: +/- 18%`, down to `400 cases at 80%: +/- 4%`, then `3% of 200: about 0.6% to 5.4%`. At 75%, 20 cases give `+/- 19%`. At 95%, every margin is smaller, such as `+/- 10%` for 20 cases, because rates near 0% or 100% vary less.",
+    "expect": "On paper: √5 = 2.24, and 2 × 2.24 = 4.5 cases. 4.5 ÷ 20 = 22%, so the range is 28% to 72%. The program prints `20 cases at 50%: +/- 22%`. At 95%, every margin is smaller, such as `+/- 10%` for 20 cases, because rates near 0% or 100% vary less. The last line is always `3% of 200: about 0.6% to 5.4%`. It belongs to the case of Eugene Yan in the text.",
     "code": {
      "lang": "python",
      "title": "w07/margin.py",
@@ -263,10 +276,10 @@
     }
    ],
    "steps": [
-    16,
-    16
+    20,
+    20
    ],
-   "still": "16.98",
+   "still": "20.97",
    "next": "A test set can also fool you. How do you keep it honest?"
   },
   {
@@ -286,10 +299,10 @@
     }
    ],
    "steps": [
-    17,
-    18
+    21,
+    22
    ],
-   "still": "17.98",
+   "still": "22.97",
    "try": {
     "title": "Break the test set on purpose",
     "minutes": 3,
@@ -339,6 +352,12 @@
  },
  "code": [
   {
+   "lang": "python",
+   "title": "w07/luck_steps.py",
+   "src": "# w07/luck_steps.py\n\"\"\"How far does luck move a test score? The bot is really right for three of four questions.\nRun: uv run python w07/luck_steps.py\n\"\"\"\nimport math\n\n\ndef margin_cases(rate, cases):\n    \"\"\"The number of cases that luck moves the count, up or down (95 of 100 tests).\"\"\"\n    return 1.96 * math.sqrt(cases * rate * (1 - rate))\n\n\ndef score_range(right, cases):\n    \"\"\"The lowest and the highest rate that fit this score. The same formula as w07/margin.py.\"\"\"\n    rate = right / cases\n    margin = margin_cases(rate, cases) / cases\n    return max(0, rate - margin), min(1, rate + margin)\n\n\ndef chance(low, high, cases, rate=0.75):\n    \"\"\"The chance for low to high right answers.\"\"\"\n    return sum(math.comb(cases, k) * rate**k * (1 - rate) ** (cases - k) for k in range(low, high + 1))\n\n\ndef best_of(versions, at_least, cases=20, rate=0.75):\n    \"\"\"All versions are equally good. The chance that the luckiest one gets at_least right answers.\"\"\"\n    return 1 - (1 - chance(at_least, cases, cases, rate)) ** versions\n\n\nif __name__ == \"__main__\":\n    print(f\"20 questions, 11 to 19 right: {chance(11, 19, 20):.0%} of the tests\")\n    for cases in (20, 80, 320):\n        luck = margin_cases(0.75, cases)\n        print(f\"{cases:3} questions: expected {cases * 0.75:.0f}, luck moves it by {luck:4.1f} = {luck / cases:.0%}\")\n    print(\"\\nScore       range\")\n    for right, cases in ((15, 20), (19, 20), (57, 80), (75, 80)):\n        low, high = score_range(right, cases)\n        print(f\"{right:2} of {cases}   {low:.0%} to {high:.0%}\")\n    print(f\"\\nTen equal versions, the best one has 18 or more of 20: {best_of(10, 18):.0%} of the tests\")\n",
+   "run": "uv run python w07/luck_steps.py"
+  },
+  {
    "lang": "json",
    "title": "evals/testset.jsonl",
    "src": "{\"id\": \"late-fee\", \"question\": \"how much is the late fee\", \"type\": \"answer\", \"must_include\": [\"$30\"], \"expected_sources\": [\"late-fees.md > Fee amount\"], \"tags\": [\"fees\", \"golden\"]}\n{\"id\": \"cutoff-9pm\", \"question\": \"I paid at 9 pm Eastern on my due date. Is that late?\", \"type\": \"answer\", \"must_include\": [\"8 pm|8:00 pm|8 p.m.\", \"next business day\"], \"expected_sources\": [\"cutoff-times.md > After the cutoff\", \"cutoff-times.md > On-time rule\"], \"tags\": [\"cutoff\", \"golden\", \"multi-chunk\"]}\n{\"id\": \"credit-update\", \"question\": \"paid my bill but available credit hasnt changed\", \"type\": \"answer\", \"must_include\": [\"3 business days|three business days\"], \"expected_sources\": [\"cutoff-times.md > Available credit\"], \"tags\": [\"cutoff\", \"typo\"]}\n{\"id\": \"interest-rate\", \"question\": \"What is the interest rate on my card?\", \"type\": \"refuse\", \"tags\": [\"out-of-scope\"]}\n",
@@ -387,8 +406,8 @@
   "Write expected facts from the docs, and never let a model write them.",
   "Take cases from real failures first. Then add edge cases and twin cases.",
   "Synthetic data: dimensions, then tuples, then questions, then your review.",
-  "Small sets have wide error bars: 15 of 20 is 75%, give or take 19 points.",
-  "Use three sets: one for repairs, one for choices, and a holdout that opens only before a release.",
+  "Luck moves a score: 15 of 20 is 75%, give or take 19 points. Four times the cases give half the range.",
+  "Use three sets: one for repairs, one for choices, and a holdout. The score that chose a winner is too good, so the holdout checks it.",
   "See a new case fail before you repair the bot. Lint the set, and add a case for every new bug."
  ],
  "check": [
@@ -415,6 +434,17 @@
    "why": "They test weak spots that the set does not cover yet. The others repeat easy cases."
   },
   {
+   "q": "With 20 cases, your range is 20 points wide on each side. How many cases do you need for 10 points?",
+   "options": [
+    "40, because half the range needs twice the cases",
+    "80, because half the range needs four times the cases",
+    "30, because each ten cases take away ten points",
+    "200, because the range shrinks by one point for each nine cases"
+   ],
+   "answer": 1,
+   "why": "Luck moves 20 cases by about 4, and 80 cases by about 8. And 4 of 20 is 20%, while 8 of 80 is 10%."
+  },
+  {
    "q": "Your repair set passes 95%, but the holdout set passes 70%. What is the most likely cause?",
    "options": [
     "Your fixes fit the cases you studied, not the problem",
@@ -428,7 +458,7 @@
  ],
  "deeper": {
   "minutes": 12,
-  "body": "[The research post from Anthropic on statistics for evals](https://www.anthropic.com/research/statistical-approach-to-model-evals) (November 2024) turns error bars into habits:\n\n- Report the standard error with every score. A 95% interval is about the mean plus or minus 1.96 standard errors.\n- Cluster the errors when questions share a source, such as several cases from one doc. On popular evals, clustered errors can be more than 3 times the naive ones.\n- Run each question more than once to reduce noise. The [Inspect](https://inspect.aisi.org.uk/) framework calls these repeats epochs.\n- Compare two versions on the same questions, as paired differences. The scores of frontier models on single questions correlate at about 0.3 to 0.7, so pairs remove noise for free.\n- Use power analysis to decide how many cases you need before you run.\n\nA paired comparison is simple in practice. Do not compare 80% with 85%. Count the cases that flipped. Say that 6 cases went from fail to pass, and 1 went from pass to fail. That tells you more than the two averages. The flips list in w07d7 shows exactly this. One flip outranks the count: a must-pass case that goes from pass to fail blocks the release, even when six other cases improve.\n\nA rough margin of error for a pass rate p over n cases is 1.96 × sqrt(p × (1 - p) / n). At a pass rate of 80%:\n\n- 20 cases give about 18 points either way.\n- 100 cases give about 8 points.\n- 400 cases give about 4 points.\n\nEach time that you multiply the cases by four, the margin halves.\n\nTo choose dimensions for synthetic questions is the same idea as property-based testing with Hypothesis in Python or Kotest on the JVM. You describe the space of inputs, and a tool samples from it. One difference matters. A property test checks a rule exactly, while synthetic questions still need a human read before they join the set.\n\nInterview angle: \"How many test cases do you need?\" A strong answer has four parts:\n\n1. It depends on the smallest change that you need to detect.\n2. Start with 20 to 50 real cases, and grow toward 100 or more from production failures.\n3. Report the margin of error, and compare versions on the same cases.\n4. Run several trials where answers vary.\n\nA weak answer names one fixed number with no reason."
+  "body": "[The research post from Anthropic on statistics for evals](https://www.anthropic.com/research/statistical-approach-to-model-evals) (November 2024) turns error bars into habits:\n\n- Report the standard error with every score. A 95% interval is about the mean plus or minus 1.96 standard errors.\n- Cluster the errors when questions share a source, such as several cases from one doc. On popular evals, clustered errors can be more than 3 times the naive ones.\n- Run each question more than once to reduce noise. The [Inspect](https://inspect.aisi.org.uk/) framework calls these repeats epochs.\n- Compare two versions on the same questions, as paired differences. The scores of frontier models on single questions correlate at about 0.3 to 0.7, so pairs remove noise for free.\n- Use power analysis to decide how many cases you need before you run.\n\nA paired comparison is simple in practice. Do not compare 80% with 85%. Count the cases that flipped. Say that 6 cases went from fail to pass, and 1 went from pass to fail. That tells you more than the two averages. The flips list in w07d7 shows exactly this. One flip outranks the count: a must-pass case that goes from pass to fail blocks the release, even when six other cases improve.\n\nTo choose dimensions for synthetic questions is the same idea as property-based testing with Hypothesis in Python or Kotest on the JVM. You describe the space of inputs, and a tool samples from it. One difference matters. A property test checks a rule exactly, while synthetic questions still need a human read before they join the set.\n\nInterview angle: \"How many test cases do you need?\" A strong answer has four parts:\n\n1. It depends on the smallest change that you need to detect.\n2. Start with 20 to 50 real cases, and grow toward 100 or more from production failures.\n3. Report the margin of error, and compare versions on the same cases.\n4. Run several trials where answers vary.\n\nA weak answer names one fixed number with no reason."
  },
  "sources": [
   {

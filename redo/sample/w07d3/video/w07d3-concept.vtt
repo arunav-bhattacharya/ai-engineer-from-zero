@@ -99,308 +99,398 @@ At the end, the school showed her only a score: thirteen of twenty.
 00:02:36.623 --> 00:02:40.167
 She knew the answers of her sheet, but she did not know the rules.
 
-00:02:42.367 --> 00:02:46.727
+00:02:42.367 --> 00:02:47.261
 The bot has the same problem: it knows only the twenty questions of its test.
 
-00:02:47.427 --> 00:02:50.922
+00:02:47.961 --> 00:02:51.940
 A test question with its right answer is called a test case.
 
-00:02:51.622 --> 00:02:56.479
+00:02:52.640 --> 00:02:57.112
 Zoe needs three sets of them, and each case is in one set only.
 
-00:02:57.179 --> 00:03:00.592
+00:02:57.812 --> 00:03:01.437
 The first is the repair set, like the exercise sheet at home.
 
-00:03:01.292 --> 00:03:04.009
+00:03:02.137 --> 00:03:04.900
 You read each wrong answer, and you change the bot.
 
-00:03:04.709 --> 00:03:07.930
+00:03:05.600 --> 00:03:08.770
 The second is the choice set, like the practice test.
 
-00:03:08.630 --> 00:03:12.488
+00:03:09.470 --> 00:03:13.609
 You see only a score, and it helps you choose between two versions of the bot.
 
-00:03:13.188 --> 00:03:18.503
+00:03:14.309 --> 00:03:19.099
 The third is the holdout, like the real test: you hold these cases back until the end.
 
-00:03:19.203 --> 00:03:24.683
+00:03:21.299 --> 00:03:26.038
+Why can the choice set not be the last test too? Because you choose with it.
+
+00:03:26.738 --> 00:03:30.913
+Take an example: ten versions of a bot, and all ten are equally good.
+
+00:03:31.613 --> 00:03:34.394
+Each one is really right for fifteen of twenty questions.
+
+00:03:35.594 --> 00:03:40.724
+But a score also has a little luck in it. One version gets fourteen, another one sixteen.
+
+00:03:41.424 --> 00:03:45.836
+And often, the luckiest one of the ten gets eighteen. So you choose this version.
+
+00:03:47.336 --> 00:03:51.122
+Now it gets twenty new questions. What score do you expect?
+
+00:03:53.522 --> 00:03:57.921
+About fifteen again, because the version was never better. Only its luck was better.
+
+00:03:59.621 --> 00:04:05.126
+So the score that chose the winner is too good. You need questions that had no part in the choice.
+
+00:04:06.526 --> 00:04:08.334
+That is the job of the holdout.
+
+00:04:09.034 --> 00:04:14.328
 So Zoe writes twenty new cases for the choice set, and twenty more for the holdout.
 
-00:03:26.883 --> 00:03:29.801
+00:04:16.528 --> 00:04:19.446
 Now Zoe makes a test case from the issue on GitHub.
 
-00:03:30.501 --> 00:03:35.848
+00:04:20.146 --> 00:04:25.493
 Her repair set is a file in the project, and each case is one line.
 
-00:03:36.548 --> 00:03:39.172
+00:04:26.193 --> 00:04:28.817
 First comes the question, in the words of the student.
 
-00:03:39.872 --> 00:03:43.522
+00:04:29.517 --> 00:04:33.167
 The type is answer, because the course page has the answer.
 
-00:03:44.222 --> 00:03:48.053
+00:04:33.867 --> 00:04:37.698
 Then comes the fact that a right answer must contain: sixty-five.
 
-00:03:48.753 --> 00:03:52.996
+00:04:38.398 --> 00:04:42.641
 She does not write a full answer, because the bot can say it in many ways.
 
-00:03:53.696 --> 00:03:56.709
+00:04:43.341 --> 00:04:46.354
 The source says where the rule is on the course page.
 
-00:03:57.409 --> 00:04:00.864
+00:04:47.054 --> 00:04:50.509
 Now a script, a small program, can check the answer without her.
 
-00:04:03.064 --> 00:04:05.934
+00:04:52.709 --> 00:04:55.579
 Some faults hide, and a twin case can find them.
 
-00:04:06.634 --> 00:04:12.027
+00:04:56.279 --> 00:05:01.672
 A twin is a copy of a case with one detail changed, so that the right answer changes too.
 
-00:04:12.727 --> 00:04:17.786
+00:05:02.372 --> 00:05:07.431
 One student comes to the exam at nine ten, and asks: can I still start?
 
-00:04:18.486 --> 00:04:21.823
+00:05:08.131 --> 00:05:11.468
 The twin case has the same question, but at nine twenty.
 
-00:04:22.523 --> 00:04:26.736
+00:05:12.168 --> 00:05:16.381
 The page allows fifteen minutes, so the right answers are yes and no.
 
-00:04:27.436 --> 00:04:29.154
+00:05:17.081 --> 00:05:18.799
 The first bot said no to both.
 
-00:04:29.854 --> 00:04:34.582
+00:05:19.499 --> 00:05:24.227
 If the test has only the second question, no is right, and the fault stays hidden.
 
-00:04:36.782 --> 00:04:39.858
+00:05:26.427 --> 00:05:29.503
 Some questions have no answer on the course page.
 
-00:04:40.558 --> 00:04:43.966
+00:05:30.203 --> 00:05:33.611
 A student asks: can I write an email to the tutor?
 
-00:04:44.666 --> 00:04:46.773
+00:05:34.311 --> 00:05:36.418
 The page gives only a room and a time.
 
-00:04:47.473 --> 00:04:50.970
+00:05:37.118 --> 00:05:40.615
 But the first bot said yes, and it invented this answer.
 
-00:04:51.670 --> 00:04:56.997
+00:05:41.315 --> 00:05:46.642
 So the type of this case is refuse: the bot must say that the page does not have the answer.
 
-00:04:57.697 --> 00:05:01.888
+00:05:47.342 --> 00:05:51.533
 Without such cases, a bot that always answers gets a good score.
 
-00:05:04.088 --> 00:05:07.630
+00:05:53.733 --> 00:05:57.275
 Where do you find good cases? Take them from real use first.
 
-00:05:08.330 --> 00:05:12.549
+00:05:57.975 --> 00:06:02.194
 The best ones are real failures, such as the issue about the late report.
 
-00:05:13.249 --> 00:05:18.380
+00:06:02.894 --> 00:06:08.025
 Next come the questions that students really type, with their mistakes, but without private data.
 
-00:05:19.080 --> 00:05:22.263
+00:06:08.725 --> 00:06:11.908
 When you have too few, a model can draft more.
 
-00:05:22.963 --> 00:05:25.072
+00:06:12.608 --> 00:06:14.717
 We did this, and we read each draft.
 
-00:05:25.772 --> 00:05:29.407
+00:06:15.417 --> 00:06:19.052
 One student asks about a late report, so we keep this question.
 
-00:05:30.107 --> 00:05:34.149
+00:06:19.752 --> 00:06:23.794
 Another one forgot the microscope, and nobody asks a study bot about that.
 
-00:05:34.849 --> 00:05:39.073
+00:06:24.494 --> 00:06:28.718
 The model drafts only the question, and you take the right answer from the page.
 
-00:05:39.773 --> 00:05:42.795
+00:06:29.418 --> 00:06:32.439
 If the model writes both, its mistake looks like the truth.
 
-00:05:44.995 --> 00:05:49.189
+00:06:34.639 --> 00:06:38.834
 Back to the issue about the late report: now Zoe does the full job.
 
-00:05:49.889 --> 00:05:52.864
+00:06:39.534 --> 00:06:42.509
 Question one: does the test find the fault now?
 
-00:05:53.564 --> 00:05:58.757
+00:06:43.209 --> 00:06:48.402
 She runs the script, and it asks the bot all twenty-one questions of the repair set.
 
-00:05:59.457 --> 00:06:01.243
+00:06:49.102 --> 00:06:50.888
 It looks for the fact in each answer.
 
-00:06:01.943 --> 00:06:06.621
+00:06:51.588 --> 00:06:56.266
 Twenty answers are right, and the new case fails: sixty-five is not in the answer.
 
-00:06:07.321 --> 00:06:10.694
+00:06:56.966 --> 00:07:00.339
 This is good, because the test now sees what the student saw.
 
-00:06:12.894 --> 00:06:17.388
+00:07:02.539 --> 00:07:07.033
 Question two: how does she repair the rule, and not only this one question?
 
-00:06:18.088 --> 00:06:21.489
+00:07:07.733 --> 00:07:11.134
 The rule was on the course page, but in one difficult sentence.
 
-00:06:22.189 --> 00:06:27.225
+00:07:11.834 --> 00:07:16.870
 So Zoe writes it as a list: for each day, the points that a late report loses.
 
-00:06:27.925 --> 00:06:30.957
+00:07:17.570 --> 00:07:20.602
 She also takes the nine special lines out of the prompt.
 
-00:06:31.657 --> 00:06:36.280
+00:07:21.302 --> 00:07:25.925
 Now the bot finds Sunday afternoon in the list: twenty points less, so sixty-five.
 
-00:06:36.980 --> 00:06:39.837
+00:07:26.625 --> 00:07:29.482
 She runs the script again, and the new case passes.
 
-00:06:40.537 --> 00:06:44.938
+00:07:30.182 --> 00:07:34.583
 But two other cases fail now, and one of them asks for a third exam.
 
-00:06:45.638 --> 00:06:49.837
+00:07:35.283 --> 00:07:39.482
 So the new version has nineteen of twenty-one, and the old one has twenty.
 
-00:06:50.537 --> 00:06:54.648
+00:07:40.182 --> 00:07:44.293
 The old one knows these questions by heart, so this set cannot decide.
 
-00:06:56.848 --> 00:07:02.440
+00:07:46.493 --> 00:07:52.085
 Question three: which version is better, the special lines or the clear rule?
 
-00:07:03.140 --> 00:07:06.944
+00:07:52.785 --> 00:07:56.589
 Zoe takes the choice set, because its twenty questions are new for both.
 
-00:07:07.644 --> 00:07:10.702
+00:07:57.289 --> 00:08:00.347
 The version with the special lines gets fifteen of twenty.
 
-00:07:11.402 --> 00:07:13.786
+00:08:01.047 --> 00:08:03.431
 The version with the clear rule gets nineteen.
 
-00:07:14.486 --> 00:07:17.720
+00:08:04.131 --> 00:08:07.365
 She looks only at the score, and she does not read the wrong answers.
 
-00:07:18.420 --> 00:07:22.555
+00:08:08.065 --> 00:08:12.200
 If she reads them, she writes lines for them, and the set becomes a repair set.
 
-00:07:24.755 --> 00:07:29.170
+00:08:14.400 --> 00:08:19.169
 Question four: is the clear rule really better, or was it only lucky?
 
-00:07:29.870 --> 00:07:32.636
+00:08:19.869 --> 00:08:22.298
 A score from twenty cases is not exact.
 
-00:07:33.336 --> 00:07:35.348
+00:08:23.498 --> 00:08:28.585
+Why not? Take a bot that is really right for three of four questions, and ask it twenty.
+
+00:08:30.885 --> 00:08:35.557
+How many right answers do you expect? Fifteen, because three quarters of twenty is fifteen.
+
+00:08:37.057 --> 00:08:40.448
+But with twenty other questions, you do not get fifteen each time.
+
+00:08:41.148 --> 00:08:46.673
+One time, the set has a few more easy questions. Another time, it has a few more hard ones.
+
+00:08:47.973 --> 00:08:52.881
+So the count moves up and down. Most of the time, it is between eleven and nineteen.
+
+00:08:54.481 --> 00:08:58.598
+The bot did not change. Only luck moved the count, by about four cases.
+
+00:09:01.498 --> 00:09:07.326
+Zoe has the opposite problem: she sees a count, but she does not know how good the bot really is.
+
+00:09:08.026 --> 00:09:10.238
 Fifteen of twenty is seventy-five percent.
 
-00:07:36.048 --> 00:07:40.761
+00:09:11.338 --> 00:09:15.081
+It can be a weaker bot with good luck, or a better bot with bad luck.
+
+00:09:15.781 --> 00:09:21.269
+Luck moves the count by about four: twenty percent. The exact formula gives nineteen.
+
+00:09:22.969 --> 00:09:27.299
 But with other questions, it can be as low as fifty-six, or as high as ninety-four.
 
-00:07:41.461 --> 00:07:44.981
+00:09:28.799 --> 00:09:33.862
+The clear rule has nineteen of twenty. Its range goes from eighty-five to one hundred percent.
+
+00:09:35.262 --> 00:09:38.826
 So each score has a range, and here the two ranges overlap.
 
-00:07:45.681 --> 00:07:49.970
-We added sixty new cases to the choice set, and we asked both versions.
+00:09:40.226 --> 00:09:45.166
+A bot that is right in ninety percent fits both scores. So these twenty cases cannot decide.
 
-00:07:50.670 --> 00:07:55.674
-Of all eighty, the special lines got fifty-seven, and the clear rule got seventy-five.
+00:09:47.366 --> 00:09:49.972
+So Zoe needs more cases. But how many more?
 
-00:07:56.374 --> 00:07:59.078
-Now the ranges do not touch, and the choice is safe.
+00:09:51.472 --> 00:09:57.188
+Take eighty questions as four groups of twenty. In each group, luck moves the count by about four.
 
-00:07:59.778 --> 00:08:02.657
+00:09:57.888 --> 00:10:02.742
+If all four groups have good luck, that is sixteen cases. But this happens very seldom.
+
+00:10:04.142 --> 00:10:07.446
+Most of the time, one group has good luck and another one has bad luck.
+
+00:10:08.146 --> 00:10:16.781
+For example, three groups have good luck and one has bad luck. The bad four take away one good four, so eight cases stay, and not sixteen.
+
+00:10:18.481 --> 00:10:23.424
+Now compare the two. Four of twenty is twenty percent. And eight of eighty?
+
+00:10:25.724 --> 00:10:26.872
+Only ten percent.
+
+00:10:28.472 --> 00:10:31.636
 But four times the cases make a range only half as wide.
 
-00:08:03.357 --> 00:08:06.163
+00:10:32.336 --> 00:10:37.324
+So for a range of five percent, you need four times eighty: three hundred and twenty cases.
+
+00:10:40.124 --> 00:10:44.209
+We added sixty new cases to the choice set, and we asked both versions.
+
+00:10:44.909 --> 00:10:49.732
+Of all eighty, the special lines got fifty-seven, and the clear rule got seventy-five.
+
+00:10:51.032 --> 00:10:54.856
+The special lines now reach from sixty-one to eighty-one percent.
+
+00:10:55.556 --> 00:10:58.104
+The range of the clear rule starts at eighty-eight.
+
+00:10:59.404 --> 00:11:02.193
+Now the ranges do not touch, and the choice is safe.
+
+00:11:03.693 --> 00:11:06.353
 Start with twenty to fifty cases, and let the set grow.
 
-00:08:08.363 --> 00:08:11.172
+00:11:08.553 --> 00:11:11.362
 Question five: is the bot ready for the students?
 
-00:08:11.872 --> 00:08:15.051
+00:11:12.062 --> 00:11:15.241
 Before the release, Zoe opens the holdout one time.
 
-00:08:15.751 --> 00:08:20.544
+00:11:15.941 --> 00:11:20.734
 Eighteen of twenty answers are right, and this is close to the nineteen of the choice set.
 
-00:08:21.244 --> 00:08:25.053
+00:11:21.434 --> 00:11:25.243
 If it is far below, your repairs fit only the cases that you know.
 
-00:08:25.753 --> 00:08:29.358
+00:11:25.943 --> 00:11:29.548
 The two wrong answers in the repair set are her next repair.
 
-00:08:30.058 --> 00:08:34.478
+00:11:30.248 --> 00:11:34.668
 Now she sends the new case and the repair in one pull request.
 
-00:08:35.578 --> 00:08:38.581
+00:11:35.368 --> 00:11:38.371
 A pull request is a page that shows a change to the team.
 
-00:08:39.281 --> 00:08:42.982
+00:11:39.071 --> 00:11:42.772
 Her teammate reads the new case and the repair, and says yes.
 
-00:08:43.682 --> 00:08:49.148
+00:11:43.472 --> 00:11:48.938
 The pull request names the issue, so GitHub closes the issue when the team accepts the change.
 
-00:08:51.348 --> 00:08:55.445
+00:11:51.138 --> 00:11:55.235
 Not each bot needs all three sets, so ask three questions.
 
-00:08:56.145 --> 00:08:57.887
+00:11:55.935 --> 00:11:57.677
 Do you only try an idea?
 
-00:08:58.587 --> 00:09:01.777
+00:11:58.377 --> 00:12:01.567
 Then ask five questions by hand, and read the answers.
 
-00:09:02.477 --> 00:09:05.094
+00:12:02.267 --> 00:12:04.884
 Do you change the bot again and again?
 
-00:09:05.794 --> 00:09:10.514
+00:12:05.584 --> 00:12:10.304
 Then you need a repair set and a script, because each change can break an old answer.
 
-00:09:11.214 --> 00:09:14.615
+00:12:11.004 --> 00:12:14.405
 Do you compare two versions, or do other people use the bot?
 
-00:09:15.315 --> 00:09:17.156
+00:12:15.105 --> 00:12:16.946
 Then add a choice set and a holdout.
 
-00:09:19.356 --> 00:09:22.723
+00:12:19.146 --> 00:12:22.513
 A test set can also fool you, so follow a few rules.
 
-00:09:23.423 --> 00:09:27.806
+00:12:23.213 --> 00:12:27.596
 Add a case for each real failure, because the same fault can come back.
 
-00:09:28.506 --> 00:09:31.742
+00:12:28.296 --> 00:12:31.532
 Take each right answer from the page, not from a model.
 
-00:09:32.442 --> 00:09:37.836
+00:12:32.232 --> 00:12:37.626
 Check your cases too: when a case has a wrong fact, a right answer fails.
 
-00:09:38.536 --> 00:09:42.473
+00:12:38.326 --> 00:12:42.262
 When the page changes, change its cases in the same pull request.
 
-00:09:43.173 --> 00:09:48.425
+00:12:42.962 --> 00:12:48.215
 Do not put the answer to one question into the prompt, because it teaches no rule.
 
-00:09:49.125 --> 00:09:51.688
+00:12:48.915 --> 00:12:51.477
 Do not read the wrong answers of the choice set.
 
-00:09:52.388 --> 00:09:56.600
+00:12:52.177 --> 00:12:56.390
 Do not open the holdout each day, because each look tells you a little about it.
 
-00:09:57.300 --> 00:10:01.255
+00:12:57.090 --> 00:13:01.045
 And do not trust a small lead from twenty cases, because it can be luck.
 
-00:10:03.455 --> 00:10:05.988
+00:13:03.245 --> 00:13:05.778
 Look at the whole picture one more time.
 
-00:10:06.688 --> 00:10:11.238
+00:13:06.478 --> 00:13:11.028
 A real failure becomes a case, and the repair set shows that it fails.
 
-00:10:11.938 --> 00:10:14.404
+00:13:11.728 --> 00:13:14.194
 You repair the rule, and the case passes.
 
-00:10:15.104 --> 00:10:19.466
+00:13:14.894 --> 00:13:19.256
 The choice set chooses the version, and the holdout checks it before the release.
 
-00:10:20.166 --> 00:10:23.509
+00:13:19.956 --> 00:13:23.299
 The cases that you practice on cannot prove that you are ready.
 
-00:10:24.209 --> 00:10:28.989
+00:13:23.999 --> 00:13:28.779
 Now open a project of your own, and find one wrong answer of your bot.
 
-00:10:29.689 --> 00:10:33.422
+00:13:29.479 --> 00:13:33.212
 Write it as one case, with the fact and the source, and see it fail.

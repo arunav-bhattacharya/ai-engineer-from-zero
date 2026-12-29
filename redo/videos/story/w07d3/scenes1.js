@@ -5,15 +5,16 @@
 
   // step 2: the bot, the test with 20 of 20, and the issue
   S[2] = function () {
+    k.dir = 'study-bot';
     var s = '', X = 352, W = 424, R = 800, V = 386;
     // the bot in the hand of a student, the tests in the terminal of Zoe, the page with the rule, and the issue
     s += w.phone(85, 106, 244, { on: 1, now: ['1@bot', '2@bot'], wait: '@study' }, { name: 'Study bot' }) + w.chat(85, 106, 244, [{ me: 1, t: 'When does the lab start?', o: { on: 2, wait: '@asks' } }, { t: ['At 2 pm on', 'Wednesday,', 'in room 12.'], o: { on: 2, wait: '@answer' } }]);
     s += t.zoe(X + W / 2, 430, 2.6, { on: 0, off: '4@student', now: ['1@zoe', '3@zoe'] }) + part(label(X + W / 2, 474, 'Zoe'), { on: 0, off: '4@student', now: ['1@zoe', '3@zoe'] });
     s += t.paper(R, 112, V, 206, 'Course page', TEAL, { on: 1, now: ['2@page', '6@rule'], wait: '@biology' }) + part(text(R + 26, 206, 'Labs: Wednesday, 2 pm') + text(R + 26, 242, 'Reports: due Friday, 5 pm'), KP({ on: 1, wait: '@course' })) + part('<rect class="hl" x="' + (R + 12) + '" y="254" width="' + (V - 24) + '" height="44" rx="8"/>' + text(R + 26, 284, 'Late: 10 points less each day'), KP({ on: 1, now: ['6@ten'], wait: '@course' }));
-    s += w.term(R, 352, V, 200, 'Terminal', { on: 3, now: ['3@script'], wait: '@test' }) + w.cmd(R + 12, 424, V - 24, '$ uv run python run_tests.py', { on: 3, now: ['3@script'], wait: '@script' }) + w.cmd(R + 12, 464, V - 24, '20 questions', { on: 3, wait: '@asks' }) + w.cmd(R + 12, 504, V - 24, '20 of 20 right', { on: 3, now: ['3@all'], wait: '@all' });
+    s += w.term(R, 352, V, 200, 'Terminal', { on: 3, now: ['3@script'], wait: '@test' }) + w.typ('ty2a', R + 12, 416, V - 24, '$ uv run python \\', { on: 3, now: ['3@script'], wait: '@test' }, L(3, '@questions'), 42) + w.typ('ty2b', R + 12, 450, V - 24, '    run_tests.py', { on: 3, now: ['3@script'], wait: L(3, '@questions') + 15 * 42 + 40 }, L(3, '@questions') + 15 * 42 + 40, 42) + w.cmd(R + 12, 492, V - 24, '20 of 20 right', { on: 3, now: ['3@all'], wait: '@all' });
     s += w.issue(X, 106, W, 318, 'Wrong points', 8, { on: 4, now: ['4@issue'], wait: '@issue' }, { repo: 'biology / study-bot', by: 'this morning' }) + w.comment(X + 16, 240, W - 32, 'student', [['My report, 2 days late', '85 points', { on: 5, now: ['5@report'], wait: '@worth' }], ['The bot said', '45 points', { on: 4, wait: '@problems' }, '#8E4636'], ['Right', '65 points', { on: 6, now: ['6@sixty'], wait: '@sixty' }, '#4C7A57']], { on: 4, wait: '@github' });
     s += part(label(X + W / 2, 468, '20 points less, not 40'), { on: 6, now: ['6@less'], wait: '@less' });
-    return { s: s, dy: 6 };
+    return k.typed({ s: s, dy: 6 }, 6);
   };
 
   // step 3: one special line, and twenty new questions
@@ -74,7 +75,7 @@
   S[6] = function () {
     var s = '', xs = [85, 465, 845], W = 339, c = [OLIVE, TEAL, NAVY], nm = ['exercise sheet', 'practice test', 'real test'], set = ['Repair set', 'Choice set', 'Holdout'];
     var ob = [[4, '@exercise'], [6, '@practice'], [8, '@real']], st = [[4, '@repair'], [6, '@choice'], [8, '@holdout']];
-    var row = [['Read each wrong answer', [5, '@read'], 'Change the bot', [5, '@change'], '20 cases', [5, '@change']], ['See only the score', [7, '@score'], 'Choose a version', [7, '@choose'], '20 new cases', [9, '@twenty']], ['Keep it closed', [8, '@hold'], 'Open it at the end', [8, '@end'], '20 new cases', [9, '@twenty#2']]];
+    var row = [['Read each wrong answer', [5, '@read'], 'Change the bot', [5, '@change']], ['See only the score', [7, '@score'], 'Choose a version', [7, '@choose']], ['Keep it closed', [8, '@hold'], 'Open it at the end', [8, '@end']]];
     // 1 to 3: what a test case is
     s += part(text(290, 446, 'The bot knows these 20 questions', { a: 'middle' }), KP({ on: 1, off: 4, wait: '@knows' }));
     s += t.paper(560, 178, 560, 208, 'One test case', NAVY, { on: 2, off: 4, now: ['2@test', '2@case'], wait: '@test' }) + t.row(560, 284, 560, 'Question', 'When does the lab start?', { on: 2, off: 4, now: ['2@question'], wait: '@question' }) + t.row(560, 342, 560, 'Right answer', '2 pm', { on: 2, off: 4, now: ['2@answer'], wait: '@answer' });
@@ -82,27 +83,27 @@
     xs.forEach(function (x, i) {
       var m = x + W / 2, r = row[i];
       s += part(text(m, 302, 'Like the ' + nm[i], { a: 'middle' }), KP({ on: ob[i][0], wait: ob[i][1] }));
-      s += t.paper(x, 322, W, 248, set[i], c[i], { on: st[i][0], now: [st[i].join('')], wait: st[i][1] });
-      [0, 2, 4].forEach(function (q) { s += t.row(x, 428 + q * 26, W, r[q], '', { on: r[q + 1][0], now: [r[q + 1].join('')], wait: r[q + 1][1] }); });
+      s += t.paper(x, 322, W, 196, set[i], c[i], { on: st[i][0], now: [st[i].join('')], wait: st[i][1] });
+      [0, 2].forEach(function (q) { s += t.row(x, 428 + q * 26, W, r[q], '', { on: r[q + 1][0], now: [r[q + 1].join('')], wait: r[q + 1][1] }); });
     });
-    s += part(label(640, 614, 'Each case is in one set only'), { on: 9, now: [], wait: '@new' });
+    s += part(label(840, 508, 'Each case is in one set only'), { on: 3, off: 4, now: ['3@one'], wait: '@each' });
     // the wall of the opening goes into the first box of glass. The two other boxes get twenty new blocks each
     var v = k.studio, d = k.d3, W0 = { x: 290, y: 272, rx: -10, ry: -18, s: 1.08 }, PO = xs.map(function (x) { return { x: x + W / 2, y: 196, rx: -10, ry: -15, s: .64 }; }), GR = ['a', 'b', 'c'].map(function (q, i) { return d.grid('w6' + q, 20, 5, 43, 50, [], { kinds: [i ? 'off' : 'ok'], off: i === 1 ? 'sky' : 'violet', d: 22 }); }), BT = [4, 6, 8];
     var glass = function (i) { return v.glass('w6g' + i, 280, 230, '', { d: 62, r: 26, e: 8, step: 5 }); }, inn = function (P) { return Object.assign(v.on(P, { x: 0, y: 0, z: -14 }), { s: P.s * .95 }); }, gone = { x: 640, y: 200, o: 0 }, KEYP = v.on(PO[2], { x: 0, y: 0, z: 30 });
     s += v.scene(glass(0) + glass(1) + glass(2) + GR.map(function (g) { return g.html; }).join('') + '<div class="a" id="w6k" style="left:-27px;top:-27px">' + d.LOCK + '</div>', { on: 0 }, 'w6s', [2600, '50% 30%']);
-    return { s: s, go: d.go(9, function (n) {
-      GR[0].rest(n < 4 ? W0 : inn(PO[0]), function () { return 'ok'; }); GR[1].rest(inn(PO[1]), function () { return n < 9 ? 0 : 'off'; }); GR[2].rest(inn(PO[2]), function () { return n < 9 ? 0 : 'off'; });
+    return { s: s, dy: 24, go: d.go(8, function (n) {
+      GR[0].rest(n < 4 ? W0 : inn(PO[0]), function () { return 'ok'; }); GR[1].rest(inn(PO[1]), function () { return n < 6 ? 0 : 'off'; }); GR[2].rest(inn(PO[2]), function () { return n < 8 ? 0 : 'off'; });
       PO.forEach(function (P, i) { v.move('w6g' + i, false, [[0, n < BT[i] ? gone : P]]); }); v.move('w6k', false, [[0, n < 8 ? gone : KEYP]]);
     }, {
       4: function () { var a = L(4, '@repair', 300), P = PO[0]; v.move('w6g0', true, [[0, Object.assign({}, P, { ry: -48, z: -160, o: 0 })], [120, Object.assign({}, P, { ry: -48, z: -160, o: 0 }), v.OUT], [900, P]]); v.move('w6a', true, [[0, W0], [Math.max(200, a - 700), W0, v.IO], [Math.max(200, a - 700) + 620, Object.assign({}, inn(P), { y: P.y - 40, z: 190 }), v.IO], [Math.max(200, a - 700) + 1150, inn(P)]]); },
-      6: function () { box(1); }, 8: function () { box(2); var a = L(8, '@hold', 0), U = Object.assign({}, KEYP, { y: KEYP.y - 70, z: 160, o: 0 }); v.move('w6k', true, [[0, U], [a, U, v.IN], [a + 420, KEYP]]); },
-      9: function () { [L(9, '@twenty', 100), L(9, '@twenty#2', 100)].forEach(function (a, i) { for (var q = 0; q < 20; q++) GR[i + 1].drop(1, 19 - q, 'off', a + q * 48, 48); }); }
+      6: function () { box(1); fill(1, L(6, '@choice', 500)); }, 8: function () { box(2); fill(2, L(8, '@holdout', 500)); var a = L(8, '@hold', 0), U = Object.assign({}, KEYP, { y: KEYP.y - 70, z: 160, o: 0 }); v.move('w6k', true, [[0, U], [a, U, v.IN], [a + 420, KEYP]]); }
     }) };
+    function fill(i, a) { for (var q = 0; q < 20; q++) GR[i].drop(1, 19 - q, 'off', a + q * 24, 48); }
     function box(i) { var P = PO[i], F = Object.assign({}, P, { ry: -48, z: -160, o: 0 }); v.move('w6g' + i, true, [[0, F], [120, F, v.OUT], [900, P]]); }
   };
 
-  // step 7: the case in its file, and what each part is for
-  S[7] = function () {
+  // step 8: the case in its file, and what each part is for
+  S[8] = function () {
     var s = '', X = 85, W = 690, R = 806, V = 378, i = 0, F = function (a, o) { i++; return w.src(X + 12, 190 + (i - 1) * 36, W - 24, i === 1 ? 20 : i === 2 ? 21 : ' ', a, o); }, q = C.s, p = C.p;
     s += w.issue(R, 112, V, 356, 'Wrong points', 8, { on: 0, off: '3@question', now: ['1@issue'] }, { repo: 'biology / study-bot' }) + w.comment(R + 16, 246, V - 32, 'student', [['My report is worth 85'], ['points, but I sent it on'], ['Sunday at 3 pm. How'], ['many points do I get?']], { on: 0, off: '3@question' });
     s += w.ide(X, 112, W, 396, 'testset.jsonl', { on: 0, now: ['2@file'] }, 'the repair set');
@@ -115,8 +116,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 8: twin cases
-  S[8] = function () {
+  // step 9: twin cases
+  S[9] = function () {
     var s = '', X = 85, W = 1099, R = 640, F = 880;
     s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="338" rx="12"/><path class="rule" d="M' + X + ',170 H' + (X + W) + ' M' + X + ',310 H' + (X + W) + '"/>' + text(X + 28, 150, 'Two twin cases', B), KP({ on: 0, now: [] })) + part(text(R, 150, 'Right answer', B), KP({ on: 5, wait: '@right' })) + part(text(F, 150, 'The first bot says', B), KP({ on: 6, wait: '@first' }));
     s += t.card(X + 28, 190, 470, ['What is a twin?', 'One detail changes, the answer changes'], { on: 1, off: 3, now: ['1@twin', '2@detail'], wait: '@twin' });
@@ -132,8 +133,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 9: a question with no answer on the page
-  S[9] = function () {
+  // step 10: a question with no answer on the page
+  S[10] = function () {
     var s = '', Y = 392, V = 792, q = C.s, p = C.p;
     s += w.phone(85, 106, 262, { on: 0 }, { name: 'Study bot' }) + w.chat(85, 106, 262, [{ me: 1, t: 'Can I write an email to the tutor?', o: { on: 1, now: ['2@asks'], wait: '@questions' } }, { hot: 1, t: 'Yes, you can contact the tutor during their office hours on Tuesdays ...', o: { on: 4, now: ['4@yes'], wait: '@first' } }]);
     s += t.paper(Y, 112, V, 188, 'Course page', TEAL, { on: 0, now: ['1@page'] }) + part('<rect class="hl" x="' + (Y + 12) + '" y="184" width="' + (V - 24) + '" height="92" rx="8"/>' + text(Y + 26, 220, 'Help: The tutor is in room 7 on Tuesday from 10 am to 12 noon.') + text(Y + 26, 258, '(no word about an email)', { c: 'k' }), KP({ on: 0, now: ['3@room'] }));
@@ -143,8 +144,8 @@
     return { s: s, dy: 6 };
   };
 
-  // step 10: where cases come from: failures, real questions, drafts of a model
-  S[10] = function () {
+  // step 11: where cases come from: failures, real questions, drafts of a model
+  S[11] = function () {
     var s = '', X = 85, W = 548, D = 690, V = 494;
     [['Real failures', 'Wrong points for a late report', 'github', 2, ['2@best', '2@issue'], '@failures', '@issue', 0], ['Real questions', 'where do i find the tutor', 'chat', 3, ['3@questions', '3@mistakes'], '@next', '@type', 0]].forEach(function (q, i) {
       var y = 112 + i * 150; s += part('<rect class="hl" x="' + (X - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="146" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="132" rx="10"/><path d="M' + X + ',' + (y + 10) + ' v112" stroke="' + [RED, NAVY][i] + '" stroke-width="4" stroke-linecap="round"/>' + text(X + 24, y + 42, (i + 1) + '  ' + q[0], B) + k.icon(q[2], X + W - 34, y + 34), KP({ on: i ? 3 : 0, now: q[4], wait: i ? q[5] : 0 }));

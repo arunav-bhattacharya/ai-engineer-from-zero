@@ -16,8 +16,8 @@
     for (i = 0; i < n; i++) (o.kinds || ['off', 'ok', 'bad']).forEach(function (t) { if (t === 'bad' && bad.indexOf(i) < 0) return; if (t === 'ok' && o.fixed && bad.indexOf(i) >= 0) return; has[t + i] = 1; h += d.piece(p + t + i, z, z, dep, r, KIND[t][0], KIND[t][1]); });
     q.html = '<div class="a d3" id="' + p + '">' + h + '</div>'; q.w = cols * g; q.h = rows * g;
     q.at = function (i, m) { return Object.assign({ x: (i % cols - (cols - 1) / 2) * g, y: (Math.floor(i / cols) - (rows - 1) / 2) * g, z: 0 }, m); };
-    // a wrong one leans out of its row, so that it is seen without its colour
-    q.pose = function (i, t) { return t === 'bad' ? q.at(i, { z: 16, rz: i % 2 ? 9 : -9, y: q.at(i).y + 3 }) : q.at(i); };
+    // a wrong one stands a little in front of its row, and straight
+    q.pose = function (i, t) { return t === 'bad' ? q.at(i, { z: 16 }) : q.at(i); };
     var each = function (i, f) { ['off', 'ok', 'bad'].forEach(function (t) { if (has[t + i]) f(t); }); };
     q.rest = function (P, f) { v.move(p, false, [[0, P]]); for (var i = 0; i < n; i++) (function (i) { var now = f(i); each(i, function (t) { v.move(p + t + i, false, [[0, t === now ? q.pose(i, t) : q.at(i, { o: 0 })]]); }); })(i); };
     // block i turns over from one face to the other

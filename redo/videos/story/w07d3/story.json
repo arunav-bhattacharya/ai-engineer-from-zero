@@ -22,9 +22,10 @@
  "limits": [
   "Zoe gets new questions when she takes the test again. A holdout keeps the same ones, so each run wears it out a little. Step 16 says it.",
   "The course, the page, the issue and all questions are examples that we wrote. The answers and counts come from runs on our computer with qwen3.5:4b, read by hand. The scores of Zoe in her driving test are invented.",
-  "The rule of the crossing (the car from the right goes first) is true in many countries, for a crossing with no signs."
+  "The rule of the crossing (the car from the right goes first) is true in many countries, for a crossing with no signs.",
+  "The ten equal versions of step 7, the bot that is right for three of four questions in step 15, and the four groups of step 17 are examples (labs/w07/luck_steps.py). In the calculation, the best of ten equal versions gets 18 or more in 62 of 100 tests. The ranges use the quick formula of the page, and near 100 percent it is only rough."
  ],
- "poster": "14.7",
+ "poster": "18.2",
  "fine": [
   "thing",
   "nothing",
@@ -42,20 +43,20 @@
    6
   ],
   "job": [
-   11,
-   15
+   12,
+   19
   ],
   "when": [
-   16
+   20
   ],
   "dos": [
-   17
+   21
   ],
   "where": [
    2,
-   7,
-   11,
-   15
+   8,
+   12,
+   19
   ],
   "hard": {
    "why a perfect score proves little": [
@@ -63,18 +64,22 @@
     3
    ],
    "what a test case holds": [
-    7
+    8
    ],
    "why a case needs a twin": [
-    8
+    9
    ],
    "why one set is not enough": [
     6,
-    12,
-    13
+    7
    ],
    "why a score has a range": [
-    14
+    15,
+    16
+   ],
+   "why four times the cases": [
+    17,
+    18
    ]
   },
   "open": [
@@ -152,7 +157,7 @@
   },
   {
    "title": "Three sets, three jobs",
-   "picture": "Three columns: exercise sheet, practice test, real test. Under each one the set of the bot with its job.",
+   "picture": "Three columns: exercise sheet, practice test, real test. Under each one the set of the bot with its job. The twenty and twenty new cases come only in the next step.",
    "lines": [
     "The bot has the same problem: it knows only the twenty questions of its test.",
     "A test question with its right answer is called a test case.",
@@ -161,9 +166,31 @@
     "You read each wrong answer, and you change the bot.",
     "The second is the choice set, like the practice test.",
     "You see only a score, and it helps you choose between two versions of the bot.",
-    "The third is the holdout, like the real test: you hold these cases back until the end.",
-    "So Zoe writes twenty new cases for the choice set, and twenty more for the holdout."
+    "The third is the holdout, like the real test: you hold these cases back until the end."
    ]
+  },
+  {
+   "title": "Why a third set?",
+   "picture": "Ten equal bots in a row, each with 15 of 20 written below it as its real quality. A test comes: their scores move a little up and down, and one shows 18. This one is taken. Then twenty new questions: its score goes back to 15. At the end two closed boxes: choice set, 20 cases, and holdout, 20 cases. Small note: example numbers.",
+   "lines": [
+    "Why can the choice set not be the last test too? Because you choose with it.",
+    "Take an example: ten versions of a bot, and all ten are equally good.",
+    "Each one is really right for fifteen of twenty questions.",
+    "But a score also has a little luck in it. One version gets fourteen, another one sixteen.",
+    "And often, the luckiest one of the ten gets eighteen. So you choose this version.",
+    "Now it gets twenty new questions. What score do you expect?",
+    "About fifteen again, because the version was never better. Only its luck was better.",
+    "So the score that chose the winner is too good. You need questions that had no part in the choice.",
+    "That is the job of the holdout.",
+    "So Zoe writes twenty new cases for the choice set, and twenty more for the holdout."
+   ],
+   "more": {
+    "3": 0.5,
+    "5": 0.8,
+    "6": 1.7,
+    "7": 1.0,
+    "8": 0.7
+   }
   },
   {
    "title": "One case is one line",
@@ -260,19 +287,86 @@
   },
   {
    "title": "Are twenty cases enough?",
-   "picture": "Two scales from 50 % to 100 %: the ranges with 20 cases overlap, the ranges with 80 cases do not touch.",
+   "picture": "A field with twenty squares, one for each question, 15 of them green. New sets of questions come one after the other: 15, 17, 13, 16. Each result falls as a dot on a line from 0 to 20. The dots make a hill around 15, and a bracket shows 11 to 19. Small note: example, the scores of a bot that is really right for 3 of 4.",
    "lines": [
     "Question four: is the clear rule really better, or was it only lucky?",
     "A score from twenty cases is not exact.",
+    "Why not? Take a bot that is really right for three of four questions, and ask it twenty.",
+    "How many right answers do you expect? Fifteen, because three quarters of twenty is fifteen.",
+    "But with twenty other questions, you do not get fifteen each time.",
+    "One time, the set has a few more easy questions. Another time, it has a few more hard ones.",
+    "So the count moves up and down. Most of the time, it is between eleven and nineteen.",
+    "The bot did not change. Only luck moved the count, by about four cases."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 1.6,
+    "4": 0.8,
+    "6": 0.6,
+    "7": 0.9,
+    "8": 0.7
+   }
+  },
+  {
+   "title": "A score has a range",
+   "picture": "A scale from 50 % to 100 %. The score 15 of 20 stands at 75, and a bar grows from it to 56 and to 94. Below it the clear rule: 19 of 20, a bar from 85 to 100. The part from 85 to 94, where both bars lie, turns red, with a dot at 90.",
+   "lines": [
+    "Zoe has the opposite problem: she sees a count, but she does not know how good the bot really is.",
     "Fifteen of twenty is seventy-five percent.",
+    "It can be a weaker bot with good luck, or a better bot with bad luck.",
+    "Luck moves the count by about four: twenty percent. The exact formula gives nineteen.",
     "But with other questions, it can be as low as fifty-six, or as high as ninety-four.",
+    "The clear rule has nineteen of twenty. Its range goes from eighty-five to one hundred percent.",
     "So each score has a range, and here the two ranges overlap.",
+    "A bot that is right in ninety percent fits both scores. So these twenty cases cannot decide."
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 1.0,
+    "5": 0.8,
+    "6": 0.7,
+    "7": 0.7
+   }
+  },
+  {
+   "title": "Four times the cases, half the range",
+   "picture": "Four groups of twenty squares. Each group has an arrow of 4, up or down. First all four arrows go up: 16, with the word seldom. Then two go up and two go down, and most of it cancels: 8 stays. Below: 4 of 20 = 20 %, 8 of 80 = 10 %. The bar on the scale gets half as wide.",
+   "lines": [
+    "So Zoe needs more cases. But how many more?",
+    "Take eighty questions as four groups of twenty. In each group, luck moves the count by about four.",
+    "If all four groups have good luck, that is sixteen cases. But this happens very seldom.",
+    "Most of the time, one group has good luck and another one has bad luck.",
+    "For example, three groups have good luck and one has bad luck. The bad four take away one good four, so eight cases stay, and not sixteen.",
+    "Now compare the two. Four of twenty is twenty percent. And eight of eighty?",
+    "Only ten percent.",
+    "But four times the cases make a range only half as wide.",
+    "So for a range of five percent, you need four times eighty: three hundred and twenty cases."
+   ],
+   "more": {
+    "1": 0.8,
+    "3": 0.7,
+    "5": 1.0,
+    "6": 1.6,
+    "7": 0.9,
+    "9": 0.6
+   }
+  },
+  {
+   "title": "Eighty cases decide",
+   "picture": "The scale from 50 % to 100 % again, now with 80 cases. Special lines: 57 of 80, a bar from 61 to 81. Clear rule: 75 of 80, a bar from 88 to 99. A green gap opens between 81 and 88.",
+   "lines": [
     "We added sixty new cases to the choice set, and we asked both versions.",
     "Of all eighty, the special lines got fifty-seven, and the clear rule got seventy-five.",
+    "The special lines now reach from sixty-one to eighty-one percent.",
+    "The range of the clear rule starts at eighty-eight.",
     "Now the ranges do not touch, and the choice is safe.",
-    "But four times the cases make a range only half as wide.",
     "Start with twenty to fifty cases, and let the set grow."
-   ]
+   ],
+   "more": {
+    "2": 0.6,
+    "4": 0.6,
+    "5": 0.8
+   }
   },
   {
    "title": "The holdout, then the pull request",
@@ -330,5 +424,6 @@
     "Write it as one case, with the fact and the source, and see it fail."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
