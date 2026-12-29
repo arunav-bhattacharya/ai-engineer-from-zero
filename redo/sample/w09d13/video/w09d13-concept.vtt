@@ -72,203 +72,263 @@ One thing is different: Victor feels how he slept, but the code of an agent need
 00:02:03.753 --> 00:02:06.926
 Each file is a switch: it is there, or it is not there.
 
-00:02:07.926 --> 00:02:12.338
+00:02:07.626 --> 00:02:12.038
 Two switches have four settings: none, the rules, the skill, and both.
 
-00:02:13.038 --> 00:02:16.331
+00:02:12.738 --> 00:02:16.031
 Can Victor save time, and test only none and both?
 
-00:02:17.031 --> 00:02:21.351
+00:02:16.731 --> 00:02:21.051
 That test can show that the two files together help, but not which one did it.
 
-00:02:22.051 --> 00:02:26.097
+00:02:21.751 --> 00:02:25.797
 So he runs all four. This plan has a name: a factorial design.
 
-00:02:28.297 --> 00:02:33.738
+00:02:27.997 --> 00:02:33.438
 What does the agent do in one trial? Victor takes six small tasks from his project.
 
-00:02:34.438 --> 00:02:39.524
+00:02:34.138 --> 00:02:39.224
 One task says, as a colleague writes it: the late fee must charge two percent of the amount.
 
-00:02:40.224 --> 00:02:44.722
+00:02:39.924 --> 00:02:44.422
 The task does not say how to round. For some amounts, the fee has half a cent.
 
-00:02:45.422 --> 00:02:51.064
+00:02:45.122 --> 00:02:50.764
 A hidden test knows the right answer: round it up, so one sixty-nine and not one sixty-eight.
 
-00:02:51.764 --> 00:02:56.444
+00:02:51.464 --> 00:02:56.144
 The agent never sees this test, so it cannot write code only for the test.
 
-00:02:57.144 --> 00:03:01.527
+00:02:56.844 --> 00:03:01.227
 One such run is a trial, and it is a success when the hidden test passes.
 
-00:03:03.727 --> 00:03:07.749
+00:03:03.427 --> 00:03:07.449
 The same agent can give another answer each time, so one trial can be luck.
 
-00:03:08.449 --> 00:03:11.148
+00:03:08.149 --> 00:03:10.848
 Victor runs each task three times in each setting.
 
-00:03:11.848 --> 00:03:16.340
+00:03:11.548 --> 00:03:16.040
 Six tasks, three repeats and four settings make seventy-two trials.
 
-00:03:17.040 --> 00:03:22.187
+00:03:16.740 --> 00:03:21.887
 He uses a small model on his own Mac. It is free, and it gets one try for each task.
 
-00:03:24.387 --> 00:03:28.567
+00:03:24.087 --> 00:03:28.267
 What if somebody improves one sentence of the skill in the middle of the test?
 
-00:03:29.267 --> 00:03:33.097
+00:03:28.967 --> 00:03:32.797
 The file keeps its name, but the later trials load another text.
 
-00:03:33.797 --> 00:03:39.164
+00:03:33.497 --> 00:03:38.864
 So each trial writes one line: the task, the setting, the model, and the result.
 
-00:03:39.864 --> 00:03:44.666
+00:03:39.564 --> 00:03:44.366
 It also writes a hash of each file, a short code that a program makes from the text.
 
-00:03:45.366 --> 00:03:50.003
+00:03:45.066 --> 00:03:49.703
 One changed letter gives a new hash, so Victor never mixes two texts in one result.
 
-00:03:52.203 --> 00:03:55.315
+00:03:51.903 --> 00:03:55.015
 Victor starts the script, and later he reads four lines.
 
-00:03:56.015 --> 00:03:58.910
+00:03:55.715 --> 00:03:58.610
 With no file, five of eighteen trials succeed.
 
-00:03:59.610 --> 00:04:01.707
+00:03:59.310 --> 00:04:01.407
 With the house rules alone, it is three.
 
-00:04:02.407 --> 00:04:06.318
+00:04:02.107 --> 00:04:06.018
 With the skill alone, it is eleven, and with both files thirteen.
 
-00:04:07.018 --> 00:04:11.160
+00:04:06.718 --> 00:04:10.860
 Both files together look best. But is this true, or is it luck?
 
-00:04:13.360 --> 00:04:16.695
+00:04:13.060 --> 00:04:16.967
 Eighteen trials are few, so how sure is each number?
 
-00:04:17.395 --> 00:04:21.376
-Give each one a range: the true rate lies somewhere in it, most of the time.
+00:04:17.667 --> 00:04:21.909
+With no file, five of eighteen trials succeed. That is twenty-eight percent.
 
-00:04:22.076 --> 00:04:25.587
+00:04:23.109 --> 00:04:27.036
+But a count also has some luck in it, as in the lesson Building a test set.
+
+00:04:27.736 --> 00:04:31.758
+So the true rate can be higher or lower. Which true rates are possible?
+
+00:04:32.458 --> 00:04:37.254
+Take one, forty percent. In eighteen trials, such an agent succeeds about seven times.
+
+00:04:37.954 --> 00:04:40.862
+How often does bad luck leave it with only five, or even fewer?
+
+00:04:43.162 --> 00:04:47.519
+A small program calculates one hundred such tests. It happens in twenty-one of them.
+
+00:04:49.019 --> 00:04:51.889
+That is not rare. So forty percent stays possible.
+
+00:04:54.089 --> 00:04:59.363
+Now try sixty percent. Such an agent succeeds in about eleven of eighteen trials.
+
+00:05:00.063 --> 00:05:03.341
+Five or fewer comes in less than one of one hundred tests.
+
+00:05:04.541 --> 00:05:07.254
+This luck is too rare. So sixty percent is out.
+
+00:05:08.754 --> 00:05:13.754
+Do the same on the low side, with ten percent. Such an agent succeeds about two times.
+
+00:05:14.454 --> 00:05:19.733
+Five or more comes in only three of one hundred tests. So ten percent is out too.
+
+00:05:21.233 --> 00:05:25.182
+The rates that stay are the range. A formula finds its two ends.
+
+00:05:25.882 --> 00:05:28.841
 For no file, the range goes from twelve to fifty-one percent.
 
-00:04:26.287 --> 00:04:29.510
-For the skill alone, it goes from thirty-nine to eighty.
+00:05:30.341 --> 00:05:33.726
+The true rate lies somewhere in this range, most of the time.
 
-00:04:30.210 --> 00:04:34.229
+00:05:35.926 --> 00:05:39.264
+Now the skill alone: eleven of eighteen trials.
+
+00:05:39.964 --> 00:05:42.604
+The range goes from thirty-nine to eighty percent.
+
+00:05:43.304 --> 00:05:47.406
+Can both settings have the same true rate? Look for one that is in both ranges.
+
+00:05:49.706 --> 00:05:55.146
+Forty-five percent is in both. With this rate, five or fewer comes in eleven of one hundred tests.
+
+00:05:55.846 --> 00:06:00.096
+And eleven or more comes in thirteen of one hundred. This is also not rare.
+
+00:06:01.396 --> 00:06:04.645
+So the same agent can give both results, only by luck.
+
+00:06:06.145 --> 00:06:09.951
 The two ranges overlap a lot, so these two numbers alone prove nothing.
 
-00:04:36.429 --> 00:04:40.643
+00:06:12.151 --> 00:06:16.342
 But a plan with four settings helps here: each trial counts for both files.
 
-00:04:41.343 --> 00:04:46.586
+00:06:17.042 --> 00:06:22.381
 Thirty-six trials had the skill, and thirty-six had not. So compare these two large groups.
 
-00:04:47.286 --> 00:04:50.526
+00:06:23.081 --> 00:06:27.500
+More trials make a range smaller, because good and bad luck balance each other better.
+
+00:06:28.200 --> 00:06:32.889
 With the skill, twenty-four trials succeed. Without it, only eight.
 
-00:04:51.226 --> 00:04:53.965
-These two ranges do not touch, so the skill helps.
+00:06:34.089 --> 00:06:38.348
+Without it, the range ends at thirty-eight percent. With it, the range starts at fifty.
 
-00:04:54.665 --> 00:04:59.058
+00:06:39.048 --> 00:06:43.271
+No true rate is in both. These two ranges do not touch, so the skill helps.
+
+00:06:44.771 --> 00:06:48.790
 Do the same for the house rules: sixteen with them, and also sixteen without them.
 
-00:04:59.758 --> 00:05:02.827
+00:06:49.490 --> 00:06:52.639
 These two ranges are the same, so he sees no clear difference.
 
-00:05:05.027 --> 00:05:08.982
+00:06:54.839 --> 00:06:58.794
 The numbers do not tell you why, so Victor opens some answers.
 
-00:05:09.682 --> 00:05:16.055
+00:06:59.494 --> 00:07:05.867
 With no file, the agent cuts the half cent away. The code looks fine, but the fee is wrong.
 
-00:05:16.755 --> 00:05:20.424
+00:07:06.567 --> 00:07:10.236
 With the skill, it rounds the half cent up, as the file says.
 
-00:05:21.124 --> 00:05:25.817
+00:07:10.936 --> 00:07:15.629
 But one answer with the skill refuses an amount of zero, and this is wrong for a fee.
 
-00:05:26.517 --> 00:05:31.234
+00:07:16.329 --> 00:07:21.046
 So Victor makes the line about valid amounts clearer, and he must run the test again.
 
-00:05:33.434 --> 00:05:36.112
+00:07:23.246 --> 00:07:25.924
 Now he can write three honest sentences to the team.
 
-00:05:36.812 --> 00:05:39.920
+00:07:26.624 --> 00:07:29.733
 The skill helps on these six tasks, with this model.
 
-00:05:40.620 --> 00:05:45.525
+00:07:30.433 --> 00:07:35.337
 For the house rules, he sees no clear difference. He does not write that they are bad.
 
-00:05:46.225 --> 00:05:50.177
+00:07:36.037 --> 00:07:39.989
 Are both files better than the skill alone? This needs more trials.
 
-00:05:50.877 --> 00:05:55.134
+00:07:40.689 --> 00:07:44.946
 More repeats make the ranges smaller, and then he can answer this question too.
 
-00:05:57.334 --> 00:05:59.580
+00:07:47.146 --> 00:07:49.392
 What changes when the agent costs money?
 
-00:06:00.280 --> 00:06:05.243
+00:07:50.092 --> 00:07:55.055
 First, somebody must approve the budget, because seventy-two trials of a large agent cost money.
 
-00:06:05.943 --> 00:06:10.629
+00:07:55.755 --> 00:08:00.442
 Second, write down the version of the tool, because an update can change each result.
 
-00:06:11.329 --> 00:06:15.083
+00:08:01.142 --> 00:08:04.895
 Third, keep the tasks, the tests and the plan as they are.
 
-00:06:15.783 --> 00:06:20.581
+00:08:05.595 --> 00:08:10.394
 So try the full plan with a small model first, because a fault in the plan costs nothing there.
 
-00:06:22.781 --> 00:06:25.488
+00:08:12.594 --> 00:08:15.300
 Do you need this test for each small change?
 
-00:06:26.188 --> 00:06:30.473
+00:08:16.000 --> 00:08:20.286
 Do you only repair a wrong word in a file? Then no.
 
-00:06:31.173 --> 00:06:35.538
+00:08:20.986 --> 00:08:25.351
 Do you want other teams to copy the file? Then yes, test it first.
 
-00:06:36.238 --> 00:06:41.080
+00:08:26.051 --> 00:08:30.892
 Do you get a new model or a new version of the tool? Then run the same test again.
 
-00:06:43.280 --> 00:06:44.855
+00:08:33.092 --> 00:08:34.667
 Take these rules with you.
 
-00:06:45.555 --> 00:06:49.407
+00:08:35.367 --> 00:08:39.219
 Test each file alone, because two changes at once hide the cause.
 
-00:06:50.107 --> 00:06:54.132
+00:08:39.919 --> 00:08:43.944
 Hide the test from the agent, because it can write code only for the test.
 
-00:06:54.832 --> 00:06:58.766
+00:08:44.644 --> 00:08:48.578
 Show the range next to each number, because few trials can lie.
 
-00:06:59.466 --> 00:07:02.921
+00:08:49.278 --> 00:08:52.734
 Do not believe one good day, because each run is different.
 
-00:07:03.621 --> 00:07:07.774
+00:08:53.434 --> 00:08:57.586
 Do not say worse when the ranges overlap. Say: no clear difference.
 
-00:07:08.474 --> 00:07:12.675
+00:08:58.286 --> 00:09:02.487
 And do not keep a file that does not help, because it costs tokens in each call.
 
-00:07:14.875 --> 00:07:16.622
+00:09:04.687 --> 00:09:06.434
 Look at the whole picture one more time.
 
-00:07:17.322 --> 00:07:22.828
+00:09:07.134 --> 00:09:12.640
 Two files give four settings, and each one gets the same tasks, three times.
 
-00:07:23.528 --> 00:07:27.641
+00:09:13.340 --> 00:09:17.453
 Hidden tests decide, and each trial leaves one line in the record.
 
-00:07:28.341 --> 00:07:32.702
+00:09:18.153 --> 00:09:22.514
 A range next to each number shows what you can say, and what you cannot say.
 
-00:07:33.402 --> 00:07:35.958
+00:09:23.214 --> 00:09:25.770
 Now take one file that you wrote for your agent.
 
-00:07:36.658 --> 00:07:40.862
+00:09:26.470 --> 00:09:30.674
 Write six tasks with hidden tests, and run them with the file and without it.

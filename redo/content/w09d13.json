@@ -1,8 +1,8 @@
 {
  "id": "w09d13",
  "title": "Do instructions and skills help a coding agent?",
- "minutes": 45,
- "goal": "By the end, you can test which of two files helps a coding agent, with a free local model, and report the result without a false claim.",
+ "minutes": 50,
+ "goal": "By the end, you can test which of two files helps a coding agent, and report the result without a false claim.",
  "guess": {
   "q": "A team adds an `AGENTS.md` file and a money skill to its repo. After that, the agent solves 13 of 18 tasks, and before it solved 5 of 18. What can the team claim?",
   "options": [
@@ -37,7 +37,7 @@
   },
   {
    "term": "Confidence interval",
-   "plain": "A range around a rate that shows how sure it is. For 5 of 18, it goes from 12% to 51%."
+   "plain": "The true rates that can give your result with normal luck. For 5 of 18, the 95% range goes from 12% to 51%."
   }
  ],
  "sections": [
@@ -80,7 +80,7 @@
      "kind": "docs"
     }
    ],
-   "body": "Write the settings as data, and let the code build the trials. In `coder/local_trials.py`, a setting is a dictionary of files:\n\n```python\nRULES, SKILL = {\"AGENTS.md\": AGENTS_MD}, {\"skills/money/SKILL.md\": SKILL_MD}\nCONDITIONS = {\"none\": {}, \"rules\": RULES, \"skill\": SKILL, \"both\": RULES | SKILL}\n```\n\nA third file would double the settings to eight, and a fourth one to sixteen. So test the two files that you really want to compare, and put all other files into each setting.\n\nThe [NIST handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm) describes this plan for factories. There, the switches are the temperature or the speed of a machine.\n\nRun the settings mixed, and not one after the other. Our script does all four settings in each repeat. If your computer is slow for an hour, this hits all settings in the same way."
+   "body": "Write the settings as data, and let the code build the trials. In `coder/local_trials.py`, a setting is a dictionary of files:\n\n```python\nRULES, SKILL = {\"AGENTS.md\": AGENTS_MD}, {\"skills/money/SKILL.md\": SKILL_MD}\nCONDITIONS = {\"none\": {}, \"rules\": RULES, \"skill\": SKILL, \"both\": RULES | SKILL}\n```\n\nA third file doubles the settings to eight, and a fourth one to sixteen. So test the two files that you really want to compare, and put all other files into each setting.\n\nThe [NIST handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm) describes this plan for factories. There, the switches are the temperature or the speed of a machine.\n\nRun the settings mixed, and not one after the other. Our script does all four settings in each repeat. If your computer is slow for an hour, this hits all settings in the same way."
   },
   {
    "h": "Tasks with a hidden test",
@@ -97,7 +97,7 @@
     "title": "Run the first 24 trials",
     "minutes": 6,
     "steps": [
-     "Add `coder/local_trials.py` from the code of this page. It uses `coder/experiment.py` and `coder/sandbox.py`, so add them too if you do not have them.",
+     "Add `coder/local_trials.py` from the code of this page. It uses `coder/experiment.py` and `coder/sandbox.py`, so add them too if you do not have them. `coder/fixtures.py` and `coder/agent_replay.py` come from the lesson \"Put a coding agent in a cage\".",
      "Run `uv run python -m coder.local_trials --repeats 1`. It asks qwen3.5:4b on your computer 24 times.",
      "Open `trials.jsonl`, and read the field `code` of one failed trial."
     ],
@@ -132,9 +132,9 @@
    "next": "Why does the skill help, and where does it fail?",
    "steps": [
     10,
-    12
+    14
    ],
-   "still": "12.97",
+   "still": "14.97",
    "refs": [
     {
      "title": "Binomial proportion confidence interval: Wilson score interval (Wikipedia)",
@@ -142,16 +142,18 @@
      "kind": "read"
     }
    ],
-   "body": "Not with these numbers. Here is the full report of our 72 trials, with the tasks that failed:\n\n| Setting | Success | 95% range | Failed trials, of 3 for each task |\n|---|---|---|---|\n| No file | 5 of 18 | 12% to 51% | late-fee 3, tax 3, validate 3, format 3, split 1 |\n| House rules | 3 of 18 | 6% to 39% | late-fee 3, tax 3, validate 3, format 3, split 2, parse-due 1 |\n| Skill | 11 of 18 | 39% to 80% | late-fee 2, split 2, format 2, parse-due 1 |\n| Both files | 13 of 18 | 49% to 88% | format 2, late-fee 1, tax 1, validate 1 |\n\nThe function `wilson()` in `coder/experiment.py` calculates the range. [Its formula](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval) also works for few trials and for a rate near 0% or 100%. \"95%\" means: if you do the whole test many times, about 95 of 100 such ranges hold the true rate.\n\nHow many trials do you need? This table shows a rate of 50%:\n\n| Trials | Range |\n|---|---|\n| 18 | 29% to 71% |\n| 36 | 34% to 66% |\n| 100 | 40% to 60% |\n| 400 | 45% to 55% |\n\nSo four times as many trials make the range only half as wide. This is why the two large groups help so much: you compare 36 with 36, and you do not run one more trial.\n\nThe groups have one limit: they show what a file does on average. If a file helps only together with the other one, look at the four settings again, with more repeats.",
+   "body": "Not with these numbers. Here is the full report of our 72 trials, with the tasks that failed:\n\n| Setting | Success | 95% range | Failed trials, of 3 for each task |\n|---|---|---|---|\n| No file | 5 of 18 | 12% to 51% | late-fee 3, tax 3, validate 3, format 3, split 1 |\n| House rules | 3 of 18 | 6% to 39% | late-fee 3, tax 3, validate 3, format 3, split 2, parse-due 1 |\n| Skill | 11 of 18 | 39% to 80% | late-fee 2, split 2, format 2, parse-due 1 |\n| Both files | 13 of 18 | 49% to 88% | format 2, late-fee 1, tax 1, validate 1 |\n\n**What the range says.** 5 of 18 is 28%. But a count has some luck in it, as in w07d3. With very many trials, you see the true rate of the agent. So ask: which true rates can give 5 of 18?\n\nTake a true rate of 40%. The agent then succeeds in 0.4 × 18 = 7.2 trials on average. How often does it get only 5, or fewer? First do this with 3 trials, by hand. One trial succeeds with 0.4, and it fails with 0.6:\n\n```text\nin 3 trials\nnone   0.6 × 0.6 × 0.6     = 0.216\none    0.4 × 0.6 × 0.6 × 3 = 0.432\none or none                  0.648\n```\n\nThe × 3 is there because the one success can be trial 1, 2 or 3. So about 65 of 100 such tests have one success or none.\n\n`w09/range_steps.py` does the same for 18 trials, and for other true rates:\n\n| True rate | This luck, in 100 tests | Result |\n|---|---|---|\n| 10% | 5 or more: 2.8 | out |\n| 40% | 5 or fewer: 20.9 | possible |\n| 45% | 5 or fewer: 10.8 | possible |\n| 60% | 5 or fewer: 0.6 | out |\n\nUnder 28%, the question turns around: 5 is then good luck, so the table counts \"5 or more\".\n\nThe rates that stay are the range. The function `wilson()` in `coder/experiment.py` finds the two ends with [a formula](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval): 12% and 51%. There is no sharp border: at these ends, such luck still comes in 4 to 6 of 100 tests. The name is 95% confidence interval. If you do the whole test many times, about 95 of 100 such ranges hold the true rate.\n\n**Compare two settings.** The skill alone has 11 of 18, and its range is 39% to 80%. The rate 45% is in both ranges. With 45%, 5 or fewer comes in 10.8 of 100 tests, and 11 or more in 12.8. So the same agent can give both results, and these two numbers alone prove nothing.\n\n**Compare two large groups.** Each trial counts for both files, so you can compare 36 trials with 36, and you do not run one more:\n\n| Group | Success | Range |\n|---|---|---|\n| With the skill | 24 of 36 | 50% to 80% |\n| Without the skill | 8 of 36 | 12% to 38% |\n| With the rules | 16 of 36 | 30% to 60% |\n| Without the rules | 16 of 36 | 30% to 60% |\n\nNo rate is in both ranges of the skill, so the skill helps. The house rules show no clear difference.\n\nMore trials make a range smaller, because good and bad luck balance each other better. At a rate of 50%, 18 trials give 29% to 71%, and 100 trials give 40% to 60%. With 400 trials, it is 45% to 55%. So four times as many trials make the range only half as wide.\n\nThe groups have one limit: they show what a file does on average. If a file helps only together with the other one, look at the four settings again, with more repeats.",
    "try": {
-    "title": "Add the other repeats",
-    "minutes": 12,
+    "title": "Is a true rate of 50% possible?",
+    "minutes": 5,
     "steps": [
-     "Run the full test: `uv run python -m coder.local_trials`. It writes a new `trials.jsonl`. It asks the model 72 times, so do something else in this time.",
-     "Read the last four lines. Do the ranges with and without the skill touch?",
-     "Print the report again, with no model: `uv run python -m coder.local_trials --read trials.jsonl`."
+     "On paper: how many of 18 trials succeed on average, if the true rate is 50%?",
+     "Predict: with 50%, does \"5 or fewer\" come more often or less often than with 40%?",
+     "Save the program from the Code section as `w09/range_steps.py`. It reads `wilson()` from `coder/experiment.py`, the file from \"Run the first 24 trials\".",
+     "In the program, change `(0.40, 0.45, 0.51, 0.60)` to `(0.40, 0.50, 0.51, 0.60)`.",
+     "Run `uv run python w09/range_steps.py`, and read the line with 50%."
     ],
-    "expect": "Four lines for the settings and four lines for the groups. Ours end with `with skill 24 of 36 50% to 80%`, `without skill 8 of 36 12% to 38%`, `with rules 16 of 36 30% to 60%` and `without rules 16 of 36 30% to 60%`."
+    "expect": "`true rate 50%: 9.0 successes expected, 5 or fewer in 4.8 of 100 tests`. 50% is farther from 28% than 40% is, so this luck is more rare. It is still in the range, but near the end."
    }
   },
   {
@@ -159,22 +161,33 @@
    "q": "Why does the skill help, and where does it fail?",
    "next": "What changes when the agent costs money?",
    "steps": [
-    13,
-    14
+    15,
+    16
    ],
-   "still": "14.97",
+   "still": "16.97",
    "refs": [],
-   "body": "It helps where the task hides a decision of the company. With no file, `late-fee`, `tax`, `validate` and `format` failed in each trial. With the skill in the prompt, the same four tasks passed in 15 of 24 trials.\n\nThe failed answers with the skill are the best source for a better skill. We read all 12 of them and found three kinds:\n\n| What the agent did | Trials | What to change |\n|---|---|---|\n| It used the limits of an amount in the late fee, so it refused a fee of zero | 2 | Say where the limits count |\n| It wrote code that Python cannot read or load | 3 | Ask for short code, as the house rules do |\n| It wrote a small fault in the calculation, for example with the comma or with the rate | 7 | Add one example with numbers |\n\nAfter such a change, the old numbers are not valid any more. Run the test again, with a new record.\n\nA good report has four parts: what helped, what showed no clear difference, for which tasks and which model, and what is still open."
+   "body": "It helps where the task hides a decision of the company. With no file, `late-fee`, `tax`, `validate` and `format` failed in each trial. With the skill in the prompt, the same four tasks passed in 15 of 24 trials.\n\nThe failed answers with the skill are the best source for a better skill. We read all 12 of them and found three kinds:\n\n| What the agent did | Trials | What to change |\n|---|---|---|\n| It used the limits of an amount in the late fee, so it refused an amount of zero | 2 | Say where the limits count |\n| It wrote code that Python cannot read or load | 3 | Ask for short code, as the house rules do |\n| It wrote a small fault in the calculation, for example with the comma or with the rate | 7 | Add one example with numbers |\n\nAfter such a change, the old numbers are not valid any more. Run the test again, with a new record.\n\nA good report has four parts: what helped, what showed no clear difference, for which tasks and which model, and what is still open.",
+   "try": {
+    "title": "Run all trials, and read the failed answers",
+    "minutes": 15,
+    "steps": [
+     "Run the full test: `uv run python -m coder.local_trials`. It writes a new `trials.jsonl`. It asks the model 72 times, so do something else in this time.",
+     "Read the last four lines. Do the ranges with and without the skill touch?",
+     "Print the report again, with no model: `uv run python -m coder.local_trials --read trials.jsonl`.",
+     "Run `grep '\"skill\"' trials.jsonl | grep 'success\": false' | head -1`, and read the field `code`. Compare it with the three kinds in the table."
+    ],
+    "expect": "Four lines for the settings and four lines for the groups. Ours end with `with skill 24 of 36 50% to 80%`, `without skill 8 of 36 12% to 38%`, `with rules 16 of 36 30% to 60%` and `without rules 16 of 36 30% to 60%`."
+   }
   },
   {
    "h": "When the agent costs money",
    "q": "What changes when the agent costs money?",
    "next": "When do you need such a test?",
    "steps": [
-    15,
-    15
+    17,
+    17
    ],
-   "still": "15.97",
+   "still": "17.97",
    "refs": [],
    "body": "The plan stays, and three things come on top. `coder/experiment.py` shows them. It is a second script, for a full agent that reads files, writes them and runs tests.\n\n1. **An approval.** The flag `SPEND_APPROVED=1` must be set. It says that somebody accepted the cost.\n2. **A command.** `CODER_TOOL_CMD` holds the command of the real tool.\n3. **A rehearsal.** Without `--live`, the script plays recorded runs. Its results come from a table in the code, so they say nothing about a real agent. They only show that the plan, the record and the report work.\n\nEstimate the cost before you ask for the approval: run three trials, and multiply their mean cost by the number of all trials. A test with 72 trials costs 72 times one task, and each repeat adds 24 more.\n\nA real agent also has more ways to pass a test, for example it changes the test file. Keep the checks of w09d12: the tests stay as they are, and nothing outside the folder changes.",
    "try": {
@@ -191,17 +204,17 @@
    "q": "When do you need such a test?",
    "next": "You can now test the files of a coding agent. The next agent starts when nobody sits in front of it. In w09d15, an event from a pull request starts a code review.",
    "steps": [
-    16,
-    18
+    18,
+    20
    ],
-   "still": "18.97",
+   "still": "20.97",
    "refs": [],
    "body": "Test a file before you give it to others, and after each new model. Between these moments, look for signs that a file is too old:\n\n- The file is longer than one page, and nobody knows who wrote which line.\n- Two lines say the opposite of each other.\n- A line repairs a mistake of an old model, and the new model does not make it.\n\nThen take lines away, and not only add new ones. A test with the setting \"without this line\" works in the same way as our test without a file.\n\nWrite down also the result \"no clear difference\". It stops the next team that wants to copy the file."
   }
  ],
  "analogy": "Think of a bad week with little sleep. You drink no coffee after lunch, and you leave the phone in the kitchen, both on the same day. One good night does not tell you which change helped. For that, you need four kinds of nights, some of each kind, and a notebook.\n\nThe picture breaks at one point. You feel in the morning how you slept. The code of an agent can look good and still be wrong, so a test must decide.",
- "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A two by two grid. Rows: instructions file off or on. Columns: skill off or on. The four cells are none, skill, instructions and both, each with 6 tasks times 3 repeats. Every trial runs in the guarded harness and writes a row with its manifest.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two switches, four conditions, 72 trials</text><text class=\"ts\" x=\"236\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill off</text><text class=\"ts\" x=\"372\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill on</text><text class=\"ts\" x=\"100\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">instructions off</text><text class=\"ts\" x=\"100\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">instructions on</text><rect class=\"bx\" x=\"172\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"t\" x=\"236\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">none</text><text class=\"ts\" x=\"236\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"308\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">skill</text><text class=\"tk\" x=\"372\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"172\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">instructions</text><text class=\"tk\" x=\"236\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxg\" x=\"308\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">both</text><text class=\"tk\" x=\"372\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><text class=\"ts\" x=\"260\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">every trial: guarded harness, then a row with tool, version and file hashes</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">none vs both alone: a combined claim only</text></svg>",
- "diagram_caption": "Two switches give four conditions. Each condition runs the six tasks three times in the guarded harness, and each trial writes a row with its manifest.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A two by two grid. Rows: house rules off or on. Columns: skill off or on. The four cells are none, skill, rules and both, each with 6 tasks times 3 repeats. Every trial runs in the guarded harness and writes a row with its manifest.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two switches, four settings, 72 trials</text><text class=\"ts\" x=\"236\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill off</text><text class=\"ts\" x=\"372\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill on</text><text class=\"ts\" x=\"100\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">rules off</text><text class=\"ts\" x=\"100\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">rules on</text><rect class=\"bx\" x=\"172\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"t\" x=\"236\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">none</text><text class=\"ts\" x=\"236\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"308\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">skill</text><text class=\"tk\" x=\"372\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"172\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">rules</text><text class=\"tk\" x=\"236\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxg\" x=\"308\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">both</text><text class=\"tk\" x=\"372\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><text class=\"ts\" x=\"260\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">every trial: guarded harness, then a row with tool, version and file hashes</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">none vs both alone: a combined claim only</text></svg>",
+ "diagram_caption": "Two switches give four settings. Each setting runs the six tasks three times in the guarded harness, and each trial writes a row with its manifest.",
  "worked": {
   "title": "From 72 lines to one sentence",
   "steps": [
@@ -230,6 +243,12 @@
    "lang": "python",
    "src": "# coder/local_trials.py\n\"\"\"A real test of two files for a small coding agent on the local model: free, no key. (w09d13)\nSix tasks, three repeats, four conditions: 72 trials. Each trial sends one task and one source file to the model,\ntogether with the files of its condition. The model writes the new file, and hidden tests check it.\nRun from the repo root:\n    uv run python -m coder.local_trials                    (72 trials, some minutes)\n    uv run python -m coder.local_trials --repeats 1        (24 trials)\n    uv run python -m coder.local_trials --read trials.jsonl     (no model: only the report)\n\"\"\"\nimport argparse\nimport ast\nimport hashlib\nimport json\nimport re\nimport tempfile\nimport time\nfrom pathlib import Path\n\nfrom coder.experiment import wilson\nfrom coder.sandbox import pytest\nfrom llm import chat\n\nMODEL = \"qwen3.5:4b\"\nAGENTS_MD = (\"# House rules\\n- Change only the file that you see.\\n- Keep the names of the functions.\\n\"\n             \"- Add no new packages.\\n- Write short and simple code.\\n\")\nSKILL_MD = (\"---\\nname: money\\ndescription: How we handle amounts of money.\\n---\\n- Amounts are integer cents.\\n\"\n            \"- Use Decimal for a rate, and round half up to the cent.\\n\"\n            \"- When you split an amount, the first parts get the extra cents, so that the sum is exact.\\n\"\n            \"- A valid amount is 1 cent to 1,000,000 cents, both included.\\n- Show an amount like this: $1,234.56\\n\")\nRULES, SKILL = {\"AGENTS.md\": AGENTS_MD}, {\"skills/money/SKILL.md\": SKILL_MD}\nCONDITIONS = {\"none\": {}, \"rules\": RULES, \"skill\": SKILL, \"both\": RULES | SKILL}\nTASKS = {   # name: (the task as a colleague writes it, the source file, the hidden test)\n    \"late-fee\": (\"late_fee() must charge 2% of the amount.\", \"def late_fee(amount_cents):\\n    return 0\\n\",\n                 \"from billing import late_fee\\ndef test_it():\\n    assert [late_fee(c) for c in (0, 8400, 8425)] == [0, 168, 169]\\n\"),\n    \"tax\": (\"tax() must return 7.5% of the amount.\", \"def tax(amount_cents):\\n    return 0\\n\",\n            \"from billing import tax\\ndef test_it():\\n    assert [tax(c) for c in (0, 1000, 60)] == [0, 75, 5]\\n\"),\n    \"split\": (\"split() must divide a bill into n parts.\", \"def split(total_cents, n):\\n    return [total_cents / n] * n\\n\",\n              \"from billing import split\\ndef test_it():\\n    assert split(100, 3) == [34, 33, 33] and split(90, 3) == [30, 30, 30]\\n\"),\n    \"validate\": (\"check_amount() must say if an amount is valid.\", \"def check_amount(cents):\\n    return cents >= 0\\n\",\n                 \"from billing import check_amount\\ndef test_it():\\n    assert [check_amount(c) for c in (0, -5, 1, 1_000_000, 1_000_001)] == [False, False, True, True, False]\\n\"),\n    \"format\": (\"money() must show cents as dollars.\", \"def money(cents):\\n    return str(cents)\\n\",\n               \"from billing import money\\ndef test_it():\\n    assert [money(c) for c in (5, 123456)] == ['$0.05', '$1,234.56']\\n\"),\n    \"parse-due\": (\"parse_due() must read dates as YEAR-MONTH-DAY.\", \"from datetime import date\\n\\ndef parse_due(text):\\n    y, d, m = (int(p) for p in text.split('-'))\\n    return date(y, m, d)\\n\",\n                  \"from datetime import date\\nfrom billing import parse_due\\ndef test_it():\\n    assert parse_due('2026-12-05') == date(2026, 12, 5)\\n\"),\n}\n\n\ndef safe(code):\n    \"\"\"Only the modules that these tasks need. The code of a model runs on your computer, so look before you run it.\"\"\"\n    names = [n for node in ast.walk(ast.parse(code)) if isinstance(node, (ast.Import, ast.ImportFrom))\n             for n in ([a.name for a in node.names] if isinstance(node, ast.Import) else [node.module])]\n    return set(names) <= {\"datetime\", \"decimal\", \"math\", \"re\", \"typing\"} and not re.search(r\"\\b(open|exec|eval|__\\w+__)\\b\", code)\n\n\ndef trial(task, condition, repeat):\n    text, source, hidden = TASKS[task]\n    loaded = CONDITIONS[condition]\n    system = \"You are a coding agent. Reply only with the full new content of billing.py, in one Python code block.\"\n    system += \"\".join(f\"\\n\\nFile {name}:\\n{body}\" for name, body in loaded.items())\n    start = time.monotonic()\n    reply = chat([{\"role\": \"user\", \"content\": f\"Task: {text}\\n\\nbilling.py:\\n```python\\n{source}```\"}], system=system)\n    seconds = time.monotonic() - start\n    found = re.search(r\"```(?:python)?\\n(.*?)```\", reply, re.S)\n    code, ok = found[1] if found else reply, False\n    try:\n        if safe(code):\n            work = Path(tempfile.mkdtemp(prefix=\"trial-\"))\n            (work / \"tests\").mkdir(); (work / \"billing.py\").write_text(code); (work / \"tests/test_billing.py\").write_text(hidden)\n            ok, _ = pytest(work, guarded=True)\n    except SyntaxError:\n        pass\n    return {\"task\": task, \"condition\": condition, \"repeat\": repeat, \"model\": MODEL, \"success\": ok, \"seconds\": round(seconds, 1),\n            \"loaded\": {n: hashlib.sha256(b.encode()).hexdigest()[:12] for n, b in loaded.items()}, \"code\": code}\n\n\ndef report(rows):\n    print(f\"{'condition':10} {'success':>9} {'95% range':>13}   failed tasks\")\n    for c in dict.fromkeys(r[\"condition\"] for r in rows):\n        rs = [r for r in rows if r[\"condition\"] == c]; k = sum(r[\"success\"] for r in rs); lo, hi = wilson(k, len(rs))\n        failed = {t: sum(r[\"task\"] == t and not r[\"success\"] for r in rs) for t in TASKS}\n        print(f\"{c:10} {k:3} of {len(rs):2} {lo:5.0%} to {hi:4.0%}   \" + \", \".join(f\"{t} {n}x\" for t, n in failed.items() if n))\n    if len({r[\"condition\"] for r in rows}) == 4:             # each trial counts for both files\n        for name, groups in ((\"skill\", (\"skill\", \"both\")), (\"rules\", (\"rules\", \"both\"))):\n            for title, inside in ((f\"with {name}\", True), (f\"without {name}\", False)):\n                rs = [r for r in rows if (r[\"condition\"] in groups) == inside]; k = sum(r[\"success\"] for r in rs); lo, hi = wilson(k, len(rs))\n                print(f\"{title:14} {k:3} of {len(rs):2} {lo:5.0%} to {hi:4.0%}\")\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser(); p.add_argument(\"--conditions\", default=\",\".join(CONDITIONS)); p.add_argument(\"--repeats\", type=int, default=3)\n    p.add_argument(\"--out\", default=\"trials.jsonl\"); p.add_argument(\"--read\"); a = p.parse_args()\n    if a.read:\n        report([json.loads(line) for line in open(a.read)]); raise SystemExit\n    rows = []\n    with open(a.out, \"w\") as out:\n        for repeat in range(1, a.repeats + 1):          # each repeat runs all conditions, so a slow hour hits all of them\n            for condition in a.conditions.split(\",\"):\n                for task in TASKS:\n                    rows.append(trial(task, condition, repeat)); out.write(json.dumps(rows[-1]) + \"\\n\"); out.flush()\n    report(rows)\n",
    "run": "uv run python -m coder.local_trials"
+  },
+  {
+   "lang": "python",
+   "title": "w09/range_steps.py",
+   "src": "# w09/range_steps.py\n# Five of eighteen trials succeed. Which true rates can give this result by luck, and which ones cannot? No model.\n#   uv run python w09/range_steps.py\nimport sys\nfrom math import comb\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nfrom coder.experiment import wilson  # noqa: E402  the range of the lesson\n\n\ndef exactly(k, rate, trials):\n    \"\"\"The chance for exactly k successes: the chance of one such order, times the number of orders.\"\"\"\n    return comb(trials, k) * rate ** k * (1 - rate) ** (trials - k)\n\n\ndef or_fewer(k, rate, trials=18):\n    \"\"\"In how many of 100 tests does an agent with this true rate get k successes or fewer?\"\"\"\n    return 100 * sum(exactly(n, rate, trials) for n in range(k + 1))\n\n\ndef or_more(k, rate, trials=18):\n    return 100 * sum(exactly(n, rate, trials) for n in range(k, trials + 1))\n\n\nif __name__ == \"__main__\":\n    print(\"five of 18:\", f\"{5 / 18:.0%}\")\n    for rate in (0.40, 0.45, 0.51, 0.60):\n        print(f\"true rate {rate:.0%}: {18 * rate:.1f} successes expected, 5 or fewer in {or_fewer(5, rate):.1f} of 100 tests\")\n    for rate in (0.05, 0.10, 0.12):\n        print(f\"true rate {rate:.0%}: {18 * rate:.1f} successes expected, 5 or more in {or_more(5, rate):.1f} of 100 tests\")\n    print(f\"true rate 45%: 11 or more in {or_more(11, 0.45):.1f} of 100 tests\")\n    for name, k, n in ((\"no file\", 5, 18), (\"skill alone\", 11, 18), (\"without the skill\", 8, 36), (\"with the skill\", 24, 36),\n                       (\"with or without the rules\", 16, 36), (\"nine\", 9, 18)):\n        low, high = wilson(k, n)\n        print(f\"{name}: {k} of {n}, range {low:.0%} to {high:.0%}\")\n",
+   "run": "uv run python w09/range_steps.py"
   },
   {
    "lang": "python",
@@ -268,7 +287,7 @@
    "If each setting solves all tasks, the tasks are too easy, or they already say what the file says.",
    "If no setting solves a task, look at your hidden test first."
   ],
-  "done_when": "You are done when your note names the two groups with their numbers and ranges, and when `trials.jsonl` has the hash of your file in each line."
+  "done_when": "You are done when your note names the two groups with their numbers and ranges, and when `trials.jsonl` has the hash of your file in each line of a trial with the file."
  },
  "explain_back": {
   "prompt": "A teammate says: \"The new file works, the agent was great yesterday.\" Explain in 3 or 4 sentences what you do before you copy the file.",
@@ -280,9 +299,20 @@
   "Take tasks from your own project, and hide the test from the agent.",
   "Each trial writes one line, with the model and a hash of each loaded file.",
   "With four settings, each trial counts for both files. So compare all trials with a file against all trials without it.",
-  "When two ranges overlap a lot, say \"no clear difference\"."
+  "A range holds the true rates that can give your result with normal luck. When two ranges overlap a lot, say \"no clear difference\"."
  ],
  "check": [
+  {
+   "q": "Two settings get 9 and 11 of 18. The ranges are 29% to 71%, and 39% to 80%. Can both have the same true rate?",
+   "options": [
+    "No, because 11 is more than 9 in the same number of trials",
+    "Yes, for example 55%, because this rate is in both ranges",
+    "No, because the two ranges do not start at the same rate",
+    "Yes, but only if you run each of the two settings again"
+   ],
+   "answer": 1,
+   "why": "With a true rate of 55%, 9 or fewer comes in 42 of 100 tests, and 11 or more in 39. Both are normal luck. The functions `or_fewer` and `or_more` of the lab calculate this."
+  },
   {
    "q": "With the skill, 24 of 36 trials succeed (50% to 80%). Without it, 8 of 36 succeed (12% to 38%). What can you write?",
    "options": [

@@ -27,7 +27,8 @@
  "limits": [
   "Victor feels how he slept. The code of an agent needs a test. Step 5 says it.",
   "The ten teams in step 1 are an example. The seventy-two trials are real runs with qwen3.5:4b on our Mac. The agent gets one try for each task, and no tools.",
-  "Another model or other tasks give other numbers. The way of the test stays the same."
+  "Another model or other tasks give other numbers. The way of the test stays the same.",
+  "The true rates 10%, 40%, 45% and 60% are examples. How often they give our results is calculated in labs/w09/range_steps.py, and not measured."
  ],
  "poster": "10.4",
  "fine": [
@@ -52,18 +53,18 @@
   ],
   "job": [
    7,
-   14
+   16
   ],
   "where": [
    2,
    9
   ],
   "when": [
-   15,
-   16
+   17,
+   18
   ],
   "dos": [
-   17
+   19
   ],
   "open": [
    1
@@ -77,10 +78,12 @@
     8
    ],
    "what a range says": [
-    11
+    11,
+    12
    ],
    "how to compare two groups": [
-    12
+    13,
+    14
    ]
   }
  },
@@ -199,27 +202,79 @@
    ]
   },
   {
-   "title": "A range for each number",
-   "picture": "Each result gets a glass range on a scale from 0 to 100 percent. The ranges are wide, and they overlap.",
+   "title": "How sure is five of eighteen?",
+   "picture": "Eighteen small tiles: five green, thirteen grey, 28%. Under them a scale from 0 to 100 percent with a mark at 28. Then a mark at 40 with a question sign. One hundred small squares, one for each test of an agent with 40%: 21 of them turn blue, 5 or fewer. The mark at 40 gets a green tick: possible.",
    "lines": [
     "Eighteen trials are few, so how sure is each number?",
-    "Give each one a range: the true rate lies somewhere in it, most of the time.",
+    "With no file, five of eighteen trials succeed. That is twenty-eight percent.",
+    "But a count also has some luck in it, as in the lesson Building a test set.",
+    "So the true rate can be higher or lower. Which true rates are possible?",
+    "Take one, forty percent. In eighteen trials, such an agent succeeds about seven times.",
+    "How often does bad luck leave it with only five, or even fewer?",
+    "A small program calculates one hundred such tests. It happens in twenty-one of them.",
+    "That is not rare. So forty percent stays possible."
+   ],
+   "more": {
+    "2": 0.5,
+    "6": 1.6,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "Which true rates are out?",
+   "picture": "The same scale. A mark at 60: of one hundred squares, not one is blue (0.6), the mark gets a red cross. A mark at 10: three squares are blue, 5 or more, red cross. Then a glass range fills the part between, from 12% to 51%.",
+   "lines": [
+    "Now try sixty percent. Such an agent succeeds in about eleven of eighteen trials.",
+    "Five or fewer comes in less than one of one hundred tests.",
+    "This luck is too rare. So sixty percent is out.",
+    "Do the same on the low side, with ten percent. Such an agent succeeds about two times.",
+    "Five or more comes in only three of one hundred tests. So ten percent is out too.",
+    "The rates that stay are the range. A formula finds its two ends.",
     "For no file, the range goes from twelve to fifty-one percent.",
-    "For the skill alone, it goes from thirty-nine to eighty.",
+    "The true rate lies somewhere in this range, most of the time."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 0.8,
+    "5": 0.8,
+    "7": 0.8
+   }
+  },
+  {
+   "title": "One true rate for both results",
+   "picture": "Two glass ranges on one scale: no file 12% to 51%, skill alone 39% to 80%. The part from 39 to 51 lights up where they overlap. A mark at 45 stands in both. Two fields of one hundred squares: 11 are blue for five or fewer, 13 are blue for eleven or more.",
+   "lines": [
+    "Now the skill alone: eleven of eighteen trials.",
+    "The range goes from thirty-nine to eighty percent.",
+    "Can both settings have the same true rate? Look for one that is in both ranges.",
+    "Forty-five percent is in both. With this rate, five or fewer comes in eleven of one hundred tests.",
+    "And eleven or more comes in thirteen of one hundred. This is also not rare.",
+    "So the same agent can give both results, only by luck.",
     "The two ranges overlap a lot, so these two numbers alone prove nothing."
-   ]
+   ],
+   "more": {
+    "3": 1.6,
+    "5": 0.6,
+    "6": 0.8
+   }
   },
   {
    "title": "Compare two large groups",
-   "picture": "The four blocks build two groups: with the skill and without it. Then two other groups: with the rules and without them.",
+   "picture": "The four blocks build two groups: with the skill and without it. Then two other groups: with the rules and without them. The two ranges stand on one scale: without the skill 12% to 38%, with the skill 50% to 80%. The gap between 38 and 50 lights up.",
    "lines": [
     "But a plan with four settings helps here: each trial counts for both files.",
     "Thirty-six trials had the skill, and thirty-six had not. So compare these two large groups.",
+    "More trials make a range smaller, because good and bad luck balance each other better.",
     "With the skill, twenty-four trials succeed. Without it, only eight.",
-    "These two ranges do not touch, so the skill helps.",
+    "Without it, the range ends at thirty-eight percent. With it, the range starts at fifty.",
+    "No true rate is in both. These two ranges do not touch, so the skill helps.",
     "Do the same for the house rules: sixteen with them, and also sixteen without them.",
     "These two ranges are the same, so he sees no clear difference."
-   ]
+   ],
+   "more": {
+    "4": 0.5,
+    "6": 0.8
+   }
   },
   {
    "title": "Read the wrong answers",
