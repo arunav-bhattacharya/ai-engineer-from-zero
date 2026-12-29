@@ -85,7 +85,7 @@
     "title": "One span line names its own id and the id of its parent",
     "lead": "The line of the answer child from `w13/span_demo.py`, field by field.",
     "caption": "A real line from the demo on our test Mac. The ids are cut to 8 characters here; in the file they have 32 and 16.",
-    "why": "all six fields of one line, with the parent id; the film shows only the name, the status and the time"
+    "why": "all six fields of one line, with the parent id; the video shows only the name, the status and the time"
    },
    "try": {
     "title": "Build a span tree with no model",
@@ -155,7 +155,7 @@
   },
   {
    "h": "Find the right trace",
-   "body": "Read the JSON lines file with `helper/trace_view.py`. It prints each trace as a tree with times, and a `^ slowest step` line marks the slowest child.\n\n| You want | Add this |\n|---|---|\n| Only traces where a step refused, failed or was blocked | `--problems` |\n| One trace | The first characters of its trace id |\n\nMake each trace easy to find. `handle()` returns `trace_id` with each reply, and the API of w13d3 sends it to the caller. A complaint with that id leads to the right tree.",
+   "body": "Read the JSON lines file with `helper/trace_view.py`. It prints each trace as a tree with times, and a `^ slowest step` line marks the slowest child. The top line of each tree has the name `invoke_agent`, so `grep -c invoke_agent helper/data/traces.jsonl` counts the trees in the file.\n\n| You want | Add this |\n|---|---|\n| Only traces where a step refused, failed or was blocked | `--problems` |\n| One trace | The first characters of its trace id |\n\nMake each trace easy to find. `handle()` returns `trace_id` with each reply: the number that all spans of this turn share. And the API of w13d3 sends it to the caller. A complaint with that id leads to the right tree.",
    "refs": [],
    "try": {
     "title": "List the problem traces",
@@ -234,7 +234,7 @@
     "title": "In one pay request, the model calls take 9.0 s and the tools take 4 ms",
     "lead": "The 6 child spans of one turn, on one scale: the full width is the 9.09 s of the root span.",
     "caption": "One run on our test Mac: the router on qwen3.5:4b, the agent on qwen3.5:9b. Two more runs took 6.3 s and 8.4 s, and the second agent call was the slowest each time.",
-    "why": "all six child spans with their times; the film shows them without the router"
+    "why": "all six child spans with their times; the video shows them without the router"
    },
    "body": "In this helper, the time goes into the model calls. On our test Mac, one pay request took 9.09 s and made 7 spans. The three model calls of the agent took 9.0 s together, and the router took 81 ms. The two tools took 0.7 ms and 2.9 ms.\n\nSo a faster database saves nothing here. Look at the prompt of the slowest call first.\n\nA web UI is a choice. This lesson describes two, and it does not run them:\n\n- [Phoenix](https://arize.com/docs/phoenix/self-hosting/deployment-options/docker), the open-source viewer from Arize, is in the course `compose.yaml`, and `make up` starts it. Its docs give port 6006 for the \"UI and OTLP HTTP collector\" and port 4317 for gRPC. OTLP is the protocol that sends spans.\n- [Langfuse Cloud Hobby](https://langfuse.com/pricing.md) is a hosted plan with no card. It gives 50k units a month, 30 days of data and 2 users. Its FAQ says \"Each trace, observation, score, and facet result counts as one unit.\"\n\nCount the units before you choose. If each span is one observation, a turn costs one unit for the trace and one for each span. A policy answer has 4 spans, so it makes 5 units. A question such as \"What do I owe?\" has 5 spans and makes 6 units. A pay request has 7 spans (the turn, the router, three model calls and two tools), so 8 units. So 50k units cover about 6,250 pay requests a month, and eval runs count too.\n\nThis lesson does not run the export to a backend. `trace.py` can send each span with the OpenTelemetry SDK when `HELPER_OTLP` holds an address, such as `http://localhost:6006/v1/traces`. The SDK is not part of the course project, and we did not install it. We checked the names in the code against [the OTel Python exporter docs](https://opentelemetry.io/docs/languages/python/exporters/): `OTLPSpanExporter`, `TracerProvider`, `BatchSpanProcessor` and `Resource.create`. [The Phoenix project docs](https://arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) name the resource attribute `openinference.project.name`, which the code sets.",
    "try": {
