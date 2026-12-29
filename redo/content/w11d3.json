@@ -1,7 +1,7 @@
 {
  "id": "w11d3",
  "title": "When fine-tuning is worth it",
- "minutes": 40,
+ "minutes": 50,
  "goal": "By the end, you can sort the mistakes of a bot into habits and facts, measure a baseline, and decide whether a prompt, RAG or a fine-tune is the right repair.",
  "guess": {
   "q": "Your team wants the bot to know 300 pages of fee policy. A teammate suggests a fine-tune on the pages. What is the better first move?",
@@ -17,7 +17,7 @@
  "terms": [
   {
    "term": "Fine-tuning",
-   "plain": "You train an existing model a little more on your own examples. This changes its weights."
+   "plain": "You train an existing model a little more on your own examples. Each example moves its weights by a small step."
   },
   {
    "term": "SFT",
@@ -69,9 +69,9 @@
    "next": "How does Olivia repair the fee without a training?",
    "steps": [
     6,
-    7
+    9
    ],
-   "still": "7.97",
+   "still": "9.97",
    "refs": [
     {
      "title": "Fine-Tuning or Retrieval? (Ovadia and others)",
@@ -79,17 +79,29 @@
      "kind": "read"
     }
    ],
-   "body": "A training changes the weights of the model, and nothing else. A training file holds only pairs. This is one line of the 192 lines in `ft_data/train.jsonl`, shorter here:\n\n```json\n{\"messages\": [\n  {\"role\": \"user\", \"content\": \"Why did I get a late fee on rent?\"},\n  {\"role\": \"assistant\", \"content\": \"late_fee\"}]}\n```\n\nFor each line, the training compares the guess of the model with the content of `assistant`, one token at a time. The size of the error is the loss. The learning rate says how far the weights may move after one step (w11d5).\n\nThis explains two limits that you cannot train away:\n\n- **No source.** A document gives you a line that you can show to the customer. A weight gives you nothing to show.\n- **No small repair.** To change one number, you need new examples and a new run. Then you must test all the other labels again, because the same weights hold them too.\n\n[Ovadia and others](https://arxiv.org/abs/2312.05934) compared both ways for new facts. In their tests, RAG was better than fine-tuning."
+   "body": "A training changes the weights of the model, and nothing else. A training file holds only pairs. This is one line of the 192 lines in `ft_data/train.jsonl`, shorter here:\n\n```json\n{\"messages\": [\n  {\"role\": \"user\", \"content\": \"Why did I get a late fee on rent?\"},\n  {\"role\": \"assistant\", \"content\": \"late_fee\"}]}\n```\n\nFor each line, the training compares the guess of the model with the content of `assistant`, one token at a time. The size of the error is the loss. The learning rate says how far the weights may move after one step (w11d5).\n\n**One step by hand.** Take a small example with only two possible labels. The model gives each label a score, and at the start both scores are 0. Equal scores give equal chances, so the right label has 50%. The example says 100%, so the missing part is 50%. One example must not change too much, so the learning rate here is 0.1:\n\n```text\nmissing       1 − 0.5   =  0.5\nstep        0.1 × 0.5   =  0.05\nright label   0 + 0.05  =  0.05\nother label   0 − 0.05  = −0.05\n```\n\nSoftmax (w02d2) turns the two scores into chances again. It takes e to the power of each score, because a chance must not be below zero: 1.051 for 0.05, and 0.951 for −0.05. So the right label is 1.051 ÷ 0.951 = 1.1 times as likely as the other one. It gets its part of the sum: 1.051 ÷ (1.051 + 0.951) = 52.5%. It had 50%, so one example changes almost nothing.\n\n**The same step again and again.** The training file has 192 rows for 6 labels, so each label comes 32 times. Each time, the program does the same calculation with the new scores:\n\n```text\nexamples   chance of the\n           right answer\n    1         52.5%\n    2         54.9%\n    8         66.3%\n   16         75.8%\n   32         85.2%\n```\n\nThe chance grows less and less, because less is missing each time, and so each step is smaller.\n\nThe first line is the fee. Its number stands in one example, so it gets one push. That is nearly the toss of a coin, and the model often says another number. The last line is a label. It gets 32 pushes in the same direction, and so it becomes a habit.\n\nOur example is simpler than a real model. There, the scores come from billions of weights, and each example also moves the scores of the others.\n\n**Can you repeat the fee 32 times?** Then the number stays, but two limits stay too:\n\n- No source. A document gives you a line that you can show to the customer. A weight gives you nothing to show.\n- No small repair. Next year the fee changes, and the weights still hold the old number. To change it, you need new examples and a new run. Then you must test all the other labels again, because the same weights hold them too.\n\n[Ovadia and others](https://arxiv.org/abs/2312.05934) compared both ways for new facts. In their tests, RAG was better than fine-tuning.",
+   "try": {
+    "title": "Calculate the second step",
+    "minutes": 5,
+    "steps": [
+     "Begin with the scores 0.05 and −0.05, and a chance of 52.5%. On paper, calculate the missing part, the step, and the two new scores.",
+     "Save `w11/push_steps.py` from [The code](#code). Run `uv run python w11/push_steps.py`, and find the chance after 2 examples.",
+     "Predict: what is the chance after one example with a learning rate of 1? Is that good?",
+     "In the program, change `RATE = 0.1` to `RATE = 1`, and run it again.",
+     "Put the 0.1 back."
+    ],
+    "expect": "On paper, the missing part is 47.5%, so the step is 0.0475. The new scores are 0.0975 and −0.0975, and the program prints `after  2 examples: 54.9%`. The second step is smaller than the first one, because the missing part is smaller. With a rate of 1, one example gives 73.1%. Now one example is enough to change the model, but this is also true for one wrong example."
+   }
   },
   {
    "h": "The fee needs one line",
    "q": "How does Olivia repair the fee without a training?",
    "next": "The labels are a habit. How bad are they today?",
    "steps": [
-    8,
-    8
+    10,
+    10
    ],
-   "still": "8.97",
+   "still": "10.97",
    "refs": [],
    "body": "She puts the line with the fee into the prompt. The company in our example is made up, so no model can know its fee. A model does not say \"I do not know\" in this case. It takes a number that is typical for such a sentence, and this number changes from call to call.\n\nIn a real bot, nobody writes this line by hand. The search of w05d1 finds it, and your code adds it to each question about fees. When the fee changes, you edit the document, and the next answer is right.\n\nOne thing stays your job: test that the bot uses the line. A model can still answer from its memory, so check the number in the answer against the document.",
    "try": {
@@ -114,10 +126,10 @@
    "q": "How bad are the labels today, and what does a better prompt give?",
    "next": "A gap is left. When is a training worth the work?",
    "steps": [
-    9,
-    10
+    11,
+    12
    ],
-   "still": "10.97",
+   "still": "12.97",
    "refs": [
     {
      "title": "The GenAI Maturity Curve (Kyle Corbitt, talk)",
@@ -154,10 +166,10 @@
    "q": "When is a training worth the work?",
    "next": "What kind of data do you need for it?",
    "steps": [
-    11,
-    12
+    13,
+    14
    ],
-   "still": "12.97",
+   "still": "14.97",
    "refs": [
     {
      "title": "Fine-tuning guide (OpenAI API docs, legacy)",
@@ -193,10 +205,10 @@
    "q": "What kind of data do you need for it?",
    "next": "Olivia has three jobs. Does she need three models?",
    "steps": [
-    13,
-    13
+    15,
+    15
    ],
-   "still": "13.97",
+   "still": "15.97",
    "refs": [
     {
      "title": "RFT, DPO, SFT: Fine-tuning with OpenAI (Ilan Bigio)",
@@ -211,10 +223,10 @@
    "q": "Does Olivia need three models for three jobs, and where can she train?",
    "next": "A vendor shows a very high score. Can she trust it?",
    "steps": [
-    14,
-    15
+    16,
+    17
    ],
-   "still": "15.97",
+   "still": "17.97",
    "refs": [
     {
      "title": "Model merging (Hugging Face PEFT)",
@@ -255,10 +267,10 @@
    "q": "Can Olivia trust a very high score, and what does she tell her manager?",
    "next": "Olivia wants to be ready for the day when the gap costs too much. In w11d4, you see how so few new numbers can change a large model.",
    "steps": [
-    16,
-    18
+    18,
+    20
    ],
-   "still": "16.97",
+   "still": "20.97",
    "refs": [
     {
      "title": "Small model for banking support intents (Oumi blog, vendor, Apr 2026)",
@@ -331,6 +343,12 @@
    "title": "w11/dpo_by_hand.py",
    "src": "# w11/dpo_by_hand.py\n\"\"\"Preference tuning by hand: the reward-model loss, the DPO loss, and the KL penalty in RLHF.\nThe scores and log-probabilities are made-up numbers for one prompt and two answers.\nRun: uv run python w11/dpo_by_hand.py\n     uv run python w11/dpo_by_hand.py --beta 0.5\n\"\"\"\nimport math\nimport sys\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nBETA = arg(\"--beta\", 0.1)        # how strongly the model must stay near the reference model\n\n\ndef sigmoid(z):\n    return 1 / (1 + math.exp(-z))\n\n\nprint(\"1. Reward model loss for one pair: -log sigmoid(r_chosen - r_rejected)\")\nfor r_chosen, r_rejected in [(2.0, -1.0), (0.5, 0.4), (-1.0, 1.0)]:\n    loss = -math.log(sigmoid(r_chosen - r_rejected))\n    print(f\"   chosen {r_chosen:5.1f}, rejected {r_rejected:5.1f}: loss {loss:.3f}\")\n\nprint(f\"\\n2. DPO, beta = {BETA}. Log-probability of each whole answer: model in training vs frozen reference\")\nsteps = [(\"before training\", -42.0, -40.0), (\"after training\", -38.0, -46.0)]\nREF_CHOSEN, REF_REJECTED = -42.0, -40.0          # the reference model never changes\nfor label, chosen, rejected in steps:\n    reward_c = BETA * (chosen - REF_CHOSEN)          # DPO's implicit reward\n    reward_r = BETA * (rejected - REF_REJECTED)\n    loss = -math.log(sigmoid(reward_c - reward_r))\n    print(f\"   {label:15} implicit rewards {reward_c:+.2f} and {reward_r:+.2f}: loss {loss:.3f}\")\n\nprint(\"\\n3. RLHF with a KL penalty: reward model score - beta x (log p_model - log p_reference)\")\nfor label, score, drift in [(\"normal answer\", 2.0, 2.0), (\"reward hack\", 3.0, 25.0)]:\n    print(f\"   {label:13} score {score:.1f}, drift {drift:4.1f}: training reward {score - BETA * drift:+.2f}\")\n",
    "run": "uv run python w11/dpo_by_hand.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/push_steps.py",
+   "src": "# w11/push_steps.py\n\"\"\"One training step by hand, and the same step again and again. Our example: two labels, made-up scores.\nRun: uv run python w11/push_steps.py\n\"\"\"\nimport math\n\nRATE = 0.1          # the training takes only one tenth of the error\n\n\ndef chance(score, other):\n    \"\"\"Softmax for two scores: the chance of the first one.\"\"\"\n    return math.exp(score) / (math.exp(score) + math.exp(other))\n\n\ndef push(score, other):\n    \"\"\"One example with the first label: move both scores by a tenth of the missing chance.\"\"\"\n    missing = 1 - chance(score, other)\n    return score + RATE * missing, other - RATE * missing\n\n\ndef practice(times):\n    \"\"\"The chance of the right answer after this many examples.\"\"\"\n    score, other = 0.0, 0.0\n    for _ in range(times):\n        score, other = push(score, other)\n    return chance(score, other)\n\n\nif __name__ == \"__main__\":\n    print(\"start: chance\", chance(0, 0))\n    print(\"after one step: scores %.2f and %.2f\" % push(0, 0))\n    for times in (1, 2, 8, 16, 32):\n        print(f\"after {times:2} examples: {practice(times):.1%}\")\n",
+   "run": "uv run python w11/push_steps.py"
   }
  ],
  "kotlin": "Fine-tuning stays in Python, and no JVM library is worth teaching for it. The JVM does well at the work around it. The Quarkus evaluation extension can run the held-out set in JUnit, and Temporal can run the pipeline. Training runs for hours, so [the docs of Temporal](https://docs.temporal.io/encyclopedia/detecting-activity-failures) advise a short heartbeat timeout with frequent heartbeats. A heartbeat can carry progress, such as the current step, so that a retry can continue from it. Always set Start-To-Close, and use Schedule-To-Close to cap the total time across retries.\n\n```kotlin\n@ActivityInterface\ninterface FineTuneActivities {\n    fun train(datasetUri: String): String          // returns the adapter path; heartbeats the step\n    fun evaluate(adapterPath: String): Double      // held-out accuracy\n    fun promote(adapterPath: String)\n}\n\n// inside the workflow\nval adapter = activities.train(datasetUri)\nif (activities.evaluate(adapter) > baseline) activities.promote(adapter)\n\n```\n\nCheck the current docs of the Temporal Java SDK for the exact options.",
@@ -358,7 +376,7 @@
  },
  "recap": [
   "Sort each mistake first: a habit has the same form each time, and a fact has a value that can change.",
-  "Training moves the weights a little for each example. It gives no source, and one new number needs a new run.",
+  "Each example moves the weights by a small step. The 32 examples of one label make a habit. One example with a fact changes almost nothing.",
   "Measure a baseline on messages that no training and no prompt example uses.",
   "A training pays off for one small job that stays the same and runs very often.",
   "The form of your data picks the method: SFT, DPO or RFT.",
@@ -398,6 +416,17 @@
    ],
    "answer": 0,
    "why": "Leakage and test sets that do not match are the usual reasons why a small model looks too good."
+  },
+  {
+   "q": "Your training file has 200 examples, and a new rule stands in only two of them. Does the model follow the rule after one pass?",
+   "options": [
+    "Yes. A rule is a fact, and the weights store each fact when they see it",
+    "Yes, if you put the two examples at the end, because the last step is largest",
+    "Probably not. Two small steps move the chance only a little",
+    "No. A training skips all rows that do not come at least 32 times"
+   ],
+   "answer": 2,
+   "why": "In our small example, two steps bring the chance from 50% to only 55%. Add more examples if the rule is a habit. Put it in the prompt if it can change."
   }
  ],
  "deeper": {

@@ -12,275 +12,323 @@ After the training, the labels are right.
 00:00:15.838 --> 00:00:21.001
 Then a customer asks: how much is the late fee? And the bot invents a number again.
 
-00:00:22.001 --> 00:00:25.755
+00:00:21.701 --> 00:00:25.455
 The team did good work, but it took the wrong tool for this mistake.
 
-00:00:26.455 --> 00:00:32.122
+00:00:26.155 --> 00:00:31.822
 This work has a name: fine-tuning. You train a ready model a little more, with your own examples.
 
-00:00:32.822 --> 00:00:37.825
+00:00:32.522 --> 00:00:37.525
 In this video, you see what it repairs, what it does not repair, and when it is worth the work.
 
-00:00:40.025 --> 00:00:46.047
+00:00:39.725 --> 00:00:45.747
 Olivia is a developer, and her support bot makes the same two mistakes. Nobody has trained it yet.
 
-00:00:46.747 --> 00:00:51.227
+00:00:46.447 --> 00:00:50.927
 Her manager opens an issue: other teams train their own model. Do we need one too?
 
-00:00:51.927 --> 00:00:55.266
+00:00:51.627 --> 00:00:54.966
 Olivia opens the log, the list of all messages and answers.
 
-00:00:55.966 --> 00:01:01.002
+00:00:55.666 --> 00:01:00.702
 A customer wants to stop autopay, the automatic payments, and the bot picks another label.
 
-00:01:01.702 --> 00:01:06.468
+00:01:01.402 --> 00:01:06.168
 Another customer asks for the late fee, and the bot names a number that stands in no document.
 
-00:01:07.168 --> 00:01:09.750
+00:01:06.868 --> 00:01:09.450
 She must answer with numbers, and she has none.
 
-00:01:11.950 --> 00:01:16.109
+00:01:11.650 --> 00:01:15.809
 Think of Daniel, who is new in a post office and has two jobs.
 
-00:01:16.809 --> 00:01:22.339
+00:01:16.509 --> 00:01:22.039
 The first job is to put each letter into one of six boxes, and he needs a list for it.
 
-00:01:23.039 --> 00:01:27.465
+00:01:22.739 --> 00:01:27.165
 After hundreds of letters, his hand finds the right box without the list.
 
-00:01:29.665 --> 00:01:35.218
+00:01:29.365 --> 00:01:34.918
 The second job is to tell customers the price of a parcel, and practice does not help here.
 
-00:01:35.918 --> 00:01:39.657
+00:01:35.618 --> 00:01:39.357
 Daniel opens the price book on the counter, and he reads the number.
 
-00:01:40.357 --> 00:01:45.479
+00:01:40.057 --> 00:01:45.179
 When a price changes, one page of the book is new, and Daniel needs no new practice.
 
-00:01:47.679 --> 00:01:51.547
+00:01:47.379 --> 00:01:51.247
 The practice is the fine-tuning, and the right box is the right label.
 
-00:01:52.247 --> 00:01:55.109
+00:01:51.947 --> 00:01:54.809
 The price book is the document with the fees.
 
-00:01:55.809 --> 00:02:02.063
+00:01:55.509 --> 00:02:01.763
 Your code finds the right lines and adds them to the prompt, the text for the model. That is RAG.
 
-00:02:02.763 --> 00:02:08.092
+00:02:02.463 --> 00:02:07.792
 One thing is different: Daniel learns a new rule from one email, but a model needs a new training.
 
-00:02:10.292 --> 00:02:12.175
+00:02:09.992 --> 00:02:11.875
 So what does training change in the model?
 
-00:02:12.875 --> 00:02:16.227
+00:02:12.575 --> 00:02:15.926
 A model holds billions of numbers, and they have the name weights.
 
-00:02:16.927 --> 00:02:21.153
+00:02:16.626 --> 00:02:20.853
 You show it one example: a message, and the label that you want.
 
-00:02:21.853 --> 00:02:26.125
+00:02:21.553 --> 00:02:25.825
 The model makes a guess, and the training measures how far off the guess was.
 
-00:02:26.825 --> 00:02:32.103
+00:02:26.525 --> 00:02:31.803
 Then it moves the weights by a very small step, so that the right label gets more likely.
 
-00:02:32.803 --> 00:02:36.582
+00:02:32.503 --> 00:02:36.282
 One step changes almost nothing, but hundreds of steps do.
 
-00:02:38.782 --> 00:02:44.776
+00:02:38.482 --> 00:02:44.043
+How small is such a step? Calculate one by hand, with only two labels.
+
+00:02:44.743 --> 00:02:49.420
+The model gives each label a score. At the start, both scores are zero.
+
+00:02:50.120 --> 00:02:54.771
+Equal scores give equal chances. So the right label has fifty percent.
+
+00:02:55.971 --> 00:03:00.598
+The example says that it must have one hundred percent. So one half is missing.
+
+00:03:01.798 --> 00:03:05.462
+In the lesson “How models are trained”, the step was as large as this error.
+
+00:03:06.162 --> 00:03:11.484
+But one example must not change too much. So here, the step is only one tenth of the error.
+
+00:03:12.584 --> 00:03:15.318
+One tenth of zero point five is zero point zero five.
+
+00:03:16.618 --> 00:03:20.927
+The score of the right label goes up by this step, and the other score goes down by it.
+
+00:03:22.127 --> 00:03:31.894
+The function softmax turns the two scores into chances again. The right label is zero point one higher, so it is one point one times as likely. What does it have now?
+
+00:03:34.394 --> 00:03:38.026
+About fifty-two percent. It was fifty, so you see almost no change.
+
+00:03:41.227 --> 00:03:46.677
 Think of one hundred ninety-two examples for six labels, so each label comes thirty-two times.
 
-00:02:45.476 --> 00:02:50.942
+00:03:47.377 --> 00:03:50.354
+For each of them, the program does this small step again.
+
+00:03:51.054 --> 00:03:54.247
+After eight examples, the right label has sixty-six percent.
+
+00:03:55.447 --> 00:04:00.886
+After sixteen, it has seventy-six percent. After thirty-two, it has eighty-five.
+
+00:04:02.486 --> 00:04:06.954
 So the same label gets a push in the same direction again and again, and it becomes a habit.
 
-00:02:51.642 --> 00:02:56.631
+00:04:08.154 --> 00:04:12.261
+Now the fee. Its number stands in one example only, so it gets one step.
+
+00:04:12.961 --> 00:04:17.192
+It stops at fifty-two percent. That is nearly the same as the toss of a coin.
+
+00:04:18.792 --> 00:04:23.212
+With a second example, it has fifty-five. So the model often says another number.
+
+00:04:26.012 --> 00:04:31.482
 If you add one or two examples with the fee, their push is weak, and the number does not stay.
 
-00:02:57.331 --> 00:03:01.326
+00:04:32.182 --> 00:04:36.545
 Next month the fee changes, but the weights still hold the old number.
 
-00:03:02.026 --> 00:03:05.191
+00:04:37.245 --> 00:04:40.820
 And the model cannot tell you where a number in its weights comes from.
 
-00:03:05.891 --> 00:03:09.597
+00:04:41.520 --> 00:04:45.212
 So train for habits, and take facts from a document.
 
-00:03:11.797 --> 00:03:15.058
+00:04:47.412 --> 00:04:50.673
 Olivia can prove this in one minute, with no training.
 
-00:03:15.758 --> 00:03:19.433
+00:04:51.373 --> 00:04:55.048
 First she asks the model for the late fee with no document.
 
-00:03:20.133 --> 00:03:24.777
+00:04:55.748 --> 00:05:00.392
 In five tries, it names three different fees, and each one sounds sure.
 
-00:03:25.477 --> 00:03:31.135
+00:05:01.092 --> 00:05:06.750
 Then she adds one line from the help docs to the prompt, and now all five answers are right.
 
-00:03:31.835 --> 00:03:35.901
+00:05:07.450 --> 00:05:11.516
 So the invented fee is a job for a document, and nobody has to train for it.
 
-00:03:38.101 --> 00:03:41.445
+00:05:13.716 --> 00:05:17.060
 The wrong labels are a habit, so here a training can help.
 
-00:03:42.145 --> 00:03:46.303
+00:05:17.760 --> 00:05:21.918
 But Olivia does not train yet, because she does not know how bad the bot is.
 
-00:03:47.003 --> 00:03:52.830
+00:05:22.618 --> 00:05:28.445
 She takes forty-eight messages with the right label. This is the test, and no training sees it.
 
-00:03:53.530 --> 00:03:58.510
+00:05:29.145 --> 00:05:34.124
 Then she runs the bot on all of them. Its prompt has only the names of the six labels.
 
-00:03:59.210 --> 00:04:03.206
+00:05:34.824 --> 00:05:38.821
 Thirty-five of the forty-eight labels are right, so thirteen are wrong.
 
-00:04:03.906 --> 00:04:08.033
+00:05:39.521 --> 00:05:43.647
 This number is her baseline: the result that each new idea must beat.
 
-00:04:10.233 --> 00:04:15.893
+00:05:45.847 --> 00:05:51.507
 Now she wants a better prompt, but she does not use the test for it. Else it proves nothing.
 
-00:04:16.593 --> 00:04:21.684
+00:05:52.207 --> 00:05:57.299
 So she reads the misses of forty-eight other messages, and she looks for a reason.
 
-00:04:22.384 --> 00:04:27.690
+00:05:57.999 --> 00:06:03.305
 The names of the labels are not clear enough. For the bot, a monthly payment is a normal payment.
 
-00:04:28.390 --> 00:04:33.611
+00:06:04.005 --> 00:06:09.226
 So she writes one line for each label, and now the test gives forty-six of forty-eight.
 
-00:04:34.311 --> 00:04:38.856
+00:06:09.926 --> 00:06:14.470
 For a training, only two messages are left to repair, and this is a very small gain.
 
-00:04:41.056 --> 00:04:45.205
+00:06:16.670 --> 00:06:20.820
 So when is it worth the work? Olivia writes down three questions.
 
-00:04:45.905 --> 00:04:49.918
+00:06:21.520 --> 00:06:25.533
 Does the bot miss a fact? Then use a document, and do not train.
 
-00:04:50.618 --> 00:04:55.206
+00:06:26.233 --> 00:06:30.820
 Do the rules change often, or is the job very broad? Then keep the prompt.
 
-00:04:55.906 --> 00:04:58.679
+00:06:31.520 --> 00:06:34.294
 A trained model still follows the rules of last month.
 
-00:04:59.379 --> 00:05:02.911
+00:06:34.994 --> 00:06:38.526
 Is it one small job, always the same, and very often?
 
-00:05:03.611 --> 00:05:07.081
+00:06:39.226 --> 00:06:42.696
 Then a training can pay off, if the test still shows a gap.
 
-00:05:09.281 --> 00:05:13.885
+00:06:44.896 --> 00:06:49.875
 What does a training give you then? A shorter prompt, and often a smaller model.
 
-00:05:14.585 --> 00:05:19.006
-The lines for the labels take one hundred twenty-five tokens: small pieces of text.
+00:06:50.575 --> 00:06:55.670
+The prompt with the lines for the labels has one hundred twenty-five tokens: small pieces of text.
 
-00:05:19.706 --> 00:05:23.700
+00:06:56.370 --> 00:07:00.253
 A trained model knows the labels already, so one short line is enough.
 
-00:05:24.400 --> 00:05:29.131
+00:07:00.953 --> 00:07:05.753
 With two million messages a day, this saves thousands of dollars a month, at an example price.
 
-00:05:29.831 --> 00:05:33.466
+00:07:06.453 --> 00:07:09.727
 With a few thousand messages, the same training saves almost nothing.
 
-00:05:35.666 --> 00:05:39.172
+00:07:11.927 --> 00:07:15.432
 What do you need for it? Examples, and not documents.
 
-00:05:39.872 --> 00:05:44.295
+00:07:16.132 --> 00:07:20.556
 With a message and its exact label, the model learns to copy the label.
 
-00:05:44.995 --> 00:05:49.432
+00:07:21.256 --> 00:07:25.692
 With a good reply and a bad reply to the same message, it learns a tone.
 
-00:05:50.132 --> 00:05:54.469
+00:07:26.392 --> 00:07:30.730
 With a program that gives points to each try, it learns to get more points.
 
-00:05:55.169 --> 00:06:00.084
+00:07:31.430 --> 00:07:36.344
 One hundred pages of help text are none of these, so they belong in a document search.
 
-00:06:02.284 --> 00:06:07.730
+00:07:38.544 --> 00:07:43.991
 Soon the team has three jobs: labels, receipts, and replies in the tone of the company.
 
-00:06:08.430 --> 00:06:13.548
+00:07:44.691 --> 00:07:49.808
 Must Olivia train three large models? No, she trains an adapter for each job.
 
-00:06:14.248 --> 00:06:19.036
+00:07:50.508 --> 00:07:55.296
 An adapter is a small file of extra numbers on top of a model that does not change.
 
-00:06:19.736 --> 00:06:23.401
+00:07:55.996 --> 00:07:59.661
 She can change one adapter, and the other two jobs stay as they are.
 
-00:06:24.101 --> 00:06:29.714
+00:08:00.361 --> 00:08:05.974
 You can also mix trained models into one, but then each job can get worse, so test each one again.
 
-00:06:31.914 --> 00:06:35.305
+00:08:08.174 --> 00:08:11.565
 A small open model can learn on her own Mac.
 
-00:06:36.005 --> 00:06:39.476
+00:08:12.265 --> 00:08:15.736
 For a larger one, she rents a computer with a strong graphics card.
 
-00:06:40.176 --> 00:06:43.173
+00:08:16.436 --> 00:08:19.433
 A hosted service does all the work for you, but it can close.
 
-00:06:43.873 --> 00:06:48.387
+00:08:20.133 --> 00:08:24.647
 In December twenty twenty-six, OpenAI ended this service for all customers.
 
-00:06:49.087 --> 00:06:53.024
+00:08:25.347 --> 00:08:29.284
 An open model and the adapter that you trained stay on your own disk.
 
-00:06:55.224 --> 00:07:00.844
+00:08:31.484 --> 00:08:37.104
 A vendor sells a small trained model for banks. Almost nine of ten labels are right, it says.
 
-00:07:01.544 --> 00:07:07.639
+00:08:37.804 --> 00:08:43.900
 Olivia asks two questions. Who checked the labels? A second model did, and no person.
 
-00:07:08.339 --> 00:07:12.466
+00:08:44.600 --> 00:08:48.726
 Did the model see the test in its training? The page of the vendor is not clear about it.
 
-00:07:13.166 --> 00:07:16.745
+00:08:49.426 --> 00:08:53.006
 A model that saw the test shows its memory, and not its skill.
 
-00:07:17.445 --> 00:07:22.061
+00:08:53.706 --> 00:08:58.321
 So a new model must pass her own forty-eight messages, and only this number counts.
 
-00:07:24.261 --> 00:07:26.619
+00:09:00.521 --> 00:09:02.880
 Take these rules with you before you train.
 
-00:07:27.319 --> 00:07:32.040
+00:09:03.580 --> 00:09:08.301
 Write the test first, because without it you do not see if the training helped.
 
-00:07:32.740 --> 00:07:37.281
+00:09:09.000 --> 00:09:13.542
 Make the prompt as good as you can, because this costs hours and not weeks.
 
-00:07:37.981 --> 00:07:42.574
+00:09:14.242 --> 00:09:18.835
 Plan the next training now, because your model gets old when its base model goes away.
 
-00:07:43.274 --> 00:07:46.940
+00:09:19.534 --> 00:09:23.201
 Do not train for facts, because prices and rules change.
 
-00:07:47.640 --> 00:07:52.987
+00:09:23.900 --> 00:09:29.247
 Do not train when two people disagree about the right label. The model learns the same confusion.
 
-00:07:53.687 --> 00:07:57.252
+00:09:29.947 --> 00:09:33.512
 And do not trust a score if you do not know what the training saw.
 
-00:07:59.452 --> 00:08:02.024
+00:09:35.712 --> 00:09:38.285
 Olivia now answers her manager with half a page.
 
-00:08:02.724 --> 00:08:06.242
+00:09:38.985 --> 00:09:42.502
 The late fee comes from a document, and this is ready today.
 
-00:08:06.942 --> 00:08:12.082
+00:09:43.202 --> 00:09:48.343
 A better prompt gives forty-six of forty-eight right labels, and before it was thirty-five.
 
-00:08:12.782 --> 00:08:18.191
+00:09:49.043 --> 00:09:54.452
 So the answer is: not now. A training comes back on the list if the misses cost too much money.
 
-00:08:18.891 --> 00:08:21.839
+00:09:55.152 --> 00:09:58.100
 Now look at your own bot, and take its last ten mistakes.
 
-00:08:22.539 --> 00:08:25.794
+00:09:58.800 --> 00:10:02.054
 Write one word next to each: habit, or fact.

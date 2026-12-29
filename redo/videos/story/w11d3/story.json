@@ -26,13 +26,16 @@
  "limits": [
   "Daniel learns a new rule from one email, but a model needs a new training. Step 5 says it.",
   "The two weeks in step 1 are an example. The numbers of the tests are real runs with qwen3.5:4b on our computer.",
-  "Adapters, the merge and the score of the vendor have no partner in the post office."
+  "Adapters, the merge and the score of the vendor have no partner in the post office.",
+  "The two scores and the step of one tenth in the steps 7 and 8 are a made-up example (labs/w11/push_steps.py). It has only two possible answers, and each example moves only its own scores. In a real model, the scores come from billions of weights, and the examples also change each other."
  ],
- "poster": "10.6",
+ "poster": "12.6",
  "fine": [
   "training",
   "tuning",
-  "trainings"
+  "trainings",
+  "toss",
+  "coin"
  ],
  "say": {},
  "view": {
@@ -44,39 +47,41 @@
    5
   ],
   "job": [
-   8,
-   10
+   10,
+   12
   ],
   "where": [
    2,
-   8,
-   9,
    10,
-   15
+   11,
+   12,
+   17
   ],
   "when": [
-   11,
-   12
+   13,
+   14
   ],
   "dos": [
-   17
+   19
   ],
   "open": [
    1
   ],
   "hard": {
    "what a training changes": [
-    6
-   ],
-   "why a fact does not stay": [
+    6,
     7
    ],
+   "why a fact does not stay": [
+    8,
+    9
+   ],
    "why the test comes first": [
-    9,
-    10
+    11,
+    12
    ],
    "which data you need": [
-    13
+    15
    ]
   }
  },
@@ -152,11 +157,55 @@
    ]
   },
   {
-   "title": "A habit stays, a fact fades",
-   "picture": "Two rows of small pushes. The label gets thirty-two pushes in the same direction. The fee gets one push, and then its number changes.",
+   "title": "One small step by hand",
+   "picture": "Two labels with a score each: 0 and 0, two bars of 50%. The example wants 100% for the first one. The missing half lights up, and only a tenth of it moves to the scores: 0.05 and -0.05. The bar goes from 50% to 52%.",
+   "lines": [
+    "How small is such a step? Calculate one by hand, with only two labels.",
+    "The model gives each label a score. At the start, both scores are zero.",
+    "Equal scores give equal chances. So the right label has fifty percent.",
+    "The example says that it must have one hundred percent. So one half is missing.",
+    "In the lesson “How models are trained”, the step was as large as this error.",
+    "But one example must not change too much. So here, the step is only one tenth of the error.",
+    "One tenth of zero point five is zero point zero five.",
+    "The score of the right label goes up by this step, and the other score goes down by it.",
+    "The function softmax turns the two scores into chances again. The right label is zero point one higher, so it is one point one times as likely. What does it have now?",
+    "About fifty-two percent. It was fifty, so you see almost no change."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.5,
+    "6": 0.4,
+    "7": 0.6,
+    "8": 0.5,
+    "9": 1.8,
+    "10": 1.0
+   }
+  },
+  {
+   "title": "The same step, thirty-two times",
+   "picture": "Two rows. The row of the label gets one push after the other: 52%, 66% after 8, 76% after 16, 85% after 32. The row of the fee gets one push and stops at 52%, with two examples at 55%.",
    "lines": [
     "Think of one hundred ninety-two examples for six labels, so each label comes thirty-two times.",
+    "For each of them, the program does this small step again.",
+    "After eight examples, the right label has sixty-six percent.",
+    "After sixteen, it has seventy-six percent. After thirty-two, it has eighty-five.",
     "So the same label gets a push in the same direction again and again, and it becomes a habit.",
+    "Now the fee. Its number stands in one example only, so it gets one step.",
+    "It stops at fifty-two percent. That is nearly the same as the toss of a coin.",
+    "With a second example, it has fifty-five. So the model often says another number."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.9,
+    "5": 0.5,
+    "7": 0.9,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "A habit stays, a fact fades",
+   "picture": "The two rows again: the label at 85%, the fee at 52%. Then the number of the fee changes, and the weights still hold the old one.",
+   "lines": [
     "If you add one or two examples with the fee, their push is weak, and the number does not stay.",
     "Next month the fee changes, but the weights still hold the old number.",
     "And the model cannot tell you where a number in its weights comes from.",
@@ -214,7 +263,7 @@
    "picture": "Two prompts as bars, and the sum for one month at an example price.",
    "lines": [
     "What does a training give you then? A shorter prompt, and often a smaller model.",
-    "The lines for the labels take one hundred twenty-five tokens: small pieces of text.",
+    "The prompt with the lines for the labels has one hundred twenty-five tokens: small pieces of text.",
     "A trained model knows the labels already, so one short line is enough.",
     "With two million messages a day, this saves thousands of dollars a month, at an example price.",
     "With a few thousand messages, the same training saves almost nothing."
@@ -289,5 +338,6 @@
     "Write one word next to each: habit, or fact."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
