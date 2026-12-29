@@ -111,245 +111,344 @@ The old page even names its year, but the model does not know the date of today.
 00:03:05.066 --> 00:03:09.003
 It sees two rules, and nothing says which one is true now.
 
-00:03:11.203 --> 00:03:16.343
+00:03:11.203 --> 00:03:15.634
 A long text has a second problem, also when each page in it is true.
 
-00:03:17.043 --> 00:03:21.992
+00:03:16.334 --> 00:03:22.318
 The model reads a text as tokens: small pieces, often only a part of a word.
 
-00:03:22.692 --> 00:03:26.726
+00:03:23.018 --> 00:03:26.447
 For each word of its answer, it divides its attention over all the tokens.
 
-00:03:27.426 --> 00:03:32.053
+00:03:27.147 --> 00:03:31.989
 The attention has a fixed total, so with more tokens, each one gets a smaller part.
 
-00:03:32.753 --> 00:03:36.524
+00:03:33.289 --> 00:03:36.530
+How much smaller? Calculate it one time with a very small text.
+
+00:03:38.730 --> 00:03:43.612
+In the lesson Attention, each token gets a score: a better match gets a higher score.
+
+00:03:44.312 --> 00:03:49.414
+Then each score becomes a number above zero. Three gives about twenty, and zero gives one.
+
+00:03:50.814 --> 00:03:56.198
+In our example, the right line is only one token. It has the score three, so it gets twenty.
+
+00:03:57.398 --> 00:04:02.006
+Four other tokens do not match. Each one has the score zero, so each one gets one.
+
+00:04:03.206 --> 00:04:06.976
+Now add them. Twenty, and four times one, is twenty-four.
+
+00:04:08.376 --> 00:04:11.713
+The right line gets twenty of twenty-four, and that is eighty-three percent.
+
+00:04:14.913 --> 00:04:19.622
+Now the code sends more pages. The four useless tokens become four hundred.
+
+00:04:20.322 --> 00:04:25.877
+The right line does not change. It still has the score three, and it still gets twenty.
+
+00:04:27.077 --> 00:04:28.446
+What is its share now?
+
+00:04:30.846 --> 00:04:36.427
+Four hundred times one is four hundred. Add the twenty, and the sum is four hundred twenty.
+
+00:04:37.827 --> 00:04:40.603
+Twenty of four hundred twenty is only about five percent.
+
+00:04:42.403 --> 00:04:46.713
+The line is the same. Only the sum is larger, and we divide by this sum.
+
+00:04:48.013 --> 00:04:52.551
+So a page can be true and still do harm: each of its tokens takes a small share.
+
+00:04:54.751 --> 00:04:59.420
+A real model does this many times for each token, and it learned its scores.
+
+00:05:00.120 --> 00:05:04.297
+A small share does not hide the line each time, but the risk grows.
+
+00:05:05.397 --> 00:05:09.025
 So in a long text, the model misses the right line more often.
 
-00:03:37.224 --> 00:03:42.401
+00:05:09.725 --> 00:05:15.258
 We took out the old page, and the full manual still gave one wrong fee in ten tries.
 
-00:03:43.101 --> 00:03:45.711
+00:05:16.558 --> 00:05:19.250
 And you pay for each token, with each question.
 
-00:03:47.911 --> 00:03:53.391
+00:05:21.450 --> 00:05:25.796
+The same calculation explains the first problem, the two rules for one fee.
+
+00:05:26.496 --> 00:05:31.692
+The question asks for the late fee, and both lines match it equally well.
+
+00:05:32.392 --> 00:05:37.812
+So both lines have the score three, and each one gets twenty. Together, that is forty.
+
+00:05:39.012 --> 00:05:40.661
+Which share does each line get?
+
+00:05:42.961 --> 00:05:47.342
+Twenty of forty is one half. The old line gets as much as the new one.
+
+00:05:48.942 --> 00:05:53.501
+A score says how well a line matches. It does not say if the line is still true.
+
+00:05:54.801 --> 00:06:00.355
+Our test looks like this: six answers with the old fee, and four with the new one.
+
+00:06:01.555 --> 00:06:03.483
+So the old line must go out of the text.
+
+00:06:05.683 --> 00:06:11.163
 So the text of a call needs a plan, and this work has a name: context engineering.
 
-00:03:54.091 --> 00:03:58.098
+00:06:11.863 --> 00:06:15.870
 The context is all the text that the model gets in one call.
 
-00:03:58.798 --> 00:04:03.591
+00:06:16.570 --> 00:06:21.363
 Your code fills it again for each question, and this work has four parts.
 
-00:04:04.291 --> 00:04:06.596
+00:06:22.063 --> 00:06:24.368
 Choose the pages that this question needs.
 
-00:04:07.296 --> 00:04:09.144
+00:06:25.068 --> 00:06:26.916
 Shorten the old part of the chat.
 
-00:04:09.844 --> 00:04:11.451
+00:06:27.616 --> 00:06:29.223
 Put all the parts in a good order.
 
-00:04:12.251 --> 00:04:15.309
+00:06:29.923 --> 00:06:32.981
 And count each part, so that you see when it grows.
 
-00:04:17.509 --> 00:04:21.501
+00:06:35.181 --> 00:06:39.173
 Now Grace repairs the text for this question, one part at a time.
 
-00:04:22.201 --> 00:04:26.934
+00:06:39.873 --> 00:06:44.606
 First, choose: her code searches the manual for the pages that match the question.
 
-00:04:27.634 --> 00:04:32.818
+00:06:45.306 --> 00:06:50.490
 The manual has more than three hundred pages, and only three of them go into the context.
 
-00:04:33.518 --> 00:04:36.644
+00:06:51.190 --> 00:06:54.316
 Then she deletes the old fee page in the manual itself.
 
-00:04:37.344 --> 00:04:42.226
+00:06:55.016 --> 00:06:59.898
 A search can also find an old page, so you must repair a wrong document at its source.
 
-00:04:44.426 --> 00:04:48.499
+00:07:02.098 --> 00:07:06.171
 Next, the chat: this customer and the app wrote thirty-two messages.
 
-00:04:49.199 --> 00:04:52.794
+00:07:06.871 --> 00:07:10.466
 The last four stay word for word, because the question belongs to them.
 
-00:04:53.494 --> 00:04:56.200
+00:07:11.166 --> 00:07:13.872
 For the older ones, a model writes a short summary.
 
-00:04:56.900 --> 00:05:00.790
+00:07:14.572 --> 00:07:18.462
 The instruction says: keep each date, each amount and each number exactly.
 
-00:05:01.490 --> 00:05:04.415
+00:07:19.162 --> 00:07:22.087
 So four hundred seventy tokens become ninety-one.
 
-00:05:05.115 --> 00:05:08.736
+00:07:22.787 --> 00:07:26.407
 The full chat stays in the database, and the app can look there for a detail.
 
-00:05:10.935 --> 00:05:15.416
+00:07:28.607 --> 00:07:33.087
 Now the order: the instructions go first, because they are the same each time.
 
-00:05:16.115 --> 00:05:19.171
+00:07:33.787 --> 00:07:36.843
 Then the pages, the summary, and the last messages.
 
-00:05:19.871 --> 00:05:22.405
+00:07:37.543 --> 00:07:40.077
 The question goes last, close to the answer.
 
-00:05:23.105 --> 00:05:27.497
+00:07:40.777 --> 00:07:45.169
 Anthropic, the company behind Claude, tested this with long documents.
 
-00:05:28.197 --> 00:05:31.875
+00:07:45.869 --> 00:07:49.546
 With the question at the end, the answers were up to thirty percent better.
 
-00:05:32.575 --> 00:05:38.101
+00:07:50.246 --> 00:07:55.773
 And the server can keep its work on a start that is always the same, so each call costs less.
 
-00:05:40.301 --> 00:05:45.540
+00:07:57.973 --> 00:08:04.223
+Why only the start? Each token looks only at the tokens before it, never at later ones.
+
+00:08:05.323 --> 00:08:11.260
+In our example, four hundred eighty tokens of instructions come first, then twenty of a question.
+
+00:08:12.360 --> 00:08:16.300
+The next call has another question. But nothing before the question changed.
+
+00:08:17.000 --> 00:08:21.884
+So the server uses its work for the four hundred eighty again, and calculates only twenty.
+
+00:08:23.384 --> 00:08:27.785
+Now put the time at the top, as the first token. It is different in each call.
+
+00:08:28.885 --> 00:08:31.121
+How many tokens can the server use again now?
+
+00:08:33.521 --> 00:08:37.728
+Not one. The first token is new, and all the other tokens looked at it.
+
+00:08:39.028 --> 00:08:41.652
+So the server calculates all five hundred again.
+
+00:08:43.152 --> 00:08:47.109
+So a change at the end costs little, and a change at the top costs the full work.
+
+00:08:49.309 --> 00:08:54.548
 Does it work? Grace asks the question ten times, before and after the repair.
 
-00:05:46.240 --> 00:05:48.963
+00:08:55.248 --> 00:08:57.971
 With the full manual, four of ten answers were right.
 
-00:05:49.663 --> 00:05:52.913
+00:08:58.671 --> 00:09:01.921
 With the new context, all ten say twenty-five dollars.
 
-00:05:53.613 --> 00:05:59.186
+00:09:02.621 --> 00:09:08.194
 The old text had about forty-one thousand tokens, and the new one has five hundred nineteen.
 
-00:05:59.886 --> 00:06:04.394
+00:09:08.894 --> 00:09:13.402
 She sends her change to the team as a pull request, a page that shows the new code.
 
-00:06:05.094 --> 00:06:07.872
+00:09:14.102 --> 00:09:16.880
 A teammate says yes, and the issue is closed.
 
-00:06:08.572 --> 00:06:11.762
+00:09:17.580 --> 00:09:20.771
 The model is the same, and only the text around the question changed.
 
-00:06:13.962 --> 00:06:15.978
+00:09:22.971 --> 00:09:24.986
 But do not take out too much.
 
-00:06:16.678 --> 00:06:21.581
+00:09:25.686 --> 00:09:30.589
 In our test, we removed the new fee page too, and asked ten times more.
 
-00:06:22.281 --> 00:06:25.534
+00:09:31.289 --> 00:09:34.542
 Nine answers said that the text does not give the amount.
 
-00:06:26.234 --> 00:06:30.336
+00:09:35.242 --> 00:09:39.344
 But one answer made up a fee: five percent of the bill.
 
-00:06:31.036 --> 00:06:34.148
+00:09:40.044 --> 00:09:43.157
 The model cannot get a missing page by itself.
 
-00:06:34.848 --> 00:06:39.657
+00:09:43.857 --> 00:09:48.665
 It can look for the page only if you give it a tool, such as a search in the manual.
 
-00:06:41.857 --> 00:06:44.815
+00:09:50.865 --> 00:09:53.823
 How can you see such a fault before your customers do?
 
-00:06:45.515 --> 00:06:49.691
+00:09:54.523 --> 00:09:58.699
 Count the tokens of each part, and write the numbers to a log file.
 
-00:06:50.391 --> 00:06:53.748
+00:09:59.399 --> 00:10:02.757
 On most days, the pages have about three hundred tokens.
 
-00:06:54.448 --> 00:06:58.735
+00:10:03.457 --> 00:10:07.743
 On the day when someone changes the code, the pages jump to forty thousand.
 
-00:06:59.435 --> 00:07:04.330
+00:10:08.443 --> 00:10:13.338
 Give each part a limit, and let the program warn you when a part is over it.
 
-00:07:05.030 --> 00:07:09.365
+00:10:14.038 --> 00:10:18.373
 A rough count is enough: one token is about four letters of English text.
 
-00:07:11.565 --> 00:07:15.737
+00:10:20.573 --> 00:10:24.745
 The same fault can hit your own work, when an assistant writes code with you.
 
-00:07:16.437 --> 00:07:21.917
+00:10:25.445 --> 00:10:30.925
 Grace asks Claude Code to add a page to the app, and it copies an old way to write code.
 
-00:07:22.617 --> 00:07:28.904
+00:10:31.625 --> 00:10:37.912
 Why? Its context has her project rules, the chat, the files that it opened, and command results.
 
-00:07:29.604 --> 00:07:33.985
+00:10:38.612 --> 00:10:42.993
 One of these files is an old guide, and it disagrees with her project rules.
 
-00:07:34.685 --> 00:07:39.995
+00:10:43.693 --> 00:10:49.004
 The documentation says: when two instructions disagree, Claude may pick any one of them.
 
-00:07:40.695 --> 00:07:45.074
+00:10:49.704 --> 00:10:54.082
 So she deletes the old guide, and keeps her project rules short and up to date.
 
-00:07:45.774 --> 00:07:50.048
+00:10:54.782 --> 00:10:59.056
 Then she starts a new chat, names the two files that matter, and asks again.
 
-00:07:50.748 --> 00:07:54.638
+00:10:59.756 --> 00:11:03.646
 Now the context has one rule, and the code of the new page follows it.
 
-00:07:56.838 --> 00:08:00.499
+00:11:05.846 --> 00:11:09.507
 How much of this work do you need? Three questions tell you.
 
-00:08:01.199 --> 00:08:04.263
+00:11:10.207 --> 00:11:13.271
 Is the text short, and is it the same for each question?
 
-00:08:04.963 --> 00:08:08.091
+00:11:13.971 --> 00:11:17.099
 If yes, write good instructions, and you need nothing more.
 
-00:08:08.791 --> 00:08:12.233
+00:11:17.799 --> 00:11:21.241
 Do pages, messages or results change with each question?
 
-00:08:12.933 --> 00:08:16.728
+00:11:21.941 --> 00:11:25.736
 If yes, your code must choose, shorten, order and count.
 
-00:08:17.428 --> 00:08:21.233
+00:11:26.436 --> 00:11:30.241
 Does one task run for an hour, with a text that grows at each step?
 
-00:08:21.933 --> 00:08:26.856
+00:11:30.941 --> 00:11:35.864
 If yes, let a summary replace the old steps, and let the model write notes to a file.
 
-00:08:29.056 --> 00:08:32.630
+00:11:38.064 --> 00:11:41.638
 These rules help you each time you build a context.
 
-00:08:33.330 --> 00:08:39.588
+00:11:42.338 --> 00:11:48.596
 When an answer is wrong, read the full text that the model got, because the fault is often there.
 
-00:08:40.288 --> 00:08:44.949
+00:11:49.296 --> 00:11:53.957
 Repair a wrong page at its source, or it comes back with the next question.
 
-00:08:45.649 --> 00:08:49.131
+00:11:54.657 --> 00:11:58.139
 Put the parts that stay the same first, and the question last.
 
-00:08:49.831 --> 00:08:53.095
+00:11:58.839 --> 00:12:02.103
 Give each part a limit, and write its size to your log.
 
-00:08:53.795 --> 00:08:58.458
+00:12:02.803 --> 00:12:07.466
 Do not send everything to be safe, because more text can hide the right line.
 
-00:08:59.158 --> 00:09:04.986
+00:12:08.166 --> 00:12:13.994
 Do not put the time or a name at the top, because then the start is new in each call.
 
-00:09:05.686 --> 00:09:11.357
+00:12:14.694 --> 00:12:20.365
 Do not trust a summary for an exact amount, because it can lose one: look in the full chat.
 
-00:09:12.057 --> 00:09:16.412
+00:12:21.065 --> 00:12:25.420
 And do not cut the fact that answers the question, because the model can make one up.
 
-00:09:18.612 --> 00:09:20.312
+00:12:27.620 --> 00:12:29.320
 Look at the whole picture one more time.
 
-00:09:21.012 --> 00:09:24.376
+00:12:30.020 --> 00:12:33.384
 Your code chooses a few pages, and shortens the chat.
 
-00:09:25.076 --> 00:09:30.381
+00:12:34.084 --> 00:12:39.389
 It puts the instructions first and the question last, and it counts each part.
 
-00:09:31.081 --> 00:09:34.418
+00:12:40.089 --> 00:12:43.426
 The model reads only this context, and then it answers.
 
-00:09:35.118 --> 00:09:37.871
+00:12:44.126 --> 00:12:46.879
 Now take one bad answer of your own program.
 
-00:09:38.571 --> 00:09:42.801
+00:12:47.579 --> 00:12:51.809
 Print the full text that the model got, and read it from the first line to the last.
 
-00:09:43.501 --> 00:09:46.806
+00:12:52.509 --> 00:12:55.814
 Take out what this question does not need, and ask again.

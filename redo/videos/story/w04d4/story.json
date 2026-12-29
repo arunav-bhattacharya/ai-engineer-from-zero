@@ -2,7 +2,7 @@
  "slug": "w04d4-concept",
  "lesson": "w04d4",
  "title": "Context engineering",
-  "style": 2,
+ "style": 2,
  "terminal": "zsh",
  "claim": "The model knows only the text of this call. Choose the few pages that this question needs, shorten the chat, put the question last, and count each part.",
  "idea": "The folder for a substitute teacher comes one time, in two steps near the start. After that, the story is only the work of Grace, a developer: one wrong answer of the support chat, from the issue to the repair, then the same fault in her coding assistant.",
@@ -29,10 +29,12 @@
   ]
  ],
  "limits": [
-  "The folder is in steps 3 and 4, and step 5 looks back at it in one sentence. All other steps show software.",
-  "The ten answers are from a small model on a laptop (qwen3.5:4b), ten tries for each text, with a manual that we wrote for the test. The app, the issue, the code and the log are examples."
+  "The folder is in steps 4 and 5, and step 6 looks back at it in one sentence. All other steps show software.",
+  "The ten answers are from a small model on a laptop (qwen3.5:4b), ten tries for each text, with a manual that we wrote for the test. The app, the issue, the code and the log are examples.",
+  "The scores 3 and 0, the 4 and 400 useless tokens, and the text with 480 and 20 tokens are made up (labs/w04/share_steps.py). A real line has many tokens, and a real model has many heads and layers with scores that it learned.",
+  "Step 16 has only instructions and a question. A real provider can also ask for a minimum length before it keeps a start."
  ],
- "poster": "11.6",
+ "poster": "15.6",
  "say": {},
  "fine": [
   "morning",
@@ -57,35 +59,38 @@
    6
   ],
   "job": [
-   9,
-   15
+   13,
+   20
   ],
   "when": [
-   16
+   21
   ],
   "dos": [
-   17
+   22
   ],
   "where": [
    2,
-   14,
-   15
+   19,
+   20
   ],
   "hard": {
    "two rules in one text": [
-    6
-   ],
-   "why a long text hides a line": [
-    7
-   ],
-   "what stays of a long chat": [
-    10
-   ],
-   "why the order matters": [
+    6,
     11
    ],
-   "how to see a wrong context": [
+   "why a long text hides a line": [
+    7,
+    10
+   ],
+   "what stays of a long chat": [
     14
+   ],
+   "why the order matters": [
+    15,
+    16
+   ],
+   "how to see a wrong context": [
+    19
    ]
   },
   "open": [
@@ -173,16 +178,92 @@
   },
   {
    "title": "More text, less attention",
-   "picture": "A bar of attention with a fixed length. First 5 tokens share it, then 60, and the part of the important one gets thin. Under it, ten real tries with a long manual.",
+   "picture": "A bar of attention with a fixed length. First 5 tokens share it, then 60, and the part of each one gets thin.",
    "lines": [
     "A long text has a second problem, also when each page in it is true.",
     "The model reads a text as tokens: small pieces, often only a part of a word.",
     "For each word of its answer, it divides its attention over all the tokens.",
     "The attention has a fixed total, so with more tokens, each one gets a smaller part.",
+    "How much smaller? Calculate it one time with a very small text."
+   ],
+   "more": {
+    "4": 0.6
+   }
+  },
+  {
+   "title": "The share of the right line",
+   "picture": "Five tokens in a row: the right line with the score 3, and four others with the score 0. Under them the results 20, 1, 1, 1, 1, then the sum 24. At the end the bar: 20 of 24, 83%.",
+   "lines": [
+    "In the lesson Attention, each token gets a score: a better match gets a higher score.",
+    "Then each score becomes a number above zero. Three gives about twenty, and zero gives one.",
+    "In our example, the right line is only one token. It has the score three, so it gets twenty.",
+    "Four other tokens do not match. Each one has the score zero, so each one gets one.",
+    "Now add them. Twenty, and four times one, is twenty-four.",
+    "The right line gets twenty of twenty-four, and that is eighty-three percent."
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.7,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "Four hundred useless tokens",
+   "picture": "The right line stays with its 20. The four tokens become a field of 400, each with a 1. The sum goes from 24 to 420, and the bar of the right line falls from 83% to 5%.",
+   "lines": [
+    "Now the code sends more pages. The four useless tokens become four hundred.",
+    "The right line does not change. It still has the score three, and it still gets twenty.",
+    "What is its share now?",
+    "Four hundred times one is four hundred. Add the twenty, and the sum is four hundred twenty.",
+    "Twenty of four hundred twenty is only about five percent.",
+    "The line is the same. Only the sum is larger, and we divide by this sum.",
+    "So a page can be true and still do harm: each of its tokens takes a small share."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 1.7,
+    "4": 0.7,
+    "5": 1.1,
+    "6": 0.6
+   }
+  },
+  {
+   "title": "What a small share does",
+   "picture": "The ten real tries with the long manual, after the old page went out: nine right, one wrong. Beside them the bar with the thin part of the right line.",
+   "lines": [
+    "A real model does this many times for each token, and it learned its scores.",
+    "A small share does not hide the line each time, but the risk grows.",
     "So in a long text, the model misses the right line more often.",
     "We took out the old page, and the full manual still gave one wrong fee in ten tries.",
     "And you pay for each token, with each question."
-   ]
+   ],
+   "more": {
+    "2": 0.4,
+    "4": 0.6
+   }
+  },
+  {
+   "title": "Two lines with the same score",
+   "picture": "The two fee lines, $25 and $35, each with the score 3 and the number 20. The sum is 40, and the bar has two equal halves. Under it the ten answers of the real test: six old, four new.",
+   "lines": [
+    "The same calculation explains the first problem, the two rules for one fee.",
+    "The question asks for the late fee, and both lines match it equally well.",
+    "So both lines have the score three, and each one gets twenty. Together, that is forty.",
+    "Which share does each line get?",
+    "Twenty of forty is one half. The old line gets as much as the new one.",
+    "A score says how well a line matches. It does not say if the line is still true.",
+    "Our test looks like this: six answers with the old fee, and four with the new one.",
+    "So the old line must go out of the text."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 1.6,
+    "5": 0.9,
+    "6": 0.6,
+    "7": 0.5
+   }
   },
   {
    "title": "The name of this work",
@@ -231,6 +312,30 @@
     "With the question at the end, the answers were up to thirty percent better.",
     "And the server can keep its work on a start that is always the same, so each call costs less."
    ]
+  },
+  {
+   "title": "Why the question goes last",
+   "picture": "A row of 500 tokens: 480 for the instructions, 20 for the question. In the next call only the last 20 change, and the 480 get a green sign. Then the time stands at the top: the first token changes, and the change runs through the full row. 0 of 500 stay.",
+   "lines": [
+    "Why only the start? Each token looks only at the tokens before it, never at later ones.",
+    "In our example, four hundred eighty tokens of instructions come first, then twenty of a question.",
+    "The next call has another question. But nothing before the question changed.",
+    "So the server uses its work for the four hundred eighty again, and calculates only twenty.",
+    "Now put the time at the top, as the first token. It is different in each call.",
+    "How many tokens can the server use again now?",
+    "Not one. The first token is new, and all the other tokens looked at it.",
+    "So the server calculates all five hundred again.",
+    "So a change at the end costs little, and a change at the top costs the full work."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.4,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 1.7,
+    "7": 0.6,
+    "8": 0.8
+   }
   },
   {
    "title": "The same question again",

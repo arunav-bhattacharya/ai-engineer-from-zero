@@ -1,4 +1,4 @@
-/* Steps 1 to 7: the wrong fee, the changed line, the folder (steps 3 and 4), two rules, attention, the name of the work */
+/* Steps 2 to 6: the wrong fee, the changed line, the folder (steps 4 and 5), two rules. Steps 7 to 11 and 16: scenes3.js */
 (function () {
   var k = KIT, S = k.S, t = k.c4, w = k.work, h = k.hw, KP = w.KP, C2 = k.tokd, part = k.part, label = k.label, arrow = k.arrow, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, C = t.C, IO = 'ease-in-out';
 
@@ -53,7 +53,7 @@
   // step 5: the folder for one day
   S[5] = function () {
     var s = '', FX = 440, FY = 330, z = 2.8, N = [['Class rules', 2, '@rules'], ['New timetable', 3, '@timetable'], ['3 pages of the book', 3, '@three'], ['Half a page about last week', 3, '@half'], ['Task for the first hour', 4, '@task']], X = 760, y = function (i) { return 112 + i * 70; };
-    s += w.who('Teacher', 170, 330, 1.6, { on: 0, off: 6, now: ['1@teacher'] }, Object.assign({}, t.TEA, { nr: 1 })) + w.who('Substitute', 170, 330, 1.6, { on: 6, now: ['6@substitute', '7@him'], wait: 0 }, t.SUB) + t.folder(FX, FY, z, 0, { on: 0, off: '2@rules' });
+    s += w.who('Teacher', 170, 330, 1.6, { on: 0, off: 6, now: ['1@teacher'] }, Object.assign({}, t.TEA, { nr: 1 })) + w.who('Substitute', 170, 330, 1.6, { on: 6, now: ['6@substitute', '7@him'], wait: 0 }, t.SUB) + t.folder(FX, FY, z, 0, { on: 0 });
     s += part(label(FX, 420, 'What does he need?'), { on: 1, off: 6, now: ['1@need'], wait: '@need' });
     s += N.map(function (q, i) { return t.folder(FX, FY, z, .8 + i * 1.0, { on: q[1], wait: L(q[1], q[2], 0) + 950 }) + t.block(X, y(i), 424, 54, q[0], i === 4 ? NAVY : '#8793AC', { on: q[1], now: [q[1] + q[2]], wait: q[2] }, { b: i === 4 }); }).join('');
     s += N.map(function (q, i) { return part('<g id="p4' + i + '">' + t.sheet(0, 0, z, { c: i === 4 ? NAVY : 0 }) + '</g>', { on: q[1], off: q[1] + 1, cls: 'keep', wait: 0 }); }).join('');
@@ -79,29 +79,4 @@
     return { s: s };
   };
 
-  // step 7: the attention
-  S[7] = function () {
-    var s = '', X = 96, W = 1088, seg = function (y, n, hot) { var i, g = '', q = W / n; for (i = 0; i < n; i++) g += '<rect x="' + (X + i * q + 1.5) + '" y="' + y + '" width="' + (q - 3) + '" height="44" rx="' + Math.min(6, q / 5) + '" fill="' + (i === hot ? NAVY : '#C9D3E6') + '"/>'; return g; }, T = [], x = X;
-    ['The', 'late', 'fee', 'is', '$25'].forEach(function (q) { var z = k.tw(q) + 30; T.push('<rect x="' + x + '" y="112" width="' + z + '" height="44" rx="8" fill="#fff" stroke="' + (q === '$25' ? NAVY : '#8793AC') + '" stroke-width="' + (q === '$25' ? 2 : 1.3) + '"/>' + text(x + z / 2, 142.2, q, { a: 'middle', s: q === '$25' ? bold : '' })); x += z + 10; });
-    s += part(t.lines(X, 112, W, 4, 21, '#C9D3E6'), KP({ on: 0, off: '2@tokens' })) + part(t.lines(X, 196, W, 9, 21, '#C9D3E6') + t.lines(X, 420, W, 9, 21, '#C9D3E6'), KP({ on: 1, off: '2@tokens', wait: '@long' })) + part(label(640, 402, 'One right line, in a long text'), { on: 1, off: '2@tokens', now: ['1@second'], wait: '@second' }) + T.map(function (q, i) { return part(q, KP({ on: 2, wait: L(2, '@tokens', 0) + i * 160 })); }).join('') + part(label(0, 134, 'Tokens: small pieces of text', null, { left: x + 24 }), { on: 2, now: ['2@tokens'], wait: '@tokens' });
-    s += part(['Auto', 'Pay'].map(function (q, i) { return '<rect x="' + (96 + i * 84) + '" y="196" width="78" height="44" rx="8" fill="#fff" stroke="#8793AC" stroke-width="1.3"/>' + text(135 + i * 84, 226.2, q, { a: 'middle' }); }).join('') + label(0, 218, 'One word, two tokens', null, { left: 284 }), { on: 2, off: 3, now: ['2@part'], wait: '@part' });
-    s += part('<rect x="' + (X + 1.5) + '" y="236" width="' + (W - 3) + '" height="44" rx="6" fill="#C9D3E6"/>', KP({ on: 3, off: '4@fixed', wait: '@attention' })) + part(text(X, 220, 'The attention for one word of the answer', B), KP({ on: 3, wait: '@attention' })) + part(label(0, 320, 'Always the same total', null, { left: X }), { on: 4, now: ['4@fixed'], wait: '@fixed' });
-    s += part(text(X + W, 220, '5 tokens', { a: 'end' }) + seg(236, 5, 4), KP({ on: 4, wait: '@fixed' })) + part(text(X + W, 396, '60 tokens', { a: 'end' }) + seg(412, 60, 44), KP({ on: 4, wait: '@more' })) + part(label(0, 496, 'A smaller part for each one', null, { left: 790 }), { on: 4, now: ['4@smaller'], wait: '@smaller' });
-    s += part(label(0, 496, 'It misses the right line more often', null, { left: X }), { on: 5, now: ['5@misses'], wait: '@misses' });
-    s += part(text(X, 566.2, 'Full manual, old page out'), KP({ on: 6, wait: '@old' })) + [1, 1, 1, '$75', 1, 1, 1, 1, 1, 1].map(function (v, i) { return part(t.res(410 + i * 78, 558, 68, v, v === 1 ? GREEN : BAD), KP({ on: 6, wait: v === 1 ? L(6, '@full', 0) + i * 110 : '@wrong' })); }).join('') + part(k.note(X + W, 622, 'Real run of a small model on our computer', 'end'), KP({ on: 6, wait: '@full' }));
-    s += part(label(0, 616, 'You pay for each token', null, { left: X }), { on: 7, now: ['7@pay'], wait: '@pay' });
-    return { s: s };
-  };
-
-  // step 8: the name of the work, and its four parts
-  S[8] = function () {
-    var s = '', X = 330, W = 300, N = [['Instructions', C.ins], ['Help pages', C.pages], ['Summary', C.sum], ['Last messages', C.chat], ['The question', C.q]], RX = 730, y = function (i) { return 126 + i * 126; };
-    s += part(label(0, 134, 'Context engineering', null, { left: 96 }), { on: 1, now: ['1@context'], wait: '@context' }) + w.txt(X, 202, 'The context', { on: 2, wait: '@context' }, B);
-    s += w.txt(X, 598, 'All the text of one call', { on: 2, wait: '@call' }, { c: 'k' }) + w.block(96, 356, 168, 80, 'Your code', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }, 'source') + w.ar('M274,396 H306', [318, 396], { on: 3, now: ['3@fills'], wait: '@fills' });
-    [['Choose', 'The pages that it needs', 4, '@choose', '@pages'], ['Shorten', 'The old part of the chat', 5, '@shorten', '@old'], ['Order', 'The question goes last', 6, '@put', '@order'], ['Count', 'The size of each part', 7, '@count', '@each']].forEach(function (q, i) { s += h.num(RX, y(i) + 47, i + 1, { on: 3, wait: k.when(3, '@four', 0) + i * 200 }) + h.duo(RX + 36, y(i), 418, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, NAVY, {}, { on: q[2], wait: q[4] }); });
-    // the pile of the opening: each part of the text is one solid block
-    var K = ['violet', 'sand', 'mint', 'sky', 'blue'], SG = ['prompt', 'document', 0, 'message', 'question'], H8 = [[], [[4, L(4, '@pages', 0)]], [[5, L(5, '@old', 0)]], [[5, L(5, '@shorten', 0)]], []];
-    var D = k.blocks('c8', N.map(function (q, i) { return { k: i, t: SG[i] ? k.signed(SG[i], q[0], 28) : q[0], w: W, h: 56, c: K[i], d: 60, p: { x: X + W / 2, y: 261 + i * 66 }, b: i ? 1 : 0, at: 200 + i * 330, way: 'side', dx: -160, hop: [[2, L(2, '@text', 0) + i * 110], [3, L(3, '@fills', 0) + i * 110]].concat(H8[i], [[6, L(6, '@order', 0) + i * 110], [7, L(7, '@count', 0) + i * 160]]) }; }), { on: 0 }, [2200, '36% 45%']);
-    return { s: s + D.s, dy: 4, go: D.all(7) };
-  };
 })();
