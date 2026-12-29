@@ -3,7 +3,7 @@
  "title": "Dataset engineering for fine-tuning",
  "form": "one-video",
  "lead": "A customer asks about a fee, and a small model says that this is about autopay. The model learned from 192 correct examples, but they hold only about 24 different sentences. Olivia, the developer, needs better data.",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can turn raw support logs into a clean training set, and read a learning curve to decide if more data helps.",
  "guess": {
   "q": "For a narrow labeling task, which training set usually helps a fine-tune most?",
@@ -31,7 +31,7 @@
   },
   {
    "term": "Cohen's kappa",
-   "plain": "A score for how often two labelers agree, after it removes the agreement that chance alone gives."
+   "plain": "A score for how far two labelers agree above luck. 1 is full agreement, and 0 is only luck."
   },
   {
    "term": "Distillation",
@@ -75,12 +75,12 @@
     1,
     4
    ],
-   "still": "2.98"
+   "still": "4.97"
   },
   {
    "h": "Labels people agree on",
    "q": "Where do you get rows with new wordings?",
-   "body": "Your own logs are usually the best source of new wordings. Two jobs come before anything else.\n\nFirst, scrub personal data. A model can repeat what it trained on. [Lee et al.](https://arxiv.org/abs/2107.06499) found that over 1% of the unprompted output of some models was a word-for-word copy of training data. Use the same placeholders as the masking of your live app (w10d4), such as `[CARD]`. Then the training rows look like real traffic.\n\nSecond, check the labels. Support agents rush and disagree, so their tags are only a start:\n\n1. Write a guideline: one short definition per label, plus rules for edge cases. An example rule: \"a fee question that mentions autopay is `late_fee`\".\n2. Have two people label the same messages, without a talk between them. Start with 20, as in the film, and use 50 to 100 for a real decision.\n3. Measure agreement with Cohen's kappa, which corrects for agreement by chance ([scikit-learn docs](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)). A kappa of 1 means full agreement, and 0 means no better than chance.\n4. Read every disagreement, fix the guideline, and label a fresh batch.\n5. When agreement is high, split the rest among the labelers, and check a sample again each week.\n\n**If your best labelers cannot agree on a label, the model cannot learn it either: fix the definitions first.**",
+   "body": "Your own logs are usually the best source of new wordings. Two jobs come before anything else.\n\nFirst, scrub personal data. A model can repeat what it trained on. [Lee et al.](https://arxiv.org/abs/2107.06499) found that over 1% of the unprompted output of some models was a word-for-word copy of training data. Use the same placeholders as the masking of your live app (w10d4), such as `[CARD]`. Then the training rows look like real traffic.\n\nSecond, check the labels. Support agents rush and disagree, so their tags are only a start:\n\n1. Write a guideline: one short definition per label, plus rules for edge cases. An example rule: \"a fee question that mentions autopay is `late_fee`\".\n2. Have two people label the same messages, without a talk between them. Start with 20, as in the video, and use 50 to 100 for a real decision.\n3. Measure how far they agree above luck. The score for this is Cohen's kappa, and the calculation stands below.\n4. Read every disagreement, fix the guideline, and label a fresh batch.\n5. When agreement is high, split the rest among the labelers, and check a sample again each week.\n\n**Two people, 20 messages.** This table shows how often each person, A and B, gives each label. The last column shows how often both give it to the same message:\n\n```text\nlabel            A    B  both\npayment_status  18   18    17\nlate_fee         1    2     0\nautopay          1    0     0\n```\n\nThey agree on 17 of 20 messages, so 85%. That sounds good. But all 17 have the same common label. On `late_fee`, they never agree.\n\n**How much of this is luck?** Say that nobody reads the messages, but both keep their habit. A gives the common label to 18 of 20 messages, so to 90%. B does the same, also for the messages where A gives it. So both give it to 90% of 90% of the messages. Do the same for each label, and add:\n\n```text\nlabel       A      B    both\ncommon    0.90 × 0.90 = 0.81\nlate_fee  0.05 × 0.10 = 0.005\nautopay   0.05 × 0    = 0\nluck                    0.815\n```\n\nTwo people who read nothing agree on 81.5%.\n\n**What stays above the luck?** Compare the real distance with the largest possible one:\n\n```text\nthey reach    85  − 81.5 =  3.5\nperfect       100 − 81.5 = 18.5\nkappa        3.5 ÷ 18.5  =  0.19\n```\n\nThis share is Cohen's kappa ([scikit-learn docs](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)). A kappa of 1 is full agreement, and 0 is only luck. Below 0, two people agree less often than by luck. Here 0.19 is low, so the labels are not ready. With only 20 messages, one more equal label changes the score a lot, so take more for a real decision.\n\n**If your best labelers cannot agree on a label, the model cannot learn it either: fix the definitions first.**",
    "refs": [
     {
      "title": "cohen_kappa_score (scikit-learn)",
@@ -94,14 +94,15 @@
     }
    ],
    "try": {
-    "title": "Kappa when one label is common",
-    "minutes": 3,
+    "title": "One more equal label",
+    "minutes": 5,
     "steps": [
-     "Save `w11/kappa.py` from the box below.",
-     "Run `uv run python w11/kappa.py`.",
-     "In `B`, change two more `payment_status` entries to `late_fee`, and run it again."
+     "Save `w11/kappa.py` from the box below. Run `uv run python w11/kappa.py`, and compare it with the calculation above.",
+     "Now B reads messages 17 and 18 again, and gives both the same label as A. B gives `late_fee` to messages 18 and 19 now, and the common label to all others. On paper, calculate the agreement, the luck and kappa.",
+     "In the program, change the line of `B` to `B = [\"payment_status\"] * 17 + [\"late_fee\", \"late_fee\", \"payment_status\"]`. Run it again.",
+     "Put the old line back."
     ],
-    "expect": "`observed agreement 0.85, chance agreement 0.81, kappa 0.19`. The two people agree 85% of the time, but nearly all of that comes from `payment_status` on both sides. Kappa says that the rare labels need a clearer guideline.",
+    "expect": "First: `observed agreement 0.85, chance agreement 0.81, kappa 0.19`. The program rounds the 0.815. In the new case, they agree on 19 of 20 messages, so 95%. B still gives the common label 18 times and `late_fee` 2 times, so the luck stays at 81.5%. Kappa is 13.5 ÷ 18.5 = 0.73. The agreement went up by only 10 points, but the part above luck is almost four times as large.",
     "code": {
      "lang": "python",
      "title": "w11/kappa.py",
@@ -112,14 +113,14 @@
    "next": "The rows have many problems. In what order do you clean them?",
    "steps": [
     5,
-    7
+    9
    ],
-   "still": "7.98"
+   "still": "9.97"
   },
   {
    "h": "Clean in a fixed order",
    "q": "The rows have many problems. In what order do you clean them?",
-   "body": "`ft_data/pipeline.py` turns the raw tickets into training rows in this order:\n\n1. Inspect: count labels, lengths and odd values before you change anything.\n2. Scrub personal data, so no later file ever holds it.\n3. Remove exact duplicates, after you lowercase the text and strip the punctuation.\n4. Clean and filter: drop rows that are too short or too long, rows with personal data left in them, and rows with unknown tags.\n5. Remove near duplicates.\n6. Remove anything close to a frozen eval set, the test messages that never change.\n7. Split by customer, check for leaks, and write chat-format JSONL.\n\nA near duplicate differs only a little, such as a typo or an extra \"thanks\". A check of every pair is slow at scale, so `ft_data/near_dupes.py` uses MinHash:\n\n1. Cut each text into runs of 3 words that overlap. \"I want to cancel my payment\" gives 4 runs. Add \"thanks\", and you get those 4 plus one more. The two texts share 4 of 5 runs, so they overlap 80%.\n2. Hash every run in 64 different ways, and keep the smallest hash for each way. Each text now has 64 numbers.\n3. Compare the numbers. For each way, two texts get the same smallest hash with a chance equal to their overlap. Here, about 51 of 64 match.\n\nLSH (locality-sensitive hashing) puts texts that share a block of 4 of these numbers into the same bucket. Only likely pairs then get a full check ([datasketch docs](https://ekzhu.com/datasketch/lsh.html)). For duplicates in meaning, such as \"Kill my payment\" and \"Cancel it\", compare embeddings (w05d5).\n\nEval data that leaks into training is called contamination. [Lee et al.](https://arxiv.org/abs/2107.06499) found that overlap between train and test touches over 4% of the validation examples in standard datasets. The split of `pipeline.py` hashes each customer id to a number from 0 to 99. So a customer always lands on the same side, even on a rerun. Check every training row against every frozen eval set, such as `ft_data/test.jsonl` from w11d3 and your suite from w07d7.\n\n**Dedupe before you split, split by customer or by time, and drop every row close to a frozen eval set.**\n\nLast, the format. Each base model expects its own chat template: the exact text around each message, with special tokens that mark each turn and who speaks. [The chat template guide of Hugging Face](https://huggingface.co/docs/transformers/main/en/chat_templating) says that the wrong tokens give much worse results. So store messages with role tags. The mlx-lm package applies the template of the model to each list of messages ([its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md)). Keep the system line the same in training and at inference, when the trained model answers real requests.\n\nLook at the rows that a script throws away. Our safety net `pii_left` dropped 12 rows, because `scrub.py` missed addresses such as `omar81@example!!com`. With a repaired rule, `pii_left` is gone. Then 11 of the 12 rows turn out to be exact copies, and `exact_dupes` rises from 269 to 280. One row more is left at the end: 527, not 526.",
+   "body": "`ft_data/pipeline.py` turns the raw tickets into training rows in this order:\n\n1. Inspect: count labels, lengths and odd values before you change anything.\n2. Scrub personal data, so no later file ever holds it.\n3. Remove exact duplicates, after you lowercase the text and strip the punctuation.\n4. Clean and filter: drop rows that are too short or too long, rows with personal data left in them, and rows with unknown tags.\n5. Remove near duplicates.\n6. Remove anything close to a frozen eval set, the test messages that never change.\n7. Split by customer, check for leaks, and write chat-format JSONL.\n\nOur run starts with 1,200 rows, and 526 are left: 419 for the training, and 107 for tests (53 in `valid`, 54 in `test`).\n\nA near duplicate differs only a little, such as a typo or an extra \"thanks\". A check of every pair is slow at scale, so `ft_data/near_dupes.py` uses MinHash:\n\n1. Cut each text into runs of 3 words that overlap. \"I want to cancel my payment\" gives 4 runs. Add \"thanks\", and you get those 4 plus one more. The two texts share 4 of 5 runs, so they overlap 80%.\n2. Hash every run in 64 different ways, and keep the smallest hash for each way. Each text now has 64 numbers.\n3. Compare the numbers. For each way, two texts get the same smallest hash with a chance equal to their overlap. Here, about 51 of 64 match.\n\nLSH (locality-sensitive hashing) puts texts that share a block of 4 of these numbers into the same bucket. Only likely pairs then get a full check ([datasketch docs](https://ekzhu.com/datasketch/lsh.html)). For duplicates in meaning, such as \"Kill my payment\" and \"Cancel it\", compare embeddings (w05d5).\n\nEval data that leaks into training is called contamination. [Lee et al.](https://arxiv.org/abs/2107.06499) found that overlap between train and test touches over 4% of the validation examples in standard datasets. The split of `pipeline.py` hashes each customer id to a number from 0 to 99. So a customer always lands on the same side, even on a rerun. Check every training row against every frozen eval set, such as `ft_data/test.jsonl` from w11d3 and your suite from w07d7.\n\n**Dedupe before you split, split by customer or by time, and drop every row close to a frozen eval set.**\n\nLast, the format. Each base model expects its own chat template: the exact text around each message, with special tokens that mark each turn and who speaks. [The chat template guide of Hugging Face](https://huggingface.co/docs/transformers/main/en/chat_templating) says that the wrong tokens give much worse results. So store messages with role tags. The mlx-lm package applies the template of the model to each list of messages ([its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md)). Keep the system line the same in training and at inference, when the trained model answers real requests.\n\nLook at the rows that a script throws away. Our safety net `pii_left` dropped 12 rows, because `scrub.py` missed addresses such as `omar81@example!!com`. With a repaired rule, `pii_left` is gone. Then 11 of the 12 rows turn out to be exact copies, and `exact_dupes` rises from 269 to 280. One row more is left at the end: 527, not 526.",
    "refs": [
     {
      "title": "MinHash LSH (datasketch docs)",
@@ -139,14 +140,17 @@
    ],
    "try": {
     "title": "Dedupe a dataset",
-    "minutes": 6,
+    "minutes": 10,
     "steps": [
+     "Save `ft_data/make_logs.py`, `ft_data/scrub.py`, `ft_data/near_dupes.py` and `ft_data/pipeline.py` from [The code](#code).",
      "Run `uv run python ft_data/make_logs.py`, then `uv run python ft_data/pipeline.py`.",
      "Save `w11/show_dupes.py` from the box below, and run `uv run python w11/show_dupes.py`.",
      "Run it again with `LOW=0.7 HIGH=0.9` to see pairs that the pipeline merges.",
-     "For each pair, decide by eye: the same message, or two different ones?"
+     "For each pair, decide by eye: the same message, or two different ones?",
+     "Read the 12 rows that the script throws away. In `ft_data/pipeline.py`, add the line `print(r[\"text\"])` under `stats[\"pii_left\"] += 1`, with the same indent. Run the pipeline again. What did the rule miss?",
+     "In `ft_data/scrub.py`, change the line of `EMAIL` to `EMAIL = re.compile(r\"[\\w.+-]+@[\\w-]+(?:[.!]+\\w+)+\")`. Run the pipeline one more time."
     ],
-    "expect": "The pipeline prints `removed:` with `'exact_dupes': 269`, `'pii_left': 12`, `'near_dupes': 305`, `'tag_conflicts': 46` and `'eval_contamination': 6`, then `train: 419 rows`. `show_dupes.py` prints four pairs just under 0.7. Two are the same message with another greeting. One pair has a different biller, and one has a different day. Above 0.7, you see greeting and `Thx` variants. The last line says that 255 pairs in the first 400 tickets reach 0.7.",
+    "expect": "The pipeline prints `removed:` with `'exact_dupes': 269`, `'pii_left': 12`, `'near_dupes': 305`, `'tag_conflicts': 46`, `'eval_contamination': 6` and `'held_out_near_train': 1`, then `train: 419 rows`. `show_dupes.py` prints four pairs just under 0.7. Two are the same message with another greeting. One pair has a different biller, and one has a different day. Above 0.7, you see greeting and `Thx` variants. The last line says that 255 pairs in the first 400 tickets reach 0.7. The 12 rows show addresses such as `joe63@example!!com`. After the repair, `pii_left` is gone, and `exact_dupes` is 280.",
     "code": {
      "lang": "python",
      "title": "w11/show_dupes.py",
@@ -156,10 +160,10 @@
    },
    "next": "Olivia now has 419 clean rows. Are they enough?",
    "steps": [
-    8,
-    11
+    10,
+    13
    ],
-   "still": "8.98"
+   "still": "13.97"
   },
   {
    "h": "Let a curve decide",
@@ -179,15 +183,15 @@
    ],
    "next": "The curve is flat. Can a model write rows with new words?",
    "steps": [
-    12,
-    12
+    14,
+    14
    ],
-   "still": "12.98"
+   "still": "14.97"
   },
   {
    "h": "Rows an LLM writes",
    "q": "The curve is flat. Can a model write rows with new words?",
-   "body": "An LLM can write more rows in three common ways:\n\n1. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos.\n2. Rewrite real messages with the same meaning in new words. This adds coverage.\n3. Generate whole instruction and response pairs. [Self-Instruct](https://arxiv.org/abs/2212.10560) did this: a model wrote instructions, inputs and outputs. A filter removed the broken ones and the ones too similar to others.\n\nFor the eval cases of w07d3, the rule was to generate inputs, never expected outputs. For training, you often need outputs too, and mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer. So check each generated output with one of these:\n\n- a rule, such as \"the label is one of the six\"\n- a match against your docs\n- an LLM judge, a second model call that grades the output, as in w07d5\n- a person, on a sample\n\nThen filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets.\n\nOne risk is model collapse. [Shumailov et al.](https://arxiv.org/abs/2305.17493) showed that training on model-written data, round after round, makes rare cases vanish. A model writes common cases more often than rare ones, and the next model sees even fewer rare cases. Keep real data as the core, and tag the synthetic rows (the ones that a model wrote).\n\nWe tried it. `qwen3.5:4b` wrote 149 messages for the six labels, and a person read each one. 51 were bad: a wrong label, or a story with no request. Then we trained the word-count classifier again, and used the 36 messages with new wording as the test:\n\n| Training rows | Right, of 36 |\n|---|---|\n| 419 from the logs | 15 |\n| 419 + 98 more of the same kind (mean of 20 samples) | 15 |\n| 419 + 98 checked rows of the model | 18 |\n\nNew words help, but this step is small. With only 36 messages, a difference of 3 can be luck, so test with more.",
+   "body": "An LLM can write more rows in three common ways:\n\n1. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos.\n2. Rewrite real messages with the same meaning in new words. This adds coverage.\n3. Generate whole instruction and response pairs. [Self-Instruct](https://arxiv.org/abs/2212.10560) did this: a model wrote instructions, inputs and outputs. A filter removed the broken ones and the ones too similar to others.\n\nFor the eval cases of w07d3, the rule was to generate inputs, never expected outputs. For training, you often need outputs too, and mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer. So check each generated output with one of these:\n\n- a rule, such as \"the label is one of the six\"\n- a match against your docs\n- an LLM judge, a second model call that grades the output, as in w07d5\n- a person, on a sample\n\nThen filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets.\n\nOne risk is model collapse. [Shumailov et al.](https://arxiv.org/abs/2305.17493) showed that training on model-written data, round after round, makes rare cases vanish. A model writes common cases more often than rare ones, and the next model sees even fewer rare cases. Keep real data as the core, and tag the synthetic rows (the ones that a model wrote).\n\nWe tried it. `qwen3.5:4b` wrote 149 messages for the six labels, and a person read each one. 51 were bad: a wrong label, or a story with no request. Then we trained the word-count classifier again, and used the 36 messages with new wording as the test:\n\n| Training rows | Right, of 36 |\n|---|---|\n| 419 from the logs | 15 |\n| 419 + 98 more of the same kind (mean of 20 samples) | 15 |\n| 419 + 98 checked rows of the model | 18 |\n\nNew words help, but this step is small. With only 36 messages, a difference of 3 can be luck. One more run shows this: with all 149 rows, also the 51 bad ones, the model got 19 right. So this small test cannot show what the check of the rows brings. Test with more messages.",
    "refs": [
     {
      "title": "Self-Instruct (Wang et al., 2022)",
@@ -223,10 +227,10 @@
    },
    "next": "Can you train on the answers of a larger model?",
    "steps": [
-    13,
-    13
+    15,
+    15
    ],
-   "still": "13.98"
+   "still": "15.97"
   },
   {
    "h": "Copy a larger model",
@@ -261,10 +265,10 @@
    },
    "next": "Olivia now has a clean set beside her first one. In w11d5, you train an adapter on each set, and you compare the scores.",
    "steps": [
-    14,
-    17
+    16,
+    19
    ],
-   "still": "14.98"
+   "still": "19.97"
   }
  ],
  "analogy": "A fine-tuning set is like a study deck made from a pile of old exam papers:\n\n- You black out the names of the students.\n- You throw away repeat questions, and you fix the answer keys that markers got wrong.\n- Above all, you never copy questions from the final exam into the deck, or the practice score means nothing.\n\nThe analogy breaks in one place. A student can question a wrong answer key. A model copies a wrong label as firmly as a right one.",
@@ -285,7 +289,7 @@
     "say": "Chance agreement comes from the habits of each person. A says yes 10 times in 20 (0.5), and B says yes 8 times (0.4). Both say yes by chance 0.5 × 0.4 = 0.20 of the time, and both say no 0.5 × 0.6 = 0.30. So chance agreement is 0.50."
    },
    {
-    "say": "Kappa removes the chance part: (0.80 - 0.50) / (1 - 0.50) = 0.60. So 80% agreement turns out to be only moderate. Check it in code:",
+    "say": "Kappa removes the chance part: (0.80 - 0.50) / (1 - 0.50) = 0.60. So 80% agreement turns out to be only moderate. Check it in code. `uv run --with scikit-learn python` starts Python with this package:",
     "code": "from sklearn.metrics import cohen_kappa_score\na = [\"yes\"] * 10 + [\"no\"] * 10\nb = [\"yes\"] * 7 + [\"no\"] * 3 + [\"yes\"] + [\"no\"] * 9\nprint(round(cohen_kappa_score(a, b), 2))   # 0.6\n",
     "lang": "python"
    },
@@ -356,7 +360,7 @@
  "recap": [
   "Good data is correct and consistent, covers real traffic, and matches how the model gets called.",
   "Start with 50 to 100 good examples, then let a learning curve at 25, 50 and 100 percent decide.",
-  "Write a guideline for the labels, and check agreement with Cohen's kappa before you scale the labeling.",
+  "Write a guideline for the labels, and compare the agreement with luck before you scale the labeling. Cohen's kappa is the share that stays above luck.",
   "Synthetic and distilled rows need checks, filters, a core of real data, and a check of the terms of the generator.",
   "The order: inspect, scrub, exact dedupe, filter, near dedupe, remove eval copies, split by group, format."
  ],
@@ -373,15 +377,15 @@
    "why": "A flat curve says that more of the same data does not help. The gap on new wording is a problem of coverage."
   },
   {
-   "q": "Two labelers agree on 90% of tickets, but each one labels 92% of all tickets payment_status. Kappa comes out at 0.3. What does that tell you?",
+   "q": "Two people agree on 90 of 100 messages. There are two labels, and each person gives the same one of them to 95 messages. Is this good?",
    "options": [
-    "The labels are reliable, since 90% agreement is high for any task of this kind",
-    "Kappa does not work when one label is this common, so ignore the 0.3",
-    "Chance can explain much of the agreement, so the guideline needs work on the rarer labels",
-    "From now on, use only one labeler, so that the labels are consistent and agreement is not a problem"
+    "Yes. 90% is high, and both people have the same habit, so the labels are safe",
+    "Yes. Kappa is 0.90, because kappa is the share of equal labels",
+    "No. By luck alone they agree on 90.5%, so kappa is a little below 0",
+    "Nobody can say, because kappa does not work with one common label"
    ],
    "answer": 2,
-   "why": "When one label dominates, two people often agree by luck. Kappa removes that, and 0.3 is weak."
+   "why": "Luck is 0.95 × 0.95 + 0.05 × 0.05 = 0.905. They reach 0.90, so kappa is −0.005 ÷ 0.095, about −0.05. The two never agree on the rare label, so its rule needs work."
   },
   {
    "q": "You plan to fine-tune a small open model on answers from a hosted frontier model, then ship it in your product. What must you check first?",

@@ -26,10 +26,11 @@
  ],
  "limits": [
   "Jack can doubt his book. A model copies a wrong label as firmly as a right one.",
-  "The messages are fake data of the lab. The counts of the steps 8, 10 and 12 are the real output of the lab scripts.",
-  "The scores of the steps 1, 12 and 13 come from the small word-count model of the lab (naive Bayes), not from a fine-tuned language model. The 36 messages with new words are written by hand. The 149 rows of step 13 are from qwen3.5:4b, and a person read them. The count for the old kind is the mean of 20 samples."
+  "The messages are fake data of the lab. The counts of the steps 10, 12 and 14 are the real output of the lab scripts.",
+  "The scores of the steps 1, 14 and 15 come from the small word-count model of the lab (naive Bayes), not from a fine-tuned language model. The 36 messages with new words are written by hand. The 149 rows of step 15 are from qwen3.5:4b, and a person read them. The count for the old kind is the mean of 20 samples.",
+  "The twenty labels of the steps 7 to 9 are the example in labs/w11/kappa.py. The exact kappa is 0.19."
  ],
- "poster": "8.6",
+ "poster": "10.6",
  "say": {
   "MinHash": "Min Hash"
  },
@@ -51,35 +52,36 @@
    4
   ],
   "job": [
-   8,
    10,
-   12
+   12,
+   14
   ],
   "when": [
-   15
+   17
   ],
   "dos": [
-   16
+   18
   ],
   "where": [
    5,
-   14
+   16
   ],
   "hard": {
    "why correct examples are not enough": [
     2
    ],
    "why agreement can be only luck": [
-    7
-   ],
-   "what a near copy is": [
+    7,
     9
    ],
-   "why the split comes last": [
+   "what a near copy is": [
     11
    ],
+   "why the split comes last": [
+    13
+   ],
    "how to read a learning curve": [
-    12
+    14
    ]
   }
  },
@@ -166,11 +168,47 @@
     "The second job is the labels. For a first try, Olivia and a colleague label twenty messages alone.",
     "They agree on seventeen of them. That sounds good.",
     "But look closer: all seventeen have the same label, the most common one.",
-    "For the late fee, they did not agree one single time.",
+    "For the late fee, they did not agree one single time."
+   ]
+  },
+  {
+   "title": "How much of this is luck?",
+   "picture": "A square of 100 small fields. The first person gives the common label to 90 of them, and the other ten turn grey. Of these 90, the second person gives it to 90 percent: 81 fields stay blue. Half a field more for the other labels: 81.5%.",
+   "lines": [
+    "How much of this is only luck? You can calculate it.",
+    "Each of the two gives the common label to eighteen of twenty messages. That is ninety percent.",
+    "Now say that nobody reads the messages, but both keep this habit. How often do they agree?",
+    "Take one hundred messages. The first person gives the common label to ninety of them.",
+    "The second person does not know which ones. So only ninety percent of these ninety get it from both. They agree on eighty-one.",
+    "The other labels are rare: only one message of the hundred gets one from both people. Half of the time, it is the same one. So half a percent more is luck.",
+    "So people who read nothing agree on eighty-one and a half percent."
+   ],
+   "more": {
+    "2": 0.5,
+    "3": 1.8,
+    "4": 0.4,
+    "5": 0.8,
+    "7": 1.0
+   }
+  },
+  {
+   "title": "What is left above the luck",
+   "picture": "One bar from 0 to 100. Luck fills it to 81.5. Olivia and her colleague reach 85. The small part above luck, 3.5, stands beside the whole part up to 100, 18.5. The share: 0.19, and the name kappa.",
+   "lines": [
+    "Olivia and her colleague agree on seventeen of twenty. That is eighty-five percent.",
+    "So they are only three and a half points better than luck.",
+    "A perfect result is eighteen and a half points better than luck.",
+    "How much of this did they reach? Divide the first number by the second one. You get about zero point two.",
     "A score named kappa takes such luck away. One is perfect, zero is luck. Here it is low.",
     "A model cannot learn a label that people do not agree on.",
     "So they write one clear rule for each label, and they try twenty new messages."
-   ]
+   ],
+   "more": {
+    "2": 0.7,
+    "3": 0.5,
+    "4": 0.9,
+    "5": 0.7
+   }
   },
   {
    "title": "The full job: one pipeline",

@@ -1,7 +1,7 @@
 /* Steps 2 to 9: what good examples need, the phrase book (one time), the export, the personal data, the agreement, the pipeline, the near copy */
 (function () {
   var k = KIT, S = k.S, t = k.w, o = t.o, b = k.b7, w = k.work, u = k.dv, v = k.studio, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = '#C07F6E', put = b.put, off = b.off, up = b.up, CAM = b.CAM, C = k.tokd, JACK = k.CAST.Jack;
-  var red = function (s) { return '<tspan fill="#FF6B5E">' + s + '</tspan>'; }, G = { rx: -8, ry: -12 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, N = function (n) { for (var i = 0, a = []; i < n; i++) a.push(i); return a; }, each = function (n, f) { var go = {}; N(n).forEach(function (i) { go[i] = function (mv) { f(i, mv); }; }); return go; };
+  var red = function (s) { return '<tspan fill="#FFA39A">' + s + '</tspan>'; }, G = { rx: -8, ry: -12 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, N = function (n) { for (var i = 0, a = []; i < n; i++) a.push(i); return a; }, each = function (n, f) { var go = {}; N(n).forEach(function (i) { go[i] = function (mv) { f(i, mv); }; }); return go; };
   var head = function (x, y, s, q, a) { return part(text(x, y, s, { a: a || 'middle', s: B.s }), KP(q)); };
 
   S[2] = function () {
@@ -39,7 +39,7 @@
 
   // step 6: fixed words take the place of the personal data
   S[6] = function () {
-    var s = '', D = [['[CARD]', 'sky'], ['[ACCOUNT]', 'violet'], ['[PHONE]', 'sand'], ['[EMAIL]', 'mint']], DP = function (i) { return P(212 + i * 286, 384); }, ln = function (i, a, q, tr) { return w.src(110, 184 + i * 40, 1060, i + 1, a + ' = re.' + C.f('compile') + '(r' + C.s('"' + q + '"') + ')', { on: 1, now: ['2' + tr], wait: L(1, '@code') + i * 220 }); };
+    var s = '', D = [['[CARD]', 'sky'], ['[ACCOUNT]', 'violet'], ['[PHONE]', 'sand'], ['[EMAIL]', 'mint']], DP = function (i) { return P(212 + i * 286, 384); }, ln = function (i, a, q, tr) { return w.src(110, 184 + i * 40, 1060, 0, a + ' = re.' + C.f('compile') + '(r' + C.s('"' + q + '"') + ')', { on: 1, now: ['2' + tr], wait: L(1, '@code') + i * 220 }); };
     s += w.ide(96, 106, 1088, 226, 'scrub.py', { on: 0, now: ['1@code'] }) + ln(0, 'CARD   ', '(?&lt;!\\d)(?:\\d[ -]?){11,18}\\d(?!\\d)', '@card') + ln(1, 'ACCOUNT', '\\bAC-\\d{6,10}\\b', '@account') + ln(2, 'PHONE  ', '… \\d{3}[ .-]\\d{4}(?!\\d)', '@phone') + ln(3, 'EMAIL  ', '[\\w.+-]+@[\\w-]+\\.[\\w.]+', '@email');
     s += v.scene(D.map(function (r, i) { return v.solid('d6' + i, r[0], 234, 72, r[1], { d: 52, fs: 28, r: 18 }); }).join(''), { on: 0 }, 'c6', CAM);
     s += part('<rect class="hl" x="90" y="448" width="1100" height="70" rx="18"/><rect class="sheet" x="96" y="454" width="1088" height="58" rx="16"/>' + text(122, 491, 'Before', { c: 'k' }) + text(236, 491, 'This is Mei Lin, card 4111 1111 1111 1111, mei7@example.com'), KP({ on: 1, now: ['1@personal'], wait: '@personal' }));
@@ -52,15 +52,15 @@
     var s = '', h = '', A = N(20).map(function (i) { return i === 17 ? 'f' : i === 18 ? 'a' : 'p'; }), D = N(20).map(function (i) { return i === 16 || i === 18 ? 'f' : 'p'; }), ORD = N(16).concat([19, 16, 17, 18]), COL = { p: 'sky', f: 'sand', a: 'violet' }, X = function (i) { return 236 + i * 48 + (i > 16 ? 14 : 0); }, YR = [176, 262], TP = function (r, i) { return P(X(i), YR[r], { ry: -8 }); };
     [A, D].forEach(function (row, r) { ORD.forEach(function (q, i) { h += v.solid('m7' + r + 'x' + i, '', 38, 56, COL[row[q]], { d: 36, r: 9 }); }); });
     s += v.scene(h, { on: 0 }, 'c7', CAM) + w.txt(96, 184, 'Olivia', { on: 0 }, B) + w.txt(96, 270, 'Colleague', { on: 0 }, B);
+    s += part('<rect class="own" x="211" y="134" width="821" height="172" rx="20" fill="none" stroke="#4680DB" stroke-width="4"/>', KP({ on: 3, now: [], wait: '@same' }));
     s += w.ar('M640,322 H222', [212, 322], { on: 2, wait: '@seventeen' }, GREEN, { a: 180 }) + w.ar('M640,322 H1014', [1026, 322], { on: 2, wait: '@seventeen' }, GREEN) + part(label(620, 322, '17 of 20 are equal'), { on: 2, now: ['2@seventeen'], wait: '@agree' });
-    s += [['Payment status', '#9DC0F5', 96, 3, '@common'], ['Late fee', '#E5D2A8', 330, 4, '@late'], ['Autopay', '#CDB9EA', 496, 4, '@late']].map(function (r) { return part('<rect x="' + r[2] + '" y="366" width="22" height="22" rx="6" fill="' + r[1] + '"/>' + text(r[2] + 34, 385, r[0]), KP({ on: r[3], now: [], wait: r[4] })); }).join('') + part(label(1074, 378, 'Late fee: never equal'), { on: 4, now: ['4@agree'], wait: '@agree' });
-    s += [['Agreement', '85%', 96, 2, '@good', '#4C7A57', '17 of 20'], ['Kappa', '0.19', 466, 5, '@kappa', '#8E4636', '1 is perfect, 0 is luck']].map(function (r) { return part('<rect class="hl" x="' + (r[2] - 6) + '" y="420" width="358" height="172" rx="18"/><rect class="sheet" x="' + r[2] + '" y="426" width="346" height="160" rx="16"/>' + text(r[2] + 26, 466, r[0], B) + text(r[2] + 26, 526, r[1], { s: 'font-size:46px;font-weight:700;fill:' + r[5] }) + text(r[2] + 26, 564, r[6], { c: 'k' }), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })); }).join('');
-    s += u.duo(836, 426, 348, 'One clear rule', 'A fee question is late_fee', { on: 7, now: ['7@rule'], wait: '@rule' }, '#7FA487') + part(label(1010, 562, 'Then twenty new messages'), { on: 7, now: ['7@new'], wait: '@new' });
+    s += [['Payment status', '#9DC0F5', 96, 3, '@common'], ['Late fee', '#A5D2D2', 330, 4, '@late'], ['Autopay', '#CDB9EA', 496, 4, '@late']].map(function (r) { return part('<rect x="' + r[2] + '" y="366" width="22" height="22" rx="6" fill="' + r[1] + '"/>' + text(r[2] + 34, 385, r[0]), KP({ on: r[3], now: [], wait: r[4] })); }).join('') + part(label(1074, 378, 'Late fee: never equal'), { on: 4, now: ['4@agree'], wait: '@agree' });
+    s += u.duo(96, 430, 532, 'They agree on 17 of 20', 'That sounds good', { on: 2, now: ['2@good'], wait: '@good' }, '#7FA487') + u.duo(652, 430, 532, 'But all 17 have the same label', 'Payment status, the most common one', { on: 3, now: ['3@same'], wait: '@same' }, '#8FAFE3', 0, { on: 3, wait: '@common' });
     return { s: s, dy: 2, go: each(8, function (n, mv) { [0, 1].forEach(function (r) { ORD.forEach(function (q, i) { var id = 'm7' + r + 'x' + i, p = TP(r, i); put(id, n >= 1 ? p : off(p)); if (n === 1) v.move(id, mv, v.drop(p, 500 + r * 900 + i * 110, 460, 60)); if (n === 4 && i > 16) up(mv, id, p, L(4, '@late') + (i - 17) * 160, 70); }); }); }) };
   };
 
-  // step 8: the rows that are left, as layers that get shorter
-  S[8] = function () {
+  // step 10: the rows that are left, as layers that get shorter
+  S[10] = function () {
     var s = '', X = 430, Z = .5, F = [[1200, 'sky', 1, '@rows', 'An export of the chat'], [931, 'sky', 3, '@exact', '− 269 exact copies'], [884, 'sky', 4, '@text', '− 47 no text, no label, or missed'], [579, 'sky', 5, '@near', '− 305 near copies'], [533, 'sky', 6, '@person', '− 46 to a person'], [526, 'mint', 7, '@left', '− 7 too close to a test']], Y = function (i) { return 146 + i * 84; }, FP = function (i) { return P(X, Y(i)); };
     s += v.scene(F.map(function (r, i) { return v.solid('f8' + i, r[0].toLocaleString('en-US'), r[0] * Z, 60, i < 5 ? 'sky' : 'mint', { d: 62, fs: 28, r: 16 }); }).join(''), { on: 0 }, 'c8', CAM);
     F.forEach(function (r, i) { s += part('<rect class="hl" x="778" y="' + (Y(i) - 28) + '" width="412" height="56" rx="12"/><rect class="sheet" x="784" y="' + (Y(i) - 22) + '" width="400" height="44" rx="12"/>' + text(804, Y(i) + 8, r[4], i === 0 || i === 5 ? {} : B), KP({ on: r[2], off: i ? 99 : '2@hides', now: [r[2] + r[3]], wait: r[3] })); });
@@ -70,8 +70,8 @@
     return { s: s, dy: -4, go: each(8, function (n, mv) { F.forEach(function (r, i) { put('f8' + i, n >= r[2] ? FP(i) : off(FP(i))); if (n === r[2]) { var g = Object.assign({}, FP(Math.max(0, i - 1)), {}); v.move('f8' + i, mv, i ? [[0, off(g)], [Math.max(0, L(n, r[3]) - 100), off(g)], [L(n, r[3]) + 40, g, v.IO], [L(n, r[3]) + 760, FP(i)]] : v.drop(FP(0), 200, 700, 100)); } }); if (n === 2) up(mv, 'f80', FP(0), L(2, '@hides'), 80); }) };
   };
 
-  // step 9: runs of three words
-  S[9] = function () {
+  // step 11: runs of three words
+  S[11] = function () {
     var s = '', A = ['turn off autopay', 'off autopay for', 'autopay for gas'], X = [258, 520, 782], Y1 = 262, Y2 = 440, HX = 1050, AP = function (i) { return P(X[i], Y1); }, BP = function (i) { return P(X[i], Y2); }, HP = P(HX, Y2);
     s += w.txt(96, 144, '“Turn off autopay for gas.”', { on: 1, now: [], wait: 0 }, B) + w.txt(830, 372, '“Hey. Turn off autopay for gas.”', { on: 1, now: [], wait: '@two' }, B) + w.txt(1184, 144, 'Runs of three words', { on: 2, wait: '@runs' }, { c: 'k', a: 'end' });
     s += v.scene(A.map(function (q, i) { return v.solid('a9' + i, q, 236, 80, 'sky', { d: 52, fs: 25, r: 18 }) + v.solid('b9' + i, q, 236, 80, 'sky', { d: 52, fs: 25, r: 18 }); }).join('') + v.solid('h9', 'hey turn off', 236, 80, 'sand', { d: 52, fs: 25, r: 18 }), { on: 0 }, 'c9', CAM) + X.map(function (x, i) { return part('<path d="M' + x + ',' + (Y1 + 52) + ' V' + (Y2 - 62) + '" stroke="#7FA487" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>', KP({ on: 4, wait: Math.max(0, L(4, '@same') - 300) + i * 200 })); }).join('');
