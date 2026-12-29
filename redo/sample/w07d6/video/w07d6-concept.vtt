@@ -75,191 +75,278 @@ The model is the builder, and the answer is the tent.
 00:02:03.435 --> 00:02:08.270
 And the parts list? For each test question, a person writes down which texts it needs.
 
-00:02:10.470 --> 00:02:13.586
+00:02:10.470 --> 00:02:13.088
 Now Jack gives the search its own score.
 
-00:02:14.286 --> 00:02:18.884
+00:02:13.788 --> 00:02:18.875
 The question needs two texts: the one about planning, and the one about limits.
 
-00:02:19.584 --> 00:02:23.173
+00:02:19.575 --> 00:02:23.073
 The search brought four texts, and only one of these two is in them.
 
-00:02:23.873 --> 00:02:28.914
+00:02:23.773 --> 00:02:28.588
 The recall asks: how much of what you need is there? Here it is one of two.
 
-00:02:29.614 --> 00:02:34.574
+00:02:29.288 --> 00:02:33.960
 The precision asks: how much of what came is useful? Here it is one of four.
 
-00:02:35.274 --> 00:02:40.717
+00:02:36.160 --> 00:02:41.481
 A third score looks at the place: a right text in first place is better than one in fourth place.
 
-00:02:42.917 --> 00:02:47.923
+00:02:42.181 --> 00:02:47.672
+Take two questions, and each one needs only one text. The search finds both texts.
+
+00:02:48.372 --> 00:02:53.432
+For the first question, the text is in first place. For the second one, it is in fourth place.
+
+00:02:54.632 --> 00:02:59.777
+The recall is one of one, two times. So the recall does not see the difference.
+
+00:03:01.277 --> 00:03:06.916
+Now divide one by the place. One divided by one is one. That is the best score.
+
+00:03:08.316 --> 00:03:13.153
+One divided by four is zero point two five. So a text that is far down gets less.
+
+00:03:14.653 --> 00:03:19.459
+Add the two scores, and divide by two questions. You get about zero point six three.
+
+00:03:21.159 --> 00:03:25.438
+The lesson “Build: improve your bot” uses the same score: the mean reciprocal rank.
+
+00:03:27.638 --> 00:03:32.643
 One question is only one question, so Jack takes eighteen from his test set.
 
-00:02:48.623 --> 00:02:52.819
+00:03:33.343 --> 00:03:37.540
 For each one, the right texts are written down, so code can compare the names.
 
-00:02:53.519 --> 00:02:57.737
+00:03:38.240 --> 00:03:42.457
 No chat model has to run, so all eighteen searches take less than one second.
 
-00:02:58.437 --> 00:03:03.782
+00:03:43.157 --> 00:03:48.503
 For all questions, at least one right text came back, and the recall is ninety-four percent.
 
-00:03:04.482 --> 00:03:07.989
+00:03:49.203 --> 00:03:52.710
 Two questions miss a text, and the program prints their names.
 
-00:03:08.689 --> 00:03:10.441
+00:03:53.410 --> 00:03:55.162
 One of them is the question of the customer.
 
-00:03:12.641 --> 00:03:14.785
+00:03:57.362 --> 00:04:01.772
+How can the score be so good when the bot has just failed? Calculate it by hand.
+
+00:04:02.972 --> 00:04:08.626
+Sixteen questions have all their texts, so each one gets one point. That is sixteen.
+
+00:04:09.326 --> 00:04:14.879
+Two questions have one of their two texts, so each one gets a half. Together, that is one.
+
+00:04:16.179 --> 00:04:21.172
+Sixteen plus one is seventeen. And what is the average of all eighteen questions?
+
+00:04:23.472 --> 00:04:26.049
+Seventeen of eighteen, and that is ninety-four percent.
+
+00:04:27.749 --> 00:04:31.574
+So the average looks good, but the customer has only one half of the answer.
+
+00:04:32.974 --> 00:04:35.930
+This is why Jack reads the names, and not only the average.
+
+00:04:37.130 --> 00:04:42.384
+If he repairs one of the two, the sum is seventeen and a half. That is ninety-seven percent.
+
+00:04:44.584 --> 00:04:46.728
 The second half gets its own score too.
 
-00:03:15.485 --> 00:03:20.579
+00:04:47.428 --> 00:04:52.522
 Cut the answer into claims, and look for each one in the four texts. A model can help here.
 
-00:03:21.279 --> 00:03:24.274
+00:04:53.222 --> 00:04:56.217
 The share of claims with a source is called faithfulness.
 
-00:03:24.974 --> 00:03:27.781
+00:04:56.917 --> 00:04:59.724
 Sixty days ahead: this is in the first text.
 
-00:03:28.481 --> 00:03:33.120
+00:05:00.424 --> 00:05:05.063
 For AutoPay, up to five thousand dollars: this is in a text too.
 
-00:03:35.320 --> 00:03:41.213
+00:05:07.263 --> 00:05:13.156
 So this answer is faithful, but the customer did not ask about AutoPay, so it does not help.
 
-00:03:41.913 --> 00:03:44.613
+00:05:13.856 --> 00:05:16.556
 Faithfulness only finds claims that the model made up.
 
-00:03:45.313 --> 00:03:50.384
+00:05:17.256 --> 00:05:22.327
 So Jack also writes down the facts of a right answer: sixty days and ten thousand dollars.
 
-00:03:51.084 --> 00:03:54.066
+00:05:23.027 --> 00:05:26.009
 Code looks for them in the answer, and it finds one of two.
 
-00:03:54.766 --> 00:03:59.434
+00:05:26.709 --> 00:05:31.377
 This check is called correctness, and for clear facts like these, code is enough.
 
-00:04:01.634 --> 00:04:05.817
+00:05:33.577 --> 00:05:37.760
 Now put the two scores side by side, and you get four cases.
 
-00:04:06.517 --> 00:04:10.718
+00:05:38.460 --> 00:05:42.661
 Search good, answer bad: repair the prompt, or try a stronger model.
 
-00:04:11.418 --> 00:04:17.449
+00:05:43.361 --> 00:05:49.392
 Search bad, answer bad: repair the search first. No model can use a text that it never saw.
 
-00:04:18.149 --> 00:04:24.083
+00:05:50.092 --> 00:05:56.025
 Search bad, answer good: this was luck, or old knowledge of the model. Repair the search too.
 
-00:04:24.783 --> 00:04:27.567
+00:05:56.725 --> 00:05:59.509
 Both are good: keep the question for the next change.
 
-00:04:28.267 --> 00:04:32.773
+00:06:00.209 --> 00:06:04.716
 The question of the customer is in the second case, so a larger model was the wrong repair.
 
-00:04:34.973 --> 00:04:39.190
+00:06:06.916 --> 00:06:11.133
 Jack tries two repairs, and he runs the same eighteen questions after each one.
 
-00:04:39.890 --> 00:04:45.119
+00:06:11.833 --> 00:06:17.062
 First, the search brings six texts in place of four, and the recall goes to ninety-seven percent.
 
-00:04:45.819 --> 00:04:50.640
+00:06:17.762 --> 00:06:22.583
 But two more texts in each question also cost more, and more texts can confuse the model.
 
-00:04:51.340 --> 00:04:56.677
+00:06:23.283 --> 00:06:28.620
 Until now, the search looked at the words and the meaning. Now it uses only the meaning.
 
-00:04:57.377 --> 00:05:02.527
+00:06:29.320 --> 00:06:34.470
 With four texts, the recall is ninety-seven percent again, and a right text is always first.
 
-00:05:03.227 --> 00:05:04.309
+00:06:35.170 --> 00:06:36.251
 So he takes this repair.
 
-00:05:06.509 --> 00:05:11.260
+00:06:38.451 --> 00:06:43.203
 He asks the bot again, with the small model: now it says ten thousand dollars.
 
-00:05:11.960 --> 00:05:16.993
+00:06:43.903 --> 00:06:48.936
 In the pull request, he writes the recall before and after, and the answer before and after.
 
-00:05:17.693 --> 00:05:21.756
+00:06:49.636 --> 00:06:53.699
 He also writes down what is open: one other question still misses a text.
 
-00:05:22.456 --> 00:05:26.075
+00:06:54.399 --> 00:06:58.018
 His teammate approves it, and the larger model is not necessary.
 
-00:05:26.775 --> 00:05:31.023
+00:06:58.718 --> 00:07:02.965
 The question stays in the test set, so this mistake cannot come back in silence.
 
-00:05:33.223 --> 00:05:38.019
+00:07:05.165 --> 00:07:10.286
 Some questions have no answer in your pages, for example a question about football.
 
-00:05:38.719 --> 00:05:43.859
+00:07:10.986 --> 00:07:15.295
 The right result is then: no text, and the bot says that it does not know.
 
-00:05:44.559 --> 00:05:49.807
-But a search always finds something that is a little similar, so you set a lowest score.
+00:07:15.995 --> 00:07:22.334
+But a search always finds something that is a little similar, so you set a lowest score: the limit.
 
-00:05:50.507 --> 00:05:54.110
-If this line is too high, real questions get no text.
+00:07:23.034 --> 00:07:26.364
+If this limit is too high, real questions get no text.
 
-00:05:54.810 --> 00:05:58.814
+00:07:27.064 --> 00:07:31.296
 If it is too low, weak texts go to the model, and it can answer from them.
 
-00:05:59.514 --> 00:06:04.924
+00:07:31.996 --> 00:07:37.479
 So try some values, and count the real questions with a text and the strange ones without a text.
 
-00:06:07.124 --> 00:06:12.133
+00:07:39.679 --> 00:07:43.273
+Take five questions, and look only at the best score of each one.
+
+00:07:43.973 --> 00:07:49.455
+Three real questions have the scores zero point eight, zero point seven, and zero point six.
+
+00:07:50.155 --> 00:07:54.245
+Two strange questions have zero point five, and zero point four.
+
+00:07:55.445 --> 00:08:01.265
+With the limit zero point six five, one real question gets no text. This limit is too high.
+
+00:08:02.565 --> 00:08:07.318
+With zero point four five, one strange question gets a text. This limit is too low.
+
+00:08:08.618 --> 00:08:11.310
+With zero point five five, all five questions are right.
+
+00:08:13.010 --> 00:08:17.586
+Now change one strange score from zero point five to zero point six five. Which limit is right?
+
+00:08:20.086 --> 00:08:25.029
+None. This strange question now scores higher than a real one. So each limit makes a mistake.
+
+00:08:26.729 --> 00:08:31.007
+Then you choose the mistake that costs less: a refused question, or an invented answer.
+
+00:08:33.907 --> 00:08:38.771
+The real bot shows the same problem, with eighteen real questions and two strange ones.
+
+00:08:39.471 --> 00:08:44.195
+With the limit zero point six, all eighteen real questions keep the right text.
+
+00:08:44.895 --> 00:08:46.826
+But one strange question still gets a text.
+
+00:08:48.126 --> 00:08:53.572
+With zero point seven, no strange question gets a text. But three real ones lose the right text.
+
+00:08:55.172 --> 00:08:59.582
+So Jack writes more strange questions before he moves his limit, because two are too few.
+
+00:09:01.782 --> 00:09:06.792
 You changed the search or the texts? Run the search score first. It is fast.
 
-00:06:12.833 --> 00:06:18.730
+00:09:07.492 --> 00:09:13.389
 You changed the prompt or the model? Then the search is the same, and you need the answer scores.
 
-00:06:19.430 --> 00:06:23.037
+00:09:14.089 --> 00:09:17.696
 You do not know where a mistake is? Start with the search.
 
-00:06:23.737 --> 00:06:27.554
+00:09:18.396 --> 00:09:22.212
 And if your app has no search, you need only the scores for the answer.
 
-00:06:28.254 --> 00:06:33.026
+00:09:22.912 --> 00:09:27.684
 Libraries such as Ragas bring these scores ready to use, and the idea is the same.
 
-00:06:35.226 --> 00:06:38.708
+00:09:29.884 --> 00:09:33.367
 Do write down the right texts for each test question.
 
-00:06:39.408 --> 00:06:42.490
+00:09:34.067 --> 00:09:37.148
 Do look at the search first, because it takes only seconds.
 
-00:06:43.190 --> 00:06:46.352
+00:09:37.848 --> 00:09:41.011
 Do read each question that misses a text.
 
-00:06:47.052 --> 00:06:49.575
+00:09:41.711 --> 00:09:44.233
 Do write both scores into the pull request.
 
-00:06:50.275 --> 00:06:53.198
+00:09:44.933 --> 00:09:47.857
 Do not buy a larger model before you look at the texts.
 
-00:06:53.898 --> 00:06:57.991
+00:09:48.557 --> 00:09:52.649
 Do not trust one total score, because it hides which half failed.
 
-00:06:58.691 --> 00:07:03.101
+00:09:53.349 --> 00:09:57.759
 Do not copy the words of the page into a test question, or the search looks too good.
 
-00:07:05.301 --> 00:07:06.953
+00:09:59.959 --> 00:10:01.612
 So this is the whole picture.
 
-00:07:07.653 --> 00:07:12.556
+00:10:02.312 --> 00:10:07.214
 The search gets a score for its texts, and the model gets a score for its answer.
 
-00:07:13.256 --> 00:07:16.438
+00:10:07.914 --> 00:10:11.096
 Only the two together show you which half to repair.
 
-00:07:17.138 --> 00:07:18.388
+00:10:11.796 --> 00:10:13.046
 Now it is your turn.
 
-00:07:19.288 --> 00:07:24.825
+00:10:13.746 --> 00:10:19.284
 Take one wrong answer of a bot, and print the texts that the search gave to the model.
 
-00:07:25.525 --> 00:07:29.381
+00:10:19.984 --> 00:10:23.839
 Was the right text there? If not, you know where to start.

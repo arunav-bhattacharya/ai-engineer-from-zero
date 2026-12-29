@@ -1,7 +1,7 @@
 {
  "id": "w07d6",
  "title": "Evaluating RAG",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can score the search and the answers of a bot separately, and use the two scores to decide what to repair.",
  "guess": {
   "q": "The answers of your RAG bot got worse after a change, and you measure only the final answers. What can you tell?",
@@ -47,7 +47,7 @@
  "sections": [
   {
    "h": "Five thousand or ten thousand",
-   "body": "The search. We asked the bot of this course one question with two parts: \"How far ahead can I schedule a payment, and what is the most I can pay at once?\" It ran three times with `qwen3.5:4b` and two times with `qwen3.5:9b`:\n\n| Model | Days ahead | Most for one payment |\n|---|---|---|\n| `qwen3.5:4b` | 60, right | $5,000 for AutoPay, no help |\n| `qwen3.5:9b` | 60, right | $5,000 for AutoPay, no help |\n\nThe help page says $10,000 under \"Limits\". That chunk was not in the top 4, so no model can know it. The $5,000 come from the page about AutoPay.\n\nA RAG bot has two halves, and each half can fail:\n\n| Half | Its job | How it fails |\n|---|---|---|\n| Search | It picks the chunks | It misses the right chunk |\n| Model | It writes the answer from them | It uses a good chunk badly |\n\nSo score each half on its own, and begin with the search. A retrieval eval needs only an embedding call and a lookup, with no chat model and no judge. On our laptop, 18 searches took 0.6 seconds, and one answer took about 5. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) gives the same order: first search metrics, then the answers with validated LLM judges (w07d5).\n\nRun it before and after each change to the search, such as hybrid search or reranking.\n\n**If the search misses the right chunk, the answer scores mean little.**",
+   "body": "The search. We asked the bot of this course a question with two parts. It was: \"How far ahead can I schedule a payment, and what is the most I can pay at once?\" It ran three times with `qwen3.5:4b` and two times with `qwen3.5:9b`:\n\n| Model | Days ahead | Most for one payment |\n|---|---|---|\n| `qwen3.5:4b` | 60, right | $5,000, no help |\n| `qwen3.5:9b` | 60, right | $5,000, no help |\n\nThe help page says $10,000 under \"Limits\". That chunk was not in the top 4, so no model can know it. The $5,000 come from the page about AutoPay.\n\nA RAG bot has two halves, and each half can fail:\n\n| Half | Its job | How it fails |\n|---|---|---|\n| Search | It picks the chunks | It misses the right chunk |\n| Model | It writes the answer from them | It uses a good chunk badly |\n\nSo score each half on its own, and begin with the search. A retrieval eval needs only an embedding call and a lookup, with no chat model and no judge. On our laptop, 18 searches took 0.6 seconds, and one answer took about 5. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) gives the same order: first search metrics, then the answers with validated LLM judges (w07d5).\n\nRun it before and after each change to the search, such as hybrid search or reranking.\n\n**If the search misses the right chunk, the answer scores mean little.**",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -76,11 +76,11 @@
     1,
     5
    ],
-   "still": "5.98"
+   "still": "5.97"
   },
   {
    "h": "Score the search",
-   "body": "Write down for each test question which chunks it needs. Your test set already has them in `expected_sources`. Then code compares two lists, and four numbers come out:\n\n| Number | What it tells you |\n|---|---|\n| Hit@k | The share of questions with at least one right chunk in the top k |\n| Recall@k | Of all the chunks that a question needs, the share in the top k |\n| Precision@k | Of the top k chunks, the share that are relevant |\n| MRR (mean reciprocal rank) | 1 if a right chunk came first, 0.5 if second, 0.33 if third, as an average over all questions. Three questions at rank 1, 2 and 3 give 0.61 |\n\nThe bot of this course has 18 answerable cases. This is our result with `nomic-embed-text`:\n\n```out\nMISS  cutoff-9pm\nMISS  schedule-limits\n18 answerable cases, k=4, min_score=0.5\nhit@4     100%\nrecall@4   94%\nMRR        0.89\n```\n\nHit@4 is 100%, so it hides the problem: each question got at least one right chunk. Recall shows it, because two questions need two chunks and got one. With 18 cases, one lost chunk of two costs 0.5 / 18, about 3 points.\n\nPrecision has a ceiling. A question with one right chunk can score at most 0.25 at k = 4, so read it as a trend, not as a grade.\n\nName chunks by file and heading. Chunk numbers change when you make new chunks, but headings rarely do.",
+   "body": "Write down for each test question which chunks it needs. Your test set already has them in `expected_sources`. Then code compares two lists, and four numbers come out:\n\n| Number | What it tells you |\n|---|---|\n| Hit@k | The share of questions with at least one right chunk in the top k |\n| Recall@k | Of all the chunks that a question needs, the share in the top k |\n| Precision@k | Of the top k chunks, the share that are relevant |\n| MRR (mean reciprocal rank) | How near the top the first right chunk stands, as an average over all questions |\n\nThe question of the customer needs two chunks, and one of them is in the top 4. So its recall is 1 of 2, and its precision is 1 of 4.\n\n**Why the place needs its own score.** Take two questions that need one chunk each. For the first one, the right chunk is in first place. For the second one, it is in fourth place. The recall is 1 of 1 both times, so it does not see the difference. But if you keep fewer chunks later, you lose the one in fourth place.\n\nA score for the place must be 1 for the best place, and less for each place further down. One divided by the place does this:\n\n```text\nplace 1     1 ÷ 1 = 1\nplace 4     1 ÷ 4 = 0.25\nsum         1.25\naverage     1.25 ÷ 2 = 0.625\n```\n\nOne divided by a number is its reciprocal, the place is the rank, and mean is another word for average. So the name is mean reciprocal rank.\n\nThe bot of this course has 18 answerable cases. This is our result with `nomic-embed-text`:\n\n```out\nMISS  cutoff-9pm\nMISS  schedule-limits\n18 answerable cases, k=4, min_score=0.5\nhit@4     100%\nrecall@4   94%\nMRR        0.89\n```\n\n**Where the 94% come from.** The bot failed with this customer, and the recall is still high. Calculate it by hand:\n\n```text\n16 with all      16 × 1   = 16\n 2 with a half    2 × 0.5 =  1\nsum                         17\naverage          17 ÷ 18  = 94%\n```\n\nThe average hides the two halves, and hit@4 hides them fully: each question got at least one right chunk. So read the names after `MISS`, and not only the average. The case `schedule-limits` is the question of the customer. If you repair one of the two, the sum is 17.5, and 17.5 ÷ 18 = 97%. So with 18 questions, one lost chunk of two moves the recall by about 3 points.\n\nPrecision has a ceiling. A question with one right chunk can score at most 0.25 at k = 4, so read it as a trend, not as a grade.\n\nName chunks by file and heading. Chunk numbers change when you make new chunks, but headings rarely do.",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -89,14 +89,16 @@
     }
    ],
    "try": {
-    "title": "Work out the four numbers for one case",
-    "minutes": 3,
+    "title": "Calculate a place score, then score a real case",
+    "minutes": 7,
     "steps": [
-     "Save `w07/four_numbers.py` from the box below, and run `uv run python w07/four_numbers.py`.",
-     "Check each number by hand against the ranked list that it prints.",
+     "Three questions have their first right chunk in place 1, 2 and 4. On paper, calculate the mean reciprocal rank.",
+     "Copy `search_score_steps.py` from The code, and save it as `w07/search_score_steps.py`. It needs no model.",
+     "In its first `print` line, change `place_score([1, 4])` to `place_score([1, 2, 4])`. Run `uv run python w07/search_score_steps.py`, and compare the number after `both:` with your paper.",
+     "Save `w07/four_numbers.py` from the box below, and run `uv run python w07/four_numbers.py`. Check each number by hand against the ranked list that it prints.",
      "Set `K = 6`, and run it again. Which numbers move?"
     ],
-    "expect": "The top 4 chunk ids, with `right` next to each correct one. Then a line such as `hit@4 1   recall@4 1/2   precision@4 1/4   reciprocal rank 1/1`. With `K = 6`, recall can rise to 2/2 while precision stays low, because the extra slots hold wrong chunks too.",
+    "expect": "On paper: (1 + 0.5 + 0.25) ÷ 3 = 0.58. The program prints `both: 0.5833333333333334`. The second program prints the top 4 chunk ids, with `right` next to each correct one. Then a line such as `hit@4 1   recall@4 1/2   precision@4 1/4   reciprocal rank 1/1`. With `K = 6`, recall can rise to 2/2 while precision stays low, because the extra slots hold wrong chunks too.",
     "code": {
      "lang": "python",
      "title": "w07/four_numbers.py",
@@ -108,9 +110,9 @@
    "next": "How do you give the answer its own score?",
    "steps": [
     6,
-    7
+    9
    ],
-   "still": "7.98"
+   "still": "9.97"
   },
   {
    "h": "Score the answer",
@@ -146,10 +148,10 @@
    "q": "How do you give the answer its own score?",
    "next": "You have two scores. What do they tell you to repair?",
    "steps": [
-    8,
-    9
+    10,
+    11
    ],
-   "still": "9.98"
+   "still": "11.97"
   },
   {
    "h": "Read the two scores",
@@ -180,14 +182,14 @@
    "q": "What do the two scores tell you to repair?",
    "next": "What must the search do when no chunk has the answer?",
    "steps": [
-    10,
-    12
+    12,
+    14
    ],
-   "still": "10.98"
+   "still": "14.97"
   },
   {
    "h": "When no text fits",
-   "body": "The search must give the model nothing, so that the bot refuses. But a search always finds something a little similar, also for a question about the weather. The first RAG bot (w05d7) has a limit for this: `MIN_SCORE`, the lowest similarity score that a chunk can have and still count. If no chunk is above it, the bot refuses with no model call.\n\nThis one number trades two failures against each other:\n\n- Too high: real questions get no chunks, so the bot refuses them.\n- Too low: off-topic questions get weak chunks, so the model can answer anyway.\n\nSo count two things together: the answer cases with a right chunk, and the off-topic cases with no chunks. `retrieval_eval.py` prints both for a sweep, which means many limits in a row. It searches once for each case, and then it tries each limit on the saved scores. Pick the value where both counts are acceptable. In our run:\n\n| Limit | Answer cases with a right chunk | Off-topic cases with no chunks |\n|---|---|---|\n| 0.40 | 18 of 18 | 0 of 2 |\n| 0.50, today | 18 of 18 | 1 of 2 |\n| 0.60 | 18 of 18 | 1 of 2 |\n| 0.70 | 15 of 18 | 2 of 2 |\n\nTwo off-topic cases are too few to choose well, so write more of them.\n\nA new embedding model or reranker shifts the scores. So run the sweep again after each change.",
+   "body": "The search must give the model nothing, so that the bot refuses. But a search always finds something a little similar, also for a question about the weather. The first RAG bot (w05d7) has a limit for this: `MIN_SCORE`, the lowest similarity score that a chunk can have and still count. If no chunk is above it, the bot refuses with no model call.\n\nThis one number trades two failures against each other:\n\n- Too high: real questions get no chunks, so the bot refuses them.\n- Too low: off-topic questions (the video calls them strange questions) get weak chunks, so the model can answer anyway.\n\n**Choose a limit by hand.** Take five questions, and look only at the best score of each one. The scores are made up:\n\n| Question | Best score |\n|---|---|\n| Real 1 | 0.8 |\n| Real 2 | 0.7 |\n| Real 3 | 0.6 |\n| Off-topic 1 | 0.5 |\n| Off-topic 2 | 0.4 |\n\nA chunk counts if its score is not below the limit. Now try three limits:\n\n| Limit | Real ones that keep a chunk | Off-topic ones with none |\n|---|---|---|\n| 0.65 | 2 of 3, too high | 2 of 2 |\n| 0.45 | 3 of 3 | 1 of 2, too low |\n| 0.55 | 3 of 3 | 2 of 2 |\n\nAt 0.55, all five are right, because there is a gap between 0.5 and 0.6. The limit stands in this gap.\n\nNow give off-topic 1 the score 0.65. It is above real 3 with 0.6, so the gap is gone. A limit up to 0.6 lets the off-topic question in. A limit above 0.6 stops real 3. Each limit makes a mistake, so you choose the mistake that costs less: a refused question or an invented answer.\n\n**The same with the real bot.** Count two things together: the answer cases with a right chunk, and the off-topic cases with no chunks. `retrieval_eval.py` prints both for a sweep, which means many limits in a row. It searches once for each case, and then it tries each limit on the saved scores. Pick the value where both counts are acceptable. In our run:\n\n| Limit | Answer cases with a right chunk | Off-topic cases with no chunks |\n|---|---|---|\n| 0.40 | 18 of 18 | 0 of 2 |\n| 0.50, today | 18 of 18 | 1 of 2 |\n| 0.60 | 18 of 18 | 1 of 2 |\n| 0.70 | 15 of 18 | 2 of 2 |\n\nAt 0.60, one off-topic question still gets a chunk. At 0.70, three real questions lose theirs. So no limit in this table is right for all, as in the example with 0.65. Two off-topic cases are too few to choose well, so write more of them before you move the limit.\n\nA new embedding model or reranker shifts the scores. So run the sweep again after each change.",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -208,10 +210,10 @@
    "q": "What must the search do when no chunk has the answer?",
    "next": "Twenty questions are a small test. Where do you get more?",
    "steps": [
-    13,
-    13
+    15,
+    17
    ],
-   "still": "13.98"
+   "still": "17.97"
   },
   {
    "h": "More questions from your chunks",
@@ -247,10 +249,10 @@
    "q": "Where do you get more test questions?",
    "next": "You now have a score for each half, and enough questions to trust it. But who runs all these checks after each change? In w07d7, you put them into one eval suite.",
    "steps": [
-    14,
-    16
+    18,
+    20
    ],
-   "still": "15.98"
+   "still": "20.97"
   }
  ],
  "analogy": "Jack's youth group builds a tent. One person packs the bag in the store room, and another person builds the tent. The tent falls down. Jack compares the bag with the parts list, and the ropes are not in it. Map it part by part. The store room is the help pages, and the packer is the search. The bag is the set of chunks in the prompt. The builder is the model, and the tent is the answer. The parts list is `expected_sources`. More practice for the builder does not help, because the repair is in the store room. The picture breaks at one point. The packer can learn from the parts list, but a search never sees the list of right chunks.",
@@ -281,6 +283,12 @@
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w07/search_score_steps.py",
+   "src": "# w07/search_score_steps.py\n\"\"\"The place score, the average recall and the limit, with small numbers. No model.\nRun: uv run python w07/search_score_steps.py\n\"\"\"\nREAL = [0.8, 0.7, 0.6]      # the best score for each question that the pages answer (made up)\nSTRANGE = [0.5, 0.4]        # the best score for each question that no page answers (made up)\n\n\ndef place_score(places):\n    \"\"\"Mean reciprocal rank: one divided by the place, then the average.\"\"\"\n    return sum(1 / place for place in places) / len(places)\n\n\ndef average_recall(full, half):\n    \"\"\"full questions have all their texts, half questions have one of two. Return the sum and the average.\"\"\"\n    points = full * 1 + half * 0.5\n    return points, points / (full + half)\n\n\ndef try_limit(limit, real=REAL, strange=STRANGE):\n    \"\"\"How many real questions keep a text, and how many strange ones get none?\"\"\"\n    return sum(s >= limit for s in real), sum(s < limit for s in strange)\n\n\nif __name__ == \"__main__\":\n    print(\"Place 1:\", place_score([1]), \"  place 4:\", place_score([4]), \"  both:\", place_score([1, 4]))\n    for full, half in ((16, 2), (17, 1)):\n        points, recall = average_recall(full, half)\n        print(f\"{full} questions with all texts, {half} with a half: {points} of {full + half} = {recall:.0%}\")\n    for strange in (STRANGE, [0.65, 0.4]):\n        print(f\"\\nReal {REAL}, strange {strange}\")\n        for limit in (0.45, 0.55, 0.65, 0.68):\n            real, none = try_limit(limit, strange=strange)\n            print(f\"  limit {limit}: {real} of 3 real keep a text, {none} of 2 strange get none\")\n",
+   "run": "uv run python w07/search_score_steps.py"
+  },
   {
    "lang": "python",
    "title": "evals/bot.py",
@@ -330,10 +338,11 @@
  },
  "recap": [
   "Score retrieval and answers separately, so that you know which half to fix.",
-  "Recall@k: the share of needed chunks in the top k. MRR: how high the first right one ranks.",
+  "Recall@k: the share of needed chunks in the top k. MRR: 1 divided by the place of the first right one, as an average.",
+  "An average hides cases: 17 of 18 is 94%, and one customer still has half an answer. Read the names of the misses.",
   "Faithfulness: claims supported by the chunks. Correctness: expected facts present.",
   "Bad retrieval: fix search first. Good retrieval with a bad answer: fix the prompt or the model.",
-  "Tune `MIN_SCORE` with a sweep that watches answer hits and off-topic refusals together.",
+  "Tune `MIN_SCORE` with a sweep that counts answer hits and off-topic refusals. If the scores overlap, choose the mistake that costs less.",
   "Grow a retrieval set from your chunks. Drop questions that copy the chunk, and split by chunk to avoid leakage."
  ],
  "check": [
@@ -358,6 +367,17 @@
    ],
    "answer": 0,
    "why": "Half the needed chunks came back, and the first right one is at rank 3, so 1/3."
+  },
+  {
+   "q": "Two searches have the same recall@4. What can still be better in one of them?",
+   "options": [
+    "Nothing, because the same recall means the same search",
+    "The right chunks stand nearer to the top of its list",
+    "It finds more of the chunks that the questions need",
+    "Its answers support each of their claims with a chunk"
+   ],
+   "answer": 1,
+   "why": "Recall asks only if a chunk is in the top 4. The place score sees the order: place 1 gives 1, and place 4 gives 0.25."
   },
   {
    "q": "The answer is correct, but none of the retrieved chunks contain the fact. Why is this a problem?",

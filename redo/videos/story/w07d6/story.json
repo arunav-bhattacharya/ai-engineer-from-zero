@@ -34,9 +34,10 @@
  "limits": [
   "The packer can learn from the parts list. A search never sees the list of right texts: you use it only to check.",
   "All numbers come from real runs of the lab on a laptop: 9 help pages, 34 chunks, nomic-embed-text, 18 questions. The answers come from qwen3.5:4b (three runs, the same answer) and qwen3.5:9b (two runs). In a test set of 18, one question is more than five percent.",
-  "The faithfulness of step 8 is counted by hand. A small judge model made mistakes in this count."
+  "The faithfulness of step 8 is counted by hand. A small judge model made mistakes in this count.",
+  "The two questions of step 7 and the five scores of step 16 are examples (labs/w07/search_score_steps.py). The numbers of step 17 are the real run on the page: 18 real questions and 2 strange ones."
  ],
- "poster": "10.6",
+ "poster": "12.6",
  "say": {
   "RAG": "rag"
  },
@@ -54,38 +55,45 @@
    4
   ],
   "job": [
-   7,
-   11,
-   12
-  ],
-  "when": [
+   8,
+   13,
    14
   ],
+  "when": [
+   18
+  ],
   "dos": [
-   15
+   19
   ],
   "where": [
    2,
-   12
+   14
   ],
   "hard": {
    "why a larger model does not help": [
     2,
-    10
+    12
    ],
    "recall and precision": [
     6,
+    8
+   ],
+   "why the place counts": [
     7
    ],
-   "faithful is not correct": [
-    8,
+   "where the average comes from": [
     9
    ],
+   "faithful is not correct": [
+    10,
+    11
+   ],
    "what to repair in which case": [
-    10
+    12
    ],
    "where to set the limit": [
-    13
+    15,
+    17
    ]
   }
  },
@@ -158,9 +166,29 @@
     "The question needs two texts: the one about planning, and the one about limits.",
     "The search brought four texts, and only one of these two is in them.",
     "The recall asks: how much of what you need is there? Here it is one of two.",
-    "The precision asks: how much of what came is useful? Here it is one of four.",
-    "A third score looks at the place: a right text in first place is better than one in fourth place."
+    "The precision asks: how much of what came is useful? Here it is one of four."
    ]
+  },
+  {
+   "title": "The place counts too",
+   "picture": "Two lists of four texts. Left: the right text at place one. Right: the right text at place four. Under both: recall 1 of 1, the same. Then the place score: 1 / 1 = 1 and 1 / 4 = 0.25. Both numbers move together: 1.25, divided by 2 = 0.63. Small note: example.",
+   "lines": [
+    "A third score looks at the place: a right text in first place is better than one in fourth place.",
+    "Take two questions, and each one needs only one text. The search finds both texts.",
+    "For the first question, the text is in first place. For the second one, it is in fourth place.",
+    "The recall is one of one, two times. So the recall does not see the difference.",
+    "Now divide one by the place. One divided by one is one. That is the best score.",
+    "One divided by four is zero point two five. So a text that is far down gets less.",
+    "Add the two scores, and divide by two questions. You get about zero point six three.",
+    "The lesson “Build: improve your bot” uses the same score: the mean reciprocal rank."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.8,
+    "5": 0.7,
+    "6": 0.8,
+    "7": 1.0
+   }
   },
   {
    "title": "The full job: eighteen questions",
@@ -173,6 +201,28 @@
     "Two questions miss a text, and the program prints their names.",
     "One of them is the question of the customer."
    ]
+  },
+  {
+   "title": "Where ninety-four percent comes from",
+   "picture": "Eighteen small squares in a row, one for each question. Sixteen are full, two are half full. They move together: 16, then two halves make 1, so 17 of 18 = 94 percent. The square of the customer lights up: it is half full, and the missing half is the ten thousand dollars.",
+   "lines": [
+    "How can the score be so good when the bot has just failed? Calculate it by hand.",
+    "Sixteen questions have all their texts, so each one gets one point. That is sixteen.",
+    "Two questions have one of their two texts, so each one gets a half. Together, that is one.",
+    "Sixteen plus one is seventeen. And what is the average of all eighteen questions?",
+    "Seventeen of eighteen, and that is ninety-four percent.",
+    "So the average looks good, but the customer has only one half of the answer.",
+    "This is why Jack reads the names, and not only the average.",
+    "If he repairs one of the two, the sum is seventeen and a half. That is ninety-seven percent."
+   ],
+   "more": {
+    "1": 0.5,
+    "3": 0.6,
+    "4": 1.6,
+    "5": 1.0,
+    "6": 0.7,
+    "7": 0.5
+   }
   },
   {
    "title": "A score for the answer",
@@ -237,11 +287,50 @@
    "lines": [
     "Some questions have no answer in your pages, for example a question about football.",
     "The right result is then: no text, and the bot says that it does not know.",
-    "But a search always finds something that is a little similar, so you set a lowest score.",
-    "If this line is too high, real questions get no text.",
+    "But a search always finds something that is a little similar, so you set a lowest score: the limit.",
+    "If this limit is too high, real questions get no text.",
     "If it is too low, weak texts go to the model, and it can answer from them.",
     "So try some values, and count the real questions with a text and the strange ones without a text."
    ]
+  },
+  {
+   "title": "Choose the limit with five questions",
+   "picture": "A vertical scale. Three blue dots for real questions at 0.8, 0.7 and 0.6, two grey dots for strange ones at 0.5 and 0.4. A line moves: at 0.65 one blue dot falls under it (red), at 0.45 one grey dot is above it (red), at 0.55 all five are right (green). Then the grey dot goes from 0.5 to 0.65, and no place for the line is right. At the end the real table: limit 0.6: 18 of 18 and 1 of 2. Limit 0.7: 15 of 18 and 2 of 2.",
+   "lines": [
+    "Take five questions, and look only at the best score of each one.",
+    "Three real questions have the scores zero point eight, zero point seven, and zero point six.",
+    "Two strange questions have zero point five, and zero point four.",
+    "With the limit zero point six five, one real question gets no text. This limit is too high.",
+    "With zero point four five, one strange question gets a text. This limit is too low.",
+    "With zero point five five, all five questions are right.",
+    "Now change one strange score from zero point five to zero point six five. Which limit is right?",
+    "None. This strange question now scores higher than a real one. So each limit makes a mistake.",
+    "Then you choose the mistake that costs less: a refused question, or an invented answer."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 1.0,
+    "7": 1.8,
+    "8": 1.0,
+    "9": 0.7
+   }
+  },
+  {
+   "title": "The same with the bot of Jack",
+   "picture": "The table of the real run: limit 0.6: 18 of 18 real questions keep the right text, 1 of 2 strange ones gets no text. Limit 0.7: 15 of 18, and 2 of 2. One red cell in each row.",
+   "lines": [
+    "The real bot shows the same problem, with eighteen real questions and two strange ones.",
+    "With the limit zero point six, all eighteen real questions keep the right text.",
+    "But one strange question still gets a text.",
+    "With zero point seven, no strange question gets a text. But three real ones lose the right text.",
+    "So Jack writes more strange questions before he moves his limit, because two are too few."
+   ],
+   "more": {
+    "3": 0.6,
+    "4": 0.9
+   }
   },
   {
    "title": "When do you need which score?",
@@ -279,5 +368,6 @@
     "Was the right text there? If not, you know where to start."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
