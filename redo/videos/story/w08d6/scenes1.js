@@ -37,8 +37,10 @@
   S[2] = function () {
     var s = '', X = 96, W = 700;
     s += w.issue(X, 106, W, 142, 'The assistant forgot the salary day', 71, { on: 2, now: ['2@issue'], wait: '@support' }, { repo: 'bill-app / assistant', by: 'support' }) + w.who('Kate', 1010, 300, 2.2, { on: 0, now: [1, '3@kate', '5@she'] });
-    [['Call 1: the question alone', 'Which day does my salary come?', 0, 3, '@asks', '@seven', 270], ['Call 2: one more line', 'Note: the salary comes on the 1st', 1, 5, '@adds', '@now', 440]].forEach(function (q, i) { var y = q[6], n = i ? 6 : 4;
-      s += w.win(X, y, W, 152, q[0], 'code', { on: q[3], now: [q[3] + q[4]], wait: i ? '@adds' : '@asks' }) + w.txt(X + 26, y + 84, q[1], { on: q[3], wait: i ? '@salary' : '@day' }, i ? B : {}) + t.grid(X + 26, y + 100, 10, function () { return !i; }, { on: n }, L(n, i ? '@ten' : '@seven', 0)) + w.txt(X + 460, y + 125, i ? '10 times: the 1st' : '0 of 10 know it', { on: n, wait: L(n, i ? '@ten' : '@seven', 0) + 500 }, i ? GD : BD); });
+    [['Call 1: without the old chat', 'On which day does my salary come?', 0, 3, '@asks', '@seven', 270], ['Call 2: one more line', 'Note: the salary comes on the 1st', 1, 5, '@adds', '@now', 440]].forEach(function (q, i) { var y = q[6], n = i ? 6 : 4;
+      s += w.win(X, y, W, 152, q[0], 'request', { on: q[3], now: [q[3] + q[4]], wait: i ? '@adds' : '@asks' }) + w.txt(X + 26, y + 84, q[1], { on: q[3], wait: i ? '@salary' : '@day' }, i ? B : {}) + t.grid(X + 26, y + 100, 10, function () { return !i; }, { on: n }, L(n, i ? '@ten' : '@seven', 0)) + w.txt(X + 460, y + 125, i ? '10 times: the 1st' : '0 of 10 know it', { on: n, wait: L(n, i ? '@ten' : '@seven', 0) + 500 }, i ? GD : BD); });
+    s += w.note(X, 628, 'Both calls also have the short rules of the app.', { on: 3, wait: '@day' });
+    s += w.txt(X + 460, 354, '7 guess, 3 unsure', { on: 4, now: [], wait: '@seven' });
     s += w.card(830, 440, 354, ['No text in the call,', 'no memory'], { on: 7, now: ['7@call'], wait: '@call' }) + tag(1007, 566, 'Your code brings it back', { on: 8, now: ['8@code'], wait: '@code' });
     return { s: s };
   };
@@ -55,14 +57,14 @@
     s += [0, 1, 2].map(function (i) { var o = { on: 4, now: [], wait: L(4, '@each', 0) + i * 260 }; return w.did(X + 12, y(i), 124, 'Chat ' + (i + 4), '', o) + w.out(X + 144, y(i), W - 156, 'reads CLAUDE.md', o) + w.ok(X + W - 32, y(i), { on: 4, wait: L(4, '@each', 0) + 300 + i * 260 }); }).join('');
     s += w.who('Kate', 924, 300, 2.1, { on: 0, off: '3@wrote', now: [1, '2@kate'] });
     s += w.ide(X2, 108, W, 226, 'CLAUDE.md', { on: 3, now: ['3@file', '4@file'], wait: '@wrote' }, 'or AGENTS.md') + [['# Rules of this repo', '@file', []], ['- We use pnpm, not npm.', '@one', ['3@one']], ['- Run the tests before a commit.', '@rules', []]].map(function (q, i) { return w.src(X2 + 12, 200 + i * 46, W - 24, i + 1, i ? q[0] : C.c(q[0]), { on: 3, now: q[2], wait: q[1] }); }).join('');
-    s += w.term(X, 350, 1088, 150, '“Add the package zod. Which command?”', { on: 5, now: ['5@test'], wait: 0 }) + w.cmd(X + 12, 424, 1064, 'no file      npm install zod      10 of 10 times', { on: 5, now: ['5@npm'], wait: '@npm' }, 1) + w.cmd(X + 12, 468, 1064, 'with file    pnpm add zod         10 of 10 times', { on: 5, now: ['5@pnpm'], wait: '@pnpm' });
+    s += w.paper(X, 350, 1088, 158, 'Our test: “Add the package zod. Which command?”', NAVY, { on: 5, now: ['5@test'], wait: 0 }) + w.txt(X + 32, 440, 'No file: npm install zod, 10 of 10 times', { on: 5, now: ['5@npm'], wait: '@npm' }) + w.txt(X + 32, 488, 'With the file: pnpm add zod, 10 of 10 times', { on: 5, now: ['5@pnpm'], wait: '@pnpm' });
     s += w.card(X, 528, 520, ['One team: a file', 'A person writes it'], { on: 6, now: ['6@people'], wait: '@people' }) + w.card(X2, 528, 520, ['1,000 customers: a database', 'Your code writes the notes'], { on: 6, now: ['6@thousands', '6@code'], wait: '@thousands' }, GREEN);
     return { s: s };
   };
 
   // step 7: the prompt is a tray of glass; three kinds of notes drop into it
   S[7] = function () {
-    var s = '', tr = {}, G = { x: 372, y: 362, z: 0, rx: -10, ry: -10 }, IN = function (y) { return v.on(G, { x: 0, y: y, z: -12 }); }, R = [['Rules of the app', 'violet', 2, '@rules', -152], ['The salary comes on the 1st', 'blue', 3, '@saved', -76], ['Summary: AutoPay, weekends', 'sand', 4, '@summary', 0], ['The last 6 messages', 'mint', 5, '@messages', 76], ['Please pay my electric bill', 'white', 5, '@question', 152]];
+    var s = '', tr = {}, G = { x: 372, y: 362, z: 0, rx: -10, ry: -10 }, IN = function (y) { return v.on(G, { x: 0, y: y, z: -12 }); }, R = [['Rules of the app', 'slate', 2, '@rules', -152], ['The salary comes on the 1st', 'mint', 3, '@saved', -76], ['Summary: AutoPay, weekends', 'sand', 4, '@summary', 0], ['The last 6 messages', 'blue', 5, '@messages', 76], ['Please pay my electric bill', 'violet', 5, '@question', 152]];
     s += v.scene(v.shade('h7s', 560, 46, .15) + R.map(function (q, i) { return v.solid('h7b' + i, q[0], 430, 58, q[1], { d: 46, fs: 25, r: 14 }); }).join('') + v.glass('h7g', 506, 456, '', { d: 84, r: 30, e: 8 }), { on: 0 }, 'h7', [2600, '34% 40%']);
     s += [['Saved facts', 'True in each chat', 3, '@facts', 142, GREEN], ['Summary', 'The older messages, in short', 4, '@short', 262], ['Last messages', 'Word for word', 5, '@word', 382]].map(function (q, i) { return w.card(724, q[4], 460, [q[0], q[1]], { on: q[2], now: [q[2] + q[3], '6@' + ['facts', 'summary', 'last'][i]], wait: q[3] }, q[5]); }).join('');
     s += part(label(372, 626, 'Prompt'), { on: 1, now: ['1@prompt'], wait: '@prompt' }) + tagL(724, 536, 'Built again for each call', { on: 2, now: ['2@again'], wait: '@again' }) + w.note(724, 600, 'Summary of a real test chat, shortened', { on: 4, wait: '@summary' });

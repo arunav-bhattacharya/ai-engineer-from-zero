@@ -1,7 +1,7 @@
 {
  "id": "w08d6",
  "title": "Memory",
- "minutes": 40,
+ "minutes": 45,
  "goal": "By the end, you can build short-term and long-term memory for an agent, and keep secrets, old numbers and planted notes out of it.",
  "guess": {
   "q": "A week later, your assistant still \"remembers\" the favorite payment day of a user. What changed?",
@@ -72,11 +72,11 @@
     1,
     6
    ],
-   "still": "2.98"
+   "still": "6.97"
   },
   {
    "h": "Three parts in the prompt",
-   "body": "This is the order in the prompt that `memory.py` builds. The fixed rules of the app stand before it:\n\n| Part | What it holds |\n|---|---|\n| Saved facts | What stays true, such as \"prefers to pay on the 1st\" |\n| Rolling summary | One short text about the older messages |\n| Window | The newest messages, word for word |\n\nThe window and the summary are short-term memory: the recent conversation, sent again on every call. [Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) notes that the tool loop gives you this for free: every result stays in the message list.\n\nThe limit comes early on a small machine: Ollama has a default context of about 4,000 tokens there, and it cuts a long chat without a warning. Two numbers in `memory.py` control the length. `KEEP_LAST = 6` is the window, and the fold starts when the list has more than `KEEP_LAST + 4` messages, so more than 10. The prompt for the summary asks for under 80 words.\n\nLibraries have the same parts. LangChain4j has `MessageWindowChatMemory` for the last N messages, and `TokenWindowChatMemory` for the last N tokens. It drops whole messages, never half of one.\n\nTwo details cause errors:\n- Keep the system message, the standing instructions at the top, out of the window. Then it never drops.\n- When you drop an assistant message that asked for tools, drop its tool results too. Providers reject a tool result with no matching request, so LangChain4j does this on purpose.\n\nThe provider-side versions are in w04d4. The docs of the memory tool say that \"compaction keeps the active context small…, and memory preserves the information that must survive summarization\".",
+   "body": "This is the order in the prompt that `memory.py` builds. The fixed rules of the app stand before it:\n\n| Part | What it holds |\n|---|---|\n| Saved facts | What stays true, such as \"prefers to pay on the 1st\" |\n| Rolling summary | One short text about the older messages |\n| Window | The newest messages, word for word |\n\nThe window and the summary are short-term memory: the recent conversation, sent again on every call. [Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) notes that the tool loop gives you this for free: every result stays in the message list.\n\n**Why not send every message?** Each message goes out again with each call. Take an example where each message has 100 tokens. The chat has 40 messages, and a new question comes. Then the call has 41 × 100 = 4,100 tokens, and the next call has more. On a small machine, this is already too much. Ollama has a default context of about 4,000 tokens there, and it cuts a long chat without a warning.\n\n**Make room.** `memory.py` waits until the list has more than 10 messages. Then a model writes one short summary of the oldest messages, and the newest 6 stay word for word. This is the fold. In our example, the summary has 100 tokens too:\n\n```text\nbefore  12 messages    1,200\nafter   summary + 6      700\n```\n\nNow the chat can grow again. The largest call comes when the list has 10 messages. The summary, the 10 messages and the new question are 12 × 100 = 1,200 tokens. The answer to it is message 12, so the code makes room again. No later call has more than this. The rules and the saved facts come on top, but they stay short.\n\n**The old summary goes into the new one.** After the fold, 6 messages stay. Each question with its answer adds two: 8, 10, 12, and the list is full again. The model gets the old summary and the oldest 6 messages, and it writes one new summary. So there is always one summary, and each fold puts 6 more messages into it:\n\n| Chat so far | In the summary + word for word | Next call |\n|---:|---:|---:|\n| 12 | 6 + 6 | 800 |\n| 18 | 12 + 6 | 800 |\n| 36 | 30 + 6 | 800 |\n| 40 | 30 + 10 | 1,200 |\n\nCheck the last row by hand: 100 for the summary, 1,000 for the 10 messages and 100 for the question. Without a summary, it is 4,100.\n\nThis has a price. The fold is one more call to the model. And each new summary comes from the old one, so a detail that gets lost one time never comes back. An important fact needs its own place: the saved facts.\n\nIn `memory.py`, `KEEP_LAST = 6` is the window, and `KEEP_LAST + 4` is the limit of 10. The prompt for the summary asks for under 80 words.\n\nLibraries have the same parts. LangChain4j has `MessageWindowChatMemory` for the last N messages, and `TokenWindowChatMemory` for the last N tokens. It drops whole messages, never half of one.\n\nTwo details cause errors:\n- Keep the system message, the standing instructions at the top, out of the window. Then it never drops.\n- When you drop an assistant message that asked for tools, drop its tool results too. Providers reject a tool result with no matching request, so LangChain4j does this on purpose.\n\nThe provider-side versions are in w04d4. The docs of the memory tool say that \"compaction keeps the active context small…, and memory preserves the information that must survive summarization\".",
    "refs": [
     {
      "title": "Chat memory (LangChain4j docs)",
@@ -90,23 +90,25 @@
     }
    ],
    "try": {
-    "title": "Watch the window fold into a summary",
-    "minutes": 4,
+    "title": "Calculate a long chat, then watch a fold",
+    "minutes": 7,
     "steps": [
-     "In `w08/memory.py`, set `KEEP_LAST = 2`, so that a fold comes sooner.",
+     "On paper: a chat has 24 messages, and a new question comes. How many messages are in the summary, and how many are word for word? How many tokens has the call?",
+     "Save `w08/chat_size.py` from the Code section. In its last list of numbers, change `40` to `24`. Run `uv run python w08/chat_size.py`, and read the row of 24.",
+     "Save `w08/memory.py` from the Code section, with `KEEP_LAST = 2` in place of 6. Then a fold comes sooner.",
      "Run `uv run python w08/memory.py` and chat for 4 short turns.",
      "Type `/prompt` to see the system prompt that the model gets now. Then type `quit`.",
      "Set `KEEP_LAST` back to 6."
     ],
-    "expect": "First you see `saved` and `refused: looks sensitive`: at its start, the script tries to save one fact and one card number. After the fourth turn, the line `(folding 6 old messages into the summary)` appears. `/prompt` shows the fixed rules, the saved note about the 1st, and a short `Summary of the earlier conversation`."
+    "expect": "The folds come at 12, 18 and 24 messages. So 18 messages are in the summary, 6 are word for word, and the call has 800 tokens. The program prints the same, and 2,500 tokens without a summary. In `memory.py`, first you see `saved` and `refused: looks sensitive`: at its start, the script tries to save one fact and one card number. After the fourth turn, the line `(folding 6 old messages into the summary)` appears. `/prompt` shows the fixed rules, the saved note about the 1st, and a short `Summary of the earlier conversation`."
    },
    "q": "What does your code send, so that the model seems to remember?",
    "next": "How does a fact get into the store, and stay there after the chat?",
    "steps": [
     7,
-    8
+    10
    ],
-   "still": "7.98"
+   "still": "10.97"
   },
   {
    "h": "Facts that outlive the chat",
@@ -141,10 +143,10 @@
    "q": "How does a fact get into the store, and stay there after the chat?",
    "next": "The store holds many users. Who gets which chat?",
    "steps": [
-    9,
-    10
+    11,
+    12
    ],
-   "still": "9.98"
+   "still": "12.97"
   },
   {
    "h": "One record for each user",
@@ -189,10 +191,10 @@
    "q": "The store holds many users. Who gets which chat?",
    "next": "What must never go into the store?",
    "steps": [
-    11,
-    11
+    13,
+    13
    ],
-   "still": "11.5"
+   "still": "13.97"
   },
   {
    "h": "What stays out",
@@ -222,10 +224,10 @@
    "q": "What must never go into the store?",
    "next": "What if a note is false, and Alice never said it?",
    "steps": [
-    12,
-    13
+    14,
+    15
    ],
-   "still": "12.98"
+   "still": "15.97"
   },
   {
    "h": "A false note stays",
@@ -255,10 +257,10 @@
    "q": "What if a note is false, and Alice never said it?",
    "next": "The bot now remembers the payment day of Alice. Can it also pay the bill for her? In w08d7, you build an agent that pays a bill once, after a person says yes.",
    "steps": [
-    14,
-    18
+    16,
+    20
    ],
-   "still": "14.98"
+   "still": "20.97"
   }
  ],
  "analogy": "Alice goes to a large hair salon, where the stylist who is free takes the next client. The stylist never met Alice. The receptionist hands over Alice's client card, and the stylist reads it before the first cut. Your code is the receptionist, and the model is the stylist:\n- the box with one card for each person is the database\n- the one line about the old visits is the rolling summary\n- the full notes of the last visits are the window\n- the allergy at the top of the card is long-term memory\n\nThe stylist looks at the hair of today, and does not trust an old note. That is live data from a tool. The analogy breaks on a false note. A stylist can see that a strange note is wrong. A model can believe any text on the card, so your code must guard what goes in.",
@@ -303,6 +305,12 @@
   },
   {
    "lang": "python",
+   "title": "w08/chat_size.py",
+   "src": "# w08/chat_size.py: what goes to the model in a long chat, without and with a summary. The numbers of the video \"Memory\".\n# Run: uv run python w08/chat_size.py            (no model, no key)\nFOLD_AT, KEEP_LAST = 10, 6   # as in memory.py: more than 10 messages, then keep the newest 6\nSIZE = 100                   # example: tokens of one message, and of the summary\n\n\ndef chat(messages):\n    \"\"\"Play a chat, one question and one answer at a time. Returns (messages in the summary, messages word for word).\"\"\"\n    folded, kept = 0, 0\n    for _ in range(messages // 2):\n        kept += 2\n        if kept > FOLD_AT:\n            folded, kept = folded + kept - KEEP_LAST, KEEP_LAST\n    return folded, kept\n\n\ndef next_call(messages):\n    \"\"\"Tokens of the call with the next question: the summary, the kept messages, the question.\"\"\"\n    folded, kept = chat(messages)\n    return (SIZE if folded else 0) + (kept + 1) * SIZE\n\n\nif __name__ == \"__main__\":\n    print(\"messages  in the summary  word for word  next call  without a summary\")\n    for n in (10, 12, 14, 16, 18, 36, 38, 40):\n        folded, kept = chat(n)\n        print(f\"{n:8}  {folded:14}  {kept:13}  {next_call(n):9,}  {(n + 1) * SIZE:17,}\")\n    print(\"the largest call in a chat of 200 messages:\", f\"{max(next_call(n) for n in range(0, 201, 2)):,}\")\n",
+   "run": "uv run python w08/chat_size.py"
+  },
+  {
+   "lang": "python",
    "title": "w08/memory_paths.py",
    "src": "# w08/memory_paths.py: keep a file-based memory tool inside each user's own folder. No model needed.\nfrom pathlib import Path\nfrom urllib.parse import unquote\n\nROOT = (Path(__file__).parent / \"memories\").resolve()   # w08/memories/<user_id>/...\n\n\ndef safe_path(user_id, requested):\n    \"\"\"Map a path the model sent, such as /memories/prefs.md, to a file in this user's folder.\"\"\"\n    if unquote(requested) != requested or \"\\\\\" in requested:\n        raise ValueError(\"Encoded or backslash paths are not allowed.\")\n    if not requested.startswith(\"/memories/\"):\n        raise ValueError(\"Paths must start with /memories/.\")\n    base = (ROOT / user_id).resolve()\n    target = (base / requested.removeprefix(\"/memories/\")).resolve()\n    if not target.is_relative_to(base):   # after resolving \"..\", is it still inside?\n        raise ValueError(\"That path leaves the memory folder.\")\n    return target\n\n\nif __name__ == \"__main__\":\n    tries = [\"/memories/preferences.md\", \"/memories/../../secrets.env\",\n             \"/memories/%2e%2e%2fsecrets.env\", \"/etc/passwd\", \"/memories/notes/payday.md\"]\n    for p in tries:\n        try:\n            print(\"ok     \", p, \"->\", safe_path(\"u-100\", p).relative_to(ROOT))\n        except ValueError as e:\n            print(\"refused\", p, \"->\", e)\n",
    "run": "uv run python w08/memory_paths.py"
@@ -342,7 +350,7 @@
   "answer": "The model remembers nothing, so memory is text that our app saves and sends back in the prompt. Short-term memory is the recent chat, kept small with a window and a rolling summary. Long-term memory is a store per user that the agent reads and writes through tools, with size caps and expiry. Secrets and live values such as balances never go in, and we save only what the user said, never text from tools or documents."
  },
  "recap": [
-  "Models remember nothing. Short-term memory is a message window plus a rolling summary.",
+  "Models remember nothing. Short-term memory is a message window plus a rolling summary, so a long chat does not make the calls longer and longer.",
   "Keep chats as threads in a database. Check the owner on every load, and make deletion complete.",
   "Long-term memory is a store per user, reached through tools, with caps and expiry.",
   "Never store secrets or card data, and never save live state such as balances.",
@@ -382,6 +390,17 @@
    ],
    "answer": 0,
    "why": "Resolve first. Then check that the result is still inside the allowed folder, or refuse."
+  },
+  {
+   "q": "A chat in `memory.py` has 40 messages, and the user sends a new question. What goes to the model from this chat?",
+   "options": [
+    "All 40 messages word for word, and the new question at the end",
+    "One summary of all 40 messages, and the new question at the end",
+    "Five summaries of 6 messages, the newest 10, and the question",
+    "One summary of 30 messages, the newest 10, and the new question"
+   ],
+   "answer": 3,
+   "why": "Each fold puts 6 more messages into the one summary. After 36 messages, it holds 30, and 6 stay. Four more come, so 10 are word for word. With 100 tokens for each part, the call has 1,200 tokens, and not 4,100."
   }
  ],
  "deeper": {

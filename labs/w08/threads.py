@@ -16,7 +16,8 @@ USER_ID = "u-100"       # in a real app this comes from the login session, never
 FOLD_AT = 10            # unsummarized messages that trigger a summary update
 KEEP_LAST = 6           # newest messages kept word for word after a fold
 RETENTION_DAYS = 90     # example policy; use your company's real retention rule
-CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+CARD = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")
+PIN = re.compile(r"(\bpin\b\D{0,12})\d{4,8}\b", re.I)     # "my PIN is 4321": the word, then 4 to 8 digits
 SYSTEM = "You help users of a bill-payment app. Be brief. Check balances and payment status with tools."
 
 db = sqlite3.connect(DB_PATH)
@@ -46,6 +47,11 @@ def load(thread_id):
     return row[1], row[2], msgs
 
 
+def clean(text):
+    """Take card numbers and PINs out of a message before it goes into the database."""
+    return PIN.sub(r"\1[PIN removed]", CARD.sub("[card number removed]", text))
+
+
 def turn(thread_id, text):
     summary, _, msgs = load(thread_id)
     print(f"(loaded {len(msgs)} saved messages{' and a summary' if summary else ''})")
@@ -58,7 +64,7 @@ def turn(thread_id, text):
                    "ON CONFLICT (thread_id) DO UPDATE SET updated = excluded.updated", (thread_id, USER_ID, now))
         for role, content in (("user", text), ("assistant", reply)):
             db.execute("INSERT INTO messages (thread_id, role, content, created) VALUES (?, ?, ?, ?)",
-                       (thread_id, role, CARD.sub("[card number removed]", content), now))
+                       (thread_id, role, clean(content), now))
     fold(thread_id)
     return reply
 

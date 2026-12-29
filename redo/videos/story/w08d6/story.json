@@ -28,7 +28,8 @@
   ]
  ],
  "limits": [
-  "A stylist can see that a strange note is wrong. A model can believe any text on the card."
+  "A stylist can see that a strange note is wrong. A model can believe any text on the card.",
+  "The 100 tokens for each message and for the summary in steps 9 and 10 are example numbers (labs/w08/chat_size.py). The limits, more than ten messages and the newest six, are the ones of memory.py of the lesson."
  ],
  "poster": "1.5",
  "say": {},
@@ -50,31 +51,35 @@
   "where": [
    2,
    6,
-   9,
-   10
+   11,
+   12
   ],
   "job": [
-   9,
-   10
+   11,
+   12
   ],
   "when": [
-   16
+   18
   ],
   "dos": [
-   17
+   19
   ],
   "hard": {
    "what the model gets in one call": [
     7,
     8
    ],
-   "a balance is not a fact to save": [
-    12,
-    13
+   "the summary of a long chat": [
+    9,
+    10
    ],
-   "memory poisoning": [
+   "a balance is not a fact to save": [
     14,
     15
+   ],
+   "memory poisoning": [
+    16,
+    17
    ]
   }
  },
@@ -103,7 +108,7 @@
    "lines": [
     "Kate is a developer, and her team builds this app.",
     "Support opens an issue: the assistant forgot the salary day of Alice.",
-    "Kate asks the model ten times, with no other text: on which day does my salary come?",
+    "Kate asks the model ten times, without the old chat: on which day does my salary come?",
     "Seven answers guess a day, and three say: I do not know.",
     "Then she adds one line to the call: the salary comes on the first.",
     "Now all ten answers say: the first.",
@@ -180,6 +185,56 @@
     "The newest six stay word for word, and the chat can grow again.",
     "A summary can lose a detail. So an important fact has its own place."
    ]
+  },
+  {
+   "title": "How much does the summary save?",
+   "picture": "Twelve message blocks of 100 tokens, 1,200. Six become one summary block of 100: 700 stay. Then the row grows to ten messages, plus the summary and the new question: 1,200. The answer makes the row twelve long, and the oldest six leave again. Small note: example numbers.",
+   "lines": [
+    "How much does this help? We count text in tokens, and a token is a small piece of text.",
+    "In our example, each message has one hundred tokens, and the summary has one hundred too.",
+    "Twelve messages are one thousand two hundred tokens.",
+    "After the summary, six messages and one summary stay. What do you get?",
+    "Seven hundred tokens. So the next call is small again.",
+    "Then the chat grows, and the largest call comes when the list has ten messages.",
+    "The summary, ten messages and the new question are twelve blocks: one thousand two hundred tokens.",
+    "The answer to it is message number twelve, so the code makes room again.",
+    "So no call has more than this. The rules and the saved facts come on top, but they stay short."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.6,
+    "4": 1.6,
+    "5": 0.9,
+    "7": 1.0,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "What happens to the old summary?",
+   "picture": "The row again: six, eight, ten, twelve. The old summary and the next six messages move together and become one new summary. A counter below: the summary stands for 6, then 12, then 30 messages. Then the chat of 40 messages: one summary for 1 to 30, the messages 31 to 40, the new question. 1,200 next to 4,100.",
+   "lines": [
+    "After the first summary, six messages stay. Each question with its answer adds two.",
+    "Eight, ten, twelve: the list is full again. But now a summary is there already.",
+    "So the model gets the old summary and the oldest six messages, and it writes one new summary.",
+    "The first summary stands for six messages, the second one for twelve. Each time, it is six more.",
+    "After thirty-six messages, it stands for the first thirty, and six stay word for word.",
+    "Four more come, so the chat has forty. Then a new question comes. What goes to the model?",
+    "One summary of the first thirty messages, the last ten word for word, and the question.",
+    "That is one thousand two hundred tokens. Without a summary, it is four thousand one hundred.",
+    "But this has a price: each new summary is written from the old one.",
+    "So when a detail is lost one time, it never comes back."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 0.8,
+    "3": 0.7,
+    "4": 0.6,
+    "5": 0.8,
+    "6": 1.8,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 0.4
+   }
   },
   {
    "title": "The full job: save the fact",
@@ -304,5 +359,6 @@
     "Ask for each line: who said this, and is it still true?"
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }
