@@ -26,10 +26,12 @@
  "limits": [
   "A loose shirt is one small error, and a model has billions of them. Step 4 says it.",
   "The doctor and the T-shirts are examples. The model with eight billion weights is an example shape: 32 layers, 8 key-value heads, a head size of 128.",
-  "The rounding in step 6 is our own run on 1.54 billion real weights of a 1.7B model. The speech test in step 7 is our own run. The speed is from the table of llama.cpp, the quality from a study of Llama 3.1 models, and the open servers from Cisco.",
-  "The label in step 9 is a smaller model, qwen3.5:4b, on our Mac."
+  "The rounding in step 7 is our own run on 1.54 billion real weights of a 1.7B model. The speech test in step 8 is our own run. The speed is from the table of llama.cpp, the quality from a study of Llama 3.1 models, and the open servers from Cisco.",
+  "The label in step 10 is a smaller model, qwen3.5:4b, on our Mac.",
+  "The fifth weight, 3.1, in step 6 and the 480 gigabytes each second in step 9 are made-up numbers (labs/w11/quant_steps.py). The real test of step 9 comes from another computer.",
+  "In the steps 11 to 13, one key has 8 x 128 = 1,024 numbers, and one token takes 131,072 bytes. The film rounds."
  ],
- "poster": "10.4",
+ "poster": "13.5",
  "say": {
   "KV": "K V",
   "ps": "P S",
@@ -41,7 +43,8 @@
   "0.12": "zero point one two",
   "4.5": "four point five",
   "2.3": "two point three",
-  "101.4": "one hundred one point four"
+  "101.4": "one hundred one point four",
+  "lsof": "L S O F"
  },
  "view": {
   "open": [
@@ -53,50 +56,56 @@
   ],
   "back": [],
   "where": [
-   9,
-   11,
-   13,
-   14
+   10,
+   14,
+   16,
+   17
   ],
   "job": [
    2,
-   9,
-   11,
-   12,
-   13,
-   14
+   10,
+   14,
+   15,
+   16,
+   17
   ],
   "when": [
-   15
+   18
   ],
   "dos": [
-   16
+   19
   ],
   "hard": {
    "why fewer bits make a model small": [
     2,
-    4,
     5
    ],
    "why a file has many scales": [
-    5,
-    6
-   ],
-   "what you lose": [
+    6,
     7
    ],
+   "what you lose": [
+    8
+   ],
+   "why a small file is faster": [
+    9
+   ],
+   "why an open chat needs memory": [
+    11,
+    13
+   ],
    "why the memory is more than the file": [
-    9,
-    10,
-    11
+    13,
+    14
    ],
    "why local is not always private": [
-    14
+    17
    ]
   }
  },
  "fine": [
-  "nothing"
+  "nothing",
+  "Shrinking"
  ],
  "steps": [
   {
@@ -124,7 +133,7 @@
     "A model is a long list of numbers, the weights. This one has eight billion of them.",
     "In the normal form, each weight has sixteen bits. These are two bytes.",
     "Two bytes for eight billion weights make sixteen gigabytes.",
-    "With about four bits for each weight, it is about five gigabytes.",
+    "Four bits are half a byte, so eight billion weights make four gigabytes. Some parts keep more bits, so the file has about five.",
     "But four bits give only sixteen different values. How can so few values hold a model?"
    ]
   },
@@ -154,21 +163,52 @@
    "lines": [
     "Do it one time by hand, with four weights. The largest one is 0.31, without the minus sign.",
     "The small numbers go from minus seven to seven. So divide by seven: one step is 0.044.",
-    "Now divide each weight by the step, and round it: three, minus seven, one and six.",
+    "How many steps is each weight? Divide it by the step. The file keeps only whole numbers, so round it: three, minus seven, one and six.",
     "The file stores these four small numbers and one scale.",
     "To use a weight, the computer multiplies back. Three steps make 0.13, and the weight was 0.12."
    ]
   },
   {
    "title": "One large weight spoils it",
-   "picture": "Many low blocks and one very tall block. With one scale, the low ones sink to zero. With a scale for each group, they stand again.",
+   "picture": "A ruler with the marks from -7 to 7. The four weights of the last step stand on it: 3, -7, 1, 6. Then the weight 3.1 comes in, the marks move far apart, and one step grows from 0.044 to 0.44. The weights fall to new marks: 0, -1, 0, 1. The two zeros are red.",
    "lines": [
-    "One very large weight makes each step large. Then the small weights round to zero.",
+    "The scale is like the ruler in “Shrinking vectors”: each number moves to the nearest mark.",
+    "The largest weight decides how far apart the marks are.",
+    "Take the same four weights, and add a fifth one: three point one.",
+    "Divide the largest one by seven again. Now one step is zero point four four.",
+    "Before, one step was zero point zero four four. So the steps are ten times larger.",
+    "Now store the weight 0.12 one more time. Which small number does it get?",
+    "It is only about one quarter of a step. So it rounds to zero, and before, it was a three.",
+    "The weight zero point zero five is even smaller, so it is zero too.",
+    "One very large weight makes each step large. Then the small weights round to zero."
+   ],
+   "more": {
+    "1": 0.4,
+    "4": 0.7,
+    "5": 0.7,
+    "6": 1.8,
+    "7": 1.0,
+    "8": 0.6
+   }
+  },
+  {
+   "title": "A scale for each group",
+   "picture": "The large weight moves out into its own group with its own scale. The ruler of the four weights gets its small steps back: 3, -7, 1, 6. Then the two results with real weights as bars: 80% zeros with one scale, 16% with a scale for each 64 weights.",
+   "lines": [
+    "The large weight must stay, because the model needs it. But the others must not share its scale.",
+    "So cut the list into groups, and give each group a scale of its own.",
+    "Now the large weight has its own large step. And the four small ones have their small step again.",
+    "The weight 0.12 is a three again, and nothing is lost by the large one.",
     "We tried it with the real weights of a model, more than one billion of them.",
     "With one scale for a full table of weights, eighty percent became zero. Such a model is broken.",
     "With one scale for each sixty-four weights, it was sixteen percent, and the error was small.",
     "So a real file has millions of scales. They need room too, and four bits become a little more."
-   ]
+   ],
+   "more": {
+    "2": 0.5,
+    "4": 0.9,
+    "6": 0.6
+   }
   },
   {
    "title": "What do you lose?",
@@ -183,36 +223,93 @@
   },
   {
    "title": "A smaller file is faster too",
-   "picture": "Three bars with the tokens per second, and the way from memory to chip.",
+   "picture": "The way from the memory to the chip. In one second, 480 GB can come through. The block of 16 GB fits in 30 times, the block of 5 GB 96 times. Then the bars of the real test: 29 and 72 tokens per second.",
    "lines": [
     "A small file has a second advantage. It is faster.",
     "For each new token, a piece of a word, the chip reads all the weights from the memory.",
     "If the weights have fewer bytes, this takes less time.",
+    "Calculate it. In our example, the memory can send four hundred eighty gigabytes each second.",
+    "The large file has sixteen. How many times can the chip read it in one second?",
+    "Thirty times. One time gives one token, so the limit is thirty tokens per second.",
+    "A chip that calculates faster does not help, because it waits for the memory.",
+    "The small file has five gigabytes. So the chip can read it ninety-six times in one second.",
+    "And in a real test? The numbers are not the same, but the small file wins too.",
     "In one test, sixteen bits gave twenty-nine tokens per second. About four bits gave seventy-two."
-   ]
+   ],
+   "more": {
+    "4": 0.4,
+    "5": 1.7,
+    "6": 0.9,
+    "7": 0.6,
+    "8": 0.9
+   }
   },
   {
    "title": "Read the label of a model",
-   "picture": "The terminal with ollama show, and the sum next to it: 2.3 GB and 4.0 GB.",
+   "picture": "The terminal with ollama show, and the sum next to it: 2.3 GB. Then the command ollama list with the size of the file, 4.0 GB.",
    "lines": [
     "Now the work, with a smaller model. Ollama is a program that runs models on your computer.",
     "The command ollama show gives you the label of a model: the number of weights, and the form.",
     "Here it has 4.5 billion weights, and the four in the form says four bits.",
     "Multiply the billions by the bits, and divide by eight: about 2.3 gigabytes.",
+    "The command ollama list shows the models on your disk, and how large each file is.",
     "But the real file has four gigabytes. Some parts, such as the list of words, stay in sixteen bits.",
     "So calculate for a first idea, and then look at the size of the file."
    ]
   },
   {
-   "title": "The chat needs memory too",
-   "picture": "A glass tray with the memory of the laptop: the system, the weights, and the open chat that grows with the text.",
+   "title": "Why an open chat needs memory",
+   "picture": "A row of tokens, and a new token at the end that looks back at each of them. Each old token holds two short lists, key and value. The lists move into a glass box with the name KV cache and stay there, while the next token comes.",
    "lines": [
     "The weights are only the first part. An open chat needs memory too.",
+    "In the lesson “Attention”, each new token compares itself with the tokens before it.",
+    "For this, it needs two lists from each old token: the key and the value.",
+    "These lists do not change later. So the model does not calculate them again for each new token.",
     "For each token of the text, the model keeps numbers that it needs again. This is the KV cache.",
+    "The name comes from key and value. And each new token adds two more lists."
+   ],
+   "more": {
+    "3": 0.5,
+    "4": 0.6,
+    "5": 0.8
+   }
+  },
+  {
+   "title": "The memory of one token",
+   "picture": "One token. In one layer: key 1,024 numbers, value 1,024 numbers, each number 2 bytes, together about 4,000 bytes. Then the layer stands 32 times, and the counter goes to about 130,000 bytes.",
+   "lines": [
+    "How much memory is this? Calculate it for one token.",
+    "In the model with eight billion weights, one key has about one thousand numbers. One value has the same.",
+    "Each number has two bytes. So the key takes about two thousand bytes, and the value too.",
+    "Together, these are four thousand bytes. But this is only one layer.",
+    "The model has thirty-two layers, and each one keeps its own key and value.",
+    "Thirty-two times four thousand is about one hundred thirty thousand bytes, for one token."
+   ],
+   "more": {
+    "1": 0.3,
+    "3": 0.6,
+    "4": 0.7,
+    "5": 0.5,
+    "6": 1.0
+   }
+  },
+  {
+   "title": "The chat needs memory too",
+   "picture": "A glass tray with the memory of the laptop: the system, the weights with 5 GB, and the open chat that grows with the text: 4,000 tokens 0.5 GB, 32,000 tokens 4 GB, together 9 GB. Then 130,000 tokens, 17 GB, and the tray is too small.",
+   "lines": [
+    "Now multiply this by all tokens of the chat.",
     "Take the model with eight billion weights. A chat of four thousand tokens needs half a gigabyte.",
+    "Thirty-two thousand tokens are eight times as many. How much memory do they need?",
+    "Eight times as much, because each token needs the same.",
     "Thirty-two thousand tokens take about four. With the weights, this is nine, plus the system.",
     "One hundred thirty thousand tokens take seventeen. This is far more than the model itself."
-   ]
+   ],
+   "more": {
+    "2": 0.8,
+    "3": 1.7,
+    "4": 0.4,
+    "5": 0.9
+   }
   },
   {
    "title": "Three commands",
@@ -248,9 +345,10 @@
   },
   {
    "title": "Is it really private?",
-   "picture": "The terminal with lsof: 127.0.0.1. Next to it, the open door: all addresses.",
+   "picture": "The terminal with lsof: port 11434 and the address 127.0.0.1. Next to it, the open door: all addresses.",
    "lines": [
     "Local does not mean private in each case. A model with cloud in its name runs on a server.",
+    "The command lsof shows the programs that listen on a port. Here, it asks for the port of Ollama.",
     "Look at the address where your model listens. This number means: only programs on this computer.",
     "If you change the setting Ollama host, the network can reach it. It asks for no password.",
     "In one search, a security team found more than one thousand open Ollama servers on the internet.",
@@ -294,5 +392,6 @@
     "Then start it, look at ollama ps, and explain the difference."
    ]
   }
- ]
+ ],
+ "terminal": "zsh"
 }

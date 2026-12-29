@@ -12,8 +12,8 @@
     var s = '', X = 330;
     s += w.who('Jack', 190, 330, 1.8, { on: 0, now: ['1@jack', '1@he'] });
     s += w.paper(X, 112, 854, 150, 'The model: 8 billion weights', '#84749B', { on: 1, now: ['2@model', '2@weights'], wait: '@builds' }) + ['0.0213', '-0.31', '0.12', '0.05', '0.27', '...'].map(function (q, i) { return part(k.mono(X + 26 + i * 138, 232, q), KP({ on: 2, wait: L(2, '@model') + i * 200 })); }).join('');
-    s += k.duo(X, 288, 415, 'One weight', '16 bits = 2 bytes', { on: 3, now: ['3@weight', '3@bytes'], wait: '@normal' }, '#8DA3C4') + k.duo(X + 439, 288, 415, 'One weight', 'about 4 bits', { on: 5, now: ['5@four'], wait: '@four' }, '#7FA487');
-    s += bar(X, 414, 710, '8 billion × 2', '16 GB', 1, '#8DA3C4', { on: 4, now: ['4@sixteen'], wait: '@make' }) + bar(X, 476, 710, 'With 4 bits', '5 GB', 5 / 16, '#7FA487', { on: 5, now: ['5@five'], wait: '@five' });
+    s += k.duo(X, 288, 415, 'One weight', '16 bits = 2 bytes', { on: 3, now: ['3@weight', '3@bytes'], wait: '@normal' }, '#8DA3C4') + k.duo(X + 439, 288, 415, 'One weight', '4 bits = half a byte', { on: 5, now: ['5@four', '5@half'], wait: '@four' }, '#7FA487');
+    s += bar(X, 414, 710, '8 billion × 2', '16 GB', 1, '#8DA3C4', { on: 4, now: ['4@sixteen'], wait: '@make' }) + bar(X, 476, 710, '8 billion × ½', '4 GB', 4 / 16, '#7FA487', { on: 5, off: '5@some', now: ['5@four#2'], wait: '@make' }) + bar(X, 476, 710, 'The real file', '5 GB', 5 / 16, '#7FA487', { on: 5, now: ['5@five'], wait: '@some+400' }) + part('<rect x="' + (X + 190 + 520 * 4 / 16) + '" y="476" width="' + 520 / 16 + '" height="38" rx="6" fill="#B5D0B9"/>' + k.small(X + 374, 502, '4 GB, and 1 GB for finer parts'), KP({ on: 5, now: [], wait: '@more' }));
     s += w.txt(X, 584, '4 bits: only 16 different values', { on: 6, now: ['6@sixteen'], wait: '@sixteen' }, B) + part([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (i) { return '<rect x="' + (X + 410 + i * 27) + '" y="562" width="21" height="30" rx="6" fill="' + BLUE[0] + '" stroke="' + BLUE[1] + '" stroke-width="1.4"/>'; }).join(''), KP({ on: 6, wait: '@values' }));
     return { s: s, dy: 2 };
   };
@@ -42,16 +42,17 @@
 
   // step 5: four weights by hand
   S[5] = function () {
-    var s = '', X = 96, W = 1088, C = [440, 660, 880, 1100], V = ['0.12', '-0.31', '0.05', '0.27'], Q = ['3', '-7', '1', '6'], R = ['0.13', '-0.31', '0.04', '0.27'], cell = function (x, y, q, c, op) { return part('<rect class="hl" x="' + (x - 86) + '" y="' + (y - 40) + '" width="172" height="64" rx="14"/><rect x="' + (x - 80) + '" y="' + (y - 34) + '" width="160" height="52" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/>' + text(x, y, q, { a: 'middle', s: 'font-weight:650' }), KP(op)); };
-    s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="98" rx="12"/>', KP({ on: 1, wait: 0 })) + w.txt(X + 22, 169, 'Weight', { on: 1, wait: '@weights' }, B) + V.map(function (q, i) { return cell(C[i] - 30, 169, q, BLUE, { on: 1, now: i === 1 ? ['1@largest', '2@divide'] : i === 0 ? ['5@weight'] : [], wait: L(1, '@four') + i * 180 }); }).join('');
-    s += w.paper(X, 236, W, 116, 'The step', '#A06353', { on: 2, now: ['2@step', '4@scale'], wait: '@numbers' }) + w.txt(X + 26, 332, '0.31 / 7 = 0.044', { on: 2, wait: '@divide' }, B) + w.txt(X + 340, 332, 'the small numbers go from -7 to 7', { on: 2, wait: '@minus' });
-    s += part('<rect class="sheet" x="' + X + '" y="378" width="' + W + '" height="98" rx="12"/>', KP({ on: 3, wait: 0 })) + w.txt(X + 22, 424, 'In the file', { on: 3, now: ['4@file'], wait: '@divide' }, B) + part(k.small(X + 22, 456, 'weight / 0.044'), KP({ on: 3, wait: '@divide' })) + Q.map(function (q, i) { return cell(C[i] - 30, 435, q, SAND, { on: 3, now: [['3@three', '3@minus', '3@one', '3@six'][i], '4@numbers'], wait: ['@three', '@minus', '@one', '@six'][i] }); }).join('');
+    var s = '', X = 96, W = 1088, C = [440, 660, 880, 1100], V = ['0.12', '-0.31', '0.05', '0.27'], Q = ['3', '-7', '1', '6'], R = ['0.13', '-0.31', '0.04', '0.27'], cell = function (x, y, q, c, op) { return part('<rect class="hl" x="' + (x - 86) + '" y="' + (y - 40) + '" width="172" height="64" rx="14"/>' + (typeof c === 'string' ? k.nums.chip(x - 80, y - 8, 160, q, c, 52) : '<rect x="' + (x - 80) + '" y="' + (y - 34) + '" width="160" height="52" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/>' + text(x, y, q, { a: 'middle', s: 'font-weight:650' })), KP(op)); };
+    s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="98" rx="12"/>', KP({ on: 1, wait: 0 })) + w.txt(X + 22, 169, 'Weight', { on: 1, wait: '@weights' }, B) + V.map(function (q, i) { return cell(C[i] - 30, 169, q, k.nums.C.blue, { on: 1, now: i === 1 ? ['1@largest', '2@divide'] : i === 0 ? ['5@weight'] : [], wait: L(1, '@four') + i * 180 }); }).join('');
+    s += w.paper(X, 236, W, 116, 'The step', '#5E9698', { on: 2, now: ['2@step', '4@scale'], wait: '@numbers' }) + k.nums.eq(X + 26, 325, [{ v: '0.31', w: 74, c: k.nums.C.blue, o: { on: 2, now: ['2@divide'], wait: '@divide' } }, '÷', { v: '7', w: 50, c: k.nums.C.teal, o: { on: 2, now: ['2@divide'], wait: '@divide' } }, '=', { v: '0.044', w: 92, c: k.nums.C.teal, o: { on: 2, now: ['2@step', '4@scale'], wait: '@step' } }]) + w.txt(X + 420, 332, 'the small numbers go from -7 to 7', { on: 2, wait: '@minus' }) + w.txt(X + 842, 332, 'so 0.31 is 7 steps', { on: 2, wait: '@seven#3' });
+    s += part('<rect class="sheet" x="' + X + '" y="378" width="' + W + '" height="98" rx="12"/>', KP({ on: 3, wait: 0 })) + w.txt(X + 22, 424, 'In the file', { on: 3, now: ['4@file'], wait: '@divide' }, B) + part(k.small(X + 22, 456, 'weight / 0.044'), KP({ on: 3, wait: '@divide' })) + Q.map(function (q, i) { return cell(C[i] - 30, 435, q, k.nums.C.ochre, { on: 3, now: [['3@three', '3@minus', '3@one', '3@six'][i], '4@numbers'], wait: ['@three', '@minus', '@one', '@six'][i] }); }).join('');
     s += part('<rect class="sheet" x="' + X + '" y="502" width="' + W + '" height="98" rx="12"/>', KP({ on: 5, wait: 0 })) + w.txt(X + 22, 548, 'Comes back', { on: 5, wait: '@back' }, B) + part(k.small(X + 22, 580, 'number × 0.044'), KP({ on: 5, wait: '@multiplies' })) + R.map(function (q, i) { return cell(C[i] - 30, 559, q, i === 1 ? OK : i === 3 ? OK : BAD, { on: 5, now: i === 0 ? ['5@three'] : [], wait: i ? L(5, '@three') + 300 + i * 160 : '@three' }); }).join('');
+    s += part(k.small(X + 22, 634, 'How many steps is each weight? Divide: 0.12 ÷ 0.044 = 2.7'), KP({ on: 3, wait: '@divide' })) + part(k.small(X + 610, 634, 'The file keeps only whole numbers, so round: 3'), KP({ on: 3, wait: '@keeps' }));
     return { s: s, dy: 2 };
   };
 
-  // step 7: our speech test, and the study
-  S[7] = function () {
+  // step 8: our speech test, and the study
+  S[8] = function () {
     var s = '', X = 96, W = 1088, R = 652;
     s += w.win(X, 112, W, 224, 'One speech model, 20 recordings', 'chat', { on: 1, now: ['1@twenty'], wait: '@recordings' }) + k.duo(X + 24, 180, 508, '32 bits', '7 of 284 words wrong', { on: 1, now: ['2@thirty'], wait: '@forms' }, '#8DA3C4', 0, { on: 2, wait: '@bits' }) + k.duo(X + 556, 180, 508, '8 bits', '7 of 284 words wrong', { on: 1, now: ['2@eight'], wait: L(1, '@forms') + 250 }, '#7FA487', 0, { on: 2, wait: '@eight' }) + w.txt(640, 312, 'The same text in 20 of 20', { on: 2, now: ['2@same'], wait: '@same' }, { a: 'middle', s: w.G.s });
     s += w.paper(X, 362, W, 164, 'A large study: language models', '#84749B', { on: 3, now: ['3@study'], wait: '@study' }) + w.row(X, 464, 620, '8 bits', 'lost 0 to 3 percent', { on: 3, now: ['3@eight'], wait: '@eight' }) + w.row(X, 510, 620, '4 bits', 'close to 8 bits', { on: 4, now: ['4@four', '4@close'], wait: '@close' }) + w.block(776, 440, 384, 66, 'A good start: 4 bits', OK[0], OK[1], { on: 4, now: ['4@start'], wait: '@start' });
@@ -59,23 +60,4 @@
     return { s: s, dy: 0 };
   };
 
-  // step 8: the speed
-  S[8] = function () {
-    var s = '', X = 96, W = 1088, fl = function (y, n, name, c, op) { var q = ''; for (var i = 0; i < n; i++) q += '<rect x="' + (516 + i * 30) + '" y="' + y + '" width="22" height="30" rx="6" fill="' + c + '"/>'; return part(text(516, y - 12, name) + q, KP(op)); };
-    s += w.block(X, 112, 320, 200, 'The memory', BLUE[0], BLUE[1], { on: 1, now: ['1@file', '2@memory'], wait: '@small' }) + w.block(904, 112, 280, 200, 'The chip', VIO[0], VIO[1], { on: 1, now: ['1@faster', '2@chip', '2@token'], wait: '@faster' });
-    s += fl(160, 11, '16 bits: many bytes', CLAY, { on: 2, now: [], wait: '@reads' }) + fl(264, 4, '4 bits: few bytes', '#7FA487', { on: 3, now: [], wait: '@fewer' }) + w.ar('M430,212 H882', [894, 212], { on: 2, wait: '@reads' });
-    s += w.paper(X, 344, W, 250, 'Tokens per second, one 8B model', '#8DA3C4', { on: 4, now: ['4@test'], wait: '@test' }) + bar(X + 26, 420, 860, '16 bits', '29', 29 / 72, CLAY, { on: 4, now: ['4@twenty'], wait: '@sixteen' }) + bar(X + 26, 476, 860, '8 bits', '51', 51 / 72, '#8DA3C4', { on: 4, now: [], wait: L(4, '@sixteen') - 700 }) + bar(X + 26, 532, 860, 'about 4', '72', 1, '#7FA487', { on: 4, now: ['4@seventy'], wait: '@four' });
-    s += part(k.small(1160, 390, 'llama.cpp table', 'end'), KP({ on: 4, wait: '@test' }));
-    return { s: s, dy: 2 };
-  };
-
-  // step 9: the label of a real model
-  S[9] = function () {
-    var s = '', X = 96, W = 640, R = 760, RW = 424;
-    s += w.term(X, 112, W, 292, 'Terminal', { on: 1, now: ['1@ollama'], wait: '@ollama' }) + w.cmd(X + 14, 194, W - 28, '$ ollama show qwen3.5:4b', { on: 2, now: ['2@show'], wait: '@ollama' }) + w.cmd(X + 14, 240, W - 28, '  parameters      ' + yes('4.5B'), { on: 2, now: ['2@weights', '3@weights'], wait: '@number' }) + w.cmd(X + 14, 282, W - 28, '  quantization    ' + yes('nvfp4'), { on: 2, now: ['2@form', '3@form'], wait: '@form' }) + w.cmd(X + 14, 324, W - 28, '$ ollama list', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 366, W - 28, '  qwen3.5:4b      ' + yes('4.0 GB'), { on: 5, now: ['5@file', '6@file'], wait: '@file' });
-    s += k.duo(R, 112, RW, 'Ollama', 'It runs models on your computer', { on: 1, now: ['1@program'], wait: '@program' }, '#8DA3C4') + k.duo(R, 216, RW, '4.5B', '4.5 billion weights', { on: 3, now: ['3@weights'], wait: '@billion' }, '#84749B') + k.duo(R, 320, RW, 'fp4', '4 bits for each weight', { on: 3, now: ['3@bits'], wait: '@four' }, '#7FA487');
-    s += w.block(X, 440, 532, 72, '4.5 × 4 / 8 = 2.3 GB', BLUE[0], BLUE[1], { on: 4, now: ['4@multiply', '4@gigabytes', '6@calculate'], wait: '@multiply' }) + w.block(652, 440, 532, 72, 'The real file: 4.0 GB', SAND[0], SAND[1], { on: 5, now: ['5@real', '6@size'], wait: '@real' });
-    s += w.txt(X, 566, 'Why? The list of words and the part for pictures stay in 16 bits: about 1.9 GB', { on: 5, now: ['5@words'], wait: '@parts' });
-    return { s: s, dy: 2 };
-  };
 })();
