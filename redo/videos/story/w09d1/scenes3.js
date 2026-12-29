@@ -11,8 +11,8 @@
   var logo = function (n, z) { return '<svg width="' + z + '" height="' + z + '" viewBox="' + [-z / 2, -z / 2, z, z].join(' ') + '" style="vertical-align:-' + z * .22 + 'px;margin-right:10px;overflow:visible">' + (n === 'data' || n === 'serve' ? k.icon(n, 0, 0) : k.logo(n, 0, 0, z)) + '</svg>'; };
   var name3 = function (id, s, z) { return '<div class="a" id="' + id + '" style="left:0;top:0;width:0;height:0"><div class="a t" style="left:0;top:0;white-space:nowrap;font-size:' + (z || 24) + 'px;font-weight:650;color:#1F2A44">' + s + '</div></div>'; };
 
-  // step 6: host, client and server
-  S[6] = function () {
+  // step 7: host, client and server
+  S[7] = function () {
     var t = k.h7, KP = t.KP, B = { s: t.bold }, s = '', HX = 236, SX = 884, SW = 300, CX = 608, CY = 474, Y0 = 306;
     var P = { x: 466, y: 288, rx: -9, ry: -12 }, Q = { x: 1036, y: 288, rx: -9, ry: -12 }, on = function (x, y, z, more) { return Object.assign(v.on(P, { x: x, y: y, z: z }), more); }, sv = function (x, y, z, more) { return Object.assign(v.on(Q, { x: x, y: y, z: z }), more); };
     var MO = on(-112, 20, -34), CL = on(134, 20, -34), WIRE = { x: 768, y: Y0 + 4, z: 4, rx: -9, ry: 0 }, PLUG = { x: 872, y: Y0 + 4, z: 8, rx: -9, ry: -12 }, back = function (p, d) { return Object.assign({}, p, { x: p.x - d }); };
@@ -20,7 +20,7 @@
     s += t.who('Nina', 150, 400, 1.45, { on: 2, now: ['2@nina'], wait: '@nina' }) + t.ar('M186,356 H206', [218, 356], { on: 2, wait: '@uses' });
     s += v.scene(v.shade('d6s', 560, 50, .12) + v.solid('d6w', '', 214, 13, 'slate', { d: 13, r: 6 }) + v.solid('d6p', '', 40, 46, 'blue', { d: 30, r: 8 })
       + v.glass('d6h', 452, 290, '', { d: 92, r: 26, e: 9 }) + v.solid('d6m', 'Model', 158, 112, 'violet', { d: 52, fs: 26 }) + v.solid('d6c', 'Client', 126, 92, 'blue', { d: 46, fs: 25 })
-      + v.solid('d6v', '', 296, 270, 'mint', { d: 72, r: 24 }) + name3('d6n', logo('github', 28) + 'GitHub server') + v.solid('d6r', 'Read an issue', 232, 56, 'white', { d: 14, fs: 23 }) + v.solid('d6e', 'Change an issue', 232, 56, 'white', { d: 14, fs: 23 })
+      + v.solid('d6v', '', 296, 270, 'violet', { d: 72, r: 24 }) + name3('d6n', logo('github', 28) + 'GitHub server') + v.solid('d6r', 'Read an issue', 232, 56, 'white', { d: 14, fs: 23 }) + v.solid('d6e', 'Change an issue', 232, 56, 'white', { d: 14, fs: 23 })
       + v.solid('d6q', 'Read issue 42', 168, 44, 'blue', { d: 12, fs: 21 }) + v.solid('d6a', 'Issue text', 140, 44, 'mint', { d: 12, fs: 21 }) + name3('d6l', logo('claude', 28) + 'Claude Code'), { on: 0 }, 'd6cam', [2400, '50% 34%']);
     s += t.tag('Host', HX + 140, CY + 47, { on: 1, off: '2@app', now: ['1@host'], wait: '@host' }) + t.tag('Client', CX + 62, CY + 47, { on: 1, off: '6@client', now: ['1@client'], wait: '@client' }) + t.tag('Server', SX + SW / 2, CY + 47, { on: 1, off: '4@server', now: ['1@server'], wait: '@server' });
     s += def(HX, 280, 'Host', 'The app that you use', { on: 2, now: ['2@app'], wait: '@app' }, { on: 2, wait: '@app' }) + def(CX - 68, 260, 'Client', 'Talks to the server', { on: 6, now: ['6@client'], wait: '@client' }, { on: 6, wait: '@talk' }) + def(SX, SW, 'Server', 'Does the work', { on: 4, now: ['4@server'], wait: '@server' }, { on: 4, wait: '@work' });
@@ -40,8 +40,8 @@
     return { s: s, dy: 14, go: go };
   };
 
-  // step 7: the servers stand still, and then two boxes of glass show on which computer each one runs
-  S[7] = function () {
+  // step 8: the servers stand still, and then two boxes of glass show on which computer each one runs
+  S[8] = function () {
     var t = k.h7, KP = t.KP, B = { s: t.bold }, s = '', LX = 104, LW = 676, IX = 872, IW = 312, Y = [286, 370, 454], C0 = { x: 640, y: 340, rx: -8, ry: -5 }, at = function (x, y, z) { return v.on(C0, { x: x - 640, y: y - 340, z: z || 0 }); };
     var SV = [['g', 'github', 'GitHub server', IX + IW / 2, 'violet'], ['d', 'data', 'Database server', 616, 'mint'], ['b', 'playwright', 'Browser server', 616, 'mint']];
     var q = function (x, y, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="18" fill="#fff" stroke="' + BAD + '" stroke-width="2"/>' + text(x, y + 8.4, '?', { a: 'middle', c: 'badt', s: t.bold }), KP(o)); };
@@ -50,21 +50,21 @@
       + v.solid('d7o', 'A computer of GitHub', 252, 64, 'white', { d: 26, fs: 22 }) + v.glass('d7l', LW, 440, '', { d: 96, r: 30, e: 9 }) + v.glass('d7i', IW + 8, 440, '', { d: 96, r: 30, e: 9 }) + name3('d7m', 'Nina’s laptop') + name3('d7k', 'On the internet'), { on: 0 }, 'd7cam', [2600, '50% 40%']);
     s += q(744, Y[1] - 34, { on: 3, off: '4@database', now: [3], wait: '@which' }) + q(744, Y[2] - 34, { on: 3, off: '4@browser', now: [3], wait: '@which' }) + q(1156, Y[0] - 34, { on: 3, off: '6@github', now: [3], wait: '@which' });
     s += t.tag('Local: your own computer', LX + LW / 2, 612, { on: 5, now: ['5@local'], wait: '@local' }) + t.tag('Remote: another computer', IX + IW / 2, 612, { on: 7, now: ['7@remote'], wait: '@remote' });
-    var up = function (n, p) { return function (m) { return m >= n && p; }; }, HO = at(262, 362, -40), NM = at(152, 208, -30), CP = Y.map(function (y) { return at(330, y, 2); }), SP = SV.map(function (r, i) { return at(r[3], Y[i], -20); }), WP = Y.map(function (y, i) { return i ? at(442, y, -14) : at(650, y, -14); }), LP = at(LX + LW / 2, 340, 34), IP = at(IX + IW / 2, 340, 34), OP = at(IX + IW / 2, 454, -20), far = function (p) { return Object.assign({}, p, { z: p.z + 420, o: 0 }); };
+    var up = function (n, p) { return function (m) { return m >= n && p; }; }, HO = at(262, 362, -40), NM = at(152, 208, -30), CP = Y.map(function (y) { return at(330, y, 2); }), SP = SV.map(function (r, i) { return at(r[3], Y[i], -20); }), WP = Y.map(function (y, i) { return i ? at(442, y, -14) : at(650, y, -14); }), LP = at(LX + LW / 2, 340, 34), IP = at(IX + IW / 2, 340, 34), OP = at(IX + IW / 2, 454, -20), far = function (p) { return Object.assign({}, p, { z: p.z - 420, o: 0 }); };
     var things = [['d7s', up(1, { x: 450, y: 566, z: -220 })], ['d7h', up(1, HO)], ['d7t', up(1, NM)], ['d7o', up(6, OP)], ['d7l', up(4, LP)], ['d7i', up(6, IP)], ['d7m', up(4, at(LX + 26, 134, 40))], ['d7k', up(6, at(IX + 24, 134, 40))]];
     Y.forEach(function (y, i) { things.push(['d7w' + i, up(2, WP[i])], ['d7c' + i, up(2, CP[i])], ['d7' + SV[i][0], up(1, SP[i])]); });
     return { s: s, go: stage(things, {
       1: function () { v.move('d7h', true, v.slide(HO, 100, 700, -160)); v.move('d7t', true, v.slide(NM, 100, 700, -160)); [['g', 0, '@github'], ['d', 1, '@database'], ['b', 2, '@browser']].forEach(function (r) { v.move('d7' + r[0], true, v.drop(SP[r[1]], T(1, r[2], -250), 620, 160)); }); },
       2: function () { var a = T(2, '@client', -200), b = T(2, '@each', -100); Y.forEach(function (y, i) { v.move('d7c' + i, true, v.drop(CP[i], a + i * 180, 520, 110)); var p = WP[i], o = Object.assign({}, p, { x: p.x - 70, o: 0 }); v.move('d7w' + i, true, [[0, o], [b + i * 220, o, v.OUT], [b + i * 220 + 460, p]]); }); },
       4: function () { var a = T(4, '@programs', -200); v.move('d7l', true, [[0, far(LP)], [a, far(LP), v.OUT], [a + 1000, LP]]); v.move('d7m', true, v.slide(at(LX + 26, 134, 40), T(4, '@laptop', -200), 420, 40)); lift('d7d', SP[1], T(4, '@database', -100)); lift('d7b', SP[2], T(4, '@browser', -100)); },
-      5: function () { v.glow('d7lr', true, T(5, '@local', -100), 1700); },
+      5: function () { v.glow('d7lr', true, T(5, '@local', -100), 1400); },
       6: function () { var a = T(6, '@computer', -250); lift('d7g', SP[0], T(6, '@github', -100)); v.move('d7i', true, [[0, far(IP)], [a, far(IP), v.OUT], [a + 1000, IP]]); v.move('d7k', true, v.slide(at(IX + 24, 134, 40), a + 700, 420, 40)); v.move('d7o', true, v.drop(OP, a + 500, 560, 120)); },
       7: function () { v.glow('d7ir', true, T(7, '@remote', -100), 1700); }
     }, 7) };
   };
 
-  // step 18: the whole picture. The plate between the clients and the servers is MCP: the same three holes for each plug
-  S[18] = function () {
+  // step 21: the whole picture. The plate between the clients and the servers is MCP: the same three holes for each plug
+  S[21] = function () {
     var t = k.h7, KP = t.KP, B = { s: t.bold }, s = '', Y = [208, 274, 340], A = 96, AW = 1088, TY = 424, VX = [A + 28, A + 300, A + 560, A + 850], P = { x: 406, y: 246, rx: -9, ry: -9 }, at = function (x, y, z) { return v.on(P, { x: x - 406, y: y - 246, z: z || 0 }); };
     var SV = [['d', 'data', 'Database server', 'mint'], ['b', 'playwright', 'Browser server', 'mint'], ['g', 'github', 'GitHub server', 'violet']];
     s += t.who('Nina', 146, 346, 1.3, { on: 2, now: ['2@nina'], wait: 0 }) + t.ar('M182,300 H204', [216, 300], { on: 2, wait: '@works' });

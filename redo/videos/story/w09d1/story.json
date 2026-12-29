@@ -20,10 +20,11 @@
   ]
  ],
  "limits": [
-  "The clinic is in step 3, and step 5 looks back at it in one sentence. All other steps show software.",
-  "The app, the issues, the payments and the billing server are examples. The other servers and the commands are real."
+  "The clinic is in step 4, and step 7 looks back at it in one sentence. All other steps show software.",
+  "The app, the issues, the payments and the billing server are examples. The other servers and the commands are real.",
+  "Step 6 counts pieces of code, not hours (labs/w09/count_pieces.py). In steps 11 and 12, the real GitHub server has many more tools, and issue_read also needs the owner and the name of the repository. Issue fifty is an example."
  ],
- "poster": "9.8",
+ "poster": "10.8",
  "fine": [
   "evening",
   "morning",
@@ -31,28 +32,36 @@
  ],
  "say": {
   "MCP": "M C P",
-  "stdio": "standard I O"
+  "stdio": "standard I O",
+  "JSON-RPC": "Jason R P C"
  },
  "view": {
   "where": [
-   15
+   18
   ],
   "hard": {
    "nine pieces of code, or six": [
     3,
     5
    ],
-   "which computer a server runs on": [
-    7,
-    8
+   "when MCP is less work": [
+    6
    ],
-   "one request from start to end": [
-    9,
+   "which computer a server runs on": [
+    8,
     9
    ],
+   "one request from start to end": [
+    10,
+    10
+   ],
+   "the four messages": [
+    11,
+    12
+   ],
    "tool, resource or prompt": [
-    13,
-    14
+    16,
+    17
    ]
   },
   "analogy": [
@@ -60,17 +69,17 @@
    4
   ],
   "back": [
-   6
+   7
   ],
   "job": [
-   9,
-   13
-  ],
-  "when": [
+   10,
    16
   ],
+  "when": [
+   19
+  ],
   "dos": [
-   17
+   20
   ],
   "open": [
    1
@@ -146,6 +155,31 @@
    ]
   },
   {
+   "title": "When is MCP less work?",
+   "picture": "A table with three rows that fill one after the other: assistants, systems, without MCP, with MCP. 3 and 3: 3 x 3 = 9, 3 + 3 = 6. 1 and 3: 3 and 4, with the 4 marked red. 3 and 10: 30 and 13. Beside it the lines of each row: one for each pair, or one for each part.",
+   "lines": [
+    "Why nine, and why six? Without MCP, each assistant needs one piece for each system.",
+    "So you multiply: three times three is nine.",
+    "With MCP, each assistant needs one piece, and each system needs one server.",
+    "So you add: three plus three is six.",
+    "Now take only one assistant, and three systems. Is MCP less work here?",
+    "One times three is three pieces. But one plus three is four.",
+    "So for one assistant, MCP is more work, if you write all pieces yourself.",
+    "Take three assistants and ten systems. That is thirty pieces without MCP, and thirteen with it.",
+    "So the gain grows with each new assistant and each new system.",
+    "And you do not write all of them: Claude Code already knows MCP, and GitHub runs its own server."
+   ],
+   "more": {
+    "2": 0.8,
+    "4": 0.8,
+    "5": 1.7,
+    "6": 0.9,
+    "7": 0.8,
+    "8": 0.9,
+    "9": 0.6
+   }
+  },
+  {
    "title": "Host, client and server",
    "picture": "Claude Code with the model and the client in it, and the GitHub server next to it. One card for each name.",
    "lines": [
@@ -200,6 +234,48 @@
     "The host puts the text in the context, so the model can now read what the customer wrote.",
     "Nina never opened GitHub, and she copied nothing."
    ]
+  },
+  {
+   "title": "How does the model know the tool?",
+   "picture": "The client at the left, the server at the right. Message one goes to the server: id 1, tools/list. Message two comes back: id 1, issue_read, reads an issue, needs a number. This text goes into the context of the model. Then the model writes: issue_read, 42.",
+   "lines": [
+    "The model never saw this server before. So how can it know its tools?",
+    "Look at the messages. Each one is a short text that you can read.",
+    "Message one goes from the client to the server: number one, list your tools.",
+    "Message two is the answer, again with the number one. In our example, the list has one tool.",
+    "It says three things: the name, issue read, then what the tool does, and which input it needs.",
+    "The host puts this text into the context, so the model can read it.",
+    "Now the model can write a request: issue read, with the number forty-two."
+   ],
+   "more": {
+    "1": 1.0,
+    "2": 0.5,
+    "3": 0.6,
+    "5": 0.7,
+    "6": 0.7
+   }
+  },
+  {
+   "title": "What goes over the line?",
+   "picture": "The same line. Message three: id 2, tools/call, issue_read, 42. Message four: id 2, the text of the issue. Then two calls at the same time, id 2 for issue 42 and id 3 for issue 50. The answer with id 3 comes first, and it goes to its own request.",
+   "lines": [
+    "Message three goes to the server: number two, call the tool issue read, with forty-two.",
+    "Message four is the text of the issue, again with the number two.",
+    "From the chat, the server gets only the tool name and the input. The rest stays in the host.",
+    "And why does each message have a number?",
+    "Think of two calls at the same time: number two for issue forty-two, number three for issue fifty.",
+    "The answer with number three comes back first. Which issue is it?",
+    "Issue fifty. The number shows it, and the order does not matter.",
+    "The name of this format is JSON-RPC, and each MCP server uses it."
+   ],
+   "more": {
+    "2": 0.6,
+    "3": 0.8,
+    "4": 1.0,
+    "5": 0.5,
+    "6": 1.6,
+    "7": 0.8
+   }
   },
   {
    "title": "What is wrong in the bill app?",
@@ -327,5 +403,6 @@
    ]
   }
  ],
- "page": "#FFFFFF"
+ "page": "#FFFFFF",
+ "terminal": "zsh"
 }

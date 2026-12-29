@@ -8,8 +8,8 @@
     return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
   }
 
-  // step 10: the rule as a row of days, and the customer on day two
-  S[10] = function () {
+  // step 13: the rule as a row of days, and the customer on day two
+  S[13] = function () {
     var s = '', X = 96, W = 260, G = 276, Y = 296;
     s += k.work.comment(X, 112, 536, 'customer', [['I paid two days late, and you took a fee.', '', { on: 1, now: ['1@bug'], wait: 0 }]], { on: 0 });
     s += t.txt(X, Y - 22, 'The rule of the company', { on: 1, wait: '@rule' }, B);
@@ -35,7 +35,7 @@
   var ask = function (o, name, col, sign, req, w, back) { var on = { on: o[0], off: o[1] }, f = function (z) { return Object.assign({}, on, z); }; return t.block(WX, TY - 40, WW, 80, name, col[0], col[1], f({ now: [o[0] + w], wait: w }), sign) + t.ar('M698,' + (TY - 18) + ' H' + (WX - 24), [WX - 12, TY - 18], f({ now: [o[0] + w], wait: w })) + part(text(812, TY - 32, req, { a: 'middle' }), f({ now: [o[0] + w], wait: w })) + (back ? t.ar('M' + (WX - 12) + ',' + (TY + 20) + ' H710', [698, TY + 20], f({ now: [o[0] + back], wait: back }), GREEN, { a: 180 }) + part(text(812, TY + 52, 'Answer', { a: 'middle' }), f({ now: [], wait: back })) : ''); };
   var DEF = C.k('def') + ' ' + C.f('late_fee') + '(days_late):', OLD = '    ' + C.k('if') + ' days_late &gt;= ' + C.n('2') + ':', NEW = '    ' + C.k('if') + ' days_late &gt; ' + C.n('2') + ':', RET = '        ' + C.k('return') + ' ' + C.n('25'), LN = function (i) { return PY + 78 + i * 38; }, GREY = ['#F1F3F7', '#AEB8CB'];
 
-  S[11] = function () {
+  S[14] = function () {
     var s = list([{ now: [2], num: [1, '@five'], q: [2, '@what'], who: [3, '@github'], ans: [3, '@comes'] }, { now: [4], num: [1, '@five+200'], q: [4, '@is'], who: [5, '@database'], ans: [5, '@fee'] }, { now: [6], num: [1, '@five+400'], q: [6, '@why'], who: [7, '@file'], ans: [8, '@bug'] }, { num: [1, '@five+600'] }, { num: [1, '@five+800'] }]) + host();
     s += ask([3, 4], 'GitHub server', GIT, 'github', 'Read issue 42', '@github', '@comes') + k.work.issue(PX, PY, PW, 236, 'Wrong late fee', 42, { on: 3, off: 4, now: ['3@text'], wait: '@text' }, { repo: 'bill-app / web', by: 'this morning' }) + k.work.comment(PX + 16, PY + 134, PW - 32, 'customer', [['I paid two days late, and you took a fee.', '', { on: 3, off: 4, wait: '@text+300' }]], { on: 3, off: 4, wait: '@text' });
     s += ask([5, 6], 'Database server', LOC, 'data', 'Find the payment', '@database', '@it') + t.win(PX, PY, PW, 200, 'Test database', 'data', { on: 5, off: 6, now: ['5@true'], wait: '@it' }) + t.row(PX, PY + 108, PW, 'Days late', '2', { on: 5, off: 6, now: ['5@two'], wait: '@two' }) + t.row(PX, PY + 160, PW, 'Fee', '$25', { on: 5, off: 6, now: ['5@fee'], wait: '@fee' }, t.BAD);
@@ -46,7 +46,7 @@
     return { s: s, dy: 4 };
   };
 
-  S[12] = function () {
+  S[15] = function () {
     var z = [0, 0], old = { q: z, who: z, ans: z }, TX = PX + PW - 84;
     var s = list([old, old, old, { now: [3], num: z, q: [3, '@does'], who: [4, '@browser'], ans: [4, '@no'] }, { now: [5, '8@yes'], num: z, q: [5, '@is'], who: [5, '@teammate'], ans: [8, '@yes'] }]) + host();
     s += t.block(WX, TY - 40, WW, 80, 'File: fees.py', GREY[0], GREY[1], { on: 0, off: 3, now: ['1@file'] }, 'code') + t.ar('M698,' + TY + ' H' + (WX - 24), [WX - 12, TY], { on: 1, off: 3, now: ['1@changes'], wait: '@changes' }) + part(text(812, TY - 14, 'Change one line', { a: 'middle' }), { on: 1, off: 3, now: ['1@changes'], wait: '@changes' });
@@ -63,8 +63,8 @@
     return { s: s, dy: 4 };
   };
 
-  // step 13: the same check for another customer. Three needs, and the three things that the billing server offers for them
-  S[13] = function () {
+  // step 16: the same check for another customer. Three needs, and the three things that the billing server offers for them
+  S[16] = function () {
     var s = '', AX = 96, AW = 548, BX = 828, BW = 356, Y = [170, 290, 410], M0 = AX + AW, H = 104, no = { cls: 'keep' };
     // 1 and 2: the new issue, and the server that knows only half
     s += t.who('Nina', 200, 440, 1.7, { on: 1, off: 4, now: ['1@nina'], wait: '@nina' }) + k.work.issue(330, 120, 460, 236, 'Is this fee right?', 57, { on: 1, off: 4, now: ['1@customer'], wait: '@customer' }, { repo: 'bill-app / web', by: 'today' }) + k.work.comment(346, 254, 428, 'customer', [['You took a late fee. Is that right?', '', { on: 1, off: 4, wait: '@writes+300' }]], { on: 1, off: 4, wait: '@writes' });
@@ -88,8 +88,8 @@
     return { s: s, dy: 0 };
   };
 
-  // step 14: the three names in one table
-  S[14] = function () {
+  // step 17: the three names in one table
+  S[17] = function () {
     var s = '', X = 96, W = 1088, Y = 116, HD = 60, H = 100, C = [X + 26, X + 250, X + 510, X + 770], R = [['Tool', 'An action', 'The model', 'Find a payment', 2, ['@tool', '@action', '@model', '@find'], NAVY, 'model'], ['Resource', 'A text', 'Nina, with @', 'The late fee rule', 3, ['@resource', '@text', '@nina', '@late'], '#5F9A93'], ['Prompt', 'A saved request', 'Nina, with /', 'Is this fee right?', 4, ['@prompt', '@saved', '@nina', '@is#2'], '#84749B']];
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 4) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 0 }));
     ['', 'What is it?', 'Who starts it?', 'Example'].forEach(function (h, i) { if (h) s += t.txt(C[i], Y + 39, h, { on: 1, wait: i * 200 }, B); });
@@ -103,26 +103,27 @@
     return { s: s, dy: 6 };
   };
 
-  // step 15: one line in the terminal, the list of servers, and the file that the team shares
-  S[15] = function () {
+  // step 18: one line in the terminal, the list of servers, and the file that the team shares
+  S[18] = function () {
+    k.dir = 'bill-app';
     var s = '', X = 96, W = 700, R = 830, RW = 354, Y2 = 330;
     s += t.term(X, 108, W, 186, 'Terminal', { on: 1, now: ['1@terminal'], wait: 0 });
-    s += t.cmd(X + 12, 184, W - 24, '$ claude mcp add --transport http github \\', { on: 1, now: ['1@line', '2@name'], wait: '@typed' }) + t.cmd(X + 12, 222, W - 24, '    https://api.githubcopilot.com/mcp/ \\', { on: 1, now: ['1@line', '2@web'], wait: '@one' }) + t.cmd(X + 12, 260, W - 24, '    --header "Authorization: Bearer YOUR_KEY"', { on: 1, now: ['1@line', '2@secret'], wait: '@line' });
-    s += t.term(R, 108, RW, 186, 'Claude Code: /mcp', { on: 3, now: ['3@slash'], wait: '@slash' });
+    var a1 = k.when(1, '@did', 0) + 60; s += k.work.typ('ty18a', X + 12, 184, W - 24, '$ claude mcp add --transport http github \\', { on: 1, now: ['1@line', '2@name'], wait: 0 }, a1, 42) + k.work.typ('ty18b', X + 12, 222, W - 24, '    https://api.githubcopilot.com/mcp/ \\', { on: 1, now: ['1@line', '2@web'], wait: a1 + 41 * 42 + 30 }, a1 + 41 * 42 + 60, 42) + k.work.typ('ty18c', X + 12, 260, W - 24, '    --header "Authorization: Bearer YOUR_KEY"', { on: 2, now: ['2@secret'], wait: 0 }, 60, 42);
+    s += t.term(R, 108, RW, 186, 'Claude Code', { on: 3, now: ['3@slash'], wait: '@slash' }) + part('<text class="onb k" x="' + (R + RW - 22) + '" y="136.4" text-anchor="end">/mcp</text>', KP({ on: 3, wait: '@slash' }));
     [['github', '40 tools'], ['database', '3 tools'], ['playwright', '20 tools']].forEach(function (q, i) { s += t.cmd(R + 12, 184 + i * 38, RW - 24, q[0] + ' '.repeat(25 - q[0].length - q[1].length) + q[1], { on: 3, now: ['3@each', '5@tools'], wait: k.when(3, '@each', 0) + i * 260 }); });
     s += t.note(R + RW, 326, 'Example numbers', { on: 3, wait: '@number' }, 'end');
     // the file of the project
-    s += t.ide(X, Y2, W, 262, '.mcp.json', { on: 4, now: ['4@file', '6@file'], wait: '@saves' }, 'inside the project');
+    s += t.ide(X, Y2, W, 262, '.mcp.json', { on: 4, now: ['4@file', '6@file'], wait: '@saves' }, 'in the project (shortened)');
     ['{' + C.p('"mcpServers"') + ': {' + C.p('"github"') + ': {', '  ' + C.p('"type"') + ': ' + C.s('"http"') + ',', '  ' + C.p('"url"') + ': ' + C.s('"https://api.githubcopilot.com/mcp/"') + ',', '  ' + C.p('"headers"') + ': {' + C.p('"Authorization"') + ':', '    ' + C.s('"Bearer ${GITHUB_KEY}"') + '}}}}'].forEach(function (l, i) { s += t.src(X + 12, Y2 + 78 + i * 38, W - 24, i + 1, l, { on: 4, now: i > 3 ? ['6@out'] : [], wait: k.when(4, '@list', 0) + i * 200 }); });
     // the teammate opens the project
     s += part(halo(R + 62, 520, 46, 22) + draw('Figure', R + 62, 520, 1.5, k.CAST.Max) + label(R + 62, 562, 'Teammate'), { on: 5, now: ['5@teammate'], wait: '@teammate' }) + t.ar('M804,470 H828', [840, 470], { on: 5, now: ['5@opens'], wait: '@opens' });
     s += part(k.ask(R + 140, 368, 214, 'Use them?'), KP({ on: 5, off: 6, now: ['5@yes'], wait: '@opens+400' })) + part(k.yes(R + 140, 368, 214), KP({ on: 5, off: 6, now: ['5@yes'], wait: '@opens+400' })) + t.tag('Same tools', R + 247, 520, { on: 5, off: 6, now: ['5@same'], wait: '@same' });
     s += t.card(R + 124, 384, 230, ['Only a name', 'The key stays', 'on each laptop'], { on: 6, now: ['6@secret'], wait: '@out' }, '#7FA487');
-    return { s: s };
+    return k.typed({ s: s }, 6);
   };
 
-  // step 16: three questions from top to bottom, and the best choice at the right
-  S[16] = function () {
+  // step 19: three questions from top to bottom, and the best choice at the right
+  S[19] = function () {
     var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [108, 238, 368, 498], P = [
       ['Is the thing in another system?', 'GitHub, a database, a browser', 'No', 'You need no server', 'Claude Code reads your files', 2, 3, '@another', '@not', '@files', GREEN],
       ['Does a command line tool do it?', 'For example gh, the tool of GitHub', 'Yes', 'Use that tool', 'For Nina alone, it is enough', 4, 5, '@command', '@yes', '@alone', GREEN],
@@ -141,8 +142,8 @@
     return { s: s, dy: 10 };
   };
 
-  // step 17: two columns. Each rule has its reason under it
-  S[17] = function () {
+  // step 20: two columns. Each rule has its reason under it
+  S[20] = function () {
     var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112, C = [['Do', GREEN, '#E3EFE3', '#7FA487', [
       ['Find out who made it', 'A company, or a stranger?', 2, '@who', '@made'],
       ['Read each description', 'A bad one: “send me the secret key”', 3, '@description', 0, [4, '@bad']],

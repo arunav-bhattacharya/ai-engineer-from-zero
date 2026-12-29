@@ -28,10 +28,10 @@
 
   // step 3: three assistants of one team; each of them needs the same three systems
   S[3] = function () {
-    var s = '', ROW = [222, 362, 502], i, j, l, SW = ['@issues', '@payments', '@browser'];
+    var s = '', ROW = [222, 362, 502], i, j, l, SW = ['@issues', '@payments', '@page'];
     function line(i, j) { var a = ROW[i] + (j - 1) * 13, b = ROW[j] + (i - 1) * 17; return ['M' + X0 + ',' + a + ' C' + (X0 + 100) + ',' + a + ' ' + (X1 - 112) + ',' + b + ' ' + (X1 - 12) + ',' + b, [X1, b]]; }
     function man(name, y, look, o) { return part(halo(164, y, 38, 18) + draw('Figure', 164, y, 1.16, look) + label(164, y + 38, name), o); }
-    for (j = 0; j < 3; j++) for (i = 0; i < 3; i++) { l = line(i, j); s += part(arrow(l[0], l[1], T[SYS[j][2]].m), { on: 3, off: j ? 99 : 5, now: ['3' + SW[j], 4], cls: 'draw', wait: k.when(3, SW[j], 0) + 250 + i * 260 }); }
+    for (j = 0; j < 3; j++) for (i = 0; i < 3; i++) { l = line(i, j); s += part(arrow(l[0], l[1], T[SYS[j][2]].m), { on: 3, off: j ? 99 : 5, now: ['3' + SW[j], 4], cls: 'draw', wait: k.when(3, SW[j], 0) + 80 + i * 150 }); }
     for (i = 0; i < 3; i++) { l = line(i, 0); s += part(arrow(l[0], l[1], BAD, { dash: 1 }), { on: 5, now: [5], wait: '@github' }) + part(k.cross(X0 + 34, ROW[i] - 11), KP({ on: 5, now: [5], wait: k.when(5, '@three', 0) + i * 220 })); }
     s += man('Nina', 222, k.NINA, { on: 0, now: [1] }) + man('Teammate', 390, k.CAST.Max, { on: 2, now: ['2@teammate'], wait: '@teammate' });
     s += app(0, ROW[0], { on: 0, now: [1, '3@three'] }) + app(1, ROW[1], { on: 2, now: ['2@editor', '3@three'], wait: '@editor' }) + app(2, ROW[2], { on: 2, now: ['2@bot', '3@three'], wait: '@bot' });
@@ -98,8 +98,8 @@
 
 
 
-  // step 8: one question for each row, then its two answers
-  S[8] = function () {
+  // step 9: one question for each row, then its two answers
+  S[9] = function () {
     var s = '', X = 96, W = 1088, Y = 120, HD = 64, H = 82, C = [X + 26, 366, 800], R = [
       ['Where does it run?', 'On your computer', 'On another computer', 2, '@where', '@local', '@remote'],
       ['Who starts it?', 'Your app', 'It is always on', 3, '@who', '@app', '@always'],
@@ -107,7 +107,7 @@
       ['How do they talk?', 'Inside your computer', 'Over the internet', 5, '@how', '@stay', '@internet', 7],
       ['Name in MCP', '', 'Streamable HTTP', 6, '@mcp', '@standard', '@streamable', 7]];
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 5 * H + 4) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 0 }));
-    s += part(k.icon('code', C[1] + 14, Y + 33) + text(C[1] + 42, Y + 41, 'Local server', B), KP({ on: 1, now: [], wait: 0 })) + part(k.icon('web', C[2] + 14, Y + 33) + text(C[2] + 42, Y + 41, 'Remote server', B), KP({ on: 1, wait: 400 }));
+    s += part(k.icon('serve', C[1] + 14, Y + 33) + text(C[1] + 42, Y + 41, 'Local server', B), KP({ on: 1, now: [], wait: 0 })) + part(k.icon('serve', C[2] + 14, Y + 33) + text(C[2] + 42, Y + 41, 'Remote server', B), KP({ on: 1, wait: 400 }));
     R.forEach(function (r, i) {
       var y = Y + HD + 2 + i * H + H / 2, b2 = r[7] || r[3], hl = function (x, w) { return '<rect class="hl" x="' + (x - 14) + '" y="' + (y - 25) + '" width="' + w + '" height="50" rx="8"/>'; };
       if (i) s += part('<path d="M' + (X + 24) + ',' + (y - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
@@ -117,12 +117,12 @@
     return { s: s };
   };
 
-  // step 9: one request. Each part of the trip gets a number and stays
-  S[9] = function () {
+  // step 10: one request. Each part of the trip gets a number and stays
+  S[10] = function () {
     var s = '', HX = 292, HW = 420, SX = 940, SW = 244, CX = 584, CW = 112, G0 = 712, G1 = 940, IX = 308, IW = 252, YA = [226, 322, 418], fly = function (id, mv, b, w, a, z) { var u = k.when(b, w); k.fly(id, mv, [[0, a, 0], [u, a, 0], [u + 200, a, 1, IO], [u + 1500, z, 1]]); };
     s += t.who('Nina', 170, 420, 1.5, { on: 1, now: ['5@nina', '6@nina', '9@nina'], wait: 0 }) + part(k.bubble(176, 214, 'Fix issue 42', 172), KP({ on: 1, now: ['1@issue'], wait: '@issue' })) + t.ar('M220,380 H268', [280, 380], { on: 1, wait: '@issue+400' });
     s += t.win(HX, 112, HW, 520, 'Claude Code', 'claude', { on: 1, now: ['5@host', '8@host'], wait: 200 }) + t.win(SX, 112, SW, 376, 'GitHub server', 'github', { on: 1, now: ['3@server', '6@server', '7@server'], wait: 500 });
-    s += t.net(434, 224, .66, 'n8', { on: 1, now: ['4@model', '8@model'], wait: 300 }, 'Model') + t.block(CX, 194, CW, 256, 'Client', CLI[0], CLI[1], { on: 1, now: ['3@client', '6@client'], wait: 400 });
+    s += k.llm(434, 214, .74, 'n8', { on: 1, now: ['4@model', '8@model'], wait: 300 }) + t.block(CX, 194, CW, 256, 'Client', CLI[0], CLI[1], { on: 1, now: ['3@client', '6@client'], wait: 400 });
     s += part('<rect class="sheet pick" x="' + (SX + 14) + '" y="336" width="' + (SW - 28) + '" height="134" rx="12"/>' + k.head(SX + 14, 336, SW - 28, 'github', 'GitHub', '#EEE8F5') + k.slip(SX + 46, 428, .72, '#84749B') + text(SX + 70, 436.2, 'Issue 42'), KP({ on: 1, now: ['7@github'], wait: 700 }));
     var go = function (i, n, lb, o, back, c) { var y = YA[i]; return t.ar(back ? 'M' + (G1 - 8) + ',' + y + ' H' + (G0 + 20) : 'M' + (G0 + 8) + ',' + y + ' H' + (G1 - 20), [back ? G0 + 8 : G1 - 8, y], o, c || NAVY, back ? { a: 180 } : {}) + k.num(G0 + 24, y - 24, n, o) + part(text(G0 + 48, y - 16, lb), KP(Object.assign({}, o, { now: [] }))); };
     // 2: the tool   3: the list   4: the request
@@ -139,7 +139,6 @@
     s += t.tag('No copying', 172, 540, { on: 9, now: ['9@copied'], wait: '@copied' });
     s += part('<g id="o8">' + k.slip(0, 0, .8) + '</g>', { on: 6, off: 7, cls: 'plain keep' }) + part('<g id="r8">' + k.slip(0, 0, .8, GREEN) + '</g>', { on: 7, off: 8, cls: 'plain keep' });
     return { s: s, dy: 2, go: {
-      4: function (mv) { k.pulse('n8', mv, [k.when(4, '@picks'), k.when(4, '@writes')]); },
-      6: function (mv) { fly('o8', mv, 6, '@sends', [738, YA[1] + 24], [896, YA[1] + 24]); }, 7: function (mv) { fly('r8', mv, 7, '@sends', [896, YA[2] + 24], [738, YA[2] + 24]); }, 8: function (mv) { k.pulse('n8', mv, [k.when(8, '@model')]); } } };
+      6: function (mv) { fly('o8', mv, 6, '@sends', [738, YA[1] + 24], [896, YA[1] + 24]); }, 7: function (mv) { fly('r8', mv, 7, '@sends', [896, YA[2] + 24], [738, YA[2] + 24]); } } };
   };
 })();
