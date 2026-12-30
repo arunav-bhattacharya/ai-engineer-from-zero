@@ -692,6 +692,7 @@ Not planned: a 13-section rewrite of every lesson, a no-code track, a certificat
 - **The rule:** each concept starts from known facts. Each calculation is made by hand with numbers for the head, and the question comes before the operation ("How many squares fit into one row? Divide ...").
 - **New small lab programs** (no model needed, each with its numbers in the film and on the page): `w07/no_rule.py`, `w11/loss_steps.py`, `w11/fit_steps.py`, `w11/window_memory.py`, `w11/tiny_windows.py`, `w12/margin_steps.py`, `w13/layer_steps.py`, and others with the name `*_steps.py`.
 - **A2A (w09d11), run again on 29 December** with google-adk 2.13.0 and a2a-sdk 1.4.1: the reply of the Google agent has the tool call (`late_fee`) and its result in the history of the task; with a limit of 0.5 seconds, the server did the full work two times for one question, in three of three calls (same trace id, 2 to 8 seconds each, after the caller gave up). Film and page are right.
-- **Not proved with a saved output:** the three scorecards of w07d7 and the manual test of w04d4: look on Mac 2. The counts of w11d6 stand only in this file.
+- **Context engineering (w04d4):** the output of 23 December was on Mac 2 and agrees with film and page: 4 of 10 right with the full manual (41,136 tokens), 9 of 10 without the old page (40,970), 10 of 10 with the new context (519), and one made-up fee ($20) when the page is missing.
+- **No raw file is left:** the three scorecards of w07d7 (searched on both Macs; the printed lines stand on the page), and the counts of w11d6, which stand only in this file.
 - **Left:** 59 files `redo/content/*.narration.json` have newer texts that are not committed; the texts of the old Listen track.
 
